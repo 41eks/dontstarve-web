@@ -214,6 +214,12 @@ it('sleeping releases both layers and waking rebuilds their declared clip and hi
       expect(inst.status.value).toBe('asleep');
       expect(inst.sprite.loaded).toBe(false);
     }
+    // Asleep, the facing bridge does not follow the camera; waking resyncs it to the current heading.
+    s.cameraFacing.set(facingFromHeading(180));
+    await turn();
+    for (const inst of [hole, surface]) {
+      expect(inst.sprite.sprite.value.facing).toBe(FACING.LEFT);
+    }
     s.awake.set(true);
     await turn();
     await Promise.all([artLoaded(hole), artLoaded(surface)]);
@@ -221,6 +227,7 @@ it('sleeping releases both layers and waking rebuilds their declared clip and hi
       [hole, 'surface'],
       [surface, 'hole'],
     ] as const) {
+      expect(inst.sprite.sprite.value.facing).toBe(FACING.UP);
       expect(inst.sprite.loaded).toBe(true);
       expect(inst.sprite.currentAnimation).toBe('idle');
       expect(inst.sprite.sprite.value.appearance.get(`layer:${hidden}`)).toMatchObject({ hidden: true });

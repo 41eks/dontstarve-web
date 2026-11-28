@@ -1,5 +1,5 @@
 import { rotateFacing } from '@dontstarve-web/animation/facing';
-import { createRenderEffect, watchSignal, type ReadonlySignal } from '@dontstarve-web/signals';
+import { createMemo, createRenderEffect, watchSignal, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { PrefabInstance } from './prefabInstance';
 
 /**
@@ -17,10 +17,17 @@ export function SetEightFaced(
   if (!cameraFacing) {
     return;
   }
+  // The facing only shapes the drawn entity, so the bridge follows the camera only while it is awake and resyncs when
+  // it wakes.
+  const awake = createMemo(() => inst.status.get() === 'active');
   let stopWatching: (() => void) | undefined;
-  const facing = watchSignal(cameraFacing, stop => {
-    stopWatching = stop;
-  });
+  const facing = watchSignal(
+    cameraFacing,
+    stop => {
+      stopWatching = stop;
+    },
+    awake,
+  );
   const stopFacing = createRenderEffect(() => {
     const selected = facing.get();
     inst.sprite.setFacing(frameFor(rotation ? rotateFacing(selected, rotation.get()) : selected));
@@ -28,5 +35,7 @@ export function SetEightFaced(
   inst.onRemove(() => {
     stopFacing();
     stopWatching?.();
+    // Released after the bridge that reads it.
+    awake.dispose();
   });
 }

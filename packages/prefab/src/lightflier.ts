@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import { ItemEntity, type InventoryStack } from '@dontstarve-web/inventory';
 import {
   createEffect,
+  createMemo,
   createSignal,
   readonlySignal,
   watchSignal,
@@ -827,8 +828,11 @@ export function lightflierPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
           sprite = inst.sprite;
         const habitat = world.lightflierWorld;
         habitat?.bind(fly);
+        // The clip and camera heading only shape the drawn flier, so their bridges follow it only while it is awake and
+        // resync when it wakes; the animstate's logical completion runs on its own timer.
+        const awake = createMemo(() => inst.status.get() === 'active');
         if (fly.animstate) {
-          const animation = watchSignal(fly.animstate.animation, stop => inst.onRemove(stop));
+          const animation = watchSignal(fly.animstate.animation, stop => inst.onRemove(stop), awake);
           createEffect(() => {
             const { name, loop } = animation.get();
             inst.AnimState.PlayAnimation(name, loop);
@@ -838,8 +842,10 @@ export function lightflierPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
         inst.ListenForEvent('ondropped', () => dropStackIndividually(inst, world));
         sprite.setLightOverride(1);
         const heading = habitat?.services.cameraHeading
-          ? watchSignal(habitat.services.cameraHeading, stop => inst.onRemove(stop))
+          ? watchSignal(habitat.services.cameraHeading, stop => inst.onRemove(stop), awake)
           : undefined;
+        // Released after the bridges that read it.
+        inst.onRemove(() => awake.dispose());
         // Facing and erosion change the sprite json only when their value does.
         let facing: number | undefined, erosion: number | undefined;
         inst.onRemove(

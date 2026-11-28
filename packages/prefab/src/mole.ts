@@ -3,6 +3,7 @@ import { addComponent } from './components';
 import { Vector3 } from 'three';
 import {
   createEffect,
+  createMemo,
   WorldContentKey,
   watchSignal,
   type ReadonlySignal,
@@ -660,13 +661,18 @@ export function molePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDe
         const mole = inst,
           sprite = inst.sprite;
         BindMoleWorld(mole, moleWorld);
-        const animation = watchSignal(mole.animstate.animation, stop => inst.onRemove(stop));
+        // The clip and camera heading only shape the drawn mole, so their bridges follow it only while it is awake and
+        // resync when it wakes; the animstate's logical completion runs on its own timer.
+        const awake = createMemo(() => inst.status.get() === 'active');
+        const animation = watchSignal(mole.animstate.animation, stop => inst.onRemove(stop), awake);
         createEffect(() => {
           const { name, loop } = animation.get();
           inst.AnimState.PlayAnimation(name, loop);
         });
         BindMolePhysics(mole, world.physics);
-        const heading = watchSignal(moleWorld.cameraHeading, stop => inst.onRemove(stop));
+        const heading = watchSignal(moleWorld.cameraHeading, stop => inst.onRemove(stop), awake);
+        // Released after the bridges that read it.
+        inst.onRemove(() => awake.dispose());
         // Visibility and facing change the sprite json only when their value does.
         let visible: boolean | undefined, facing: number | undefined;
         inst.onRemove(
