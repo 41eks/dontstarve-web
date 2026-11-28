@@ -51,3 +51,5 @@
 ## Signal effects
 
 - 严禁给 signal 的 effect 做时序补偿。`createEffect` 晚一个微任务重跑，不得为此手动调用 `sync()`／`apply()`／`refresh()` 之类的补应用方法，不得在帧更新、getter 或查询里用 `value` 读快照再补应用一次，也不得在 `update()` 里逐帧重放信号的当前值。必须在写入的同一任务内生效的，用 `createRenderEffect`；能晚一个微任务的，直接用 `createEffect`。正确性取决于 effect 何时执行的逻辑放错了位置，按 [signals](../signals/AGENTS.md) 移到组件、scheduler 或同步的 `createMemo`／`createRenderEffect`。
+- prefab（实例、prefab 模块及其辅助类，如 `ToolMouseTarget`）用 `watchSignal` 派生状态时，若该状态不影响也不参与存档（鼠标目标、悬停、外观提示等只对醒着的实体有意义的状态），必须传入以 `instance.status` 派生的 `active`：`const awake = createMemo(() => instance.status.get() === 'active')`，作为 `watchSignal(source, register, awake)` 的第三个参数。睡眠（地块离开 ticking area 或进入 limbo）时桥不订阅源，醒来时 `watchSignal` 自动重新订阅并同步，不另写补同步。地图上同类实体可达数千个，不短路的桥会在每次源变化时全部重算。`awake` 在读取它的桥之后释放。示例见 `src/toolMouseTarget.ts`。
+  - 影响或参与存档的状态（组件数据、游戏时间任务、`OnSave` 写入的字段及其依据），以及 `instance.status` 自身（移除时要据此释放）不加短路，睡眠时照常跟随。拿不准时按会影响存档处理。
