@@ -216,3 +216,29 @@ it('preserves scene interactions and selects spell targets through entity tags',
     s.dispose();
   }
 });
+
+it('leaves the hand unwatched while its entity sleeps and resyncs the held tool when it wakes', async () => {
+  const s = setup(),
+    readHand = vi.spyOn(s.hand, 'get');
+  try {
+    await s.equip('axe');
+    expect(s.pick()).toBe(s.tree);
+    // Asleep (tile outside the ticking area): equipping reaches no bridge of this target.
+    s.instance.setActive(false);
+    await flush();
+    readHand.mockClear();
+    await s.equip('shovel');
+    await s.equip('axe');
+    await s.equip();
+    expect(readHand).not.toHaveBeenCalled();
+    // Waking reads the hand once more: empty hands no longer target the tree.
+    s.instance.setActive(true);
+    await flush();
+    expect(readHand).toHaveBeenCalled();
+    expect(s.pick()).toBe(s.back);
+    await s.equip('axe');
+    expect(s.pick()).toBe(s.tree);
+  } finally {
+    s.dispose();
+  }
+});

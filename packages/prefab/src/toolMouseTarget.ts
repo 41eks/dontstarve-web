@@ -1,5 +1,6 @@
 import {
   createEffect,
+  createMemo,
   createSignal,
   watchSignal,
   type HandEquipment,
@@ -38,11 +39,20 @@ export class ToolMouseTarget {
   ) {
     this.inst = instance;
     this.options = options;
-    this.hand = watchSignal(handEquipment ?? createSignal<HandEquipment | null>(null), stop =>
-      this.cleanups.push(stop),
+    // Only an awake entity (instance.status: its tile in the ticking area and not in limbo) is drawn and can be
+    // clicked, so the hand and tag bridges subscribe only while it is awake and resync when it wakes. Every tree and
+    // rock on the map has one of these targets; asleep, they would all rerun on each equip.
+    const awake = createMemo(() => instance.status.get() === 'active');
+    this.hand = watchSignal(
+      handEquipment ?? createSignal<HandEquipment | null>(null),
+      stop => this.cleanups.push(stop),
+      awake,
     );
+    // The status bridge stays subscribed: removal releases the target.
     const status = watchSignal(instance.status, stop => this.cleanups.push(stop));
-    const tags = watchSignal(instance.tags, stop => this.cleanups.push(stop));
+    const tags = watchSignal(instance.tags, stop => this.cleanups.push(stop), awake);
+    // Released after the bridges that read it.
+    this.cleanups.push(() => awake.dispose());
     setMouseTargetEnabled(instance.transform.model, false);
     createEffect(() => {
       if (this.disposed) {
