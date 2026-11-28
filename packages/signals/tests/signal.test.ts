@@ -565,3 +565,25 @@ it('skips an effect that an earlier effect disposes while a change is being deli
   source.set(1);
   expect(runs).toEqual({ early: 2, late: 1, queued: 1 });
 });
+
+it('runs thousands of watchSignal bridges on one source in order without nesting a frame per bridge', () => {
+  const source = createSignal(0);
+  const stops: (() => void)[] = [];
+  const seen: number[] = [];
+  // One bridge per mouse target, as ToolMouseTarget watches the hand equipment.
+  for (let i = 0; i < 20000; i++) {
+    const local = watchSignal(source, stop => stops.push(stop));
+    stops.push(
+      createRenderEffect(() => {
+        if (local.get() === 1) {
+          seen.push(i);
+        }
+      }),
+    );
+  }
+  expect(() => source.set(1)).not.toThrow();
+  expect(seen).toHaveLength(20000);
+  expect(seen[0]).toBe(0);
+  expect(seen[19999]).toBe(19999);
+  stops.forEach(stop => stop());
+});

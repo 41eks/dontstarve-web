@@ -90,6 +90,14 @@ const pendingMemos = new Set<Effect>();
 const deferredQueue: (Effect | undefined)[] = [];
 let deferredHead = 0;
 let deferredTail = 0;
+/**
+ * While a watchSignal bridge copies its source into its local signal. A bridge runs inside a loop that is draining the
+ * render effects (runDeferred, or a batch's settleMemos), so its write settles memos and queues its observers for that
+ * loop instead of draining the queue again from inside the write: one nested drain per bridge, with thousands of
+ * bridges on one source (a mouse target each), overflows the stack. Every bridge of a source still updates its local
+ * value before their observers run, as the queue is FIFO.
+ */
+let bridgeWriting = false;
 
 function runDeferred(): void {
   try {
@@ -166,7 +174,7 @@ function flushDerived(): void {
       throw error;
     }
   }
-  if (batchDepth === 0) {
+  if (batchDepth === 0 && !bridgeWriting) {
     runDeferred();
   }
 }
@@ -658,7 +666,14 @@ class WatchNode<T> implements Effect, SignalObserverScope {
 
   fn(): void {
     if (this.source && (!this.active || this.active.get())) {
-      this.local!.set(this.source.get());
+      const value = this.source.get();
+      const outer = bridgeWriting;
+      bridgeWriting = true;
+      try {
+        this.local!.set(value);
+      } finally {
+        bridgeWriting = outer;
+      }
     }
   }
 
