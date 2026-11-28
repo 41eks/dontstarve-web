@@ -45,7 +45,9 @@ export async function checkLightbulbLighting() {
     );
     return pixel[0] + pixel[1] + pixel[2];
   };
-  const baseline = await sample(0);
+  // 2 units from each bulb (x 0 and 5): lit by it but clear of its sprite, whose translucent first frame differs slightly from
+  // later ones under display-colour blending; the checks are about the light.
+  const baseline = await sample(2);
   // A bulb lying in the world lights it; held (RemoveFromScene) it does not.
   const bulbInventory = createPickupInventory();
   const bulbs = new ItemWorldFixture(
@@ -66,13 +68,13 @@ export async function checkLightbulbLighting() {
   await (prefabDisplay(bulbModel) as PrefabDisplay).artLoaded();
   bulbModel.quaternion.copy(camera.quaternion);
   const parameters = getDeclaredLight(bulbModel);
-  const glowing = { near: await sample(0), far: await sample(6) };
+  const glowing = { near: await sample(2), far: await sample(6) };
   bulb.RemoveFromScene();
-  const disabled = await sample(0);
+  const disabled = await sample(2);
   bulb.ReturnToScene();
-  const reenabled = await sample(0);
+  const reenabled = await sample(2);
   bulb.remove();
-  const disposed = await sample(0);
+  const disposed = await sample(2);
   bulbs.dispose();
   bulbInventory.dispose();
   const pickup = fixturePickup(scene, camera, renderer);
@@ -88,7 +90,7 @@ export async function checkLightbulbLighting() {
   );
   const definition = { itemId: 'lightbulb', name: '荧光果', icon: 'missing.tex', count: 1 };
   const failedDrop = await manager.drop(definition, new THREE.Vector3(5, 20, 0), () => false);
-  const failedDropBrightness = await sample(5);
+  const failedDropBrightness = await sample(7);
   await manager.drop(definition, new THREE.Vector3(5, 20, 0), () => true);
   manager.update(0.05, camera.quaternion);
   // The dropped bulb is a billboard; face it to the fixture's top-down camera so the click can hit its art.
@@ -97,7 +99,7 @@ export async function checkLightbulbLighting() {
   await new Promise(resolve => setTimeout(resolve, 0));
   droppedModel.quaternion.copy(camera.quaternion);
   manager.update(0, camera.quaternion);
-  const dropped = await sample(5);
+  const dropped = await sample(7);
   const click = () => {
     const model = manager.reskinTargets[0].transform.model;
     model.updateWorldMatrix(true, true);
@@ -119,14 +121,14 @@ export async function checkLightbulbLighting() {
   click();
   pickup.settle();
   const failedPickupCount = manager.exportRecords().length;
-  const failedPickupBrightness = await sample(5);
+  const failedPickupBrightness = await sample(7);
   const saved = manager.exportRecords()[0];
   pickup.setAllowed(true);
   click();
   pickup.settle();
-  const pickedUp = { count: manager.exportRecords().length, brightness: await sample(5) };
+  const pickedUp = { count: manager.exportRecords().length, brightness: await sample(7) };
   const restored = await manager.spawnFromSave('restored-bulb', definition, new THREE.Vector3(5, 0, 0));
-  const restoredBrightness = await sample(5);
+  const restoredBrightness = await sample(7);
   const restoredLit = !!getDeclaredLight(restored);
   pickup.dispose();
   manager.dispose();

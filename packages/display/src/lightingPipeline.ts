@@ -5,6 +5,18 @@ import { prewarmScene, yieldLoadingFrame } from '@dontstarve-web/animation/prewa
 import type { ColourCube, ColourCubeLayers } from './colourCube';
 import type { DstLocalLighting } from './localLighting';
 
+/** The canvas copy the post-process pass samples: display colour, read as stored. */
+function createSceneTexture(width: number, height: number): THREE.FramebufferTexture {
+  const texture = new THREE.FramebufferTexture(width, height);
+  texture.name = 'DST lighting scene colour';
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  return texture;
+}
+
 const VERTEX_SHADER = /* glsl */ `
   uniform float distortionTime;
   varying vec2 vUv;
@@ -69,8 +81,9 @@ const FRAGMENT_SHADER = /* glsl */ `
 
   void main() {
     vec4 sceneColour = texture2D(sceneTexture, vUv);
-    // DST's ambient values and colour cubes operate in display-colour space.
-    vec3 displayColour = sRGBTransferOETF(vec4(max(sceneColour.rgb, 0.0), 1.0)).rgb;
+    // The scene was drawn to the canvas in display colour (sRGB), as DST draws and blends; the colour cubes operate
+    // there too.
+    vec3 displayColour = sceneColour.rgb;
     // postprocess_distort.ksh precedes colour grading. Its 0.00625 UV orbit
     // affects the edges while the centre stays steady (radii 0.5 / 0.685).
     if (distortionIntensity > 0.0) {
@@ -82,7 +95,7 @@ const FRAGMENT_SHADER = /* glsl */ `
       vec2 distortedUv = clamp(vDistortedUv, halfTexel, vec2(1.0) - halfTexel);
       // Explicit LOD avoids implicit texture derivatives in this per-pixel
       // branch. The scene texture has exactly one mip level.
-      vec3 distorted = sRGBTransferOETF(vec4(max(textureLod(sceneTexture, distortedUv, 0.0).rgb, 0.0), 1.0)).rgb;
+      vec3 distorted = textureLod(sceneTexture, distortedUv, 0.0).rgb;
       displayColour = mix(displayColour, distorted, distortionWeight);
     }
     // World materials already apply ambient + local lighting before composition.
@@ -94,15 +107,18 @@ const FRAGMENT_SHADER = /* glsl */ `
 `;
 
 /**
- * The world's frame: the local lightmap, the world drawn into an offscreen target, then postprocess_distort and
- * postprocess_colourcube to the canvas. The combined cube is re-blended (combine_colour_cubes) by a render effect on
+ * The world's frame: the local lightmap, the world drawn to the canvas, copied into a texture, then
+ * postprocess_distort and postprocess_colourcube back to the canvas. The world is drawn to the canvas because three
+ * writes display colour (sRGB) only there: DST blends translucent art (creep, particles, sprite edges) on display
+ * colour, and a linear offscreen target would blend the same art on linear colour and lose its contrast. The combined cube is re-blended (combine_colour_cubes) by a render effect on
  * the ColourCube's layers, blend and insanity intensity, so only when one of them changes.
  */
 export class LightingPipeline {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly cube: ColourCube;
   private readonly local: DstLocalLighting;
-  private readonly renderTarget: THREE.WebGLRenderTarget;
+  /** The canvas's world, copied before the post-process pass draws over it; rebuilt when the canvas resizes. */
+  private sceneTexture: THREE.FramebufferTexture;
   private readonly bakeTarget: THREE.WebGLRenderTarget;
   private readonly postScene = new THREE.Scene();
   private readonly bakeScene = new THREE.Scene();
@@ -148,20 +164,12 @@ export class LightingPipeline {
       precision: 'highp',
     });
 
-    this.renderTarget = new THREE.WebGLRenderTarget(1, 1, {
-      depthBuffer: true,
-      magFilter: THREE.LinearFilter,
-      minFilter: THREE.LinearFilter,
-    });
-    this.renderTarget.texture.name = 'DST lighting scene colour';
-    this.renderTarget.texture.colorSpace = THREE.NoColorSpace;
-    this.renderTarget.texture.wrapS = THREE.ClampToEdgeWrapping;
-    this.renderTarget.texture.wrapT = THREE.ClampToEdgeWrapping;
+    this.sceneTexture = createSceneTexture(1, 1);
 
     this.material = new THREE.ShaderMaterial({
       name: 'DST ambient and colour cube',
       uniforms: {
-        sceneTexture: { value: this.renderTarget.texture },
+        sceneTexture: { value: this.sceneTexture },
         colourCube: { value: this.bakeTarget.texture },
         lutSize: { value: cubeSize },
         distortionIntensity: { value: 0 },
@@ -191,10 +199,13 @@ export class LightingPipeline {
     );
   }
 
-  private resizeRenderTarget(): void {
+  private resizeSceneTexture(): void {
     this.renderer.getDrawingBufferSize(this.drawingBufferSize);
-    if (this.renderTarget.width !== this.drawingBufferSize.x || this.renderTarget.height !== this.drawingBufferSize.y) {
-      this.renderTarget.setSize(this.drawingBufferSize.x, this.drawingBufferSize.y);
+    const { width, height } = this.sceneTexture.image;
+    if (width !== this.drawingBufferSize.x || height !== this.drawingBufferSize.y) {
+      this.sceneTexture.dispose();
+      this.sceneTexture = createSceneTexture(this.drawingBufferSize.x, this.drawingBufferSize.y);
+      this.material.uniforms.sceneTexture.value = this.sceneTexture;
       this.sceneTexelSize.set(1 / this.drawingBufferSize.x, 1 / this.drawingBufferSize.y);
     }
   }
@@ -220,18 +231,17 @@ export class LightingPipeline {
   /** Compile the actual world/lightmap/post-process variants without drawing the world. */
   async prewarm(scene: THREE.Scene, camera: THREE.Camera, signal?: AbortSignal): Promise<void> {
     signal?.throwIfAborted();
-    this.resizeRenderTarget();
+    this.resizeSceneTexture();
     this.local.prepareScene(scene);
     await this.local.prewarm(this.renderer, signal);
     await yieldLoadingFrame();
     signal?.throwIfAborted();
-    this.renderer.initRenderTarget(this.renderTarget);
     const previousTarget = this.renderer.getRenderTarget();
-    this.renderer.setRenderTarget(this.renderTarget);
+    // The world compiles for the canvas, where it draws.
+    this.renderer.setRenderTarget(null);
     try {
       await prewarmScenePasses(this.renderer, scene, camera, signal);
       await prewarmScene(this.renderer, scene, camera, signal);
-      this.renderer.setRenderTarget(null);
       await prewarmScene(this.renderer, this.postScene, this.postCamera, signal);
     } finally {
       this.renderer.setRenderTarget(previousTarget);
@@ -240,7 +250,7 @@ export class LightingPipeline {
 
   /** The world's frame, with its background colour scaled by the lit ambient. */
   render(scene: THREE.Scene, camera: THREE.Camera, ambient: THREE.Vector3): void {
-    this.resizeRenderTarget();
+    this.resizeSceneTexture();
     this.material.uniforms.distortionTime.value = this.cube.distortionTime;
 
     const originalBackground = scene.background;
@@ -251,7 +261,7 @@ export class LightingPipeline {
       this.litBackground.b *= ambient.z;
       scene.background = this.litBackground.convertSRGBToLinear();
     }
-    this.renderer.setRenderTarget(this.renderTarget);
+    this.renderer.setRenderTarget(null);
     try {
       renderSceneWithPasses(this.renderer, scene, camera, () => {
         this.local.renderLightmap(this.renderer, scene);
@@ -260,13 +270,13 @@ export class LightingPipeline {
     } finally {
       scene.background = originalBackground;
     }
-    this.renderer.setRenderTarget(null);
+    this.renderer.copyFramebufferToTexture(this.sceneTexture);
     this.renderer.render(this.postScene, this.postCamera);
   }
 
   dispose(): void {
     this.cleanups.splice(0).forEach(stop => stop());
-    this.renderTarget.dispose();
+    this.sceneTexture.dispose();
     this.bakeTarget.dispose();
     this.bakeMaterial.dispose();
     this.material.dispose();
