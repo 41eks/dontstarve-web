@@ -53,6 +53,7 @@ export interface InventoryItemInstance {
   DoTaskInTime?(time: number, fn: () => void): unknown;
   /** inventoryitemmoisture:MakeMoistureAtLeast, for an inst with moisture. */
   MakeMoistureAtLeast?(min: number): void;
+  setWet?(wet: boolean): boolean;
 }
 
 /**
@@ -239,9 +240,25 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
     return this.is_landed;
   }
 
+  private moistureEnabled = true;
+
+  /** inventoryitem:EnableMoisture adds or removes the item's moisture tracking. */
+  EnableMoisture(enabled: boolean): void {
+    this.moistureEnabled = enabled;
+    if (!enabled) {
+      this.inst.setWet?.(false);
+    }
+  }
+
+  IsMoistureEnabled(): boolean {
+    return this.moistureEnabled;
+  }
+
   /** inventoryitem:MakeMoistureAtLeast(min). */
   MakeMoistureAtLeast(min: number): void {
-    this.inst.MakeMoistureAtLeast?.(min);
+    if (this.moistureEnabled) {
+      this.inst.MakeMoistureAtLeast?.(min);
+    }
   }
 
   /** inventoryitem:IsHeld(). */

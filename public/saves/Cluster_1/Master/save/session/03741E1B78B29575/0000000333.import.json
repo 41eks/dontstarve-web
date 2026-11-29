@@ -112605,11 +112605,6 @@
         "path": "inventory.items.7",
         "prefab": "pumpkin_bomb",
         "reason": "unknown item"
-      },
-      {
-        "path": "inventory.equip.body",
-        "prefab": "krampus_sack",
-        "reason": "unknown item"
       }
     ],
     "droppedComponents": [
@@ -112641,6 +112636,21 @@
           "beef_record",
           "leader",
           "clothing"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.4",
+        "prefab": "ruinshat",
+        "components": [
+          "armor"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.10",
+        "prefab": "voidcloth_umbrella",
+        "components": [
+          "machine",
+          "fueled"
         ]
       }
     ]

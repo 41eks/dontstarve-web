@@ -112212,8 +112212,8 @@
         "reason": "not equippable in hands"
       },
       {
-        "path": "inventory.equip.body",
-        "prefab": "krampus_sack",
+        "path": "inventory.equip.body.container.1",
+        "prefab": "pumpkin_bomb",
         "reason": "unknown item"
       }
     ],
@@ -112254,6 +112254,20 @@
           "beef_record",
           "leader",
           "clothing"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.4",
+        "prefab": "ruinshat",
+        "components": [
+          "armor"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.10",
+        "prefab": "ice",
+        "components": [
+          "anim"
         ]
       }
     ]

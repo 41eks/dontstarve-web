@@ -112,7 +112,56 @@
           }
         }
       },
-      "equip": {}
+      "equip": {
+        "body": {
+          "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body",
+          "prefab": "krampus_sack",
+          "components": {
+            "container": {
+              "items": {
+                "1": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_0",
+                  "prefab": "bluegem",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                },
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_2",
+                  "prefab": "voidcloth_scythe",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_3",
+                  "prefab": "ruinshat",
+                  "components": {}
+                },
+                "5": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_4",
+                  "prefab": "voidcloth_boomerang",
+                  "components": {}
+                },
+                "6": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_5",
+                  "prefab": "voidclothhat",
+                  "components": {}
+                },
+                "8": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_7",
+                  "prefab": "voidcloth_kit",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "builder": {
       "bufferedBuilds": []

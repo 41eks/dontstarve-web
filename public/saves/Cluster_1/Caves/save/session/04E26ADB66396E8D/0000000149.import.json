@@ -657,6 +657,7 @@
     "hutch_fishbowl",
     "icestaff",
     "jellybean",
+    "krampus_sack",
     "lantern",
     "livinglog",
     "log",
@@ -1413,6 +1414,10 @@
     "jellybean": {
       "source": 2,
       "imported": 2
+    },
+    "krampus_sack": {
+      "source": 1,
+      "imported": 1
     },
     "lantern": {
       "source": 1,
@@ -85958,6 +85963,18 @@
       "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
     },
     {
+      "id": "dst_04E26ADB66396E8D_krampus_sack_id_122976",
+      "prefab": "krampus_sack",
+      "sourceIndex": 1,
+      "sourceId": 122976,
+      "sourcePosition": [
+        392.109,
+        0,
+        499.227
+      ],
+      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
+    },
+    {
       "id": "dst_04E26ADB66396E8D_lantern_id_122983",
       "prefab": "lantern",
       "sourceIndex": 1,
@@ -94124,6 +94141,13 @@
       "quantity": 13,
       "sourceComponents": [
         "stackable"
+      ]
+    },
+    "krampus_sack": {
+      "entities": 1,
+      "quantity": 1,
+      "sourceComponents": [
+        "container"
       ]
     },
     "lantern": {

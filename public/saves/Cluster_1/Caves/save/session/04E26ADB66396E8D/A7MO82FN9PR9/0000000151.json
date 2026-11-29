@@ -142,6 +142,63 @@
         }
       },
       "equip": {
+        "body": {
+          "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body",
+          "prefab": "krampus_sack",
+          "components": {
+            "container": {
+              "items": {
+                "1": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_0",
+                  "prefab": "bluegem",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                },
+                "2": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_1",
+                  "prefab": "monstermeat",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                },
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_2",
+                  "prefab": "voidcloth_scythe",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_3",
+                  "prefab": "heatrock",
+                  "skinname": "heatrock_fantasy",
+                  "components": {
+                    "fueled": {
+                      "fuel": 87.5
+                    }
+                  }
+                },
+                "7": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_6",
+                  "prefab": "lureplantbulb",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                },
+                "9": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_8",
+                  "prefab": "voidclothhat",
+                  "components": {}
+                }
+              }
+            }
+          }
+        },
         "head": {
           "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_head",
           "prefab": "ruinshat",

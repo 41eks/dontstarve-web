@@ -94400,13 +94400,7 @@
       0,
       506.627
     ],
-    "skipped": [
-      {
-        "path": "inventory.equip.body",
-        "prefab": "krampus_sack",
-        "reason": "unknown item"
-      }
-    ],
+    "skipped": [],
     "droppedComponents": [
       {
         "path": "inventory.items.2",
@@ -94460,6 +94454,35 @@
         "components": [
           "lowTemp",
           "temperature"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.2",
+        "prefab": "monstermeat",
+        "components": [
+          "perishable"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.3",
+        "prefab": "voidcloth_scythe",
+        "components": [
+          "finiteuses"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.4",
+        "prefab": "heatrock",
+        "components": [
+          "lowTemp",
+          "temperature"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.9",
+        "prefab": "voidclothhat",
+        "components": [
+          "armor"
         ]
       },
       {

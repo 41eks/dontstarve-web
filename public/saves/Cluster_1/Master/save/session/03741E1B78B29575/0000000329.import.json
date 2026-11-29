@@ -111415,11 +111415,6 @@
     ],
     "skipped": [
       {
-        "path": "inventory.equip.body",
-        "prefab": "krampus_sack",
-        "reason": "unknown item"
-      },
-      {
         "path": "inventory.activeitem",
         "prefab": "chester_eyebone",
         "reason": "unknown item"
@@ -111455,6 +111450,34 @@
           "beef_record",
           "leader",
           "clothing"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.4",
+        "prefab": "ruinshat",
+        "components": [
+          "armor"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.8",
+        "prefab": "green_cap",
+        "components": [
+          "perishable"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.9",
+        "prefab": "froglegs",
+        "components": [
+          "perishable"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.13",
+        "prefab": "voidclothhat",
+        "components": [
+          "armor"
         ]
       }
     ]

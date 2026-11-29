@@ -14,6 +14,7 @@ export interface ItemSlot {
 const DEFAULT_MAX_STACK = 40;
 const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
   backpack: 1,
+  krampus_sack: 1,
   // birds.lua gives live birds an inventoryitem but no stackable.
   crow: 1,
   robin: 1,
@@ -81,7 +82,7 @@ export function inventoryItemMaxStack(itemId: string): number {
 }
 
 export function inventoryItemEquipmentKind(itemId: string): EquipmentKind | undefined {
-  if (itemId === 'backpack' || itemId === 'armorsnurtleshell' || itemId === 'amulet') {
+  if (itemId === 'backpack' || itemId === 'krampus_sack' || itemId === 'armorsnurtleshell' || itemId === 'amulet') {
     return 'body';
   }
   return itemId === 'torch' ||

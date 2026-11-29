@@ -209,6 +209,7 @@ export interface ItemComponents {
   perishable: Perishable;
   equippable?: Equippable<ItemEntity>;
   container?: Container<InventoryStack, ItemEntity, StorageSlot>;
+  waterproofer?: import('../../componets/src/waterproofer').WaterProofer;
   tool?: import('../../componets/src/tool').Tool;
   fertilizer?: import('../../componets/src/fertilizer').Fertilizer;
   bathbomb?: import('../../componets/src/bathbomb').BathBomb;
@@ -353,7 +354,12 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
   }
   private readonly runtime = new Map<string, ItemRuntimeComponent>();
   /** `createItem` makes the insts a backpack loads, through the same SpawnPrefab as this one. */
-  constructor(state: InventoryStack, perishWorld: PerishWorld | undefined, createItem: ItemSpawner) {
+  constructor(
+    state: InventoryStack,
+    perishWorld: PerishWorld | undefined,
+    createItem: ItemSpawner,
+    packSlots = state.itemId === 'backpack' ? BACKPACK_SLOT_COUNT : undefined,
+  ) {
     super(state.itemId, new SpriteState({ name: state.itemId, none: true }));
     this.entityId = state.entityId ?? newItemEntityId();
     this.wetState.set(state.wet ?? false);
@@ -373,7 +379,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
         ? this.freshnessState.get()
         : this.components.perishable.percent.get(),
     );
-    if (this.prefab === 'backpack') {
+    if (packSlots !== undefined) {
       // container:OnLoad's GiveItem: each loaded inst is SpawnPrefab'd, then OnPutInInventory takes it out of the scene.
       const held = (child: ItemEntity) => {
         child.RemoveFromScene();
@@ -387,7 +393,9 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
         (item: InventoryStack) => held(createItem(item.itemId, stackRecord(item))),
         (record: HeldEntityRecord) => held(createItem(record.prefab, record)),
       );
-      container.SetNumSlots(BACKPACK_SLOT_COUNT);
+      container.type = 'pack';
+      container.openlimit = 1;
+      container.SetNumSlots(packSlots);
       container.LoadSnapshot(state.container ?? {});
     }
     this.apply(state);
@@ -454,7 +462,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
       this.components.finiteuses.OnLoad(data.finiteuses);
     }
     if (data.inventoryitemmoisture?.wet) {
-      this.wetState.set(true);
+      this.setWet(true);
     }
     if (data.groundVariant !== undefined) {
       this.variant = data.groundVariant;
@@ -587,7 +595,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
       } else if (state.freshnessPercent !== undefined) {
         this.components.perishable.SetPercent(state.freshnessPercent);
       }
-      this.wetState.set(state.wet ?? false);
+      this.setWet(state.wet ?? false);
     });
   }
 
@@ -658,7 +666,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     }
   }
   setWet(wet: boolean): boolean {
-    if (this.isRemoved || typeof wet !== 'boolean') {
+    if (this.isRemoved || typeof wet !== 'boolean' || (wet && !this.components.inventoryitem.IsMoistureEnabled())) {
       return false;
     }
     this.wetState.set(wet);

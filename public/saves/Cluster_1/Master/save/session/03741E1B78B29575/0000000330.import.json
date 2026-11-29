@@ -111509,8 +111509,8 @@
         "reason": "not equippable in hands"
       },
       {
-        "path": "inventory.equip.body",
-        "prefab": "krampus_sack",
+        "path": "inventory.equip.body.container.11",
+        "prefab": "chester_eyebone",
         "reason": "unknown item"
       }
     ],
@@ -111558,6 +111558,27 @@
         "prefab": "pickaxe_lunarplant",
         "components": [
           "finiteuses"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.4",
+        "prefab": "ruinshat",
+        "components": [
+          "armor"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.8",
+        "prefab": "green_cap",
+        "components": [
+          "perishable"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.13",
+        "prefab": "voidclothhat",
+        "components": [
+          "armor"
         ]
       }
     ]

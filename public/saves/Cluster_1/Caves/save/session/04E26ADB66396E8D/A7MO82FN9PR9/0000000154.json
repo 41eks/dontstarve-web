@@ -127,6 +127,67 @@
         }
       },
       "equip": {
+        "body": {
+          "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body",
+          "prefab": "krampus_sack",
+          "components": {
+            "container": {
+              "items": {
+                "2": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_1",
+                  "prefab": "cutgrass",
+                  "components": {
+                    "stackable": {
+                      "stack": 12
+                    }
+                  }
+                },
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_2",
+                  "prefab": "livinglog",
+                  "components": {
+                    "stackable": {
+                      "stack": 9
+                    }
+                  }
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_3",
+                  "prefab": "ruinshat",
+                  "components": {}
+                },
+                "5": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_4",
+                  "prefab": "voidcloth_boomerang",
+                  "components": {}
+                },
+                "6": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_5",
+                  "prefab": "voidcloth_kit",
+                  "components": {}
+                },
+                "8": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_7",
+                  "prefab": "lunarplant_husk",
+                  "components": {
+                    "stackable": {
+                      "stack": 3
+                    }
+                  }
+                },
+                "9": {
+                  "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_body_8",
+                  "prefab": "log",
+                  "components": {
+                    "stackable": {
+                      "stack": 6
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "head": {
           "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_equip_head",
           "prefab": "lunarplanthat",

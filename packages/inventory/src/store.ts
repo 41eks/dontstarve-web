@@ -724,19 +724,22 @@ export class InventoryStore {
         entityIds.add(item.entityId);
       }
       if (item.container !== undefined) {
+        const slotCount = spec.containerSlots ?? (item.itemId === 'backpack' ? BACKPACK_SLOT_COUNT : undefined);
         if (
-          item.itemId !== 'backpack' ||
-          item.container.slotCount !== BACKPACK_SLOT_COUNT ||
-          item.container.slots.length > BACKPACK_SLOT_COUNT
+          slotCount === undefined ||
+          item.container.slotCount !== slotCount ||
+          item.container.slots.length > slotCount
         ) {
           throw new Error('Invalid item container');
         }
         const keys = new Set<string>();
         for (const { slotKey, item: child } of item.container.slots) {
           if (
-            !/^[0-7]$/.test(slotKey) ||
+            !/^(0|[1-9]\d*)$/.test(slotKey) ||
+            Number(slotKey) >= slotCount ||
             keys.has(slotKey) ||
             child.itemId === 'backpack' ||
+            this.requireItemSpec(child.itemId).containerSlots !== undefined ||
             this.requireItemSpec(child.itemId).canGoInContainer === false
           ) {
             throw new Error('Invalid container slot');
@@ -1512,9 +1515,7 @@ export class InventoryStore {
     }
     const equipped = this.getEntity(equipmentSlotAddress('body'));
     return (
-      equipped?.prefab === 'backpack' &&
-      equipped.components.container?.canbeopened === true &&
-      address.containerId === backpackContainerId(equipped.id)
+      equipped?.components.container?.canbeopened === true && address.containerId === backpackContainerId(equipped.id)
     );
   }
 
@@ -1597,8 +1598,9 @@ export class InventoryStore {
     }
     for (const backpack of backpacks) {
       this.entities.adopt(backpack);
-      backpack.components.container!.slots.forEach((slot, index) => {
-        const address = backpackSlotAddress(backpack.id, index);
+      const container = backpack.components.container!;
+      container.slots.forEach((slot, index) => {
+        const address = backpackSlotAddress(backpack.id, index, container.numslots);
         if (this.registrationByAddress.has(addressKey(address))) {
           return;
         }

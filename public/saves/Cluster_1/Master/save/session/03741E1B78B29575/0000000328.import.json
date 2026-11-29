@@ -111177,11 +111177,6 @@
         "path": "inventory.equip.hands",
         "prefab": "voidcloth_scythe",
         "reason": "not equippable in hands"
-      },
-      {
-        "path": "inventory.equip.body",
-        "prefab": "krampus_sack",
-        "reason": "unknown item"
       }
     ],
     "droppedComponents": [
@@ -111228,6 +111223,20 @@
         "prefab": "voidcloth_scythe",
         "components": [
           "finiteuses"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.4",
+        "prefab": "ruinshat",
+        "components": [
+          "armor"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.13",
+        "prefab": "voidclothhat",
+        "components": [
+          "armor"
         ]
       }
     ]

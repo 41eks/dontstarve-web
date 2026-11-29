@@ -114,20 +114,17 @@ createRenderEffect(() => {
     return;
   }
   shownBodyEquipment = equipment;
-  untrack(() => followBackpack(equipment));
+  untrack(followBackpack);
 });
-function followBackpack(equipment: typeof inventory.bodyEquipment.value): void {
-  const containerId =
-    equipment?.itemId === 'backpack' && equipment.entity ? backpackContainerId(equipment.entity.id) : undefined;
+function followBackpack(): void {
+  const equipped = inventory.getEntity(bodySlotAddress);
+  const container = equipped?.components.container;
+  const containerId = equipped && container?.type === 'pack' ? backpackContainerId(equipped.id) : undefined;
   if (gameUi.backpackPanel.slotContainer?.id !== containerId) {
     gameUi.backpackPanel.close();
   }
-  if (containerId && !gameUi.backpackPanel.slotContainer) {
-    const container = inventory.getEntity(bodySlotAddress)?.components.container;
-    if (!container) {
-      return;
-    }
-    gameUi.backpackPanel.open({ containerId, slotCount: container.numslots, title: '背包' });
+  if (containerId && equipped && container && !gameUi.backpackPanel.slotContainer) {
+    gameUi.backpackPanel.open({ containerId, slotCount: container.numslots, prefab: equipped.prefab });
     gameUi.backpackPanel.bindContainer(container.slots, inventorySlotItem);
   }
 }

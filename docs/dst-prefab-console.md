@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-11-29 补充 `krampus_sack`。`prefabs/krampus_sack.lua` 注册物品 prefab，装备在身体槽，`containers.lua` 的循环为 14 个槽。重导入 `Cluster_65` 恢复了 11 个玩家快照的已装备背包和包内物品，以及洞穴快照 `0000000149` 中的 1 个地面背包。
+
 2026-11-28 补充 `rock_avocado_bush` 读档导入：`prefabs/rock_avocado_bush.lua` 的 `rock_avocado_bush` 此前已接入 `c_spawn`（见 2026-10-14），本次接入源存档导入：`on_save` 的 `burning`（燃烧时写 `true`）和组件的 `growable`（`stage` 1～4、`time`、`sleeptime`）、`pickable`（`picked`、`cycles_left`／`max_cycles`）、`witherable`（`withered`、`restore_cycles` 等）随存档保存；`lunarhailbuildup`（`SetLunarHailBuildupAmountSmall`，未移植）校验后丢弃。`Cluster_65` 最新地表快照 `0000000333` 有 36 条（全部导入，含 17 条枯萎、若干已采／贫瘠），洞穴没有。另把 bank／build、clip、四阶段再生时长等运行数据改为从生成的 schema 读取。同日补 `rock_avocado_fruit_sprout_sapling`（芽部署后的幼苗，`prefabs/rock_avocado_fruit.lua`）：`timer.grow`（`5 * day_time = 1500` 秒）→ `saplingTimer` 随存档导入，计时器已触发、空记录的重载后重新起满计时器；`Cluster_65` 洞穴快照各有 1 株（空记录）。
 
 2026-11-27 补充 `tentacle_pillar`：`prefabs/tentacle_pillar.lua` 以 `Prefab("tentacle_pillar", fn, assets, prefabs)`、`Prefab("tentacle_pillar_atrium", atrium_fn, assets, prefabs)` 注册两个 ID；`fn` 没有 `inventoryitem`，原版可 `c_spawn("tentacle_pillar")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("tentacle_pillar")` 拒绝。`fn` 使用 `anim/tentacle_pillar.zip` 的 bank `tentaclepillar`、build `tentacle_pillar`，`idle` 循环。存档字段：`OnSave` 的 `overtaken`（`inst.overtaken` 为真时写 `overtaken = true`）和 `health:OnSave` 的当前血量（源只有 `health`，项目 `Health` 总写 `health`／`maxhealth`）；`teleporter:OnSave` 的 `{ target, items }` 校验后丢弃（配对未移植）。`Cluster_65` 洞穴快照 `0000000145` 有 10 根（全部 750 血，`teleporter.target` 已配对），导入 10 根；地表快照没有。同文件的 `tentacle_pillar_atrium`，以及触手柱臂 `tentacle_pillar_arm`（`tentacle_arm.lua`）、触手柱孔 `tentacle_pillar_hole`（`tentacle_pillar_hole.lua`）未移植。
@@ -210,6 +212,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `feather_canary` | 可生成 | 可入栏 | `prefabs/feathers.lua:47` |
 | `torch` | 可生成 | 可入栏 | `prefabs/torch.lua:445` |
 | `backpack` | 可生成；项目支持 `c_spawn("backpack")` | 特殊持有，不能进普通格 | `prefabs/backpack.lua:268`；地面地图图标为 `backpack.png`，拾取／装备后隐藏；`c_save()` 与读档保留身份、位置和容器状态 |
+| `krampus_sack` | 可生成；项目支持 `c_spawn("krampus_sack")` | 源 `cangoincontainer = false`，是身体装备；项目支持 `c_give("krampus_sack", count)` | `prefabs/krampus_sack.lua:68`、`containers.lua:1061`。容器由 2 列 × 7 行组成，内含物品按 `container.items` 的一基格号保存，皮肤按 `skinname` 保存 |
 | `amulet` | 可生成；`c_spawn("amulet")` | 可入栏（`c_give("amulet")`），装备于身体槽 | `prefabs/amulet.lua` 的红色护符；地面 `amulets/redamulet`，穿戴 `torso_amulets` 的 `redamulet`（皮肤 `amulet_red_heart` / `occulteye` / `relic` / `rose`）；幽灵作祟后经 `respawnfromghost` 进入 `amulet_rebirth`，护符被消耗 |
 | `armorsnurtleshell` | 可生成；`c_spawn("armorsnurtleshell")` | 可入栏（`c_give("armorsnurtleshell")`），装备于身体槽 | `prefabs/armor_snurtleshell.lua`；地面与穿戴均为 `armor_slurtleshell` build（`swap_body_tall`），缩壳动画在 `player_slurtle_armor.zip`；穿上后右键物品槽触发 `USEITEM`，播放 `shell_enter` → `shell_idle`，`blocked` 事件播放 `shell_hit` |
 | `bernie_inactive` | 可生成 | 可入栏 | `prefabs/bernie_inactive.lua:272` |

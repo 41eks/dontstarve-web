@@ -35,8 +35,8 @@ export function equipmentSlotAddress(kind: EquipmentKind): SlotAddress {
   return { containerId: PLAYER_EQUIPMENT_CONTAINER_ID, slotKey: kind };
 }
 
-export function backpackSlotAddress(entityId: string, index: number): SlotAddress {
-  if (!Number.isInteger(index) || index < 0 || index >= BACKPACK_SLOT_COUNT) {
+export function backpackSlotAddress(entityId: string, index: number, slotCount = BACKPACK_SLOT_COUNT): SlotAddress {
+  if (!Number.isInteger(index) || index < 0 || index >= slotCount) {
     throw new RangeError(`Invalid backpack slot index: ${index}`);
   }
   return { containerId: backpackContainerId(entityId), slotKey: String(index) };

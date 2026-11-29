@@ -4400,6 +4400,30 @@
         "verticalOffset": 0.2
       }
     },
+    "krampus_sack": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/krampus_sack.lua",
+      "name": "坎普斯背包",
+      "icon": "krampus_sack.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "backpack.zip",
+      "buildArchives": [
+        "swap_krampus_sack.zip"
+      ],
+      "bank": "backpack1",
+      "animation": "anim",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "krampus_sack_basket": "dynamic/krampus_sack_basket.zip",
+        "krampus_sack_garden": "dynamic/krampus_sack_garden.zip",
+        "krampus_sack_voidbag": "dynamic/krampus_sack_voidbag.zip"
+      },
+      "floater": {
+        "size": "med",
+        "verticalOffset": 0.1,
+        "scale": 0.65
+      }
+    },
     "bernie_inactive": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/bernie_inactive.lua",
       "name": "伯尼",
@@ -12113,6 +12137,24 @@
       "itemId": "icestaff",
       "name": "倒钩冰魔杖",
       "icon": "icestaff_rw_swamp.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "krampus_sack_basket": {
+      "itemId": "krampus_sack",
+      "name": "锁链篮子",
+      "icon": "krampus_sack_basket.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "krampus_sack_garden": {
+      "itemId": "krampus_sack",
+      "name": "觅食袋",
+      "icon": "krampus_sack_garden.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "krampus_sack_voidbag": {
+      "itemId": "krampus_sack",
+      "name": "虚空袋",
+      "icon": "krampus_sack_voidbag.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "lantern_crystal": {
