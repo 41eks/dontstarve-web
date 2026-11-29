@@ -141,20 +141,20 @@
 }
 
 .cook-pot-panel__cook {
+  --container-button-unit: calc(var(--inventory-slot-layout-size) / 64);
+
   position: absolute;
   left: var(--chest-art-origin-x, 50%);
-  /* buttoninfo.position.y is the button's centre; the CSS box is placed by its top edge, about 20 source px higher. */
-  top: calc(
-    var(--chest-art-origin-y, 50%) + (var(--container-button-y, 165) - 20) / 64 * var(--inventory-slot-layout-size)
-  );
-  transform: translateX(-50%);
-  padding: 5px 16px;
+  top: calc(var(--chest-art-origin-y, 50%) + var(--container-button-y) * var(--container-button-unit));
+  width: max-content;
+  transform: translate(-50%, -50%);
+  padding: calc(6 * var(--container-button-unit)) calc(19 * var(--container-button-unit));
   border: 2px solid #251a10;
   border-radius: 5px;
   background: #9a7447;
   color: #f4dfb6;
   font:
-    700 18px/1.2 system-ui,
+    700 calc(21 * var(--container-button-unit)) / 1.2 system-ui,
     sans-serif;
   cursor: pointer;
 }
