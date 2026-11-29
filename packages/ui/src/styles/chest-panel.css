@@ -155,9 +155,19 @@
 }
 
 .backpack-panel {
-  /* controls.lua containerroot_side uses the right anchor and the default HUD size (5). */
-  --container-scale: 0.925;
+  /* controls.lua: widget.pos is in containerroot_side's units at the default HUD size (5). */
+  --default-hud-scale: 0.925;
+  --container-hud-scale: var(--default-hud-scale);
   --container-hud-anchor-x: 100%;
-  --container-hud-unit: calc(var(--hud-unit) * var(--container-scale));
+  --container-hud-unit: calc(var(--hud-unit) * var(--container-hud-scale));
+  /* ContainerWidget:SetScale(.6) applies around widget.pos to the art and slot positions. */
+  --container-scale: calc(var(--container-hud-scale) * 0.6);
   --container-layout-unit: var(--hud-unit);
+}
+
+@supports (transform: scale(calc(1px / 1px))) {
+  .backpack-panel {
+    /* frontend.lua GetHUDScale also increases the scale on sufficiently large viewports. */
+    --container-hud-scale: calc(var(--default-hud-scale) * max(1, min(100vw / 1920px, 100vh / 1200px)));
+  }
 }
