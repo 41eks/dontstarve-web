@@ -20,13 +20,15 @@
 }
 
 .chest-panel {
-  --container-panel-scale: 0.675;
-  --storage-slot-size: calc(var(--inventory-slot-layout-size) * 0.75 / var(--container-panel-scale));
+  --container-scale: 0.675;
+  --storage-slot-size: calc(var(--inventory-slot-layout-size) * 0.75 / var(--container-scale));
 
   position: fixed;
   z-index: 55;
-  left: calc(50% + var(--container-hud-x, 0) * var(--hud-unit));
-  top: calc(50% - var(--container-hud-y, 200) * var(--hud-unit));
+  left: calc(
+    var(--container-hud-anchor-x, 50%) + var(--container-hud-x, 0) * var(--container-hud-unit, var(--hud-unit))
+  );
+  top: calc(50% - var(--container-hud-y, 200) * var(--container-hud-unit, var(--hud-unit)));
   width: max-content;
   padding: 7px;
   border: 4px solid #21180f;
@@ -41,7 +43,7 @@
   /* widget.pos places the animation origin, which may differ from the centre of its canvas. */
   transform-origin: var(--chest-art-origin-x, 50%) var(--chest-art-origin-y, 50%);
   transform: translate(calc(-1 * var(--chest-art-origin-x, 50%)), calc(-1 * var(--chest-art-origin-y, 50%)))
-    scale(var(--container-panel-scale));
+    scale(var(--container-scale));
   user-select: none;
   -webkit-user-select: none;
 }
@@ -75,8 +77,10 @@
 }
 
 .animated-chest-panel {
-  width: calc(var(--chest-art-width, 5.75) * var(--inventory-slot-layout-size));
-  height: calc(var(--chest-art-height, 5.4) * var(--inventory-slot-layout-size));
+  --container-layout-unit: calc(var(--inventory-slot-layout-size) / 64);
+
+  width: calc(var(--chest-art-width, 368) * var(--container-layout-unit));
+  height: calc(var(--chest-art-height, 345.6) * var(--container-layout-unit));
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -94,8 +98,8 @@
 
 .animated-chest-panel .chest-panel__slots {
   position: absolute;
-  left: calc(var(--chest-art-origin-x, 50%) + var(--storage-offset-x, 0) * var(--inventory-slot-layout-size));
-  top: calc(var(--chest-art-origin-y, 50%) + var(--storage-offset-y, 0) * var(--inventory-slot-layout-size));
+  left: calc(var(--chest-art-origin-x, 50%) + var(--storage-offset-x, 0) * var(--container-layout-unit));
+  top: calc(var(--chest-art-origin-y, 50%) + var(--storage-offset-y, 0) * var(--container-layout-unit));
   grid-template-columns: repeat(var(--storage-columns, 3), var(--storage-slot-size));
   column-gap: var(--storage-column-gap, 0);
   row-gap: var(--storage-row-gap, 0);
@@ -106,7 +110,7 @@
   visibility: hidden;
 }
 
-.animated-chest-panel.is-opening .chest-panel__slots,
+.animated-chest-panel.is-opening:not(.backpack-panel) .chest-panel__slots,
 .animated-chest-panel.is-opening .chest-panel__close,
 .animated-chest-panel.is-closing .chest-panel__close {
   visibility: hidden;
@@ -115,7 +119,7 @@
 .cook-pot-panel {
   --container-hud-x: 200;
   --container-hud-y: 0;
-  --container-panel-scale: 0.75;
+  --container-scale: 0.75;
 }
 
 .cook-pot-panel:not(.has-slot-grid) .chest-panel__slots {
@@ -151,18 +155,9 @@
 }
 
 .backpack-panel {
-  top: 50%;
-  left: auto;
-  right: 8px;
-  transform: translateY(-50%) scale(0.75);
-  transform-origin: right center;
-}
-
-.backpack-panel .chest-panel__slots {
-  /* containers.lua: centres (-162, 114), (-87, 114), with 75px steps.
-     Source art uses 64px slots; compensate separately for panel scaling. */
-  left: calc(var(--chest-art-origin-x) - 124.5 / 64 * var(--inventory-slot-layout-size));
-  top: calc(var(--chest-art-origin-y) - 1.5 / 64 * var(--inventory-slot-layout-size));
-  grid-template-columns: repeat(2, var(--inventory-slot-layout-size));
-  gap: calc(11 / 64 * var(--inventory-slot-layout-size));
+  /* controls.lua containerroot_side uses the right anchor and the default HUD size (5). */
+  --container-scale: 0.925;
+  --container-hud-anchor-x: 100%;
+  --container-hud-unit: calc(var(--hud-unit) * var(--container-scale));
+  --container-layout-unit: var(--hud-unit);
 }

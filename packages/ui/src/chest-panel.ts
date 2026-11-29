@@ -233,8 +233,8 @@ export class DstChestPanelElement extends AssetElement {
         this.dataAsset(`anim/${this.panelArchive}`),
         ({ width, height, originX, originY }) => {
           panel.classList.remove('is-loading');
-          panel.style.setProperty('--chest-art-width', String(width / 64));
-          panel.style.setProperty('--chest-art-height', String(height / 64));
+          panel.style.setProperty('--chest-art-width', String(width));
+          panel.style.setProperty('--chest-art-height', String(height));
           panel.style.setProperty('--chest-art-origin-x', `${(originX / width) * 100}%`);
           panel.style.setProperty('--chest-art-origin-y', `${(originY / height) * 100}%`);
         },
@@ -258,15 +258,15 @@ export class DstChestPanelElement extends AssetElement {
       const { x, y, columnSpacing, rowSpacing } = this.slotGrid;
       const rows = Math.ceil(this.container.slots.length / this.columns);
       // Centre the grid at Lua's slot centres, relative to the animation origin.
-      panel.style.setProperty('--storage-offset-x', String((x + ((this.columns - 1) * columnSpacing) / 2) / 64));
-      panel.style.setProperty('--storage-offset-y', String((-y + ((rows - 1) * rowSpacing) / 2) / 64));
+      panel.style.setProperty('--storage-offset-x', String(x + ((this.columns - 1) * columnSpacing) / 2));
+      panel.style.setProperty('--storage-offset-y', String(-y + ((rows - 1) * rowSpacing) / 2));
       panel.style.setProperty(
         '--storage-column-gap',
-        `calc(${columnSpacing} / 64 * var(--inventory-slot-layout-size) - var(--storage-slot-size))`,
+        `calc(${columnSpacing} * var(--container-layout-unit) - var(--storage-slot-size))`,
       );
       panel.style.setProperty(
         '--storage-row-gap',
-        `calc(${rowSpacing} / 64 * var(--inventory-slot-layout-size) - var(--storage-slot-size))`,
+        `calc(${rowSpacing} * var(--container-layout-unit) - var(--storage-slot-size))`,
       );
     } else {
       for (const name of ['--storage-offset-x', '--storage-offset-y', '--storage-column-gap', '--storage-row-gap']) {
