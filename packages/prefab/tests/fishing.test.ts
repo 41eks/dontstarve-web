@@ -10,7 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Fishable } from '../../componets/src/fishable';
 import { configureFishingRodEntity } from '../src/fishingrod';
 import { equipmentSlotAddress } from '../../inventory/src/addresses';
-import { inventoryItemEquipmentKind, inventoryItemMaxStack } from '../../inventory/src/slots';
+import { inventoryItemMaxStack } from '../../inventory/src/slots';
 import { PlayerController } from '../../stategraphs/src/playercontroller';
 import { collectEquippedItemActions } from '../../stategraphs/src/componentactions';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
@@ -169,7 +169,6 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     expect(done()).toBe(true);
   };
   try {
-    expect(inventoryItemEquipmentKind('fishingrod')).toBe('hand');
     expect(inventoryItemMaxStack('fishingrod')).toBe(1);
     expect(GROUND_ITEM_DEFINITIONS.fishingrod.skinArchives).toHaveProperty('fishingrod_sword');
     expect(findActionEntity(pond)!.hasTag('fishable')).toBe(true);

@@ -17,7 +17,7 @@ import { playerInst, createPlayer, type PlayerInstance } from '../../../tests/fi
 import { GroundItemAssets, GROUND_ITEM_DEFINITIONS } from '../src/groundItems';
 import { createGroundItemVisual } from '../../../tests/fixtures/groundItemVisual';
 import type { WorldContext } from '../src/worldContext';
-import { inventoryItemEquipmentKind, inventoryItemMaxStack } from '../../inventory/src/slots';
+import { inventoryItemMaxStack } from '../../inventory/src/slots';
 import { PlaySound } from '../src/sound';
 import { createEquipmentExistenceState } from '../../signals/src';
 import { testItem } from '../../../tests/fixtures/testInventory';
@@ -81,7 +81,6 @@ it('loads original ground and separate equipped art, visible skins and hidden eq
       animation: 'idle',
       atlas: 'images/inventoryimages.xml',
     });
-    expect(inventoryItemEquipmentKind('shovel')).toBe('hand');
     expect(inventoryItemMaxStack('goldenshovel')).toBe(1);
     const anim = new AnimState();
     const owner = { AnimState: anim, PushEvent() {} };

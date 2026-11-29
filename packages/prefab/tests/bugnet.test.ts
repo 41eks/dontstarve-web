@@ -9,7 +9,7 @@ import { overrideArchives } from '../../../tests/fixtures/animStateFixture';
 import { GROUND_ITEM_DEFINITIONS } from '../src/groundItems';
 import { createGroundItemVisual } from '../../../tests/fixtures/groundItemVisual';
 import { playerInst, createPlayer, type PlayerInstance } from '../../../tests/fixtures/playerVisual';
-import { inventoryItemEquipmentKind, inventoryItemMaxStack } from '../../inventory/src/slots';
+import { inventoryItemMaxStack } from '../../inventory/src/slots';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { testItem } from '../../../tests/fixtures/testInventory';
 
@@ -41,7 +41,6 @@ describe('original bugnet assets and Wilson action', () => {
   it('uses the source ground pose, hand swap and skin builds', async () => {
     useRealAssets();
     expect(inventoryItemMaxStack('bugnet')).toBe(1);
-    expect(inventoryItemEquipmentKind('bugnet')).toBe('hand');
     const ground = await createGroundItemVisual('bugnet');
     const meshes: THREE.Mesh[] = [];
     ground.model.traverse(object => {

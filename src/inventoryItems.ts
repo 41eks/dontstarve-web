@@ -42,7 +42,6 @@ import { INVENTORY_ITEM_DISPLAY_SPECS } from '../packages/ui/src/inventory-items
 import { INVENTORY_SKIN_SPECS } from '../packages/ui/src/categories/shared';
 import {
   type ItemEntity,
-  inventoryItemEquipmentKind,
   inventoryItemMaxStack,
   BACKPACK_SLOT_COUNT,
   type InventoryItemSpec,
@@ -83,8 +82,8 @@ function withTradable(
 
 export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> = {
   ...Object.fromEntries(
-    Object.entries(INVENTORY_ITEM_DISPLAY_SPECS).map(([itemId, display]) => {
-      const equippable = inventoryItemEquipmentKind(itemId);
+    Object.entries(INVENTORY_ITEM_DISPLAY_SPECS).map(([itemId, display]): [string, InventoryItemSpec] => {
+      const handEquipment = getHandEquipmentDefinition(itemId)?.definition;
       return [
         itemId,
         {
@@ -128,18 +127,17 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                               ? configureIceEntity
                                               : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
                                                 ? configureBurnableItemEntity
-                                                : getHandEquipmentDefinition(itemId)
+                                                : handEquipment
                                                   ? configureEquipmentEntity
                                                   : undefined,
           ),
-          ...(getHandEquipmentDefinition(itemId)?.definition.maxUses === undefined
-            ? {}
-            : { maxUses: getHandEquipmentDefinition(itemId)!.definition.maxUses }),
-          ...(getHandEquipmentDefinition(itemId)?.definition.useStep === undefined
-            ? {}
-            : { useStep: getHandEquipmentDefinition(itemId)!.definition.useStep }),
-          ...(itemId === 'backpack' ? { canGoInContainer: false, containerSlots: BACKPACK_SLOT_COUNT } : {}),
-          ...(itemId === ARMORSNURTLESHELL_ID ? { maxArmor: ARMORSNURTLESHELL } : {}),
+          ...(handEquipment ? { equippable: 'hand' } : {}),
+          ...(handEquipment?.maxUses === undefined ? {} : { maxUses: handEquipment.maxUses }),
+          ...(handEquipment?.useStep === undefined ? {} : { useStep: handEquipment.useStep }),
+          ...(itemId === 'backpack'
+            ? { equippable: 'body', canGoInContainer: false, containerSlots: BACKPACK_SLOT_COUNT }
+            : {}),
+          ...(itemId === ARMORSNURTLESHELL_ID ? { equippable: 'body', maxArmor: ARMORSNURTLESHELL } : {}),
           ...(itemId === 'mole' ? { perishTime: MOLE_PERISH_TIME, creatureState: 'mole' as const } : {}),
           ...(itemId === 'lightflier'
             ? { perishTime: LIGHTFLIER_PERISH_TIME, creatureState: 'lightflier' as const }
@@ -147,21 +145,18 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           ...(itemId === PHONOGRAPH_ID ? { holds: { itemId: RECORD_ID, slots: 1 } } : {}),
           ...(itemId === 'butterfly' ? { creatureState: 'butterfly' as const } : {}),
           ...(itemId === 'farm_plow_item' ? { maxUses: 4 } : {}),
-          ...(itemId === AMULET_ID ? { maxUses: REDAMULET_USES } : {}),
+          ...(itemId === AMULET_ID ? { equippable: 'body', maxUses: REDAMULET_USES } : {}),
           ...(itemId === PANFLUTE_ID ? { maxUses: PANFLUTE_USES } : {}),
           ...(isLightStaff(itemId) ? { maxUses: LIGHT_STAFF_USES[itemId] } : {}),
           ...(itemId === 'torch' ? { maxFuel: TORCH_FUEL } : {}),
           ...(itemId === HEATROCK_ID ? { maxFuel: HEATROCK_FUEL, savesTemperature: true as const } : {}),
-          ...(getHandEquipmentDefinition(itemId)?.definition.maxFuel === undefined
-            ? {}
-            : { maxFuel: getHandEquipmentDefinition(itemId)!.definition.maxFuel }),
+          ...(handEquipment?.maxFuel === undefined ? {} : { maxFuel: handEquipment.maxFuel }),
           ...(Object.hasOwn(PERISHABLE_FOODS, itemId)
             ? {
                 perishTime: PERISHABLE_FOODS[itemId].perishTime,
                 perishReplacement: PERISHABLE_FOODS[itemId].replacement,
               }
             : {}),
-          ...(equippable === undefined ? {} : { equippable }),
         },
       ];
     }),

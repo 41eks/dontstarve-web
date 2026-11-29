@@ -24,7 +24,7 @@ import { playerInst, createPlayer, type PlayerInstance } from '../../../tests/fi
 import { GroundItemAssets, GROUND_ITEM_DEFINITIONS } from '../src/groundItems';
 import { createGroundItemVisual } from '../../../tests/fixtures/groundItemVisual';
 import type { WorldContext } from '../src/worldContext';
-import { inventoryItemEquipmentKind, inventoryItemMaxStack } from '../../inventory/src/slots';
+import { inventoryItemMaxStack } from '../../inventory/src/slots';
 import { PlaySound } from '../src/sound';
 
 vi.mock('../src/sound', () => ({
@@ -82,7 +82,6 @@ it('resolves both source ground builds, the separate golden held build and invis
       animation: 'idle',
       atlas: 'images/inventoryimages2.xml',
     });
-    expect(inventoryItemEquipmentKind('farm_hoe')).toBe('hand');
     expect(inventoryItemMaxStack('golden_farm_hoe')).toBe(1);
     const anim = new AnimState();
     const owner = { AnimState: anim, PushEvent() {} };

@@ -10,7 +10,7 @@ import { TurfMap, WORLD_TILES } from '../src/turfMap';
 import { GROUND_ITEM_DEFINITIONS } from '../src/groundItems';
 import { createGroundItemVisual } from '../../../tests/fixtures/groundItemVisual';
 import { playerInst, createPlayer, type PlayerInstance } from '../../../tests/fixtures/playerVisual';
-import { inventoryItemEquipmentKind, inventoryItemMaxStack } from '../../inventory/src/slots';
+import { inventoryItemMaxStack } from '../../inventory/src/slots';
 import { drawGround, layerGeometry, layerMeshes } from '../../../tests/fixtures/groundDisplayFixture';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 
@@ -37,7 +37,6 @@ describe('pitchfork source art and TERRAFORM timing', () => {
   it.each(['pitchfork'] as PitchforkTool[])(
     'loads %s ground, held and skinned art and digs at frame 25 once',
     async tool => {
-      expect(inventoryItemEquipmentKind(tool)).toBe('hand');
       expect(inventoryItemMaxStack(tool)).toBe(1);
       const ground = await createGroundItemVisual(tool);
       const mesh = ground.model.children[0].children[0].children[0] as THREE.Mesh;

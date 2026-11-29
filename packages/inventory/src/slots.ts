@@ -1,6 +1,6 @@
 import { createSignal, readonlySignal, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { ItemEntity } from './entity';
-import type { EquipmentKind, InventoryItemSpec, InventoryStack } from './types';
+import type { InventoryItemSpec, InventoryStack } from './types';
 
 export interface ItemSlot {
   readonly entity: ReadonlySignal<ItemEntity | null>;
@@ -78,40 +78,6 @@ const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
 
 export function inventoryItemMaxStack(itemId: string): number {
   return ITEM_MAX_STACKS[itemId] ?? DEFAULT_MAX_STACK;
-}
-
-export function inventoryItemEquipmentKind(itemId: string): EquipmentKind | undefined {
-  if (itemId === 'backpack' || itemId === 'armorsnurtleshell' || itemId === 'amulet') {
-    return 'body';
-  }
-  return itemId === 'torch' ||
-    itemId === 'lantern' ||
-    itemId === 'yellowstaff' ||
-    itemId === 'opalstaff' ||
-    itemId === 'greenstaff' ||
-    itemId === 'firestaff' ||
-    itemId === 'telestaff' ||
-    itemId === 'orangestaff' ||
-    itemId === 'icestaff' ||
-    itemId === 'trident' ||
-    itemId === 'bugnet' ||
-    itemId === 'fishingrod' ||
-    itemId === 'hammer' ||
-    itemId === 'nightsword' ||
-    itemId === 'pickaxe' ||
-    itemId === 'goldenpickaxe' ||
-    itemId === 'axe' ||
-    itemId === 'goldenaxe' ||
-    itemId === 'moonglassaxe' ||
-    itemId === 'pitchfork' ||
-    itemId === 'goldenpitchfork' ||
-    itemId === 'reskin_tool' ||
-    itemId === 'farm_hoe' ||
-    itemId === 'golden_farm_hoe' ||
-    itemId === 'shovel' ||
-    itemId === 'goldenshovel'
-    ? 'hand'
-    : undefined;
 }
 
 export class InventorySlot implements ItemSlot {

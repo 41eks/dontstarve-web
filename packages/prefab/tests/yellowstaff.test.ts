@@ -9,7 +9,7 @@ import {
 } from '../src/staff_castinglight';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { createPlayer, playerInst } from '../../../tests/fixtures/playerVisual';
-import { inventoryItemEquipmentKind, inventoryItemMaxStack } from '../../inventory/src/slots';
+import { inventoryItemMaxStack } from '../../inventory/src/slots';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabDisplayGroup } from '../../display/src';
 import * as THREE from 'three';
@@ -23,7 +23,6 @@ describe('yellowstaff source lighting', () => {
     expect(dwarfStarLight(10)).toMatchObject({ radius: 36 });
     expect(dwarfStarLight(10).intensity).toBeCloseTo(0.7);
     expect(dwarfStarLight(20).radius).toBeCloseTo(33);
-    expect(inventoryItemEquipmentKind('yellowstaff')).toBe('hand');
     expect(inventoryItemMaxStack('yellowstaff')).toBe(1);
   });
 

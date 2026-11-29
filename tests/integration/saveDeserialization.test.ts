@@ -1,45 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
-import definitions from '../../packages/prefab/src/definitions.json' with { type: 'json' };
-import { INVENTORY_ITEM_DISPLAY_SPECS } from '../../packages/ui/src/inventory-items';
-import {
-  INVENTORY_RECIPES,
-  INVENTORY_RECIPE_SKINS,
-  INVENTORY_SKIN_SPECS,
-} from '../../packages/ui/src/categories/shared';
-import { inventoryItemEquipmentKind, inventoryItemMaxStack } from '../../packages/inventory/src';
-import { deserializeSave, type SaveCatalog } from '../../src/save/deserialize';
-import { TORCH_FUEL } from '../../packages/prefab/src/torch';
+import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
 import { savedInventoryOf } from '../../src/save/inventoryState';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 import { TurfMap } from '../../packages/prefab/src/turfMap';
 
-const catalog: SaveCatalog = {
-  items: Object.fromEntries(
-    Object.entries(INVENTORY_ITEM_DISPLAY_SPECS).map(([id, spec]) => [
-      id,
-      {
-        ...spec,
-        maxStack: inventoryItemMaxStack(id),
-        equippable: inventoryItemEquipmentKind(id),
-        ...(id === 'farm_plow_item' ? { maxUses: 4 } : {}),
-        ...(id === 'torch' ? { maxFuel: TORCH_FUEL } : {}),
-      },
-    ]),
-  ),
-  skins: INVENTORY_SKIN_SPECS,
-  recipes: INVENTORY_RECIPES,
-  recipeSkins: INVENTORY_RECIPE_SKINS,
-  buildings: definitions.animatedBuildings,
-  walls: Object.keys(definitions.walls),
-};
-
 function parse(data: unknown = initialWorld) {
-  return deserializeSave(JSON.stringify(data), catalog);
+  return deserializeSave(JSON.stringify(data), SAVE_CATALOG);
 }
 
 describe('save JSON deserialization', () => {
+  it('validates saved equipment against the item specs for each slot', () => {
+    const equip = {
+      hands: { id: 'hand-item', prefab: 'torch', components: {} },
+      body: { id: 'body-item', prefab: 'amulet', components: {} },
+      head: { id: 'head-item', prefab: 'strawhat', components: {} },
+    };
+    const { local } = initialWorld.players;
+    const data = {
+      ...initialWorld,
+      players: { ...initialWorld.players, local: { ...local, inventory: { ...local.inventory, equip } } },
+    };
+    expect(parse(data).players.local.inventory.equip).toEqual(equip);
+
+    equip.hands.prefab = 'backpack';
+    expect(() => parse(data)).toThrow('item cannot be equipped in hands');
+  });
+
   it('loads and exports more than 10000 entities in one prefab group while validating the last record', () => {
     const data = structuredClone(initialWorld);
     data.world.entities.fireflies = Array.from({ length: 10_001 }, (_, i) => ({
@@ -159,9 +147,9 @@ describe('save JSON deserialization', () => {
   });
 
   it('rejects malformed JSON and nonfinite numbers rather than coercing them', () => {
-    expect(() => deserializeSave('{', catalog)).toThrow('invalid JSON');
+    expect(() => deserializeSave('{', SAVE_CATALOG)).toThrow('invalid JSON');
     const text = JSON.stringify(initialWorld).replace(/"elapsedSeconds":[^,}]+/, '"elapsedSeconds":1e999');
-    expect(() => deserializeSave(text, catalog)).toThrow('nonfinite number');
+    expect(() => deserializeSave(text, SAVE_CATALOG)).toThrow('nonfinite number');
   });
 
   it('accepts saved state only where the item spec or the prefab declaration has it', () => {

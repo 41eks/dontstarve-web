@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { LANTERN_FUEL } from '../src/lantern';
-import { inventoryItemEquipmentKind, inventoryItemMaxStack } from '../../inventory/src/slots';
+import { inventoryItemMaxStack } from '../../inventory/src/slots';
 import { equipmentSlotAddress, inventorySlotAddress } from '../../inventory/src';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -75,7 +75,6 @@ describe('lantern fuel', () => {
     const { inventory, pushed, world, overlay } = lanternOwner();
     const slot = inventorySlotAddress(0),
       hand = equipmentSlotAddress('hand');
-    expect(inventoryItemEquipmentKind('lantern')).toBe('hand');
     expect(inventoryItemMaxStack('lantern')).toBe(1);
     expect(inventory.add('lantern', 1)).toBe(true);
     const entity = inventory.getEntity(slot)!,
