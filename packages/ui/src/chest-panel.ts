@@ -18,6 +18,7 @@ export interface OpenChestOptions {
   panelArchive?: string;
   columns?: number;
   singleItems?: boolean;
+  hudPosition?: BuildingContainerDefinition['hudPosition'];
   slotGrid?: BuildingContainerDefinition['slotGrid'];
   /** widget.slotbg, when the container gives its slots their own background. */
   slotBackground?: BuildingContainerDefinition['slotBackground'];
@@ -34,6 +35,7 @@ export class DstChestPanelElement extends AssetElement {
   private panelTitle = '箱子';
   private panelArchive = 'ui_chest_3x3.zip';
   private columns = 3;
+  private hudPosition?: BuildingContainerDefinition['hudPosition'];
   private slotGrid?: BuildingContainerDefinition['slotGrid'];
   private slotBackground?: BuildingContainerDefinition['slotBackground'];
   private button?: BuildingContainerDefinition['button'];
@@ -137,6 +139,7 @@ export class DstChestPanelElement extends AssetElement {
     this.panelTitle = options.title ?? '箱子';
     this.panelArchive = options.panelArchive ?? this.defaultPanelArchive;
     this.columns = options.columns ?? this.defaultColumns;
+    this.hudPosition = options.hudPosition;
     this.slotGrid = options.slotGrid;
     this.slotBackground = options.slotBackground;
     this.button = options.button;
@@ -250,6 +253,9 @@ export class DstChestPanelElement extends AssetElement {
     panel.hidden = !active;
     panel.classList.remove('is-opening', 'is-closing', 'is-loading');
     panel.style.setProperty('--storage-columns', String(this.columns));
+    panel.classList.toggle('hud-anchored', this.hudPosition !== undefined);
+    panel.style.setProperty('--container-hud-x', this.hudPosition ? String(this.hudPosition.x) : '');
+    panel.style.setProperty('--container-hud-y', this.hudPosition ? String(this.hudPosition.y) : '');
     panel.classList.toggle('has-slot-grid', this.slotGrid !== undefined);
     // The canvas carries per-clip dataset state, so each opening starts from a fresh one.
     const canvas = document.createElement('canvas');

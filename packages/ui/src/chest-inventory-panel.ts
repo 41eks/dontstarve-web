@@ -44,7 +44,7 @@ export interface ChestInventoryPanelOptions {
   camera: THREE.Camera;
   canvas: Pick<HTMLCanvasElement, 'getBoundingClientRect'>;
   player: THREE.Object3D;
-  /** The anchor follows the world's player positions, which are published once per 60 active frames. */
+  /** Projected anchors update when the world publishes player positions. */
   getWatchWorldContent: GetWatchWorldContent;
   toItem?: (item: ItemEntity) => SlotItem;
   /** The player closed the panel: the owner closes the model's container. */
@@ -74,9 +74,16 @@ export function createChestInventoryPanel(
   element.addEventListener('game:container-button', pressButton);
 
   const update = () => {
-    if (!openModel || !openModel.visible || (!element.slotContainer && !element.isClosing)) {
+    const hudAnchored = typeof panelAnchor === 'object';
+    if (!openModel || (!hudAnchored && !openModel.visible) || (!element.slotContainer && !element.isClosing)) {
       if (!element.hidden) {
         element.hidden = true;
+      }
+      return;
+    }
+    if (hudAnchored) {
+      if (element.hidden) {
+        element.hidden = false;
       }
       return;
     }
@@ -180,6 +187,7 @@ export function createChestInventoryPanel(
         slotCount: container.slotCount,
         columns: container.columns,
         panelArchive: container.panelArchive,
+        hudPosition: typeof panelAnchor === 'object' ? panelAnchor : undefined,
         slotGrid: container.slotGrid,
         singleItems: container.singleItems,
         slotBackground: container.slotBackground,

@@ -69,8 +69,8 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 `stewer.lua` 的 `OnSave` 形状：`stewer.product`、`done: true` 或 `remainingtime`，以及 `ingredient_prefabs`／`chef_id`；
 收获后的锅只留 `ingredient_prefabs`，读档时忽略。Light、腐坏、`cookingpot_open`／`cookpot` 循环／`cook_pot_craft` 声音未移植。
 应用已接入制作放置、`c_spawn("cookpot")` 和存档恢复；支持 8 个皮肤 ID。靠近后点击锅会播放
-`cooking_pre_loop`，并在锅右侧显示 4 个竖向的 `PreparedFoodSlot`，每格最多 1 个
-物品，背景取自 `images/hud2.xml` 的 `preparedfood_slot.tex`。再次点击或走远会关闭
+`cooking_pre_loop`，面板的动画原点位于 HUD 中心右侧 200 个 UI 单位，随 HUD 比例缩放。面板内有 4 个竖向的
+`PreparedFoodSlot`，每格最多 1 个物品，背景取自 `images/hud2.xml` 的 `preparedfood_slot.tex`。再次点击或走远会关闭
 面板并回到 `idle_empty`；槽位内容随存档保存和恢复。面板的烹饪按钮经
 `PlaceableBuildingPlacement.performContainerAction()` 对打开的实体执行 `ACTIONS.COOK`。
 

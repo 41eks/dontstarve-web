@@ -1,9 +1,11 @@
 :host {
+  --hud-unit: min(100vw / 1280, 100vh / 720, 1.25px);
+
   /*
    * The inventory bar's on-screen slot (W = 68 at Inv's 0.6 under the proportional HUD scale) before the panels'
    * 0.75 scale.
    */
-  --inventory-slot-layout-size: calc(68 * 0.6 / 0.75 * min(100vw / 1280, 100vh / 720, 1.25px));
+  --inventory-slot-layout-size: calc(68 * 0.6 / 0.75 * var(--hud-unit));
 
   display: contents;
 }
@@ -114,6 +116,16 @@
 
   transform: translateY(-50%) scale(0.75);
   transform-origin: left center;
+}
+
+.chest-panel.hud-anchored {
+  --storage-slot-size: var(--inventory-slot-layout-size);
+
+  left: calc(50% + var(--container-hud-x) * var(--hud-unit));
+  top: calc(50% - var(--container-hud-y) * var(--hud-unit));
+  /* widget.pos places the animation origin, which may differ from the centre of its canvas. */
+  transform-origin: var(--chest-art-origin-x, 50%) var(--chest-art-origin-y, 50%);
+  transform: translate(calc(-1 * var(--chest-art-origin-x, 50%)), calc(-1 * var(--chest-art-origin-y, 50%))) scale(0.75);
 }
 
 .cook-pot-panel:not(.has-slot-grid) .chest-panel__slots {

@@ -116,7 +116,7 @@ it.each(['treasurechest'] as const)(
   },
 );
 
-it('anchors the cook pot panel beside the player and dispatches its button as the opener', async () => {
+it('uses the cook pot HUD offset and dispatches its button as the opener', async () => {
   expect(containerPanelAnchor('treasurechest')).toBe('player-top');
   expect(containerPanelAnchor('mushroom_light2')).toBe('building-right');
   class ContainerPanel extends EventTarget {
@@ -138,8 +138,9 @@ it('anchors the cook pot panel beside the player and dispatches its button as th
   try {
     const { createContainerPanels } = await import('../../src/containerPanels');
     const cookPotPanel = new ContainerPanel();
+    const playerpositions = createSignal<THREE.Vector3[]>([]);
     const world = {
-      playerpositions: createSignal<THREE.Vector3[]>([]),
+      playerpositions,
       scheduler: {},
     } as unknown as WorldContentEnvironment;
     const playerEntity = prefabInstance<PlayerInstance>(withEntity(player, 'wilson'))!;
@@ -170,12 +171,21 @@ it('anchors the cook pot panel beside the player and dispatches its button as th
           panelArchive: 'ui_cookpot_1x4.zip',
           columns: 1,
           slotCount: 4,
+          hudPosition: { x: 200, y: 0 },
           slotGrid: { x: 0, y: 108, columnSpacing: 0, rowSpacing: 72 },
         }),
       );
-      const centre = new THREE.Vector3(0, 0, 0).project(camera);
-      expect(cookPotPanel.setAnchor.mock.lastCall![0]).toBeGreaterThan((centre.x + 1) * 400);
+      expect(cookPotPanel.hidden).toBe(false);
+      camera.position.set(8, 6, 0);
+      camera.updateMatrixWorld();
+      display.model.visible = false;
+      player.position.x = 1;
+      playerpositions.set([player.position.clone()]);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(cookPotPanel.setAnchor).not.toHaveBeenCalled();
+      expect(cookPotPanel.hidden).toBe(false);
 
+      display.model.visible = true;
       cookPotPanel.dispatchEvent(
         new CustomEvent('game:container-button', { detail: { containerId: 'world:cookpot:pot' } }),
       );

@@ -88,6 +88,7 @@
         "columns": 1,
         "singleItems": true,
         "panelArchive": "ui_cookpot_1x4.zip",
+        "hudPosition": { "x": 200, "y": 0 },
         "slotGrid": {
           "x": 0,
           "y": 108,
