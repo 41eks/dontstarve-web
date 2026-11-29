@@ -15,11 +15,12 @@ import {
 } from '../../packages/prefab/src/containers';
 import { MakeBuildingContainer } from '../../packages/prefab/src/building';
 import { DefaultBurntStructureFn } from '../../packages/prefab/src/standardcomponents';
-import type { PrefabWorldContext } from '../../packages/prefab/src/worldContext';
+import type { PrefabWorldContext, WorldContext } from '../../packages/prefab/src/worldContext';
 import { withEntity } from '../fixtures/entityFixture';
-import { PLAYER_COLLIDER_RADIUS } from '../../packages/prefab/src/player_common';
+import { PLAYER_COLLIDER_RADIUS, type PlayerInstance } from '../../packages/prefab/src/player_common';
 import { createChestInventoryPanel } from '../../packages/ui/src/chest-inventory-panel';
 import type { DstChestPanelElement } from '../../packages/ui/src/chest-panel';
+import type { GameUiElements } from '../../packages/ui/src';
 
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
 const player = new THREE.Group();
@@ -115,38 +116,72 @@ it.each(['treasurechest'] as const)(
   },
 );
 
-it('places a panel beside the player where the container declares it', () => {
+it('anchors the cook pot panel beside the player and dispatches its button as the opener', async () => {
   expect(containerPanelAnchor('treasurechest')).toBe('player-top');
   expect(containerPanelAnchor('mushroom_light2')).toBe('building-right');
-  const setAnchor = vi.fn();
-  const element = Object.assign(new EventTarget(), {
-    hidden: true,
-    isClosing: false,
-    slotContainer: undefined as { id: string } | undefined,
-    setAnchor,
+  class ContainerPanel extends EventTarget {
+    hidden = true;
+    isClosing = false;
+    slotContainer?: { id: string };
+    readonly setAnchor = vi.fn();
+    bindContainer() {}
     open({ containerId }: { containerId: string }) {
       this.slotContainer = { id: containerId };
-    },
+    }
     close() {
       this.slotContainer = undefined;
-    },
-  });
-  const world = {
-    playerpositions: createSignal<THREE.Vector3[]>([]),
-    scheduler: {},
-  } as unknown as WorldContentEnvironment;
-  const controller = createChestInventoryPanel(element as unknown as DstChestPanelElement, {
-    camera,
-    canvas,
-    player,
-    closeContainer: vi.fn(),
-    getWatchWorldContent: (key, registerCleanup, options) => getWatchWorldContent(key, registerCleanup, world, options),
-  });
-  const pot = new THREE.Group();
-  controller.open(pot, 'cookpot', { containerId: 'world:cookpot:pot', slots: [] });
-  const centre = new THREE.Vector3(0, 0, 0).project(camera);
-  expect(setAnchor.mock.lastCall![0]).toBeGreaterThan((centre.x + 1) * 400);
-  controller.dispose();
+    }
+  }
+
+  vi.stubGlobal('HTMLElement', EventTarget);
+  vi.stubGlobal('document', { baseURI: 'http://game.test/' });
+  try {
+    const { createContainerPanels } = await import('../../src/containerPanels');
+    const cookPotPanel = new ContainerPanel();
+    const world = {
+      playerpositions: createSignal<THREE.Vector3[]>([]),
+      scheduler: {},
+    } as unknown as WorldContentEnvironment;
+    const playerEntity = prefabInstance<PlayerInstance>(withEntity(player, 'wilson'))!;
+    const { instance, display } = createEmptyEntity('cookpot');
+    instance.entityId = 'pot';
+    const container = (instance.components.container = createBuildingContainer('cookpot', instance));
+    const gameUi = {
+      chestPanel: new ContainerPanel(),
+      cookPotPanel,
+      iceBoxPanel: new ContainerPanel(),
+    } as unknown as Pick<GameUiElements, 'chestPanel' | 'cookPotPanel' | 'iceBoxPanel'>;
+    const panels = createContainerPanels({
+      gameUi,
+      view: { camera, player, renderer: { domElement: canvas } as unknown as WorldContext['renderer'] },
+      inventory: { setStorageAccessible: vi.fn() },
+      playerEntity,
+      inventorySlotItem: vi.fn(),
+      getWatchWorldContent: (key, registerCleanup, options) =>
+        getWatchWorldContent(key, registerCleanup, world, options),
+    });
+    const performContainerAction = vi.fn(() => true);
+    panels.bindActions({ performContainerAction });
+    try {
+      container.Open(playerEntity);
+      panels.onContainerInteraction({ buildId: 'cookpot', model: display.model, isOpen: true });
+      const centre = new THREE.Vector3(0, 0, 0).project(camera);
+      expect(cookPotPanel.setAnchor.mock.lastCall![0]).toBeGreaterThan((centre.x + 1) * 400);
+
+      cookPotPanel.dispatchEvent(
+        new CustomEvent('game:container-button', { detail: { containerId: 'world:cookpot:pot' } }),
+      );
+      expect(performContainerAction).toHaveBeenCalledExactlyOnceWith(display.model, 'COOK', playerEntity);
+    } finally {
+      panels.dispose();
+      container.dispose();
+      playerEntity.remove();
+      instance.remove();
+      display.dispose();
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 it('closes the panel of a burnt building through its container, after dropping the contents', () => {

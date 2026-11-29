@@ -5,7 +5,7 @@ import type { PlayerInstance } from '@dontstarve-web/prefab/player_common';
 import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { createChestInventoryPanel, type GameUiEventMap, type mountGameUi, type SlotItem } from '@dontstarve-web/ui';
-import type { PlaceableBuildingInteractionChange } from './placeableBuilding';
+import type { PlaceableBuildingInteractionChange, PlaceableBuildingPlacement } from './placeableBuilding';
 
 interface ContainerPanelOptions {
   gameUi: Pick<ReturnType<typeof mountGameUi>, 'chestPanel' | 'cookPotPanel' | 'iceBoxPanel'>;
@@ -64,9 +64,11 @@ export function createContainerPanels({
         inventory.setStorageAccessible(containerId, isOpen);
       }
     },
-    bindActions(dispatcher: Parameters<typeof chest.bindActions>[0]): void {
+    bindActions(dispatcher: Pick<PlaceableBuildingPlacement, 'performContainerAction'>): void {
       for (const panel of panels) {
-        panel.bindActions(dispatcher);
+        panel.bindActions({
+          performContainerAction: (model, action) => dispatcher.performContainerAction(model, action, playerEntity),
+        });
       }
     },
     dispose(): void {

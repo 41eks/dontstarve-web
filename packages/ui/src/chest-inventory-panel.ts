@@ -35,9 +35,9 @@ export interface ChestInventoryPanelController {
   dispose(): void;
 }
 
-/** widget.buttoninfo.fn: BufferedAction(doer, inst, ACTIONS[action]):Do() on the open container's entity. */
+/** Dispatch the open container's widget.buttoninfo action through the application. */
 export interface ContainerActionDispatcher {
-  performContainerAction(model: THREE.Object3D, action: ContainerButtonAction, doer: object): boolean;
+  performContainerAction(model: THREE.Object3D, action: ContainerButtonAction): boolean;
 }
 
 export interface ChestInventoryPanelOptions {
@@ -69,7 +69,7 @@ export function createChestInventoryPanel(
     if (!openModel || !openButton || element.slotContainer?.id !== containerId) {
       return;
     }
-    actions?.performContainerAction(openModel, openButton, player);
+    actions?.performContainerAction(openModel, openButton);
   };
   element.addEventListener('game:container-button', pressButton);
 
