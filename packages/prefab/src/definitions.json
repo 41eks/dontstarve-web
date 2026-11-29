@@ -87,6 +87,13 @@
         "slotCount": 4,
         "columns": 1,
         "singleItems": true,
+        "panelArchive": "ui_cookpot_1x4.zip",
+        "slotGrid": {
+          "x": 0,
+          "y": 108,
+          "columnSpacing": 0,
+          "rowSpacing": 72
+        },
         "button": {
           "action": "COOK",
           "text": "烹饪",

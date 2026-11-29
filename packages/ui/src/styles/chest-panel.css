@@ -43,22 +43,11 @@
   display: none;
 }
 
-.chest-panel header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 5px;
-}
-
-.chest-panel h2 {
-  margin: 0;
-  color: inherit;
-  font:
-    700 16px/1.2 system-ui,
-    sans-serif;
-}
-
 .chest-panel__close {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--inventory-slot-layout-size) * 0.25);
+  right: calc(var(--inventory-slot-layout-size) * 0.4);
   width: 24px;
   height: 24px;
   padding: 0;
@@ -79,6 +68,9 @@
 }
 
 .animated-chest-panel {
+  /* Compensate for the panel's additional 90% scale so slots match the inventory bar. */
+  --storage-slot-size: calc(var(--inventory-slot-layout-size) / 0.9);
+
   transform: translate(-50%, calc(-100% - 10px)) scale(0.675);
   width: calc(var(--chest-art-width, 5.75) * var(--inventory-slot-layout-size));
   height: calc(var(--chest-art-height, 5.4) * var(--inventory-slot-layout-size));
@@ -97,24 +89,11 @@
   pointer-events: none;
 }
 
-.animated-chest-panel header {
-  position: absolute;
-  z-index: 2;
-  top: calc(var(--inventory-slot-layout-size) * 0.25);
-  right: calc(var(--inventory-slot-layout-size) * 0.4);
-  margin: 0;
-}
-
-.animated-chest-panel h2 {
-  display: none;
-}
-
 .animated-chest-panel .chest-panel__slots {
   position: absolute;
   left: calc(var(--chest-art-origin-x, 50%) + var(--storage-offset-x, 0) * var(--inventory-slot-layout-size));
   top: calc(var(--chest-art-origin-y, 50%) + var(--storage-offset-y, 0) * var(--inventory-slot-layout-size));
-  /* Keep slots at inventory-bar size within the panel's 90% scale. */
-  grid-template-columns: repeat(var(--storage-columns, 3), calc(var(--inventory-slot-layout-size) / 0.9));
+  grid-template-columns: repeat(var(--storage-columns, 3), var(--storage-slot-size));
   column-gap: var(--storage-column-gap, 0);
   row-gap: var(--storage-row-gap, 0);
   transform: translate(-50%, -50%);
@@ -125,18 +104,19 @@
 }
 
 .animated-chest-panel.is-opening .chest-panel__slots,
-.animated-chest-panel.is-opening header,
-.animated-chest-panel.is-closing header {
+.animated-chest-panel.is-opening .chest-panel__close,
+.animated-chest-panel.is-closing .chest-panel__close {
   visibility: hidden;
 }
 
 .cook-pot-panel {
+  --storage-slot-size: var(--inventory-slot-layout-size);
+
   transform: translateY(-50%) scale(0.75);
   transform-origin: left center;
 }
 
 .cook-pot-panel:not(.has-slot-grid) .chest-panel__slots {
-  grid-template-columns: var(--inventory-slot-layout-size);
   row-gap: calc(var(--inventory-slot-layout-size) / 8);
 }
 

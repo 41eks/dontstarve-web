@@ -35,7 +35,7 @@ export class DstCookPotPanelElement extends DstChestPanelElement {
     return 'cook-pot-panel';
   }
   protected override get showCloseButton(): boolean {
-    return true;
+    return this.buttonInfo?.action === 'INCINERATE';
   }
 
   override close(): void {

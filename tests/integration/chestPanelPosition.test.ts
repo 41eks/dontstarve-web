@@ -125,9 +125,9 @@ it('anchors the cook pot panel beside the player and dispatches its button as th
     slotContainer?: { id: string };
     readonly setAnchor = vi.fn();
     bindContainer() {}
-    open({ containerId }: { containerId: string }) {
+    readonly open = vi.fn(({ containerId }: { containerId: string }) => {
       this.slotContainer = { id: containerId };
-    }
+    });
     close() {
       this.slotContainer = undefined;
     }
@@ -165,6 +165,14 @@ it('anchors the cook pot panel beside the player and dispatches its button as th
     try {
       container.Open(playerEntity);
       panels.onContainerInteraction({ buildId: 'cookpot', model: display.model, isOpen: true });
+      expect(cookPotPanel.open).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          panelArchive: 'ui_cookpot_1x4.zip',
+          columns: 1,
+          slotCount: 4,
+          slotGrid: { x: 0, y: 108, columnSpacing: 0, rowSpacing: 72 },
+        }),
+      );
       const centre = new THREE.Vector3(0, 0, 0).project(camera);
       expect(cookPotPanel.setAnchor.mock.lastCall![0]).toBeGreaterThan((centre.x + 1) * 400);
 

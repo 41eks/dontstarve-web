@@ -229,15 +229,10 @@ export class DstChestPanelElement extends AssetElement {
       <style>${slotStyles}\n${styles}</style>
       <section class="chest-panel animated-chest-panel ${this.panelModifierClass}" hidden>
         <canvas class="chest-panel__background" aria-hidden="true"></canvas>
-        <header>
-          <h2></h2>
-          ${this.showCloseButton ? '<button class="chest-panel__close" type="button">×</button>' : ''}
-        </header>
         <div class="chest-panel__slots" role="group"></div>
       </section>
     `;
     const panel = root.querySelector<HTMLElement>('.chest-panel')!;
-    panel.querySelector('.chest-panel__close')?.addEventListener('click', () => this.close());
     this.panel = panel;
     this.buildPanel(panel);
     return panel;
@@ -261,6 +256,7 @@ export class DstChestPanelElement extends AssetElement {
     canvas.className = 'chest-panel__background';
     canvas.setAttribute('aria-hidden', 'true');
     panel.querySelector('.chest-panel__background')!.replaceWith(canvas);
+    panel.querySelector('.chest-panel__close')?.remove();
     const grid = this.slotsElement;
     grid.replaceChildren();
     if (active) {
@@ -298,11 +294,11 @@ export class DstChestPanelElement extends AssetElement {
       panel.style.setProperty('--storage-offset-y', String((-y + ((rows - 1) * rowSpacing) / 2) / 64));
       panel.style.setProperty(
         '--storage-column-gap',
-        `calc((${columnSpacing} / 64 - 1 / 0.9) * var(--inventory-slot-layout-size))`,
+        `calc(${columnSpacing} / 64 * var(--inventory-slot-layout-size) - var(--storage-slot-size))`,
       );
       panel.style.setProperty(
         '--storage-row-gap',
-        `calc((${rowSpacing} / 64 - 1 / 0.9) * var(--inventory-slot-layout-size))`,
+        `calc(${rowSpacing} / 64 * var(--inventory-slot-layout-size) - var(--storage-slot-size))`,
       );
     } else {
       for (const name of ['--storage-offset-x', '--storage-offset-y', '--storage-column-gap', '--storage-row-gap']) {
@@ -310,8 +306,15 @@ export class DstChestPanelElement extends AssetElement {
       }
     }
     panel.setAttribute('aria-label', this.panelTitle);
-    panel.querySelector('.chest-panel__close')?.setAttribute('aria-label', `关闭${this.panelTitle}`);
-    panel.querySelector('h2')!.textContent = this.panelTitle;
+    if (this.showCloseButton) {
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'chest-panel__close';
+      close.textContent = '×';
+      close.setAttribute('aria-label', `关闭${this.panelTitle}`);
+      close.addEventListener('click', () => this.close());
+      panel.append(close);
+    }
     grid.setAttribute('aria-label', `${this.panelTitle}物品`);
     this.container.slots.forEach((slot, index) => {
       const renderer = createSlotRenderer({
