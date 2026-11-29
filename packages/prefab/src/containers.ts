@@ -77,7 +77,7 @@ export interface BuildingContainerDefinition {
   singleItems: boolean;
   panelArchive?: string;
   /** Lua widget.pos relative to the proportional HUD centre, with positive Y pointing up. */
-  hudPosition?: { x: number; y: number };
+  hudPosition: { x: number; y: number };
   /** Lua widget.slotpos grid, in source UI pixels with positive Y pointing up. */
   slotGrid?: { x: number; y: number; columnSpacing: number; rowSpacing: number };
   /** widget.slotbg: every slot's background image. */
@@ -100,13 +100,6 @@ export interface ContainerButtonInfo {
   /** buttoninfo.position.y, in source UI pixels with positive Y pointing up. */
   y: number;
 }
-
-/** The Lua HUD offset when configured, or a projected scene anchor for other panels. */
-export type ContainerPanelAnchor =
-  | NonNullable<BuildingContainerDefinition['hudPosition']>
-  | 'player-top'
-  | 'player-right'
-  | 'building-right';
 
 export const STORAGE_BUILDING_IDS = [
   'treasurechest',
@@ -144,17 +137,6 @@ function containerButtonInfo(prefab: string, { action, text, validfn, y }: RawBu
     throw new Error(`${prefab}: unsupported container button ${action} / ${validfn}`);
   }
   return { action, text, validfn, y };
-}
-
-const PANEL_ANCHORS: Partial<Record<StorageBuildingId, ContainerPanelAnchor>> = {
-  dragonflyfurnace: 'player-right',
-  mushroom_light: 'building-right',
-  mushroom_light2: 'building-right',
-};
-
-export function containerPanelAnchor(prefab: StorageBuildingId): ContainerPanelAnchor {
-  const container = definitions.animatedBuildings[prefab].container;
-  return 'hudPosition' in container ? container.hudPosition : (PANEL_ANCHORS[prefab] ?? 'player-top');
 }
 
 export function buildingContainerId(prefab: StorageBuildingId, entityId: string): string {

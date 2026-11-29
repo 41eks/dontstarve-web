@@ -110,7 +110,7 @@ build 从 DST `databundles/anim_dynamic.zip` 提取，`.dyn` 文件原样复制�
 `dontstarve/wilson/chest_open` / `chest_close`；`icebox.ts` 同样播放
 `dontstarve/common/icebox_open` / `icebox_close`。创建实例时预加载共享音频，
 点击开关及走远自动关闭均在动画开始时播放一次，恢复存档时不重放开关声。
-应用的箱子面板跟随玩家头顶，背景使用 `anim/ui_chest_3x3.zip`，打开和关闭时
+箱子面板的动画原点位于 HUD 中心上方 200 个 UI 单位，背景使用 `anim/ui_chest_3x3.zip`，打开和关闭时
 分别播放背景的 `open` / `close`，关闭动画完成后才隐藏面板。
 制作时选择的箱子皮肤会映射到 `${import.meta.env.BASE_URL}dst/data/anim/dynamic/`
 下对应的 DST build，并在预览、放置及后续开关动画中保持不变。

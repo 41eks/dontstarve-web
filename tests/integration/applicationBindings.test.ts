@@ -170,7 +170,9 @@ it('routes container events before scene binding and releases the scene subscrip
       s.options.updateCursor,
     );
     for (const panel of s.panels) {
-      expect(panel.bindActions).toHaveBeenCalledWith(s.scene.buildingPlacement);
+      expect(panel.bindActions).toHaveBeenCalledExactlyOnceWith({
+        performContainerAction: expect.any(Function),
+      });
     }
     const slot = inventorySlotAddress(0);
     received.mock.calls[0][0]([{ slot, itemId: 'rocks', delta: 2 }], { x: 4, y: 0, z: 3 });

@@ -3,7 +3,7 @@ import type { InventoryStore, ItemEntity } from '@dontstarve-web/inventory';
 import type { ScreenProjection } from '@dontstarve-web/display';
 import { PLAYER_COLLIDER_RADIUS, type PlayerInstance } from '@dontstarve-web/prefab/player_common';
 import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
-import type { EventEmitter, GetWatchWorldContent } from '@dontstarve-web/signals';
+import type { EventEmitter } from '@dontstarve-web/signals';
 import type { PlayerActionEvents, PlayerLocomotor } from '@dontstarve-web/stategraphs';
 import { createFollowText, type mountGameUi, type SlotItem } from '@dontstarve-web/ui';
 import { registerFrontTask } from './animate';
@@ -26,7 +26,6 @@ interface ApplicationBindingsOptions {
   actionEvents: EventEmitter<PlayerActionEvents>;
   isActionInterrupting: () => boolean;
   updateCursor: () => void;
-  getWatchWorldContent: GetWatchWorldContent;
   turfMap: typeof turfMap;
 }
 

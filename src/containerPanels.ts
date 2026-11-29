@@ -1,28 +1,23 @@
 import type { InventoryStore, ItemEntity } from '@dontstarve-web/inventory';
+import type { Object3D } from 'three';
 import { buildingContainerId, isStorageBuildingId } from '@dontstarve-web/prefab/containers';
 import { prefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import type { PlayerInstance } from '@dontstarve-web/prefab/player_common';
-import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { createChestInventoryPanel, type GameUiEventMap, type mountGameUi, type SlotItem } from '@dontstarve-web/ui';
 import type { PlaceableBuildingInteractionChange, PlaceableBuildingPlacement } from './placeableBuilding';
 
 interface ContainerPanelOptions {
   gameUi: Pick<ReturnType<typeof mountGameUi>, 'chestPanel' | 'cookPotPanel' | 'iceBoxPanel'>;
-  view: Pick<WorldContext, 'camera' | 'renderer' | 'player'>;
   inventory: Pick<InventoryStore, 'setStorageAccessible'>;
   playerEntity: PlayerInstance;
   inventorySlotItem: (entity: ItemEntity) => SlotItem;
-  getWatchWorldContent: GetWatchWorldContent;
 }
 
 export function createContainerPanels({
   gameUi: { chestPanel, cookPotPanel, iceBoxPanel },
-  view: { camera, renderer, player },
   inventory,
   playerEntity,
   inventorySlotItem,
-  getWatchWorldContent,
 }: ContainerPanelOptions) {
   const elements = [chestPanel, cookPotPanel, iceBoxPanel] as const;
   const onPanelClose = ({ detail: { containerId } }: GameUiEventMap['game:chest-close']) =>
@@ -32,13 +27,9 @@ export function createContainerPanels({
   }
 
   const panelOptions = {
-    camera,
-    canvas: renderer.domElement,
-    player,
-    getWatchWorldContent,
     toItem: inventorySlotItem,
     // Close the instance for the doer RUMMAGE opened it with.
-    closeContainer: (model: WorldContext['player']) => prefabInstance(model)?.components.container?.Close(playerEntity),
+    closeContainer: (model: Object3D) => prefabInstance(model)?.components.container?.Close(playerEntity),
   };
   const chest = createChestInventoryPanel(chestPanel, panelOptions);
   const cookPot = createChestInventoryPanel(cookPotPanel, panelOptions);

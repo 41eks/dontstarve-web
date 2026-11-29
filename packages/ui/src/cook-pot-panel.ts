@@ -28,9 +28,6 @@ export class DstCookPotPanelElement extends DstChestPanelElement {
   protected override get backgroundAtlas(): string {
     return 'images/hud2.xml';
   }
-  protected override get anchorPlacement(): 'beside' {
-    return 'beside';
-  }
   protected override get panelModifierClass(): string {
     return 'cook-pot-panel';
   }

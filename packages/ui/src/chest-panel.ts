@@ -46,10 +46,6 @@ export class DstChestPanelElement extends AssetElement {
   private closing = false;
   private stopContainerSignal?: () => void;
 
-  get isClosing(): boolean {
-    return this.closing;
-  }
-
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
@@ -74,10 +70,6 @@ export class DstChestPanelElement extends AssetElement {
   protected get backgroundAtlas(): string | undefined {
     return undefined;
   }
-  /** `above` centres the panel over the anchor; `beside` places it to the anchor's right. */
-  protected get anchorPlacement(): 'above' | 'beside' {
-    return 'above';
-  }
   protected get panelModifierClass(): string {
     return '';
   }
@@ -91,35 +83,6 @@ export class DstChestPanelElement extends AssetElement {
 
   private get slotsElement(): HTMLElement {
     return this.panel!.querySelector<HTMLElement>('.chest-panel__slots')!;
-  }
-
-  setAnchor(clientX: number, clientY: number): void {
-    const panelBounds = this.panel?.getBoundingClientRect();
-    const panelWidth = panelBounds?.width || 160;
-    const panelHeight = panelBounds?.height || 210;
-    const viewportMargin = 8;
-    const panelGap = 10;
-    if (this.anchorPlacement === 'beside') {
-      this.style.setProperty(
-        '--chest-panel-anchor-x',
-        `${Math.max(viewportMargin, Math.min(window.innerWidth - panelWidth - viewportMargin, clientX + panelGap))}px`,
-      );
-      this.style.setProperty(
-        '--chest-panel-anchor-y',
-        `${Math.max(
-          panelHeight / 2 + viewportMargin,
-          Math.min(window.innerHeight - panelHeight / 2 - viewportMargin, clientY),
-        )}px`,
-      );
-      return;
-    }
-    const minX = panelWidth / 2 + viewportMargin;
-    const maxX = Math.max(minX, window.innerWidth - minX);
-    const minY = panelHeight + panelGap + viewportMargin;
-    const maxY = Math.max(minY, window.innerHeight - viewportMargin);
-
-    this.style.setProperty('--chest-panel-anchor-x', `${Math.min(maxX, Math.max(minX, clientX))}px`);
-    this.style.setProperty('--chest-panel-anchor-y', `${Math.min(maxY, Math.max(minY, clientY))}px`);
   }
 
   open(options: OpenChestOptions): void {
@@ -253,7 +216,6 @@ export class DstChestPanelElement extends AssetElement {
     panel.hidden = !active;
     panel.classList.remove('is-opening', 'is-closing', 'is-loading');
     panel.style.setProperty('--storage-columns', String(this.columns));
-    panel.classList.toggle('hud-anchored', this.hudPosition !== undefined);
     panel.style.setProperty('--container-hud-x', this.hudPosition ? String(this.hudPosition.x) : '');
     panel.style.setProperty('--container-hud-y', this.hudPosition ? String(this.hudPosition.y) : '');
     panel.classList.toggle('has-slot-grid', this.slotGrid !== undefined);

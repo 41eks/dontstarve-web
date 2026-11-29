@@ -64,7 +64,8 @@
         "slotCount": 9,
         "columns": 3,
         "singleItems": false,
-        "panelArchive": "ui_chest_3x3.zip"
+        "panelArchive": "ui_chest_3x3.zip",
+        "hudPosition": { "x": 0, "y": 200 }
       }
     },
     "cookpot": {
@@ -236,7 +237,8 @@
         "slotCount": 9,
         "columns": 3,
         "singleItems": false,
-        "panelArchive": "ui_chest_3x3.zip"
+        "panelArchive": "ui_chest_3x3.zip",
+        "hudPosition": { "x": 0, "y": 200 }
       }
     },
     "pandoraschest": {
@@ -249,7 +251,8 @@
         "slotCount": 9,
         "columns": 3,
         "singleItems": false,
-        "panelArchive": "ui_chest_3x3.zip"
+        "panelArchive": "ui_chest_3x3.zip",
+        "hudPosition": { "x": 0, "y": 200 }
       }
     },
     "tent": {
@@ -274,6 +277,7 @@
         "columns": 2,
         "singleItems": false,
         "panelArchive": "ui_dragonflyfurnace_2x2.zip",
+        "hudPosition": { "x": 200, "y": 0 },
         "slotGrid": {
           "x": -37.5,
           "y": 36,
@@ -308,7 +312,8 @@
         "slotCount": 12,
         "columns": 3,
         "singleItems": false,
-        "panelArchive": "ui_chester_shadow_3x4.zip"
+        "panelArchive": "ui_chester_shadow_3x4.zip",
+        "hudPosition": { "x": 0, "y": 220 }
       }
     },
     "bookstation": {
@@ -325,6 +330,7 @@
         "columns": 4,
         "singleItems": false,
         "panelArchive": "ui_bookstation_4x5.zip",
+        "hudPosition": { "x": 0, "y": 280 },
         "slotGrid": {
           "x": -114,
           "y": 37,
@@ -359,7 +365,8 @@
         "slotCount": 9,
         "columns": 3,
         "singleItems": false,
-        "panelArchive": "ui_chest_3x3.zip"
+        "panelArchive": "ui_chest_3x3.zip",
+        "hudPosition": { "x": 0, "y": 200 }
       }
     },
     "nightlight": {
@@ -399,7 +406,8 @@
         "slotCount": 4,
         "columns": 1,
         "singleItems": true,
-        "panelArchive": "ui_lamp_1x4.zip"
+        "panelArchive": "ui_lamp_1x4.zip",
+        "hudPosition": { "x": 200, "y": 0 }
       }
     },
     "mushroom_light2": {
@@ -419,7 +427,8 @@
         "slotCount": 4,
         "columns": 1,
         "singleItems": true,
-        "panelArchive": "ui_lamp_1x4.zip"
+        "panelArchive": "ui_lamp_1x4.zip",
+        "hudPosition": { "x": 200, "y": 0 }
       }
     },
     "sculptingtable": {

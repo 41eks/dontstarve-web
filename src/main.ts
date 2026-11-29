@@ -30,7 +30,7 @@ import { createScreenFade } from './screenFade';
 import { itemWorld } from './prefabWorld';
 import { isManagedBuildingId } from './placeableBuilding';
 import { createInventoryStore } from './inventory';
-import { locomotor, startScene, worldState } from './scene';
+import { locomotor, startScene } from './scene';
 import { WortoxPlayer } from '../packages/prefab/src/wortoxPlayer';
 import { createApplicationBindings } from './applicationBindings';
 import { initialSave } from './save/initialSave';
@@ -152,7 +152,6 @@ const applicationBindings = createApplicationBindings({
   actionEvents,
   isActionInterrupting: () => input.isActionInterrupting.get(),
   updateCursor: () => cursorUi.update(),
-  getWatchWorldContent: worldState.getWatchWorldContent,
   turfMap,
 });
 const sceneResources = await lightingReady
