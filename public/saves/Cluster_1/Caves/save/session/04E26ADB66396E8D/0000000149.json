@@ -359537,6 +359537,20 @@
           }
         }
       ],
+      "krampus_sack": [
+        {
+          "id": "dst_04E26ADB66396E8D_krampus_sack_id_122976",
+          "transform": {
+            "position": [
+              1224.327,
+              0.0,
+              -1557.681
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
       "lantern": [
         {
           "id": "dst_04E26ADB66396E8D_lantern_id_122983",

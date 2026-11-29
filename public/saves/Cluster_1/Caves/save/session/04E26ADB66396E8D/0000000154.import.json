@@ -94371,13 +94371,7 @@
       0,
       141.753
     ],
-    "skipped": [
-      {
-        "path": "inventory.equip.body",
-        "prefab": "krampus_sack",
-        "reason": "unknown item"
-      }
-    ],
+    "skipped": [],
     "droppedComponents": [
       {
         "path": "inventory.items.1",
@@ -94415,6 +94409,13 @@
           "beef_record",
           "leader",
           "clothing"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.4",
+        "prefab": "ruinshat",
+        "components": [
+          "armor"
         ]
       }
     ]

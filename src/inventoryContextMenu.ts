@@ -4,8 +4,6 @@ import {
   inventorySlotAddress,
   type InventoryStore,
 } from '@dontstarve-web/inventory';
-import { AMULET_ID } from '@dontstarve-web/prefab/amulet';
-import { ARMORSNURTLESHELL_ID } from '@dontstarve-web/prefab/armorsnurtleshell';
 import { playDrop, type PlayerInstance } from '@dontstarve-web/prefab/player_common';
 import { createRenderEffect, untrack, type EventEmitter } from '@dontstarve-web/signals';
 import type { PlayerActionEvents } from '@dontstarve-web/stategraphs';
@@ -94,7 +92,7 @@ export function bindInventoryContextMenu(
       controller!.DoAction(use);
       return;
     }
-    if (stack.itemId === 'backpack' || stack.itemId === ARMORSNURTLESHELL_ID || stack.itemId === AMULET_ID) {
+    if (entity?.components.equippable?.equipslot === 'body') {
       const equipped = slot.containerId === bodySlotAddress.containerId && slot.slotKey === bodySlotAddress.slotKey;
       const target = equipped
         ? Array.from({ length: 15 }, (_, index) => inventorySlotAddress(index)).find(address => !inventory.get(address))

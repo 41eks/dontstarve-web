@@ -94446,13 +94446,7 @@
       0,
       142.502
     ],
-    "skipped": [
-      {
-        "path": "inventory.equip.body",
-        "prefab": "krampus_sack",
-        "reason": "unknown item"
-      }
-    ],
+    "skipped": [],
     "droppedComponents": [
       {
         "path": "inventory.items.1",
@@ -94483,6 +94477,27 @@
         "prefab": "bonestew",
         "components": [
           "perishable"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.3",
+        "prefab": "voidcloth_scythe",
+        "components": [
+          "finiteuses"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.4",
+        "prefab": "ruinshat",
+        "components": [
+          "armor"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.6",
+        "prefab": "voidclothhat",
+        "components": [
+          "armor"
         ]
       }
     ]

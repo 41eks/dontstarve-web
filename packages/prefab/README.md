@@ -313,6 +313,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("pighead")` 和 `c_spawn("mermhead")` 生成可检查、可闹鬼的头部建筑。闹鬼会唤醒头部，4 秒后在非满月时恢复睡眠。烧毁状态通过 `c_save()` 保存在 `components.building.burnt`。
 
+`c_spawn("krampus_sack")` 在玩家脚点生成坎普斯背包。`c_give("krampus_sack", 2)` 给予两个独立背包，省略数量时给予一个。装备到身体槽会打开 Lua 的 2 列 × 7 行侧边容器，卸下即关闭，背包不能放入储物容器。地面显示原版美术和小地图图标，`reskin_tool` 支持 `krampus_sack_basket`、`krampus_sack_garden` 和 `krampus_sack_voidbag`。执行 `c_save()` 后，读档会恢复背包的身份、地面位置或装备槽、皮肤，以及包内物品的槽位和数量。
+
 `c_spawn("moondial")` 生成的月晷可以检查并按月相更新反光和灯光。放置、锤击和月相切换的动画与声音由 `SGmoondial` 驱动，皮肤和建筑位置沿用现有存档格式。
 
 `c_spawn("livingtree")` 在玩家脚点生成正常活木树，无额外参数。`c_give("livingtree")` 会被拒绝。树干有 20 点 `CHOP` 工作量，倒下时按镜头右向和砍伐者的位置决定倒向及掉落位置。树桩可 `DIG` 一次，烧焦树可 `CHOP` 一次。`c_save()` 保留实体 ID、位置、树桩、烧焦及月雹积层状态，读回时按 Lua 选择外观。

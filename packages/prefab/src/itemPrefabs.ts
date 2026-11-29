@@ -33,6 +33,7 @@ import { phonographPrefabs } from './phonograph';
 import { poopPrefabs, POOP_ID } from './poop';
 import { rockAvocadoFruitPrefabs } from './rock_avocado_fruit';
 import { torchPrefabs } from './torch';
+import { KRAMPUS_SACK_ID } from './krampus_sack';
 
 /**
  * The item prefabs: every inventory item and piece of ground art, each from its own module where it has one, else drawn
@@ -92,6 +93,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       ROCK_AVOCADO_FRUIT_ID,
       ...TURF_ITEM_IDS,
       'backpack',
+      KRAMPUS_SACK_ID,
       'armorsnurtleshell',
       'amulet',
       'fireflies',

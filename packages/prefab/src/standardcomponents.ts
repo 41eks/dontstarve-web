@@ -3,6 +3,8 @@ import { addComponent, removeComponent } from './components';
 import { Freezable } from '../../componets/src/freezable';
 import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } from '../../componets/src/floater';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { Hauntable, HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import { releaseBuildingContainer } from './containers';
 import type { PrefabInstance } from './prefabInstance';
@@ -25,6 +27,34 @@ export { WORLD_SCALE } from './tile';
 
 /** Cannon group of the world's ground body. */
 export { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
+
+/** The default Lua helper launches the item; HAUNTFIX disables dropping its contents. */
+export function MakeHauntableLaunchAndDropFirstItem(inst: ItemEntity, scheduler: GameTimeScheduler): void {
+  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  hauntable.SetHauntValue(HAUNT_TINY);
+  hauntable.SetCooldown(HAUNT_COOLDOWN_SMALL);
+  hauntable.SetOnHauntFn((_inst, haunter) => {
+    const from = haunter.getPosition?.();
+    if (from && !inst.inlimbo) {
+      const { x, z } = inst.getPosition();
+      const dx = x - from.x;
+      const dz = z - from.z;
+      // physics.lua Launch: scatter by up to ten degrees away from the haunter.
+      const angle = dx || dz ? Math.atan2(dz, dx) + ((Math.random() - 0.5) * Math.PI) / 9 : Math.random() * 2 * Math.PI;
+      inst.components.inventoryphysics?.Launch({
+        angle,
+        height: 0.1,
+        speed: { min: 3, range: 2 },
+        ySpeed: { min: 10, range: 0 },
+      });
+    }
+    const item = inst.components.inventoryitem;
+    if (item.isLanded) {
+      item.SetLanded(false, true);
+    }
+    return true;
+  });
+}
 
 /** An entity with a declared inst.Physics; `PrefabInstance` is one. */
 export interface PhysicsEntity {

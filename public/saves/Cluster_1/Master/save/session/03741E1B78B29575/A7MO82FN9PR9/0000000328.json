@@ -137,7 +137,116 @@
           }
         }
       },
-      "equip": {}
+      "equip": {
+        "body": {
+          "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body",
+          "prefab": "krampus_sack",
+          "components": {
+            "container": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_0",
+                  "prefab": "bluegem",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                },
+                "2": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_1",
+                  "prefab": "cutgrass",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                },
+                "3": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_2",
+                  "prefab": "livinglog",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                },
+                "4": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_3",
+                  "prefab": "ruinshat",
+                  "components": {}
+                },
+                "5": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_4",
+                  "prefab": "voidcloth_boomerang",
+                  "components": {}
+                },
+                "6": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_5",
+                  "prefab": "voidcloth_kit",
+                  "components": {}
+                },
+                "7": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_6",
+                  "prefab": "beefalowool",
+                  "components": {
+                    "stackable": {
+                      "stack": 3
+                    }
+                  }
+                },
+                "9": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_8",
+                  "prefab": "meat",
+                  "components": {
+                    "stackable": {
+                      "stack": 6
+                    },
+                    "perishable": {
+                      "time": 1630.33610091
+                    }
+                  }
+                },
+                "10": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_9",
+                  "prefab": "pinecone",
+                  "components": {
+                    "stackable": {
+                      "stack": 40
+                    }
+                  }
+                },
+                "12": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_11",
+                  "prefab": "cave_banana",
+                  "components": {
+                    "stackable": {
+                      "stack": 3
+                    },
+                    "perishable": {
+                      "time": 4560.7021049697
+                    }
+                  }
+                },
+                "13": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_12",
+                  "prefab": "voidclothhat",
+                  "components": {}
+                },
+                "14": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_13",
+                  "prefab": "pinecone",
+                  "components": {
+                    "stackable": {
+                      "stack": 40
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "builder": {
       "bufferedBuilds": []

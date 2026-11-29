@@ -31,6 +31,11 @@ import { configureEquipmentEntity, getHandEquipmentDefinition } from '@dontstarv
 import { configureBirdEntity, isBirdId } from '@dontstarve-web/prefab/birds';
 import { configureBackpackEntity } from '@dontstarve-web/prefab/backpack';
 import {
+  configureKrampusSackEntity,
+  KRAMPUS_SACK_ID,
+  KRAMPUS_SACK_SLOT_COUNT,
+} from '../packages/prefab/src/krampus_sack';
+import {
   ARMORSNURTLESHELL,
   ARMORSNURTLESHELL_ID,
   configureArmorSnurtleshellEntity,
@@ -161,6 +166,14 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
       ];
     }),
   ),
+  [KRAMPUS_SACK_ID]: {
+    ...INVENTORY_ITEM_DISPLAY_SPECS[KRAMPUS_SACK_ID],
+    configureEntity: configureKrampusSackEntity,
+    equippable: 'body',
+    maxStack: 1,
+    canGoInContainer: false,
+    containerSlots: KRAMPUS_SACK_SLOT_COUNT,
+  },
   ...HAT_ITEM_SPECS,
   ...RECORD_ITEM_SPECS,
   ...BOOK_ITEM_SPECS,

@@ -246,6 +246,9 @@ def main():
     # backpack.lua: world bank backpack1/anim comes from backpack.zip, while
     # both ground and worn swap_body images come from swap_backpack.zip.
     add('backpack', 'backpack1', 'swap_backpack', 'anim', 'backpack', animation_archive='backpack.zip')
+    add('krampus_sack', 'backpack1', 'swap_krampus_sack', 'anim', 'krampus_sack', animation_archive='backpack.zip')
+    # containers.lua uses this animation bank for its 14-slot widget.
+    assets.add('anim/ui_krampusbag_2x8.zip')
     # Inventory Bernie rests in bernie.zip; both animated ground forms share
     # bernie_build.zip, with the large bank supplied by bernie_big.zip.
     add('bernie_inactive', 'bernie', 'bernie_build', 'inactive', 'bernie_inactive', animation_archive='bernie.zip')
