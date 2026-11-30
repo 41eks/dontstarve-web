@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-11-30 补充 `sewing_mannequin`：`prefabs/sewing_mannequin.lua` 注册 `Prefab("sewing_mannequin", fn, assets, prefabs)` 与 `MakePlacer("sewing_mannequin_placer", …)`；`fn` 没有 `inventoryitem`，原版可 `c_spawn("sewing_mannequin")`，`c_give` 时 `inventory:GiveItem` 拒绝它。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("sewing_mannequin")` 拒绝（`debugCommands.ts` 现按配方的 `placer` 拒绝所有世界建筑）。存档字段：`OnSave` 的 `burnt`（存为 `building.burnt`）、`savedrotation` 的 `rotation`，以及 `inventory:OnSave` 的已装备物品（`inventory.equip`，按 `EQUIPSLOTS` 名；`maxslots` 为 0，`items` 总为空）；`skinname` 限 `sewing_mannequin_an`。`Cluster_65` 地表快照 `0000000333` 有 2 个，均导入：一个戴 `mask_dollhat`（其 `costume_doll_body` 项目没有，记入 `containerItems.skipped`），一个戴 `skeletonhat`、朝向 -77.5°；洞穴快照没有。
+
 2026-11-29 补充 `krampus_sack`。`prefabs/krampus_sack.lua` 注册物品 prefab，装备在身体槽，`containers.lua` 的循环为 14 个槽。重导入 `Cluster_65` 恢复了 11 个玩家快照的已装备背包和包内物品，以及洞穴快照 `0000000149` 中的 1 个地面背包。
 
 2026-11-28 补充 `rock_avocado_bush` 读档导入：`prefabs/rock_avocado_bush.lua` 的 `rock_avocado_bush` 此前已接入 `c_spawn`（见 2026-10-14），本次接入源存档导入：`on_save` 的 `burning`（燃烧时写 `true`）和组件的 `growable`（`stage` 1～4、`time`、`sleeptime`）、`pickable`（`picked`、`cycles_left`／`max_cycles`）、`witherable`（`withered`、`restore_cycles` 等）随存档保存；`lunarhailbuildup`（`SetLunarHailBuildupAmountSmall`，未移植）校验后丢弃。`Cluster_65` 最新地表快照 `0000000333` 有 36 条（全部导入，含 17 条枯萎、若干已采／贫瘠），洞穴没有。另把 bank／build、clip、四阶段再生时长等运行数据改为从生成的 schema 读取。同日补 `rock_avocado_fruit_sprout_sapling`（芽部署后的幼苗，`prefabs/rock_avocado_fruit.lua`）：`timer.grow`（`5 * day_time = 1500` 秒）→ `saplingTimer` 随存档导入，计时器已触发、空记录的重载后重新起满计时器；`Cluster_65` 洞穴快照各有 1 株（空记录）。
@@ -516,6 +518,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `moonbase` | 可生成 | 不能入栏 | `prefabs/moonbase.lua` |
 | `moondial` | 可生成 | 不能入栏 | `prefabs/moondial.lua` |
 | `wood_chair` | 可生成 | 不能入栏 | `prefabs/furniture_chairs.lua` |
+| `sewing_mannequin` | 可生成 | 不能入栏 | `prefabs/sewing_mannequin.lua` |
 | `nightlight` | 可生成 | 不能入栏 | `prefabs/nightlight.lua` |
 | `mushroom_light` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua` |
 | `mushroom_light2` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua` |

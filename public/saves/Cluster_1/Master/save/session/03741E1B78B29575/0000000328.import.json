@@ -406,6 +406,7 @@
     "mast_malbatross",
     "stagehand",
     "wood_chair",
+    "sewing_mannequin",
     "support_pillar",
     "oasislake",
     "beehive",
@@ -777,6 +778,10 @@
     "wood_chair": {
       "source": 1,
       "imported": 1
+    },
+    "sewing_mannequin": {
+      "source": 2,
+      "imported": 2
     },
     "support_pillar": {
       "source": 0,
@@ -2135,6 +2140,30 @@
         489.5
       ],
       "sourceNode": "StaticLayoutIsland:HermitcrabIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sewing_mannequin_id_115376",
+      "prefab": "sewing_mannequin",
+      "sourceIndex": 1,
+      "sourceId": 115376,
+      "sourcePosition": [
+        233.111,
+        0,
+        180.783
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sewing_mannequin_id_115373",
+      "prefab": "sewing_mannequin",
+      "sourceIndex": 2,
+      "sourceId": 115373,
+      "sourcePosition": [
+        390,
+        0,
+        -298.5
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },
     {
       "id": "dst_03741E1B78B29575_oasislake_index_000001",
@@ -111070,6 +111099,11 @@
   },
   "containerItems": {
     "skipped": [
+      {
+        "path": "sewing_mannequin.id_115376.equip_body",
+        "prefab": "costume_doll_body",
+        "reason": "unknown item"
+      },
       {
         "path": "treasurechest.id_102935.container.4",
         "prefab": "pumpkin_bomb",

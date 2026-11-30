@@ -452,6 +452,15 @@
       },
       "skinSymbols": ["basin"]
     },
+    "sewing_mannequin": {
+      "archive": "sewing_mannequin.zip",
+      "buildLabel": "假人",
+      "idleAnimation": "idle",
+      "name": "SewingMannequin",
+      "skinArchives": {
+        "sewing_mannequin_an": "dynamic/sewing_mannequin_an.zip"
+      }
+    },
     "wood_chair": {
       "archive": "wood_chair.zip",
       "buildArchive": "wood_chair_chair.zip",

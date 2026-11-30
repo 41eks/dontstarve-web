@@ -1,4 +1,5 @@
 import type { InventoryStore } from './inventory';
+import { isPlacedRecipeProduct } from '../packages/componets/src/recipes';
 
 export interface DebugCommandResult {
   ok: boolean;
@@ -221,6 +222,10 @@ function executeGive(give: GiveCommand, inventory: InventoryStore): DebugCommand
     return { ok: false, message: `未知物品：${give.itemId}` };
   }
 
+  // consolecommands.lua c_give: inventory:GiveItem refuses a placed structure, which has no inventoryitem.
+  if (isPlacedRecipeProduct(give.itemId)) {
+    return { ok: false, message: `不是物品：${give.itemId}` };
+  }
   if (!inventory.add(give.itemId, give.count)) {
     return { ok: false, message: '物品栏空间不足' };
   }

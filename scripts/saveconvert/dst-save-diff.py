@@ -69,6 +69,13 @@ def compare_report(before, after):
             old_rows, new_rows = pairs(old), pairs(new)
             prefabs |= {new_rows[row] for row in new_rows.keys() - old_rows.keys()}
             prefabs |= {old_rows[row] for row in old_rows.keys() - new_rows.keys()}
+        elif key == 'containerItems':
+            # Each row's path starts with the prefab of the entity that held the item ("<prefab>.<suffix>...").
+            rows = lambda report: {json.dumps(row, sort_keys=True): row['path'].split('.', 1)[0]
+                                   for part in (report or {}).values() for row in part}
+            old_rows, new_rows = rows(old), rows(new)
+            prefabs |= {new_rows[row] for row in new_rows.keys() - old_rows.keys()}
+            prefabs |= {old_rows[row] for row in old_rows.keys() - new_rows.keys()}
         else:
             other.append(key)
     return prefabs, other

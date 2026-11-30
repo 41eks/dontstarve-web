@@ -52,6 +52,11 @@ import { PIG_HOUSE_ID, PIG_HOUSE_PLACER, pigHousePrefabs } from '@dontstarve-web
 import { BIRDCAGE_ID, BIRDCAGE_PLACER, birdcagePrefabs } from '@dontstarve-web/prefab/birdcage';
 import { MOONDIAL_ID, MOONDIAL_PLACER, moondialPrefabs } from '@dontstarve-web/prefab/moondial';
 import { WOOD_CHAIR_ID, WOOD_CHAIR_PLACER, woodChairPrefabs } from '@dontstarve-web/prefab/furniture_chairs';
+import {
+  SEWING_MANNEQUIN_ID,
+  SEWING_MANNEQUIN_PLACER,
+  sewingMannequinPrefabs,
+} from '@dontstarve-web/prefab/sewing_mannequin';
 import { STICK_HEAD_PLACERS, stickHeadPrefabs } from '@dontstarve-web/prefab/stickheads';
 import { WINTEROMETER_ID, WINTEROMETER_PLACER, winterometerPrefabs } from '@dontstarve-web/prefab/winterometer';
 import { LIGHTNING_ROD_ID, LIGHTNING_ROD_PLACER, lightningRodPrefabs } from '@dontstarve-web/prefab/lightning_rod';
@@ -79,6 +84,7 @@ const MANAGED_BUILDING_PLACERS = {
   [MOONBASE_ID]: MOONBASE_PLACER,
   [MOONDIAL_ID]: MOONDIAL_PLACER,
   [WOOD_CHAIR_ID]: WOOD_CHAIR_PLACER,
+  [SEWING_MANNEQUIN_ID]: SEWING_MANNEQUIN_PLACER,
   [SCULPTING_TABLE_ID]: SCULPTING_TABLE_PLACER,
   [WINTEROMETER_ID]: WINTEROMETER_PLACER,
   [LIGHTNING_ROD_ID]: LIGHTNING_ROD_PLACER,
@@ -151,6 +157,7 @@ export class PlaceableBuildingPlacement implements PlayerPlacement {
       ...moonbasePrefabs(services),
       ...moondialPrefabs(services),
       ...woodChairPrefabs(services),
+      ...sewingMannequinPrefabs(services),
       ...sculptingTablePrefabs(services),
       ...winterometerPrefabs(services),
       ...lightningRodPrefabs(services),

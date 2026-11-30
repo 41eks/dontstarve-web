@@ -18,6 +18,11 @@ export class Talker {
   /** The widget's string while the line is said. */
   readonly line = readonlySignal(this.lineState);
   private readonly task: ComponentTimer;
+  /** talker.lua fontsize, font, colour and offset: how the line is drawn, as the prefab configures it. */
+  fontsize?: number;
+  font?: string;
+  colour?: readonly [number, number, number];
+  offset?: readonly [number, number, number];
 
   constructor(inst: TalkerInst, scheduler: GameTimeScheduler) {
     this.inst = inst;

@@ -498,6 +498,7 @@
     "mast_malbatross",
     "stagehand",
     "wood_chair",
+    "sewing_mannequin",
     "support_pillar",
     "oasislake",
     "beehive",
@@ -771,6 +772,10 @@
       "imported": 0
     },
     "wood_chair": {
+      "source": 0,
+      "imported": 0
+    },
+    "sewing_mannequin": {
       "source": 0,
       "imported": 0
     },

@@ -95,7 +95,7 @@ local component_methods = {
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" },
     propagator = { "SetOnFlashPoint" },
-    hauntable = { "SetOnHauntFn" },
+    hauntable = { "SetOnHauntFn", "SetHauntValue" },
     -- componentutil.lua MakeRoseTarget_CreateFuel / _IncreasedHorror.
     roseinspectable = { "SetOnResidueActivated", "SetForcedInduceCooldownOnActivate" },
     sittable = {},
@@ -109,6 +109,14 @@ local component_methods = {
     growable = { "SetStage", "StartGrowing", "StopGrowing" },
     simplemagicgrower = { "SetLastStage" },
     waxable = { "SetWaxfn", "SetNeedsSpray" },
+    -- sewing_mannequin.lua: configured by field writes, except trader's accept test.
+    talker = {},
+    stageactor = {},
+    inventory = {},
+    trader = { "SetAbleToAcceptTest" },
+    activatable = {},
+    colouradder = {},
+    bloomer = {},
 }
 
 local function create_entity()
@@ -208,6 +216,7 @@ local function create_entity()
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar" },
+        DynamicShadow = { "SetSize" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
         Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask" },
         SoundEmitter = { "PlaySound" },

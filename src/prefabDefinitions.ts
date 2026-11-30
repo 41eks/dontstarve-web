@@ -208,6 +208,8 @@ import { LIVINGTREE_CONFIG } from '../packages/prefab/src/generated/livingtree.s
 import { stagehandRegistration, STAGEHAND_ART } from '@dontstarve-web/prefab/stagehand';
 import { STAGEHAND_CONFIG } from '../packages/prefab/src/generated/stagehand.schema';
 import { WOOD_CHAIR_ID } from '@dontstarve-web/prefab/furniture_chairs';
+import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
+import { LUA_EQUIPSLOTS } from '../packages/inventory/src/creatureInventory';
 import { RESEARCH_LAB_IDS } from '@dontstarve-web/prefab/scienceprototyper';
 import { SCULPTING_TABLE_ID } from '@dontstarve-web/prefab/sculptingtable';
 import { BIRDCAGE_ID } from '@dontstarve-web/prefab/birdcage';
@@ -791,6 +793,41 @@ const firepit = componentParser({ keys: ['building', 'firepit'] });
 const moonbase = componentParser({ keys: ['building', 'workable', 'moonbase'] });
 /** furniture_chairs.lua OnSave writes only burnt (as building.burnt); savedrotation saves its own record. */
 const woodChair = componentParser({ keys: ['building', 'savedrotation'], burntStructure: true });
+const sewingMannequinBuilding = componentParser({ keys: ['building', 'savedrotation'], burntStructure: true });
+/**
+ * sewing_mannequin.lua OnSave writes only burnt (as building.burnt) and savedrotation its own record; inventory.lua OnSave
+ * the items the mannequin wears, by EQUIPSLOTS name. It has no item slots (maxslots 0), and mannequin_onburnt drops
+ * everything, so a burnt mannequin wears nothing.
+ */
+const sewingMannequin: PrefabComponentParser = (value, path, context) => {
+  const { inventory, ...rest } = object(value, path, ['building', 'savedrotation', 'inventory']);
+  const components = sewingMannequinBuilding(rest, path, context);
+  if (inventory === undefined) {
+    return components;
+  }
+  const p = `${path}.inventory`;
+  const saved = object(inventory, p, ['items', 'equip']);
+  object(saved.items ?? {}, `${p}.items`, []);
+  const equipped = object(saved.equip ?? {}, `${p}.equip`, Object.values(LUA_EQUIPSLOTS));
+  if (components.building?.burnt && Object.keys(equipped).length) {
+    fail(`${p}.equip`, 'a burnt mannequin wears nothing');
+  }
+  components.inventory = {
+    items: {},
+    equip: Object.fromEntries(
+      Object.entries(equipped).map(([equipslot, record]) => [
+        equipslot,
+        context.held(record, `${p}.equip.${equipslot}`, prefab => {
+          const kind = context.catalog.items[prefab].equippable;
+          return kind !== undefined && LUA_EQUIPSLOTS[kind] === equipslot
+            ? undefined
+            : `item cannot be equipped in ${equipslot}`;
+        }),
+      ]),
+    ),
+  };
+  return components;
+};
 const tent = componentParser({ keys: ['building', 'finiteuses'], finiteUses: TENT_USES });
 const cookPot = componentParser({ keys: ['building', 'container', 'stewer'], burntStructure: true });
 const wall = componentParser({ keys: ['health'] });
@@ -1246,6 +1283,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       [TENT_ID]: tent,
       [MOONBASE_ID]: moonbase,
       [WOOD_CHAIR_ID]: woodChair,
+      [SEWING_MANNEQUIN_ID]: sewingMannequin,
       [LIGHTNING_ROD_ID]: lightningRod,
       [FIRE_PIT_ID]: firepit,
       [FENCE_ID]: fence,

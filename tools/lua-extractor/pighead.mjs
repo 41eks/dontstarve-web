@@ -16,6 +16,11 @@ import {
   rockAvocadoBushSignatures,
 } from './rock-avocado-bush-config.mjs';
 import { woodChairConfig, woodChairProfile, woodChairSignatures } from './wood-chair-config.mjs';
+import {
+  sewingMannequinConfig,
+  sewingMannequinProfile,
+  sewingMannequinSignatures,
+} from './sewing-mannequin-config.mjs';
 import { stagehandConfig, stagehandProfile, stagehandSignatures } from './stagehand-config.mjs';
 import { tentaclePillarConfig, tentaclePillarProfile, tentaclePillarSignatures } from './tentacle-pillar-config.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
@@ -144,6 +149,16 @@ const PROFILES = {
     config: tentaclePillarConfig,
     signatures: tentaclePillarSignatures,
     constant: 'TENTACLE_PILLAR_CONFIG',
+  },
+  sewing_mannequin: {
+    profile: sewingMannequinProfile,
+    config: sewingMannequinConfig,
+    signatures: sewingMannequinSignatures,
+    constant: 'SEWING_MANNEQUIN_CONFIG',
+    // The skin import, save converter and building placer read the catalog's row: its art and recorded skins.
+    catalog: config => ({
+      sewing_mannequin: { archive: config.archive, idleAnimation: config.idleAnimation, skinArchives: config.skins },
+    }),
   },
   rock_avocado_bush: {
     profile: rockAvocadoBushProfile,

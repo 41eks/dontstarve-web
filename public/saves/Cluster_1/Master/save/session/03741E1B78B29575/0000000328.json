@@ -699242,6 +699242,59 @@
           }
         }
       ],
+      "sewing_mannequin": [
+        {
+          "id": "dst_03741E1B78B29575_sewing_mannequin_id_115376",
+          "transform": {
+            "position": [
+              741.333,
+              0.0,
+              -488.349
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "inventory": {
+              "items": {},
+              "equip": {
+                "head": {
+                  "id": "dst_03741E1B78B29575_sewing_mannequin_id_115376_equip_head",
+                  "prefab": "mask_dollhat",
+                  "components": {}
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sewing_mannequin_id_115373",
+          "transform": {
+            "position": [
+              1212.0,
+              0.0,
+              949.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "savedrotation": {
+              "rotation": -77.5
+            },
+            "inventory": {
+              "items": {},
+              "equip": {
+                "head": {
+                  "id": "dst_03741E1B78B29575_sewing_mannequin_id_115373_equip_head",
+                  "prefab": "skeletonhat",
+                  "components": {}
+                }
+              }
+            }
+          }
+        }
+      ],
       "oasislake": [
         {
           "id": "dst_03741E1B78B29575_oasislake_index_000001",

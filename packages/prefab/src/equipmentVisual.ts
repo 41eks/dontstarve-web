@@ -3,7 +3,6 @@ import type { SpriteState } from '@dontstarve-web/display';
 import type { FollowerFx } from '@dontstarve-web/display';
 import type { EquipmentOwner, EquipmentOwnerView } from '@dontstarve-web/signals';
 import type * as THREE from 'three';
-import type { GroundItemAssets } from './groundItems';
 
 /**
  * The owner as an equipped inst's onequip/onunequip see it (equippable:Equip opens the view): owner.AnimState is the
@@ -133,10 +132,10 @@ export function handEquipmentVisual(
 export interface EquipmentPresentation {
   readonly sprite: EquipmentSprite;
   /** The owner's art source: its display loads the builds equipment names. */
-  readonly assets: GroundItemAssets;
+  readonly assets: AnimStateArt;
   /** The holder: lights the equipment spawns are parented to it (AttachLightTo(owner)). */
   readonly lightParent: import('./prefabInstance').PrefabInstance;
-  readonly hats: import('./hats').HatEquipmentAssets;
+  readonly hats: Pick<import('./hats').HatEquipmentAssets, 'sprites'>;
   readonly sanityPercent?: import('@dontstarve-web/signals').ReadonlySignal<number>;
   /** owner's FollowSymbol, for fx that follow swap_object. */
   followSymbol?(

@@ -63,6 +63,7 @@ export interface ComponentActionEntity extends WorkInst {
     /** Picked from the class: its inst type parameter is the owning prefab's, which actions do not read. */
     fueled?: Pick<import('../../componets/src/fueled').Fueled, 'CanAcceptFuelItem' | 'TakeFuelItem' | 'percent'>;
     trader?: import('../../componets/src/trader').Trader<import('../../componets/src/trader').TradeItem>;
+    activatable?: import('../../componets/src/activatable').Activatable;
     occupiable?: Pick<
       import('../../componets/src/occupiable').Occupiable<ItemEntity>,
       'CanOccupy' | 'Occupy' | 'IsOccupied' | 'Harvest'
@@ -79,6 +80,8 @@ export interface ComponentActionEntity extends WorkInst {
   };
   /** inventoryitem's GetIsWet on the inst, as ADDFUEL / ADDWETFUEL chooses. */
   GetIsWet?(): boolean;
+  /** inst.GetActivateVerb, which ACTIVATE's strfn asks for the action string. */
+  GetActivateVerb?(doer?: unknown): string;
 }
 
 /** The hand item an equipped action is done with. */
@@ -115,6 +118,7 @@ export type SceneAction =
   | 'PICK'
   | 'HARVEST'
   | 'TURNON'
+  | 'ACTIVATE'
   | 'TURNOFF'
   | 'RUMMAGE'
   | 'SLEEPIN'
@@ -249,6 +253,18 @@ export const COMPONENT_ACTIONS: {
     },
   },
   USEITEM: {
+    /**
+     * componentactions.lua inventoryitem, for a target that is not a player: an `alltrader` takes any item with a left
+     * click. The player, reviver, cannon ammo and inventoryitemholder branches are not ported, nor the rider gate.
+     */
+    inventoryitem: (_inst, _doer, target, actions, right) => {
+      if (['player', 'possessedbody'].some(tag => target.hasTag(tag))) {
+        return;
+      }
+      if (target.hasTag('alltrader') && !right) {
+        actions.push('GIVE');
+      }
+    },
     // The rider gates of these entries are not ported: no doer has a mount.
     bathbomb: (inst, _doer, target, actions) => {
       if (inst.hasTag('bathbomb') && target.hasTag('bathbombable')) {
@@ -328,6 +344,18 @@ export const COMPONENT_ACTIONS: {
     },
   },
   SCENE: {
+    // The engineering (portableengineer) branch and activatable_CanActivate are not ported: no such target exists.
+    activatable: (inst, _doer, actions, right) => {
+      if (!inst.hasTag('inactive')) {
+        return;
+      }
+      if (!right && (inst.components.inventoryitem || inst.hasTag('activatable_forceright'))) {
+        return;
+      }
+      if (!inst.hasTag('smolder') && !inst.hasTag('fire')) {
+        actions.push('ACTIVATE');
+      }
+    },
     container: (inst, doer, actions) => {
       // The bundle branch (WRAPBUNDLE / APPLYCONSTRUCTION) is not ported.
       if (

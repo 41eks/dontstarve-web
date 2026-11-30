@@ -23,6 +23,19 @@ for (const entry of [...catalog.recipes, ...catalog.deconstructionRecipes]) {
     ignoresFiniteUses: config.decon_ignores_finiteuses === true,
   });
 }
+/**
+ * Recipe(name, ..., { placer }): products the builder places in the world (builder.lua MakeRecipeAtPoint) rather than
+ * gives. They have no inventoryitem, so inventory:GiveItem refuses them.
+ */
+const placedProducts = new Set(
+  catalog.recipes.flatMap(entry => {
+    const config = entry.config as Record<string, unknown>;
+    return typeof config.placer === 'string' ? [typeof config.product === 'string' ? config.product : entry.name] : [];
+  }),
+);
+export function isPlacedRecipeProduct(prefab: string): boolean {
+  return placedProducts.has(prefab);
+}
 export function getDeconstructionRecipe(prefab: string): DeconstructionRecipe | undefined {
   const recipe = recipes.get(prefab);
   return recipe?.noDeconstruction ? undefined : recipe;

@@ -114,6 +114,38 @@ def held_staff(context):
         context.write('moonbase', state)
 
 
+# inventory.lua EQUIPSLOTS names -> the project equip kind an item declares.
+MANNEQUIN_EQUIP_SLOTS = {'hands': 'hand', 'head': 'head', 'body': 'body'}
+
+
+@needs_items
+def mannequin_equipment(value, context):
+    """sewing_mannequin.lua's inventory (maxslots 0): Inventory:OnSave's worn items by EQUIPSLOTS name. An item the project
+    does not have is reported with the container items and left off; one that is not worn in its saved slot fails."""
+    state = table(value, context, 'inventory', ('items', 'equip'), ('items', 'equip'))
+    items, equipped = table(state['items'], context, 'inventory.items'), table(state['equip'], context, 'inventory.equip')
+    if items or set(equipped) - MANNEQUIN_EQUIP_SLOTS.keys():
+        context.fail('inventory', state)
+    equip = {}
+    for slot in ('hands', 'head', 'body'):
+        if slot not in equipped:
+            continue
+        item = context.item(equipped[slot], f'equip_{slot}')
+        if item is None:
+            continue
+        if context.equipslot(item['prefab']) != MANNEQUIN_EQUIP_SLOTS[slot] or 'stackable' in item['components']:
+            context.fail(f'inventory.equip.{slot}', item['prefab'])
+        equip[slot] = item
+    if equip:
+        context.write('inventory', {'items': {}, 'equip': equip})
+
+
+def mannequin_burnt(context):
+    """mannequin_onburnt drops everything: Inventory:OnSave of a burnt mannequin writes empty tables."""
+    if (context.out.get('building') or {}).get('burnt') and 'inventory' in context.out:
+        context.fail('burnt state with worn items')
+
+
 def smashable(starts_as_rubble=False):
     """smashables.lua OnSave/OnPreLoad: rubble and maxhealth, and the health left (80% when intact, 20% as rubble, when
     unsaved). An early snapshot without them uses the constructor's state."""
@@ -475,6 +507,11 @@ ENTITIES = {
     # furniture_chairs.lua saves burnt; savedrotation.lua saves a non-zero rotation in degrees.
     'wood_chair': entity({'burnt': flag(('building', 'burnt')), 'savedrotation': saved_rotation}, base={'building': {}},
                          skins=building_skins()),
+    # sewing_mannequin.lua saves burnt; savedrotation.lua a non-zero rotation; inventory.lua the worn items. A burnt
+    # mannequin has dropped everything (mannequin_onburnt), so it wears nothing.
+    'sewing_mannequin': entity({'burnt': flag(('building', 'burnt')), 'savedrotation': saved_rotation,
+                                'inventory': mannequin_equipment}, base={'building': {}},
+                               onload=(mannequin_burnt,), skins=building_skins()),
     # support_pillar.lua saves reinforced and constructionsite materials. Regen belongs to the dreadstone pillar.
     'support_pillar': entity({'reinforced': integer(1, 10, ('supportPillar', 'reinforced')),
                               'constructionsite': construction_site({'rocks': 40})}),

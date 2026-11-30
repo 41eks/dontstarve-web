@@ -138,6 +138,20 @@ Every skin must override the same back symbols, and any other operation is an er
 
 The CLI writes the recorded skins into `animatedBuildings.wood_chair.skinArchives` in `packages/prefab/src/definitions.json`. The skin import, the save converter and the building placer all read that row, and `--check` fails when the row and the recording differ. The skins' `clear_fn` (`wood_chair_clear_fn`) is not recorded.
 
+## Sewing mannequin
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py --prefab sewing_mannequin --base-only
+pnpm extract:lua --prefab sewing_mannequin
+python3 packages/prefab/scripts/import-building-skins.py --prefab sewing_mannequin
+pnpm extract:lua --prefab sewing_mannequin --check
+pnpm extract:lua --prefab sewing_mannequin --scaffold OnActivate
+```
+
+The profile runs `prefabs/sewing_mannequin.lua` with `util.lua`, `prefabutil.lua` (`MakePlacer`) and `fonts.lua` (the talker's `TALKINGFONT`) loaded. It records the client and two MasterSim seeds; the first also records skins. The recorder accepts `DynamicShadow:SetSize`, `hauntable:SetHauntValue`, and the field-configured `talker`, `stageactor`, `inventory`, `trader` (`SetAbleToAcceptTest`), `activatable`, `colouradder` and `bloomer`. The two seeds draw different `MakeMediumPropagator` values, which the config checks against the `medium` preset's ranges before writing the preset.
+
+`sewing_mannequin.schema.ts` supplies the archive, bank and build, idle clip, four facings, hidden layers, tags, deploy radius, shadow size, minimap icon, talker settings, scrapbook fields, the component list, inventory `maxslots`, the trader's `deleteitemonaccept` / `acceptnontradable`, hammer work, `activatable.quickaction`, `savedrotation.dodelayedpostpassapply`, burn and haunt settings, the listened events, the skin `sewing_mannequin_an` and the clip table: `burnt`, `hit`, `idle`, `place`, `swap` in four facings and `placer` in eight, with nothing played outside the bank and no dynamic clips. `localContracts` types `has_any_equipment`, `CanSwap`, `become_inactive` and `fn`, which no registration records. No scenario runs a callback, so all 16 local functions are listed by `--unexecuted`. The CLI writes the archive, idle clip and skins into `animatedBuildings.sewing_mannequin` in `packages/prefab/src/definitions.json`.
+
 ## Stagehand
 
 `stagehand` records the pristine client constructor and three MasterSim seeds. The MasterSim profiles include skins,

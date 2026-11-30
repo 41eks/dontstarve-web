@@ -38,6 +38,11 @@ export interface SlotItemsSave {
   items: { [slot: string]: HeldEntityRecord };
 }
 
+/** inventory.lua OnSave of a creature: items by slot and, for one that wears equipment, equip by EQUIPSLOTS name. */
+export interface CreatureInventorySave extends SlotItemsSave {
+  equip?: { [equipslot: string]: HeldEntityRecord };
+}
+
 /** inventory.lua OnSave of a player: items by slot, equip by equip slot, and the cursor's activeitem. */
 export interface PlayerInventorySave extends SlotItemsSave {
   equip: { [equipslot: string]: HeldEntityRecord };
@@ -106,8 +111,8 @@ export interface EntityPersistData {
   /** seastack.lua OnSave: the stack shape (1..5) and the powder-monkey tint. */
   stackid?: number;
   tinted?: boolean;
-  /** inventory.lua OnSave of a creature or a machine that holds items. */
-  inventory?: SlotItemsSave;
+  /** inventory.lua OnSave of a creature or a machine that holds or wears items. */
+  inventory?: CreatureInventorySave;
   childspawner?: import('../../componets/src/childspawner').ChildSpawnerSave;
   fueled?: import('../../componets/src/fueled').FueledSave;
   timer?: import('../../componets/src/timer').NamedTimerSave;

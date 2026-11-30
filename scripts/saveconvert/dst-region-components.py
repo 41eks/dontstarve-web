@@ -41,6 +41,10 @@ class Context:
     def items(self, items, path, slot_count):
         return self.hooks['items'](items, path, slot_count)
 
+    def equipslot(self, prefab):
+        """The project equip kind ('hand', 'head', 'body') an item prefab's equippable takes, or None."""
+        return self.hooks['equipslot'](prefab)
+
     def project(self, position):
         return self.hooks['project'](position)
 

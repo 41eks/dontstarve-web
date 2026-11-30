@@ -350,6 +350,19 @@ export const ACTION_FNS = {
       return true;
     },
   },
+  /** actions.lua ACTIVATE.fn: a smouldering or burning target is not activated; nil from DoActivate is success. */
+  ACTIVATE: {
+    fn: act => {
+      const { activatable, burnable } = components(act);
+      if (!activatable || burnable?.IsSmoldering() || burnable?.IsBurning()) {
+        return false;
+      }
+      if (activatable.CanActivate(act.doer).success === false) {
+        return false;
+      }
+      return activatable.DoActivate(act.doer).success !== false;
+    },
+  },
   TURNON: {
     fn: act => {
       const machine = components(act).machine;

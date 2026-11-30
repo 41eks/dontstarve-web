@@ -120,6 +120,7 @@ def convert_entities(terrain, source_entities, report, session_id, catalog=None)
                         item, f'{prefab}.{suffix}.{path}', f'{entity_id}_{path}', catalog, container_items)
                     hooks['items'] = lambda items, path, slot_count, entity_id=entity_id, suffix=suffix: ITEM['convert_slots'](
                         items, f'{prefab}.{suffix}.{path}', slot_count, entity_id, catalog, container_items)
+                    hooks['equipslot'] = lambda item_prefab: catalog['items'][item_prefab].get('equippable')
                 try:
                     components, record_links = convert_saved(prefab, data, hooks)
                 except ValueError:

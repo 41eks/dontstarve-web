@@ -2215,6 +2215,14 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
         : 'give'
       : 'dolongaction',
   ),
+  // SGwilson.lua ACTIVATE: the engineering and wx78_backupbody branches and dostandingaction are not ported.
+  ActionHandler('ACTIVATE', (_inst, action) => {
+    const activatable = action.target?.components.activatable;
+    if (!activatable || activatable.standingaction) {
+      return null;
+    }
+    return activatable.quickaction ? 'doshortaction' : 'dolongaction';
+  }),
   ActionHandler('TURNOFF', 'give'),
   ActionHandler('TURNON', 'give'),
   // SGwilson.lua RUMMAGE: the pocket rummage branches (invobject, mount) are not ported.

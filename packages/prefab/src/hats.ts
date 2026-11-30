@@ -191,7 +191,8 @@ export class HatEquipmentAssets {
 }
 
 export interface HatActivationOptions {
-  readonly assets: HatEquipmentAssets;
+  /** The resources the activated layers' sprites are drawn from: the owner's hat assets, or its world's. */
+  readonly assets: Pick<HatEquipmentAssets, 'sprites'>;
   readonly sanityPercent?: ReadonlySignal<number>;
   /** The owner's art source, where the layers' display loads the skin build they name. */
   readonly art?: AnimStateArt;

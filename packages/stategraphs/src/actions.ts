@@ -26,6 +26,7 @@ export const ACTIONS = {
   HARVEST: { priority: 0, strings: { GENERIC: '采收' } },
   TURNON: { priority: 2, strings: { GENERIC: '打开' } },
   TURNOFF: { priority: 2, strings: { GENERIC: '关闭' } },
+  ACTIVATE: { priority: 2, strings: { GENERIC: '激活', EQUIPMENTSWAP: '互换衣服' } },
   PICKUP: { priority: 1, strings: { GENERIC: '拾起' } },
   STORE: { priority: 0, strings: { GENERIC: '存放', IMPRISON: '关入鸟笼' } },
   TAKEITEM: { priority: 0, strings: { GENERIC: '拿取物品', BIRDCAGE: '打扫' } },
@@ -147,6 +148,9 @@ function strfn(act: ActionDescription): string | undefined {
               : undefined;
     case 'EAT':
       return act.invobject?.hasTag('fooddrink') ? 'DRINK' : undefined;
+    // stroverridefn (OverrideActivateVerb) is not ported: no ported target has one.
+    case 'ACTIVATE':
+      return target?.GetActivateVerb?.(act.doer);
     case 'RUMMAGE':
       return act.doer && target?.components.container?.IsOpenedBy(act.doer) ? 'CLOSE' : undefined;
     case 'HARVEST':
