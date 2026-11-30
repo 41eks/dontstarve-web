@@ -12,7 +12,7 @@ import { TELESTAFF_SOUND, TELESTAFF_USES } from '../src/staff';
 import { PlaySound } from '../src/sound';
 import { Sanity } from '../../componets/src/sanity';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { createBufferedAction } from '../../stategraphs/src/actionfns';
+import { createBufferedAction, type PlayerActionDoer } from '../../stategraphs/src/actionfns';
 import { collectEquippedItemActions, collectInventoryActions } from '../../stategraphs/src/componentactions';
 import { INVENTORY_ITEM_SPECS } from '../../../src/inventoryItems';
 import { createInventoryStore, testInventoryStore } from '../../../tests/fixtures/testInventory';
@@ -27,6 +27,8 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { wilsonPlayer, played } from '../../../tests/fixtures/wilsonPlayer';
+import { createPlayerPrefab } from '../../../tests/fixtures/playerVisual';
+import * as CANNON from 'cannon-es';
 
 /** A creature with a motor, as the prefabs that add locomotor are. */
 class Creature extends PrefabInstance {
@@ -203,6 +205,42 @@ it('moves a locomotor target at once, but never another player without PvP', () 
     expect(creature.position.x).toBe(-10);
     expect(s.staff.components.finiteuses.remaining).toBe(TELESTAFF_USES - 2);
   } finally {
+    s.store.dispose();
+  }
+});
+
+it('teleports the player prefab itself when the equipped staff is cast on it', async () => {
+  vi.stubGlobal(
+    'fetch',
+    async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
+  );
+  const s = fixture();
+  // The player built by player_common's fn, which adds the locomotor component before its stategraph.
+  const { instance: player } = await createPlayerPrefab('/dst/data/anim', new CANNON.World());
+  try {
+    const scheduler = new GameTimeScheduler();
+    player.BindScheduler(scheduler);
+    player.ScreenFade = vi.fn();
+    player.SnapCamera = vi.fn();
+    const sceneLocomotor = { stop: vi.fn() };
+    player.locomotor = sceneLocomotor;
+    expect(player.components.locomotor).toBeInstanceOf(LocoMotor);
+    expect(player.hasTag('locomotor')).toBe(true);
+    // componentactions.lua EQUIPPED spellcaster: castonlocomotorspvp reaches the doer itself.
+    expect(collectEquippedItemActions(s.staff, player, player, true)).toEqual(['CASTSPELL']);
+    expect(collectEquippedItemActions(s.staff, player, player, false)).toEqual([]);
+
+    // The application gives its player the inventory store; this cast reads only the equipped staff.
+    const doer = player as unknown as PlayerActionDoer;
+    expect(createBufferedAction('CASTSPELL', { doer, target: player, invobject: s.staff }).do()).toBe(true);
+    // teleport_start: locomotor:StopMoving stops the scene's motor, then forcetele hides the player for three seconds.
+    expect(sceneLocomotor.stop).toHaveBeenCalled();
+    expect(player.sg.stateName).toBe('forcetele');
+    expect(s.staff.components.finiteuses.remaining).toBe(TELESTAFF_USES - 1);
+    scheduler.advance(3);
+    expect([player.position.x, player.position.z]).toEqual([30, 0]);
+  } finally {
+    player.remove();
     s.store.dispose();
   }
 });

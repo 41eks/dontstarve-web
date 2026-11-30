@@ -35,6 +35,7 @@ import { Builder, type BuilderWorld } from '../../componets/src/builder';
 import type { WilsonSoulHopHost } from '../../stategraphs/src/SGwilson';
 import type { PlayerAction } from '../../stategraphs/src/actionfns';
 import { SlipperyFeet } from '../../componets/src/slipperyfeet';
+import { LocoMotor } from '../../componets/src/locomotor';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { SleepingBagUser } from '../../componets/src/sleepingbaguser';
 import { Health } from '../../componets/src/health';
@@ -241,6 +242,11 @@ export class PlayerInstance extends PrefabInstance {
     combat?: import('../../componets/src/combat').Combat;
     /** reader.lua, which ACTIONS.READ reaches on the doer; bound by the scene with the books' world services. */
     reader?: import('../../componets/src/reader').Reader<PlayerInstance, import('./books').BookWorld>;
+    /**
+     * player_common.lua AddComponent("locomotor"), constructed before the stategraph: its `locomotor` tag and its
+     * configuration. The player's walking is the scene's `locomotor` below, so nothing updates this component.
+     */
+    locomotor?: LocoMotor;
   };
   /** TheWorld.Map, as ACTIONS.DEPLOY reaches it through the doer while the scene binds one. */
   Map?: import('../../componets/src/deployable').DeployMap;
@@ -265,6 +271,17 @@ export class PlayerInstance extends PrefabInstance {
   runSpeed = 0;
   motorSpeed?: number;
   currentMotorSpeed = 0;
+  /**
+   * Physics:SetMotorVel(speed), as the locomotor component calls it. The player moves with the scene's locomotor, so a
+   * stop (locomotor:Stop / StopMoving) stops that; the component is not updated, so it never drives the motor forward.
+   */
+  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which the locomotor component calls on inst.
+  setMotorSpeed(speed: number): void {
+    if (speed !== 0) {
+      throw new Error("The player's locomotor component does not drive its motor");
+    }
+    this.locomotor?.stop();
+  }
   /** Physics:GetMotorSpeed, as slipperyfeet and the surfaces' slippery rates read it. */
   // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, not a Lua local function
   getMotorSpeed(): number {
@@ -667,6 +684,14 @@ export function MakePlayerCharacter(
       inst.components.sanity?.EnableLunacy(area?.tags?.includes('lunacyarea') === true, 'lunacyarea');
     });
     inst.onRemove(() => OnRemoveEntity(inst));
+
+    // AddComponent("locomotor"), constructed before the stategraph, and ConfigurePlayerLocomotor's walk and run speeds
+    // (TUNING.WILSON_WALK_SPEED / WILSON_RUN_SPEED) and SetTriggersCreep. Its slow multiplier, pathcaps, road and creep
+    // speed-ups, platform hopping and directional events belong to movement, which the scene's locomotor drives.
+    const locomotor = addComponent(inst, 'locomotor', LocoMotor);
+    locomotor.walkspeed = 4;
+    locomotor.runspeed = 6;
+    locomotor.triggerscreep = !inst.hasTag('spiderwhisperer');
 
     inst.SetStateGraph(inst => new WilsonStateGraph(inst));
     inst.ListenForEvent('newstate', OnNewState);
