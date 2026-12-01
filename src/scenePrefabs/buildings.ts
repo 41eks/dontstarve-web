@@ -105,17 +105,10 @@ export function registerBuildings(
 
 export function registerArchiveProps(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    inventory,
-    worldFx,
-    groundItems,
-    view,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'worldFx' | 'groundItems' | 'view'>,
+  { worldState, worldFx, groundItems, view }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems' | 'view'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, archivePropsRegistration, {
-    handEquipment: inventory.handEquipment,
     scheduler: worldState.scheduler,
     cameraFacing: view.cameraFacing,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -126,22 +119,20 @@ export function registerArchiveProps(
 
 export function registerHoundbones(
   target: ScenePrefabTarget,
-  { inventory, worldFx, groundItems }: ScenePrefabInputs<'inventory' | 'worldFx' | 'groundItems'>,
+  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, houndboneRegistration, {
     fx: worldFx,
-    handEquipment: inventory.handEquipment,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
 export function registerSkeletons(
   target: ScenePrefabTarget,
-  { inventory, worldFx, groundItems }: ScenePrefabInputs<'inventory' | 'worldFx' | 'groundItems'>,
+  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, skeletonRegistration, {
     fx: worldFx,
-    handEquipment: inventory.handEquipment,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
@@ -226,16 +217,10 @@ export function registerChessJunk(
 
 export function registerChesspieces(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    inventory,
-    worldFx,
-    groundItems,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'worldFx' | 'groundItems'>,
+  { worldState, worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, chesspieceRegistration, {
     fx: worldFx,
-    handEquipment: inventory.handEquipment,
     scheduler: worldState.scheduler,
     spawnGroundItem: groundItems.spawnGroundItem,
   });

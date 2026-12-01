@@ -89,7 +89,6 @@ async function setup() {
       point,
     );
   registerPrefabFamily({ prefabs, registry }, pineconeSaplingRegistration, {
-    handEquipment: inventory.handEquipment,
     scheduler,
     fire,
     spawnPrefab: (id, point) => prefabs.spawnAs(EvergreenInstance, id, point),
@@ -104,7 +103,6 @@ async function setup() {
       scheduler,
       fire,
       camera,
-      handEquipment: inventory.handEquipment,
       worldEvents: new EventEmitter<WorldEvents>(),
       spawnPrefab: (id, point) => prefabs.spawn(id, point),
       dropLoot,
