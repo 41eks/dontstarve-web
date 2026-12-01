@@ -8,6 +8,8 @@ pnpm extract:lua --check
 node tools/lua-extractor/pighead.mjs --callback-source
 ```
 
+Without `--prefab`, generation and `--check` run every profile, pighead first and then each generated schema profile below. All profiles share `runtime/recorder.lua` and `runtime/sandbox.lua`, so after changing either one, run `pnpm extract:lua --check` without `--prefab`: a change made for one prefab can make another prefab's snapshot out of date. A failing profile does not stop the others, and the run exits non-zero. `--prefab <id>` limits the run to one profile. `--callback-source`, `--scaffold` and `--unexecuted` print the output for one prefab, `--prefab` or pighead.
+
 Wasmoon runs the original `prefabs/stickheads.lua` for `pighead` and `mermhead` in fresh client, MasterSim, and full-moon MasterSim states. Both load the original tuning and standard component helpers. The MasterSim scenarios use different fixed seeds to expose values that vary with randomness. The checked-in pighead trace preserves call and assignment order, nil arguments, the pristine boundary, and callback registration and definition locations. Add `--callback-source` to print the callback slices to stdout.
 
 The generated `stickheads.schema.ts` supplies the archive, animation bank, initial and full-moon clips, constructor tags, child prefab, hammer action and work count, and burn duration and FX level. The shared handwritten prefab uses these defaults for both variants through the existing sprite, component, and child attachment APIs. The CLI also syncs the two archive and initial clip fields in the building catalog for save archive selection.

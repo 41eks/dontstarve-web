@@ -41,7 +41,7 @@ const { values } = parseArgs({
     'callback-source': { type: 'boolean' },
     scaffold: { type: 'string' },
     unexecuted: { type: 'boolean' },
-    prefab: { type: 'string', default: 'pighead' },
+    prefab: { type: 'string' },
   },
 });
 
@@ -68,10 +68,11 @@ function* differences(previous, current, path) {
   yield `${path}: ${JSON.stringify(previous) ?? '(missing)'} -> ${JSON.stringify(current) ?? '(missing)'}`;
 }
 
-async function updateFile(file, output, check) {
+/** Writes `output`, or with `check` reports whether `file` differs from it. Returns true when it was out of date. */
+async function updateFile(file, output, check, prefab) {
   if (!check) {
     await writeFile(file, output);
-    return;
+    return false;
   }
   const previous = await readFile(file, 'utf8').catch(error => {
     if (error.code === 'ENOENT') {
@@ -80,13 +81,13 @@ async function updateFile(file, output, check) {
     throw error;
   });
   if (previous === output) {
-    return;
+    return false;
   }
 
   console.error(`${file.pathname} is out of date`);
   if (file.pathname.endsWith('.json') && previous) {
     let count = 0;
-    for (const change of differences(JSON.parse(previous), JSON.parse(output), values.prefab)) {
+    for (const change of differences(JSON.parse(previous), JSON.parse(output), prefab)) {
       console.error(`  ${change}`);
       if (++count === 10) {
         break;
@@ -94,6 +95,7 @@ async function updateFile(file, output, check) {
     }
   }
   process.exitCode = 1;
+  return true;
 }
 
 /** How many functions and branches no scenario ran, for the generation summary. */
@@ -201,15 +203,14 @@ const PROFILES = {
 /**
  * Keep the generated declarations and their catalog rows in definitions.json in sync, preserving its formatting.
  */
-async function syncCatalog(rows, check, section = 'animatedBuildings') {
+async function syncCatalog(rows, check, prefab, section = 'animatedBuildings') {
   const catalogFile = new URL('../../packages/prefab/src/definitions.json', import.meta.url);
   let catalogText = await readFile(catalogFile, 'utf8');
   const catalog = JSON.parse(catalogText);
   if (!Object.hasOwn(catalog, section)) {
     const declared = JSON.stringify(rows, null, 2).replaceAll('\n', '\n  ');
     const contents = catalogText.replace('{\n', () => `{\n  "${section}": ${declared},\n`);
-    await updateFile(catalogFile, contents, check);
-    return;
+    return updateFile(catalogFile, contents, check, prefab);
   }
   for (const [id, fields] of Object.entries(rows)) {
     const entry = catalog[section]?.[id];
@@ -231,7 +232,7 @@ async function syncCatalog(rows, check, section = 'animatedBuildings') {
       catalogText = catalogText.replace(previous, () => row(next));
     }
   }
-  await updateFile(catalogFile, catalogText, check);
+  return updateFile(catalogFile, catalogText, check, prefab);
 }
 
 /** The checked-in snapshot of `prefab`, which must have been recorded from this `source`. */
@@ -251,13 +252,27 @@ async function main() {
     throw new Error('Pass --source-root <DST scripts directory> or set DST_LUA_ROOT');
   }
   const scaffold = values.scaffold !== undefined;
-  if ([values.check, values['callback-source'], scaffold, values.unexecuted].filter(Boolean).length > 1) {
+  const printed = [values['callback-source'], scaffold, values.unexecuted].filter(Boolean).length;
+  if (printed + (values.check ? 1 : 0) > 1) {
     throw new Error('Use only one of --check, --callback-source, --scaffold and --unexecuted');
   }
-  const prefab = values.prefab;
-  if (prefab !== 'pighead' && !Object.hasOwn(PROFILES, prefab)) {
-    throw new Error(`Unsupported prefab: ${prefab}`);
+  if (values.prefab !== undefined && values.prefab !== 'pighead' && !Object.hasOwn(PROFILES, values.prefab)) {
+    throw new Error(`Unsupported prefab: ${values.prefab}`);
   }
+  // Generation and --check cover every snapshot unless --prefab names one: the profiles share the recorder and
+  // sandbox runtime, so a change made for one prefab can move another's snapshot. The printing modes take one prefab.
+  const prefabs = values.prefab ? [values.prefab] : printed ? ['pighead'] : ['pighead', ...Object.keys(PROFILES)];
+  for (const prefab of prefabs) {
+    try {
+      await extract(prefab, scaffold);
+    } catch (error) {
+      console.error(prefabs.length > 1 ? `${prefab}: ${error.message}` : error.message);
+      process.exitCode = 1;
+    }
+  }
+}
+
+async function extract(prefab, scaffold) {
   const generated = PROFILES[prefab];
   const profile = generated?.profile ?? { file: 'prefabs/stickheads.lua' };
   const { file } = profile;
@@ -305,16 +320,18 @@ export const ${generated.constant} = ${JSON.stringify(config, null, 2)} as const
 `,
       { parser: 'typescript', singleQuote: true, printWidth: 120, trailingComma: 'all' },
     );
-    await updateFile(new URL(`snapshots/${prefab}.json`, import.meta.url), json, values.check);
-    await updateFile(
-      new URL(`../../packages/prefab/src/generated/${prefab}.schema.ts`, import.meta.url),
-      schema,
-      values.check,
-    );
-    if (generated.catalog) {
-      await syncCatalog(generated.catalog(config), values.check, generated.catalogSection);
-    }
-    if (!process.exitCode) {
+    const stale = [
+      await updateFile(new URL(`snapshots/${prefab}.json`, import.meta.url), json, values.check, prefab),
+      await updateFile(
+        new URL(`../../packages/prefab/src/generated/${prefab}.schema.ts`, import.meta.url),
+        schema,
+        values.check,
+        prefab,
+      ),
+      generated.catalog &&
+        (await syncCatalog(generated.catalog(config), values.check, prefab, generated.catalogSection)),
+    ].some(Boolean);
+    if (!stale) {
       console.log(
         `${values.check ? 'Verified' : 'Generated'} ${prefab} (${snapshot.recordings.length} scenarios, ${snapshot.localFunctions.length} signatures${unexecutedSummary(snapshot)}).`,
       );
@@ -337,17 +354,20 @@ export const STICK_HEAD_CONFIG = ${JSON.stringify(declarations, null, 2)} as con
     { parser: 'typescript', singleQuote: true, printWidth: 120, trailingComma: 'all' },
   );
 
-  await updateFile(new URL('snapshots/pighead.json', import.meta.url), json, values.check);
-  await updateFile(schemaFile, schema, values.check);
-  // The save archive picker reads the shared building catalog. Its two art fields mirror
-  // the declaration so fresh placement, save loading and archive selection agree.
-  await syncCatalog(
-    Object.fromEntries(
-      Object.entries(declarations).map(([id, { archive, idleAnimation }]) => [id, { archive, idleAnimation }]),
+  const stale = [
+    await updateFile(new URL('snapshots/pighead.json', import.meta.url), json, values.check, prefab),
+    await updateFile(schemaFile, schema, values.check, prefab),
+    // The save archive picker reads the shared building catalog. Its two art fields mirror
+    // the declaration so fresh placement, save loading and archive selection agree.
+    await syncCatalog(
+      Object.fromEntries(
+        Object.entries(declarations).map(([id, { archive, idleAnimation }]) => [id, { archive, idleAnimation }]),
+      ),
+      values.check,
+      prefab,
     ),
-    values.check,
-  );
-  if (!process.exitCode) {
+  ].some(Boolean);
+  if (!stale) {
     const counts = snapshot.recordings.map(({ scenario, operations }) => `${scenario.name} ${operations.length}`);
     console.log(
       `${values.check ? 'Verified' : 'Generated'} pighead (${counts.join(', ')}; ${snapshot.localFunctions.length} local function signatures${unexecutedSummary(snapshot)}).`,
