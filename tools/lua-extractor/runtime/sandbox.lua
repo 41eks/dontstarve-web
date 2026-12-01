@@ -135,8 +135,8 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             -- its sequence.
             for i = 1, scenario.inspections or 0 do
                 local target = i == 1 and entity or prefab.fn()
-                local status = target.components.inspectable.getstatus(target)
-                recorder.recordReturn(target, "components.inspectable", "getstatus", status)
+                local getstatus = target.components.inspectable.getstatus
+                recorder.recordReturn(target, "components.inspectable", "getstatus", getstatus, getstatus(target))
             end
             if scenario.lunarHailWorkable then
                 recorder.setLunarHailWorkable(true)

@@ -980,8 +980,8 @@
           "kind": "return",
           "name": "getstatus",
           "source": {
-            "file": "sandbox.lua",
-            "line": 132
+            "file": "prefabs/atrium_rubble.lua",
+            "line": 16
           },
           "target": "components.inspectable"
         },
@@ -1445,8 +1445,8 @@
           "kind": "return",
           "name": "getstatus",
           "source": {
-            "file": "sandbox.lua",
-            "line": 132
+            "file": "prefabs/atrium_rubble.lua",
+            "line": 16
           },
           "target": "components.inspectable"
         },
@@ -1910,8 +1910,8 @@
           "kind": "return",
           "name": "getstatus",
           "source": {
-            "file": "sandbox.lua",
-            "line": 132
+            "file": "prefabs/atrium_rubble.lua",
+            "line": 16
           },
           "target": "components.inspectable"
         },
@@ -2375,8 +2375,8 @@
           "kind": "return",
           "name": "getstatus",
           "source": {
-            "file": "sandbox.lua",
-            "line": 132
+            "file": "prefabs/atrium_rubble.lua",
+            "line": 16
           },
           "target": "components.inspectable"
         },
@@ -2840,8 +2840,8 @@
           "kind": "return",
           "name": "getstatus",
           "source": {
-            "file": "sandbox.lua",
-            "line": 132
+            "file": "prefabs/atrium_rubble.lua",
+            "line": 16
           },
           "target": "components.inspectable"
         },
@@ -3305,8 +3305,8 @@
           "kind": "return",
           "name": "getstatus",
           "source": {
-            "file": "sandbox.lua",
-            "line": 132
+            "file": "prefabs/atrium_rubble.lua",
+            "line": 16
           },
           "target": "components.inspectable"
         }
@@ -4251,8 +4251,8 @@
           "kind": "return",
           "name": "getstatus",
           "source": {
-            "file": "sandbox.lua",
-            "line": 132
+            "file": "prefabs/atrium_rubble.lua",
+            "line": 16
           },
           "target": "components.inspectable"
         }

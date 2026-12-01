@@ -43,7 +43,7 @@ local function capture(value)
     return value
 end
 
-local function record(entity, target, kind, name, ...)
+local function append(entity, target, kind, name, source, ...)
     local args = {}
     for i = 1, select("#", ...) do
         args[i] = capture(select(i, ...))
@@ -54,8 +54,12 @@ local function record(entity, target, kind, name, ...)
         target = target,
         name = name,
         args = args,
-        source = location(debug.getinfo(3, "Sl")),
+        source = source,
     }
+end
+
+local function record(entity, target, kind, name, ...)
+    append(entity, target, kind, name, location(debug.getinfo(3, "Sl")), ...)
 end
 
 local function proxy(entity, target, values, methods)
@@ -334,9 +338,16 @@ return {
         local task = tasks[1]
         task.callback(inst, table.unpack(task.args, 1, task.args.n))
     end,
-    -- A value a callback the sandbox invoked returned, such as inspectable.getstatus's status.
-    recordReturn = function(inst, target, name, value)
-        record(proxies[inst].entity, target, "return", name, value)
+    -- A value a callback the sandbox invoked returned, such as inspectable.getstatus's status. The sandbox is the
+    -- caller, so the source is where the callback is defined in the prefab file rather than a sandbox.lua line that
+    -- moves whenever the sandbox changes.
+    recordReturn = function(inst, target, name, callback, value)
+        local info = debug.getinfo(callback, "S")
+        local source = {
+            file = assert(info.source:match("^@(.+)$"), "expected a named Lua source"),
+            line = info.linedefined,
+        }
+        append(proxies[inst].entity, target, "return", name, source, value)
     end,
     setLunarHailWorkable = function(value)
         lunar_hail_workable = value
