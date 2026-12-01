@@ -15,7 +15,8 @@ import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper
 import type { Worker } from '../../componets/src/workable';
 import { addComponent } from './components';
 import type { SpawnGroundItem } from './groundPrefab';
-import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
+import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
@@ -124,9 +125,10 @@ export interface GrottoPoolWorld extends ToolMouseTargetWorld {
   spawnGroundItem: SpawnGroundItem;
   /** SpawnPrefab for the layout children and the mist. */
   spawnPrefab(prefab: ChildId | typeof GROTTO_POOL_MIST_ID, position: ReadonlyVector3): PrefabInstance;
-  /** OnLoadPostPass's `newents`, by saved entity ID. */
-  getEntity(entityId: string): PrefabInstance | undefined;
 }
+
+/** A pool's child: spawned by setup_children, or a saved entity on_load_postpass finds in `newents`. */
+type GrottoPoolChild = NonNullable<ReturnType<NewEnts>>;
 
 export function isGrottoId(value: string): value is GrottoId {
   return GROTTO_IDS.some(known => known === value);
@@ -137,15 +139,18 @@ export class GrottoPoolInstance extends PrefabInstance {
   declare readonly prefab: GrottoPoolId;
   readonly no_wet_prefix = true;
   /** `_children` in prefab_layout order; the small pool's `_waterfall` is slot 0. */
-  readonly _children: (PrefabInstance | undefined)[] = [];
-  /** OnLoadPostPass data until the 0-frame task resolves it. */
-  private savedChildren?: GrottoPoolSaveState['children'];
+  readonly _children: (GrottoPoolChild | undefined)[] = [];
+  /** makebigmist / makesmallmist's entity, removed with the pool. */
+  _mist?: PrefabInstance;
+  /** register_pool's ms_registergrottopool, undone when the pool goes. */
+  _unregisterPool?: () => void;
+  readonly world: GrottoPoolWorld;
 
   constructor(world: GrottoPoolWorld, prefab: GrottoPoolId, position: ReadonlyVector3) {
     super(prefab, new SpriteState({ name: POOLS[prefab].animation }));
+    this.world = world;
     this.BindScheduler(world.scheduler);
-    const definition = POOLS[prefab],
-      big = prefab === GROTTO_POOL_BIG_ID;
+    const definition = POOLS[prefab];
     this.setPosition(position.x, 0, position.z);
     // SetOrientation(OnGround), SetLayer(LAYER_BACKGROUND), SetSortOrder(3).
     this.sprite.setGround(0);
@@ -165,90 +170,88 @@ export class GrottoPoolInstance extends PrefabInstance {
     this.addTag('inspectable');
     addComponent(this, 'inspectable', Inspectable);
 
-    let mist: PrefabInstance | undefined, stopSound: (() => void) | undefined;
-    // DoTaskInTime(0, makebigmist / makesmallmist), DoTaskInTime(0, register_pool), and after OnLoadPostPass DoTaskInTime(0, setup_children).
-    this.DoTaskInTime(0, () => {
-      mist = world.spawnPrefab(GROTTO_POOL_MIST_ID, this.position);
-      mist.entityParent = this;
-      mist.sprite.start(big ? 'steam_big' : `steam_small${1 + Math.floor(Math.random() * 2)}`);
-      stopSound = world.registerWaterfallPool(this.transform.model.position, POOL_RADIUS[prefab], big);
-      on_load_postpass(this, world);
-      setup_children(this, world, big);
-    });
-
-    this.OnSave = (_inst, data) => {
-      data.grottoPool = on_save(this);
-    };
-    this.OnLoad = (_inst, data) => {
-      this.savedChildren = data.grottoPool?.children.map(child => ({ ...child }));
-    };
-    // ListenForEvent("onremove", on_removed): children go from the last slot to the first.
-    this.onRemove(() => {
-      stopSound?.();
-      for (const child of [...this._children].reverse()) {
-        if (child && !child.isRemoved) {
-          child.remove();
-        }
-      }
-      mist?.remove();
-    });
-  }
-
-  takeSavedChildren(): GrottoPoolSaveState['children'] {
-    const saved = this.savedChildren ?? [];
-    this.savedChildren = undefined;
-    return saved;
-  }
-
-  /** Children not yet resolved by the 0-frame task are still the saved ones. */
-  get pendingChildren(): readonly GrottoPoolSaveState['children'][number][] {
-    return this.savedChildren ?? [];
+    // poolfn's three 0-second tasks, in its order: the mist (client), register_pool (client), then setup_children
+    // (master). A load's on_load_postpass has claimed the saved children before they run.
+    this.DoTaskInTime(0, makemist);
+    this.DoTaskInTime(0, register_pool);
+    this.ListenForEvent('onremove', on_removed);
+    this.DoTaskInTime(0, setup_children);
+    this.OnSave = on_save;
+    this.OnLoadPostPass = on_load_postpass;
   }
 }
 
-function on_save(inst: GrottoPoolInstance): GrottoPoolSaveState {
-  const children = inst._children.flatMap((child, slot) =>
-    child ? [{ index: slot + 1, id: String(child.entityId) }] : [],
+/** makebigmist / makesmallmist: the steam entity, removed with its pool (proxy:ListenForEvent("onremove")). */
+function makemist(inst: GrottoPoolInstance): void {
+  const mist = inst.world.spawnPrefab(GROTTO_POOL_MIST_ID, inst.position);
+  mist.entityParent = inst;
+  mist.sprite.start(
+    inst.prefab === GROTTO_POOL_BIG_ID ? 'steam_big' : `steam_small${1 + Math.floor(Math.random() * 2)}`,
   );
-  return { children: [...children, ...inst.pendingChildren] };
+  inst._mist = mist;
 }
 
-function on_load_postpass(inst: GrottoPoolInstance, world: GrottoPoolWorld): void {
-  for (const { index, id } of inst.takeSavedChildren()) {
-    const child = world.getEntity(id);
-    if (child && !child.isRemoved && index >= 1 && inst._children[index - 1] === undefined) {
-      adopt(inst, index - 1, child);
+/** TheWorld:PushEvent("ms_registergrottopool", { pool = inst, small = ... }): the world's waterfall sound. */
+function register_pool(inst: GrottoPoolInstance): void {
+  inst._unregisterPool = inst.world.registerWaterfallPool(
+    inst.transform.model.position,
+    POOL_RADIUS[inst.prefab],
+    inst.prefab === GROTTO_POOL_BIG_ID,
+  );
+}
+
+/** on_save: each child's GUID with its prefab_layout index (the small pool's wf_id is index 1). */
+function on_save(inst: GrottoPoolInstance, data: EntityPersistData): void {
+  data.grottoPool = {
+    children: inst._children.flatMap((child, slot) => (child ? [{ index: slot + 1, id: String(child.entityId) }] : [])),
+  };
+}
+
+/** on_load_postpass: the saved children this load restored, by GUID, back in their slots. */
+function on_load_postpass(inst: GrottoPoolInstance, newents: NewEnts, data: EntityPersistData): void {
+  const saved = data.grottoPool?.children;
+  if (saved !== undefined) {
+    inst._children.length = 0;
+    for (const { index, id } of saved) {
+      const child = newents(id);
+      if (child !== undefined) {
+        inst._children[index - 1] = child;
+      }
     }
   }
 }
 
-function setup_children(inst: GrottoPoolInstance, world: GrottoPoolWorld, big: boolean): void {
-  const layout: readonly { name: ChildId; x: number; z: number }[] = big
-    ? BIG_LAYOUT
-    : [{ name: SMALL_WATERFALLS[Math.floor(Math.random() * SMALL_WATERFALLS.length)], x: 0, z: 0 }];
+/**
+ * setup_children: spawns each empty prefab_layout slot (the small pool's one random waterfall), and every child clears
+ * its slot when it is removed.
+ */
+function setup_children(inst: GrottoPoolInstance): void {
+  const layout: readonly { name: ChildId; x: number; z: number }[] =
+    inst.prefab === GROTTO_POOL_BIG_ID
+      ? BIG_LAYOUT
+      : [{ name: SMALL_WATERFALLS[Math.floor(Math.random() * SMALL_WATERFALLS.length)], x: 0, z: 0 }];
   layout.forEach(({ name, x, z }, slot) => {
-    if (inst._children[slot] !== undefined) {
-      return;
-    }
-    adopt(
-      inst,
-      slot,
-      world.spawnPrefab(
+    if (inst._children[slot] === undefined) {
+      inst._children[slot] = inst.world.spawnPrefab(
         name,
         new THREE.Vector3(inst.position.x + x * WORLD_SCALE, 0, inst.position.z + z * WORLD_SCALE),
-      ),
-    );
+      );
+    }
+    inst._children[slot]?.ListenForEvent('onremove', () => {
+      inst._children[slot] = undefined;
+    });
   });
 }
 
-/** _children[i]:ListenForEvent("onremove", function() inst._children[i] = nil end). */
-function adopt(inst: GrottoPoolInstance, slot: number, child: PrefabInstance): void {
-  inst._children[slot] = child;
-  child.onRemove(() => {
-    if (inst._children[slot] === child) {
-      inst._children[slot] = undefined;
+/** on_removed: the children from the last slot to the first; the pool's mist and sound go with it. */
+function on_removed(inst: GrottoPoolInstance): void {
+  for (const child of [...inst._children].reverse()) {
+    if (child !== undefined && !child.isRemoved) {
+      child.remove();
     }
-  });
+  }
+  inst._mist?.remove();
+  inst._unregisterPool?.();
 }
 
 /** makebigmist / makesmallmist: FX and NOCLICK, never asleep and never saved. */

@@ -80,7 +80,6 @@ function setup() {
       },
       spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
-      getEntity: id => prefabs.get(id),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => player.position);
@@ -250,14 +249,23 @@ it(
       second = setup();
     try {
       expect(saved.world.entities.grotto_pool_big).toEqual(records.grotto_pool_big);
+      // One load with the children ahead of their pool.
+      const grotto = Object.entries(saved.world.entities).filter(([id]) => id.startsWith('grotto_'));
       await second.registry.restoreAll(
-        Object.fromEntries(Object.entries(saved.world.entities).filter(([id]) => id.startsWith('grotto_'))),
+        Object.fromEntries([
+          ...grotto.filter(([id]) => id !== 'grotto_pool_big'),
+          ...grotto.filter(([id]) => id === 'grotto_pool_big'),
+        ]),
       );
-      second.scheduler.advance(0.01);
       const pool = second.find<GrottoPoolInstance>('grotto_pool_big');
+      // on_load_postpass has claimed the saved children with no game time passed, so a save made now keeps them;
+      // setup_children, a 0-second task, has not filled the empty slot yet.
       expect(pool._children.slice(0, 4).map(child => child!.entityId)).toEqual(
         records.grotto_pool_big[0].components.grottoPool!.children.map(({ id }) => id),
       );
+      expect(pool._children[4]).toBeUndefined();
+      expect(second.registry.exportRecords().grotto_pool_big).toEqual(records.grotto_pool_big);
+      second.scheduler.advance(0.01);
       // setup_children fills the empty slot only.
       expect(pool._children[4]!.prefab).toBe('grotto_moonglass_4');
       expect(second.ids().filter(id => id === 'grotto_moonglass_4')).toHaveLength(2);

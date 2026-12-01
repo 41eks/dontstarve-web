@@ -111,7 +111,6 @@ export function registerGrottoPools(
     fx: worldFx,
     spawnGroundItem: groundItems.spawnGroundItem,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
-    getEntity: entityId => prefabs.get(entityId),
   });
 }
 
