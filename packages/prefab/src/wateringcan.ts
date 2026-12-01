@@ -10,7 +10,6 @@ import { handEquipmentVisual, skinArchive, type EquipmentVisualFactory } from '.
 import { GROUND_ITEM_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { AddWeapon } from './handTool';
-import { PlaySound } from './sound';
 import { MakeHauntableLaunch } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 
@@ -30,11 +29,6 @@ const SMALL_FUEL = 15;
 const LAUNCH_SPEED_SMALL = 3;
 const SWAP = { archive: 'swap_wateringcan.zip', symbol: 'swap_wateringcan' } as const;
 
-/** inventoryitem.lua OnPutInInventory parents a held inst to its owner: its sounds play where the owner stands. */
-function soundPosition(inst: ItemEntity) {
-  return inst.components.inventoryitem.GetGrandOwner()?.getPosition() ?? inst.position;
-}
-
 /** wateringcan.lua OnFill: a source's override_fill_uses tops the can up; any other source fills it. */
 function OnFill(inst: ItemEntity, from_object: FillSource | undefined): boolean {
   const finiteuses = inst.components.finiteuses;
@@ -44,7 +38,7 @@ function OnFill(inst: ItemEntity, from_object: FillSource | undefined): boolean 
   } else {
     finiteuses.setPercent(1, 1);
   }
-  PlaySound('turnoftides/common/together/water/emerge/small', soundPosition(inst));
+  inst.SoundEmitter!.PlaySound('turnoftides/common/together/water/emerge/small');
   return true;
 }
 
@@ -107,6 +101,7 @@ export function configureWateringCanEntity(inst: ItemEntity): void {
 }
 
 function MakeWateringCan(inst: ItemEntity): void {
+  inst.AddSoundEmitter();
   inst.addTag('wateringcan');
   addComponent(inst, 'inspectable', Inspectable).getstatus = getstatus;
 

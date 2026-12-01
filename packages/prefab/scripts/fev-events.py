@@ -65,9 +65,12 @@ def parse(path, event_properties=False):
         else:
             for _ in range(v): ev()
             stack_idx.pop()
-    n=f.u32(); f.skip(74*n); nd=f.u32(); defs=[]
+    n=f.u32()
+    # Each sounddef property record: spawn time min / max in ms (offsets 4 / 8) and maximum spawned sounds (offset 12).
+    spawns=[struct.unpack_from('<3I', f.d, f.p + 74 * i + 4) for i in range(n)]
+    f.skip(74*n); nd=f.u32(); defs=[]; def_spawns=[]
     for _ in range(nd):
-        ni=f.u32(); f.u32(); nw=f.u32(); files=[]
+        ni=f.u32(); def_spawns.append(spawns[f.u32()]); nw=f.u32(); files=[]
         for _ in range(nw):
             t=f.u32(); f.u32()
             if t==0:
@@ -85,7 +88,10 @@ def parse(path, event_properties=False):
         e=offs[i+1] if i+1<len(offs) else len(content)
         strs.append(content[o:e].rstrip(b'\0').decode(errors='replace'))
     if event_properties:
-        return {'/'.join(strs[i] for i in p): properties[tuple(p)] for p,r in events}
+        return {'/'.join(strs[i] for i in p): {
+            **properties[tuple(p)],
+            'spawn': [dict(zip(('min_ms', 'max_ms', 'max_spawned'), def_spawns[d])) for d in r if d < len(defs)],
+        } for p,r in events}
     return {'/'.join(strs[i] for i in p):[(d,defs[d]) for d in r if d<len(defs)] for p,r in events}
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if a not in ('--substring', '--properties')]

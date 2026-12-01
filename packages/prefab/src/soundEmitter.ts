@@ -8,13 +8,16 @@ import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
  * (yoth_knightwarningsound.lua, wormwarning.lua) show that an unnamed one-shot outlives its entity.
  */
 export class SoundEmitter {
-  /** Unset for an emitter at the listener, which no distance attenuates. */
-  private readonly position?: ReadonlyVector3;
+  /**
+   * Where a sound starts: a position, or the entity's Transform:GetWorldPosition, asked as each sound starts (a held
+   * item's is its holder's). Unset for an emitter at the listener, which no distance attenuates.
+   */
+  private readonly position?: ReadonlyVector3 | (() => ReadonlyVector3);
   private readonly named = new Map<string, SoundHandle>();
   private readonly unnamed = new Set<SoundHandle>();
   private volumeMultiplier = 1;
 
-  constructor(position?: ReadonlyVector3) {
+  constructor(position?: ReadonlyVector3 | (() => ReadonlyVector3)) {
     this.position = position;
   }
 
@@ -88,7 +91,7 @@ export class SoundEmitter {
     if (name) {
       this.KillSound(name);
     }
-    const handle = PlaySound(path, this.position);
+    const handle = PlaySound(path, typeof this.position === 'function' ? this.position() : this.position);
     if (volume != null || this.volumeMultiplier !== 1) {
       handle.setVolume((volume ?? 1) * this.volumeMultiplier);
     }

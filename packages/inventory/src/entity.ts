@@ -698,6 +698,10 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
       this.setWet(true);
     }
   }
+  /** inventoryitem:OnPutInInventory's owner:AddChild: a held inst is at its holder. */
+  override GetWorldPosition(): import('../../animation/src/transformRoot').ReadonlyVector3 {
+    return this.components.inventoryitem.GetHeldPosition() ?? this.position;
+  }
   setWet(wet: boolean): boolean {
     if (this.isRemoved || typeof wet !== 'boolean' || (wet && !this.components.inventoryitem.IsMoistureEnabled())) {
       return false;
