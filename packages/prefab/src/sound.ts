@@ -74,7 +74,14 @@ const sounds = {
     streams: [356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366],
     loop: true,
     volume: 0.117489755153656,
-    layers: [{ bank: 'grotto_sfx', streams: [351, 352, 353, 354, 355] }],
+    spawn: { minSeconds: 0.001, maxSeconds: 0.001, maxSpawned: 1 },
+    layers: [
+      {
+        bank: 'grotto_sfx',
+        streams: [351, 352, 353, 354, 355],
+        spawn: { minSeconds: 0.001, maxSeconds: 0.001, maxSpawned: 1 },
+      },
+    ],
   },
   'grotto/creatures/light_bug/hit': {
     bank: 'grotto_sfx',
@@ -116,18 +123,21 @@ const sounds = {
     volume: 0.5495408773422241,
   },
   // SGwilson portal_jumpout, sounddef 516, wilson file_index 1.
-  'dontstarve/movement/bodyfall_dirt': { bank: 'wilson', streams: [2], loop: false },
+  'dontstarve/movement/bodyfall_dirt': { bank: 'wilson', streams: [2], loop: false, volume: 0.2818382978439331 },
   // SGwilson portal jump: dontstarve.fev sounddef 2210; together file_index 1487–1491.
   'dontstarve/creatures/together/toad_stool/infection_post': {
     bank: 'together',
     streams: [1488, 1489, 1490, 1491, 1492],
     loop: false,
+    volume: 0.3162277638912201,
+    fadeOut: 0.5,
   },
   // sounddefs 2886 + 2722: soul spawn plus Fire_addFuelFlare, two simultaneous layers.
   'dontstarve/characters/wortox/soul/spawn': {
     bank: 'wortox',
     streams: [118],
     loop: false,
+    volume: 0.3162277638912201,
     layers: [{ bank: 'common', streams: [67] }],
   },
   // sounddef 2885: soul_hop_OUT_wortox_DST-001..024, file_index 69–92.
@@ -135,6 +145,7 @@ const sounds = {
     bank: 'wortox',
     streams: [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93],
     loop: false,
+    volume: 0.3162277638912201,
   },
   // scienceprototyper.lua / magicprototyper.lua → dontstarve.fev sounddefs 244/245/619/944; file_index + 1.
   'dontstarve/common/researchmachine_lvl1_idle_LP': {
@@ -142,18 +153,21 @@ const sounds = {
     streams: [248],
     loop: true,
     volume: 0.15848931670188904,
+    fadeOut: 0.555,
   },
   'dontstarve/common/researchmachine_lvl2_idle_LP': {
     bank: 'common',
     streams: [249],
     loop: true,
     volume: 0.15848931670188904,
+    fadeOut: 0.555,
   },
   'dontstarve/common/researchmachine_lvl3_idle_LP': {
     bank: 'common',
     streams: [251],
     loop: true,
     volume: 0.15848931670188904,
+    fadeOut: 0.975,
   },
   'dontstarve/common/researchmachine_lvl4_idle_LP': {
     bank: 'common',
@@ -161,9 +175,15 @@ const sounds = {
     loop: true,
     volume: 0.10000000149011612,
     pitchOctaves: -0.25,
+    fadeOut: 0.555,
   },
   // rock_avocado_bush.lua picksound → dontstarve.fev sounddef 86 → wilson file_index 19–21.
-  'dontstarve/wilson/harvest_berries': { bank: 'wilson', streams: [20, 21, 22], loop: false },
+  'dontstarve/wilson/harvest_berries': {
+    bank: 'wilson',
+    streams: [20, 21, 22],
+    loop: false,
+    volume: 0.19952623546123505,
+  },
   // lichen.lua onpickedfn → dontstarve.fev sounddef 1022 → wilson file_index 19–21 (Harvest_berries_1..3), with the event's own volume and pitch.
   'dontstarve/wilson/pickup_lichen': {
     bank: 'wilson',
@@ -173,45 +193,93 @@ const sounds = {
     pitchOctaves: -0.125,
   },
   // flies.lua → dontstarve.fev sounddef 56 → common file_index 74–80 (Flies_soothed_DST_-001..007).
-  'dontstarve/common/flies': { bank: 'common', streams: [75, 76, 77, 78, 79, 80, 81], loop: true },
+  'dontstarve/common/flies': {
+    bank: 'common',
+    streams: [75, 76, 77, 78, 79, 80, 81],
+    loop: true,
+    volume: 0.05623413249850273,
+    spawn: { minSeconds: 0.5, maxSeconds: 0.7, maxSpawned: 2 },
+  },
   // grass.lua → dontstarve.fev sounddef 19 → wilson file_index 115–118.
-  'dontstarve/wilson/pickup_reeds': { bank: 'wilson', streams: [116, 117, 118, 119], loop: false },
+  'dontstarve/wilson/pickup_reeds': {
+    bank: 'wilson',
+    streams: [116, 117, 118, 119],
+    loop: false,
+    volume: 0.3981071710586548,
+  },
   // cave_fern.lua picksound → dontstarve.fev sounddef 83 (Harvest_Plant.wav) → wilson file_index 66, + 1.
-  'dontstarve/wilson/pickup_plants': { bank: 'wilson', streams: [67], loop: false },
+  'dontstarve/wilson/pickup_plants': { bank: 'wilson', streams: [67], loop: false, volume: 0.5623413324356079 },
   // SGwilson.lua dolongaction → dontstarve.fev sounddefs 1758/1759, two layers.
   // Short whooshes are triggered by build_loop cycles; raw sample looping repeats too quickly.
   'dontstarve/wilson/make_trap': {
     bank: 'wilson',
     streams: [71, 72, 73, 74, 75],
     loop: false,
-    layers: [{ bank: 'wilson', streams: [76, 77, 78, 79, 80] }],
+    volume: 0.08912509679794312,
+    pitchOctaves: 0.02500000037252903,
+    fadeOut: 0.2,
+    spawn: { minSeconds: 0, maxSeconds: 0.01, maxSpawned: 1 },
+    layers: [
+      { bank: 'wilson', streams: [76, 77, 78, 79, 80], spawn: { minSeconds: 0, maxSeconds: 0.1, maxSpawned: 1 } },
+    ],
   },
   // flower_cave.lua onpickedfn → dontstarve.fev sounddef 1023 → wilson file_index 66.
-  'dontstarve/wilson/pickup_lightbulb': { bank: 'wilson', streams: [67], loop: false },
+  'dontstarve/wilson/pickup_lightbulb': {
+    bank: 'wilson',
+    streams: [67],
+    loop: false,
+    volume: 0.3981071710586548,
+    pitchOctaves: -0.5,
+  },
   // cookpot.lua → dontstarve.fev sounddefs 246 / 353 / 203 (file_index + 1).
-  'dontstarve/common/cookingpot_rattle': { bank: 'common', streams: [49, 50, 51, 52, 53, 54, 55], loop: true },
-  'dontstarve/common/cookingpot_close': { bank: 'common', streams: [340], loop: false },
-  'dontstarve/common/cookingpot_finish': { bank: 'common', streams: [301], loop: false },
+  'dontstarve/common/cookingpot_rattle': {
+    bank: 'common',
+    streams: [49, 50, 51, 52, 53, 54, 55],
+    loop: true,
+    volume: 0.25118863582611084,
+    spawn: { minSeconds: 0.4, maxSeconds: 0.5, maxSpawned: 2 },
+  },
+  'dontstarve/common/cookingpot_close': { bank: 'common', streams: [340], loop: false, volume: 0.25118863582611084 },
+  'dontstarve/common/cookingpot_finish': { bank: 'common', streams: [301], loop: false, volume: 0.3548133969306946 },
   // torch.lua → dontstarve.fev sound definitions 42/44 → file_index + 1.
-  'dontstarve/wilson/torch_swing': { bank: 'wilson', streams: [95, 96], loop: false },
+  'dontstarve/wilson/torch_swing': { bank: 'wilson', streams: [95, 96], loop: false, volume: 0.2818382978439331 },
   // gunpowder.lua / explode_small.lua → dontstarve.fev sounddefs 614 (fuse loop, common file_index 146) and 615
   // (blackpowder_explo_1..3, file_index 143–145), each + 1 for vgmstream.
-  'dontstarve/common/blackpowder_fuse_LP': { bank: 'common', streams: [147], loop: true },
-  'dontstarve/common/blackpowder_explo': { bank: 'common', streams: [144, 145, 146], loop: false },
+  'dontstarve/common/blackpowder_fuse_LP': { bank: 'common', streams: [147], loop: true, volume: 0.25118863582611084 },
+  'dontstarve/common/blackpowder_explo': {
+    bank: 'common',
+    streams: [144, 145, 146],
+    loop: false,
+    volume: 0.7943282127380371,
+  },
   // fence.lua ondeploywall → dontstarve.fev sounddef 472 (place_structure_wood.wav), common file_index 232.
-  'dontstarve/common/place_structure_wood': { bank: 'common', streams: [233], loop: false },
-  'dontstarve/common/fireOut': { bank: 'common', streams: [198], loop: false },
+  'dontstarve/common/place_structure_wood': { bank: 'common', streams: [233], loop: false, volume: 0.5011872053146362 },
+  'dontstarve/common/fireOut': { bank: 'common', streams: [198], loop: false, volume: 0.1412537544965744 },
   // fx.lua halloween_moonpuff → dontstarve.fev sounddef 63 (Fire_addFuelFlare.wav), common file_index 66.
-  'dontstarve/common/fireAddFuel': { bank: 'common', streams: [67], loop: false },
+  'dontstarve/common/fireAddFuel': {
+    bank: 'common',
+    streams: [67],
+    loop: false,
+    volume: 0.5011872053146362,
+    pitchOctaves: 0.0416666679084301,
+  },
   // firefx.lua SetLevel ignite sounds → dontstarve.fev sounddefs 77 / 76, the same Fire_addFuelFlare.wav (file_index 66).
-  'dontstarve/common/fireBurstSmall': { bank: 'common', streams: [67], loop: false },
-  'dontstarve/common/fireBurstLarge': { bank: 'common', streams: [67], loop: false },
+  'dontstarve/common/fireBurstSmall': { bank: 'common', streams: [67], loop: false, volume: 0.6309573650360107 },
+  'dontstarve/common/fireBurstLarge': {
+    bank: 'common',
+    streams: [67],
+    loop: false,
+    volume: 0.5011872053146362,
+    pitchOctaves: -0.1666666716337204,
+  },
   // grottowaterfallsoundcontroller.lua → grotto.fev common/waterfall_LP: sounddef 41 (waterfall_grotto_DST_LP-004, grotto_sfx file_index 556)
   // plus sounddef 99 (waterfall_condensed_LP_DST-001..012, file_index 544–555), each + 1.
   'grotto/common/waterfall_LP': {
     bank: 'grotto_sfx',
     streams: [557],
     loop: true,
+    volume: 0.07762470841407776,
+    fadeOut: 0.8,
     layers: [{ bank: 'grotto_sfx', streams: [545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556] }],
   },
   // fire.lua → dontstarve.fev sounddefs 1762 / 1765 / 1766, three simultaneous layers.
@@ -225,47 +293,69 @@ const sounds = {
     ],
   },
   // fire.lua firelevels 5–6 → dontstarve.fev sounddef 78 → common file_index 324 and 157–159 (+ 1).
-  'dontstarve/common/forestfire': { bank: 'common', streams: [325, 158, 159, 160], loop: true },
+  'dontstarve/common/forestfire': {
+    bank: 'common',
+    streams: [325, 158, 159, 160],
+    loop: true,
+    volume: 0.5011872053146362,
+  },
   // evergreens.lua chop_down_burnt_tree → dontstarve.fev sounddef 118 → forest file_index 4 (+ 1).
-  'dontstarve/forest/treeCrumble': { bank: 'forest', streams: [5], loop: false },
+  'dontstarve/forest/treeCrumble': { bank: 'forest', streams: [5], loop: false, volume: 0.2818382978439331 },
   // livinglog.lua onignite → dontstarve.fev sounddef 631 → leif file_index 66–69 (livinglog_burn_1..4).
-  'dontstarve/creatures/leif/livinglog_burn': { bank: 'leif', streams: [67, 68, 69, 70], loop: false },
+  'dontstarve/creatures/leif/livinglog_burn': {
+    bank: 'leif',
+    streams: [67, 68, 69, 70],
+    loop: false,
+    volume: 0.2818382978439331,
+  },
   // tent.lua → dontstarve.fev sounddefs 1334 (eleven tent_sleep_loop variants, sfx file_index 394–404), 171 and 172.
   'dontstarve/common/tent_sleep': {
     bank: 'sfx',
     streams: [395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405],
     loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: -0.2291666716337204,
   },
-  'dontstarve/common/tent_dis_pre': { bank: 'common', streams: [103], loop: false },
-  'dontstarve/common/tent_dis_twirl': { bank: 'common', streams: [104], loop: false },
+  'dontstarve/common/tent_dis_pre': { bank: 'common', streams: [103], loop: false, volume: 0.3548133969306946 },
+  'dontstarve/common/tent_dis_twirl': { bank: 'common', streams: [104], loop: false, volume: 0.3548133969306946 },
   // pigking.lua / SGpigking.lua → dontstarve.fev sounddefs 73 / 71 / 72 → pig file_index 0 / 1 / 2.
-  'dontstarve/pig/PigKingThrowGold': { bank: 'pig', streams: [1], loop: false },
-  'dontstarve/pig/PigKingHappy': { bank: 'pig', streams: [2], loop: false },
-  'dontstarve/pig/PigKingReject': { bank: 'pig', streams: [3], loop: false },
+  'dontstarve/pig/PigKingThrowGold': { bank: 'pig', streams: [1], loop: false, volume: 0.2818382978439331 },
+  'dontstarve/pig/PigKingHappy': { bank: 'pig', streams: [2], loop: false, volume: 0.5623413324356079 },
+  'dontstarve/pig/PigKingReject': { bank: 'pig', streams: [3], loop: false, volume: 0.5623413324356079 },
   // nightmarerock / SGnightmarerock.lua → dontstarve.fev sounddefs 1777 (ghostup) / 1779 (down) layered with 1778 (rockup_1..4),
   // sanity file_index 47 / 46 / 48–51 (+ 1).
   'dontstarve/sanity/shadowrock_up': {
     bank: 'sanity',
     streams: [48],
     loop: false,
+    volume: 0.2818382978439331,
+    fadeOut: 0.2,
     layers: [{ bank: 'sanity', streams: [49, 50, 51, 52] }],
   },
   'dontstarve/sanity/shadowrock_reveal': {
     bank: 'sanity',
     streams: [48],
     loop: false,
+    volume: 0.2818382978439331,
+    pitchOctaves: 0.375,
+    fadeOut: 0.2,
     layers: [{ bank: 'sanity', streams: [49, 50, 51, 52] }],
   },
   'dontstarve/sanity/shadowrock_down': {
     bank: 'sanity',
     streams: [47],
     loop: false,
+    volume: 0.223872110247612,
+    fadeOut: 0.2,
     layers: [{ bank: 'sanity', streams: [49, 50, 51, 52] }],
   },
   'dontstarve/sanity/shadowrock_conseal': {
     bank: 'sanity',
     streams: [47],
     loop: false,
+    volume: 0.223872110247612,
+    pitchOctaves: 0.375,
+    fadeOut: 0.2,
     layers: [{ bank: 'sanity', streams: [49, 50, 51, 52] }],
   },
   // SGwilson.lua slip states → dontstarve.fev sounddefs 1689 / 3070 / 3069 (sfx file_index + 1) and 47 (wilson hurt).
@@ -273,32 +363,68 @@ const sounds = {
     bank: 'sfx',
     streams: [309, 310, 311, 312, 313, 314, 315, 316],
     loop: false,
+    volume: 0.5623413324356079,
   },
-  'dontstarve/movement/slip_fall_whoop': { bank: 'sfx', streams: [332, 333, 334, 335], loop: false },
-  'dontstarve/movement/slip_fall_thud': { bank: 'sfx', streams: [336, 337, 338, 339, 340], loop: false },
-  'dontstarve/characters/wilson/hurt': { bank: 'wilson', streams: [107, 108, 109], loop: false },
+  'dontstarve/movement/slip_fall_whoop': {
+    bank: 'sfx',
+    streams: [332, 333, 334, 335],
+    loop: false,
+    volume: 0.2818382978439331,
+    fadeOut: 0.2,
+  },
+  'dontstarve/movement/slip_fall_thud': {
+    bank: 'sfx',
+    streams: [336, 337, 338, 339, 340],
+    loop: false,
+    volume: 0.2818382978439331,
+    fadeOut: 0.2,
+  },
+  'dontstarve/characters/wilson/hurt': {
+    bank: 'wilson',
+    streams: [107, 108, 109],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
   // SGwilson.lua death → dontstarve.fev wilson/death (sounddef 15, DST_death_body_fall_v2.wav, wilson file_index 35)
   // and waxwell.lua soundsname "maxwell" → characters/maxwell/death_voice (sounddef 758, maxwell file_index 91); each + 1.
-  'dontstarve/wilson/death': { bank: 'wilson', streams: [36], loop: false },
-  'dontstarve/characters/maxwell/death_voice': { bank: 'maxwell', streams: [92], loop: false },
+  'dontstarve/wilson/death': { bank: 'wilson', streams: [36], loop: false, volume: 0.5623413324356079 },
+  'dontstarve/characters/maxwell/death_voice': {
+    bank: 'maxwell',
+    streams: [92],
+    loop: false,
+    volume: 0.3548133969306946,
+  },
   // SGwilson.lua amulet_rebirth → dontstarve.fev common/rebirth_amulet_raise (sounddef 281, ResurectAmulet_raise_1, common file_index 86)
   // and rebirth_amulet_poof (sounddef 282, ResurectAmulet_poof_1, file_index 85); each + 1.
   'dontstarve/common/rebirth_amulet_raise': { bank: 'common', streams: [87], loop: false, volume: 0.7079457640647888 },
   'dontstarve/common/rebirth_amulet_poof': { bank: 'common', streams: [86], loop: false, volume: 0.7943282127380371 },
   // fx.lua die_fx → dontstarve.fev common/deathpoof (sounddef 476, common file_index 186) + 1.
-  'dontstarve/common/deathpoof': { bank: 'common', streams: [187], loop: false },
+  'dontstarve/common/deathpoof': { bank: 'common', streams: [187], loop: false, volume: 0.25118863582611084 },
   // SGwilsonghost.lua appear/hit (no "girl" tag) → dontstarve.fev ghost/ghost_howl: two simultaneous layers, sounddef 1889
   // (Ghost_howl_1..4, ghost file_index 11–14) and 1891 (Ghost_howl_5..8, 15–18), each + 1.
   'dontstarve/ghost/ghost_howl': {
     bank: 'ghost',
     streams: [12, 13, 14, 15],
     loop: false,
+    volume: 0.19952623546123505,
+    pitchOctaves: -0.0833333358168602,
     layers: [{ bank: 'ghost', streams: [16, 17, 18, 19] }],
   },
   // SGwilsonghost.lua haunt_pre → dontstarve.fev ghost/ghost_haunt: sounddef 1094 (Ghost_haunt_1..5, ghost file_index 6–10), each + 1.
-  'dontstarve/ghost/ghost_haunt': { bank: 'ghost', streams: [7, 8, 9, 10, 11], loop: false },
-  'dontstarve/wilson/equip_item_gold': { bank: 'wilson', streams: [115], loop: false },
-  'dontstarve/wilson/dig': { bank: 'wilson', streams: [64, 65, 66], loop: false },
+  'dontstarve/ghost/ghost_haunt': {
+    bank: 'ghost',
+    streams: [7, 8, 9, 10, 11],
+    loop: false,
+    volume: 0.2818382978439331,
+  },
+  'dontstarve/wilson/equip_item_gold': {
+    bank: 'wilson',
+    streams: [115],
+    loop: false,
+    volume: 0.19952623546123505,
+    pitchOctaves: 0.0833333358168602,
+  },
+  'dontstarve/wilson/dig': { bank: 'wilson', streams: [64, 65, 66], loop: false, volume: 0.5623413324356079 },
   // SGwilson.lua pour → farming.fev common/watering_can/use → farming file_index 152–155.
   'farming/common/watering_can/use': {
     bank: 'farming',
@@ -457,34 +583,93 @@ const sounds = {
     loop: false,
     volume: 0.07079457491636276,
     pitchOctaves: 0.0,
+    spawn: { minSeconds: 0.001, maxSeconds: 0.001, maxSpawned: 2 },
   },
-  // FEV simple-event pitch is -0.25 octaves (sniff: 0); the short sample plays once per SG sleep timeline.
+  // FEV simple-event pitch is -0.25 octaves (sniff: 0); its sounddef spawns every 700-720 ms, and SGmole's sleeping
+  // state kills it 15 frames after starting it, so one sample sounds per sleep_loop.
   'dontstarve_DLC001/creatures/mole/sleep': {
     bank: 'mole',
     streams: [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
     loop: false,
     volume: 0.07079457491636276,
     pitchOctaves: -0.25,
+    spawn: { minSeconds: 0.7, maxSeconds: 0.72, maxSpawned: 1 },
   },
   // farmplantable.lua / SGwilson.lua → dontstarve.fev (file_index + 1).
   // fertilizer.lua → dontstarve.fev common/fertilize, sounddef 1300, sfx file_index 122–125.
-  'dontstarve/common/fertilize': { bank: 'sfx', streams: [123, 124, 125, 126], loop: false },
-  'dontstarve/common/plant': { bank: 'common', streams: [170, 171, 172, 173, 174], loop: false },
-  'dontstarve/wilson/eat': { bank: 'wilson', streams: [112, 113, 114], loop: false },
+  'dontstarve/common/fertilize': {
+    bank: 'sfx',
+    streams: [123, 124, 125, 126],
+    loop: false,
+    volume: 0.3548133969306946,
+    pitchOctaves: -0.0625,
+  },
+  'dontstarve/common/plant': {
+    bank: 'common',
+    streams: [170, 171, 172, 173, 174],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'dontstarve/wilson/eat': {
+    bank: 'wilson',
+    streams: [112, 113, 114],
+    loop: false,
+    volume: 0.5623413324356079,
+    spawn: { minSeconds: 0.038, maxSeconds: 0.6, maxSpawned: 1 },
+  },
   // SGwilson.lua DoEatSound → dontstarve.fev sounddef 1712 → sfx file_index 1286.
-  'dontstarve/wilson/sip': { bank: 'sfx', streams: [1287], loop: false },
+  'dontstarve/wilson/sip': { bank: 'sfx', streams: [1287], loop: false, volume: 0.25118863582611084 },
   // phonograph.lua → dontstarve.fev → gramaphone banks (file_index + 1).
-  'dontstarve/music/gramaphone_ragtime': { bank: 'gramaphone', streams: [10], loop: true },
-  'dontstarve/music/gramaphone_creepyforest': { bank: 'gramaphone', streams: [4], loop: true },
-  'dontstarve/music/gramaphone_drstyle': { bank: 'gramaphone', streams: [7], loop: true },
-  'dontstarve/music/gramaphone_efs': { bank: 'gramaphone', streams: [9], loop: true },
-  'dontstarve/music/gramaphone_hallowednights': { bank: 'music_frontend_hallowednights2024', streams: [1], loop: true },
-  'dontstarve/music/gramaphone_end': { bank: 'gramaphone', streams: [12], loop: false },
-  'farming/common/farm/plow/drill_pre': { bank: 'farming', streams: [90], loop: false },
+  'dontstarve/music/gramaphone_ragtime': {
+    bank: 'gramaphone',
+    streams: [10],
+    loop: true,
+    volume: 0.18197008967399597,
+    fadeOut: 2,
+  },
+  'dontstarve/music/gramaphone_creepyforest': {
+    bank: 'gramaphone',
+    streams: [4],
+    loop: true,
+    volume: 0.25118863582611084,
+    fadeOut: 2,
+  },
+  'dontstarve/music/gramaphone_drstyle': {
+    bank: 'gramaphone',
+    streams: [7],
+    loop: true,
+    volume: 0.25118863582611084,
+    fadeOut: 2,
+  },
+  'dontstarve/music/gramaphone_efs': {
+    bank: 'gramaphone',
+    streams: [9],
+    loop: true,
+    volume: 0.25118863582611084,
+    fadeOut: 2,
+  },
+  'dontstarve/music/gramaphone_hallowednights': {
+    bank: 'music_frontend_hallowednights2024',
+    streams: [1],
+    loop: true,
+    volume: 0.7943282127380371,
+    fadeOut: 2,
+  },
+  'dontstarve/music/gramaphone_end': {
+    bank: 'gramaphone',
+    streams: [12],
+    loop: false,
+    volume: 0.25118863582611084,
+    fadeOut: 2,
+  },
+  'farming/common/farm/plow/drill_pre': { bank: 'farming', streams: [90], loop: false, volume: 0.2426610141992569 },
   'farming/common/farm/plow/LP': {
     bank: 'farming',
     streams: [82, 83, 84],
     loop: true,
+    volume: 0.3890451490879059,
+    fadeOut: 0.8,
+    spawn: { minSeconds: 0.001, maxSeconds: 0.001, maxSpawned: 1 },
     layers: [
       { bank: 'farming', streams: [85] },
       { bank: 'farming', streams: [86] },
@@ -492,17 +677,24 @@ const sounds = {
       { bank: 'farming', streams: [88] },
     ],
   },
-  'farming/common/farm/plow/collapse': { bank: 'farming', streams: [89], loop: false },
+  'farming/common/farm/plow/collapse': { bank: 'farming', streams: [89], loop: false, volume: 0.3801893889904022 },
   'farming/common/farm/plow/dirt_puff': {
     bank: 'farming',
     streams: [9],
     loop: false,
+    volume: 0.10715193301439285,
     layers: [{ bank: 'farming', streams: [10] }],
   },
-  'dontstarve/common/staff_star_create': { bank: 'common', streams: [273], loop: false },
-  'dontstarve/common/staff_star_LP': { bank: 'common', streams: [274], loop: true },
-  'dontstarve/wilson/use_gemstaff': { bank: 'common', streams: [284], loop: false },
-  'dontstarve/common/staffteleport': { bank: 'common', streams: [284], loop: false },
+  'dontstarve/common/staff_star_create': { bank: 'common', streams: [273], loop: false, volume: 0.5011872053146362 },
+  'dontstarve/common/staff_star_LP': {
+    bank: 'common',
+    streams: [274],
+    loop: true,
+    volume: 0.1258925348520279,
+    spawn: { minSeconds: 0.2, maxSeconds: 0.4, maxSpawned: 3 },
+  },
+  'dontstarve/wilson/use_gemstaff': { bank: 'common', streams: [284], loop: false, volume: 0.2818382978439331 },
+  'dontstarve/common/staffteleport': { bank: 'common', streams: [284], loop: false, volume: 0.5011872053146362 },
   // freezable / commonstates frozen states, shatter.lua and SGwilson's ice staff swing → dontstarve.fev sounddefs 511, 512
   // (freeze_thaw_LP_V2, looped under the "thawing" name), 530 and 561; file_index + 1.
   'dontstarve/common/freezecreature': {
@@ -518,6 +710,7 @@ const sounds = {
     loop: true,
     volume: 0.17782793939113617,
     pitchOctaves: 0.0,
+    spawn: { minSeconds: 0.56, maxSeconds: 0.68, maxSpawned: 3 },
   },
   'dontstarve/common/break_iceblock': {
     bank: 'common',
@@ -543,6 +736,7 @@ const sounds = {
     loop: true,
     volume: 0.36391502618789673,
     pitchOctaves: -0.1041666641831398,
+    fadeOut: 0.2,
     layers: [
       { bank: 'together', streams: [1161] },
       { bank: 'together', streams: [1162] },
@@ -585,77 +779,136 @@ const sounds = {
   },
   // trident.lua / SGwilson.lua play_strum and fx.lua crab_king_waterspout → hookline_2.fev sounddefs 43 / 32
   // (trident_gnarwail_DST-001..003 at file_index 302–304; waterspike_V2_crabking_DST-001..015 at 286–300), each + 1.
-  'hookline_2/characters/trident_attack': { bank: 'hookline_2', streams: [303, 304, 305], loop: false },
+  'hookline_2/characters/trident_attack': {
+    bank: 'hookline_2',
+    streams: [303, 304, 305],
+    loop: false,
+    volume: 0.2426610141992569,
+  },
   'hookline_2/creatures/boss/crabking/waterspout': {
     bank: 'hookline_2',
     streams: [287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301],
     loop: false,
+    volume: 0.3981071710586548,
   },
   // staff.lua → dontstarve.fev sounddefs 926 / 980 / 981 / 982, file_index + 1.
-  'dontstarve/common/staff_dissassemble': { bank: 'common', streams: [272], loop: false },
-  'dontstarve/common/destroy_magic': { bank: 'common', streams: [189], loop: false },
-  'dontstarve/common/destroy_clothing': { bank: 'common', streams: [188], loop: false },
-  'dontstarve/common/destroy_tool': { bank: 'common', streams: [190], loop: false },
+  'dontstarve/common/staff_dissassemble': { bank: 'common', streams: [272], loop: false, volume: 0.5011872053146362 },
+  'dontstarve/common/destroy_magic': { bank: 'common', streams: [189], loop: false, volume: 0.7079457640647888 },
+  'dontstarve/common/destroy_clothing': { bank: 'common', streams: [188], loop: false, volume: 0.5623413324356079 },
+  'dontstarve/common/destroy_tool': { bank: 'common', streams: [190], loop: false, volume: 0.7079457640647888 },
   // staff.lua onfinished → sounddef 917 → gem_shatter.wav, zero-based file_index 202.
-  'dontstarve/common/gem_shatter': { bank: 'common', streams: [203], loop: false },
+  'dontstarve/common/gem_shatter': { bank: 'common', streams: [203], loop: false, volume: 0.3548133969306946 },
   // FEV has three simultaneous layers, each with one sound definition.
   'dontstarve/common/staff_coldlight_LP': {
     bank: 'sfx',
     streams: [796],
     loop: true,
+    volume: 0.229086771607399,
+    fadeOut: 0.4,
     layers: [
       { bank: 'sfx', streams: [797] },
       { bank: 'common', streams: [158] },
     ],
   },
-  'dontstarve/wilson/hit': { bank: 'sfx', streams: [423, 424], loop: false },
+  'dontstarve/wilson/hit': {
+    bank: 'sfx',
+    streams: [423, 424],
+    loop: false,
+    volume: 0.25118863582611084,
+    pitchOctaves: 0.0416666679084301,
+  },
   // armor_snurtleshell.lua / SGwilson.lua shell_enter → dontstarve.fev movement/foley/hideshell: sounddef 859 (impact_shell_4.wav), sfx file_index 143.
-  'dontstarve/movement/foley/hideshell': { bank: 'sfx', streams: [144], loop: false },
+  'dontstarve/movement/foley/hideshell': {
+    bank: 'sfx',
+    streams: [144],
+    loop: false,
+    volume: 0.223872110247612,
+    pitchOctaves: -0.25,
+  },
   // armor_snurtleshell.lua OnBlocked → dontstarve.fev wilson/hit_armour: two simultaneous layers, sounddef 1763
   // (chop_tree_V2_1..3, common file_index 336–338) and 1768 (chop_tree_1..5, 331–335), file_index + 1.
   'dontstarve/wilson/hit_armour': {
     bank: 'common',
     streams: [337, 338, 339],
     loop: false,
+    volume: 0.5623413324356079,
     layers: [{ bank: 'common', streams: [332, 333, 334, 335, 336] }],
   },
   'dontstarve/common/destroy_smoke': {
     bank: 'common',
     streams: [56, 57, 58, 59],
     loop: false,
+    volume: 0.5623413324356079,
     layers: [
       { bank: 'common', streams: [62] },
       { bank: 'common', streams: [187] },
     ],
   },
-  'dontstarve/common/destroy_wood': { bank: 'common', streams: [64], loop: false },
+  'dontstarve/common/destroy_wood': { bank: 'common', streams: [64], loop: false, volume: 0.7079457640647888 },
   // axe.lua / moontree.lua → dontstarve.fev use_axe_tree: sounddefs 1763 (common) + 1764 (sfx), file_index + 1.
   'dontstarve/wilson/use_axe_tree': {
     bank: 'common',
     streams: [337, 339, 338],
     loop: false,
+    volume: 0.5623413324356079,
     layers: [{ bank: 'sfx', streams: [1246, 1247, 1248, 1249, 1237, 1242, 1243, 1244, 1245, 1238, 1239, 1240, 1241] }],
   },
   // moontree.lua on_chop_tree_down → dontstarve.fev treeFall: tree_fall_1.wav, forest file_index 8.
-  'dontstarve/forest/treeFall': { bank: 'forest', streams: [9], loop: false },
+  'dontstarve/forest/treeFall': { bank: 'forest', streams: [9], loop: false, volume: 0.2818382978439331 },
   // mushrooms.lua opentaskfn / closetaskfn → dontstarve.fev common/mushroom_up and mushroom_down: sounddefs 616 / 617,
   // common file_index 223–225 / 220–222, each + 1.
-  'dontstarve/common/mushroom_up': { bank: 'common', streams: [224, 225, 226], loop: false },
-  'dontstarve/common/mushroom_down': { bank: 'common', streams: [221, 222, 223], loop: false },
+  'dontstarve/common/mushroom_up': {
+    bank: 'common',
+    streams: [224, 225, 226],
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'dontstarve/common/mushroom_down': {
+    bank: 'common',
+    streams: [221, 222, 223],
+    loop: false,
+    volume: 0.7079457640647888,
+  },
   // mushtree.lua / mushtree_moon.lua → dontstarve.fev wilson/use_axe_mushroom: sounddef 2183, sfx file_index 1252–1254, each + 1.
-  'dontstarve/wilson/use_axe_mushroom': { bank: 'sfx', streams: [1253, 1254, 1255], loop: false },
+  'dontstarve/wilson/use_axe_mushroom': {
+    bank: 'sfx',
+    streams: [1253, 1254, 1255],
+    loop: false,
+    volume: 0.5623413324356079,
+    pitchOctaves: -0.125,
+  },
   // mushtree.lua workfinishcallback uses the event spelled `forest/treefall`; the FEV event is treeFall (tree_fall_1.wav).
   'dontstarve/forest/treefall': { bank: 'forest', streams: [9], loop: false },
   // mushtree.lua DoGrow / startchange → dontstarve.fev cave/mushtree_tall_grow_1..3 and _shrink: sounddefs 1186 / 1189 / 1190 / 1191,
   // together file_index 290–293 / 294–297 / 298–301 / 302–304, each + 1.
-  'dontstarve/cave/mushtree_tall_grow_1': { bank: 'together', streams: [291, 292, 293, 294], loop: false },
-  'dontstarve/cave/mushtree_tall_grow_2': { bank: 'together', streams: [295, 296, 297, 298], loop: false },
-  'dontstarve/cave/mushtree_tall_grow_3': { bank: 'together', streams: [299, 300, 301, 302], loop: false },
-  'dontstarve/cave/mushtree_tall_shrink': { bank: 'together', streams: [303, 304, 305], loop: false },
+  'dontstarve/cave/mushtree_tall_grow_1': {
+    bank: 'together',
+    streams: [291, 292, 293, 294],
+    loop: false,
+    volume: 0.5011872053146362,
+  },
+  'dontstarve/cave/mushtree_tall_grow_2': {
+    bank: 'together',
+    streams: [295, 296, 297, 298],
+    loop: false,
+    volume: 0.5011872053146362,
+  },
+  'dontstarve/cave/mushtree_tall_grow_3': {
+    bank: 'together',
+    streams: [299, 300, 301, 302],
+    loop: false,
+    volume: 0.5011872053146362,
+  },
+  'dontstarve/cave/mushtree_tall_shrink': {
+    bank: 'together',
+    streams: [303, 304, 305],
+    loop: false,
+    volume: 0.5011872053146362,
+  },
   // moonbutterfly.lua / moontree.lua → dontstarve.fev sounddefs 91 / 92 / 130, file_index + 1.
-  'dontstarve/wilson/plant_tree': { bank: 'wilson', streams: [24], loop: false },
-  'dontstarve/forest/treeGrow': { bank: 'forest', streams: [6], loop: false },
-  'dontstarve/forest/treeGrowFromWilt': { bank: 'forest', streams: [8], loop: false },
+  'dontstarve/wilson/plant_tree': { bank: 'wilson', streams: [24], loop: false, volume: 0.25118863582611084 },
+  'dontstarve/forest/treeGrow': { bank: 'forest', streams: [6], loop: false, volume: 0.2818382978439331 },
+  'dontstarve/forest/treeGrowFromWilt': { bank: 'forest', streams: [8], loop: false, volume: 0.2818382978439331 },
   // marbleshrub.lua statedata → dontstarve.fev common/together/marble_shrub/grow and wilt_to_grow: Tree_grow / Tree_wilttogrow
   // (forest file_index 5 / 7), DST_Meat_Effigy_Attune_on (together 1429) and spiderqueen_footstep_1..4 (spider 122–125), each + 1.
   'dontstarve/common/together/marble_shrub/grow': {
@@ -679,33 +932,61 @@ const sounds = {
     ],
   },
   // evergreens.lua GrowOld → dontstarve.fev sounddef 127 → forest file_index 6.
-  'dontstarve/forest/treeWilt': { bank: 'forest', streams: [7], loop: false },
+  'dontstarve/forest/treeWilt': { bank: 'forest', streams: [7], loop: false, volume: 0.2818382978439331 },
   // fx.lua leaf FX → dontstarve_DLC001.fev sounddef 39 → amb_stream file_index 88–97.
   'dontstarve_DLC001/fall/leaf_rustle': {
     bank: 'amb_stream',
     streams: [89, 91, 92, 93, 94, 95, 96, 97, 98, 90],
     loop: false,
+    volume: 0.05623413249850273,
   },
   // winterometer.lua onbuilt → dontstarve.fev sounddef 1331 (Thermal_measurer_craft.wav) → common file_index 175.
-  'dontstarve/common/winter_meter_craft': { bank: 'common', streams: [176], loop: false },
+  'dontstarve/common/winter_meter_craft': { bank: 'common', streams: [176], loop: false, volume: 0.5623413324356079 },
   // lightningrod.lua dozap / onbuilt → dontstarve.fev sounddefs 651 (lightningrod_1..3) and 1328 (lightning_rod_craft),
   // common file_index 208–210 and 180, each + 1.
-  'dontstarve/common/lightningrod': { bank: 'common', streams: [209, 210, 211], loop: false },
-  'dontstarve/common/lightning_rod_craft': { bank: 'common', streams: [181], loop: false },
+  'dontstarve/common/lightningrod': {
+    bank: 'common',
+    streams: [209, 210, 211],
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'dontstarve/common/lightning_rod_craft': { bank: 'common', streams: [181], loop: false, volume: 0.5623413324356079 },
   // SGwormhole.lua → dontstarve.fev sounddefs 464 / 465 (teleportworm_open / _close, common file_index 285 / 284) and
   // 1775 (teleportworm_idle_LP, sfx file_index 390), each + 1, with the events' volumes. The idle event's second
   // sounddef (1776, the intermittent idle_brth_1..3) is not layered here.
   'dontstarve/common/teleportworm/open': { bank: 'common', streams: [286], loop: false, volume: 0.5011872053146362 },
   'dontstarve/common/teleportworm/close': { bank: 'common', streams: [285], loop: false, volume: 0.5011872053146362 },
-  'dontstarve/common/teleportworm/idle': { bank: 'sfx', streams: [391], loop: true, volume: 0.25118863582611084 },
+  'dontstarve/common/teleportworm/idle': {
+    bank: 'sfx',
+    streams: [391],
+    loop: true,
+    volume: 0.25118863582611084,
+    fadeOut: 0.2,
+  },
   // chessjunk.lua OnRepaired → dontstarve.fev sounddefs 990 (rook_nightmare_rattle_10 / _8 / _9, chess file_index
   // 103 / 110 / 111) and 989 (chess_resurect, common file_index 161), each + 1.
-  'dontstarve/common/chesspile_repair': { bank: 'chess', streams: [104, 111, 112], loop: false, pitchOctaves: -0.125 },
-  'dontstarve/common/chesspile_ressurect': { bank: 'common', streams: [162], loop: false },
+  'dontstarve/common/chesspile_repair': {
+    bank: 'chess',
+    streams: [104, 111, 112],
+    loop: false,
+    volume: 0.7079457640647888,
+    pitchOctaves: -0.125,
+  },
+  'dontstarve/common/chesspile_ressurect': { bank: 'common', streams: [162], loop: false, volume: 0.7079457640647888 },
   // lightning.lua → dontstarve.fev sounddef 612 (thunder_close_1..4), forest_stream file_index 93–96 + 1.
-  'dontstarve/rain/thunder_close': { bank: 'forest_stream', streams: [94, 95, 96, 97], loop: false },
+  'dontstarve/rain/thunder_close': {
+    bank: 'forest_stream',
+    streams: [94, 95, 96, 97],
+    loop: false,
+    volume: 0.40738028287887573,
+  },
   // sculptingtable.lua onbuilt → dontstarve.fev sounddef sfx/together/sculpting_table/sculpting_station_craft-01.wav → sfx stream 910.
-  'dontstarve/common/together/sculpting_table/craft': { bank: 'sfx', streams: [910], loop: false },
+  'dontstarve/common/together/sculpting_table/craft': {
+    bank: 'sfx',
+    streams: [910],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
   // sculptingtable.lua onturnon -> dontstarve.fev sounddef 1373, sfx file_index 910.
   'dontstarve/common/together/sculpting_table/proximity_LP': {
     bank: 'sfx',
@@ -755,27 +1036,46 @@ const sounds = {
   },
   // moondial.lua / SGmoondial.lua → dontstarve.fev sounddefs 2361 (fill_2_1..4), 2362/2363 (full_LP, one sample),
   // 2367 (water_movement_1..5) and 2366 (place), together file_index 1324–1328, 1336–1341 (+ 1).
-  'dontstarve/common/together/moondial/fill': { bank: 'together', streams: [1325, 1326, 1327, 1328], loop: false },
+  'dontstarve/common/together/moondial/fill': {
+    bank: 'together',
+    streams: [1325, 1326, 1327, 1328],
+    loop: false,
+    volume: 0.1258925348520279,
+  },
   // moon_fissure.lua delayed_transition → turnoftides.fev common/together/moon_fissure/crack_open: sounddef 54,
   // crack_open_moon_fissure_DST-001..006, turnoftides file_index 690–695 (+ 1).
   'turnoftides/common/together/moon_fissure/crack_open': {
     bank: 'turnoftides',
     streams: [691, 692, 693, 694, 695, 696],
     loop: false,
+    volume: 0.3162277638912201,
   },
-  'dontstarve/common/together/moondial/full_LP': { bank: 'together', streams: [1329], loop: true },
+  'dontstarve/common/together/moondial/full_LP': {
+    bank: 'together',
+    streams: [1329],
+    loop: true,
+    volume: 0.21232444047927856,
+    fadeOut: 0.2,
+  },
   'dontstarve/common/together/moondial/water_movement': {
     bank: 'together',
     streams: [1338, 1339, 1340, 1341, 1342],
     loop: false,
+    volume: 0.3162277638912201,
   },
-  'dontstarve/common/together/moondial/craft': { bank: 'together', streams: [1337], loop: false },
+  'dontstarve/common/together/moondial/craft': {
+    bank: 'together',
+    streams: [1337],
+    loop: false,
+    volume: 0.25118863582611084,
+  },
   // moonbase.lua / sculptingtable.lua → dontstarve.fev sounddefs 2381 + 2355, two simultaneous layers.
   // place_structure_wood (common file_index 232) + one of 18 Medium_rock_impact variants (sfx file_index + 1).
   'dontstarve/common/together/moonbase/moonstaff_place': {
     bank: 'common',
     streams: [233],
     loop: false,
+    volume: 0.5623413324356079,
     layers: [
       {
         bank: 'sfx',
@@ -802,6 +1102,8 @@ const sounds = {
     bank: 'sfx',
     streams: [790],
     loop: true,
+    volume: 0.17338040471076965,
+    fadeOut: 0.8,
     layers: [{ bank: 'sfx', streams: [794] }],
     intensity: [
       null,
@@ -812,9 +1114,26 @@ const sounds = {
       ],
     ],
   },
-  'dontstarve/common/together/moonbase/beam_level_up': { bank: 'sfx', streams: [792], loop: false },
-  'dontstarve/common/together/moonbase/beam_stop': { bank: 'sfx', streams: [795], loop: false },
-  'dontstarve/common/together/moonbase/beam_stop_fail': { bank: 'sfx', streams: [793], loop: false },
+  'dontstarve/common/together/moonbase/beam_level_up': {
+    bank: 'sfx',
+    streams: [792],
+    loop: false,
+    volume: 0.3981071710586548,
+    pitchOctaves: 0.1041666641831398,
+  },
+  'dontstarve/common/together/moonbase/beam_stop': {
+    bank: 'sfx',
+    streams: [795],
+    loop: false,
+    volume: 0.3981071710586548,
+  },
+  'dontstarve/common/together/moonbase/beam_stop_fail': {
+    bank: 'sfx',
+    streams: [793],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: -0.0625,
+  },
   // weather.lua StartAmbientRainSound → dontstarve.fev AMB/rain: sounddefs 2019 / 2018 / 2017 are
   // amb_rain_heavy / medium / light_LP (forest_stream file_index 73 / 75 / 74, checked with `-m -s`).
   // `intensity` volume envelopes are EPRP points 6,14,15 (heavy), 6,16,17 (medium) and 3,18,9 (light).
@@ -822,6 +1141,8 @@ const sounds = {
     bank: 'forest_stream',
     streams: [74],
     loop: true,
+    volume: 0.31988951563835144,
+    fadeOut: 0.2,
     layers: [
       { bank: 'forest_stream', streams: [76] },
       { bank: 'forest_stream', streams: [75] },
@@ -845,10 +1166,22 @@ const sounds = {
     ],
   },
   // dynamicmusic.lua's Wilson branch: defs 2266 / 2267. Wigfrid's parameter-gated opera layer stays off.
-  'dontstarve/music/music_epicfight_moonbase': { bank: 'music', streams: [25], loop: true },
-  'dontstarve/music/music_epicfight_moonbase_b': { bank: 'music', streams: [26], loop: true },
+  'dontstarve/music/music_epicfight_moonbase': {
+    bank: 'music',
+    streams: [25],
+    loop: true,
+    volume: 0.3981071710586548,
+    fadeOut: 2,
+  },
+  'dontstarve/music/music_epicfight_moonbase_b': {
+    bank: 'music',
+    streams: [26],
+    loop: true,
+    volume: 0.3981071710586548,
+    fadeOut: 2,
+  },
   // dontstarve.fev sounddefs 264 / 265: zero-based file_index 59 / 60.
-  'dontstarve/common/destroy_metal': { bank: 'common', streams: [60], loop: false },
+  'dontstarve/common/destroy_metal': { bank: 'common', streams: [60], loop: false, volume: 0.5623413324356079 },
   // structure_collapse_fx.lua pot → dontstarve.fev sounddef 927, common file_index 266–270.
   'dontstarve/common/destroy_pot': {
     bank: 'common',
@@ -856,21 +1189,32 @@ const sounds = {
     loop: false,
     volume: 0.5623413324356079,
   },
-  'dontstarve/common/destroy_stone': { bank: 'common', streams: [61], loop: false },
-  'dontstarve/common/destroy_straw': { bank: 'common', streams: [63], loop: false },
+  'dontstarve/common/destroy_stone': { bank: 'common', streams: [61], loop: false, volume: 0.7079457640647888 },
+  'dontstarve/common/destroy_straw': { bank: 'common', streams: [63], loop: false, volume: 0.5623413324356079 },
   // butterfly.lua OnWorked → FEV sounddef 183 → zero-based file_index 21–23.
-  'dontstarve/common/butterfly_trap': { bank: 'common', streams: [22, 23, 24], loop: false },
+  'dontstarve/common/butterfly_trap': {
+    bank: 'common',
+    streams: [22, 23, 24],
+    loop: false,
+    volume: 0.3548133969306946,
+  },
   // birdcage.lua → dontstarve.fev sounddefs 307 (bird_wingflap_1..6, birds file_index 25–30) and 1338 (Birdcage_craft, sfx file_index 345).
-  'dontstarve/birds/wingflap_cage': { bank: 'birds', streams: [26, 27, 28, 29, 30, 31], loop: false },
-  'dontstarve/common/birdcage_craft': { bank: 'sfx', streams: [346], loop: false },
+  'dontstarve/birds/wingflap_cage': {
+    bank: 'birds',
+    streams: [26, 27, 28, 29, 30, 31],
+    loop: false,
+    volume: 0.016884958371520042,
+  },
+  'dontstarve/common/birdcage_craft': { bank: 'sfx', streams: [346], loop: false, volume: 0.5623413324356079 },
   // birds.lua BIRD_SOUNDS.chirp → sounddefs 304 / 305 / 306 (birds) and 2175 (together canary_chirp_dst_1..12), file_index + 1.
-  'dontstarve/birds/chirp_crow': { bank: 'birds', streams: [14, 15, 16], loop: false },
-  'dontstarve/birds/chirp_robin': { bank: 'birds', streams: [4, 5, 6], loop: false },
-  'dontstarve/birds/chirp_junco': { bank: 'birds', streams: [1, 2, 3], loop: false },
+  'dontstarve/birds/chirp_crow': { bank: 'birds', streams: [14, 15, 16], loop: false, volume: 0.03780071437358856 },
+  'dontstarve/birds/chirp_robin': { bank: 'birds', streams: [4, 5, 6], loop: false, volume: 0.03780071437358856 },
+  'dontstarve/birds/chirp_junco': { bank: 'birds', streams: [1, 2, 3], loop: false, volume: 0.03780071437358856 },
   'dontstarve/birds/chirp_canary': {
     bank: 'together',
     streams: [748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759],
     loop: false,
+    volume: 0.031081359833478928,
   },
   // birds.lua BIRD_SOUNDS.death → sounddefs 3171+3170 / 3169+3170 / 3196+3170 (chirp over bird_fall_drop_dead, sfx file_index 126–128)
   // and 2177+1370 (canary_death_2 over canary_cough_dst_4..6, together file_index 762–766).
@@ -878,37 +1222,48 @@ const sounds = {
     bank: 'birds',
     streams: [14, 15, 16],
     loop: false,
+    volume: 0.5011872053146362,
     layers: [{ bank: 'sfx', streams: [127, 128, 129] }],
   },
   'dontstarve/birds/death_robin': {
     bank: 'birds',
     streams: [4, 5, 6],
     loop: false,
+    volume: 0.3548133969306946,
     layers: [{ bank: 'sfx', streams: [127, 128, 129] }],
   },
   'dontstarve/birds/death_junco': {
     bank: 'birds',
     streams: [1, 2, 3],
     loop: false,
+    volume: 0.5011872053146362,
     layers: [{ bank: 'sfx', streams: [127, 128, 129] }],
   },
   'dontstarve/birds/death_canary': {
     bank: 'together',
     streams: [766, 767],
     loop: false,
+    volume: 0.018302060663700104,
     layers: [{ bank: 'together', streams: [763, 764, 765] }],
   },
   // SGwilson.lua shave → dontstarve.fev sounddef 82 (sfx/wilson/Shave_1..6.wav) → wilson file_index 87–92.
-  'dontstarve/wilson/shave_LP': { bank: 'wilson', streams: [88, 89, 90, 91, 92, 93], loop: true },
+  'dontstarve/wilson/shave_LP': {
+    bank: 'wilson',
+    streams: [88, 89, 90, 91, 92, 93],
+    loop: true,
+    volume: 0.3162277638912201,
+    fadeOut: 0.2,
+    spawn: { minSeconds: 0.4, maxSeconds: 0.52, maxSpawned: 1 },
+  },
   // SGwilson.lua toolbroke → dontstarve.fev sounddef 65 (sfx/wilson/Tool_Break.wav) → wilson file_index 93.
-  'dontstarve/wilson/use_break': { bank: 'wilson', streams: [94], loop: false },
-  'dontstarve/wilson/use_pick_rock': { bank: 'wilson', streams: [124], loop: false },
+  'dontstarve/wilson/use_break': { bank: 'wilson', streams: [94], loop: false, volume: 0.19952623546123505 },
+  'dontstarve/wilson/use_pick_rock': { bank: 'wilson', streams: [124], loop: false, volume: 0.4466835856437683 },
   // rock_break_fx.lua → dontstarve.fev sounddef 84 → wilson file_index 24 (Stone_break.wav).
-  'dontstarve/wilson/rock_break': { bank: 'wilson', streams: [25], loop: false },
-  'dontstarve/common/icebox_open': { bank: 'sfx', streams: [383], loop: false },
-  'dontstarve/common/icebox_close': { bank: 'sfx', streams: [382], loop: false },
-  'dontstarve/wilson/chest_open': { bank: 'wilson', streams: [15], loop: false },
-  'dontstarve/wilson/chest_close': { bank: 'wilson', streams: [14], loop: false },
+  'dontstarve/wilson/rock_break': { bank: 'wilson', streams: [25], loop: false, volume: 0.25118863582611084 },
+  'dontstarve/common/icebox_open': { bank: 'sfx', streams: [383], loop: false, volume: 0.5623413324356079 },
+  'dontstarve/common/icebox_close': { bank: 'sfx', streams: [382], loop: false, volume: 0.5623413324356079 },
+  'dontstarve/wilson/chest_open': { bank: 'wilson', streams: [15], loop: false, volume: 0.3981071710586548 },
+  'dontstarve/wilson/chest_close': { bank: 'wilson', streams: [14], loop: false, volume: 0.3981071710586548 },
   // SGwilson.lua attack / quicktele → dontstarve.fev sounddef 39 (attack_whoosh_weapon_1..4), sfx file_index 1229–1232.
   'dontstarve/wilson/attack_weapon': {
     bank: 'sfx',
@@ -917,16 +1272,42 @@ const sounds = {
     volume: 0.12661932408809662,
   },
   // SGwilson.lua attack, firestaff → dontstarve.fev sounddef 624 (firestaff_swing_1..4) → sfx file_index 1260–1263.
-  'dontstarve/wilson/attack_firestaff': { bank: 'sfx', streams: [1261, 1262, 1263, 1264], loop: false },
+  'dontstarve/wilson/attack_firestaff': {
+    bank: 'sfx',
+    streams: [1261, 1262, 1263, 1264],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
   // staff.lua onattack_red → sounddef 625 (fireball_explo.wav) → sfx file_index 1259.
-  'dontstarve/wilson/fireball_explo': { bank: 'sfx', streams: [1260], loop: false },
+  'dontstarve/wilson/fireball_explo': { bank: 'sfx', streams: [1260], loop: false, volume: 0.3162277638912201 },
   // SGwilson.lua attack punch / toolpunch → dontstarve.fev sounddef 441 → sfx file_index 1220–1223.
-  'dontstarve/wilson/attack_whoosh': { bank: 'sfx', streams: [1221, 1222, 1223, 1224], loop: false },
+  'dontstarve/wilson/attack_whoosh': {
+    bank: 'sfx',
+    streams: [1221, 1222, 1223, 1224],
+    loop: false,
+    volume: 0.12302687764167786,
+  },
   // SGwilson.lua attack, "shadow" weapons → sounddef 513 → sfx file_index 1224–1228.
-  'dontstarve/wilson/attack_nightsword': { bank: 'sfx', streams: [1225, 1226, 1227, 1228, 1229], loop: false },
-  'dontstarve/common/together/reskin_tool': { bank: 'sfx', streams: [827, 828, 829, 830, 831, 832], loop: false },
-  'terraria1/skins/terraprisma_summon': { bank: 'terraria1', streams: [238], loop: false },
-  'terraria1/skins/spectrepaintbrush': { bank: 'terraria1', streams: [241, 242, 243], loop: false },
+  'dontstarve/wilson/attack_nightsword': {
+    bank: 'sfx',
+    streams: [1225, 1226, 1227, 1228, 1229],
+    loop: false,
+    volume: 0.43651583790779114,
+  },
+  'dontstarve/common/together/reskin_tool': {
+    bank: 'sfx',
+    streams: [827, 828, 829, 830, 831, 832],
+    loop: false,
+    volume: 0.5623413324356079,
+    pitchOctaves: 0.02083333395421505,
+  },
+  'terraria1/skins/terraprisma_summon': { bank: 'terraria1', streams: [238], loop: false, volume: 0.7079457640647888 },
+  'terraria1/skins/spectrepaintbrush': {
+    bank: 'terraria1',
+    streams: [241, 242, 243],
+    loop: false,
+    volume: 0.2540972828865051,
+  },
   // FEV spawn_vines group: three simultaneous idle layers + one-shot variants.
   'dontstarve/common/together/spawn_vines/spawnportal_idle': {
     bank: 'sfx',
@@ -937,13 +1318,45 @@ const sounds = {
       { bank: 'sfx', streams: [358] },
     ],
   },
-  'dontstarve/common/together/spawn_vines/spawnportal_jacob': { bank: 'common', streams: [94, 95, 96], loop: false },
-  'dontstarve/common/together/spawn_vines/spawnportal_spawning': { bank: 'common', streams: [102], loop: true },
-  'dontstarve/common/together/spawn_vines/spawnportal_shake': { bank: 'common', streams: [101], loop: false },
-  'dontstarve/common/together/spawn_vines/spawnportal_open': { bank: 'common', streams: [97], loop: false },
+  'dontstarve/common/together/spawn_vines/spawnportal_jacob': {
+    bank: 'common',
+    streams: [94, 95, 96],
+    loop: false,
+    volume: 0.10964781790971756,
+    pitchOctaves: 0.0416666679084301,
+  },
+  'dontstarve/common/together/spawn_vines/spawnportal_spawning': {
+    bank: 'common',
+    streams: [102],
+    loop: true,
+    volume: 0.6309573650360107,
+    pitchOctaves: -0.25,
+  },
+  'dontstarve/common/together/spawn_vines/spawnportal_shake': {
+    bank: 'common',
+    streams: [101],
+    loop: false,
+    volume: 0.3548133969306946,
+  },
+  'dontstarve/common/together/spawn_vines/spawnportal_open': {
+    bank: 'common',
+    streams: [97],
+    loop: false,
+    volume: 0.5011872053146362,
+  },
   // SGwilson.lua book2 → dontstarve.fev sounddefs 1301 / 1280 / 902 (file_index + 1).
-  'dontstarve/common/use_book_light': { bank: 'together', streams: [481, 482, 483, 484], loop: false },
-  'dontstarve/common/use_book_close': { bank: 'sfx', streams: [347, 348, 349, 350], loop: false },
+  'dontstarve/common/use_book_light': {
+    bank: 'together',
+    streams: [481, 482, 483, 484],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'dontstarve/common/use_book_close': {
+    bank: 'sfx',
+    streams: [347, 348, 349, 350],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
   // SGwilson.lua play_flute → dontstarve.fev wilson/flute_LP → sounddef 88 → wilson ReedFlute_1..7 (file_index 80–86).
   // Each ReedFlute sample is one note. Sounddef 88 spawns a note every 340–400 ms, at most 5 at once, until
   // play_flute's KillSound at frame 85 stops the event over its 400 ms fade-out: the melody.
@@ -955,12 +1368,13 @@ const sounds = {
     fadeOut: 0.4,
     spawn: { minSeconds: 0.34, maxSeconds: 0.4, maxSpawned: 5 },
   },
-  'dontstarve/common/book_spell': { bank: 'common', streams: [148], loop: false },
+  'dontstarve/common/book_spell': { bank: 'common', streams: [148], loop: false, volume: 0.15848931670188904 },
   // books.lua layer_sound / book_fx.lua OnFail → wickerbottom_rework.fev sounddefs 17+23 / 16.
   'wickerbottom_rework/book_spells/silviculture': {
     bank: 'wickerbottom_rework',
     streams: [13],
     loop: false,
+    volume: 0.5011872053146362,
     layers: [{ bank: 'wickerbottom_rework', streams: [20] }],
   },
   // fx.lua fx_book_rain → wickerbottom_rework.fev sounddefs 9 / 20 (file_index 9 / 10 → book_rain_DST, book_rain_sparkle).
@@ -968,18 +1382,30 @@ const sounds = {
     bank: 'wickerbottom_rework',
     streams: [10],
     loop: false,
+    volume: 0.2426610141992569,
     layers: [{ bank: 'wickerbottom_rework', streams: [11] }],
   },
   // bookstation.lua onbuilt → wickerbottom_rework.fev bookstation/place → sounddef 24 (bookstation_place_DST_v2, file_index 23).
-  'wickerbottom_rework/bookstation/place': { bank: 'wickerbottom_rework', streams: [24], loop: false },
+  'wickerbottom_rework/bookstation/place': {
+    bank: 'wickerbottom_rework',
+    streams: [24],
+    loop: false,
+    volume: 0.5011872053146362,
+  },
   // fx.lua fx_book_moon → wickerbottom_rework.fev book_spells/moon sounddefs 6 / 21 (file_index 7 / 8 → book_moon_DST, book_moon_sparkle).
   'wickerbottom_rework/book_spells/moon': {
     bank: 'wickerbottom_rework',
     streams: [8],
     loop: false,
+    volume: 0.2426610141992569,
     layers: [{ bank: 'wickerbottom_rework', streams: [9] }],
   },
-  'wickerbottom_rework/book_spells/fail': { bank: 'wickerbottom_rework', streams: [3], loop: false },
+  'wickerbottom_rework/book_spells/fail': {
+    bank: 'wickerbottom_rework',
+    streams: [3],
+    loop: false,
+    volume: 0.3548133969306946,
+  },
   // SGwilson.lua fishing states → dontstarve.fev sounddefs 232 / 235 / 236 / 233 / 234 / 349 (common file_index + 1).
   // fishingpole_strain is absent from every FEV, so the engine plays nothing for it.
   'dontstarve/common/fishingpole_cast': {
@@ -999,6 +1425,7 @@ const sounds = {
     streams: [306, 307, 308],
     loop: false,
     volume: 0.3235936462879181,
+    spawn: { minSeconds: 0.015, maxSeconds: 0.05, maxSpawned: 3 },
   },
   'dontstarve/common/fishingpole_fishcaught': {
     bank: 'common',
@@ -1109,6 +1536,20 @@ function soundLayers(path: SoundEventPath): string[][] {
   return layers.map(layer => layer.streams.map(stream => `${layer.bank}.fsb-${stream}.wav`));
 }
 
+/** A sounddef's spawn time and maximum spawned sounds (`fev-events.py --properties`). */
+interface SoundSpawn {
+  readonly minSeconds: number;
+  readonly maxSeconds: number;
+  readonly maxSpawned: number;
+}
+
+/** Each layer's sounddef spawn settings, the event's own first; undefined where the sounddef plays once. */
+function soundSpawns(path: SoundEventPath): readonly (SoundSpawn | undefined)[] {
+  const event = sounds[path];
+  const layers: readonly object[] = [event, ...('layers' in event ? event.layers : [])];
+  return layers.map(layer => ('spawn' in layer ? (layer.spawn as SoundSpawn) : undefined));
+}
+
 function loadSound(filename: string, audio: AudioContext): Promise<AudioBuffer> {
   let request = requests.get(filename);
   if (!request) {
@@ -1173,14 +1614,18 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
   /** The FEV event's fade-out time: stopping the event fades it to silence over it, as FMOD's EventInstance stop does. */
   const fadeOut: number = 'fadeOut' in definition ? definition.fadeOut : 0;
   /**
-   * A sounddef's spawn time and maximum spawned sounds: while the event plays, another of its waveforms starts after each
-   * interval unless that many are still sounding, so the event lasts until it is stopped.
+   * A layer whose sounddef spawns starts another of its waveforms after each spawn interval while fewer than its
+   * maximum are sounding; at the maximum, the next interval starts when one of them ends. Such an event lasts until it
+   * is stopped.
    */
-  const spawn = 'spawn' in definition ? definition.spawn : undefined;
-  let spawnTimer: ReturnType<typeof setTimeout> | undefined;
+  const spawns = soundSpawns(path);
+  const spawning = spawns.some(Boolean);
+  const spawnTimers = new Set<ReturnType<typeof setTimeout>>();
+  const layerSources = filenames.map(() => new Set<AudioBufferSourceNode>());
+  const waiting = new Set<number>();
   const sound = gain ? { position, gain, volume: eventVolume } : undefined;
   const handle: SoundHandle = {
-    looping: sounds[path].loop,
+    looping: sounds[path].loop || spawning,
     isPlaying: () => !stopped && audio !== undefined,
     setVolume(volume) {
       if (!Number.isFinite(volume) || volume < 0) {
@@ -1211,7 +1656,10 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
         return;
       }
       stopped = true;
-      clearTimeout(spawnTimer);
+      for (const timer of spawnTimers) {
+        clearTimeout(timer);
+      }
+      spawnTimers.clear();
       playing.delete(handle);
       soundGains.delete(handle);
       if (fadeOut > 0 && gain && audio?.state === 'running' && sources.size > 0) {
@@ -1261,17 +1709,22 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
     }
     const source = audio.createBufferSource();
     source.buffer = buffer;
-    source.loop = sounds[path].loop;
+    source.loop = sounds[path].loop && !spawns[layerIndex];
     const event = sounds[path];
     if ('pitchOctaves' in event && event.pitchOctaves !== 0) {
       source.playbackRate.value = 2 ** event.pitchOctaves;
     }
     source.connect(layerGains[layerIndex] ?? gain!);
     sources.add(source);
+    layerSources[layerIndex].add(source);
     source.onended = () => {
       sources.delete(source);
+      layerSources[layerIndex].delete(source);
       source.disconnect();
-      if (!spawn && --remaining === 0) {
+      if (waiting.delete(layerIndex)) {
+        scheduleSpawn(layerIndex);
+      }
+      if (!spawning && --remaining === 0) {
         stopped = true;
         playing.delete(handle);
         soundGains.delete(handle);
@@ -1302,22 +1755,30 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
         });
     }
   };
-  if (spawn) {
-    const [files] = soundLayers(path);
-    const scheduleSpawn = () => {
-      const delay = spawn.minSeconds + Math.random() * (spawn.maxSeconds - spawn.minSeconds);
-      spawnTimer = setTimeout(() => {
-        if (stopped) {
-          return;
-        }
-        if (sources.size < spawn.maxSpawned) {
-          play(files[Math.floor(Math.random() * files.length)], 0);
-        }
-        scheduleSpawn();
-      }, delay * 1000);
-    };
-    scheduleSpawn();
-  }
+  const layers = soundLayers(path);
+  const scheduleSpawn = (layerIndex: number) => {
+    const spawn = spawns[layerIndex]!,
+      files = layers[layerIndex];
+    const delay = spawn.minSeconds + Math.random() * (spawn.maxSeconds - spawn.minSeconds);
+    const timer = setTimeout(() => {
+      spawnTimers.delete(timer);
+      if (stopped) {
+        return;
+      }
+      if (layerSources[layerIndex].size < spawn.maxSpawned) {
+        play(files[Math.floor(Math.random() * files.length)], layerIndex);
+        scheduleSpawn(layerIndex);
+      } else {
+        waiting.add(layerIndex);
+      }
+    }, delay * 1000);
+    spawnTimers.add(timer);
+  };
+  spawns.forEach((spawn, layerIndex) => {
+    if (spawn) {
+      scheduleSpawn(layerIndex);
+    }
+  });
   if (envelopes) {
     for (let i = 0; i < filenames.length; i++) {
       const layer = audio.createGain();

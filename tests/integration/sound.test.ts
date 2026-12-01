@@ -21,6 +21,12 @@ import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { SpriteState } from '../../packages/display/src/spriteState';
 import { testItem } from '../fixtures/testInventory';
 
+/** sound.ts event volumes, from the FEV (sound-events.py). */
+const STAR_LP = 0.1258925348520279,
+  STAR_CREATE = 0.5011872053146362,
+  GEMSTAFF = 0.2818382978439331,
+  WATERFALL = 0.07762470841407776;
+
 afterEach(() => {
   DisposeSounds();
   vi.restoreAllMocks();
@@ -188,28 +194,33 @@ describe('dwarf star source sounds', () => {
     UpdateSoundListener(new THREE.Vector3());
     const near = await manager.spawn(DWARF_STAR_ID, new THREE.Vector3());
     const far = await manager.spawn(DWARF_STAR_ID, new THREE.Vector3(24, 0, 0));
-    expect(s.gains.map(({ gain }) => gain.value)).toEqual([1, 1, 0.25, 0.25].map(volume => volume * 0.7));
+    // Each star plays staff_star_LP, then staff_star_create, at their FEV event volumes.
+    const starGains = (attenuation: number[]) =>
+      expect(s.gains.slice(0, 4).map(({ gain }) => gain.value)).toEqual(
+        attenuation.map((value, index) => expect.closeTo(0.7 * [STAR_LP, STAR_CREATE][index % 2] * value)),
+      );
+    starGains([1, 1, 0.25, 0.25]);
     expect(s.sources.map(source => source.connect.mock.calls[0][0])).toEqual(s.gains);
     UpdateSoundListener(new THREE.Vector3(48, 0, 0));
-    expect(s.gains.map(({ gain }) => gain.value)).toEqual([1 / 16, 1 / 16, 0.25, 0.25].map(volume => volume * 0.7));
+    starGains([1 / 16, 1 / 16, 0.25, 0.25]);
     far.setPosition(48, far.position.y, far.position.z);
     UpdateSoundListener(new THREE.Vector3(48, 0, 0));
-    expect(s.gains.map(({ gain }) => gain.value)).toEqual([1 / 16, 1 / 16, 1, 1].map(volume => volume * 0.7));
+    starGains([1 / 16, 1 / 16, 1, 1]);
     UpdateSoundListener(new THREE.Vector3(144, 0, 0));
-    expect(s.gains.map(({ gain }) => gain.value)).toEqual([0, 0, 0, 0]);
+    starGains([0, 0, 0, 0]);
     expect(s.sources.every(source => source.stop.mock.calls.length === 0)).toBe(true);
     UpdateSoundListener(new THREE.Vector3(48, 0, 0));
-    expect(s.gains.map(({ gain }) => gain.value)).toEqual([1 / 16, 1 / 16, 1, 1].map(volume => volume * 0.7));
+    starGains([1 / 16, 1 / 16, 1, 1]);
     expect(near.position.x).toBe(0);
     // Player-local sounds bypass distance attenuation; SetVolume scales only their own gain.
     await PreloadSounds('dontstarve/wilson/use_gemstaff');
     const local = PlaySound('dontstarve/wilson/use_gemstaff');
     expect(s.sources[4].connect).toHaveBeenCalledWith(s.gains[4]);
     expect(s.gains[4].connect).toHaveBeenCalledWith(s.context.destination);
-    expect(s.gains[4].gain.value).toBe(0.7);
+    expect(s.gains[4].gain.value).toBeCloseTo(0.7 * GEMSTAFF);
     local.setVolume(0.5);
     UpdateSoundListener(new THREE.Vector3(144, 0, 0));
-    expect(s.gains[4].gain.value).toBe(0.35);
+    expect(s.gains[4].gain.value).toBeCloseTo(0.35 * GEMSTAFF);
     expect(local.isPlaying()).toBe(true);
     local.stop();
     expect(local.isPlaying()).toBe(false);
@@ -223,7 +234,8 @@ describe('dwarf star source sounds', () => {
     s.sources[3].onended!();
     expect(s.gains.every(gain => gain.disconnect.mock.calls.length === 1)).toBe(true);
     UpdateSoundListener(new THREE.Vector3());
-    expect(s.gains.map(({ gain }) => gain.value)).toEqual([1 / 16, 1 / 16, 1, 1, 0.5].map(volume => volume * 0.7));
+    starGains([1 / 16, 1 / 16, 1, 1]);
+    expect(s.gains[4].gain.value).toBeCloseTo(0.35 * GEMSTAFF);
   });
 
   it('preloads all polar light layers and stops each independent summon together', async () => {
@@ -319,6 +331,32 @@ describe('dwarf star source sounds', () => {
     expect(s.gains.at(-1)!.gain.linearRampToValueAtTime).not.toHaveBeenCalled();
   });
 
+  it('spawns each layer of a spawning event on its own and waits at its maximum for a sound to end', async () => {
+    const s = await setup();
+    const event = 'grotto/creatures/light_bug/fly_LP';
+    await PreloadSounds(event);
+    vi.useFakeTimers();
+    try {
+      // Both layers' sounddefs spawn every 1 ms, one sound at a time: a chain of variants, not one looped sample.
+      const fly = PlaySound(event);
+      expect(s.sources.map(source => source.loop)).toEqual([false, false]);
+      vi.advanceTimersByTime(50);
+      expect(s.sources).toHaveLength(2);
+      s.sources[1].onended!();
+      vi.advanceTimersByTime(1);
+      expect(s.sources).toHaveLength(3);
+      expect(s.sources[2].buffer).not.toBeNull();
+      expect(fly.isPlaying()).toBe(true);
+      fly.stop();
+      s.sources[0].onended?.();
+      vi.advanceTimersByTime(50);
+      expect(s.sources).toHaveLength(3);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('does not reject preloading on audio failure and retries the failed event', async () => {
     const s = await setup();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -402,7 +440,7 @@ it('selects registered waterfall sounds by player position and releases them on 
     gameTime.advance(5 / 30);
     expect(s.sources).toHaveLength(2);
     expect(s.sources.every(source => source.loop)).toBe(true);
-    expect(s.gains[0].gain.value).toBeCloseTo(0.8 * 0.7);
+    expect(s.gains[0].gain.value).toBeCloseTo(0.8 * 0.7 * WATERFALL);
 
     playerPosition.set([new THREE.Vector3(1000, 0, 0)]);
     expect(s.gains[0].gain.value).toBe(0);
@@ -439,14 +477,14 @@ it('keeps three waterfall emitters and moves one through a volume fade as the ne
     gameTime.advance(0.4);
     expect(s.sources).toHaveLength(6);
     expect(s.sources.every(source => source.stop.mock.calls.length === 0)).toBe(true);
-    expect(s.gains[2].gain.value).toBeCloseTo(0.8 * 0.7);
+    expect(s.gains[2].gain.value).toBeCloseTo(0.8 * 0.7 * WATERFALL);
   } finally {
     presentation.dispose();
     gameTime.dispose();
   }
 });
 
-it('mole sleep uses one short lowered sample rather than a raw sniff loop', async () => {
+it('mole sleep plays its lowered sample and keeps spawning until killed, as sniff does', async () => {
   const s = await setup();
   await PreloadSounds('dontstarve_DLC001/creatures/mole/sniff', 'dontstarve_DLC001/creatures/mole/sleep');
   const sniff = PlaySound('dontstarve_DLC001/creatures/mole/sniff');
@@ -458,7 +496,10 @@ it('mole sleep uses one short lowered sample rather than a raw sniff loop', asyn
   sniff.stop();
   expect(s.sources[0].stop).toHaveBeenCalledTimes(1);
   expect(s.sources[1].stop).not.toHaveBeenCalled();
+  // Sounddef spawn time 700-720 ms: a finished sample does not end the event; SGmole's KillSound at frame 42 does.
   s.sources[1].onended!();
+  expect(sleep.isPlaying()).toBe(true);
+  sleep.stop();
   expect(sleep.isPlaying()).toBe(false);
 });
 

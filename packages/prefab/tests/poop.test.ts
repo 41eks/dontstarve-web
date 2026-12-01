@@ -181,9 +181,10 @@ it('renders real flies child art, plays looping audio and preserves manure throu
       manager.entities.get('poop-identity')!.transform.position,
     ]);
     manager.update(0.1, new THREE.Quaternion());
-    // The swarm owns its looping source, which stops when the manure enters inventory.
+    // The swarm owns its buzz, which stops when the manure enters inventory. Its sounddef spawns a buzz every
+    // 0.5-0.7 s (at most two at once) instead of looping one sample.
     await vi.waitFor(() => expect(sources).toHaveLength(1));
-    expect(sources[0].loop).toBe(true);
+    expect(sources[0].loop).toBe(false);
     expect(context.decodeAudioData).toHaveBeenCalled();
     // inst:SpawnChild("flies"): the swarm only plays clips, so the manure draws it as an instance of the swarm's shared
     // frames at its own origin, with no display, model or pickable art of its own.
