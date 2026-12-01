@@ -243,6 +243,17 @@ export const ACTION_FNS = {
   },
   ADDFUEL: { fn: addFuel },
   ADDWETFUEL: { fn: addFuel },
+  DROP: {
+    fn: act => {
+      const item = act.invobject,
+        inventory = playerDoer(act).components.inventory;
+      if (!item || !act.pos || !inventory.CanAccessItem(item) || item.components.equippable?.IsRestricted()) {
+        return false;
+      }
+      inventory.DropItem(item, act.pos);
+      return !inventory.CanAccessItem(item);
+    },
+  },
   DEPLOY: {
     // actions.lua ExtraDeployDist: a doer on land reaches a target it cannot walk onto. The projectile and
     // void branches and inst.extra_deploy_distance have no ported user.

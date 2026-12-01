@@ -106,6 +106,7 @@
     "./staff_projectile": "./src/staff_projectile.ts",
     "./skeleton": "./src/skeleton.ts",
     "./marblebean_sapling": "./src/marblebean_sapling.ts",
+    "./pinecone_sapling": "./src/pinecone_sapling.ts",
     "./rock_avocado_fruit_sprout_sapling": "./src/rock_avocado_fruit_sprout_sapling.ts",
     "./rock_avocado_bush": "./src/rock_avocado_bush.ts",
     "./berrybush": "./src/berrybush.ts",

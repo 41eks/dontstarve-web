@@ -176,7 +176,7 @@ def main():
     # axe.lua: held swap builds, player_actions_axe's chop clips, and moontree.lua's chop petals.
     assets.update('anim/' + name + '.zip' for name in ['swap_axe', 'swap_goldenaxe', 'swap_glassaxe', 'player_actions_axe', 'tree_petal_fx', 'moon_tree'])
     # evergreens.lua normal build: split short/normal and tall/old banks, plus pine_needles_chop.
-    assets.update('anim/' + name + '.zip' for name in ['evergreen_new', 'evergreen_short_normal', 'evergreen_tall_old', 'pine_needles'])
+    assets.update('anim/' + name + '.zip' for name in ['evergreen_new', 'evergreen_new_2', 'evergreen_short_normal', 'evergreen_tall_old', 'pine_needles'])
     # deciduoustrees.lua / fx.lua: trunk, three size banks, seasonal swap_leaves builds and leaf FX.
     assets.update('anim/' + name + '.zip' for name in [
         'tree_leaf_trunk_build', 'tree_leaf_short', 'tree_leaf_normal', 'tree_leaf_tall',

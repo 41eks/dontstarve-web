@@ -94,6 +94,7 @@
 | Lua | TS | 示例 | 差异 |
 | --- | --- | --- | --- |
 | `inst:AddComponent("x")` | `const x = addComponent(this, 'x', X, ...args)`（`src/components.ts`） | `moontree.ts` | 只能这样加组件，见 [AGENTS.md](../AGENTS.md#components)；`inst:RemoveComponent("x")` 用 `removeComponent`；查有没有实现：`dst-lua-inventory.py` |
+| `edible.foodtype`、`edible.secondaryfoodtype` | `Edible` 的同名属性 | `food.ts` | 组件为两种食物类型各添加 `edible_<type>` 标签，普通锅料理的类型来自 `preparedfoods.ts` |
 | `damagetypebonus:AddBonus(tag, source, multiplier)`、`weapon:GetDamage(attacker, target)` | `DamageTypeBonus.AddBonus(tag, source, multiplier)`、`Weapon.GetDamage(target)` | `glasscutter.ts`、`componets/src/weapon.ts` | 武器组件按目标标签读取倍率，`Combat.CalcDamage` 传入实际目标 |
 | `tool:EnableToughWork(true)`、`workable:ShouldRecoil(worker, tool, numworks)` | `Tool.EnableToughWork`、`Workable.ShouldRecoil` | `multitool_axe_pickaxe.ts`、`stategraphs/src/componentactions.ts` | 共享动作把工具传给 `WorkedBy`，由目标组件判断是否把工作量减为 0。反冲动画事件未接入 |
 | `inst:AddComponent("watersource")`、`watersource.available`、`onusefn`、`override_fill_uses` | `addComponent(inst, 'watersource', WaterSource<Inst>)`（`componets/src/watersource.ts`） | `pond.ts`、`ice.ts` | `available` 的 setter 增删 `watersource` 标签；结冰的池塘设为 `false` |
@@ -114,6 +115,8 @@
 | `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()` | `tentacle_pillar.ts`、`fence.ts` | `SetTarget` 的事件未移植，清空目标用 `DropTarget()` |
 | `inst.components.sanityaura.aurafn = fn`、`fallofffn = fn` | `SanityAura.aurafn`／`fallofffn` 字段，`GetBaseAura(observer)`／`GetAura(observer)` 按源计算 | `moon_fissure.ts` | 光环值随状态变化用 `aurafn`，固定值用 `aura`；`max_distsq` 单位按源 |
 | `inventoryitem:SetOnDroppedFn(fn)`、`SetOnPutInInventoryFn(fn)` | 同名方法 | `fireflies.ts` | `ondropfn` 在 `OnDropped` 推 `ondropped` 之前调用，与 Lua 相同；只推事件不会调用它们 |
+| `POINT.inventoryitem` → `ACTIONS.DROP` | `PlayerActionPicker` 左键收集光标槽的 DROP，`actionfns.ts` 在 `doshortaction` 的执行帧调用 `InventoryStore.DropItem` | 光标槽内的 `pinecone` | 走到目标点后丢整堆，提交时重验库存归属。 |
+| `tree:growfromseed()` | `EvergreenInstance.growfromseed()` | `pinecone_sapling.ts`、`evergreens.ts` | 设置第一阶段后播种子生长，再将随机 sway 加入队列。 |
 | `inst:WatchWorldState("isnight", fn)`（只在值变化时调用） | 世界 `Cycle` 信号上的 `createMemo` + `createEffect`，比较上一次的值再调用，`inst.onRemove` 里停止 | `fireflies.ts`（`WatchIsNight`） | |
 | `inst:ListenForEvent(event, fn, source)`、`PushEvent`、`RemoveEventCallback` | 同名方法 | `mushroom_light.ts` | `fn(inst, data)`，`inst` 是推送事件的实体；`source` 监听别的实体，双方记账，任一方 Remove 时自动解除；`ListenForEvent` 另返回取消函数；`PushEvent` 在 `inst.sg` 监听该事件时转发给它，再转给 `inst.brain`，不要再手写转发；不用 `model` 事件 |
 | `TheWorld:PushEvent("atriumpowered", ispowered)` 与以 `TheWorld` 为 source 的 `ListenForEvent` | 用场景注入的 `worldEvents.emit`／`on`，随实例移除退订 | `atrium_gate.ts`、`atrium_fence.ts` | 大门的读档后阶段派发已供电事件。 |

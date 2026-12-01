@@ -1,4 +1,16 @@
 {
+  "plantedSaplings": {
+    "pinecone_sapling": {
+      "archive": "pinecone.zip",
+      "animation": "idle_planted",
+      "growth": {
+        "timer": "grow",
+        "event": "timerdone",
+        "base": 225,
+        "random": 75
+      }
+    }
+  },
   "equipment": {
     "multitool_axe_pickaxe": {
       "skinArchives": {

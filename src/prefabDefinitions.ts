@@ -2,7 +2,7 @@ import { groundItemRegistration } from '@dontstarve-web/prefab/itemPrefabs';
 import { definePrefabIds, type PrefabIds } from '@dontstarve-web/prefab/prefabRegistration';
 import { moonTreeRegistration } from '@dontstarve-web/prefab/moontree';
 import { deciduousRegistration } from '@dontstarve-web/prefab/deciduoustrees';
-import { evergreenRegistration } from '@dontstarve-web/prefab/evergreens';
+import { evergreenArchives, evergreenRegistration } from '@dontstarve-web/prefab/evergreens';
 import { LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE } from '../packages/componets/src/lunarhailbuildup';
 import { pigKingRegistration } from '@dontstarve-web/prefab/pigking';
 import { flowerRegistration } from '@dontstarve-web/prefab/flower';
@@ -106,6 +106,11 @@ import {
   SKELETON_PLAYER_ID,
 } from '@dontstarve-web/prefab/skeleton';
 import { marbleBeanSaplingRegistration } from '@dontstarve-web/prefab/marblebean_sapling';
+import {
+  pineconeSaplingRegistration,
+  PINECONE_SAPLING_ARCHIVES,
+  PINECONE_SAPLING_GROWTH,
+} from '@dontstarve-web/prefab/pinecone_sapling';
 import {
   rockAvocadoSaplingRegistration,
   ROCK_AVOCADO_SPROUT_GROW_TIME,
@@ -1030,12 +1035,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       growthStages: 4,
       lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE,
     }),
-    [
-      { animation: 'evergreen_short_normal.zip', build: 'evergreen_new.zip' },
-      { animation: 'evergreen_tall_old.zip', build: 'evergreen_new.zip' },
-      'pine_needles.zip',
-      'snow.zip',
-    ],
+    evergreenArchives,
   ),
   pigKings: describePrefabs(pigKingRegistration.families.pigKings, empty, [definitions.pigKing.archive]),
   // bernie_active.lua / bernie_big.lua: the reanimated forms the item becomes near a crazy player.
@@ -1535,6 +1535,15 @@ const WORLD_PREFAB_DEFINITIONS = {
     marbleBeanSaplingRegistration.families.marbleBeanSaplings,
     componentParser({ keys: ['saplingTimer'] }),
     ['marblebean.zip'],
+  ),
+  pineconeSaplings: describePrefabs(
+    pineconeSaplingRegistration.families.pineconeSaplings,
+    componentParser({
+      keys: ['saplingTimer'],
+      timerDuration: PINECONE_SAPLING_GROWTH.base + PINECONE_SAPLING_GROWTH.random,
+      minimumTimerDuration: PINECONE_SAPLING_GROWTH.base - PINECONE_SAPLING_GROWTH.random,
+    }),
+    PINECONE_SAPLING_ARCHIVES,
   ),
   marbleShrubs: describePrefabs(
     marbleShrubRegistration.families.marbleShrubs,

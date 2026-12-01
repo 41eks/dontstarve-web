@@ -1,7 +1,5 @@
-/** Cooking predicates and presentation metadata from scripts/preparedfoods.lua.
- * Eating, perish and inventory callbacks remain owned by their gameplay prefabs.
- */
-import { PERISH_SUPERFAST } from './perishable';
+/** Recipe and food declarations from scripts/preparedfoods.lua. */
+import { PERISH_FAST, PERISH_MED, PERISH_PRESERVED, PERISH_SLOW, PERISH_SUPERFAST } from './perishable';
 
 export type IngredientNames = Readonly<Record<string, number | undefined>>;
 export type IngredientTags = Record<string, number | undefined>;
@@ -26,10 +24,13 @@ export interface PreparedFoodRecipe {
   readonly card_def?: { readonly ingredients: readonly (readonly [string, number])[] };
 }
 
-type PreparedFoodDefinition = Omit<
-  PreparedFoodRecipe,
-  'name' | 'cookbook_category' | 'priority' | 'weight' | 'cooktime'
-> &
+interface PreparedFood extends PreparedFoodRecipe {
+  readonly health: number;
+  readonly hunger: number;
+  readonly sanity: number;
+}
+
+type PreparedFoodDefinition = Omit<PreparedFood, 'name' | 'cookbook_category' | 'priority' | 'weight' | 'cooktime'> &
   Partial<Pick<PreparedFoodRecipe, 'priority' | 'weight' | 'cooktime'>>;
 
 // Lua treats 0 as true. Missing name/tag entries remain undefined, not zero.
@@ -48,6 +49,10 @@ const definitions = {
     weight: 1,
     cooktime: 2,
     foodtype: 'VEGGIE',
+    health: 20,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     card_def: {
       ingredients: [
         ['butterflywings', 1],
@@ -62,6 +67,10 @@ const definitions = {
     priority: 1,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     potlevel: 'high',
     card_def: {
       ingredients: [
@@ -76,6 +85,10 @@ const definitions = {
     priority: 10,
     cooktime: 2,
     foodtype: 'GOODIES',
+    health: -3,
+    hunger: 25,
+    sanity: 15,
+    perishtime: PERISH_SLOW,
     tags: ['honeyed'],
     card_def: {
       ingredients: [
@@ -90,6 +103,10 @@ const definitions = {
     priority: 10,
     cooktime: 2,
     foodtype: 'VEGGIE',
+    health: 0,
+    hunger: 37.5,
+    sanity: 15,
+    perishtime: PERISH_MED,
     tags: ['honeyed'],
     card_def: {
       ingredients: [
@@ -105,6 +122,10 @@ const definitions = {
     priority: 1,
     cooktime: 2,
     foodtype: 'VEGGIE',
+    health: 3,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     card_def: {
       ingredients: [
         ['eggplant', 1],
@@ -120,6 +141,10 @@ const definitions = {
     priority: 10,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 40,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_MED,
     potlevel: 'high',
     tags: ['catfood'],
     card_def: {
@@ -135,6 +160,10 @@ const definitions = {
     priority: 2,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     potlevel: 'high',
     tags: ['honeyed'],
     card_def: {
@@ -150,6 +179,10 @@ const definitions = {
     priority: 2,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 30,
+    hunger: 75,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     tags: ['honeyed'],
     card_def: {
       ingredients: [
@@ -164,6 +197,10 @@ const definitions = {
     priority: 1,
     cooktime: 2,
     foodtype: 'VEGGIE',
+    health: 40,
+    hunger: 75,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     card_def: {
       ingredients: [
         ['dragonfruit', 2],
@@ -182,6 +219,10 @@ const definitions = {
     priority: 5,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 3,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     potlevel: 'high',
     card_def: {
       ingredients: [
@@ -197,6 +238,10 @@ const definitions = {
     priority: 10,
     cooktime: 3,
     foodtype: 'VEGGIE',
+    health: 100,
+    hunger: 150,
+    sanity: 5,
+    perishtime: PERISH_FAST,
     potlevel: 'low',
   },
   baconeggs: {
@@ -205,6 +250,10 @@ const definitions = {
     priority: 10,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 75,
+    sanity: 5,
+    perishtime: PERISH_PRESERVED,
     potlevel: 'high',
   },
   meatballs: {
@@ -212,6 +261,10 @@ const definitions = {
     priority: -1,
     cooktime: 0.75,
     foodtype: 'MEAT',
+    health: 3,
+    hunger: 62.5,
+    sanity: 5,
+    perishtime: PERISH_MED,
     potlevel: 'high',
   },
   bonestew: {
@@ -219,6 +272,10 @@ const definitions = {
     priority: 0,
     cooktime: 0.75,
     foodtype: 'MEAT',
+    health: 12,
+    hunger: 150,
+    sanity: 5,
+    perishtime: PERISH_MED,
     potlevel: 'low',
   },
   perogies: {
@@ -227,6 +284,10 @@ const definitions = {
     priority: 5,
     cooktime: 1,
     foodtype: 'MEAT',
+    health: 40,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_PRESERVED,
     potlevel: 'high',
   },
   turkeydinner: {
@@ -239,6 +300,10 @@ const definitions = {
     priority: 10,
     cooktime: 3,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 75,
+    sanity: 5,
+    perishtime: PERISH_FAST,
     potlevel: 'high',
     card_def: {
       ingredients: [
@@ -254,6 +319,10 @@ const definitions = {
     priority: 0,
     cooktime: 1,
     foodtype: 'VEGGIE',
+    health: 3,
+    hunger: 25,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
   },
   jammypreserves: {
     test: (_cooker, _names, tags) =>
@@ -261,6 +330,10 @@ const definitions = {
     priority: 0,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 3,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
   },
   fruitmedley: {
     test: (_cooker, _names, tags) =>
@@ -268,6 +341,10 @@ const definitions = {
     priority: 0,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 20,
+    hunger: 25,
+    sanity: 5,
+    perishtime: PERISH_FAST,
     potlevel: 'low',
   },
   fishtacos: {
@@ -280,6 +357,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_FAST,
     potlevel: 'high',
     card_def: {
       ingredients: [
@@ -300,6 +381,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 60,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_FAST,
     potlevel: 'high',
   },
   monsterlasagna: {
@@ -308,6 +393,10 @@ const definitions = {
     cooktime: 0.5,
     foodtype: 'MEAT',
     secondaryfoodtype: 'MONSTER',
+    health: -20,
+    hunger: 37.5,
+    sanity: -20,
+    perishtime: PERISH_FAST,
     tags: ['monstermeat'],
   },
   powcake: {
@@ -321,6 +410,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: -3,
+    hunger: 0,
+    sanity: 0,
+    perishtime: 9000000,
     potlevel: 'low',
     tags: ['honeyed', 'donotautopick'],
     card_def: {
@@ -338,10 +431,18 @@ const definitions = {
     priority: 20,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_MED,
   },
   wetgoop: {
     test: (_cooker, _names, _tags) => true,
     priority: -10,
+    health: 0,
+    hunger: 0,
+    sanity: 0,
+    perishtime: PERISH_FAST,
     cooktime: 0.25,
   },
   flowersalad: {
@@ -357,6 +458,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 40,
+    hunger: 12.5,
+    sanity: 5,
+    perishtime: PERISH_FAST,
     potlevel: 'low',
   },
   icecream: {
@@ -371,6 +476,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'GOODIES',
+    health: 0,
+    hunger: 25,
+    sanity: 50,
+    perishtime: PERISH_SUPERFAST,
     potlevel: 'low',
   },
   watermelonicle: {
@@ -384,6 +493,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 3,
+    hunger: 12.5,
+    sanity: 20,
+    perishtime: PERISH_SUPERFAST,
     potlevel: 'low',
   },
   trailmix: {
@@ -404,6 +517,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 30,
+    hunger: 12.5,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     card_def: {
       ingredients: [
         ['acorn_cooked', 2],
@@ -417,6 +534,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 0,
+    perishtime: PERISH_MED,
     potlevel: 'low',
     card_def: {
       ingredients: [
@@ -434,6 +555,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 0,
+    perishtime: PERISH_MED,
     potlevel: 'low',
     card_def: {
       ingredients: [
@@ -449,6 +574,9 @@ const definitions = {
     cooktime: 2.5,
     stacksize: 3,
     foodtype: 'GOODIES',
+    health: 2,
+    hunger: 0,
+    sanity: 5,
     potlevel: 'low',
     tags: ['honeyed'],
   },
@@ -463,6 +591,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.75,
     foodtype: 'VEGGIE',
+    health: 3,
+    hunger: 37.5,
+    sanity: 15,
+    perishtime: PERISH_MED,
   },
   mashedpotatoes: {
     test: (_cooker, names, tags) =>
@@ -475,6 +607,10 @@ const definitions = {
     priority: 20,
     cooktime: 1,
     foodtype: 'VEGGIE',
+    health: 20,
+    hunger: 37.5,
+    sanity: 33,
+    perishtime: PERISH_SLOW,
     potlevel: 'low',
   },
   asparagussoup: {
@@ -487,6 +623,10 @@ const definitions = {
     priority: 10,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 20,
+    hunger: 18.75,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     potlevel: 'low',
     card_def: {
       ingredients: [
@@ -511,6 +651,10 @@ const definitions = {
     priority: 15,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 3,
+    hunger: 25,
+    sanity: 33,
+    perishtime: PERISH_SLOW,
     potlevel: 'low',
     tags: ['fooddrink'],
   },
@@ -524,6 +668,9 @@ const definitions = {
     priority: 20,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 20,
+    hunger: 12.5,
+    sanity: 33,
     perishtime: PERISH_SUPERFAST,
     potlevel: 'low',
     card_def: {
@@ -544,6 +691,10 @@ const definitions = {
     priority: 2,
     cooktime: 1,
     foodtype: 'GOODIES',
+    health: 30,
+    hunger: 18.75,
+    sanity: 15,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food9',
     tags: ['fooddrink'],
   },
@@ -556,6 +707,10 @@ const definitions = {
     priority: 1,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 8,
+    hunger: 25,
+    sanity: 33,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food10',
     tags: ['fooddrink'],
   },
@@ -565,6 +720,10 @@ const definitions = {
     priority: 20,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 25,
+    sanity: 5,
+    perishtime: PERISH_MED,
   },
   salsa: {
     test: (_cooker, names, tags) =>
@@ -576,6 +735,10 @@ const definitions = {
     priority: 20,
     cooktime: 0.5,
     foodtype: 'VEGGIE',
+    health: 3,
+    hunger: 25,
+    sanity: 33,
+    perishtime: PERISH_SLOW,
     potlevel: 'low',
   },
   pepperpopper: {
@@ -587,6 +750,10 @@ const definitions = {
     priority: 20,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 30,
+    hunger: 25,
+    sanity: -5,
+    perishtime: PERISH_SLOW,
     card_def: {
       ingredients: [
         ['pepper', 1],
@@ -603,6 +770,10 @@ const definitions = {
     priority: 20,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 10,
+    perishtime: PERISH_MED,
     overridebuild: 'cook_pot_food2',
     potlevel: 'high',
     card_def: {
@@ -617,6 +788,10 @@ const definitions = {
     priority: 10,
     cooktime: 1,
     foodtype: 'MEAT',
+    health: 40,
+    hunger: 37.5,
+    sanity: 20,
+    perishtime: PERISH_MED,
     overridebuild: 'cook_pot_food2',
   },
   surfnturf: {
@@ -625,6 +800,10 @@ const definitions = {
     priority: 30,
     cooktime: 1,
     foodtype: 'MEAT',
+    health: 60,
+    hunger: 37.5,
+    sanity: 33,
+    perishtime: PERISH_MED,
     overridebuild: 'cook_pot_food2',
     potlevel: 'high',
   },
@@ -633,6 +812,10 @@ const definitions = {
     priority: 30,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 60,
+    hunger: 25,
+    sanity: 10,
+    perishtime: PERISH_MED,
     overridebuild: 'cook_pot_food3',
     potlevel: 'high',
   },
@@ -648,6 +831,10 @@ const definitions = {
     priority: 25,
     cooktime: 1,
     foodtype: 'MEAT',
+    health: 60,
+    hunger: 37.5,
+    sanity: 50,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food3',
     potlevel: 'high',
   },
@@ -657,6 +844,10 @@ const definitions = {
     priority: 25,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food5',
   },
   barnaclesushi: {
@@ -668,6 +859,10 @@ const definitions = {
     priority: 30,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 40,
+    hunger: 37.5,
+    sanity: 15,
+    perishtime: PERISH_MED,
     overridebuild: 'cook_pot_food5',
     card_def: {
       ingredients: [
@@ -683,6 +878,10 @@ const definitions = {
     priority: 30,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 30,
+    hunger: 75,
+    sanity: 20,
+    perishtime: PERISH_FAST,
     overridebuild: 'cook_pot_food5',
   },
   barnaclestuffedfishhead: {
@@ -691,6 +890,10 @@ const definitions = {
     priority: 26,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 75,
+    sanity: 0,
+    perishtime: PERISH_SUPERFAST,
     overridebuild: 'cook_pot_food5',
     card_def: {
       ingredients: [
@@ -705,6 +908,10 @@ const definitions = {
     priority: 25,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 8,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_PRESERVED,
     overridebuild: 'cook_pot_food4',
   },
   leafymeatburger: {
@@ -716,6 +923,10 @@ const definitions = {
     priority: 26,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 30,
+    hunger: 37.5,
+    sanity: 33,
+    perishtime: PERISH_FAST,
     overridebuild: 'cook_pot_food4',
   },
   leafymeatsouffle: {
@@ -724,6 +935,10 @@ const definitions = {
     priority: 50,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 0,
+    hunger: 37.5,
+    sanity: 50,
+    perishtime: PERISH_FAST,
     overridebuild: 'cook_pot_food4',
   },
   meatysalad: {
@@ -732,6 +947,10 @@ const definitions = {
     priority: 25,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 40,
+    hunger: 75,
+    sanity: 5,
+    perishtime: PERISH_FAST,
     overridebuild: 'cook_pot_food4',
     card_def: {
       ingredients: [
@@ -747,6 +966,10 @@ const definitions = {
     priority: 30,
     cooktime: 1,
     foodtype: 'GOODIES',
+    health: 0,
+    hunger: 25,
+    sanity: 10,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food6',
   },
   sweettea: {
@@ -765,6 +988,10 @@ const definitions = {
     priority: 1,
     cooktime: 1,
     foodtype: 'VEGGIE',
+    health: 3,
+    hunger: 0,
+    sanity: 15,
+    perishtime: PERISH_SUPERFAST,
     overridebuild: 'cook_pot_food7',
     potlevel: 'low',
     tags: ['honeyed', 'fooddrink'],
@@ -783,6 +1010,10 @@ const definitions = {
     priority: 40,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 60,
+    hunger: 150,
+    sanity: 15,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food8',
     potlevel: 'high',
   },
@@ -795,6 +1026,10 @@ const definitions = {
     priority: 30,
     cooktime: 2,
     foodtype: 'VEGGIE',
+    health: 30,
+    hunger: 56.25,
+    sanity: 15,
+    perishtime: PERISH_FAST,
     overridebuild: 'cook_pot_food8',
     potlevel: 'high',
   },
@@ -808,6 +1043,10 @@ const definitions = {
     priority: 30,
     cooktime: 1,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 10,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food8',
     potlevel: 'high',
     card_def: {
@@ -824,6 +1063,10 @@ const definitions = {
     priority: 1,
     cooktime: 1,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 25,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food8',
     potlevel: 'high',
   },
@@ -833,6 +1076,10 @@ const definitions = {
     priority: 1,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_MED,
     overridebuild: 'cook_pot_food9',
     card_def: {
       ingredients: [
@@ -847,6 +1094,10 @@ const definitions = {
     priority: 0,
     cooktime: 0.5,
     foodtype: 'MEAT',
+    health: 3,
+    hunger: 50,
+    sanity: 5,
+    perishtime: PERISH_MED,
     overridebuild: 'cook_pot_food11',
     potlevel: 'high',
   },
@@ -861,6 +1112,10 @@ const definitions = {
     priority: 1,
     cooktime: 1,
     foodtype: 'MEAT',
+    health: 20,
+    hunger: 37.5,
+    sanity: 5,
+    perishtime: PERISH_PRESERVED,
     overridebuild: 'cook_pot_food11',
     potlevel: 'high',
   },
@@ -869,6 +1124,10 @@ const definitions = {
     priority: 10,
     cooktime: 2,
     foodtype: 'MEAT',
+    health: 60,
+    hunger: 150,
+    sanity: 5,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food11',
   },
   beefalofeed: {
@@ -885,6 +1144,10 @@ const definitions = {
     cooktime: 0.5,
     foodtype: 'ROUGHAGE',
     secondaryfoodtype: 'WOOD',
+    health: 15,
+    hunger: 100,
+    sanity: 0,
+    perishtime: PERISH_PRESERVED,
     overridebuild: 'cook_pot_food11',
     card_def: {
       ingredients: [
@@ -908,6 +1171,10 @@ const definitions = {
     priority: -4,
     cooktime: 2,
     foodtype: 'ROUGHAGE',
+    health: 75,
+    hunger: 25,
+    sanity: 0,
+    perishtime: PERISH_PRESERVED,
     overridebuild: 'cook_pot_food11',
     potlevel: 'high',
   },
@@ -916,6 +1183,10 @@ const definitions = {
     priority: 30,
     cooktime: 1,
     foodtype: 'MEAT',
+    health: -20,
+    hunger: 18.75,
+    sanity: -15,
+    perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food11',
   },
 } satisfies Record<string, PreparedFoodDefinition>;
@@ -932,7 +1203,7 @@ export const foods = Object.fromEntries(
       cooktime: definition.cooktime ?? 1,
     }),
   ]),
-) as { readonly [Name in keyof typeof definitions]: PreparedFoodRecipe & { readonly name: Name } };
+) as { readonly [Name in keyof typeof definitions]: PreparedFood & { readonly name: Name } };
 
 export type PreparedFoodId = keyof typeof foods;
 export default foods;

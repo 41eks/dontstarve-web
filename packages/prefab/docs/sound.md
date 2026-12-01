@@ -8,3 +8,4 @@
 - Centralize event mappings and playback in `packages/prefab/src/sound.ts` using `PlaySound`, `PreloadSounds`, and `DisposeSounds`; do not add a separate audio class/file per prefab or special Vite sound middleware.
 - Port `inst.entity:AddSoundEmitter()` and `inst.SoundEmitter:*` to `instance.AddSoundEmitter()` and the same method names on `instance.SoundEmitter`, keeping the source's slot names. Removal stops the entity's named and looping sounds; an unnamed one-shot plays on, as the source's sound-only entities rely on.
 - Preload/decode before spawning or timed actions, resume audio during a user gesture, give each entity an independent looping source, and stop/disconnect its sounds on removal. Dispose all sounds on explicit game shutdown within the running page; do not trigger this cleanup on `pagehide`.
+- 排箫在 `SGwilson.lua` 的第 85 帧停止槽位。浏览器用 `KillSound('flute', true)` 释放槽位，让已经录入 WAV 的混响自然结束。提前退出状态仍由 `KillSound('flute')` 停止音源。

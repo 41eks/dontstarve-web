@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { createTestArea, useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { evergreenPrefabs } from '../src/evergreens';
+import { EvergreenInstance, evergreenPrefabs, EVERGREEN_SPARSE_ID } from '../src/evergreens';
 import { treeWorld } from '../../../tests/fixtures/treeManagerFixture';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { PlaySound } from '../src/sound';
@@ -27,6 +27,12 @@ import { WORLD_SCALE } from '../src/tile';
 import { prefabDisplay } from '@dontstarve-web/display';
 import type { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { deserializeSave } from '../../../src/save/deserialize';
+import { serializeSave } from '../../../src/save/serialize';
+import { executeDebugCommand } from '../../../src/debugCommands';
+import { EntityRegistry } from '../../../src/entityRegistry';
+import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
+import { TREE_BURN_TIME } from '../src/treeFire';
+import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 
 useTestTileMap();
@@ -138,7 +144,11 @@ it('cycles all four source stages and split archives, resets chop work, removes 
     expect(performToolWork('CHOP', workTargets('CHOP')[0].entity, {})).toBe(true);
     expect(s.dropLoot.mock.calls.at(-1)![0]).toEqual([{ itemId: 'pinecone', count: 1 }]);
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('chop_old');
-    expect(s.records()[0].components).toEqual({ evergreen: { stump: true }, growable: { stage: 4 } });
+    expect(s.records()[0].components).toEqual({
+      evergreen: { stump: true },
+      growable: { stage: 4 },
+      evergreenTimer: { timers: { decay: { timeleft: 14400, initial_time: 14400, paused: false } } },
+    });
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(s.physics.bodies).toEqual([]);
     expect(workTargets('DIG')[0].work()).toBe(true);
@@ -363,5 +373,79 @@ it("keeps an imported tall tree's lunar hail buildup to its stage's amount, draw
   } finally {
     s.dispose();
     s.scheduler.dispose();
+  }
+});
+
+it('spawns and reloads the sparse evergreen with its own build and stage loot', async () => {
+  const s = await setup();
+  const inventory = createPickupInventory();
+  const position = new THREE.Vector3(2, 0, 3);
+  const registry = new EntityRegistry([], s.prefabs, () => position);
+  registry.registerPrefabs(PREFAB_DEFINITIONS.evergreens);
+  let restored: Awaited<ReturnType<typeof setup>> | undefined;
+  try {
+    const command = (text: string) => executeDebugCommand(text, inventory, id => registry.spawn(id));
+    expect((await command('c_spawn("evergreen_sparse"); c_spawn("evergreen_sparse_tall")')).ok).toBe(true);
+    expect((await command('c_give("evergreen_sparse")')).ok).toBe(false);
+
+    const [randomStage, standing] = registry.exportRecords()[EVERGREEN_SPARSE_ID];
+    expect(randomStage.components.growable?.stage).toBe(2);
+    expect(standing.transform.position).toEqual(position.toArray());
+    expect(standing.components.growable?.stage).toBe(3);
+    const tree = s.prefabs.get(standing.id) as EvergreenInstance;
+    expect(tree.prefab).toBe(EVERGREEN_SPARSE_ID);
+    expect(tree.hasTag(EVERGREEN_SPARSE_ID)).toBe(true);
+    expect(tree.minimap.icon).toBe('evergreen_lumpy.png');
+    expect(tree.components.lootdropper.GenerateLoot()).toEqual(['log', 'log', 'log']);
+    await prefabDisplay(tree.transform.model)!.artLoaded();
+    expect(PREFAB_DEFINITIONS.evergreens.archives(EVERGREEN_SPARSE_ID, [standing])).toContainEqual({
+      animation: 'evergreen_short_normal.zip',
+      build: 'evergreen_new_2.zip',
+    });
+
+    let json = '';
+    expect(
+      (
+        await executeDebugCommand('c_save()', inventory, undefined, () => {
+          json = serializeSave(
+            deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+            {
+              entities: registry.exportRecords(),
+              inventory: inventory.exportSaved(),
+              elapsedSeconds: s.scheduler.now,
+              playerTransform: { position: position.toArray(), rotationY: 0 },
+            },
+            SAVE_CATALOG,
+          );
+        })
+      ).ok,
+    ).toBe(true);
+    const saved = deserializeSave(json, SAVE_CATALOG).world.entities;
+    restored = await setup();
+    const reload = new EntityRegistry([], restored.prefabs, () => position);
+    reload.registerPrefabs(PREFAB_DEFINITIONS.evergreens);
+    try {
+      await reload.restoreAll(saved);
+      expect(reload.exportRecords()).toEqual(saved);
+      const grown = restored.prefabs.get(standing.id) as EvergreenInstance;
+      await prefabDisplay(grown.transform.model)!.artLoaded();
+      expect(grown.sprite.sprite.value.clip).toMatchObject({ name: 'sway1_loop_tall', loop: true });
+      grown.components.burnable!.Ignite(true);
+      restored.scheduler.advance(TREE_BURN_TIME);
+      restored.scheduler.advance(11);
+      expect(grown.hasTag('burnt')).toBe(true);
+      expect(grown.minimap.icon).toBe('evergreen_burnt.png');
+      expect(grown.components.inspectable?.GetStatus()).toBe('BURNT');
+      expect(grown.components.timer.TimerExists('decay')).toBe(true);
+      expect(grown.components.lootdropper.GenerateLoot(() => 0)).toEqual(['charcoal']);
+      expect(restored.dropLoot).not.toHaveBeenCalled();
+    } finally {
+      reload.dispose();
+    }
+  } finally {
+    restored?.dispose();
+    registry.dispose();
+    inventory.dispose();
+    s.dispose();
   }
 });

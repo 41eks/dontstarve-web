@@ -1,6 +1,6 @@
 import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS } from './birds';
-import { BANANAJUICE_ID, MUSHROOM_ITEM_IDS } from './food';
+import { MUSHROOM_ITEM_IDS } from './food';
 import { FARM_PLOW_ITEM_ID } from './farm_plow';
 import { ROCK_AVOCADO_FRUIT_ID } from './rock_avocado_bush';
 import { TRINKET_IDS } from './trinkets';
@@ -8,6 +8,7 @@ import { VEGGIE_ITEM_IDS } from './veggies';
 import type { ItemEntity, InventoryStack } from '@dontstarve-web/inventory';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { LootLaunch } from '../../componets/src/inventoryphysics';
+import { foods } from '../../componets/src/preparedfoods';
 import { BERNIE_ITEM_ID, bernieItemPrefabs } from './bernie';
 import { BURNABLE_ITEM_DEFINITIONS, burnableItemPrefabs } from './burnableItems';
 import { butterflyPrefabs } from './butterfly';
@@ -123,9 +124,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'record',
       'seeds',
       ...VEGGIE_ITEM_IDS,
-      'meatballs',
-      BANANAJUICE_ID,
-      'bananapop',
+      ...Object.keys(foods),
       ...MUSHROOM_ITEM_IDS,
       'spoiled_food',
       'farm_hoe',

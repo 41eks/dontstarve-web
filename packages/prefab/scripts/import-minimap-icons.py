@@ -21,7 +21,7 @@ def main():
         assets.add(str(Path(relative).parent / atlas.find('Texture').attrib['filename']))
         icons.update(element.attrib['name'] for element in atlas.iter('Element'))
     if not {'wilson.png', 'willow.png', 'waxwell.png', 'pigking.png', 'backpack.png', 'krampus_sack.png',
-            'evergreen.png', 'evergreen_stump.png', 'evergreen_burnt.png',
+            'evergreen.png', 'evergreen_lumpy.png', 'evergreen_stump.png', 'evergreen_burnt.png',
             'tree_leaf.png', 'tree_leaf_stump.png', 'tree_leaf_burnt.png',
             'moon_tree.png', 'moon_tree_stump.png', 'moon_tree_burnt.png',
             'livingtree.png', 'livingtree_stump.png', 'livingtree_burnt.png',

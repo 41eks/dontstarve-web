@@ -534,6 +534,7 @@
     "archive_centipede_husk",
     "deciduoustree",
     "moon_tree",
+    "pinecone_sapling",
     "moonbutterfly_sapling",
     "rock_avocado_fruit_sprout_sapling",
     "fireflies",
@@ -573,6 +574,7 @@
     "reeds",
     "livingtree",
     "evergreen",
+    "evergreen_sparse",
     "flower_cave",
     "flower_cave_double",
     "flower_cave_triple",
@@ -922,6 +924,10 @@
       "source": 0,
       "imported": 0
     },
+    "pinecone_sapling": {
+      "source": 0,
+      "imported": 0
+    },
     "moonbutterfly_sapling": {
       "source": 0,
       "imported": 0
@@ -1077,6 +1083,10 @@
     "evergreen": {
       "source": 350,
       "imported": 350
+    },
+    "evergreen_sparse": {
+      "source": 0,
+      "imported": 0
     },
     "flower_cave": {
       "source": 350,

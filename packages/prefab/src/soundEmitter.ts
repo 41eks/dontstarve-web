@@ -35,9 +35,15 @@ export class SoundEmitter {
     }
   }
 
-  KillSound(name: string): void {
-    this.named.get(name)?.stop();
+  /** A completed action can release its named one-shot and let the sample's tail finish. */
+  KillSound(name: string, finishOneShot = false): void {
+    const handle = this.named.get(name);
     this.named.delete(name);
+    if (finishOneShot && handle && !handle.looping && handle.isPlaying()) {
+      this.unnamed.add(handle);
+    } else {
+      handle?.stop();
+    }
   }
 
   KillAllSounds(): void {

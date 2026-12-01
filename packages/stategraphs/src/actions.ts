@@ -32,6 +32,7 @@ export const ACTIONS = {
   TAKEITEM: { priority: 0, strings: { GENERIC: '拿取物品', BIRDCAGE: '打扫' } },
   FEED: { priority: 0, strings: { GENERIC: '喂食' } },
   GIVE: { priority: 0, strings: { GENERIC: '给予', PLACE_ITEM: '放置{item}' } },
+  DROP: { priority: -1, strings: { GENERIC: '丢弃' } },
   REPAIR: { priority: 0, rmb: true, strings: { GENERIC: '修复' } },
   BATHBOMB: { priority: 0, strings: { GENERIC: '投入' } },
   FERTILIZE: { priority: 1, strings: { GENERIC: '施肥' } },

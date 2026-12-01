@@ -2011,7 +2011,8 @@ const states: WilsonState[] = [
       }),
       TimeEvent(85 * FRAMES, inst => {
         if (!inst.statemem.action_failed) {
-          inst.context.entity.SoundEmitter.KillSound('flute');
+          // The ReedFlute samples contain a reverb tail beyond the Lua stop frame.
+          inst.context.entity.SoundEmitter.KillSound('flute', true);
         }
       }),
     ],

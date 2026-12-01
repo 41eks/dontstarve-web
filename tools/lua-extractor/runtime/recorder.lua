@@ -133,6 +133,7 @@ local component_methods = {
     -- worldsettingstimer:AddTimer.
     spawner = { "Configure", "CancelSpawning" },
     worldsettingstimer = { "AddTimer" },
+    timer = {},
 }
 
 local function create_entity()
@@ -216,6 +217,17 @@ local function create_entity()
                     record(entity, target, "call", setter, callback)
                     callbacks[setter] = callback
                 end
+            end
+        elseif name == "timer" then
+            local timers = {}
+            component_calls.TimerExists = function(_, timer) return timers[timer] == true end
+            component_calls.StartTimer = function(_, timer, seconds)
+                record(entity, target, "call", "StartTimer", timer, seconds)
+                timers[timer] = true
+            end
+            component_calls.StopTimer = function(_, timer)
+                record(entity, target, "call", "StopTimer", timer)
+                timers[timer] = nil
             end
         elseif name == "floater" then
             component_calls.IsFloating = function() return false end

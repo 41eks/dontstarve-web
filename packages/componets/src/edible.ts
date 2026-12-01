@@ -20,6 +20,7 @@ interface EdibleInstance {
 export class Edible {
   private readonly inst?: EdibleInstance;
   private type = 'GENERIC';
+  private secondaryType?: string;
   healthvalue = 10;
   hungervalue = 10;
   sanityvalue = 0;
@@ -42,9 +43,28 @@ export class Edible {
     return this.type;
   }
   set foodtype(value: string) {
+    if (value === this.secondaryType) {
+      throw new Error('The primary and secondary food types must differ');
+    }
     this.inst?.removeTag(`edible_${this.type}`);
     this.type = value;
     this.inst?.addTag(`edible_${value}`);
+  }
+
+  get secondaryfoodtype(): string | undefined {
+    return this.secondaryType;
+  }
+  set secondaryfoodtype(value: string | undefined) {
+    if (value === this.type) {
+      throw new Error('The primary and secondary food types must differ');
+    }
+    if (this.secondaryType !== undefined) {
+      this.inst?.removeTag(`edible_${this.secondaryType}`);
+    }
+    this.secondaryType = value;
+    if (value !== undefined) {
+      this.inst?.addTag(`edible_${value}`);
+    }
   }
 
   OnEaten(eater: unknown): void {

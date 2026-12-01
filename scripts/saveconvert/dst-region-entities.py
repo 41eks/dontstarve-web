@@ -326,6 +326,12 @@ def smart_minisign(value, context):
 # --- Shared tables ----------------------------------------------------------------------------------------------------
 
 DECAY = {'decay': ordered(21600)}  # timer.lua's stump decay task.
+EVERGREEN_SAVE = {
+    **{key: flag(('evergreen', key)) for key in ('stump', 'burnt', 'burntcone')},
+    'growable': growable(4), 'plantregrowth': ignored, 'timer': timers(DECAY, into='evergreenTimer'),
+    'petrifiable': petrifiable, 'lunarhailbuildup': lunar_hail_buildup(4, keep=True),
+}
+EVERGREEN_ONLOAD = (exclusive('stump', 'burnt'), tree_growth(), dead_tree_sheds_hail)
 SPAWN_TIMERS = ('ChildSpawner_SpawnPeriod', 'ChildSpawner_RegenPeriod')
 HIVE_CHILDREN = (*SPAWN_FIELDS, 'emergencychildreninside', 'emergencychildrenoutside')
 GEMS = ('greengem', 'redgem', 'bluegem', 'yellowgem', 'orangegem', 'purplegem')
@@ -606,6 +612,14 @@ ENTITIES = {
     }, defaults={'size': 'normal'}, onload=(
         exclusive('stump', 'burnt'), tree_growth(ignore=('size', 'lunarhailbuildup')), size_matches_stage)),
     # planted_tree.lua: the timer component owns the saved grow deadline.
+    'pinecone_sapling': entity({'timer': timers({
+        'grow': ordered(
+            DEFINITIONS['plantedSaplings']['pinecone_sapling']['growth']['base']
+            + DEFINITIONS['plantedSaplings']['pinecone_sapling']['growth']['random'],
+            DEFINITIONS['plantedSaplings']['pinecone_sapling']['growth']['base']
+            - DEFINITIONS['plantedSaplings']['pinecone_sapling']['growth']['random'],
+        ),
+    }, exact=True, into='saplingTimer')}),
     'moonbutterfly_sapling': entity({'timer': timers({'grow': ordered(300, 150)}, exact=True, into='saplingTimer')},
                                     required=('timer',)),
     # rock_avocado_fruit.lua rock_avocado_fruit_sprout_sapling: the timer component owns the grow deadline
@@ -703,11 +717,10 @@ ENTITIES = {
     'livingtree': entity({'stump': flag(('livingtree', 'stump')), 'burnt': flag(('livingtree', 'burnt')),
                           'workable': workable, 'lunarhailbuildup': lunar_hail_buildup(4, keep=True)}),
     # evergreens.lua OnSave plus growable/plantregrowth; plantregrowth (offspring regrowth) is not ported.
-    'evergreen': entity({
-        **{key: flag(('evergreen', key)) for key in ('stump', 'burnt', 'burntcone')},
-        'growable': growable(4), 'plantregrowth': ignored, 'timer': timers(DECAY, into='evergreenTimer'),
-        'petrifiable': petrifiable, 'lunarhailbuildup': lunar_hail_buildup(4, keep=True),
-    }, onload=(exclusive('stump', 'burnt'), tree_growth(), dead_tree_sheds_hail)),
+    'evergreen': entity(EVERGREEN_SAVE, onload=EVERGREEN_ONLOAD),
+    # SetPrefabName already saves the sparse variant under its own ID; build is checked against that identity.
+    'evergreen_sparse': entity({'build': choice(('sparse',)), **EVERGREEN_SAVE},
+                               required=('build',), onload=EVERGREEN_ONLOAD),
     'flower_cave': flower_cave(),
     'flower_cave_double': flower_cave('double'),
     'flower_cave_triple': flower_cave('triple'),
