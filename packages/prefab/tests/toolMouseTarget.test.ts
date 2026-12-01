@@ -146,6 +146,15 @@ it('matches ignition tools to burning and burnt states and releases equipment ob
     s.burnable.Extinguish();
     await flush();
     expect(s.pick()).toBe(s.tree);
+    // The ice staff only targets what burns: its extinguishing ATTACK (combat.lua CanExtinguishTarget).
+    await s.equip('icestaff');
+    expect(s.pick()).toBe(s.back);
+    s.burnable.Ignite(true);
+    await flush();
+    expect(s.pick()).toBe(s.tree);
+    s.burnable.Extinguish();
+    await flush();
+    expect(s.pick()).toBe(s.back);
     s.instance.addTag('burnt');
     s.burnable.dispose();
     delete s.target.components.burnable;

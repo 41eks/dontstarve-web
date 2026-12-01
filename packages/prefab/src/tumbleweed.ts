@@ -364,7 +364,8 @@ export function tumbleweedPrefabs(
       physics: { make: (inst, radius) => MakeCharacterPhysics(inst, 0.5, radius), radius: 1 },
       onSpawned: inst => inst.placeOnSpawn(),
     } satisfies PrefabEntityDefinition<TumbleweedInstance>,
-    [TUMBLEWEED_BREAKFX_ID]: { fn: breakfxfn, assets, targetable: false },
+    // The break one-shot only plays its clip: the shared batches draw it.
+    [TUMBLEWEED_BREAKFX_ID]: { fn: breakfxfn, assets, assetOptions: { instancedAnimations: 'all' }, targetable: false },
   };
 }
 

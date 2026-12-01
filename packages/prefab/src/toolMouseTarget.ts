@@ -83,17 +83,17 @@ export class ToolMouseTarget {
     if (actions.length > 0) {
       return true;
     }
-    // combat.lua CanLightTarget, for the fire staff's ATTACK (RANGEDLIGHT).
+    // The weapon's ATTACK needs the doer's combat, which this policy has none of: combat.lua's two burnable cases.
     const burnable = this.inst.components.burnable;
-    return (
-      !!tool.components.weapon &&
-      tool.hasTag('rangedlighter') &&
-      !!burnable &&
-      burnable.canlight &&
-      !burnable.IsBurning() &&
-      !this.inst.hasTag('burnt') &&
-      !this.inst.hasTag('stealth')
-    );
+    if (!tool.components.weapon || !burnable || this.inst.hasTag('stealth')) {
+      return false;
+    }
+    // CanExtinguishTarget, for the ice staff's ATTACK (RANGEDSMOTHER): an extinguisher on a burning or smouldering target.
+    if (tool.hasTag('extinguisher') && (burnable.IsSmoldering() || burnable.IsBurning())) {
+      return true;
+    }
+    // CanLightTarget, for the fire staff's ATTACK (RANGEDLIGHT).
+    return tool.hasTag('rangedlighter') && burnable.canlight && !burnable.IsBurning() && !this.inst.hasTag('burnt');
   }
 
   dispose(): void {
