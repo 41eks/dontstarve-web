@@ -1,22 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
-function findCalls(recording, target, name) {
-  return recording.operations.filter(
-    operation =>
-      operation.kind === 'call' &&
-      operation.entity === recording.entity &&
-      operation.target === target &&
-      operation.name === name,
-  );
-}
-
-function onlyCall(recording, target, name) {
-  const calls = findCalls(recording, target, name);
-  if (calls.length !== 1) {
-    throw new Error(`Expected one ${target}.${name} in ${recording.scenario.name}, found ${calls.length}`);
-  }
-  return calls[0];
-}
+import { firstArgs, one, ops } from './config-helpers.mjs';
 
 function requireSame(values, name) {
   if (values.length === 0 || values.some(value => !isDeepStrictEqual(value, values[0]))) {
@@ -26,7 +10,7 @@ function requireSame(values, name) {
 }
 
 function positiveNumber(recording, target, name) {
-  const { args } = onlyCall(recording, target, name);
+  const { args } = one(recording, target, name);
   if (args.length !== 1 || !Number.isFinite(args[0]) || args[0] <= 0) {
     throw new Error(`Expected a positive ${target}.${name} in ${recording.scenario.name}`);
   }
@@ -35,11 +19,11 @@ function positiveNumber(recording, target, name) {
 
 function readAppearance(recording) {
   const { assets, entity, operations, scenario } = recording;
-  const prefix = operations.slice(0, operations.indexOf(onlyCall(recording, 'entity', 'SetPristine')));
+  const prefix = operations.slice(0, operations.indexOf(one(recording, 'entity', 'SetPristine')));
   const initial = { scenario, entity, operations: prefix };
-  const bank = onlyCall(initial, 'AnimState', 'SetBank').args;
-  const build = onlyCall(initial, 'AnimState', 'SetBuild').args;
-  const idle = onlyCall(initial, 'AnimState', 'PlayAnimation').args;
+  const bank = one(initial, 'AnimState', 'SetBank').args;
+  const build = one(initial, 'AnimState', 'SetBuild').args;
+  const idle = one(initial, 'AnimState', 'PlayAnimation').args;
   const [asset] = assets;
   if (
     assets.length !== 1 ||
@@ -60,8 +44,8 @@ function readAppearance(recording) {
 }
 
 function readComponents(recording) {
-  const workAction = onlyCall(recording, 'components.workable', 'SetWorkAction').args;
-  const workLeft = onlyCall(recording, 'components.workable', 'SetWorkLeft');
+  const workAction = one(recording, 'components.workable', 'SetWorkAction').args;
+  const workLeft = one(recording, 'components.workable', 'SetWorkLeft');
   if (
     !isDeepStrictEqual(workAction, [{ kind: 'symbol', name: 'ACTIONS.HAMMER' }]) ||
     workLeft.args.length !== 1 ||
@@ -74,7 +58,7 @@ function readComponents(recording) {
 
   const burnTime = positiveNumber(recording, 'components.burnable', 'SetBurnTime');
   const fxLevel = positiveNumber(recording, 'components.burnable', 'SetFXLevel');
-  const [child] = onlyCall(recording, 'inst', 'SpawnChild').args;
+  const [child] = one(recording, 'inst', 'SpawnChild').args;
   if (child !== 'flies') {
     throw new Error(`No stick head child display mapping for ${child}`);
   }
@@ -89,7 +73,7 @@ export function stickHeadConfig({ prefab, recordings }) {
   try {
     const appearance = requireSame(recordings.map(readAppearance), 'initial art and animation');
     const tags = requireSame(
-      recordings.map(recording => findCalls(recording, 'inst', 'AddTag').map(operation => operation.args[0])),
+      recordings.map(recording => firstArgs(ops(recording, 'inst', 'AddTag'))),
       'constructor tags',
     );
     const components = requireSame(
@@ -97,8 +81,8 @@ export function stickHeadConfig({ prefab, recordings }) {
       'component settings',
     );
     const fullMoon = recordings.find(recording => recording.scenario.master && recording.scenario.fullMoon);
-    const plays = findCalls(fullMoon, 'AnimState', 'PlayAnimation');
-    const [idleAwake, loop] = onlyCall(fullMoon, 'AnimState', 'PushAnimation').args;
+    const plays = ops(fullMoon, 'AnimState', 'PlayAnimation');
+    const [idleAwake, loop] = one(fullMoon, 'AnimState', 'PushAnimation').args;
     const wakeAnimation = plays[1]?.args[0];
     if (
       plays.length !== 2 ||

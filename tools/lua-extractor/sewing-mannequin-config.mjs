@@ -1,5 +1,19 @@
-import { readBankClips } from './anim-bin.mjs';
-import { clipCatalog } from './clip-scan.mjs';
+import {
+  animAssets,
+  archiveName,
+  args,
+  facings,
+  firstArgs,
+  hammerWorkable,
+  ops,
+  persistRegistrations,
+  prefabContract,
+  propagator,
+  snapshotClips,
+  tags,
+  workableRegistrations,
+  written,
+} from './config-helpers.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
 const instance = 'SewingMannequinInstance';
@@ -9,7 +23,7 @@ const instance = 'SewingMannequinInstance';
  * expose MakeMediumPropagator's random values, and the first records the skins. fonts.lua defines the talker's
  * TALKINGFONT; prefabutil.lua's MakePlacer runs while the file builds its list.
  */
-export const sewingMannequinProfile = {
+const profile = {
   file: 'prefabs/sewing_mannequin.lua',
   requires: ['util', 'prefabutil', 'fonts'],
   scenarios: [
@@ -29,79 +43,35 @@ export const sewingMannequinProfile = {
   ],
 };
 
-function ops(recording, entity, target, name, kind = 'call') {
-  return recording.operations.filter(
-    operation =>
-      operation.entity === entity && operation.kind === kind && operation.target === target && operation.name === name,
-  );
-}
-
-function args(recording, entity, target, name, kind = 'call') {
-  const calls = ops(recording, entity, target, name, kind);
-  if (calls.length !== 1) {
-    throw new Error(
-      `Expected one ${target}.${name} on entity ${entity} in ${recording.scenario.name}, found ${calls.length}`,
-    );
-  }
-  return calls[0].args;
-}
-
-const write = (recording, target, name) => args(recording, recording.entity, target, name, 'write')[0];
-
 /** The pristine declarations, which the client and MasterSim make alike before SetPristine. */
 function look(recording) {
-  const entity = recording.entity;
-  const [bank] = args(recording, entity, 'AnimState', 'SetBank');
-  const [build] = args(recording, entity, 'AnimState', 'SetBuild');
-  const play = args(recording, entity, 'AnimState', 'PlayAnimation');
-  if (play.length !== 1 || args(recording, entity, 'Transform', 'SetFourFaced').length !== 0) {
+  const [bank] = args(recording, 'AnimState', 'SetBank');
+  const [build] = args(recording, 'AnimState', 'SetBuild');
+  const play = args(recording, 'AnimState', 'PlayAnimation');
+  if (play.length !== 1 || facings(recording) !== 4) {
     throw new Error('Expected a non-looping PlayAnimation and Transform:SetFourFaced');
   }
-  const [width, height] = args(recording, entity, 'DynamicShadow', 'SetSize');
-  const colour = write(recording, 'components.talker', 'colour');
-  const offset = write(recording, 'components.talker', 'offset');
+  const [width, height] = args(recording, 'DynamicShadow', 'SetSize');
+  const colour = written(recording, 'components.talker', 'colour');
+  const offset = written(recording, 'components.talker', 'offset');
   return {
     bank,
     build,
     idleAnimation: play[0],
     facings: 4,
-    hiddenLayers: ops(recording, entity, 'AnimState', 'Hide').map(op => op.args[0]),
-    tags: ops(recording, entity, 'inst', 'AddTag').map(op => op.args[0]),
-    deployRadius: args(recording, entity, 'inst', 'SetDeploySmartRadius')[0],
+    hiddenLayers: firstArgs(ops(recording, 'AnimState', 'Hide')),
+    tags: tags(recording),
+    deployRadius: args(recording, 'inst', 'SetDeploySmartRadius')[0],
     dynamicShadow: { width, height },
-    minimapIcon: args(recording, entity, 'MiniMapEntity', 'SetIcon')[0],
+    minimapIcon: args(recording, 'MiniMapEntity', 'SetIcon')[0],
     talker: {
-      fontsize: write(recording, 'components.talker', 'fontsize'),
-      font: write(recording, 'components.talker', 'font'),
+      fontsize: written(recording, 'components.talker', 'fontsize'),
+      font: written(recording, 'components.talker', 'font'),
       colour: [colour.x, colour.y, colour.z],
       offset: [offset.x, offset.y, offset.z],
     },
-    scrapbookSpecialInfo: write(recording, 'inst', 'scrapbook_specialinfo'),
+    scrapbookSpecialInfo: written(recording, 'inst', 'scrapbook_specialinfo'),
   };
-}
-
-/**
- * MakeMediumPropagator: flashpoint 15 + random()*10, range 5 + random()*2, heat 5 + random()*3.5. Both seeds must land in
- * those ranges and draw differently, so the TS 'medium' preset (which draws its own) is the matching declaration.
- */
-function mediumPropagator(recordings) {
-  const ranges = { flashpoint: [15, 10], propagaterange: [5, 2], heatoutput: [5, 3.5] };
-  const draws = recordings.map(recording => {
-    const value = name => write(recording, 'components.propagator', name);
-    const fixed = ['acceptsheat', 'decayrate', 'damagerange', 'damages'].map(value);
-    const draw = Object.fromEntries(Object.keys(ranges).map(name => [name, value(name)]));
-    const inRange = Object.entries(ranges).every(
-      ([name, [low, span]]) => draw[name] >= low && draw[name] <= low + span,
-    );
-    if (JSON.stringify(fixed) !== JSON.stringify([true, 0.5, 3, true]) || !inRange) {
-      throw new Error(`Expected MakeMediumPropagator in ${recording.scenario.name}`);
-    }
-    return draw;
-  });
-  if (JSON.stringify(draws[0]) === JSON.stringify(draws[1])) {
-    throw new Error('Expected the two MasterSim seeds to draw different propagator values');
-  }
-  return 'medium';
 }
 
 /**
@@ -131,72 +101,68 @@ function recordedSkins(recording, baseBuild) {
   return Object.fromEntries(skins);
 }
 
-export function sewingMannequinConfig(snapshot) {
+function config(snapshot) {
   const [client, master, otherSeed] = snapshot.recordings;
   const clientLook = look(client);
   const masterLook = look(master);
   if (JSON.stringify(clientLook) !== JSON.stringify(masterLook)) {
     throw new Error('Expected the client and MasterSim mannequin to declare the same look before SetPristine');
   }
-  const archives = client.assets.filter(asset => asset.type === 'ANIM').map(asset => asset.path);
+  const archives = animAssets(client);
   const animation = `anim/${masterLook.bank}.zip`;
   if (archives.length !== 1 || archives[0] !== animation || masterLook.build !== masterLook.bank) {
     throw new Error('Unsupported sewing_mannequin animation archive layout');
   }
-  const entity = master.entity;
-  const [workAction] = args(master, entity, 'components.workable', 'SetWorkAction');
-  const [workLeft] = args(master, entity, 'components.workable', 'SetWorkLeft');
-  if (workAction?.name !== 'ACTIONS.HAMMER' || !Number.isSafeInteger(workLeft) || workLeft <= 0) {
-    throw new Error('Expected sewing_mannequin HAMMER work configuration');
-  }
-  const burntFns = ops(master, entity, 'components.burnable', 'SetOnBurntFn').map(op => op.args[0].name);
+  const workable = hammerWorkable(master, 'sewing_mannequin');
+  const burntFns = ops(master, 'components.burnable', 'SetOnBurntFn').map(op => op.args[0].name);
   if (JSON.stringify(burntFns) !== JSON.stringify(['DefaultBurntStructureFn', 'mannequin_onburnt'])) {
     throw new Error('Expected MakeMediumBurnable(inst, nil, nil, true) followed by SetOnBurntFn(mannequin_onburnt)');
   }
-  const [burnFx] = args(master, entity, 'components.burnable', 'AddBurnFX');
-  const components = ops(master, entity, 'inst', 'AddComponent').map(op => op.args[0]);
-  const { clips, clipsNotInBank, dynamicClips } = clipCatalog({
-    plays: snapshot.clipPlays,
-    bankClips: readBankClips(new URL(`../../public/dst/data/${animation}`, import.meta.url), masterLook.bank),
-    facings: masterLook.facings,
-  });
+  const [burnFx] = args(master, 'components.burnable', 'AddBurnFX');
+  const components = firstArgs(ops(master, 'inst', 'AddComponent'));
+  const { clips, clipsNotInBank, dynamicClips } = snapshotClips(
+    snapshot,
+    animation,
+    masterLook.bank,
+    masterLook.facings,
+  );
   return {
     prefab: snapshot.prefab,
-    archive: animation.slice('anim/'.length),
+    archive: archiveName(animation),
     ...masterLook,
     skins: recordedSkins(master, masterLook.build),
     clips,
     clipsNotInBank,
     dynamicClips,
     components,
-    scrapbookHide: write(master, 'inst', 'scrapbook_hide'),
-    scrapbookFacing: write(master, 'inst', 'scrapbook_facing'),
-    inventory: { maxslots: write(master, 'components.inventory', 'maxslots') },
+    scrapbookHide: written(master, 'inst', 'scrapbook_hide'),
+    scrapbookFacing: written(master, 'inst', 'scrapbook_facing'),
+    inventory: { maxslots: written(master, 'components.inventory', 'maxslots') },
     trader: {
-      deleteitemonaccept: write(master, 'components.trader', 'deleteitemonaccept'),
-      acceptnontradable: write(master, 'components.trader', 'acceptnontradable'),
+      deleteitemonaccept: written(master, 'components.trader', 'deleteitemonaccept'),
+      acceptnontradable: written(master, 'components.trader', 'acceptnontradable'),
     },
-    workable: { action: workAction.name.slice('ACTIONS.'.length), workLeft },
-    activatable: { quickaction: write(master, 'components.activatable', 'quickaction') },
-    savedrotation: { dodelayedpostpassapply: write(master, 'components.savedrotation', 'dodelayedpostpassapply') },
+    workable,
+    activatable: { quickaction: written(master, 'components.activatable', 'quickaction') },
+    savedrotation: { dodelayedpostpassapply: written(master, 'components.savedrotation', 'dodelayedpostpassapply') },
     burnfx: {
       prefab: burnFx,
-      level: args(master, entity, 'components.burnable', 'SetFXLevel')[0],
-      burnTime: args(master, entity, 'components.burnable', 'SetBurnTime')[0],
+      level: args(master, 'components.burnable', 'SetFXLevel')[0],
+      burnTime: args(master, 'components.burnable', 'SetBurnTime')[0],
     },
-    propagator: mediumPropagator([master, otherSeed]),
+    propagator: propagator([master, otherSeed], 'medium'),
     hauntable: {
-      cooldown: write(master, 'components.hauntable', 'cooldown'),
-      hauntValue: args(master, entity, 'components.hauntable', 'SetHauntValue')[0],
+      cooldown: written(master, 'components.hauntable', 'cooldown'),
+      hauntValue: args(master, 'components.hauntable', 'SetHauntValue')[0],
     },
-    events: ops(master, entity, 'inst', 'ListenForEvent').map(op => op.args[0]),
+    events: firstArgs(ops(master, 'inst', 'ListenForEvent')),
   };
 }
 
-export function sewingMannequinSignatures(snapshot) {
+function signatures(snapshot) {
   return emitPrefabSignatures([snapshot], {
-    typeImports: sewingMannequinProfile.typeImports,
-    staticContracts: new Map([['Prefab', { parameters: [], returnType: instance }]]),
+    typeImports: profile.typeImports,
+    staticContracts: prefabContract(instance),
     // Helpers that callbacks call, not registered: the equipment test and the 5-frame inactive task.
     localContracts: {
       has_any_equipment: { parameters: [`${instance} | SewingMannequinDoer`], returnType: 'boolean' },
@@ -226,25 +192,7 @@ export function sewingMannequinSignatures(snapshot) {
         parameters: [instance, 'SewingMannequinDoer | undefined', 'ItemEntity'],
         returnType: 'void',
       },
-      {
-        target: 'components.workable',
-        name: 'SetOnWorkCallback',
-        kind: 'call',
-        parameters: [
-          instance,
-          `Parameters<WorkableOnWorkFn<${instance}>>[1]`,
-          `Parameters<WorkableOnWorkFn<${instance}>>[2]`,
-          `Parameters<WorkableOnWorkFn<${instance}>>[3]`,
-        ],
-        returnType: 'void',
-      },
-      {
-        target: 'components.workable',
-        name: 'SetOnFinishCallback',
-        kind: 'call',
-        parameters: [instance, `Parameters<WorkableOnFinishFn<${instance}>>[1]`],
-        returnType: 'void',
-      },
+      ...workableRegistrations(instance),
       {
         target: 'components.activatable',
         name: 'OnActivate',
@@ -267,13 +215,18 @@ export function sewingMannequinSignatures(snapshot) {
         parameters: [instance, 'unknown'],
         returnType: 'void',
       })),
-      ...['OnSave', 'OnLoad'].map(name => ({
-        target: 'inst',
-        name,
-        kind: 'write',
-        parameters: [instance, 'EntityPersistData'],
-        returnType: 'void',
-      })),
+      ...persistRegistrations(instance),
     ],
   });
 }
+
+export default {
+  prefab: 'sewing_mannequin',
+  profile,
+  config,
+  signatures,
+  // The skin import, save converter and building placer read the catalog's row: its art and recorded skins.
+  catalog: config => ({
+    sewing_mannequin: { archive: config.archive, idleAnimation: config.idleAnimation, skinArchives: config.skins },
+  }),
+};

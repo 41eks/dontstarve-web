@@ -10,6 +10,23 @@ node tools/lua-extractor/pighead.mjs --callback-source
 
 Without `--prefab`, generation and `--check` run every profile, pighead first and then each generated schema profile below. All profiles share `runtime/recorder.lua` and `runtime/sandbox.lua`, so after changing either one, run `pnpm extract:lua --check` without `--prefab`: a change made for one prefab can make another prefab's snapshot out of date. A failing profile does not stop the others, and the run exits non-zero. `--prefab <id>` limits the run to one profile. `--callback-source`, `--scaffold` and `--unexecuted` print the output for one prefab, `--prefab` or pighead.
 
+## Add a profile
+
+Add `<prefab>-config.mjs` beside `pighead.mjs`. Its default export is `{ prefab, profile, config, signatures }`, plus `catalog(config)` and optionally `catalogSection` when the generated config also writes rows to `definitions.json`. `pighead.mjs` finds the file by that export, so there is no list to register it in. The schema constant is `<PREFAB>_CONFIG`. A config holds only the prefab-specific parts:
+
+- `profile`: the Lua file, extra `requires` and `stubs`, and the scenarios that make the prefab's random, save and callback branches run.
+- `config(snapshot)`: the fields the TS port reads, and checks that fail when the recording breaks an assumption the port relies on.
+- `signatures(snapshot)`: the TS types for callbacks and local functions.
+
+Shared readers live in `config-helpers.mjs`:
+
+- recording queries: `ops`, `one`, `args`, `written` and `tags`. These read the recorded entity's calls unless `{ entity, kind }` says otherwise; entity `0` is a global call.
+- art: `animAssets`, `archiveName`, `facings`, `bankClips`, `snapshotClips` and `clipSeconds`.
+- Lua presets: `hammerWorkable` and `propagator(recordings, 'small' | 'medium')`.
+- signature pieces: `prefabContract`, `persistRegistrations` and `workableRegistrations`.
+
+Held equipment items share `held-item.mjs`, which covers ground and floating art, the equip swap and `launchHaunt`. Move a reader into the shared modules when a second config needs it.
+
 Wasmoon runs the original `prefabs/stickheads.lua` for `pighead` and `mermhead` in fresh client, MasterSim, and full-moon MasterSim states. Both load the original tuning and standard component helpers. The MasterSim scenarios use different fixed seeds to expose values that vary with randomness. The checked-in pighead trace preserves call and assignment order, nil arguments, the pristine boundary, and callback registration and definition locations. Add `--callback-source` to print the callback slices to stdout.
 
 The generated `stickheads.schema.ts` supplies the archive, animation bank, initial and full-moon clips, constructor tags, child prefab, hammer action and work count, and burn duration and FX level. The shared handwritten prefab uses these defaults for both variants through the existing sprite, component, and child attachment APIs. The CLI also syncs the two archive and initial clip fields in the building catalog for save archive selection.

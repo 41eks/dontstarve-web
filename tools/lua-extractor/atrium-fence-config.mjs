@@ -1,5 +1,15 @@
-import { readBankClips } from './anim-bin.mjs';
-import { clipCatalog } from './clip-scan.mjs';
+import {
+  animAssets,
+  archiveName,
+  args,
+  facings as faceMode,
+  firstArgs,
+  ops,
+  persistRegistrations,
+  prefabContract,
+  snapshotClips,
+  tags,
+} from './config-helpers.mjs';
 import { parseLuaSource } from './lua-source.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
@@ -17,7 +27,7 @@ const instance = 'AtriumFenceInstance';
 const step = (distanceSq, runTask = false) => ({ distanceSq, runTask });
 const power = (value, runTask = false) => ({ ...step(0, runTask), event: ['atriumpowered', value] });
 
-export const atriumFenceProfile = {
+const profile = {
   file: 'prefabs/atrium_fence.lua',
   scenarios: [
     { name: 'client', master: false, seed: 42 },
@@ -43,34 +53,18 @@ export const atriumFenceProfile = {
   ],
 };
 
-const calls = (recording, target, name) =>
-  recording.operations.filter(operation => operation.target === target && operation.name === name);
-
-function one(recording, target, name) {
-  const matched = calls(recording, target, name);
-  if (matched.length !== 1) {
-    throw new Error(`Expected one ${target}.${name} in ${recording.scenario.name}, found ${matched.length}`);
-  }
-  return matched[0].args;
-}
-
-export function atriumFenceConfig(snapshot) {
+function config(snapshot) {
   const [client, proximity, locked] = snapshot.recordings;
-  const [bank] = one(client, 'AnimState', 'SetBank');
-  const [build] = one(client, 'AnimState', 'SetBuild');
-  const [animation] = client.assets.filter(asset => asset.type === 'ANIM').map(asset => asset.path);
-  const [initialClip, loop] = one(client, 'AnimState', 'PlayAnimation');
+  const [bank] = args(client, 'AnimState', 'SetBank');
+  const [build] = args(client, 'AnimState', 'SetBuild');
+  const [animation] = animAssets(client);
+  const [initialClip, loop] = args(client, 'AnimState', 'PlayAnimation');
   if (animation !== `anim/${bank}.zip` || bank !== build || loop !== undefined) {
     throw new Error('Unexpected atrium_fence art layout or initial animation');
   }
-  const facings = calls(client, 'Transform', 'SetEightFaced').length
-    ? 8
-    : calls(client, 'Transform', 'SetFourFaced').length
-      ? 4
-      : 1;
+  const facings = faceMode(client);
   const plays = snapshot.clipPlays;
-  const bankClips = readBankClips(new URL(`../../public/dst/data/${animation}`, import.meta.url), bank);
-  const catalog = clipCatalog({ plays, bankClips, facings });
+  const catalog = snapshotClips(snapshot, animation, bank, facings);
   const at = (within, kind) => plays.filter(play => play.within === within && play.kind === kind);
   const distinct = values => [...new Set(values)];
   const grows = at('transitionclosed', 'play');
@@ -84,18 +78,18 @@ export function atriumFenceConfig(snapshot) {
   if (min !== 1 || shape.length !== max) {
     throw new Error('Expected consecutive atrium_fence shape IDs starting at one');
   }
-  const [period] = one(proximity, 'inst', 'DoPeriodicTask');
+  const [period] = args(proximity, 'inst', 'DoPeriodicTask');
   const shapeDraws = [],
     phaseDraws = [];
   for (const recording of snapshot.recordings.filter(recording => recording.scenario.master)) {
-    const [fenceid] = calls(recording, 'inst', 'fenceid')[0].args;
-    const [interval, , phase] = one(recording, 'inst', 'DoPeriodicTask');
+    const [fenceid] = firstArgs(ops(recording, 'inst', 'fenceid', { kind: 'write' }));
+    const [interval, , phase] = args(recording, 'inst', 'DoPeriodicTask');
     if (!shape.includes(fenceid) || interval !== period || !(phase >= 0 && phase < period)) {
       throw new Error(`Random atrium_fence draw outside the Lua preset in ${recording.scenario.name}`);
     }
     for (const {
       args: [delay],
-    } of calls(recording, 'inst', 'DoTaskInTime')) {
+    } of ops(recording, 'inst', 'DoTaskInTime')) {
       if (!(delay >= 0 && delay < 1)) {
         throw new Error(`Unexpected atrium_fence transition delay in ${recording.scenario.name}`);
       }
@@ -114,34 +108,28 @@ export function atriumFenceConfig(snapshot) {
     }
     return name;
   };
-  const mask = calls(proximity, 'Physics', 'SetCollisionMask');
-  const [group] = calls(client, 'Physics', 'SetCollisionGroup').at(-1).args;
-  if (calls(proximity, 'Physics', 'SetCollisionGroup').some(({ args }) => args[0] !== group)) {
+  const mask = ops(proximity, 'Physics', 'SetCollisionMask');
+  const [group] = ops(client, 'Physics', 'SetCollisionGroup').at(-1).args;
+  if (ops(proximity, 'Physics', 'SetCollisionGroup').some(({ args }) => args[0] !== group)) {
     throw new Error('Unexpected atrium_fence collision group');
   }
-  const [radius, height] = one(client, 'Physics', 'SetCapsule');
-  const [nearSq, farSq] = distinct(calls(proximity, 'global', 'IsAnyPlayerInRangeSq').map(({ args }) => args[3])).sort(
-    (a, b) => a - b,
-  );
+  const [radius, height] = args(client, 'Physics', 'SetCapsule');
+  const ranges = ops(proximity, 'global', 'IsAnyPlayerInRangeSq', { entity: 0 }).map(({ args }) => args[3]);
+  const [nearSq, farSq] = distinct(ranges).sort((a, b) => a - b);
   if (!(nearSq > 0 && farSq > nearSq) || mask.length !== 4 || mask[1].args.join() !== mask[3].args.join()) {
     throw new Error('Unexpected atrium_fence range or collision declarations');
   }
-  const sounds = calls(proximity, 'SoundEmitter', 'PlaySound');
-  if (
-    sounds.length !== 2 ||
-    calls(locked, 'SoundEmitter', 'PlaySound')
-      .map(op => op.args[0])
-      .join() !== sounds.map(op => op.args[0]).join()
-  ) {
+  const sounds = ops(proximity, 'SoundEmitter', 'PlaySound');
+  if (sounds.length !== 2 || firstArgs(ops(locked, 'SoundEmitter', 'PlaySound')).join() !== firstArgs(sounds).join()) {
     throw new Error('Expected both atrium_fence transition sounds');
   }
   return {
     prefab: snapshot.prefab,
-    archive: animation.slice('anim/'.length),
+    archive: archiveName(animation),
     bank,
     facings,
     initialClip,
-    tags: calls(client, 'inst', 'AddTag').map(operation => operation.args[0]),
+    tags: tags(client),
     physics: { radius, height, group, openMask: mask[1].args, closedMask: mask[2].args },
     proximity: { nearSq, farSq, period, initialDelay: { min: 0, maxExclusive: period } },
     transitionDelay: { min: 0, maxExclusive: 1 },
@@ -159,16 +147,12 @@ export function atriumFenceConfig(snapshot) {
 }
 
 const entityCallback = { parameters: [instance], returnType: 'void' };
-const persistCallback = { parameters: [instance, 'EntityPersistData'], returnType: 'void' };
 
-export function atriumFenceSignatures(snapshot) {
+function signatures(snapshot) {
   return emitPrefabSignatures([snapshot], {
-    typeImports: atriumFenceProfile.typeImports,
-    registrations: [...['OnSave', 'OnLoad'].map(name => ({ target: 'inst', name, kind: 'write', ...persistCallback }))],
-    staticContracts: new Map([
-      ['Prefab', { parameters: [], returnType: instance }],
-      ['DoTaskInTime', entityCallback],
-    ]),
+    typeImports: profile.typeImports,
+    registrations: persistRegistrations(instance),
+    staticContracts: prefabContract(instance, [['DoTaskInTime', entityCallback]]),
     localContracts: {
       setclosedphysics: entityCallback,
       setopenedphysics: entityCallback,
@@ -179,3 +163,5 @@ export function atriumFenceSignatures(snapshot) {
     },
   });
 }
+
+export default { prefab: 'atrium_fence', profile, config, signatures };

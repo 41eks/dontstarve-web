@@ -1,34 +1,11 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 
 import { format } from 'prettier';
 
-import { atriumFenceConfig, atriumFenceProfile, atriumFenceSignatures } from './atrium-fence-config.mjs';
 import { recordPrefab } from './record.mjs';
-import { atriumRubbleConfig, atriumRubbleProfile, atriumRubbleSignatures } from './atrium-rubble-config.mjs';
-import { glasscutterConfig, glasscutterProfile, glasscutterSignatures } from './glasscutter-config.mjs';
-import { livingTreeConfig, livingTreeProfile, livingTreeSignatures } from './livingtree-config.mjs';
-import {
-  multitoolAxePickaxeConfig,
-  multitoolAxePickaxeProfile,
-  multitoolAxePickaxeSignatures,
-} from './multitool-axe-pickaxe-config.mjs';
-import { moondialConfig, moondialProfile, moondialSignatures } from './moondial-config.mjs';
-import {
-  rockAvocadoBushConfig,
-  rockAvocadoBushProfile,
-  rockAvocadoBushSignatures,
-} from './rock-avocado-bush-config.mjs';
-import { woodChairConfig, woodChairProfile, woodChairSignatures } from './wood-chair-config.mjs';
-import {
-  sewingMannequinConfig,
-  sewingMannequinProfile,
-  sewingMannequinSignatures,
-} from './sewing-mannequin-config.mjs';
-import { stagehandConfig, stagehandProfile, stagehandSignatures } from './stagehand-config.mjs';
-import { tentaclePillarConfig, tentaclePillarProfile, tentaclePillarSignatures } from './tentacle-pillar-config.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
 import { emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 import { emitStickHeadSignatures } from './stickhead-signatures.mjs';
@@ -104,101 +81,20 @@ function unexecutedSummary({ unexecuted }) {
   return `; Lua regions no scenario ran: ${functions} function(s), ${unexecuted.length - functions} branch or loop body(ies), listed by --unexecuted`;
 }
 
-// Profiles whose snapshot generates one schema module: packages/prefab/src/generated/<prefab>.schema.ts.
-const PROFILES = {
-  atrium_fence: {
-    profile: atriumFenceProfile,
-    config: atriumFenceConfig,
-    signatures: atriumFenceSignatures,
-    constant: 'ATRIUM_FENCE_CONFIG',
-  },
-  atrium_rubble: {
-    profile: atriumRubbleProfile,
-    config: atriumRubbleConfig,
-    signatures: atriumRubbleSignatures,
-    constant: 'ATRIUM_RUBBLE_CONFIG',
-  },
-  glasscutter: {
-    profile: glasscutterProfile,
-    config: glasscutterConfig,
-    signatures: glasscutterSignatures,
-    constant: 'GLASSCUTTER_CONFIG',
-    catalogSection: 'equipment',
-    catalog: config => ({
-      glasscutter: {
-        skinArchives: config.skins,
-        maxUses: config.weapon.uses,
-        useStep: config.weapon.shadowWear,
-      },
-    }),
-  },
-  multitool_axe_pickaxe: {
-    profile: multitoolAxePickaxeProfile,
-    config: multitoolAxePickaxeConfig,
-    signatures: multitoolAxePickaxeSignatures,
-    constant: 'MULTITOOL_AXE_PICKAXE_CONFIG',
-    catalogSection: 'equipment',
-    catalog: config => ({
-      [config.prefab]: { skinArchives: config.skins, maxUses: config.uses, useStep: 1 },
-    }),
-  },
-  livingtree: {
-    profile: livingTreeProfile,
-    config: livingTreeConfig,
-    signatures: livingTreeSignatures,
-    constant: 'LIVINGTREE_CONFIG',
-  },
-  moondial: {
-    profile: moondialProfile,
-    config: moondialConfig,
-    signatures: moondialSignatures,
-    constant: 'MOONDIAL_CONFIG',
-  },
-  stagehand: {
-    profile: stagehandProfile,
-    config: stagehandConfig,
-    signatures: stagehandSignatures,
-    constant: 'STAGEHAND_CONFIG',
-    catalog: config => ({
-      stagehand: {
-        archive: config.archive,
-        idleAnimation: config.initialClip,
-        skinArchives: config.skins,
-        skinSymbolOverrides: config.skinSymbolOverrides,
-      },
-    }),
-  },
-  wood_chair: {
-    profile: woodChairProfile,
-    config: woodChairConfig,
-    signatures: woodChairSignatures,
-    constant: 'WOOD_CHAIR_CONFIG',
-    // The skin import, save converter and building placer read the catalog's skins: the recorded skins are written there.
-    catalog: config => ({ wood_chair: { skinArchives: config.skins } }),
-  },
-  tentacle_pillar: {
-    profile: tentaclePillarProfile,
-    config: tentaclePillarConfig,
-    signatures: tentaclePillarSignatures,
-    constant: 'TENTACLE_PILLAR_CONFIG',
-  },
-  sewing_mannequin: {
-    profile: sewingMannequinProfile,
-    config: sewingMannequinConfig,
-    signatures: sewingMannequinSignatures,
-    constant: 'SEWING_MANNEQUIN_CONFIG',
-    // The skin import, save converter and building placer read the catalog's row: its art and recorded skins.
-    catalog: config => ({
-      sewing_mannequin: { archive: config.archive, idleAnimation: config.idleAnimation, skinArchives: config.skins },
-    }),
-  },
-  rock_avocado_bush: {
-    profile: rockAvocadoBushProfile,
-    config: rockAvocadoBushConfig,
-    signatures: rockAvocadoBushSignatures,
-    constant: 'ROCK_AVOCADO_BUSH_CONFIG',
-  },
-};
+/**
+ * Profiles whose snapshot generates one schema module, packages/prefab/src/generated/<prefab>.schema.ts, keyed by
+ * prefab: every `*-config.mjs` beside this file whose default export declares a prefab. A profile's default export is
+ * `{ prefab, profile, config, signatures }`, with `catalog(config)` and `catalogSection` when the generated config also
+ * keeps rows in definitions.json; its schema constant is `<PREFAB>_CONFIG`.
+ */
+const PROFILES = Object.fromEntries(
+  await Promise.all(
+    (await readdir(new URL('.', import.meta.url)))
+      .filter(name => name.endsWith('-config.mjs'))
+      .sort()
+      .map(async name => (await import(new URL(name, import.meta.url))).default),
+  ).then(profiles => profiles.filter(profile => profile?.prefab).map(profile => [profile.prefab, profile])),
+);
 
 /**
  * Keep the generated declarations and their catalog rows in definitions.json in sync, preserving its formatting.
@@ -275,6 +171,7 @@ async function main() {
 async function extract(prefab, scaffold) {
   const generated = PROFILES[prefab];
   const profile = generated?.profile ?? { file: 'prefabs/stickheads.lua' };
+  const constant = `${prefab.toUpperCase()}_CONFIG`;
   const { file } = profile;
   if (scaffold || values.unexecuted) {
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
@@ -316,7 +213,7 @@ async function extract(prefab, scaffold) {
       `// Generated by pnpm extract:lua --prefab ${prefab} from ${file}.
 ${generated.signatures(snapshot)}
 
-export const ${generated.constant} = ${JSON.stringify(config, null, 2)} as const;
+export const ${constant} = ${JSON.stringify(config, null, 2)} as const;
 `,
       { parser: 'typescript', singleQuote: true, printWidth: 120, trailingComma: 'all' },
     );

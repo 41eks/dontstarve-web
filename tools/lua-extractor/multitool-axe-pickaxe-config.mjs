@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
-import { readBankClips } from './anim-bin.mjs';
-import { clipCatalog } from './clip-scan.mjs';
-import { args, floatingConfig, presentation, recorded } from './floating-item-config.mjs';
+
+import { args, ops } from './config-helpers.mjs';
+import { floatingConfig, heldItemArt, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
-export const multitoolAxePickaxeProfile = {
+const profile = {
   file: 'prefabs/axe_pickaxe.lua',
   scenarios: [
     { name: 'client', master: false, seed: 42 },
@@ -31,39 +31,9 @@ export const multitoolAxePickaxeProfile = {
   ],
 };
 
-export function multitoolAxePickaxeConfig(snapshot) {
-  const [client, master, skinned] = snapshot.recordings;
-  const { clip, ...art } = presentation(master);
-  if (!isDeepStrictEqual(presentation(client), presentation(master))) {
-    throw new Error('Client and MasterSim should declare the same multitool ground art');
-  }
-  const archives = master.assets.filter(asset => asset.type === 'ANIM').map(asset => asset.path.slice('anim/'.length));
-  const [archive, swapArchive] = archives;
-  const ownerOps = (recording, target, name) =>
-    recording.operations.filter(op => op.entity !== recording.entity && op.target === target && op.name === name);
-  const [
-    {
-      args: [symbol, swapBuild, sourceSymbol],
-    },
-  ] = ownerOps(master, 'AnimState', 'OverrideSymbol');
-  const [
-    {
-      args: [skinSymbol, , skinSource, , fallbackBuild],
-    },
-  ] = ownerOps(skinned, 'AnimState', 'OverrideItemSkinSymbol');
-  if (
-    archives.length !== 2 ||
-    archive !== art.build + '.zip' ||
-    swapArchive !== swapBuild + '.zip' ||
-    symbol !== skinSymbol ||
-    sourceSymbol !== skinSource ||
-    swapBuild !== fallbackBuild
-  ) {
-    throw new Error('Unexpected multitool swap asset declaration');
-  }
-  const [showOnEquip, showOnUnequip] = ownerOps(master, 'AnimState', 'Show').map(op => op.args[0]);
-  const [hideOnEquip, hideOnUnequip] = ownerOps(master, 'AnimState', 'Hide').map(op => op.args[0]);
-  const [equipEvent, unequipEvent] = ownerOps(skinned, 'inst', 'PushEvent').map(op => op.args[0]);
+function config(snapshot) {
+  const [, master, skinned] = snapshot.recordings;
+  const { clip, art, archive, swapArchive, equip, clips } = heldItemArt(snapshot);
   const skins = Object.fromEntries(
     master.skins.map(({ name, spawned, operations }) => {
       const [skin, image] = operations;
@@ -83,7 +53,7 @@ export function multitoolAxePickaxeConfig(snapshot) {
 
   const actionAmounts = (component, name) =>
     Object.fromEntries(
-      recorded(master, 'components.' + component, name).map(({ args: [action, amount] }) => {
+      ops(master, 'components.' + component, name).map(({ args: [action, amount] }) => {
         if (!action?.name?.startsWith('ACTIONS.') || !Number.isFinite(amount)) {
           throw new Error(`Unexpected ${component}.${name} arguments`);
         }
@@ -104,15 +74,6 @@ export function multitoolAxePickaxeConfig(snapshot) {
   ) {
     throw new Error('Expected chopping and mining effectiveness and consumption');
   }
-
-  const clips = clipCatalog({
-    plays: snapshot.clipPlays,
-    bankClips: readBankClips(new URL(`../../public/dst/data/anim/${archive}`, import.meta.url), art.bank),
-    facings: art.facings,
-  });
-  if (!Object.hasOwn(clips.clips, clip) || Object.keys(clips.clipsNotInBank).length || clips.dynamicClips.length) {
-    throw new Error('The multitool plays an unresolved clip');
-  }
   return {
     prefab: snapshot.prefab,
     archive,
@@ -121,29 +82,35 @@ export function multitoolAxePickaxeConfig(snapshot) {
     idle: clip,
     floating: floatingConfig(skinned, art.floater),
     skins,
-    equip: { symbol, sourceSymbol, showOnEquip, showOnUnequip, hideOnEquip, hideOnUnequip, equipEvent, unequipEvent },
+    equip,
     damage: args(master, 'components.weapon', 'SetDamage')[0],
     uses,
     efficiency,
     consumption,
     tough: args(master, 'components.tool', 'EnableToughWork')[0],
     shadowLevel: args(master, 'components.shadowlevel', 'SetDefaultLevel')[0],
-    haunt: {
-      cooldown: args(master, 'components.hauntable', 'cooldown', 'write')[0],
-      chance: master.tuning.HAUNT_CHANCE_ALWAYS,
-      speed: master.tuning.LAUNCH_SPEED_SMALL,
-      value: master.tuning.HAUNT_TINY,
-    },
+    haunt: launchHaunt(master),
     ...clips,
   };
 }
 
-export function multitoolAxePickaxeSignatures(snapshot) {
+function signatures(snapshot) {
   const equip = { parameters: ['EquipmentVisualItem', 'EquipmentArtOwner'], returnType: 'void' };
   return emitPrefabSignatures([snapshot], {
     registrations: [],
     staticContracts: new Map(),
-    typeImports: multitoolAxePickaxeProfile.typeImports,
+    typeImports: profile.typeImports,
     localContracts: { fn: { parameters: [], returnType: 'ItemEntity' }, onequip: equip, onunequip: equip },
   });
 }
+
+export default {
+  prefab: 'multitool_axe_pickaxe',
+  profile,
+  config,
+  signatures,
+  catalogSection: 'equipment',
+  catalog: config => ({
+    [config.prefab]: { skinArchives: config.skins, maxUses: config.uses, useStep: 1 },
+  }),
+};
