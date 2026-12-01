@@ -357,3 +357,51 @@ it('a chopped tree stops following the season but its stump keeps following the 
     stopGrid();
   }
 });
+
+it('keeps treestate on the tree: its pending change lands while asleep, the build follows it, and a stump keeps it', async () => {
+  const awake = createSignal(true),
+    s = setup('autumn', () => createMemo(() => awake.get()));
+  try {
+    const record: EntityPersistRecord = {
+      id: 'bloomed',
+      components: { mushtree: { treestate: 'bloom' }, growable: { stage: 2 } },
+    };
+    const tree = s.spawn('mushtree_medium', new THREE.Vector3(1, 0, 2), record);
+    const build = () => tree.sprite.sprite.value.appearance.get('archive-build');
+    // onload: bloom_tree(inst, true), then out of summer normal_tree(inst, false) after its random delay.
+    expect(tree.treestate).toBe('bloom');
+    expect(build()).toMatchObject({ archive: 'mushroom_tree_med_bloom.zip' });
+    await prefabDisplay(tree.transform.model)!.artLoaded();
+
+    awake.set(false);
+    await settle();
+    expect(tree.status.value).toBe('asleep');
+    expect(tree.sprite.loaded).toBe(false);
+    // The change is game time on the tree: it lands without the sprite, and the declared build follows treestate.
+    s.scheduler.advance(95);
+    expect(tree.treestate).toBe('normal');
+    expect(build()).toMatchObject({ archive: 'mushroom_tree_med.zip' });
+    expect(s.record().components.mushtree?.treestate).toBe('normal');
+
+    awake.set(true);
+    await settle();
+    await prefabDisplay(tree.transform.model)!.artLoaded();
+    expect(tree.sprite.loaded).toBe(true);
+    expect(build()).toMatchObject({ archive: 'mushroom_tree_med.zip' });
+
+    // A summer bloom, then the chop: makestump leaves treestate and the build as they were.
+    s.seasonSignal.set({ season: 'summer', progress: 0 });
+    await settle();
+    s.scheduler.advance(95);
+    expect(tree.treestate).toBe('bloom');
+    const axe = s.inventory.entities.create({ itemId: 'axe', count: 1 });
+    const [chop] = workTargets('CHOP');
+    while (performToolWork('CHOP', chop.entity, testPlayer(), axe)) {}
+    expect(tree.stump).toBe(true);
+    expect(tree.treestate).toBe('bloom');
+    expect(build()).toMatchObject({ archive: 'mushroom_tree_med_bloom.zip' });
+    expect(s.record().components.mushtree).toMatchObject({ stump: true });
+  } finally {
+    s.dispose();
+  }
+}, 20000);

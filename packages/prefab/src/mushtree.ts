@@ -4,6 +4,7 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import * as THREE from 'three';
 import {
   createEffect,
+  createRenderEffect,
   createSignal,
   readonlySignal,
   WorldContentKey,
@@ -187,13 +188,14 @@ export class MushtreeInstance extends PrefabInstance {
   private burn?: BurnableBinding;
   /** OnLoad saw a growable save, so the random first stage is not rolled. */
   private loadedGrowth = false;
+  /** inst.treestate: TREESTATES.NORMAL in fn, then swapbuild's; the build the tree declares follows it. */
+  private readonly _treestate = createSignal<MushtreeState>('normal');
 
   get stump(): boolean {
     return this.hasTag('stump');
   }
   get treestate(): MushtreeState {
-    const build = this.sprite.sprite.value.appearance.get('archive-build');
-    return build?.kind === 'archive-build' && build.archive === this.data.buildArchives[1] ? 'bloom' : 'normal';
+    return this._treestate.value;
   }
 
   constructor(prefab: MushtreeId, world: MushtreeWorld, position: ReadonlyVector3) {
@@ -222,7 +224,13 @@ export class MushtreeInstance extends PrefabInstance {
     const colour = 0.5 + Math.random() * 0.5;
     this.sprite.setColour([colour, colour, colour]);
     this.sprite.setFrameAt(Math.random());
-    this.sprite.setBuildArchive(data.buildArchives[0]);
+    // AnimState:SetBuild(data.build), and swapbuild's SetBuild(data.bloom_build / data.build) with its treestate: the
+    // declared build is the treestate's.
+    this.onRemove(
+      createRenderEffect(() => {
+        this.sprite.setBuildArchive(data.buildArchives[this._treestate.get() === 'bloom' ? 1 : 0]);
+      }),
+    );
     // MakeObstaclePhysics adds `blocker`; the body itself is the definition's physics.
     for (const tag of [
       'blocker',
@@ -335,7 +343,7 @@ export class MushtreeInstance extends PrefabInstance {
     if (Math.random() < 0.5) {
       this.world.dropLoot([{ itemId: 'charcoal', count: 1 }], position);
     }
-    const bloom = this.treestate === 'bloom' && this.data.buildArchives.length > 1;
+    const bloom = this.treestate === 'bloom';
     this.world.spawnPrefab(`${this.prefab}${bloom ? '_bloom' : ''}_burntfx` as const, position);
     this.remove();
   }
@@ -480,9 +488,10 @@ export class MushtreeInstance extends PrefabInstance {
     this.pendingChange = undefined;
   }
 
+  /** swapbuild: a stump keeps its treestate and build. */
   private swapBuild(state: MushtreeState): void {
     if (!this.stump && !this.isRemoved) {
-      this.sprite.setBuildArchive(this.data.buildArchives[state === 'bloom' ? 1 : 0]);
+      this._treestate.set(state);
       try_acid_art_update(this);
     }
   }
