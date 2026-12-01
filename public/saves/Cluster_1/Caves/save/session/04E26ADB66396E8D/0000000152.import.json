@@ -572,6 +572,7 @@
     "reeds",
     "livingtree",
     "evergreen",
+    "evergreen_sparse",
     "flower_cave",
     "flower_cave_double",
     "flower_cave_triple",
@@ -1077,6 +1078,10 @@
     "evergreen": {
       "source": 350,
       "imported": 350
+    },
+    "evergreen_sparse": {
+      "source": 0,
+      "imported": 0
     },
     "flower_cave": {
       "source": 350,

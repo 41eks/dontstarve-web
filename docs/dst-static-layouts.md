@@ -88,7 +88,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 
 `ENTITIES` 中每项用组件规则声明其存档键的转换方式；此外，导入器读取 groundItems 目录中可显示的散落物品分组，排除鼹鼠、鸟、蝴蝶等活体。其他实体、桥梁、墙、生物及地下环境规则尚未迁移。白名单内的全部记录均导入，包括无节点、虚空、悬边和地图边缘位置，不再因区域归属丢弃。未知状态、无对应支持的皮肤或平台数据仍报错。
 
-`lunarhailbuildup`（`MakeSnowCovered` 的月亮冰雹堆积，`lunarhailbuildup.lua` OnSave 的 `workleft`、`buildupcurrent`）除 `stagehand`、`livingtree`、`evergreen` 外未移植：其他实体上的该字段由 `dst-region-prefab.py` 的 `UNPORTED_COMPONENTS` 只校验键名后丢弃，读档后堆积为 0。`Cluster_62` 地表快照 `0000000297`、`0000000298` 中约 3600 个树木、岩石、箱子等实体带有该字段。`chesspiece_malbatross` 的 `inventoryitemmoisture`（`moisture` 0～100、布尔 `wet`）同样未移植，校验后丢弃（`0000000298`–`0000000302`）；散落物品和遗迹家具仍按原规则保留潮湿状态。
+`lunarhailbuildup`（`MakeSnowCovered` 的月亮冰雹堆积，`lunarhailbuildup.lua` OnSave 的 `workleft`、`buildupcurrent`）除 `stagehand`、`livingtree`、`evergreen`、`evergreen_sparse` 外未移植：其他实体上的该字段由 `dst-region-prefab.py` 的 `UNPORTED_COMPONENTS` 只校验键名后丢弃，读档后堆积为 0。`Cluster_62` 地表快照 `0000000297`、`0000000298` 中约 3600 个树木、岩石、箱子等实体带有该字段。`chesspiece_malbatross` 的 `inventoryitemmoisture`（`moisture` 0～100、布尔 `wet`）同样未移植，校验后丢弃（`0000000298`–`0000000302`）；散落物品和遗迹家具仍按原规则保留潮湿状态。
 
 当前白名单及状态转换：
 
@@ -97,6 +97,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `researchlab`、`researchlab2`、`researchlab3`、`researchlab4`：按 `scienceprototyper.lua` / `magicprototyper.lua` 的 OnSave 迁移可选 `burnt`，保留已支持的 `skinname`；workable 默认不保存工作量。当前地表快照有 1 台 `researchlab2` 和 1 台使用 `researchlab3_nature` 皮肤的 `researchlab3`，洞穴无这四类记录。
 - `moon_tree`：迁移 `size`、`growable`、树桩／烧毁标记及 `timer.decay` → `moonTreeTimer`，保留剩余时间和暂停状态；当前快照新增 198 棵。`moonbutterfly_sapling`：`timer.grow` → `saplingTimer`，保留幼苗生长计时器，按原版不创建地图图标。
 - `pinecone_sapling`：`planted_tree.lua` 的 `timer.grow` → `saplingTimer.timers.grow`，校验录制得到的 150～300 秒初始时长范围以及剩余时间和暂停状态。没有计时器记录时使用构造时生成的生长计时。最新地表快照 `0000000333` 有 1 条，全部导入，洞穴快照没有。
+- `evergreen_sparse` 使用常青树的组件转换规则。原版 `build = "sparse"` 校验后由独立 prefab ID 表达，生长、腐朽、烧毁和积层数据继续按常青树字段保存。最新地表快照 `0000000333` 导入 402 棵，洞穴快照没有。
 - `deciduoustree`：迁移正常桦树的 `growable`、`build`、`leaf_state`、`target_leaf_state`、`leaveschangetime`、树桩／烧毁标记及 `timer.decay` → `deciduousTimer`。树桩可没有 `target_leaf_state`；腐朽任务由逻辑树持有，模型卸载时保留，保存／读档恢复剩余时间，移除时取消。拒绝尚未移植的 `monster` 敌对分支；自然繁殖 `plantregrowth` 沿用其他树木的现有限制，不迁移。
 - `flower`：`anim` → `flower.animation`，支持 `f1`～`f10` 和 `rose`；只在源 `planted = true` 时写入该标记，自然花不改为种植花。只接受未采摘、可交互的持久花。
 - `fireflies`、`butterfly`：源 ID／源序号形成稳定实体 ID，输出为各自 prefab ID 下的记录，组件数据保持 Lua 的记录：`stackable: { stack }`（数量 1 时省略）、`inventoryitemmoisture`。蝴蝶只接受存活默认血量、空已知位置和已暂停的地面腐败状态，`perishable: { time, paused: true }` 原样保留；未知组件状态继续报错。当前快照导入 350 群萤火虫，蝴蝶源分组为空。
