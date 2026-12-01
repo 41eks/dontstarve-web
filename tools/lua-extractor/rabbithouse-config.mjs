@@ -15,7 +15,7 @@ const GLOW_FILE = 'prefabs/rabbithouse_yule_glow_fx.lua';
  * fx_prefab (rabbithouse_yule_glow_fx.lua) as a child. The second runs the workable's onhit. util.lua's table helpers
  * and the file's own require of worldsettingsutil.lua and prefabutil.lua (MakePlacer) load in the sandbox.
  */
-export const rabbitHouseProfile = {
+const profile = {
   file: 'prefabs/rabbithouse.lua',
   requires: ['util'],
   prefabFiles: [GLOW_FILE],
@@ -243,7 +243,7 @@ function bankArchive(skins, bank) {
   return found[0];
 }
 
-export function rabbitHouseConfig(snapshot) {
+function config(snapshot) {
   const [client, master, otherSeed] = snapshot.recordings;
   const clientLook = look(client);
   const masterLook = look(master);
@@ -328,10 +328,10 @@ export function rabbitHouseConfig(snapshot) {
   };
 }
 
-export function rabbitHouseSignatures(snapshot) {
+function signatures(snapshot) {
   const task = { parameters: [instance], returnType: 'void' };
   return emitPrefabSignatures([snapshot], {
-    typeImports: rabbitHouseProfile.typeImports,
+    typeImports: profile.typeImports,
     staticContracts: new Map([
       ['Prefab', { parameters: [], returnType: instance }],
       ['DoTaskInTime', task],
@@ -394,3 +394,14 @@ export function rabbitHouseSignatures(snapshot) {
     ],
   });
 }
+
+export default {
+  prefab: 'rabbithouse',
+  profile,
+  config,
+  signatures,
+  // The skin import, save converter and building placer read the catalog's row: its art and recorded skins.
+  catalog: config => ({
+    rabbithouse: { archive: config.archive, idleAnimation: config.idleAnimation, skinArchives: config.skins },
+  }),
+};

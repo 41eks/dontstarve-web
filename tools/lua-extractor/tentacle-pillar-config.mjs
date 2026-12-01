@@ -1,5 +1,13 @@
-import { readBankClips } from './anim-bin.mjs';
-import { clipCatalog } from './clip-scan.mjs';
+import {
+  animAssets,
+  archiveName,
+  args,
+  ops,
+  persistRegistrations,
+  prefabContract,
+  snapshotClips,
+  tags as prefabTags,
+} from './config-helpers.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
 const instance = 'TentaclePillarInstance';
@@ -9,7 +17,7 @@ const instance = 'TentaclePillarInstance';
  * top level to build its layout; the recording stubs that module, since only tentacle_pillar's fn is recorded. One client
  * scenario records the pristine constructor and one MasterSim the components. The fn has no randomness, so one seed each.
  */
-export const tentaclePillarProfile = {
+const profile = {
   file: 'prefabs/tentacle_pillar.lua',
   stubs: {
     // LayoutForDefinition("TentaclePillarToAtrium") at the file's top level; only tentacle_pillar's fn is recorded.
@@ -28,63 +36,43 @@ export const tentaclePillarProfile = {
   ],
 };
 
-function ops(recording, entity, target, name, kind = 'call') {
-  return recording.operations.filter(
-    operation =>
-      operation.entity === entity && operation.kind === kind && operation.target === target && operation.name === name,
-  );
-}
-
-function args(recording, entity, target, name, kind = 'call') {
-  const calls = ops(recording, entity, target, name, kind);
-  if (calls.length !== 1) {
-    throw new Error(
-      `Expected one ${target}.${name} on entity ${entity} in ${recording.scenario.name}, found ${calls.length}`,
-    );
-  }
-  return calls[0].args;
-}
-
-export function tentaclePillarConfig(snapshot) {
+function config(snapshot) {
   const [client, master] = snapshot.recordings;
-  const [bank] = args(client, client.entity, 'AnimState', 'SetBank');
-  const [build] = args(client, client.entity, 'AnimState', 'SetBuild');
-  const [initialClip, loop] = args(client, client.entity, 'AnimState', 'PlayAnimation');
-  const [animation] = client.assets.filter(asset => asset.type === 'ANIM').map(asset => asset.path);
+  const [bank] = args(client, 'AnimState', 'SetBank');
+  const [build] = args(client, 'AnimState', 'SetBuild');
+  const [initialClip, loop] = args(client, 'AnimState', 'PlayAnimation');
+  const [animation] = animAssets(client);
   // One archive holds the tentaclepillar bank and the tentacle_pillar build: its name matches the build, not the bank.
   if (
     animation !== `anim/${build}.zip` ||
     loop !== true ||
-    ops(client, client.entity, 'Transform', 'SetFourFaced').length ||
-    ops(client, client.entity, 'Transform', 'SetEightFaced').length
+    ops(client, 'Transform', 'SetFourFaced').length ||
+    ops(client, 'Transform', 'SetEightFaced').length
   ) {
     throw new Error('Unsupported tentacle_pillar art layout');
   }
-  const tags = ops(client, client.entity, 'inst', 'AddTag')
-    .filter(operation => operation.source.file === snapshot.file)
-    .map(operation => operation.args[0]);
+  const tags = prefabTags(client, snapshot.file);
   // MakeObstaclePhysics(inst, 2, 24) adds the `blocker` tag and the capsule; the prefab's own tags exclude it.
   if (tags.some(tag => tag === 'blocker')) {
     throw new Error('Expected the blocker tag from MakeObstaclePhysics, not the prefab');
   }
-  const [radius, height] = args(client, client.entity, 'Physics', 'SetCapsule');
-  const [icon] = args(client, client.entity, 'MiniMapEntity', 'SetIcon');
-  const [maxHealth] = args(master, master.entity, 'components.health', 'SetMaxHealth');
-  const [near, far] = args(master, master.entity, 'components.playerprox', 'SetDist');
-  const [lootTable] = args(master, master.entity, 'components.lootdropper', 'SetChanceLootTable');
-  const [sharedTable, sharedEntries] = args(master, 0, 'global', 'SetSharedLootTable');
+  const [radius, height] = args(client, 'Physics', 'SetCapsule');
+  const [icon] = args(client, 'MiniMapEntity', 'SetIcon');
+  const [maxHealth] = args(master, 'components.health', 'SetMaxHealth');
+  const [near, far] = args(master, 'components.playerprox', 'SetDist');
+  const [lootTable] = args(master, 'components.lootdropper', 'SetChanceLootTable');
+  const [sharedTable, sharedEntries] = args(master, 'global', 'SetSharedLootTable', { entity: 0 });
   if (lootTable !== sharedTable) {
     throw new Error('Expected the lootdropper to use the file shared loot table');
   }
-  const bankClips = readBankClips(new URL(`../../public/dst/data/${animation}`, import.meta.url), bank);
   return {
     prefab: snapshot.prefab,
-    archive: animation.slice('anim/'.length),
+    archive: archiveName(animation),
     bank,
     build,
     initialClip,
     facings: 1,
-    ...clipCatalog({ plays: snapshot.clipPlays, bankClips, facings: 1 }),
+    ...snapshotClips(snapshot, animation, bank, 1),
     tags,
     physics: { radius, height },
     minimapIcon: icon,
@@ -94,10 +82,10 @@ export function tentaclePillarConfig(snapshot) {
   };
 }
 
-export function tentaclePillarSignatures(snapshot) {
+function signatures(snapshot) {
   return emitPrefabSignatures([snapshot], {
-    typeImports: tentaclePillarProfile.typeImports,
-    staticContracts: new Map([['Prefab', { parameters: [], returnType: instance }]]),
+    typeImports: profile.typeImports,
+    staticContracts: prefabContract(instance),
     localContracts: {
       CustomOnHaunt: { parameters: [instance, 'Haunter'], returnType: 'boolean' },
       DoRetract: { parameters: [instance, 'boolean | undefined'], returnType: 'void' },
@@ -130,21 +118,10 @@ export function tentaclePillarSignatures(snapshot) {
       { target: 'inst', name: 'Overtake', kind: 'write', parameters: [instance], returnType: 'unknown' },
       { target: 'inst', name: 'OnEntitySleep', kind: 'write', parameters: [instance], returnType: 'void' },
       { target: 'inst', name: 'OnEntityWake', kind: 'write', parameters: [instance], returnType: 'void' },
-      {
-        target: 'inst',
-        name: 'OnSave',
-        kind: 'write',
-        parameters: [instance, 'EntityPersistData'],
-        returnType: 'void',
-      },
-      {
-        target: 'inst',
-        name: 'OnPreLoad',
-        kind: 'write',
-        parameters: [instance, 'EntityPersistData'],
-        returnType: 'void',
-      },
+      ...persistRegistrations(instance, ['OnSave', 'OnPreLoad']),
       { target: 'inst', name: 'OnLoadPostPass', kind: 'write', parameters: [instance], returnType: 'void' },
     ],
   });
 }
+
+export default { prefab: 'tentacle_pillar', profile, config, signatures };

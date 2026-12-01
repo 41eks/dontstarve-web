@@ -1,35 +1,11 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 
 import { format } from 'prettier';
 
-import { atriumFenceConfig, atriumFenceProfile, atriumFenceSignatures } from './atrium-fence-config.mjs';
 import { recordPrefab } from './record.mjs';
-import { atriumRubbleConfig, atriumRubbleProfile, atriumRubbleSignatures } from './atrium-rubble-config.mjs';
-import { glasscutterConfig, glasscutterProfile, glasscutterSignatures } from './glasscutter-config.mjs';
-import { livingTreeConfig, livingTreeProfile, livingTreeSignatures } from './livingtree-config.mjs';
-import {
-  multitoolAxePickaxeConfig,
-  multitoolAxePickaxeProfile,
-  multitoolAxePickaxeSignatures,
-} from './multitool-axe-pickaxe-config.mjs';
-import { moondialConfig, moondialProfile, moondialSignatures } from './moondial-config.mjs';
-import {
-  rockAvocadoBushConfig,
-  rockAvocadoBushProfile,
-  rockAvocadoBushSignatures,
-} from './rock-avocado-bush-config.mjs';
-import { woodChairConfig, woodChairProfile, woodChairSignatures } from './wood-chair-config.mjs';
-import { rabbitHouseConfig, rabbitHouseProfile, rabbitHouseSignatures } from './rabbithouse-config.mjs';
-import {
-  sewingMannequinConfig,
-  sewingMannequinProfile,
-  sewingMannequinSignatures,
-} from './sewing-mannequin-config.mjs';
-import { stagehandConfig, stagehandProfile, stagehandSignatures } from './stagehand-config.mjs';
-import { tentaclePillarConfig, tentaclePillarProfile, tentaclePillarSignatures } from './tentacle-pillar-config.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
 import { emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 import { emitStickHeadSignatures } from './stickhead-signatures.mjs';
@@ -42,7 +18,7 @@ const { values } = parseArgs({
     'callback-source': { type: 'boolean' },
     scaffold: { type: 'string' },
     unexecuted: { type: 'boolean' },
-    prefab: { type: 'string', default: 'pighead' },
+    prefab: { type: 'string' },
   },
 });
 
@@ -69,10 +45,11 @@ function* differences(previous, current, path) {
   yield `${path}: ${JSON.stringify(previous) ?? '(missing)'} -> ${JSON.stringify(current) ?? '(missing)'}`;
 }
 
-async function updateFile(file, output, check) {
+/** Writes `output`, or with `check` reports whether `file` differs from it. Returns true when it was out of date. */
+async function updateFile(file, output, check, prefab) {
   if (!check) {
     await writeFile(file, output);
-    return;
+    return false;
   }
   const previous = await readFile(file, 'utf8').catch(error => {
     if (error.code === 'ENOENT') {
@@ -81,13 +58,13 @@ async function updateFile(file, output, check) {
     throw error;
   });
   if (previous === output) {
-    return;
+    return false;
   }
 
   console.error(`${file.pathname} is out of date`);
   if (file.pathname.endsWith('.json') && previous) {
     let count = 0;
-    for (const change of differences(JSON.parse(previous), JSON.parse(output), values.prefab)) {
+    for (const change of differences(JSON.parse(previous), JSON.parse(output), prefab)) {
       console.error(`  ${change}`);
       if (++count === 10) {
         break;
@@ -95,6 +72,7 @@ async function updateFile(file, output, check) {
     }
   }
   process.exitCode = 1;
+  return true;
 }
 
 /** How many functions and branches no scenario ran, for the generation summary. */
@@ -103,124 +81,32 @@ function unexecutedSummary({ unexecuted }) {
   return `; Lua regions no scenario ran: ${functions} function(s), ${unexecuted.length - functions} branch or loop body(ies), listed by --unexecuted`;
 }
 
-// Profiles whose snapshot generates one schema module: packages/prefab/src/generated/<prefab>.schema.ts.
-const PROFILES = {
-  atrium_fence: {
-    profile: atriumFenceProfile,
-    config: atriumFenceConfig,
-    signatures: atriumFenceSignatures,
-    constant: 'ATRIUM_FENCE_CONFIG',
-  },
-  atrium_rubble: {
-    profile: atriumRubbleProfile,
-    config: atriumRubbleConfig,
-    signatures: atriumRubbleSignatures,
-    constant: 'ATRIUM_RUBBLE_CONFIG',
-  },
-  glasscutter: {
-    profile: glasscutterProfile,
-    config: glasscutterConfig,
-    signatures: glasscutterSignatures,
-    constant: 'GLASSCUTTER_CONFIG',
-    catalogSection: 'equipment',
-    catalog: config => ({
-      glasscutter: {
-        skinArchives: config.skins,
-        maxUses: config.weapon.uses,
-        useStep: config.weapon.shadowWear,
-      },
-    }),
-  },
-  multitool_axe_pickaxe: {
-    profile: multitoolAxePickaxeProfile,
-    config: multitoolAxePickaxeConfig,
-    signatures: multitoolAxePickaxeSignatures,
-    constant: 'MULTITOOL_AXE_PICKAXE_CONFIG',
-    catalogSection: 'equipment',
-    catalog: config => ({
-      [config.prefab]: { skinArchives: config.skins, maxUses: config.uses, useStep: 1 },
-    }),
-  },
-  livingtree: {
-    profile: livingTreeProfile,
-    config: livingTreeConfig,
-    signatures: livingTreeSignatures,
-    constant: 'LIVINGTREE_CONFIG',
-  },
-  moondial: {
-    profile: moondialProfile,
-    config: moondialConfig,
-    signatures: moondialSignatures,
-    constant: 'MOONDIAL_CONFIG',
-  },
-  stagehand: {
-    profile: stagehandProfile,
-    config: stagehandConfig,
-    signatures: stagehandSignatures,
-    constant: 'STAGEHAND_CONFIG',
-    catalog: config => ({
-      stagehand: {
-        archive: config.archive,
-        idleAnimation: config.initialClip,
-        skinArchives: config.skins,
-        skinSymbolOverrides: config.skinSymbolOverrides,
-      },
-    }),
-  },
-  wood_chair: {
-    profile: woodChairProfile,
-    config: woodChairConfig,
-    signatures: woodChairSignatures,
-    constant: 'WOOD_CHAIR_CONFIG',
-    // The skin import, save converter and building placer read the catalog's skins: the recorded skins are written there.
-    catalog: config => ({ wood_chair: { skinArchives: config.skins } }),
-  },
-  tentacle_pillar: {
-    profile: tentaclePillarProfile,
-    config: tentaclePillarConfig,
-    signatures: tentaclePillarSignatures,
-    constant: 'TENTACLE_PILLAR_CONFIG',
-  },
-  sewing_mannequin: {
-    profile: sewingMannequinProfile,
-    config: sewingMannequinConfig,
-    signatures: sewingMannequinSignatures,
-    constant: 'SEWING_MANNEQUIN_CONFIG',
-    // The skin import, save converter and building placer read the catalog's row: its art and recorded skins.
-    catalog: config => ({
-      sewing_mannequin: { archive: config.archive, idleAnimation: config.idleAnimation, skinArchives: config.skins },
-    }),
-  },
-  rabbithouse: {
-    profile: rabbitHouseProfile,
-    config: rabbitHouseConfig,
-    signatures: rabbitHouseSignatures,
-    constant: 'RABBITHOUSE_CONFIG',
-    // The skin import, save converter and building placer read the catalog's row: its art and recorded skins.
-    catalog: config => ({
-      rabbithouse: { archive: config.archive, idleAnimation: config.idleAnimation, skinArchives: config.skins },
-    }),
-  },
-  rock_avocado_bush: {
-    profile: rockAvocadoBushProfile,
-    config: rockAvocadoBushConfig,
-    signatures: rockAvocadoBushSignatures,
-    constant: 'ROCK_AVOCADO_BUSH_CONFIG',
-  },
-};
+/**
+ * Profiles whose snapshot generates one schema module, packages/prefab/src/generated/<prefab>.schema.ts, keyed by
+ * prefab: every `*-config.mjs` beside this file whose default export declares a prefab. A profile's default export is
+ * `{ prefab, profile, config, signatures }`, with `catalog(config)` and `catalogSection` when the generated config also
+ * keeps rows in definitions.json; its schema constant is `<PREFAB>_CONFIG`.
+ */
+const PROFILES = Object.fromEntries(
+  await Promise.all(
+    (await readdir(new URL('.', import.meta.url)))
+      .filter(name => name.endsWith('-config.mjs'))
+      .sort()
+      .map(async name => (await import(new URL(name, import.meta.url))).default),
+  ).then(profiles => profiles.filter(profile => profile?.prefab).map(profile => [profile.prefab, profile])),
+);
 
 /**
  * Keep the generated declarations and their catalog rows in definitions.json in sync, preserving its formatting.
  */
-async function syncCatalog(rows, check, section = 'animatedBuildings') {
+async function syncCatalog(rows, check, prefab, section = 'animatedBuildings') {
   const catalogFile = new URL('../../packages/prefab/src/definitions.json', import.meta.url);
   let catalogText = await readFile(catalogFile, 'utf8');
   const catalog = JSON.parse(catalogText);
   if (!Object.hasOwn(catalog, section)) {
     const declared = JSON.stringify(rows, null, 2).replaceAll('\n', '\n  ');
     const contents = catalogText.replace('{\n', () => `{\n  "${section}": ${declared},\n`);
-    await updateFile(catalogFile, contents, check);
-    return;
+    return updateFile(catalogFile, contents, check, prefab);
   }
   for (const [id, fields] of Object.entries(rows)) {
     const entry = catalog[section]?.[id];
@@ -242,7 +128,7 @@ async function syncCatalog(rows, check, section = 'animatedBuildings') {
       catalogText = catalogText.replace(previous, () => row(next));
     }
   }
-  await updateFile(catalogFile, catalogText, check);
+  return updateFile(catalogFile, catalogText, check, prefab);
 }
 
 /** The checked-in snapshot of `prefab`, which must have been recorded from this `source`. */
@@ -262,15 +148,30 @@ async function main() {
     throw new Error('Pass --source-root <DST scripts directory> or set DST_LUA_ROOT');
   }
   const scaffold = values.scaffold !== undefined;
-  if ([values.check, values['callback-source'], scaffold, values.unexecuted].filter(Boolean).length > 1) {
+  const printed = [values['callback-source'], scaffold, values.unexecuted].filter(Boolean).length;
+  if (printed + (values.check ? 1 : 0) > 1) {
     throw new Error('Use only one of --check, --callback-source, --scaffold and --unexecuted');
   }
-  const prefab = values.prefab;
-  if (prefab !== 'pighead' && !Object.hasOwn(PROFILES, prefab)) {
-    throw new Error(`Unsupported prefab: ${prefab}`);
+  if (values.prefab !== undefined && values.prefab !== 'pighead' && !Object.hasOwn(PROFILES, values.prefab)) {
+    throw new Error(`Unsupported prefab: ${values.prefab}`);
   }
+  // Generation and --check cover every snapshot unless --prefab names one: the profiles share the recorder and
+  // sandbox runtime, so a change made for one prefab can move another's snapshot. The printing modes take one prefab.
+  const prefabs = values.prefab ? [values.prefab] : printed ? ['pighead'] : ['pighead', ...Object.keys(PROFILES)];
+  for (const prefab of prefabs) {
+    try {
+      await extract(prefab, scaffold);
+    } catch (error) {
+      console.error(prefabs.length > 1 ? `${prefab}: ${error.message}` : error.message);
+      process.exitCode = 1;
+    }
+  }
+}
+
+async function extract(prefab, scaffold) {
   const generated = PROFILES[prefab];
   const profile = generated?.profile ?? { file: 'prefabs/stickheads.lua' };
+  const constant = `${prefab.toUpperCase()}_CONFIG`;
   const { file } = profile;
   if (scaffold || values.unexecuted) {
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
@@ -313,20 +214,22 @@ async function main() {
       `// Generated by pnpm extract:lua --prefab ${prefab} from ${file}.
 ${generated.signatures(snapshot)}
 
-export const ${generated.constant} = ${JSON.stringify(config, null, 2)} as const;
+export const ${constant} = ${JSON.stringify(config, null, 2)} as const;
 `,
       { parser: 'typescript', singleQuote: true, printWidth: 120, trailingComma: 'all' },
     );
-    await updateFile(new URL(`snapshots/${prefab}.json`, import.meta.url), json, values.check);
-    await updateFile(
-      new URL(`../../packages/prefab/src/generated/${prefab}.schema.ts`, import.meta.url),
-      schema,
-      values.check,
-    );
-    if (generated.catalog) {
-      await syncCatalog(generated.catalog(config), values.check, generated.catalogSection);
-    }
-    if (!process.exitCode) {
+    const stale = [
+      await updateFile(new URL(`snapshots/${prefab}.json`, import.meta.url), json, values.check, prefab),
+      await updateFile(
+        new URL(`../../packages/prefab/src/generated/${prefab}.schema.ts`, import.meta.url),
+        schema,
+        values.check,
+        prefab,
+      ),
+      generated.catalog &&
+        (await syncCatalog(generated.catalog(config), values.check, prefab, generated.catalogSection)),
+    ].some(Boolean);
+    if (!stale) {
       console.log(
         `${values.check ? 'Verified' : 'Generated'} ${prefab} (${snapshot.recordings.length} scenarios, ${snapshot.localFunctions.length} signatures${unexecutedSummary(snapshot)}).`,
       );
@@ -349,17 +252,20 @@ export const STICK_HEAD_CONFIG = ${JSON.stringify(declarations, null, 2)} as con
     { parser: 'typescript', singleQuote: true, printWidth: 120, trailingComma: 'all' },
   );
 
-  await updateFile(new URL('snapshots/pighead.json', import.meta.url), json, values.check);
-  await updateFile(schemaFile, schema, values.check);
-  // The save archive picker reads the shared building catalog. Its two art fields mirror
-  // the declaration so fresh placement, save loading and archive selection agree.
-  await syncCatalog(
-    Object.fromEntries(
-      Object.entries(declarations).map(([id, { archive, idleAnimation }]) => [id, { archive, idleAnimation }]),
+  const stale = [
+    await updateFile(new URL('snapshots/pighead.json', import.meta.url), json, values.check, prefab),
+    await updateFile(schemaFile, schema, values.check, prefab),
+    // The save archive picker reads the shared building catalog. Its two art fields mirror
+    // the declaration so fresh placement, save loading and archive selection agree.
+    await syncCatalog(
+      Object.fromEntries(
+        Object.entries(declarations).map(([id, { archive, idleAnimation }]) => [id, { archive, idleAnimation }]),
+      ),
+      values.check,
+      prefab,
     ),
-    values.check,
-  );
-  if (!process.exitCode) {
+  ].some(Boolean);
+  if (!stale) {
     const counts = snapshot.recordings.map(({ scenario, operations }) => `${scenario.name} ${operations.length}`);
     console.log(
       `${values.check ? 'Verified' : 'Generated'} pighead (${counts.join(', ')}; ${snapshot.localFunctions.length} local function signatures${unexecutedSummary(snapshot)}).`,

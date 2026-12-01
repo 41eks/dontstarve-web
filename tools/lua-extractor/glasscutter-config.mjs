@@ -1,9 +1,8 @@
-import { readBankClips } from './anim-bin.mjs';
-import { clipCatalog } from './clip-scan.mjs';
-import { args, floatingConfig, presentation, recorded } from './floating-item-config.mjs';
+import { args, firstArgs, ops } from './config-helpers.mjs';
+import { floatingConfig, heldItemArt, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
-export const glasscutterProfile = {
+const profile = {
   file: 'prefabs/glasscutter.lua',
   requires: ['componentutil'],
   stubs: {
@@ -34,33 +33,9 @@ export const glasscutterProfile = {
   ],
 };
 
-export function glasscutterConfig(snapshot) {
-  const [client, master, skinned] = snapshot.recordings;
-  const { clip, ...art } = presentation(master);
-  if (JSON.stringify(presentation(client)) !== JSON.stringify(presentation(master))) {
-    throw new Error('The client and MasterSim glasscutter presentations differ');
-  }
-  const archives = client.assets.filter(asset => asset.type === 'ANIM').map(asset => asset.path.slice(5));
-  const [archive, swapArchive] = archives;
-  const ownerOps = (recording, target, method) =>
-    recording.operations.filter(op => op.entity !== recording.entity && op.target === target && op.name === method);
-  const [[symbol, swapBuild, sourceSymbol]] = ownerOps(master, 'AnimState', 'OverrideSymbol').map(op => op.args);
-  const [[skinSymbol, , skinSource, , fallbackBuild]] = ownerOps(skinned, 'AnimState', 'OverrideItemSkinSymbol').map(
-    op => op.args,
-  );
-  if (
-    symbol !== skinSymbol ||
-    sourceSymbol !== skinSource ||
-    swapBuild !== fallbackBuild ||
-    archives.length !== 2 ||
-    archive !== art.build + '.zip' ||
-    swapArchive !== swapBuild + '.zip'
-  ) {
-    throw new Error('Unexpected glasscutter held art declaration');
-  }
-  const [showOnEquip, showOnUnequip] = ownerOps(master, 'AnimState', 'Show').map(op => op.args[0]);
-  const [hideOnEquip, hideOnUnequip] = ownerOps(master, 'AnimState', 'Hide').map(op => op.args[0]);
-  const [equipEvent, unequipEvent] = ownerOps(skinned, 'inst', 'PushEvent').map(op => op.args[0]);
+function config(snapshot) {
+  const [, master, skinned] = snapshot.recordings;
+  const { clip, art, archive, swapArchive, equip, equipSound, clips } = heldItemArt(snapshot);
   const skinEquipSounds = {};
   const skins = Object.fromEntries(
     master.skins.map(({ name, spawned, operations }) => {
@@ -80,12 +55,9 @@ export function glasscutterConfig(snapshot) {
   const [bonusTag, , bonus] = args(master, 'components.damagetypebonus', 'AddBonus');
   const [uses] = args(master, 'components.finiteuses', 'SetMaxUses');
   const [initialUses] = args(master, 'components.finiteuses', 'SetUses');
-  const [shadowWear, normalWear, invalidWear, absentWear] = recorded(
-    master,
-    'components.weapon',
-    'attackwear',
-    'write',
-  ).map(op => op.args[0]);
+  const [shadowWear, normalWear, invalidWear, absentWear] = firstArgs(
+    ops(master, 'components.weapon', 'attackwear', { kind: 'write' }),
+  );
   if (
     initialUses !== uses ||
     shadowWear !== master.tuning.GLASSCUTTER.SHADOW_WEAR ||
@@ -94,17 +66,8 @@ export function glasscutterConfig(snapshot) {
   ) {
     throw new Error('Unexpected glasscutter durability declarations');
   }
-  const [equipSound] = ownerOps(skinned, 'SoundEmitter', 'PlaySound').map(op => op.args[0]);
   if (equipSound !== skinEquipSounds[skinned.scenario.equip.skin]) {
     throw new Error('The applied skin and recorded equip sound differ');
-  }
-  const clips = clipCatalog({
-    plays: snapshot.clipPlays,
-    bankClips: readBankClips(new URL(`../../public/dst/data/anim/${archive}`, import.meta.url), art.bank),
-    facings: art.facings,
-  });
-  if (!Object.hasOwn(clips.clips, clip) || Object.keys(clips.clipsNotInBank).length || clips.dynamicClips.length) {
-    throw new Error('The glasscutter plays an unresolved clip');
   }
   return {
     prefab: snapshot.prefab,
@@ -115,7 +78,7 @@ export function glasscutterConfig(snapshot) {
     idle: clip,
     skins,
     skinEquipSounds,
-    equip: { symbol, sourceSymbol, showOnEquip, showOnUnequip, hideOnEquip, hideOnUnequip, equipEvent, unequipEvent },
+    equip,
     weapon: {
       damage,
       bonusTag,
@@ -125,22 +88,17 @@ export function glasscutterConfig(snapshot) {
       normalWear,
       shadowTags: master.constants.PURE_SHADOW_TARGET_TAGS,
     },
-    haunt: {
-      cooldown: args(master, 'components.hauntable', 'cooldown', 'write')[0],
-      chance: master.tuning.HAUNT_CHANCE_ALWAYS,
-      speed: master.tuning.LAUNCH_SPEED_SMALL,
-      value: master.tuning.HAUNT_TINY,
-    },
+    haunt: launchHaunt(master),
     ...clips,
   };
 }
 
-export function glasscutterSignatures(snapshot) {
+function signatures(snapshot) {
   const equip = { parameters: ['EquipmentVisualItem', 'EquipmentArtOwner'], returnType: 'void' };
   return emitPrefabSignatures([snapshot], {
     registrations: [],
     staticContracts: new Map(),
-    typeImports: glasscutterProfile.typeImports,
+    typeImports: profile.typeImports,
     localContracts: {
       fn: { parameters: [], returnType: 'ItemEntity' },
       onequip: equip,
@@ -149,3 +107,14 @@ export function glasscutterSignatures(snapshot) {
     },
   });
 }
+
+export default {
+  prefab: 'glasscutter',
+  profile,
+  config,
+  signatures,
+  catalogSection: 'equipment',
+  catalog: config => ({
+    glasscutter: { skinArchives: config.skins, maxUses: config.weapon.uses, useStep: config.weapon.shadowWear },
+  }),
+};

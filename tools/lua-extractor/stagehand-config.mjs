@@ -1,10 +1,19 @@
-import { readBankClips } from './anim-bin.mjs';
 import { clipCatalog } from './clip-scan.mjs';
+import {
+  animAssets,
+  archiveName,
+  args,
+  bankClips as readClips,
+  clipSeconds,
+  ops,
+  prefabContract,
+  propagator,
+  written,
+} from './config-helpers.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
-import { smallPropagator } from './wood-chair-config.mjs';
 
 const instance = 'StagehandInstance';
-export const stagehandProfile = {
+const profile = {
   file: 'prefabs/stagehand.lua',
   requires: ['class', 'brain', 'behaviourtree'],
   scenarios: [
@@ -37,21 +46,6 @@ export const stagehandProfile = {
     ['WorkableOnWorkFn', '../../../componets/src/workable'],
   ],
 };
-
-function args(recording, target, name, { kind = 'call', entity = recording.entity, line } = {}) {
-  const calls = recording.operations.filter(
-    op =>
-      op.entity === entity &&
-      op.target === target &&
-      op.name === name &&
-      op.kind === kind &&
-      (line === undefined || op.source.line === line),
-  );
-  if (calls.length !== 1) {
-    throw new Error(`Expected one ${target}.${name} in ${recording.scenario.name}, found ${calls.length}`);
-  }
-  return calls[0].args;
-}
 
 function recordedSkins(recording, build) {
   let skinSymbolOverrides;
@@ -92,12 +86,12 @@ function recordedSkins(recording, build) {
   return { skins, skinSymbolOverrides };
 }
 
-export function stagehandConfig(snapshot) {
+function config(snapshot) {
   const [client, master, snow, standing] = snapshot.recordings;
   const [bank] = args(client, 'AnimState', 'SetBank');
   const [build] = args(client, 'AnimState', 'SetBuild');
   const initial = args(client, 'AnimState', 'PlayAnimation');
-  const [animation] = client.assets.filter(asset => asset.type === 'ANIM').map(asset => asset.path);
+  const [animation] = animAssets(client);
   const [fxPrefab, offset, followSymbol] = args(master, 'components.burnable', 'AddBurnFX');
   const [workAction] = args(master, 'components.workable', 'SetWorkAction');
   const [lootTable, loot] = args(master, 'global', 'SetSharedLootTable', { entity: 0 });
@@ -116,13 +110,13 @@ export function stagehandConfig(snapshot) {
     throw new Error('Unsupported stagehand constructor configuration');
   }
 
-  const tagOps = client.operations.filter(op => op.entity === client.entity && op.name === 'AddTag');
+  const tagOps = ops(client, 'inst', 'AddTag');
   const [blocker] = args(standing, 'inst', 'RemoveTag');
   const [snowSymbol, snowBuild, snowSource] = args(client, 'AnimState', 'OverrideSymbol');
   const [snowLayer] = args(client, 'AnimState', 'Hide');
   const [snowTag] = tagOps.find(op => op.source.file === 'standardcomponents.lua').args;
   function buildupSymbol(recording) {
-    const overrides = recording.operations.filter(op => op.target === 'AnimState' && op.name === 'OverrideSymbol');
+    const overrides = ops(recording, 'AnimState', 'OverrideSymbol', { entity: null });
     const [symbol, build, source] = overrides.at(-1).args;
     if (overrides.length !== 2 || symbol !== snowSymbol || build !== snowBuild || source === snowSource) {
       throw new Error(`Unexpected stagehand lunar hail art in ${recording.scenario.name}`);
@@ -135,21 +129,10 @@ export function stagehandConfig(snapshot) {
   const afterStand = standing.operations.slice(standing.operations.findIndex(op => op.name === 'RemoveTag'));
   const standingPhysics = { ...standing, operations: afterStand };
   const facings = 4;
-  const bankClips = readBankClips(new URL(`../../public/dst/data/${animation}`, import.meta.url), bank);
-  const clipSeconds = Object.fromEntries(
-    [...bankClips]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([name, { entries }]) => {
-        const lengths = new Set(entries.map(({ frames, frameRate }) => frames / frameRate));
-        if (lengths.size !== 1 || !Number.isFinite([...lengths][0]) || [...lengths][0] <= 0) {
-          throw new Error(`Stagehand's ${name} must have one positive duration across its facings`);
-        }
-        return [name, [...lengths][0]];
-      }),
-  );
+  const bankClips = readClips(animation, bank);
   return {
     prefab: snapshot.prefab,
-    archive: animation.slice('anim/'.length),
+    archive: archiveName(animation),
     bank,
     build,
     initialClip: initial[0],
@@ -159,7 +142,7 @@ export function stagehandConfig(snapshot) {
       bankClips,
       facings,
     }),
-    clipSeconds,
+    clipSeconds: clipSeconds(new Map([...bankClips].sort(([a], [b]) => a.localeCompare(b))), 'stagehand'),
     ...recordedSkins(master, build),
     tags: tagOps.filter(op => op.source.file === snapshot.file && op.args[0] !== blocker).map(op => op.args[0]),
     physics: {
@@ -193,11 +176,11 @@ export function stagehandConfig(snapshot) {
       decayPeriod: master.tuning.LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
       decayRate: master.tuning.LUNARHAIL_BUILDUP_DECAY_RATE,
     },
-    scrapbookSpeechStatus: args(master, 'inst', 'scrapbook_speechstatus', { kind: 'write' })[0],
-    sounds: args(master, 'inst', 'sounds', { kind: 'write' })[0],
+    scrapbookSpeechStatus: written(master, 'inst', 'scrapbook_speechstatus'),
+    sounds: written(master, 'inst', 'sounds'),
     loot: { table: lootTable, prefab: loot[0][0], chance: loot[0][1] },
-    propagator: smallPropagator([master, snow, standing]),
-    hauntCooldown: args(master, 'components.hauntable', 'cooldown', { kind: 'write' })[0],
+    propagator: propagator([master, snow, standing], 'small'),
+    hauntCooldown: written(master, 'components.hauntable', 'cooldown'),
     burnable: {
       fxLevel: args(master, 'components.burnable', 'SetFXLevel')[0],
       burnTime: args(master, 'components.burnable', 'SetBurnTime')[0],
@@ -211,17 +194,17 @@ export function stagehandConfig(snapshot) {
       resetAfterSeconds: master.tuning.SEG_TIME * 0.5,
     },
     locomotor: {
-      walkSpeed: args(master, 'components.locomotor', 'walkspeed', { kind: 'write' })[0],
+      walkSpeed: written(master, 'components.locomotor', 'walkspeed'),
       triggersCreep: args(master, 'components.locomotor', 'SetTriggersCreep')[0],
-      pathCaps: args(master, 'components.locomotor', 'pathcaps', { kind: 'write' })[0],
+      pathCaps: written(master, 'components.locomotor', 'pathcaps'),
     },
   };
 }
 
-export function stagehandSignatures(snapshot) {
+function signatures(snapshot) {
   return emitPrefabSignatures([snapshot], {
-    typeImports: stagehandProfile.typeImports,
-    staticContracts: new Map([['Prefab', { parameters: [], returnType: instance }]]),
+    typeImports: profile.typeImports,
+    staticContracts: prefabContract(instance),
     registrations: [
       {
         target: 'components.workable',
@@ -254,3 +237,18 @@ export function stagehandSignatures(snapshot) {
     ],
   });
 }
+
+export default {
+  prefab: 'stagehand',
+  profile,
+  config,
+  signatures,
+  catalog: config => ({
+    stagehand: {
+      archive: config.archive,
+      idleAnimation: config.initialClip,
+      skinArchives: config.skins,
+      skinSymbolOverrides: config.skinSymbolOverrides,
+    },
+  }),
+};
