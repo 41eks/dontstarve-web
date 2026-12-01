@@ -528,7 +528,7 @@ it('draws an appearance too large to compose from a part table, and composes a s
     frames: [{ elements: [] }, { elements: [] }],
   };
   try {
-    s.entries[0].handle.show('tree', animation, () => () => [part(3000), part(10)], 1);
+    s.entries[0].handle.show('tree', animation, () => frame => (frame === 0 ? [] : [part(3000), part(10)]), 1);
     s.entries[1].handle.show('small', { ...animation, name: 'small' }, () => () => [part(10)], 0);
     s.render();
     expect(composed.names.sort()).toEqual(['idle', 'small']);
