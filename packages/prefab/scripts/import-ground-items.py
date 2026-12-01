@@ -328,6 +328,9 @@ def main():
     assets.update(['anim/player_actions_uniqueitem.zip', 'anim/swap_books.zip',
                    'anim/book_fx_wicker.zip', 'anim/fx_books.zip', 'anim/fx_book_rain.zip', 'anim/fx_book_moon.zip'])
     add('hammer', 'hammer', 'swap_hammer', 'idle', 'hammer', animation_archive='hammer.zip')
+    # glasscutter.lua: overlaid with the Lua-recorded configuration at runtime.
+    add('glasscutter', 'glasscutter', 'glasscutter', 'idle', 'glasscutter')
+    assets.add('anim/swap_glasscutter.zip')
     # nightsword.lua: ground nightmaresword bank/build; equip uses swap_nightmaresword.
     add('nightsword', 'nightmaresword', 'nightmaresword', 'idle', 'nightsword')
     assets.add('anim/swap_nightmaresword.zip')

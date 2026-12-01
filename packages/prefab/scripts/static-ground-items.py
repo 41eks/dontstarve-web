@@ -20,7 +20,6 @@ def read_static_items(add, items, read):
         ('cookiecuttershell', 'cookiecuttershell', 'cookiecutter_shell', 'cookiecuttershell'),
         ('coontail', 'coontail', 'coontail', 'coontail'),
         ('driftwood_log', 'driftwood', 'driftwood_log', 'driftwood_log'),
-        ('glasscutter', 'glasscutter', 'glasscutter', 'glasscutter'),
         ('glommerflower', 'glommerflower', 'glommer_flower', 'glommer_flower'),
         ('lureplantbulb', 'lureplant_bulb', 'eyeplant_bulb', 'eyeplant_bulb'),
         ('oceanfishingrod', 'oceanfishingrod', 'fishingrod_ocean', 'fishingrod_ocean'),

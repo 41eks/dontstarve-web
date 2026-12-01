@@ -481,6 +481,7 @@
     "elapsedSeconds": 138372.85093307495
   },
   "entityWhitelist": [
+    "glasscutter",
     "pigking",
     "moonbase",
     "researchlab",
@@ -640,7 +641,6 @@
     "flint",
     "footballhat",
     "gears",
-    "glasscutter",
     "goldenaxe",
     "goldenpickaxe",
     "goldenpitchfork",
@@ -709,6 +709,10 @@
     "yellowstaff"
   ],
   "entityCounts": {
+    "glasscutter": {
+      "source": 4,
+      "imported": 4
+    },
     "pigking": {
       "source": 0,
       "imported": 0
@@ -1345,10 +1349,6 @@
       "source": 12,
       "imported": 12
     },
-    "glasscutter": {
-      "source": 4,
-      "imported": 4
-    },
     "goldenaxe": {
       "source": 15,
       "imported": 15
@@ -1615,6 +1615,54 @@
     }
   },
   "entitySources": [
+    {
+      "id": "dst_04E26ADB66396E8D_glasscutter_id_122968",
+      "prefab": "glasscutter",
+      "sourceIndex": 1,
+      "sourceId": 122968,
+      "sourcePosition": [
+        388.771,
+        0,
+        479.963
+      ],
+      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_glasscutter_id_107951",
+      "prefab": "glasscutter",
+      "sourceIndex": 2,
+      "sourceId": 107951,
+      "sourcePosition": [
+        479.749,
+        0,
+        -388.461
+      ],
+      "sourceNode": "MoreAltars:2:PitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_glasscutter_id_107953",
+      "prefab": "glasscutter",
+      "sourceIndex": 3,
+      "sourceId": 107953,
+      "sourcePosition": [
+        164.451,
+        0,
+        -566.566
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_glasscutter_id_107955",
+      "prefab": "glasscutter",
+      "sourceIndex": 4,
+      "sourceId": 107955,
+      "sourcePosition": [
+        473.319,
+        0,
+        -385.622
+      ],
+      "sourceNode": "MoreAltars:2:PitRoom"
+    },
     {
       "id": "dst_04E26ADB66396E8D_atrium_fence_id_103535",
       "prefab": "atrium_fence",
@@ -83625,54 +83673,6 @@
       "sourceNode": "Sacred:3:SacredBarracks"
     },
     {
-      "id": "dst_04E26ADB66396E8D_glasscutter_id_122968",
-      "prefab": "glasscutter",
-      "sourceIndex": 1,
-      "sourceId": 122968,
-      "sourcePosition": [
-        388.771,
-        0,
-        479.963
-      ],
-      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
-    },
-    {
-      "id": "dst_04E26ADB66396E8D_glasscutter_id_107951",
-      "prefab": "glasscutter",
-      "sourceIndex": 2,
-      "sourceId": 107951,
-      "sourcePosition": [
-        479.749,
-        0,
-        -388.461
-      ],
-      "sourceNode": "MoreAltars:2:PitRoom"
-    },
-    {
-      "id": "dst_04E26ADB66396E8D_glasscutter_id_107953",
-      "prefab": "glasscutter",
-      "sourceIndex": 3,
-      "sourceId": 107953,
-      "sourcePosition": [
-        164.451,
-        0,
-        -566.566
-      ],
-      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
-    },
-    {
-      "id": "dst_04E26ADB66396E8D_glasscutter_id_107955",
-      "prefab": "glasscutter",
-      "sourceIndex": 4,
-      "sourceId": 107955,
-      "sourcePosition": [
-        473.319,
-        0,
-        -385.622
-      ],
-      "sourceNode": "MoreAltars:2:PitRoom"
-    },
-    {
       "id": "dst_04E26ADB66396E8D_goldenaxe_id_102839",
       "prefab": "goldenaxe",
       "sourceIndex": 1,
@@ -93990,13 +93990,6 @@
       "quantity": 18,
       "sourceComponents": [
         "stackable"
-      ]
-    },
-    "glasscutter": {
-      "entities": 4,
-      "quantity": 4,
-      "sourceComponents": [
-        "finiteuses"
       ]
     },
     "goldenaxe": {

@@ -5319,6 +5319,39 @@
         }
       }
     },
+    "glasscutter": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/glasscutter.lua",
+      "name": "玻璃刀",
+      "icon": "glasscutter.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "glasscutter.zip",
+      "buildArchives": [
+        "glasscutter.zip",
+        "swap_glasscutter.zip"
+      ],
+      "bank": "glasscutter",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "glasscutter_mystical": "dynamic/glasscutter_mystical.zip",
+        "glasscutter_terraprisma": "dynamic/glasscutter_terraprisma.zip"
+      },
+      "floater": {
+        "size": "med",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.21,
+          0.4,
+          1.21
+        ],
+        "bankSwap": {
+          "floatIndex": -22.0,
+          "build": "swap_glasscutter",
+          "symbol": "swap_glasscutter"
+        }
+      }
+    },
     "nightsword": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/nightsword.lua",
       "name": "暗夜剑",
@@ -9466,43 +9499,6 @@
         "scale": 0.65
       }
     },
-    "glasscutter": {
-      "source": "databundles/scripts_unpacked/scripts/prefabs/glasscutter.lua",
-      "name": "玻璃刀",
-      "icon": "glasscutter.tex",
-      "atlas": "images/inventoryimages2.xml",
-      "animationArchive": "glasscutter.zip",
-      "buildArchives": [
-        "glasscutter.zip",
-        "swap_glasscutter.zip"
-      ],
-      "bank": "glasscutter",
-      "animation": "idle",
-      "loop": false,
-      "symbolOverrides": {},
-      "skinArchives": {
-        "glasscutter_mystical": "dynamic/glasscutter_mystical.zip",
-        "glasscutter_terraprisma": "dynamic/glasscutter_terraprisma.zip"
-      },
-      "tags": [
-        "sharp",
-        "pointy"
-      ],
-      "floater": {
-        "size": "med",
-        "verticalOffset": 0.05,
-        "scale": [
-          1.21,
-          0.4,
-          1.21
-        ],
-        "bankSwap": {
-          "floatIndex": -22.0,
-          "build": "swap_glasscutter",
-          "symbol": "swap_glasscutter"
-        }
-      }
-    },
     "glommerflower": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/glommerflower.lua",
       "name": "格罗姆花",
@@ -11969,6 +11965,18 @@
       "itemId": "fishingrod",
       "name": "剑形钓竿",
       "icon": "fishingrod_sword.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "glasscutter_mystical": {
+      "itemId": "glasscutter",
+      "name": "穿刺玻璃刀",
+      "icon": "glasscutter_mystical.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "glasscutter_terraprisma": {
+      "itemId": "glasscutter",
+      "name": "泰拉棱镜",
+      "icon": "glasscutter_terraprisma.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "golden_farmhoe_garden": {

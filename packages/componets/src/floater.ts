@@ -12,11 +12,16 @@ export interface FloaterSwapData {
   readonly sym_name?: string;
   readonly bank?: string;
   readonly anim?: string;
+  /** Skin archives for an item whose float art uses OverrideItemSkinSymbol. */
+  readonly floating?: { bank: string; clip: string; symbol: string };
+  readonly skinArchives?: Readonly<Record<string, string>>;
 }
 
 /** The inst the floater reads and writes: its position and items, the events it follows, and its AnimState. */
 export interface FloaterInst {
   readonly prefab: string;
+  readonly id?: string;
+  readonly skinId?: string;
   readonly position: ReadonlyVector3;
   readonly components: {
     /** inventoryitem:IsHeld / MakeMoistureAtLeast, on an inst whose inventoryitem has them. */
@@ -26,7 +31,12 @@ export interface FloaterInst {
   PushEvent(name: string, data?: unknown): void;
   ListenForEvent(event: string, fn: () => void): () => void;
   /** AnimState:SetBankAndPlayAnimation. */
-  readonly AnimState: { SetBank(bank: string): void; PlayAnimation(name: string, loop?: boolean): void };
+  readonly AnimState: {
+    SetBank(bank: string): void;
+    PlayAnimation(name: string, loop?: boolean): void;
+    OverrideItemSkinSymbol?(symbol: string, skin: string, source: string, guid: string, fallback: string): void;
+    ClearOverrideSymbol?(symbol: string): void;
+  };
   /** AnimState:SetFrame, Pause / Resume and OverrideSymbol / ClearOverrideSymbol. */
   readonly sprite: {
     setFrame(frame: number): void;
@@ -113,20 +123,34 @@ export class Floater {
     return this.landed.value;
   }
 
+  UpdateSwapSymbol(): void {
+    const swap = this.swap_data;
+    if (swap?.sym_build === undefined) {
+      return;
+    }
+    const base = `${swap.sym_build}.zip`;
+    const symbol = swap.sym_name ?? swap.sym_build;
+    const slot = swap.floating?.symbol ?? 'swap_spear';
+    const { id, skinId, AnimState, sprite } = this.inst;
+    const skin = skinId && swap.skinArchives?.[skinId];
+    if (skin && id && AnimState.OverrideItemSkinSymbol) {
+      sprite.setSymbolOverride(slot);
+      AnimState.OverrideItemSkinSymbol(slot, skin, symbol, id, base);
+    } else {
+      AnimState.ClearOverrideSymbol?.(slot);
+      sprite.setSymbolOverride(slot, base, symbol);
+    }
+  }
+
   SwitchToFloatAnim(): void {
     if (!this.do_bank_swap) {
       return;
     }
-    // The swap symbol goes on first: each AnimState write is drawn at once, and floating_item's frame shows nothing
-    // but swap_spear, so the swapped bank is never drawn without it (the engine draws only at the end of the frame).
-    const swap = this.swap_data;
-    if (swap?.sym_build !== undefined) {
-      // OverrideSymbol from the swap build, one of the item's ANIM assets. OverrideItemSkinSymbol's skin build is not
-      // drawn: a sprite resolves overrides only from its own declared builds, so a skinned tool floats unskinned.
-      this.inst.sprite.setSymbolOverride('swap_spear', `${swap.sym_build}.zip`, swap.sym_name ?? swap.sym_build);
-    }
-    this.inst.AnimState.SetBank('floating_item');
-    this.inst.AnimState.PlayAnimation(this.float_index < 0 ? 'left' : 'right');
+    // Declare the symbol before playing the float clip; its held frame draws only swap_spear.
+    this.UpdateSwapSymbol();
+    const floating = this.swap_data?.floating;
+    this.inst.AnimState.SetBank(floating?.bank ?? 'floating_item');
+    this.inst.AnimState.PlayAnimation(floating?.clip ?? (this.float_index < 0 ? 'left' : 'right'));
     // AnimState:SetFrame takes the whole frame of a fractional index.
     this.inst.sprite.setFrame(Math.floor(Math.abs(this.float_index)));
     this.inst.sprite.setPaused(true);
@@ -140,7 +164,9 @@ export class Floater {
     this.inst.AnimState.PlayAnimation(this.swap_data?.anim ?? 'idle');
     this.inst.sprite.setPaused(false);
     if (this.swap_data !== undefined) {
-      this.inst.sprite.setSymbolOverride('swap_spear');
+      const slot = this.swap_data.floating?.symbol ?? 'swap_spear';
+      this.inst.AnimState.ClearOverrideSymbol?.(slot);
+      this.inst.sprite.setSymbolOverride(slot);
     }
   }
 

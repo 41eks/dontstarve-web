@@ -138,6 +138,11 @@ Every skin must override the same back symbols, and any other operation is an er
 
 The CLI writes the recorded skins into `animatedBuildings.wood_chair.skinArchives` in `packages/prefab/src/definitions.json`. The skin import, the save converter and the building placer all read that row, and `--check` fails when the row and the recording differ. The skins' `clear_fn` (`wood_chair_clear_fn`) is not recorded.
 
+### `glasscutter`
+
+The client and MasterSim record the same ground declarations. The MasterSim scenarios run unskinned and skinned equip and unequip, attack callbacks with representative targets, and the original floater's bank swap and child ripple setup. The schema reads the weapon, swap symbols, skins, equip sound and ripple definitions from these recordings. Clip tables come from the mirrored ground, float and ripple banks. The generator writes the allowed skins and durability bounds to `definitions.json` for the save converter.
+
+
 ## Sewing mannequin
 
 ```sh

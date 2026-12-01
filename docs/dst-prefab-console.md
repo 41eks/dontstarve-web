@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-01 补充 `glasscutter`。原版 `prefabs/glasscutter.lua` 通过 `Prefab("glasscutter", fn, assets)` 注册，`fn` 添加 `inventoryitem` 和手部 `equippable`。项目的 `c_spawn("glasscutter")` 在玩家脚点放下一把，`c_give("glasscutter", count)` 给予指定数量的独立玻璃刀，默认一把。`c_save()` 保存实例 ID、位置（地面形态）、剩余耐久和皮肤。源档最新地表和洞穴分别导入 10 把和 4 把。
+
 2026-11-30 补充 `sewing_mannequin`：`prefabs/sewing_mannequin.lua` 注册 `Prefab("sewing_mannequin", fn, assets, prefabs)` 与 `MakePlacer("sewing_mannequin_placer", …)`；`fn` 没有 `inventoryitem`，原版可 `c_spawn("sewing_mannequin")`，`c_give` 时 `inventory:GiveItem` 拒绝它。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("sewing_mannequin")` 拒绝（`debugCommands.ts` 现按配方的 `placer` 拒绝所有世界建筑）。存档字段：`OnSave` 的 `burnt`（存为 `building.burnt`）、`savedrotation` 的 `rotation`，以及 `inventory:OnSave` 的已装备物品（`inventory.equip`，按 `EQUIPSLOTS` 名；`maxslots` 为 0，`items` 总为空）；`skinname` 限 `sewing_mannequin_an`。`Cluster_65` 地表快照 `0000000333` 有 2 个，均导入：一个戴 `mask_dollhat`（其 `costume_doll_body` 项目没有，记入 `containerItems.skipped`），一个戴 `skeletonhat`、朝向 -77.5°；洞穴快照没有。
 
 2026-11-29 补充 `krampus_sack`。`prefabs/krampus_sack.lua` 注册物品 prefab，装备在身体槽，`containers.lua` 的循环为 14 个槽。重导入 `Cluster_65` 恢复了 11 个玩家快照的已装备背包和包内物品，以及洞穴快照 `0000000149` 中的 1 个地面背包。

@@ -30,10 +30,22 @@ export { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 
 /** The default Lua helper launches the item; HAUNTFIX disables dropping its contents. */
 export function MakeHauntableLaunchAndDropFirstItem(inst: ItemEntity, scheduler: GameTimeScheduler): void {
+  MakeHauntableLaunch(inst, scheduler, { cooldown: HAUNT_COOLDOWN_SMALL, chance: 1, speed: 3, value: HAUNT_TINY });
+}
+
+/** standardcomponents.lua MakeHauntableLaunch. */
+export function MakeHauntableLaunch(
+  inst: ItemEntity,
+  scheduler: GameTimeScheduler,
+  { cooldown, chance, speed, value }: { cooldown: number; chance: number; speed: number; value: number },
+): void {
   const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.SetHauntValue(HAUNT_TINY);
-  hauntable.SetCooldown(HAUNT_COOLDOWN_SMALL);
+  hauntable.SetHauntValue(value);
+  hauntable.SetCooldown(cooldown);
   hauntable.SetOnHauntFn((_inst, haunter) => {
+    if (chance < 1 && Math.random() > chance) {
+      return false;
+    }
     const from = haunter.getPosition?.();
     if (from && !inst.inlimbo) {
       const { x, z } = inst.getPosition();
@@ -44,7 +56,7 @@ export function MakeHauntableLaunchAndDropFirstItem(inst: ItemEntity, scheduler:
       inst.components.inventoryphysics?.Launch({
         angle,
         height: 0.1,
-        speed: { min: 3, range: 2 },
+        speed: { min: speed, range: 2 },
         ySpeed: { min: 10, range: 0 },
       });
     }

@@ -228,6 +228,7 @@ export interface ItemComponents {
   explosive?: import('../../componets/src/explosive').Explosive;
   book?: import('../../componets/src/book').BookComponent;
   weapon?: import('../../componets/src/weapon').Weapon;
+  damagetypebonus?: import('../../componets/src/damagetypebonus').DamageTypeBonus;
   projectile?: import('../../componets/src/projectile').Projectile;
   repairer?: import('../../componets/src/repairer').Repairer;
   /** Its owner is the cage (occupiable) that holds it. */

@@ -30,7 +30,9 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
     'periodic_spawner', 'beard', 'domesticatable', 'unnamed', 'leader', 'creature_moisture', 'inventory',
     'ramping_spawner', 'exclusive', 'together', 'burnt_structure'))
 
-ANIMATED_BUILDINGS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())['animatedBuildings']
+DEFINITIONS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())
+ANIMATED_BUILDINGS = DEFINITIONS['animatedBuildings']
+GLASSCUTTER = DEFINITIONS['equipment']['glasscutter']
 
 
 @dataclass(frozen=True)
@@ -453,6 +455,10 @@ def storage(slot_count, *, upgraded_skins=True, **saved):
 
 
 ENTITIES = {
+    'glasscutter': entity({
+        'finiteuses': C['finite_uses'](GLASSCUTTER['maxUses'], GLASSCUTTER['useStep']),
+        'inventoryitemmoisture': inventory_item_moisture('clamped'),
+    }, empty=True, skins=set(GLASSCUTTER['skinArchives']), height='raised'),
     # pigking.lua has no OnSave; trader and sleep/stategraph state are rebuilt on load.
     'pigking': stateless(),
     # moonbase.lua OnSave/OnLoad: workable owns the repair state; pickable gates the held staff.

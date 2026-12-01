@@ -60,7 +60,7 @@ def compare_report(before, after):
         old, new = before.get(key), after.get(key)
         if old == new:
             continue
-        if key == 'entityCounts':
+        if key in ('entityCounts', 'groundItemCounts'):
             prefabs |= {name for name in set(old or {}) | set(new or {}) if (old or {}).get(name) != (new or {}).get(name)}
         elif key == 'entityWhitelist':
             prefabs |= set(old or ()) ^ set(new or ())

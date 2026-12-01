@@ -173,7 +173,7 @@ export class Combat {
       return 0;
     }
     // No player damage multiplier applies to weapons or to non-player targets.
-    return (weapon ? weapon.GetDamage() : this.defaultdamage) * this.damagemultiplier;
+    return (weapon ? weapon.GetDamage(target) : this.defaultdamage) * this.damagemultiplier;
   }
 
   /** A ranged weapon launches its projectile; the projectile's hit re-enters with `projectile` set. */

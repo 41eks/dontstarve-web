@@ -62,7 +62,7 @@ export interface EquipmentVisualItem {
   readonly skinId?: string;
 }
 /** What an item's worn art writes: owner.AnimState (its slot) and owner:PushEvent for the skin events. */
-export type EquipmentArtOwner = Pick<EquipmentOwner, 'PushEvent'> & { readonly AnimState: AnimState };
+export type EquipmentArtOwner = Pick<EquipmentOwner, 'PushEvent' | 'SoundEmitter'> & { readonly AnimState: AnimState };
 export interface EquipmentVisual {
   onequip(owner: EquipmentArtOwner): void;
   onunequip(): void;

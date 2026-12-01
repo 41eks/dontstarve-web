@@ -41,6 +41,7 @@ const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
   razor: 1, // razor.lua has no stackable component.
   hammer: 1,
   nightsword: 1,
+  glasscutter: 1,
   pickaxe: 1,
   goldenpickaxe: 1,
   axe: 1,

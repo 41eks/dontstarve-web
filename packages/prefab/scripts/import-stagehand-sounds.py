@@ -12,8 +12,9 @@ ROOT = SCRIPT.parents[3]
 DESTINATION = ROOT / 'public/dst/data/sound'
 SOURCE = Path('/data/copy/AssetArchive-Dev/data/DST/data/sound')
 EVENTS_BY_PREFAB = {
-    'stagehand': tuple(f'creatures/together/stagehand/{event}' for event in ('hit', 'awake_pre', 'footstep')),
-    'atrium_fence': ('common/together/atrium/gate_spike', 'common/together/atrium/retract'),
+    'stagehand': ('dontstarve', tuple(f'creatures/together/stagehand/{event}' for event in ('hit', 'awake_pre', 'footstep'))),
+    'glasscutter': ('terraria1', ('skins/terraprisma_summon',)),
+    'atrium_fence': ('dontstarve', ('common/together/atrium/gate_spike', 'common/together/atrium/retract')),
 }
 
 
@@ -24,9 +25,10 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     parse = runpy.run_path(str(SCRIPT.with_name('fev-events.py')))['parse']
-    definitions = parse(args.source / 'dontstarve.fev')
+    project, events = EVENTS_BY_PREFAB[args.prefab]
+    definitions = parse(args.source / f'{project}.fev')
     streams = sorted({
-        (bank, index + 1) for event in EVENTS_BY_PREFAB[args.prefab] for _, files in definitions[event]
+        (bank, index + 1) for event in events for _, files in definitions[event]
         for _, bank, index, _ in files
     })
     with TemporaryDirectory() as temporary:

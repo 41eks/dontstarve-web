@@ -8,6 +8,7 @@ import { format } from 'prettier';
 import { atriumFenceConfig, atriumFenceProfile, atriumFenceSignatures } from './atrium-fence-config.mjs';
 import { recordPrefab } from './record.mjs';
 import { atriumRubbleConfig, atriumRubbleProfile, atriumRubbleSignatures } from './atrium-rubble-config.mjs';
+import { glasscutterConfig, glasscutterProfile, glasscutterSignatures } from './glasscutter-config.mjs';
 import { livingTreeConfig, livingTreeProfile, livingTreeSignatures } from './livingtree-config.mjs';
 import { moondialConfig, moondialProfile, moondialSignatures } from './moondial-config.mjs';
 import {
@@ -110,6 +111,20 @@ const PROFILES = {
     signatures: atriumRubbleSignatures,
     constant: 'ATRIUM_RUBBLE_CONFIG',
   },
+  glasscutter: {
+    profile: glasscutterProfile,
+    config: glasscutterConfig,
+    signatures: glasscutterSignatures,
+    constant: 'GLASSCUTTER_CONFIG',
+    catalogSection: 'equipment',
+    catalog: config => ({
+      glasscutter: {
+        skinArchives: config.skins,
+        maxUses: config.weapon.uses,
+        useStep: config.weapon.shadowWear,
+      },
+    }),
+  },
   livingtree: {
     profile: livingTreeProfile,
     config: livingTreeConfig,
@@ -169,22 +184,27 @@ const PROFILES = {
 };
 
 /**
- * definitions.json with `rows` (id -> fields) written into its animatedBuildings rows, so the shared building catalog
- * and the generated declarations agree. Each row is matched and rewritten in the file's own formatting.
+ * Keep the generated declarations and their catalog rows in definitions.json in sync, preserving its formatting.
  */
-async function syncCatalog(rows, check) {
+async function syncCatalog(rows, check, section = 'animatedBuildings') {
   const catalogFile = new URL('../../packages/prefab/src/definitions.json', import.meta.url);
   let catalogText = await readFile(catalogFile, 'utf8');
   const catalog = JSON.parse(catalogText);
+  if (!Object.hasOwn(catalog, section)) {
+    const declared = JSON.stringify(rows, null, 2).replaceAll('\n', '\n  ');
+    const contents = catalogText.replace('{\n', () => `{\n  "${section}": ${declared},\n`);
+    await updateFile(catalogFile, contents, check);
+    return;
+  }
   for (const [id, fields] of Object.entries(rows)) {
-    const entry = catalog.animatedBuildings[id];
+    const entry = catalog[section]?.[id];
     const next = { ...entry, ...fields };
     if (!isDeepStrictEqual(entry, next)) {
       const row = value => `    "${id}": ${JSON.stringify(value, null, 2).replaceAll('\n', '\n    ')}`;
       if (!entry) {
-        const header = '  "animatedBuildings": {\n';
+        const header = `  "${section}": {\n`;
         if (!catalogText.includes(header)) {
-          throw new Error('Could not find animatedBuildings in definitions.json');
+          throw new Error(`Could not find ${section} in definitions.json`);
         }
         catalogText = catalogText.replace(header, () => header + row(next) + ',\n');
         continue;
@@ -277,7 +297,7 @@ export const ${generated.constant} = ${JSON.stringify(config, null, 2)} as const
       values.check,
     );
     if (generated.catalog) {
-      await syncCatalog(generated.catalog(config), values.check);
+      await syncCatalog(generated.catalog(config), values.check, generated.catalogSection);
     }
     if (!process.exitCode) {
       console.log(

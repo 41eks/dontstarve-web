@@ -5,14 +5,14 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-GROUND_ART_ACTORS = {'mole', 'butterfly', 'moonbutterfly', 'fireflies', 'lightflier',
-                     'bernie_inactive', 'crow', 'robin', 'robin_winter', 'canary'}
+GROUND_ART_WITH_ENTITY_RULES = {'mole', 'butterfly', 'moonbutterfly', 'fireflies', 'lightflier',
+                     'bernie_inactive', 'crow', 'robin', 'robin_winter', 'canary', 'glasscutter'}
 
 
 def ground_art_catalog():
     catalog = json.loads((ROOT / 'packages/prefab/src/groundItems.json').read_text())
     return {key: value for key, value in (catalog['items'] | catalog['staticItems']).items()
-            if key not in GROUND_ART_ACTORS}, catalog['staticVariants']
+            if key not in GROUND_ART_WITH_ENTITY_RULES}, catalog['staticVariants']
 
 
 def bundle_size(unwrappable):

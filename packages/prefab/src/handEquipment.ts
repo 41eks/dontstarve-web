@@ -17,6 +17,7 @@ import {
   type EquipmentVisualFactory,
   type HeldEquipFunctions,
 } from './equipmentVisual';
+import { configureGlasscutterEntity, GLASSCUTTER_CONFIG, glasscutterVisual } from './glasscutter';
 import { configureFarmHoeEntity, farmHoeVisual } from './farm_hoe';
 import { configureHammerEntity, HAMMER_USES, hammerVisual } from './hammer';
 import { configureLanternEntity, createLanternHandLifecycle, LANTERN_FUEL, lanternVisual } from './lantern';
@@ -166,6 +167,12 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
     tags: ['shadow', 'sharp'],
     weapon: { damage: WILSON_ATTACK * 2 },
     configureEntity: configureNightswordEntity,
+  },
+  glasscutter: {
+    visual: glasscutterVisual,
+    maxUses: GLASSCUTTER_CONFIG.weapon.uses,
+    useStep: GLASSCUTTER_CONFIG.weapon.shadowWear,
+    configureEntity: configureGlasscutterEntity,
   },
   reskin_tool: {
     visual: reskinToolVisual,

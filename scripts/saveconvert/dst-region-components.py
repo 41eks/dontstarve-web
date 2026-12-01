@@ -8,6 +8,7 @@ limits it was built with (the prefab's tuning), then writes the project componen
 project does not port it. Rules know nothing about prefab names; messages name the record's prefab through the context.
 """
 import math
+from collections.abc import Callable
 
 
 class Context:
@@ -523,6 +524,17 @@ def stackable(maximum):
             context.fail('stackable state', value)
         if stack != 1:
             context.write('stackable', {'stack': stack})
+    return rule
+
+
+def finite_uses(maximum: int, step: float) -> Callable[[object, Context], None]:
+    """finiteuses.lua OnSave's remaining uses. Exhausted items are removed, so zero cannot persist."""
+    def rule(value: object, context: Context) -> None:
+        state = table(value, context, 'finiteuses', ('uses',), ('uses',))
+        uses = state['uses']
+        if not in_range(uses, step, maximum) or uses % step:
+            context.fail('finiteuses.uses', uses)
+        context.write('finiteuses', {'uses': uses})
     return rule
 
 

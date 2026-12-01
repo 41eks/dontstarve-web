@@ -97,7 +97,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 local mark = #operations
                 local inst = prefab.fn()
                 local constructed = #operations
-                skin.init_fn(inst, nil)
+                recorder.initSkin(inst, skin, scenario.equip ~= nil)
                 local spawned, skin_operations = {}, {}
                 for k = mark + 1, constructed do
                     local operation = operations[k]
@@ -167,6 +167,75 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     recorder.runNextTask(entity)
                 end
             end
+            local constants
+            if scenario.constants then
+                constants = {}
+                for _, name in ipairs(scenario.constants) do
+                    constants[name] = assert(env[name], name)
+                end
+            end
+            if scenario.equip then
+                if scenario.equip.skin then
+                    env.CreatePrefabSkin = function(name, info)
+                        info.name = name
+                        return info
+                    end
+                    loaded["class"] = true
+                    loaded["prefabs"] = true
+                    env.require("prefabskin")
+                    local skins = table.pack(load_source("prefabs/skinprefabs.lua")())
+                    for index = 1, skins.n do
+                        local skin = skins[index]
+                        if skin.name == scenario.equip.skin and skin.base_prefab == prefab.name then
+                            recorder.initSkin(entity, skin, true)
+                            break
+                        end
+                    end
+                end
+                local owner = env.CreateEntity()
+                owner.entity:AddAnimState()
+                owner.entity:AddSoundEmitter()
+                recorder.runItemCallback(entity, "SetOnEquip", owner)
+                recorder.runItemCallback(entity, "SetOnUnequip", owner)
+            end
+            if scenario.floating then
+                -- Run the real floater constructor and methods, with inert network values.
+                env.TheNet.GetIsMasterSimulation = function() return scenario.master end
+                env.TheNet.IsDedicated = function() return false end
+                env.net_bool = function() return {} end
+                env.net_float = env.net_bool
+                env.Class = function(constructor)
+                    local members = {}
+                    return setmetatable(members, { __call = function(_, ...)
+                        local instance = setmetatable({}, { __index = members })
+                        constructor(instance, ...)
+                        return instance
+                    end })
+                end
+                local effects = table.pack(load_source("prefabs/float_fx.lua")())
+                recorder.setPrefabResolver(function(name)
+                    for i = 1, effects.n do
+                        if effects[i].name == name then
+                            return effects[i].fn()
+                        end
+                    end
+                    error("Unknown floating effect: " .. name)
+                end)
+                local Floater = env.require("components/floater")
+                recorder.runFloater(entity, Floater(entity))
+            end
+            for _, attack in ipairs(scenario.attacks or {}) do
+                local target = attack.valid ~= nil and {
+                    IsValid = function() return attack.valid end,
+                    HasAnyTag = function(_, tags)
+                        for _, tag in ipairs(tags) do
+                            if attack.tag == tag then return true end
+                        end
+                        return false
+                    end,
+                } or nil
+                recorder.runItemCallback(entity, "SetOnAttack", nil, target)
+            end
             local tuning
             if scenario.tuning then
                 tuning = {}
@@ -182,6 +251,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 operations = recorder.operations,
                 skins = skins,
                 tuning = tuning,
+                constants = constants,
             }
         end
     end

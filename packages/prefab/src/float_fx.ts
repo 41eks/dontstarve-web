@@ -8,11 +8,28 @@ const SHOWN = readonlySignal(createSignal(true));
 const EFFECT_TINT_AMOUNT = 0.6;
 
 /** float_fx.lua: build float_fx, bank float_front or float_back. */
-function floatFxSource(sprites: SpriteResources, bank: 'float_front' | 'float_back') {
-  return sprites.archive(
-    { animationArchive: 'float_fx.zip', buildArchives: ['float_fx.zip'], bank },
-    { dynamicParent: true },
-  );
+export interface FloatEffectDefinition {
+  readonly prefab: string;
+  readonly archive: string;
+  readonly bank: string;
+  readonly clip: string;
+  readonly loop: boolean;
+  readonly tags: readonly string[];
+  readonly tint: number;
+  readonly sortLayer: 0 | 2;
+}
+
+function defaultEffects(size: Floater['size']): readonly FloatEffectDefinition[] {
+  return (['front', 'back'] as const).map(side => ({
+    prefab: `float_fx_${side}`,
+    archive: 'float_fx.zip',
+    bank: `float_${side}`,
+    clip: `idle_${side}_${size}`,
+    loop: true,
+    tags: ['NOBLOCK', 'FX', 'ignorewalkableplatforms'],
+    tint: EFFECT_TINT_AMOUNT,
+    sortLayer: side === 'front' ? 2 : 0,
+  }));
 }
 
 /**
@@ -22,36 +39,44 @@ function floatFxSource(sprites: SpriteResources, bank: 'float_front' | 'float_ba
  * item itself bobs and is cut at the waterline (SetFloatParams(-0.05, 1.0, bob_percent)), until it stops floating
  * (SetFloatParams(0, 0, 0)). `unitScale` converts DST units to scene units.
  */
-export function bindFloatFx(inst: PrefabInstance, floater: Floater, sprites: SpriteResources, unitScale: number): void {
+export function bindFloatFx(
+  inst: PrefabInstance,
+  floater: Floater,
+  sprites: SpriteResources,
+  unitScale: number,
+  definitions: readonly FloatEffectDefinition[] = defaultEffects(floater.size),
+): void {
   let shown: (() => void) | undefined;
   const show = () => {
-    const effects = (['front', 'back'] as const).map(side => {
-      const prefab = `float_fx_${side}`;
-      const clip = `idle_${side}_${floater.size}`;
+    const effects = definitions.map(({ prefab, archive, bank, clip, loop, tags, tint, sortLayer }) => {
       const { instance, display } = createArchiveEntity(
         prefab,
-        floatFxSource(sprites, side === 'front' ? 'float_front' : 'float_back'),
+        sprites.archive(
+          { animationArchive: archive, buildArchives: [archive], bank },
+          { dynamicParent: true, instancedAnimations: sortLayer === 2 ? [clip] : [] },
+        ),
         { name: clip, billboard: true },
         prefab,
         fx => {
           fx.persists = false;
-          for (const tag of ['NOBLOCK', 'FX', 'ignorewalkableplatforms']) {
+          for (const tag of tags) {
             fx.addTag(tag);
           }
         },
         inst.status,
       );
-      instance.sprite.start(clip);
-      instance.AnimState.SetOceanBlendParams(EFFECT_TINT_AMOUNT);
+      instance.AnimState.PlayAnimation(clip, loop);
+      instance.AnimState.SetOceanBlendParams(tint);
       // Floater:AttachEffect: Transform:SetPosition(0, vert_offset or 0, 0) and the floater's scale.
       instance.sprite.setVisualHeight((floater.vert_offset ?? 0) * unitScale);
       instance.setScale(floater.xscale, floater.yscale, floater.zscale);
+      inst.AddChild(instance);
       const key = prefab;
       inst.sprite.attachFx(key, {
         sprite: instance.sprite,
         display,
         active: SHOWN,
-        sortLayer: side === 'front' ? 2 : 0,
+        sortLayer,
       });
       return () => {
         inst.sprite.detachFx(key);

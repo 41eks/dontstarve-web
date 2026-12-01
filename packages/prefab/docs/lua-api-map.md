@@ -66,6 +66,7 @@
 | `AnimState:SetFloatParams(offset, enabled, bob)`、`SetOceanBlendParams(amount)` | `inst.AnimState` 同名方法，写入 sprite json 的 `oceanShading` | `float_fx.ts`、`oceantree_pillar.ts` | 由 animation 的 `oceanShading` 按 `anim.ksh` 起伏、截水线并乘海洋颜色 |
 | `OverrideSymbol`（prefab 自身） | `sprite.setSymbolOverride(symbol, archive, source)` | `monkeypillar.ts` | 写入 sprite json，跨休眠保留 |
 | `OverrideSymbol`、`Show`、`Hide` 等（共用 `AnimState`） | `inst.AnimState` 同名方法 + 一次 `sprite.setAnimState(inst.AnimState.json, art)` | `sculptingtable.ts`、`player_common.ts` | 只声明一次，不回写快照；`inst.AnimState` 与播放是同一个对象 |
+| `OverrideItemSkinSymbol(symbol, skin, source, GUID, fallback)`（装备与浮动物品） | `AnimState.OverrideItemSkinSymbol(symbol, skinArchive, source, inst.id, fallbackArchive)` | `glasscutter.ts`、`componets/src/floater.ts` | 按皮肤 build、基础 build 的顺序解析符号；漂浮时换肤同步更新符号 |
 | 装备改写 `owner.AnimState` | `EquipmentAnimState` 插槽（`declareAnimState`） | `equipmentVisual.ts` | 分层，不是后写者生效 |
 | `HideSymbol`、`ShowSymbol` | `sprite.setSymbolHidden(symbol, hidden)` | `monkeypillar.ts` | |
 | `Hide(layer)`、`Show(layer)` | `sprite.hideLayer`、`sprite.showLayer` | `display/src/spriteState.ts` | |
@@ -92,6 +93,7 @@
 | Lua | TS | 示例 | 差异 |
 | --- | --- | --- | --- |
 | `inst:AddComponent("x")` | `const x = addComponent(this, 'x', X, ...args)`（`src/components.ts`） | `moontree.ts` | 只能这样加组件，见 [AGENTS.md](../AGENTS.md#components)；`inst:RemoveComponent("x")` 用 `removeComponent`；查有没有实现：`dst-lua-inventory.py` |
+| `damagetypebonus:AddBonus(tag, source, multiplier)`、`weapon:GetDamage(attacker, target)` | `DamageTypeBonus.AddBonus(tag, source, multiplier)`、`Weapon.GetDamage(target)` | `glasscutter.ts`、`componets/src/weapon.ts` | 武器组件按目标标签读取倍率，`Combat.CalcDamage` 传入实际目标 |
 | `inst:AddComponent("savedrotation")`（`dodelayedpostpassapply`） | `addComponent(inst, 'savedrotation', SavedRotation)`；读档由通用的 post pass 调用组件的 `LoadPostPass(newents, saved)`，prefab 不需另外接 | `furniture_chairs.ts` | `OnSave` 读 `inst.transform.rotation`（度）；`LoadRotation` 与 `SetRotation` 相同（船未移植）。四向实体按 `lightninggoat.ts` 覆盖 `setRotation`，同时写 `sprite.setFacingRotation(deg, 4)` |
 | `inst:AddComponent("sittable")` | `addComponent(inst, 'sittable', Sittable)`（`componets/src/sittable.ts`） | `furniture_chairs.ts`、`ruinsrelic.ts` | `cansit` 由占用者派生（`DerivedTags`）；SIT 动作与坐者未移植，没有地方设置占用者 |
 | `inst:AddComponent("activatable")`、`activatable.OnActivate = fn`、`quickaction` 等字段 | `addComponent(inst, 'activatable', Activatable)`（`componets/src/activatable.ts`），字段同名；`OnActivate` 返回 `true`／`false`／`{ ok: false, msg }`（Lua 的 `false, msg`） | `sewing_mannequin.ts` | `inactive`、`quickactivation` 等标签由字段派生（`DerivedTags`）；`ACTIVATE` 动作、`GetActivateVerb` 的动作文字和 SGwilson 的 `doshortaction`／`dolongaction` 已接；`dostandingaction`、`engineering`／`wx78_backupbody` 分支、`OverrideActivateVerb` 未移植 |

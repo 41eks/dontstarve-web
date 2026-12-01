@@ -21,6 +21,7 @@ import {
   type ItemPrefabDefinition,
 } from './groundItems';
 import type { GroundItemDefinition, GroundSpawnOptions, ItemPrefabWorld } from './groundPrefab';
+import { glasscutterPrefab, GLASSCUTTER_CONFIG } from './glasscutter';
 import { gunpowderPrefabs, GUNPOWDER_ID } from './gunpowder';
 import { hatPrefabs } from './hats';
 import { declareHeatRockSprite, HEATROCK_ID } from './heatrock';
@@ -52,6 +53,7 @@ export function itemPrefabs(
   }
   return Object.assign(
     prefabs,
+    { [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world) },
     burnableItemPrefabs(world, [GUNPOWDER_ID, POOP_ID, 'rock_avocado_fruit_ripe']),
     {
       [HEATROCK_ID]: groundItemPrefab(HEATROCK_ID, world, {
@@ -126,6 +128,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'pickaxe',
       'goldenpickaxe',
       'nightsword',
+      GLASSCUTTER_CONFIG.prefab,
       'dreadstone',
       'wagpunk_bits',
       'cutstone',

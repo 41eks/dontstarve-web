@@ -896,6 +896,7 @@ const sounds = {
   // SGwilson.lua attack, "shadow" weapons → sounddef 513 → sfx file_index 1224–1228.
   'dontstarve/wilson/attack_nightsword': { bank: 'sfx', streams: [1225, 1226, 1227, 1228, 1229], loop: false },
   'dontstarve/common/together/reskin_tool': { bank: 'sfx', streams: [827, 828, 829, 830, 831, 832], loop: false },
+  'terraria1/skins/terraprisma_summon': { bank: 'terraria1', streams: [238], loop: false },
   'terraria1/skins/spectrepaintbrush': { bank: 'terraria1', streams: [241, 242, 243], loop: false },
   // FEV spawn_vines group: three simultaneous idle layers + one-shot variants.
   'dontstarve/common/together/spawn_vines/spawnportal_idle': {

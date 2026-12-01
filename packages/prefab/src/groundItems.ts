@@ -5,15 +5,16 @@ import { GROUND_TILE_DEFINITIONS, type GroundTileName } from './groundTiles';
 import catalog from './groundItems.json' with { type: 'json' };
 import type { ItemPrefabWorld } from './groundPrefab';
 import type { PrefabWorldContext } from './worldContext';
-import { createRenderEffect, type ReadonlySignal } from '@dontstarve-web/signals';
+import { createMemo, createRenderEffect, untrack, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { PrefabEntityDefinition } from './prefabInstance';
 import { InventoryPhysics, type LootLaunch } from '../../componets/src/inventoryphysics';
 import { ShouldEntitySink, SinkEntity } from './ocean_util';
-import type { FloaterSize } from '../../componets/src/floater';
+import type { FloaterSize, FloaterSwapData } from '../../componets/src/floater';
 import { MakeInventoryFloatable } from './standardcomponents';
-import { bindFloatFx } from './float_fx';
+import { bindFloatFx, type FloatEffectDefinition } from './float_fx';
 import { TILE_SIZE } from './tile';
+import { GLASSCUTTER_CONFIG } from './generated/glasscutter.schema';
 import { configureTurfEntity } from './turfs';
 
 export interface GroundItemAssetDefinition extends ArchiveSpriteDefinition {
@@ -94,9 +95,24 @@ export const GROUND_ITEM_DEFINITIONS: Readonly<Record<string, GroundItemAssetDef
     id,
     {
       ...item,
+      ...(id === GLASSCUTTER_CONFIG.prefab
+        ? {
+            animationArchive: GLASSCUTTER_CONFIG.archive,
+            buildArchives: [GLASSCUTTER_CONFIG.archive, GLASSCUTTER_CONFIG.swapArchive],
+            bank: GLASSCUTTER_CONFIG.bank,
+            animation: GLASSCUTTER_CONFIG.clips[GLASSCUTTER_CONFIG.idle].name,
+            loop: GLASSCUTTER_CONFIG.loop,
+            tags: GLASSCUTTER_CONFIG.tags,
+            skinArchives: GLASSCUTTER_CONFIG.skins,
+          }
+        : {}),
       ...(groundTile === undefined ? {} : { groundTile: groundTileName(id, groundTile) }),
       ...(multColour === undefined ? {} : { multColour: rgba(id, multColour) }),
-      ...(floater === undefined ? {} : { floater: itemFloater(id, floater) }),
+      ...(id === GLASSCUTTER_CONFIG.prefab
+        ? { floater: GLASSCUTTER_CONFIG.floater }
+        : floater === undefined
+          ? {}
+          : { floater: itemFloater(id, floater) }),
     },
   ]),
 );
@@ -304,7 +320,11 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
  * MakeInventoryPhysics and TheWorld's services every item's callbacks read. A thrown inst lands where its flight ends,
  * and its placement and tile follow it there; off the passable ground it sinks.
  */
-export function bindItemWorld(inst: ItemEntity, world: ItemPrefabWorld): void {
+export function bindItemWorld(
+  inst: ItemEntity,
+  world: ItemPrefabWorld,
+  floatingArt?: Pick<FloaterSwapData, 'floating' | 'skinArchives'> & { effects: readonly FloatEffectDefinition[] },
+): void {
   addComponent(inst, 'inventoryphysics', InventoryPhysics, world.componentUpdates, TILE_SIZE / 4);
   inst.BindWorld(itemWorldServices(world));
   const settle = () => {
@@ -335,13 +355,30 @@ export function bindItemWorld(inst: ItemEntity, world: ItemPrefabWorld): void {
         sym_name: bankSwap.symbol,
         bank: definition.bank,
         anim: definition.animation,
+        skinArchives: floatingArt?.skinArchives,
+        floating: floatingArt?.floating,
       },
     );
     floater.BindWorld({
       isOceanAtPoint: point => map?.isOceanAtPoint(point) ?? false,
       SpawnSplash: position => world.fx?.spawn('splash', position),
     });
-    bindFloatFx(inst, floater, world.sprites, TILE_SIZE / 4);
+    bindFloatFx(inst, floater, world.sprites, TILE_SIZE / 4, floatingArt?.effects);
+    if (floatingArt?.skinArchives) {
+      const skin = createMemo(() => inst.skinId);
+      const stop = createRenderEffect(() => {
+        skin.get();
+        const floating = floater.floating.get();
+        // Reading the skin declaration also refreshes the floating symbol when the item is reskinned.
+        if (floating) {
+          untrack(() => floater.UpdateSwapSymbol());
+        }
+      });
+      inst.onRemove(() => {
+        stop();
+        skin.dispose();
+      });
+    }
   }
   inst.components.inventoryitem.BindLandingWorld({
     componentUpdates: world.componentUpdates,

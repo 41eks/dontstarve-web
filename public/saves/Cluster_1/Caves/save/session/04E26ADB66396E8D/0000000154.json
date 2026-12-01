@@ -247822,6 +247822,76 @@
       }
     },
     "entities": {
+      "glasscutter": [
+        {
+          "id": "dst_04E26ADB66396E8D_glasscutter_id_107908",
+          "transform": {
+            "position": [
+              1214.313,
+              0.0,
+              -1499.889
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 69
+            }
+          },
+          "skinname": "glasscutter_terraprisma"
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_glasscutter_id_107910",
+          "transform": {
+            "position": [
+              1487.247,
+              0.0,
+              1105.383
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 49.5
+            }
+          },
+          "skinname": "glasscutter_mystical"
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_glasscutter_id_107912",
+          "transform": {
+            "position": [
+              541.353,
+              0.0,
+              1639.698
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 74
+            }
+          },
+          "skinname": "glasscutter_terraprisma"
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_glasscutter_id_107914",
+          "transform": {
+            "position": [
+              1467.957,
+              0.0,
+              1096.866
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 47
+            }
+          },
+          "skinname": "glasscutter_mystical"
+        }
+      ],
       "atrium_fence": [
         {
           "id": "dst_04E26ADB66396E8D_atrium_fence_id_103742",
@@ -357174,60 +357244,6 @@
             "rotationY": 0
           },
           "components": {}
-        }
-      ],
-      "glasscutter": [
-        {
-          "id": "dst_04E26ADB66396E8D_glasscutter_id_107908",
-          "transform": {
-            "position": [
-              1214.313,
-              0.0,
-              -1499.889
-            ],
-            "rotationY": 0
-          },
-          "components": {},
-          "skinname": "glasscutter_terraprisma"
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_glasscutter_id_107910",
-          "transform": {
-            "position": [
-              1487.247,
-              0.0,
-              1105.383
-            ],
-            "rotationY": 0
-          },
-          "components": {},
-          "skinname": "glasscutter_mystical"
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_glasscutter_id_107912",
-          "transform": {
-            "position": [
-              541.353,
-              0.0,
-              1639.698
-            ],
-            "rotationY": 0
-          },
-          "components": {},
-          "skinname": "glasscutter_terraprisma"
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_glasscutter_id_107914",
-          "transform": {
-            "position": [
-              1467.957,
-              0.0,
-              1096.866
-            ],
-            "rotationY": 0
-          },
-          "components": {},
-          "skinname": "glasscutter_mystical"
         }
       ],
       "goldenaxe": [

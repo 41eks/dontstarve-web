@@ -1,4 +1,14 @@
 {
+  "equipment": {
+    "glasscutter": {
+      "skinArchives": {
+        "glasscutter_mystical": "dynamic/glasscutter_mystical.zip",
+        "glasscutter_terraprisma": "dynamic/glasscutter_terraprisma.zip"
+      },
+      "maxUses": 75,
+      "useStep": 0.5
+    }
+  },
   "animatedBuildings": {
     "stagehand": {
       "archive": "stagehand.zip",

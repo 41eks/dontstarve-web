@@ -1,5 +1,6 @@
 import type { LuaFn } from './luaFn';
 import type { CombatActor, CombatInst } from './combat';
+import type { DamageTypeBonus } from './damagetypebonus';
 /** The finite uses a weapon wears on attack. */
 export interface WeaponUses {
   use(amount: number): boolean;
@@ -61,8 +62,9 @@ export class Weapon<Inst extends object = object> {
     const projectile = this.launchProjectile?.(this.inst, attacker, target);
     this.onprojectilelaunched?.(this.inst, attacker, target, projectile);
   }
-  GetDamage(): number {
-    return this.damage;
+  GetDamage(target?: CombatInst): number {
+    const owner = this.inst as { components?: { damagetypebonus?: DamageTypeBonus } };
+    return this.damage * (owner.components?.damagetypebonus?.GetBonus(target) ?? 1);
   }
   hasTag(tag: string): boolean {
     return (this.inst as { hasTag?(tag: string): boolean }).hasTag?.(tag) ?? false;

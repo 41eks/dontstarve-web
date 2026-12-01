@@ -388,6 +388,7 @@
     "elapsedSeconds": 143388.584274292
   },
   "entityWhitelist": [
+    "glasscutter",
     "pigking",
     "moonbase",
     "researchlab",
@@ -578,7 +579,6 @@
     "flint",
     "footballhat",
     "gears",
-    "glasscutter",
     "glommerflower",
     "glommerfuel",
     "golden_farm_hoe",
@@ -712,6 +712,10 @@
     "yellowstaff"
   ],
   "entityCounts": {
+    "glasscutter": {
+      "source": 10,
+      "imported": 10
+    },
     "pigking": {
       "source": 1,
       "imported": 1
@@ -1472,10 +1476,6 @@
       "source": 3,
       "imported": 3
     },
-    "glasscutter": {
-      "source": 10,
-      "imported": 10
-    },
     "glommerflower": {
       "source": 2,
       "imported": 2
@@ -2002,6 +2002,117 @@
     }
   },
   "entitySources": [
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_id_105399",
+      "prefab": "glasscutter",
+      "sourceIndex": 1,
+      "sourceId": 105399,
+      "sourcePosition": [
+        -351.78,
+        0,
+        71.423
+      ],
+      "sourceNode": "Speak to the king:BG_84:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_index_000002",
+      "prefab": "glasscutter",
+      "sourceIndex": 2,
+      "sourcePosition": [
+        575.452,
+        0,
+        -370.044
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_index_000003",
+      "prefab": "glasscutter",
+      "sourceIndex": 3,
+      "sourcePosition": [
+        574.413,
+        0,
+        -372.432
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_index_000004",
+      "prefab": "glasscutter",
+      "sourceIndex": 4,
+      "sourcePosition": [
+        575.163,
+        0,
+        -369.842
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_index_000005",
+      "prefab": "glasscutter",
+      "sourceIndex": 5,
+      "sourcePosition": [
+        574.053,
+        0,
+        -372.649
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_index_000006",
+      "prefab": "glasscutter",
+      "sourceIndex": 6,
+      "sourcePosition": [
+        59.866,
+        0,
+        -193.731
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_index_000007",
+      "prefab": "glasscutter",
+      "sourceIndex": 7,
+      "sourcePosition": [
+        574.194,
+        0,
+        -371.395
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_index_000008",
+      "prefab": "glasscutter",
+      "sourceIndex": 8,
+      "sourcePosition": [
+        574.654,
+        0,
+        -367.31
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_index_000009",
+      "prefab": "glasscutter",
+      "sourceIndex": 9,
+      "sourcePosition": [
+        574.283,
+        0,
+        -371.511
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_glasscutter_index_000010",
+      "prefab": "glasscutter",
+      "sourceIndex": 10,
+      "sourcePosition": [
+        59.866,
+        0,
+        -193.731
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
     {
       "id": "dst_03741E1B78B29575_pigking_index_000001",
       "prefab": "pigking",
@@ -88032,117 +88143,6 @@
       "sourceNode": "The hunters:BG_22:BGSavanna"
     },
     {
-      "id": "dst_03741E1B78B29575_glasscutter_id_105399",
-      "prefab": "glasscutter",
-      "sourceIndex": 1,
-      "sourceId": 105399,
-      "sourcePosition": [
-        -351.78,
-        0,
-        71.423
-      ],
-      "sourceNode": "Speak to the king:BG_84:BGDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_glasscutter_index_000002",
-      "prefab": "glasscutter",
-      "sourceIndex": 2,
-      "sourcePosition": [
-        575.452,
-        0,
-        -370.044
-      ],
-      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
-    },
-    {
-      "id": "dst_03741E1B78B29575_glasscutter_index_000003",
-      "prefab": "glasscutter",
-      "sourceIndex": 3,
-      "sourcePosition": [
-        574.413,
-        0,
-        -372.432
-      ],
-      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
-    },
-    {
-      "id": "dst_03741E1B78B29575_glasscutter_index_000004",
-      "prefab": "glasscutter",
-      "sourceIndex": 4,
-      "sourcePosition": [
-        575.163,
-        0,
-        -369.842
-      ],
-      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
-    },
-    {
-      "id": "dst_03741E1B78B29575_glasscutter_index_000005",
-      "prefab": "glasscutter",
-      "sourceIndex": 5,
-      "sourcePosition": [
-        574.053,
-        0,
-        -372.649
-      ],
-      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
-    },
-    {
-      "id": "dst_03741E1B78B29575_glasscutter_index_000006",
-      "prefab": "glasscutter",
-      "sourceIndex": 6,
-      "sourcePosition": [
-        59.866,
-        0,
-        -193.731
-      ],
-      "sourceNode": "Killer bees!:2:Forest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_glasscutter_index_000007",
-      "prefab": "glasscutter",
-      "sourceIndex": 7,
-      "sourcePosition": [
-        574.194,
-        0,
-        -371.395
-      ],
-      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
-    },
-    {
-      "id": "dst_03741E1B78B29575_glasscutter_index_000008",
-      "prefab": "glasscutter",
-      "sourceIndex": 8,
-      "sourcePosition": [
-        574.654,
-        0,
-        -367.31
-      ],
-      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
-    },
-    {
-      "id": "dst_03741E1B78B29575_glasscutter_index_000009",
-      "prefab": "glasscutter",
-      "sourceIndex": 9,
-      "sourcePosition": [
-        574.283,
-        0,
-        -371.511
-      ],
-      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
-    },
-    {
-      "id": "dst_03741E1B78B29575_glasscutter_index_000010",
-      "prefab": "glasscutter",
-      "sourceIndex": 10,
-      "sourcePosition": [
-        59.866,
-        0,
-        -193.731
-      ],
-      "sourceNode": "Killer bees!:2:Forest"
-    },
-    {
       "id": "dst_03741E1B78B29575_glommerflower_id_110386",
       "prefab": "glommerflower",
       "sourceIndex": 1,
@@ -111214,13 +111214,6 @@
       "quantity": 4,
       "sourceComponents": [
         "stackable"
-      ]
-    },
-    "glasscutter": {
-      "entities": 10,
-      "quantity": 10,
-      "sourceComponents": [
-        "finiteuses"
       ]
     },
     "glommerflower": {

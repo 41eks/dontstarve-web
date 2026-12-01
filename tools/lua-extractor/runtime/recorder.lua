@@ -1,7 +1,7 @@
 local operations = {}
 local proxies = {}
-local task_callbacks, work_callbacks = {}, {}
-local engine_callbacks = {}
+local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
+local engine_callbacks, float_settings, item_skins = {}, {}, {}
 local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {}
 local vector3
 local next_entity = 0
@@ -116,6 +116,12 @@ local component_methods = {
     trader = { "SetAbleToAcceptTest" },
     activatable = {},
     colouradder = {},
+    weapon = { "SetDamage", "SetOnAttack" },
+    damagetypebonus = { "AddBonus" },
+    finiteuses = { "SetMaxUses", "SetUses", "SetOnFinished" },
+    inventoryitem = { "ChangeImageName" },
+    equippable = { "SetOnEquip", "SetOnUnequip" },
+    floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat" },
     bloomer = {},
 }
 
@@ -129,6 +135,11 @@ local function create_entity()
         "WatchWorldState", "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove",
     })
 
+    methods.PushEvent = function(_, name, data)
+        record(entity, "inst", "call", "PushEvent", name, data)
+    end
+    methods.GetSkinBuild = function() return item_skins[entity] end
+    methods.GetSkinName = methods.GetSkinBuild
     methods.ListenForEvent = function(_, name, callback, ...)
         record(entity, "inst", "call", "ListenForEvent", name, callback, ...)
         local listeners = event_callbacks[entity] or {}
@@ -186,6 +197,26 @@ local function create_entity()
                     callbacks[setter] = callback
                 end
             end
+        elseif name == "weapon" or name == "equippable" then
+            local callbacks = item_callbacks[entity] or {}
+            item_callbacks[entity] = callbacks
+            local setters = name == "weapon" and { "SetOnAttack" } or { "SetOnEquip", "SetOnUnequip" }
+            for _, setter in ipairs(setters) do
+                component_calls[setter] = function(_, callback)
+                    record(entity, target, "call", setter, callback)
+                    callbacks[setter] = callback
+                end
+            end
+        elseif name == "floater" then
+            component_calls.IsFloating = function() return false end
+            local settings = {}
+            float_settings[entity] = settings
+            for _, setter in ipairs(names) do
+                component_calls[setter] = function(_, ...)
+                    record(entity, target, "call", setter, ...)
+                    settings[#settings + 1] = { setter, table.pack(...) }
+                end
+            end
         elseif name == "burnable" then
             component_calls.Extinguish = function() record(entity, target, "call", "Extinguish") end
         elseif name == "lunarhailbuildup" then
@@ -208,17 +239,18 @@ local function create_entity()
 
     local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB" })
     local engine_objects = {
-        Transform = { "SetNoFaced", "SetFourFaced", "SetEightFaced" },
+        Transform = { "SetNoFaced", "SetFourFaced", "SetEightFaced", "SetPosition", "SetScale" },
         AnimState = {
             "SetBank", "SetBuild", "PlayAnimation", "PushAnimation", "SetLightOverride",
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
+            "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetFloatParams",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar" },
         DynamicShadow = { "SetSize" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
-        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask" },
+        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere" },
         SoundEmitter = { "PlaySound" },
         Network = {},
     }
@@ -277,6 +309,22 @@ return {
     end,
     runWorkCallback = function(inst, setter, worker)
         assert(work_callbacks[proxies[inst].entity][setter], setter)(inst, worker)
+    end,
+    initSkin = function(inst, skin, equipped_scenario)
+        if equipped_scenario then
+            item_skins[proxies[inst].entity] = skin.name
+        end
+        skin.init_fn(inst, nil)
+    end,
+    runFloater = function(inst, floater)
+        for _, entry in ipairs(float_settings[proxies[inst].entity]) do
+            floater[entry[1]](floater, table.unpack(entry[2], 1, entry[2].n))
+        end
+        floater:SwitchToFloatAnim()
+        floater:OnLandedClient()
+    end,
+    runItemCallback = function(inst, setter, ...)
+        assert(item_callbacks[proxies[inst].entity][setter], setter)(inst, ...)
     end,
     runTask = function(inst, seconds)
         local tasks = task_callbacks[proxies[inst].entity][seconds]
