@@ -527,12 +527,13 @@ def stackable(maximum):
     return rule
 
 
-def finite_uses(maximum: int, step: float) -> Callable[[object, Context], None]:
-    """finiteuses.lua OnSave's remaining uses. Exhausted items are removed, so zero cannot persist."""
+def finite_uses(maximum: int, step: float, minimum: float | None = None) -> Callable[[object, Context], None]:
+    """finiteuses.lua OnSave's remaining uses. Exhausted items are removed, so zero cannot persist, unless `minimum` is 0
+    for an item that has no onfinished and stays empty (wateringcan.lua)."""
     def rule(value: object, context: Context) -> None:
         state = table(value, context, 'finiteuses', ('uses',), ('uses',))
         uses = state['uses']
-        if not in_range(uses, step, maximum) or uses % step:
+        if not in_range(uses, step if minimum is None else minimum, maximum) or uses % step:
             context.fail('finiteuses.uses', uses)
         context.write('finiteuses', {'uses': uses})
     return rule

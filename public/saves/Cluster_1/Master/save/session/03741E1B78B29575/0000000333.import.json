@@ -391,6 +391,7 @@
   "entityWhitelist": [
     "glasscutter",
     "multitool_axe_pickaxe",
+    "wateringcan",
     "pigking",
     "moonbase",
     "researchlab",
@@ -722,6 +723,10 @@
     "multitool_axe_pickaxe": {
       "source": 0,
       "imported": 0
+    },
+    "wateringcan": {
+      "source": 1,
+      "imported": 1
     },
     "pigking": {
       "source": 1,
@@ -2123,6 +2128,18 @@
         -193.731
       ],
       "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wateringcan_id_101685",
+      "prefab": "wateringcan",
+      "sourceIndex": 1,
+      "sourceId": 101685,
+      "sourcePosition": [
+        361.432,
+        0,
+        171.46
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
     },
     {
       "id": "dst_03741E1B78B29575_pigking_index_000001",

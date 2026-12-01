@@ -41,6 +41,7 @@ export function createDeployMap({
     isPassableAtPoint: point => turf.isPassableAtPoint(point),
     isOceanTileAtPoint: point => turf.isOceanAtWorld(point),
     canPlaceTurf: point => turf.canPlaceTurf(point),
+    GetTileAtPoint: point => turf.getTileAtWorld(point),
     setTile: (col, row, tileId) => turf.setTile(col, row, tileId as Parameters<TurfMap['setTile']>[2]),
     tileCenter: point => turf.tileCenter(point),
     // map.lua CanDeployPlantAtPoint.

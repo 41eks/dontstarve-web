@@ -313,6 +313,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("pighead")` 和 `c_spawn("mermhead")` 生成可检查、可闹鬼的头部建筑。闹鬼会唤醒头部，4 秒后在非满月时恢复睡眠。烧毁状态通过 `c_save()` 保存在 `components.building.burnt`。
 
+`c_spawn("wateringcan")` 在玩家脚点生成一个空浇水壶，`c_give("wateringcan", count)` 给予指定数量的独立空壶，默认一个。浇水壶装备在手部。右键池塘、绿洲湖、温泉、洞穴水池等水源时执行“装满”，装满后有 40 次用量；用冰装水每块加 1 次。右键着火、闷烧或枯萎的目标，或者农田地皮上的点，会进入 `pour` 状态，在第 24 帧浇水并消耗 1 次：熄灭 2.25 范围内的火和闷烧，给可枯萎植物 30 秒保护，并让带温度组件的实体降温 5 度。玩家不受影响。壶里没水时动作失败，不出水也没有声音。空壶可以当燃料（15 秒），也能被点燃，烧完留下灰烬。支持 `wateringcan_cactus` 和 `wateringcan_rustic` 皮肤。`c_save()` 保留 ID、地面位置、皮肤、湿度和用量，空壶的 0 次用量也会保存。
+
 `c_spawn("multitool_axe_pickaxe")` 在玩家脚点生成多用斧镐。`c_give("multitool_axe_pickaxe", count)` 给予指定数量的独立工具，默认一把。它装备在手部，可砍伐、采矿和处理要求硬质工具的目标，效率均为 4/3。满耐久 800，砍伐、采矿、武器命中分别消耗 1、3、1 点，基础伤害为 42.5。支持 `multitool_axe_pickaxe_pickaxeaxe` 皮肤，入水切换漂浮帧并显示两层波纹。`c_save()` 保留 ID、地面位置、皮肤、耐久和湿度。
 
 `c_spawn("glasscutter")` 在玩家脚点生成玻璃刀。`c_give("glasscutter", count)` 给予指定数量的独立玻璃刀，默认一把。装备在手部，满耐久 75，基础伤害 68。带有 `shadowsubmissive` 的目标受到 1.25 倍伤害，攻击纯暗影目标消耗 0.5 点耐久，其他命中消耗 1 点。入水切换到浮动姿势并显示两层波纹。支持 `glasscutter_mystical` 与 `glasscutter_terraprisma`。`c_save()` 保存 ID、位置、皮肤、耐久和湿度。

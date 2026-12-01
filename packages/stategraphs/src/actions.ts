@@ -35,6 +35,10 @@ export const ACTIONS = {
   REPAIR: { priority: 0, rmb: true, strings: { GENERIC: '修复' } },
   BATHBOMB: { priority: 0, strings: { GENERIC: '投入' } },
   FERTILIZE: { priority: 1, strings: { GENERIC: '施肥' } },
+  FILL: { priority: 0, strings: { GENERIC: '装满' } },
+  POUR_WATER: { priority: 0, rmb: true, strings: { GENERIC: '浇水', EXTINGUISH: '扑灭' } },
+  // stroverridefn: STRINGS.ACTIONS.POUR_WATER.GENERIC.
+  POUR_WATER_GROUNDTILE: { priority: 0, rmb: true, strings: { GENERIC: '浇水' } },
   ADDFUEL: { priority: 0, strings: { GENERIC: '添加燃料' } },
   ADDWETFUEL: { priority: 0, strings: { GENERIC: '添加受潮的燃料' } },
   FISH: { priority: 0, strings: { GENERIC: '钓鱼' } },
@@ -148,6 +152,8 @@ function strfn(act: ActionDescription): string | undefined {
               : undefined;
     case 'EAT':
       return act.invobject?.hasTag('fooddrink') ? 'DRINK' : undefined;
+    case 'POUR_WATER':
+      return target?.hasTag('fire') || target?.hasTag('smolder') ? 'EXTINGUISH' : undefined;
     // stroverridefn (OverrideActivateVerb) is not ported: no ported target has one.
     case 'ACTIVATE':
       return target?.GetActivateVerb?.(act.doer);

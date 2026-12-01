@@ -1193,6 +1193,26 @@
       "frames": 14
     }
   ],
+  "player_actions_farming.zip": [
+    {
+      "name": "water_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 5
+    },
+    {
+      "name": "water_lag",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "water",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 53
+    }
+  ],
   "player_actions_axe.zip": [
     {
       "name": "chop_pre",

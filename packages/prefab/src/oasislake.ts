@@ -4,7 +4,8 @@ import { Fishable } from '../../componets/src/fishable';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { Oasis, WaterSource } from '../../componets/src/oasislakeSignatures';
+import { Oasis } from '../../componets/src/oasislakeSignatures';
+import { WaterSource } from '../../componets/src/watersource';
 import { PointOfInterest } from '../../componets/src/statueglommerSignatures';
 import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -44,7 +45,7 @@ export class OasislakeInstance extends PrefabInstance {
     fishable: Fishable;
     hauntable: Hauntable;
     oasis: Oasis;
-    watersource: WaterSource;
+    watersource: WaterSource<OasislakeInstance>;
   };
   no_wet_prefix = true;
   scrapbook_inspectonseen = true;
@@ -80,6 +81,7 @@ function fn(world: OasislakeWorld): OasislakeInstance {
   inst.sprite.setGround(0);
   inst.sprite.setMeshOrder(MESH_ORDER);
 
+  // From the watersource component, added to the pristine state.
   inst.addTag('watersource');
   inst.addTag('birdblocker');
   inst.addTag('antlion_sinkhole_blocker');
@@ -100,7 +102,7 @@ function fn(world: OasislakeWorld): OasislakeInstance {
   addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(HAUNT_TINY);
 
   addComponent(inst, 'oasis', Oasis);
-  addComponent(inst, 'watersource', WaterSource);
+  addComponent(inst, 'watersource', WaterSource<OasislakeInstance>);
 
   inst.isdamp = false;
   inst.driedup = false;

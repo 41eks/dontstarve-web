@@ -33,6 +33,7 @@ import { configureReskinToolEntity, reskinToolVisual } from './reskin_tool';
 import { configureShovelEntity, shovelVisual, SHOVEL_USES } from './shovel';
 import { configureTorchEntity, createTorchHandLifecycle, onattack as torchOnAttack, torchVisual } from './torch';
 import { configureTridentEntity, tridentVisual, TRIDENT_DAMAGE, TRIDENT_USES } from './trident';
+import { configureWateringCanEntity, wateringcanVisual, WATERINGCAN_USES } from './wateringcan';
 import {
   configureIceStaffEntity,
   iceStaffVisual,
@@ -77,6 +78,8 @@ export interface HandEquipmentDefinition {
   /** Item spec metadata the inventory and save validation read before an inst exists; the prefab's fn sets the component. */
   readonly maxUses?: number;
   readonly useStep?: number;
+  /** The item stays when its uses run out (a finiteuses without onfinished). */
+  readonly keepsDepleted?: true;
   readonly maxFuel?: number;
   /** The prefab's weapon component: SetDamage and attackwear, for a prefab whose configureEntity does not add it. */
   readonly weapon?: { readonly damage: number; readonly attackwear?: number; readonly onattack?: Weapon['onattack'] };
@@ -180,6 +183,13 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
     visual: multitoolAxePickaxeVisual,
     maxUses: MULTITOOL_AXE_PICKAXE_CONFIG.uses,
     configureEntity: configureMultitoolAxePickaxeEntity,
+  },
+  // wateringcan.lua: its uses are water, kept when they run out; its weapon is configured at spawn.
+  wateringcan: {
+    visual: wateringcanVisual,
+    maxUses: WATERINGCAN_USES,
+    keepsDepleted: true,
+    configureEntity: configureWateringCanEntity,
   },
   reskin_tool: {
     visual: reskinToolVisual,

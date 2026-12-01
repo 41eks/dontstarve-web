@@ -5681,6 +5681,29 @@
         }
       }
     },
+    "wateringcan": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/wateringcan.lua",
+      "name": "空浇水壶",
+      "icon": "wateringcan.tex",
+      "atlas": "images/inventoryimages3.xml",
+      "animationArchive": "wateringcan.zip",
+      "buildArchives": [
+        "wateringcan.zip"
+      ],
+      "bank": "wateringcan",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "wateringcan_cactus": "dynamic/wateringcan_cactus.zip",
+        "wateringcan_rustic": "dynamic/wateringcan_rustic.zip"
+      },
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.1,
+        "scale": 1.0
+      }
+    },
     "axe": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/axe.lua",
       "name": "斧头",
@@ -12789,6 +12812,18 @@
       "itemId": "wall_wood_item",
       "name": "胡桃木书架",
       "icon": "wall_wood_ornateitem.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "wateringcan_cactus": {
+      "itemId": "wateringcan",
+      "name": "仙人浇水壶",
+      "icon": "wateringcan_cactus.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "wateringcan_rustic": {
+      "itemId": "wateringcan",
+      "name": "家纺浇水壶",
+      "icon": "wateringcan_rustic.tex",
       "atlas": "images/inventoryimages3.xml"
     }
   },

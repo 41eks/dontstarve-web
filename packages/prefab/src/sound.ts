@@ -299,6 +299,22 @@ const sounds = {
   'dontstarve/ghost/ghost_haunt': { bank: 'ghost', streams: [7, 8, 9, 10, 11], loop: false },
   'dontstarve/wilson/equip_item_gold': { bank: 'wilson', streams: [115], loop: false },
   'dontstarve/wilson/dig': { bank: 'wilson', streams: [64, 65, 66], loop: false },
+  // SGwilson.lua pour → farming.fev common/watering_can/use → farming file_index 152–155.
+  'farming/common/watering_can/use': {
+    bank: 'farming',
+    streams: [153, 154, 155, 156],
+    loop: false,
+    volume: 0.2426610141992569,
+    pitchOctaves: 0.0,
+  },
+  // wateringcan.lua OnFill → turnoftides.fev common/together/water/emerge/small → turnoftides file_index 184–193.
+  'turnoftides/common/together/water/emerge/small': {
+    bank: 'turnoftides',
+    streams: [185, 186, 187, 188, 189, 190, 191, 192, 193, 194],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: 0.125,
+  },
   'dontstarve_DLC001/creatures/mole/emerge': {
     bank: 'mole',
     streams: [2, 3, 4],

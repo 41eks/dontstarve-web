@@ -169,6 +169,7 @@ export type PlayerCarryItem =
   | 'nightsword'
   | 'glasscutter'
   | 'multitool_axe_pickaxe'
+  | 'wateringcan'
   | 'reskin_tool'
   | PickaxeTool
   | AxeTool
@@ -193,6 +194,7 @@ const PLAYER_ANIMATION_ARCHIVES: readonly string[] = [
   'player_actions_bugnet.zip',
   'player_actions_fishing.zip',
   'player_actions_till.zip',
+  'player_actions_farming.zip',
   'player_attacks.zip',
   'player_jump.zip',
   'player_amulet_resurrect.zip',

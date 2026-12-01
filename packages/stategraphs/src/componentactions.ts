@@ -11,6 +11,7 @@ import { getActionDef } from './actions.ts';
 import type { SpellCastDoer } from '../../componets/src/spellcaster';
 import { FOODGROUP, FOODTYPE } from '../../componets/src/eater';
 import { ItemEntity } from '../../inventory/src/entity';
+import { WORLD_TILES } from '../../prefab/src/turfMap';
 
 export interface ComponentActionEntity extends WorkInst {
   readonly _cached_reskinname?: Map<string, string | undefined>;
@@ -77,6 +78,16 @@ export interface ComponentActionEntity extends WorkInst {
     terraformer?: import('../../componets/src/terraformer').Terraformer;
     farmtiller?: import('../../componets/src/farmtiller').FarmTiller;
     fishingrod?: import('../../componets/src/fishingrod').FishingRod;
+    /** Picked from these classes: their inst type parameter is the owning prefab's, which actions do not read. */
+    watersource?: Pick<
+      import('../../componets/src/watersource').WaterSource,
+      'available' | 'Use' | 'override_fill_uses'
+    >;
+    fillable?: Pick<import('../../componets/src/fillable').Fillable, 'Fill'>;
+    wateryprotection?: Pick<
+      import('../../componets/src/wateryprotection').WateryProtection,
+      'SpreadProtection' | 'SpreadProtectionAtPoint'
+    >;
   };
   /** inventoryitem's GetIsWet on the inst, as ADDFUEL / ADDWETFUEL chooses. */
   GetIsWet?(): boolean;
@@ -148,9 +159,13 @@ export type EquippedAction =
   | 'TERRAFORM'
   | 'TILL'
   | 'DEPLOY'
-  | 'DEPLOY_TILEARRIVE';
+  | 'DEPLOY_TILEARRIVE'
+  | 'FILL'
+  | 'POUR_WATER'
+  | 'POUR_WATER_GROUNDTILE';
 export type UseItemAction =
   | 'GIVE'
+  | 'FILL'
   | 'FEED'
   | 'ADDFUEL'
   | 'ADDWETFUEL'
@@ -269,6 +284,11 @@ export const COMPONENT_ACTIONS: {
     bathbomb: (inst, _doer, target, actions) => {
       if (inst.hasTag('bathbomb') && target.hasTag('bathbombable')) {
         actions.push('BATHBOMB');
+      }
+    },
+    fillable: (_inst, _doer, target, actions) => {
+      if (target.hasTag('watersource')) {
+        actions.push('FILL');
       }
     },
     // The doer's self_fertilizable branch is not ported.
@@ -480,6 +500,11 @@ export const COMPONENT_ACTIONS: {
         actions.push('TILL');
       }
     },
+    wateryprotection: (_inst, doer, pos, actions, right) => {
+      if (right && doer.Map?.GetTileAtPoint?.(pos) === WORLD_TILES.FARMING_SOIL) {
+        actions.push('POUR_WATER_GROUNDTILE');
+      }
+    },
     // The plow branch (CanPlowAtPoint) is not ported.
     terraformer: (inst, _doer, pos, actions, right) => {
       if (right && inst.components.terraformer?.CanTerraformAtPoint(pos)) {
@@ -503,6 +528,16 @@ export const COMPONENT_ACTIONS: {
     },
   },
   EQUIPPED: {
+    fillable: (_inst, _doer, target, actions, right) => {
+      if (right && target.hasTag('watersource')) {
+        actions.push('FILL');
+      }
+    },
+    wateryprotection: (_inst, _doer, target, actions, right) => {
+      if (right && ['withered', 'fire', 'smolder', 'canpourwateron'].some(tag => target.hasTag(tag))) {
+        actions.push('POUR_WATER');
+      }
+    },
     fishingrod: (inst, doer, target, actions) => {
       const rod = inst.components.fishingrod;
       if (!rod || !target.hasTag('fishable') || rod.HasCaughtFish()) {

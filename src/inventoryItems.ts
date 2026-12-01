@@ -130,15 +130,16 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                             ? configureMoonrockNugget
                                             : itemId === ICE_ID
                                               ? configureIceEntity
-                                              : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                ? configureBurnableItemEntity
-                                                : handEquipment
-                                                  ? configureEquipmentEntity
+                                              : handEquipment
+                                                ? configureEquipmentEntity
+                                                : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                  ? configureBurnableItemEntity
                                                   : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(handEquipment?.maxUses === undefined ? {} : { maxUses: handEquipment.maxUses }),
           ...(handEquipment?.useStep === undefined ? {} : { useStep: handEquipment.useStep }),
+          ...(handEquipment?.keepsDepleted ? { keepsDepleted: true as const } : {}),
           ...(itemId === 'backpack'
             ? { equippable: 'body', canGoInContainer: false, containerSlots: BACKPACK_SLOT_COUNT }
             : {}),

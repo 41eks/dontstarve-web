@@ -483,6 +483,7 @@
   "entityWhitelist": [
     "glasscutter",
     "multitool_axe_pickaxe",
+    "wateringcan",
     "pigking",
     "moonbase",
     "researchlab",
@@ -721,6 +722,10 @@
     "multitool_axe_pickaxe": {
       "source": 3,
       "imported": 3
+    },
+    "wateringcan": {
+      "source": 0,
+      "imported": 0
     },
     "pigking": {
       "source": 0,

@@ -12,6 +12,7 @@ import {
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
+import { WaterSource } from '../../componets/src/watersource';
 import type { Worker } from '../../componets/src/workable';
 import { addComponent } from './components';
 import type { SpawnGroundItem } from './groundPrefab';
@@ -169,6 +170,7 @@ export class GrottoPoolInstance extends PrefabInstance {
     this.deploySmartRadius = definition.smartRadius * WORLD_SCALE;
     this.addTag('inspectable');
     addComponent(this, 'inspectable', Inspectable);
+    addComponent(this, 'watersource', WaterSource);
 
     // poolfn's three 0-second tasks, in its order: the mist (client), register_pool (client), then setup_children
     // (master). A load's on_load_postpass has claimed the saved children before they run.

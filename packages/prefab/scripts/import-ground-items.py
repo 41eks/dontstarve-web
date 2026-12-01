@@ -362,6 +362,10 @@ def main():
     add('farm_hoe', 'quagmire_hoe', 'quagmire_hoe', 'idle', 'farm_hoe')
     add('golden_farm_hoe', 'goldenhoe', 'goldenhoe', 'idle', 'farm_hoe')
     assets.update(['anim/swap_goldenhoe.zip', 'anim/player_actions_till.zip'])
+    # wateringcan.lua MakeWateringCan("wateringcan"): its bank and build, the held swap_wateringcan, and SGwilson's pour
+    # state (water_pre / water) from player_actions_farming.
+    add('wateringcan', 'wateringcan', 'wateringcan', 'idle', 'wateringcan')
+    assets.update(['anim/swap_wateringcan.zip', 'anim/player_actions_farming.zip'])
     assets.add('levels/textures/Ground_noise_dirt.tex')
     for item in ['axe', 'goldenaxe', 'pickaxe', 'goldenpickaxe', 'shovel', 'goldenshovel']:
         source = 'pickaxe' if 'pickaxe' in item else 'shovel' if 'shovel' in item else 'axe'

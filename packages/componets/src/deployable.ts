@@ -10,6 +10,8 @@ export interface DeployInst {
 
 /** TheWorld.Map and TheWorld, as deployable.lua and the prefabs' ondeploy reach them. */
 export interface DeployMap {
+  /** map.lua GetTileAtPoint: the WORLD_TILES id under the point. */
+  GetTileAtPoint?(point: Vector3): number;
   /** map.lua CanPlaceTurfAtPoint. */
   canPlaceTurf(point: Vector3): boolean;
   setTile(col: number, row: number, tileId: number): void;

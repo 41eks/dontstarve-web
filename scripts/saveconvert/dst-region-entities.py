@@ -33,6 +33,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
 DEFINITIONS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())
 ANIMATED_BUILDINGS = DEFINITIONS['animatedBuildings']
 EQUIPMENT = DEFINITIONS['equipment']
+GROUND_ITEMS = json.loads((ROOT / 'packages/prefab/src/groundItems.json').read_text())['items']
 
 
 @dataclass(frozen=True)
@@ -483,6 +484,11 @@ def equipment_entity(prefab: str) -> Entity:
 ENTITIES = {
     'glasscutter': equipment_entity('glasscutter'),
     'multitool_axe_pickaxe': equipment_entity('multitool_axe_pickaxe'),
+    # wateringcan.lua: SetDoesNotStartFull saves every can's uses (WATERINGCAN_USES = 40), an empty can's 0 among them.
+    'wateringcan': entity({
+        'finiteuses': C['finite_uses'](40, 1, minimum=0),
+        'inventoryitemmoisture': inventory_item_moisture('clamped'),
+    }, required=('finiteuses',), skins=set(GROUND_ITEMS['wateringcan']['skinArchives']), height='raised'),
     # pigking.lua has no OnSave; trader and sleep/stategraph state are rebuilt on load.
     'pigking': stateless(),
     # moonbase.lua OnSave/OnLoad: workable owns the repair state; pickable gates the held staff.

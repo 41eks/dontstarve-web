@@ -1496,7 +1496,7 @@ export class InventoryStore {
         (spec.maxUses !== undefined &&
           Number.isFinite(item.remainingUses) &&
           isWholeSteps(item.remainingUses / (spec.useStep ?? 1)) &&
-          item.remainingUses > 0 &&
+          (item.remainingUses > 0 || (spec.keepsDepleted === true && item.remainingUses === 0)) &&
           item.remainingUses <= spec.maxUses)) &&
       (item.remainingFuel === undefined ||
         (spec.maxFuel !== undefined &&

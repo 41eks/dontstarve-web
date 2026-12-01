@@ -407,10 +407,11 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     }
     if (has('finiteuses', spec.maxUses !== undefined)) {
       const step = spec.useStep ?? 1;
+      // An item kept when its uses run out (wateringcan.lua) saves 0 uses.
       const uses = number(
         object(o.finiteuses, `${path}.finiteuses`, ['uses']).uses,
         `${path}.finiteuses.uses`,
-        step,
+        spec.keepsDepleted ? 0 : step,
         spec.maxUses!,
       );
       if (!Number.isSafeInteger(uses / step)) {

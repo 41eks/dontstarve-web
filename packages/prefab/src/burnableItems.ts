@@ -64,6 +64,7 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   book_silviculture: { burnTime: 30 * 0.5, tags: [] }, // books.lua tags belong to configureBookEntity.
   book_rain: { burnTime: 30 * 0.5, tags: [] },
   book_moon: { burnTime: 30 * 0.5, tags: [] },
+  wateringcan: { burnTime: 30 * 0.25, tags: [] }, // wateringcan.lua MakeSmallBurnable(inst): SMALL_BURNTIME.
 };
 const ASH_MAX_STACK = 40; // ash.lua: TUNING.STACK_SIZE_SMALLITEM
 

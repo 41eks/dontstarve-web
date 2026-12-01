@@ -699194,6 +699194,24 @@
           "skinname": "glasscutter_terraprisma"
         }
       ],
+      "wateringcan": [
+        {
+          "id": "dst_03741E1B78B29575_wateringcan_id_101696",
+          "transform": {
+            "position": [
+              1126.296,
+              0.0,
+              -460.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 40
+            }
+          }
+        }
+      ],
       "pigking": [
         {
           "id": "dst_03741E1B78B29575_pigking_index_000001",
