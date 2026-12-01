@@ -92,8 +92,9 @@ function waterSource(overrideFillUses?: number) {
   const source = entityOf(new THREE.Group(), 'pond');
   const watersource = addComponent(source, 'watersource', WaterSource);
   watersource.override_fill_uses = overrideFillUses;
-  watersource.onusefn = vi.fn();
-  return Object.assign(source, { getPhysicsRadius: () => 0 });
+  const onuse = vi.fn();
+  watersource.onusefn = onuse;
+  return Object.assign(source, { getPhysicsRadius: () => 0, onuse });
 }
 
 const doer = { position } as unknown as PlayerActionDoer;
@@ -139,7 +140,7 @@ it('starts empty, fills from a water source, puts out a fire around its target a
     expect(log.components.burnable!.IsBurning()).toBe(true);
 
     expect(act('FILL', can, { doer, target: pond })).toBe(true);
-    expect(pond.components.watersource!.onusefn).toHaveBeenCalledOnce();
+    expect(pond.onuse).toHaveBeenCalledOnce();
     expect(uses.remaining).toBe(WATERINGCAN_USES);
     expect(can.hasTag('usesdepleted')).toBe(false);
     expect(can.components.fuel).toBeUndefined();
