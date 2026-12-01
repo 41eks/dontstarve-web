@@ -932,7 +932,14 @@ const sounds = {
   'dontstarve/common/use_book_light': { bank: 'together', streams: [481, 482, 483, 484], loop: false },
   'dontstarve/common/use_book_close': { bank: 'sfx', streams: [347, 348, 349, 350], loop: false },
   // SGwilson.lua play_flute → dontstarve.fev wilson/flute_LP → sounddef 88 → wilson ReedFlute_1..7 (file_index 80–86).
-  'dontstarve/wilson/flute_LP': { bank: 'wilson', streams: [81, 82, 83, 84, 85, 86, 87], loop: false },
+  // The event's 400 ms fade-out: KillSound at play_flute's frame 85 fades the reverb out instead of cutting it.
+  'dontstarve/wilson/flute_LP': {
+    bank: 'wilson',
+    streams: [81, 82, 83, 84, 85, 86, 87],
+    loop: false,
+    volume: 0.3162277638912201,
+    fadeOut: 0.4,
+  },
   'dontstarve/common/book_spell': { bank: 'common', streams: [148], loop: false },
   // books.lua layer_sound / book_fx.lua OnFail → wickerbottom_rework.fev sounddefs 17+23 / 16.
   'wickerbottom_rework/book_spells/silviculture': {
@@ -1148,6 +1155,8 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
   const gain = audio?.createGain();
   const definition = sounds[path];
   const eventVolume = 'volume' in definition ? definition.volume : 1;
+  /** The FEV event's fade-out time: stopping the event fades it to silence over it, as FMOD's EventInstance stop does. */
+  const fadeOut: number = 'fadeOut' in definition ? definition.fadeOut : 0;
   const sound = gain ? { position, gain, volume: eventVolume } : undefined;
   const handle: SoundHandle = {
     looping: sounds[path].loop,
@@ -1183,6 +1192,26 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
       stopped = true;
       playing.delete(handle);
       soundGains.delete(handle);
+      if (fadeOut > 0 && gain && audio?.state === 'running' && sources.size > 0) {
+        const now = audio.currentTime;
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(0, now + fadeOut);
+        let fading = sources.size;
+        for (const source of sources) {
+          source.onended = () => {
+            source.disconnect();
+            if (--fading === 0) {
+              for (const layer of layerGains) {
+                layer.disconnect();
+              }
+              gain.disconnect();
+            }
+          };
+          source.stop(now + fadeOut);
+        }
+        sources.clear();
+        return;
+      }
       for (const source of sources) {
         source.onended = null;
         source.stop();

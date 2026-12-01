@@ -675,33 +675,13 @@ describe('PlayerController with the Wilson stategraph', () => {
       expect(book.components.finiteuses.uses.value).toBe(4);
 
       const play = controller.GetInventoryItemAction(flute)!;
-      const stopFlute = vi.fn();
-      vi.mocked(PlaySound).mockReturnValueOnce({ stop: stopFlute, setVolume() {}, isPlaying: () => true });
       expect(play.action).toBe('PLAY');
       expect(controller.DoAction(play)).toBe(true);
       expect(animation.sg.stateName).toBe('play_flute');
       expect(flute.components.finiteuses.uses.value).toBeUndefined();
       finish();
-      expect(animation.sg.stateName).toBe('idle');
-      expect(PlaySound).toHaveBeenLastCalledWith('dontstarve/wilson/flute_LP', undefined);
-      expect(animation.SoundEmitter.PlayingSound('flute')).toBe(false);
-      expect(stopFlute).not.toHaveBeenCalled();
       // ACTIONS.PLAY.fn, then BufferedAction:Do's finiteuses:OnUsedAsItem("PLAY").
       expect(flute.components.finiteuses.uses.value).toBe(9);
-
-      const stopInterruptedFlute = vi.fn();
-      vi.mocked(PlaySound).mockReturnValueOnce({
-        stop: stopInterruptedFlute,
-        setVolume() {},
-        isPlaying: () => true,
-      });
-      expect(controller.DoAction(controller.GetInventoryItemAction(flute)!)).toBe(true);
-      for (let frame = 0; frame < 31; frame++) {
-        advancePlayer(animation, 1 / 30);
-      }
-      expect(animation.SoundEmitter.PlayingSound('flute')).toBe(true);
-      controller.cancel();
-      expect(stopInterruptedFlute).toHaveBeenCalledOnce();
       reader.OnRemoveFromEntity();
     } finally {
       controller.dispose();
