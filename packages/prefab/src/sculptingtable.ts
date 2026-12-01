@@ -223,7 +223,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): SculptingTable
 export function sculptingTablePrefabs(world: PrefabWorldContext) {
   return {
     [SCULPTING_TABLE_ID]: {
-      ...buildingPrefab(declaration, 'sculpting_station', 0.4, (_position, sprites) => fn(world, sprites), world),
+      ...buildingPrefab(declaration, 'sculpting_station', 0.4, (_position, sprites) => fn(world, sprites)),
       minimapIcon: 'sculpting_station.png',
     },
   };

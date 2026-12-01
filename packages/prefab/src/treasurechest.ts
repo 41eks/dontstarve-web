@@ -113,7 +113,7 @@ export class TreasureChestInstance extends PrefabInstance {
 export function treasureChestPrefabs(world: PrefabWorldContext) {
   return {
     [TREASURE_CHEST_ID]: {
-      ...buildingPrefab(declaration, 'chest', undefined, () => new TreasureChestInstance(world), world),
+      ...buildingPrefab(declaration, 'chest', undefined, () => new TreasureChestInstance(world)),
       // MakeChest: MiniMapEntity:SetIcon(name..".png").
       minimapIcon: 'treasurechest.png',
     },

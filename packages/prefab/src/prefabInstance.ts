@@ -1184,6 +1184,14 @@ export class PrefabInstance<
   OnEntitySleep?(inst: this): void;
   /** inst.OnEntityWake(inst): the prefab's own handler, after `entitywake` and before the brain and components wake. */
   OnEntityWake?(inst: this): void;
+  /**
+   * inst.CanMouseThrough(inst): input.lua asks the entity under the mouse whether it lets the mouse through to the next
+   * one. Lua reaches ThePlayer's action picker; here the asking picker is passed in.
+   */
+  CanMouseThrough?(
+    inst: this,
+    picker: import('./mouseTargets').MouseThroughPicker,
+  ): import('./mouseTargets').MouseThrough | undefined;
   /** Whether the last dispatch woke the entity; undefined until the engine first finds a new entity awake or asleep. */
   private dispatchedAwake?: boolean;
 

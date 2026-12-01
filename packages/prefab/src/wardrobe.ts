@@ -2,7 +2,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
-import type { PrefabWorldContext } from './worldContext';
 
 export const WARDROBE_ID = 'wardrobe' as const;
 
@@ -20,10 +19,10 @@ export class WardrobeInstance extends PrefabInstance {
 }
 
 /** The Prefab table wardrobe.lua returns; the placer is the build flow's. */
-export function wardrobePrefabs(world: PrefabWorldContext) {
+export function wardrobePrefabs() {
   return {
     [WARDROBE_ID]: {
-      ...buildingPrefab(declaration, 'wardrobe', 0.75, () => new WardrobeInstance(), world),
+      ...buildingPrefab(declaration, 'wardrobe', 0.75, () => new WardrobeInstance()),
       minimapIcon: 'wardrobe.png',
     },
   };

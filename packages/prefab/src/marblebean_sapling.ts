@@ -14,7 +14,7 @@ import type { MarbleShrubInstance } from './marbleshrub';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import catalog from './groundItems.json' with { type: 'json' };
 
 export const MARBLEBEAN_SAPLING_ID = 'marblebean_sapling' as const;
@@ -23,7 +23,7 @@ const DAY_TIME = 300; // tuning.lua day_time.
 export const MARBLEBEAN_GROW_TIME = { base: 0.75 * DAY_TIME, random: 0.25 * DAY_TIME } as const;
 const GROW = 'grow';
 
-export interface MarbleBeanSaplingWorld extends ToolMouseTargetWorld {
+export interface MarbleBeanSaplingWorld {
   scheduler: GameTimeScheduler;
   /** growtree's SpawnPrefab(inst.growprefab); the shrub's display loads its art. */
   spawnPrefab(prefab: 'marbleshrub_short', position: THREE.Vector3): MarbleShrubInstance;
@@ -124,7 +124,7 @@ export function marbleBeanSaplingPrefabs(
       assets: { animationArchive: 'marblebean.zip', buildArchives: ['marblebean.zip'], bank: 'marblebean' },
       assetOptions: { instancedAnimations: 'all', staticBillboard: true },
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

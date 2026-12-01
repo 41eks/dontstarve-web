@@ -4,8 +4,6 @@ import {
   createMemo,
   WorldContentKey,
   type GetWatchWorldContent,
-  type HandEquipment,
-  type ReadonlySignal,
   type TileStateQuery,
   type WorldContentSignal,
   type WorldPhase,
@@ -18,7 +16,7 @@ import { Workable, type Worker } from '../../componets/src/workable';
 import { PlayerProx } from '../../componets/src/playerprox';
 import type { Inspectable } from '../../componets/src/inspectable';
 import { FRAMES } from '../../stategraphs/src/stategraph';
-import { ToolMouseTarget } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { WORLD_SCALE } from './tile';
 
 export const FIREFLIES_ID = 'fireflies';
@@ -34,7 +32,6 @@ export const FIREFLIES_LIGHT = {
 export interface FirefliesWorld {
   getWatchWorldContent?: GetWatchWorldContent;
   tickingarea?: TileStateQuery;
-  handEquipment?: ReadonlySignal<HandEquipment | null>;
 }
 
 type FirefliesComponents = ItemEntity['components'] & {
@@ -304,8 +301,8 @@ export function firefliesPrefabs(world: ItemPrefabWorld): Record<string, ItemPre
       rayTestOnBB: true,
       onSpawned: inst => {
         world.configureItem(inst);
-        // ACTIONS.NET needs a net in hand: the swarm is a mouse target only while the held tool could catch it.
-        new ToolMouseTarget(inst, firefliesWorld.handEquipment ?? world.handEquipment);
+        // ACTIONS.NET needs a net in hand: without it the player has no action on the swarm, and the mouse goes through.
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

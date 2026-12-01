@@ -9,7 +9,7 @@ import { Spawner } from '../../componets/src/spawner';
 import { Workable } from '../../componets/src/workable';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldFx } from './world_fx';
 import { BindMoleWorld, Mole, OnHomeDugUp, configureMoleEntity, type MoleWorld } from './mole';
@@ -21,16 +21,14 @@ export const MOLE_RESPAWN_TIME = 1200;
 export type SpawnerSave = import('../../componets/src/spawner').SpawnerSave<HeldEntityRecord>;
 
 /** What the scene gives the moles and their hills; hills and move FX are spawned through the shared prefab manager. */
-export interface MoleHabitatServices
-  extends Omit<MoleWorld, 'getMoles' | 'makeHome' | 'registerMole' | 'spawnMoveFx'>,
-    ToolMouseTargetWorld {
+export interface MoleHabitatServices extends Omit<MoleWorld, 'getMoles' | 'makeHome' | 'registerMole' | 'spawnMoveFx'> {
   showMole(entity: ItemEntity, position: THREE.Vector3): void;
   /** SpawnPrefab("molehill"). */
   spawnPrefab(prefab: typeof MOLEHILL_ID, position: THREE.Vector3): MolehillInstance;
   fx: Pick<WorldFx, 'spawn'>;
 }
 
-export interface MoleHabitat extends MoleWorld, ToolMouseTargetWorld {
+export interface MoleHabitat extends MoleWorld {
   showMole(entity: ItemEntity, position: THREE.Vector3): void;
 }
 
@@ -209,7 +207,7 @@ export function molehillPrefabs(
       assets: { animationArchive: 'mole_basic.zip', buildArchives: ['mole_build.zip'], bank: 'mole' },
       onSpawned: inst => {
         inst.OnInit();
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

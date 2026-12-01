@@ -16,7 +16,7 @@ import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeHeavyObstaclePhysics } from './standardcomponents';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { WorldContext } from './worldContext';
 
 export const CHESSPIECE_MALBATROSS_MARBLE_ID = 'chesspiece_malbatross_marble' as const;
@@ -34,7 +34,7 @@ export interface ChesspieceSaveState {
 export interface SubmersibleSaveState {
   force_no_repositioning: boolean;
 }
-export interface ChesspieceWorld extends ToolMouseTargetWorld {
+export interface ChesspieceWorld {
   scheduler: GameTimeScheduler;
   fx?: WorldContext['fx'];
   /** lootdropper:SpawnLootPrefab when the piece is hammered; the loot's display loads its art. */
@@ -112,7 +112,7 @@ export function chesspiecePrefabs(
       assetOptions: { instancedAnimations: 'all', staticBillboard: true },
       physics: { make: MakeHeavyObstaclePhysics, radius: PHYSICS_RADIUS },
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

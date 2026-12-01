@@ -48,6 +48,19 @@ export class PlayerActionPicker {
   constructor(pointer: PointerRaycaster, isEnabled = () => true) {
     this.pointer = pointer;
     this.isEnabled = isEnabled;
+    // input.lua's CanMouseThrough reaches ThePlayer.components.playeractionpicker: this picker is that one.
+    pointer.mouseThroughPicker = this;
+  }
+
+  /**
+   * DoGetMouseActions(position, target) with a target: GetLeftClickActions / GetRightClickActions of that entity alone,
+   * which never fall back to the ground's point actions. A prefab's CanMouseThrough asks it.
+   */
+  DoGetMouseActions(target: THREE.Object3D): MouseActions {
+    if (!this.isEnabled()) {
+      return {};
+    }
+    return this.selectActions(target, true);
   }
 
   /** Only the highest priority filter is active (the latest pushed among equals), as OnUpdateActionFilterStack picks. */
@@ -241,34 +254,8 @@ export class PlayerActionPicker {
     this.pointer.beginFrame();
     try {
       const target = this.targetModel;
-      const candidates = [
-        ...this.componentActions(target),
-        ...[...this.providers].flatMap(provider => provider(target)),
-      ];
+      const result = this.selectActions(target, false);
       const filter = this.actionFilter;
-      const activeItem = !!this.player?.doer.components?.inventory?.GetActiveItem?.();
-      const result: MouseActions = {};
-      for (const button of ['left', 'right'] as const) {
-        const available = candidates.filter(
-          candidate =>
-            candidate.button === button &&
-            candidate.available !== false &&
-            (!filter || filter(candidate.action)) &&
-            (!activeItem || candidate.source === 'inventory'),
-        );
-        // Equipped/scene actions take precedence over a point action, as in GetLeft/RightClickActions.
-        const entityActions = target ? available.filter(candidate => candidate.model === target) : [];
-        const points = available.filter(candidate => !candidate.model);
-        // GetPointSpecialActions is only the fallback after ordinary equipped point actions.
-        const ordinaryPoints = points.filter(candidate => candidate.source !== 'special');
-        const actions = entityActions.length ? entityActions : ordinaryPoints.length ? ordinaryPoints : points;
-        actions.sort(
-          (a, b) =>
-            Number(b.source === 'equipped') - Number(a.source === 'equipped') ||
-            getActionPriority(b.action) - getActionPriority(a.action),
-        );
-        result[button] = actions[0]?.action;
-      }
       // GetLeftClickActions: CONTROL_FORCE_INSPECT (Alt) examines whatever else the click would do, even on the move.
       const doer = this.player?.doer,
         entity = findActionEntity(target);
@@ -295,6 +282,39 @@ export class PlayerActionPicker {
     } finally {
       this.pointer.endFrame();
     }
+  }
+
+  /**
+   * Each button's highest priority action on `target`, through the current action filter; without `entityOnly`, the
+   * ground's point actions when the target has none.
+   */
+  private selectActions(target: THREE.Object3D | undefined, entityOnly: boolean): MouseActions {
+    const candidates = [...this.componentActions(target), ...[...this.providers].flatMap(provider => provider(target))];
+    const filter = this.actionFilter;
+    const activeItem = !!this.player?.doer.components?.inventory?.GetActiveItem?.();
+    const result: MouseActions = {};
+    for (const button of ['left', 'right'] as const) {
+      const available = candidates.filter(
+        candidate =>
+          candidate.button === button &&
+          candidate.available !== false &&
+          (!filter || filter(candidate.action)) &&
+          (!activeItem || candidate.source === 'inventory'),
+      );
+      // Equipped/scene actions take precedence over a point action, as in GetLeft/RightClickActions.
+      const entityActions = target ? available.filter(candidate => candidate.model === target) : [];
+      const points = entityOnly ? [] : available.filter(candidate => !candidate.model);
+      // GetPointSpecialActions is only the fallback after ordinary equipped point actions.
+      const ordinaryPoints = points.filter(candidate => candidate.source !== 'special');
+      const actions = entityActions.length ? entityActions : ordinaryPoints.length ? ordinaryPoints : points;
+      actions.sort(
+        (a, b) =>
+          Number(b.source === 'equipped') - Number(a.source === 'equipped') ||
+          getActionPriority(b.action) - getActionPriority(a.action),
+      );
+      result[button] = actions[0]?.action;
+    }
+    return result;
   }
 
   dispose(): void {

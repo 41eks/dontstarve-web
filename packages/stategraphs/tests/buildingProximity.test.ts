@@ -66,7 +66,6 @@ async function setup(
   vi.spyOn(PointerRaycaster.prototype, 'pickMouseTarget').mockImplementation(
     () => ({ object: model, point: new THREE.Vector3() }) as THREE.Intersection,
   );
-  mouseActions.pointer.updateHover();
   const stategraph = wilsonPlayer(() => 0.2).sg;
   const locomotor = new Locomotor(
     { position: player.position, velocity: new THREE.Vector3() },
@@ -83,6 +82,8 @@ async function setup(
     undefined,
     { placement: placement.placement },
   );
+  // Input:OnUpdate once the picker has its player: the building's CanMouseThrough asks that player's actions on it.
+  mouseActions.pointer.updateHover();
   // The world publishes player snapshots; proximity effects run after the microtask.
   const distance = async (value: number) => {
     player.position.copy(model.position).add(new THREE.Vector3(value, 0, 0));

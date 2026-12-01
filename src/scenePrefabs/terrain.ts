@@ -49,27 +49,25 @@ export function registerStalagmites(
 
 export function registerRocks(
   target: ScenePrefabTarget,
-  { worldState, inventory, groundItems }: ScenePrefabInputs<'worldState' | 'inventory' | 'groundItems'>,
+  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   const spawnGroundItem: SpawnGroundItem = (definition, position, options) =>
     groundItems.spawnGroundItem(definition, position, options);
   registerPrefabFamily(target, rockRegistration, {
-    handEquipment: inventory.handEquipment,
     scheduler: worldState.scheduler,
     spawnGroundItem,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
-  registerPrefabFamily(target, caveinBoulderRegistration, { handEquipment: inventory.handEquipment, spawnGroundItem });
+  registerPrefabFamily(target, caveinBoulderRegistration, { spawnGroundItem });
   registerPrefabFamily(target, moonrockseedRegistration);
 }
 
 export function registerMoonglassRocks(
   target: ScenePrefabTarget,
-  { worldState, inventory, groundItems }: ScenePrefabInputs<'worldState' | 'inventory' | 'groundItems'>,
+  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, moonglassRockRegistration, {
-    handEquipment: inventory.handEquipment,
     scheduler: worldState.scheduler,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
@@ -94,16 +92,10 @@ export function registerVaultPillars(target: ScenePrefabTarget) {
 
 export function registerGrottoPools(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    inventory,
-    worldFx,
-    groundItems,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'worldFx' | 'groundItems'>,
+  { worldState, worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, grottoPoolRegistration, {
-    handEquipment: inventory.handEquipment,
     scheduler: worldState.scheduler,
     registerWaterfallPool: (position, radius, large) =>
       worldState.soundPresentation.registerWaterfallPool(position, radius, large),
@@ -224,11 +216,10 @@ export function registerPonds(
 
 export function registerCaveEntrances(
   target: ScenePrefabTarget,
-  { inventory, groundItems, shardLink }: ScenePrefabInputs<'inventory' | 'groundItems' | 'shardLink'>,
+  { groundItems, shardLink }: ScenePrefabInputs<'groundItems' | 'shardLink'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, caveEntranceRegistration, {
-    handEquipment: inventory.handEquipment,
     spawnGroundItem: groundItems.spawnGroundItem,
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     shard: shardLink,

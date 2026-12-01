@@ -7,14 +7,14 @@ import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { ReadonlyVector3 } from './transform';
 
 export const BEEQUEENHIVEGROWN_ID = 'beequeenhivegrown' as const;
 export const BEEQUEEN_HIVE_MAX_WORK = 16;
 const SEG_TIME = 30;
 
-export interface BeeQueenHiveWorld extends ToolMouseTargetWorld {
+export interface BeeQueenHiveWorld {
   scheduler: GameTimeScheduler;
 }
 
@@ -139,7 +139,7 @@ export function beeQueenHivePrefabs(
       physics: { make: MakeObstaclePhysics, radius: 1.9 },
       minimapIcon: 'beequeenhivegrown.png',
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

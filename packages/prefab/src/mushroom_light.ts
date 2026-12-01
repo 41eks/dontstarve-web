@@ -70,14 +70,12 @@ export function mushroomLightPrefabs(world: PrefabWorldContext) {
       'mushroom_light',
       0.25,
       () => new MushroomLightInstance('mushroom_light', world),
-      world,
     ),
     mushroom_light2: buildingPrefab(
       definitions.animatedBuildings.mushroom_light2,
       'mushroom_light2',
       0.4,
       () => new MushroomLightInstance('mushroom_light2', world),
-      world,
     ),
   };
 }

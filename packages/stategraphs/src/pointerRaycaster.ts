@@ -1,7 +1,7 @@
 import { findActionEntity } from '../../prefab/src/actionEntity';
 import * as THREE from 'three';
 import type { ActionWorldContext as WorldContext } from './actionContext.ts';
-import { mouseTargets, type MouseTargetEntity } from '../../prefab/src/mouseTargets';
+import { mouseTargets, type MouseTargetEntity, type MouseThroughPicker } from '../../prefab/src/mouseTargets';
 import {
   onSpriteSpatialGrowth,
   prepareSpatialGeometryBounds,
@@ -10,6 +10,17 @@ import {
 } from '../../animation/src/spatialBounds.ts';
 import { isInstancedSpriteProxy, prepareSpritePick } from '../../animation/src/spriteRaycast.ts';
 import { prefabInstance } from '../../prefab/src/prefabInstance';
+
+/** The registered mouse target a drawn descendant belongs to. */
+function hitEntity(model: THREE.Object3D): MouseTargetEntity | undefined {
+  for (let node: THREE.Object3D | null = model; node; node = node.parent) {
+    const entity = findActionEntity(node);
+    if (entity && mouseTargets.has(entity)) {
+      return entity;
+    }
+  }
+  return undefined;
+}
 
 /** Ten percent of the sprite's size on each outer edge, used only after exact picking misses. */
 const SPRITE_PICK_SCALE = 1.2;
@@ -238,6 +249,8 @@ export class PointerRaycaster {
   private hoveredEntity?: MouseTargetEntity;
   private pickCount = 0;
   private readonly candidates: THREE.Object3D[] = [];
+  /** ThePlayer's action picker, which an entity's CanMouseThrough asks; the picker sets itself. */
+  mouseThroughPicker?: MouseThroughPicker;
 
   /** Object-only picking can omit ground; ground queries then return no hit. */
   constructor(world: Pick<WorldContext, 'camera' | 'renderer'> & Partial<Pick<WorldContext, 'ground' | 'scene'>>) {
@@ -291,17 +304,72 @@ export class PointerRaycaster {
     return intersectSpriteEntities(this.raycaster, objects, recursive)[0];
   }
 
-  /** Input:OnUpdate samples entities once, independently of action collection or a click's ground projection. */
+  /**
+   * Input:OnUpdate: the entity under the mouse, sampled once per frame. When the topmost one has CanMouseThrough and
+   * lets the mouse through, the next one down is asked in turn, until one does not, a player is reached, or (keepnone)
+   * nothing is selected.
+   */
   updateHover(enabled = true): void {
-    this.hoveredHit = enabled ? this.pickMouseTarget()?.object : undefined;
+    this.hoveredHit = undefined;
     this.hoveredEntity = undefined;
-    for (let model = this.hoveredHit; model; model = model.parent ?? undefined) {
-      const entity = findActionEntity(model);
-      if (entity && mouseTargets.has(entity)) {
-        this.hoveredEntity = entity;
-        break;
+    const first = enabled ? this.pickMouseTarget()?.object : undefined;
+    let entity = first && hitEntity(first);
+    if (!first || !entity) {
+      return;
+    }
+    let hit = first;
+    let [mousethrough, keepnone] = this.canMouseThrough(entity);
+    if (mousethrough) {
+      const hits = this.pickMouseTargets();
+      for (let i = hits.findIndex(next => next.entity === entity) + 1; i < hits.length; i++) {
+        const next = hits[i];
+        if (next.entity.hasTag('player')) {
+          if (keepnone) {
+            ({ object: hit, entity } = next);
+            mousethrough = keepnone = false;
+          }
+          break;
+        }
+        ({ object: hit, entity } = next);
+        [mousethrough, keepnone] = this.canMouseThrough(entity);
+        if (!mousethrough) {
+          break;
+        }
+      }
+      if (mousethrough && keepnone) {
+        return;
       }
     }
+    this.hoveredHit = hit;
+    this.hoveredEntity = entity;
+  }
+
+  private canMouseThrough(entity: MouseTargetEntity): readonly [boolean, boolean] {
+    const picker = this.mouseThroughPicker;
+    return (picker && entity.CanMouseThrough?.(entity as never, picker)) || [false, false];
+  }
+
+  /** Every entity under the mouse, nearest first, each once with its nearest hit: TheSim:GetEntitiesAtScreenPoint. */
+  pickMouseTargets(): { readonly object: THREE.Object3D; readonly entity: MouseTargetEntity }[] {
+    const nearest = this.pickMouseTarget();
+    if (!nearest) {
+      return [];
+    }
+    const seen = new Set<MouseTargetEntity>();
+    const hits: { object: THREE.Object3D; entity: MouseTargetEntity }[] = [];
+    for (const { object } of intersectSpriteEntities(this.raycaster, this.candidates)) {
+      const entity = hitEntity(object);
+      if (entity && !seen.has(entity)) {
+        seen.add(entity);
+        hits.push({ object, entity });
+      }
+    }
+    // Only the padded pick found it: the nearest padded hit is the one entity under the mouse.
+    if (!hits.length) {
+      const entity = hitEntity(nearest.object);
+      return entity ? [{ object: nearest.object, entity }] : [];
+    }
+    return hits;
   }
 
   /** A cached hit can become invalid before the next frame when the entity is hidden or removed. */

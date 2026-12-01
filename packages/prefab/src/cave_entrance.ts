@@ -11,7 +11,7 @@ import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 
 export const CAVE_ENTRANCE_ID = 'cave_entrance' as const;
 export const CAVE_ENTRANCE_OPEN_ID = 'cave_entrance_open' as const;
@@ -30,7 +30,7 @@ const BACKGROUND_MESH_ORDER = -0.5;
 /** cave_entrance.lua open_fn `worldmigrator.shard_name`. */
 export const CAVES_SHARD = 'Caves';
 
-export interface CaveEntranceWorld extends ToolMouseTargetWorld {
+export interface CaveEntranceWorld {
   /** The shard link behind `cave_entrance_open`; without it the destination is never available. */
   shard?: WorldMigratorShard;
   /** lootdropper:DropLoot when the closed entrance is mined open; the loot's display loads its art. */
@@ -125,7 +125,7 @@ export function caveEntrancePrefabs(
     onSpawned: inst => {
       const workable = inst.components.workable;
       if (workable) {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       }
     },
   });

@@ -25,14 +25,14 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityPersistData } from './saveRecord';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, WORLD_SCALE } from './standardcomponents';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 
 const clip = CONFIG.clips[CONFIG.initialClip].name;
 export const PINECONE_SAPLING_ARCHIVES = [CONFIG.archive] as const;
 export const PINECONE_SAPLING_GROWTH = CONFIG.growth;
 
-export interface PineconeSaplingWorld extends ToolMouseTargetWorld {
+export interface PineconeSaplingWorld {
   scheduler: GameTimeScheduler;
   fire: FireFxHost;
   spawnPrefab(prefab: typeof CONFIG.growPrefab, position: ReadonlyVector3): EvergreenInstance | undefined;
@@ -184,7 +184,7 @@ export function pineconeSaplingPrefabs(
       assets: { animationArchive: CONFIG.archive, buildArchives: PINECONE_SAPLING_ARCHIVES, bank: CONFIG.bank },
       assetOptions: { instancedAnimations: 'all', staticBillboard: true },
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

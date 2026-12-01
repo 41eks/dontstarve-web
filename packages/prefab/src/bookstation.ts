@@ -247,7 +247,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): BookstationIns
 export function bookstationPrefabs(world: PrefabWorldContext) {
   return {
     [BOOKSTATION_ID]: {
-      ...buildingPrefab(declaration, 'bookstation', 0.4, (_position, sprites) => fn(world, sprites), world),
+      ...buildingPrefab(declaration, 'bookstation', 0.4, (_position, sprites) => fn(world, sprites)),
       // MiniMapEntity:SetIcon("bookstation.png").
       minimapIcon: 'bookstation.png',
     },

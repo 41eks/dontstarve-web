@@ -1,8 +1,19 @@
 import type { Object3D } from 'three';
 import type { ActionEntity } from './prefabInstance';
 
-/** What the mouse registry reads of an entity: its root model, removal and tags. */
-export type MouseTargetEntity = Pick<ActionEntity, 'transform' | 'isRemoved' | 'hasTag'>;
+/** What the mouse registry reads of an entity: its root model, removal, tags and whether the mouse goes through it. */
+export type MouseTargetEntity = Pick<ActionEntity, 'transform' | 'isRemoved' | 'hasTag' | 'CanMouseThrough'>;
+
+/**
+ * What an entity's CanMouseThrough asks: ThePlayer.components.playeractionpicker:DoGetMouseActions(position, target),
+ * the player's own left and right actions on that entity alone.
+ */
+export interface MouseThroughPicker {
+  DoGetMouseActions(target: Object3D): { readonly left?: unknown; readonly right?: unknown };
+}
+
+/** inst.CanMouseThrough's return: whether the mouse goes through the entity, and whether it may then select nothing. */
+export type MouseThrough = readonly [mousethrough: boolean, keepnone: boolean];
 
 interface Registration {
   readonly entity: MouseTargetEntity;

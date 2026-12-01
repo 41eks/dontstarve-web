@@ -1,16 +1,15 @@
 import * as THREE from 'three';
-import { createMemo, createSignal, GameTimeScheduler, type HandEquipment } from '@dontstarve-web/signals';
+import { createMemo, createSignal, GameTimeScheduler } from '@dontstarve-web/signals';
 import { prewarmScenePasses, renderSceneWithPasses } from '@dontstarve-web/animation/sceneRenderPass';
-import { configureBugNetEntity } from '../../packages/prefab/src/bugnet';
 import { mouseTargets } from '../../packages/prefab/src/mouseTargets';
 import { prefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { prefabDisplay } from '../../packages/display/src';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
 import { itemAt, ItemWorldFixture } from '../fixtures/itemWorldFixture';
 import { createPickupInventory } from '../fixtures/pickupFixture';
-import { testItem } from '../fixtures/testInventory';
 import { DstLocalLighting } from '@dontstarve-web/display';
 import { PointerRaycaster } from '@dontstarve-web/stategraphs/pointerRaycaster';
+import { PlayerActionPicker } from '../../packages/stategraphs/src/playeractionpicker';
 
 export async function checkFirefliesInstances() {
   const scheduler = new GameTimeScheduler(),
@@ -18,9 +17,6 @@ export async function checkFirefliesInstances() {
   const area = createMemo(() => awake.get());
   const { cycle, getWatchWorldContent, unbind } = bindTestWorld(scheduler, () => area);
   cycle.set('night');
-  const handEquipment = createSignal<HandEquipment | null>(null);
-  const net = testItem({ itemId: 'bugnet', count: 1 });
-  configureBugNetEntity(net);
   // The swarms are SpawnSaveRecord'd into an item world on this scene, its tiles awake while `awake` is.
   const scene = new THREE.Scene(),
     inventory = createPickupInventory();
@@ -33,7 +29,7 @@ export async function checkFirefliesInstances() {
     '/dst/data/anim',
     new THREE.Group(),
     undefined,
-    { getWatchWorldContent, handEquipment },
+    { getWatchWorldContent },
     undefined,
     undefined,
     scheduler,
@@ -60,7 +56,11 @@ export async function checkFirefliesInstances() {
   const camera = new THREE.OrthographicCamera(-16, 16, 12, -4, 0.1, 100);
   camera.position.set(0, 4, 25);
   camera.lookAt(0, 4, 0);
-  const pointer = new PointerRaycaster({ camera, renderer });
+  const pointer = new PointerRaycaster({ camera, renderer }),
+    picker = new PlayerActionPicker(pointer);
+  // The player's NET while a net is held: the swarms' CanMouseThrough asks this picker.
+  let netHeld = false;
+  picker.register(model => (netHeld && model ? [{ action: { action: 'NET' }, model, button: 'left' as const }] : []));
   swarms.forEach(swarm => {
     swarm.model.quaternion.copy(camera.quaternion);
     prefabInstance(swarm.model)!.transform.markDirty();
@@ -124,19 +124,17 @@ export async function checkFirefliesInstances() {
       clientX: rect.left + ((point.x + 1) * rect.width) / 2,
       clientY: rect.top + ((1 - point.y) * rect.height) / 2,
     } as PointerEvent);
-    const pickable = () => !!pointer.pickMouseTarget();
-    const mouseTargeting = [pickable()];
+    // Input:OnUpdate: without an action on any swarm the mouse goes through them all to nothing.
+    const hovered = () => {
+      pointer.updateHover();
+      return picker.targetModel !== undefined;
+    };
+    const mouseTargeting = [hovered()];
     const registrations = [mouseTargets.size];
-    handEquipment.set({ itemId: 'bugnet', EQUIPSLOTS: 'HANDS', entity: net });
-    await settle();
-    mouseTargeting.push(pickable());
-    registrations.push(mouseTargets.size);
-    handEquipment.set({ itemId: 'axe', EQUIPSLOTS: 'HANDS' });
-    await settle();
-    mouseTargeting.push(pickable());
-    registrations.push(mouseTargets.size);
-    handEquipment.set({ itemId: 'bugnet', EQUIPSLOTS: 'HANDS', entity: net });
-    await settle();
+    netHeld = true;
+    mouseTargeting.push(hovered());
+    netHeld = false;
+    mouseTargeting.push(hovered());
     registrations.push(mouseTargets.size);
     const positions = swarms.map(swarm => swarm.model.position.clone());
     swarms.forEach(swarm => prefabInstance(swarm.model)!.transform.offsetPosition(10000, 0, 0));
@@ -211,8 +209,7 @@ export async function checkFirefliesInstances() {
   } finally {
     world.dispose();
     inventory.dispose();
-    net.destroy();
-    pointer.dispose();
+    picker.dispose();
     renderer.domElement.remove();
     unbind();
     area.dispose();

@@ -9,7 +9,7 @@ import { Workable } from '../../componets/src/workable';
 import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeSmallObstaclePhysics } from './standardcomponents';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { WorldFx } from './world_fx';
 
 export const SKELETON_PLAYER_ID = 'skeleton_player' as const;
@@ -56,7 +56,7 @@ export interface SkeletonSaveState extends Partial<SkeletonDescription> {
   anim: number;
 }
 
-export interface SkeletonWorld extends ToolMouseTargetWorld {
+export interface SkeletonWorld {
   /** SpawnPrefab("collapse_small") and SetMaterial("rock") when the skeleton is hammered. */
   fx?: Pick<WorldFx, 'collapse'>;
   /** lootdropper:SpawnLootPrefab when the skeleton is hammered; the loot's display loads its art. */
@@ -173,7 +173,7 @@ export function skeletonPrefabs(
     assetOptions: { instancedAnimations: 'all' },
     physics: { make: MakeSmallObstaclePhysics, radius: 0.25 },
     onSpawned: inst => {
-      new ToolMouseTarget(inst, world.handEquipment);
+      inst.CanMouseThrough = CanMouseThroughWithoutActions;
     },
   });
   return {

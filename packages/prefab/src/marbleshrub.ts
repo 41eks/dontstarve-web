@@ -16,7 +16,7 @@ import {
   MakeSnowCoveredPristine,
   RemovePhysicsColliders,
 } from './standardcomponents';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 
 export const MARBLESHRUB_ID = 'marbleshrub' as const;
@@ -89,7 +89,7 @@ export interface MarbleShrubSaveState {
   color: number;
 }
 
-export interface MarbleShrubWorld extends ToolMouseTargetWorld {
+export interface MarbleShrubWorld {
   scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab when the shrub is mined; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
@@ -245,7 +245,7 @@ export function marbleShrubPrefabs(
     assetOptions: { instancedAnimations: 'all', staticBillboard: true, colour: [1, 1, 1] },
     physics: { make: MakeObstaclePhysics, radius: PHYSICS_RADIUS },
     onSpawned: inst => {
-      new ToolMouseTarget(inst, world.handEquipment);
+      inst.CanMouseThrough = CanMouseThroughWithoutActions;
     },
   });
   return Object.fromEntries(MARBLESHRUB_SPAWN_IDS.map(prefab => [prefab, define(prefab)])) as Record<

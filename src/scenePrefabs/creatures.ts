@@ -73,7 +73,6 @@ export function registerMolehills(
     );
   };
   const habitat = createMoleHabitat({
-    handEquipment: inventory.handEquipment,
     itemSpecs: SAVE_CATALOG.items,
     getWatchWorldContent: worldState.getWatchWorldContent,
     cameraHeading: view.cameraHeading,
@@ -176,12 +175,8 @@ export function registerLightFlierFlowers(
   return habitat;
 }
 
-export function registerBeeQueenHives(
-  target: ScenePrefabTarget,
-  { worldState, inventory }: ScenePrefabInputs<'worldState' | 'inventory'>,
-) {
+export function registerBeeQueenHives(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, beeQueenHiveRegistration, {
-    handEquipment: inventory.handEquipment,
     scheduler: worldState.scheduler,
   });
 }

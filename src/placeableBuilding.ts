@@ -143,8 +143,8 @@ export class PlaceableBuildingPlacement implements PlayerPlacement {
     const { scene: _scene, ...rest } = world;
     const services = { ...rest, onContainerInteraction: onInteractionChange as WorldContext['onContainerInteraction'] };
     prefabs.register({
-      ...wardrobePrefabs(services),
-      ...campfirePrefabs(services),
+      ...wardrobePrefabs(),
+      ...campfirePrefabs(),
       ...nightLightPrefabs(services),
       ...pigHousePrefabs(services),
       ...rabbitHousePrefabs(services),

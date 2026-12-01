@@ -16,7 +16,7 @@ import { type EntityPersistData, structureHealth } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
 import { TILE_SIZE } from './tile';
-import { ToolMouseTarget } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { PrefabWorldContext } from './worldContext';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Deployable, type DeployMap } from '../../componets/src/deployable';
@@ -380,7 +380,7 @@ function MakeWallType(prefab: WallPrefabId, data: WallData, art: WallArt, world:
     // MakeObstaclePhysics(inst, .5); inst.Physics:SetDontRemoveOnSleep(true).
     physics: { make: (inst, radius) => MakeObstaclePhysics(inst, radius).SetDontRemoveOnSleep(true), radius: 0.5 },
     onSpawned: inst => {
-      new ToolMouseTarget(inst, world.handEquipment);
+      inst.CanMouseThrough = CanMouseThroughWithoutActions;
     },
   };
 

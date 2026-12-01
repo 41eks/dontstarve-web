@@ -215,7 +215,7 @@ function ShouldIncinerateItem(_inst: DragonflyFurnaceInstance, item: ItemEntity)
 export function dragonflyFurnacePrefabs(world: PrefabWorldContext) {
   return {
     [DRAGONFLY_FURNACE_ID]: {
-      ...buildingPrefab(declaration, 'dragonfly_furnace', 0.5, () => new DragonflyFurnaceInstance(world), world),
+      ...buildingPrefab(declaration, 'dragonfly_furnace', 0.5, () => new DragonflyFurnaceInstance(world)),
       // fn: MiniMapEntity:SetIcon("dragonfly_furnace.png").
       minimapIcon: 'dragonfly_furnace.png',
     },

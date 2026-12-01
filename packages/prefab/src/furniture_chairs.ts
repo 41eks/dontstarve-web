@@ -316,12 +316,8 @@ export function woodChairPrefabs(world: WoodChairWorld): {
 } {
   let chair: ReturnType<typeof AddChair> | undefined;
   return {
-    [WOOD_CHAIR_ID]: buildingPrefab(
-      declaration,
-      CONFIG.bank,
-      CONFIG.physicsRadius,
-      (_position, sprites) => (chair ??= AddChair(world, sprites)).fn(),
-      world,
+    [WOOD_CHAIR_ID]: buildingPrefab(declaration, CONFIG.bank, CONFIG.physicsRadius, (_position, sprites) =>
+      (chair ??= AddChair(world, sprites)).fn(),
     ),
   };
 }

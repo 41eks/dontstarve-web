@@ -516,7 +516,7 @@ export function rabbitHousePrefabs(world: PrefabWorldContext): {
   let house: ReturnType<typeof MakeRabbitHouse> | undefined;
   const fn = (_position: unknown, sprites: SpriteResources) => (house ??= MakeRabbitHouse(world, sprites)).fn();
   // The shared building's skins and spawn-time targets; its assets name one build archive, and the house needs two.
-  const { skins, onSpawned } = buildingPrefab(declaration, CONFIG.bank, undefined, fn, world);
+  const { skins, onSpawned } = buildingPrefab(declaration, CONFIG.bank, undefined, fn);
   return {
     [RABBITHOUSE_ID]: {
       fn,

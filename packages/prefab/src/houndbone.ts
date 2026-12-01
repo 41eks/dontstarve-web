@@ -7,7 +7,7 @@ import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper
 import { Workable } from '../../componets/src/workable';
 import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { WorldFx } from './world_fx';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 
@@ -22,7 +22,7 @@ export interface HoundboneSaveState {
   bonetype: number;
 }
 
-export interface HoundboneWorld extends ToolMouseTargetWorld {
+export interface HoundboneWorld {
   /** SpawnPrefab("collapse_small") and SetMaterial("rock") when the bone is hammered. */
   fx?: Pick<WorldFx, 'collapse'>;
   /** lootdropper:SpawnLootPrefab when the bone is hammered; the loot's display loads its art. */
@@ -95,7 +95,7 @@ export function houndbonePrefabs(
       assets: { animationArchive: 'hound_base.zip', buildArchives: ['hound_base.zip'], bank: 'houndbase' },
       assetOptions: { instancedAnimations: 'all' },
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

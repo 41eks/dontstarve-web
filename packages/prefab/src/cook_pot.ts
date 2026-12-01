@@ -258,7 +258,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): PrefabInstance
 export function cookPotPrefabs(world: PrefabWorldContext) {
   return {
     [COOK_POT_ID]: {
-      ...buildingPrefab(declaration, 'cook_pot', 0.5, (_position, sprites) => fn(world, sprites), world),
+      ...buildingPrefab(declaration, 'cook_pot', 0.5, (_position, sprites) => fn(world, sprites)),
       // cookpot_common: MiniMapEntity:SetIcon("cookpot.png").
       minimapIcon: 'cookpot.png',
     },

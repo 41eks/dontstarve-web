@@ -12,7 +12,7 @@ import { ROCK_AVOCADO_BUSH_ID } from './rock_avocado_bush';
 import { PlaySound } from './sound';
 import { DefaultBurntFn } from './standardcomponents';
 import { TILE_SIZE } from './tile';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 
 export const ROCK_AVOCADO_SAPLING_ID = 'rock_avocado_fruit_sprout_sapling' as const;
@@ -24,7 +24,7 @@ const SEED_GROWTH_SECONDS = 23 / 30;
 const BURN_TIME = 7.5;
 const BURN_FX_LEVEL = 2;
 
-export interface RockAvocadoSaplingWorld extends ToolMouseTargetWorld {
+export interface RockAvocadoSaplingWorld {
   scheduler: GameTimeScheduler;
   /** The fire art's owner, injected and disposed by the application. */
   fire: FireFxHost;
@@ -131,7 +131,7 @@ export function rockAvocadoSaplingPrefabs(
       assetOptions: { instancedAnimations: 'all', staticBillboard: true },
       minimapIcon: 'rock_avocado.png',
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };
