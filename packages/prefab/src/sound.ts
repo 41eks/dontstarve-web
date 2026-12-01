@@ -952,8 +952,8 @@ const sounds = {
   },
   'dontstarve/common/lightning_rod_craft': { bank: 'common', streams: [181], loop: false, volume: 0.5623413324356079 },
   // SGwormhole.lua → dontstarve.fev sounddefs 464 / 465 (teleportworm_open / _close, common file_index 285 / 284) and
-  // 1775 (teleportworm_idle_LP, sfx file_index 390), each + 1, with the events' volumes. The idle event's second
-  // sounddef (1776, the intermittent idle_brth_1..3) is not layered here.
+  // 1775 (teleportworm_idle_LP, sfx file_index 390), each + 1, with the events' volumes. The idle event's second layer,
+  // sounddef 1776, spawns one of teleportworm_idle_brth_1..3 (sfx file_index 391–393) every 1.6 s.
   'dontstarve/common/teleportworm/open': { bank: 'common', streams: [286], loop: false, volume: 0.5011872053146362 },
   'dontstarve/common/teleportworm/close': { bank: 'common', streams: [285], loop: false, volume: 0.5011872053146362 },
   'dontstarve/common/teleportworm/idle': {
@@ -962,6 +962,7 @@ const sounds = {
     loop: true,
     volume: 0.25118863582611084,
     fadeOut: 0.2,
+    layers: [{ bank: 'sfx', streams: [392, 393, 394], spawn: { minSeconds: 1.6, maxSeconds: 1.6, maxSpawned: 1 } }],
   },
   // chessjunk.lua OnRepaired → dontstarve.fev sounddefs 990 (rook_nightmare_rattle_10 / _8 / _9, chess file_index
   // 103 / 110 / 111) and 989 (chess_resurect, common file_index 161), each + 1.
