@@ -139,6 +139,11 @@ it('reanimates the item on the ground near a crazy, visible player, carrying its
     expect(s.bernies()).toEqual([]);
     // Held, it stops trying (topocket); dropped, it tries again a second later (toground).
     s.position.set(2, 0, 0);
+    item.setActive(false);
+    s.scheduler.advance(2);
+    expect(s.bernies()).toEqual([]);
+    item.setRotation(30);
+    item.setActive(true);
     expect(inventory.GiveItem(item)).toBe(true);
     s.scheduler.advance(2);
     expect(s.bernies()).toEqual([]);
@@ -151,6 +156,7 @@ it('reanimates the item on the ground near a crazy, visible player, carrying its
     const active = s.live(BERNIE_ACTIVE_ID);
     expect(active.skinId).toBe('bernie_cat_active');
     expect(active.position.toArray()).toEqual([0, 0, 0]);
+    expect(active.transform.rotation).toBeCloseTo(30);
     expect(['smallcreature', 'companion', 'soulless'].every(tag => active.hasTag(tag))).toBe(true);
   } finally {
     ground.dispose();
@@ -169,6 +175,7 @@ it('runs SGbernie: activates, idles, and sits back down as the item once no craz
       undefined,
       'bernie_dog_active',
     );
+    active.setRotation(45);
     expect(active.sg.stateName).toBe('activate');
     expect(active.sprite.currentAnimation).toBe('activate');
     // The crazy player keeps it up; without a Willow it never goes big.
@@ -185,6 +192,7 @@ it('runs SGbernie: activates, idles, and sits back down as the item once no craz
     s.scheduler.advance(length('bernie.zip', 'deactivate'));
     expect(active.isRemoved).toBe(true);
     expect(s.inactive.map(item => [item.skinId, item.position.toArray()])).toEqual([['bernie_dog', [1, 0, 1]]]);
+    expect(s.inactive[0]?.transform.rotation).toBeCloseTo(45);
   } finally {
     s.dispose();
   }
@@ -196,6 +204,7 @@ it('grows next to a crazy Willow, and the big Bernie deactivates straight back t
     s.tags.add('bernieowner');
     const active = s.prefabs.spawnAs(BernieInstance, BERNIE_ACTIVE_ID, new THREE.Vector3(1, 0, 0));
     active.components.health.SetPercent(0.5);
+    active.setRotation(60);
     // Busy while activating; the brain's first PriorityNode evaluation (scattered to 1.5 seconds) then goes big.
     s.scheduler.advance(1.5);
     expect(active.isRemoved).toBe(false);
@@ -203,6 +212,7 @@ it('grows next to a crazy Willow, and the big Bernie deactivates straight back t
     expect(active.isRemoved).toBe(true);
     const big = s.live(BERNIE_BIG_ID);
     expect(big.components.health.GetPercent()).toBe(0.5);
+    expect(big.transform.rotation).toBeCloseTo(60);
     expect(s.player.bigbernies).toEqual(new Set([big]));
     expect(big.bernieleader).toBe(s.player);
     expect(['largecreature', 'crazy', 'bigbernie'].every(tag => big.hasTag(tag))).toBe(true);
@@ -225,6 +235,22 @@ it('grows next to a crazy Willow, and the big Bernie deactivates straight back t
     expect(big.isRemoved).toBe(true);
     expect(s.player.bigbernies).toBeUndefined();
     expect(s.inactive).toHaveLength(1);
+  } finally {
+    s.dispose();
+  }
+});
+
+it('releases the player reservation if the new big Bernie is removed before its first brain update', () => {
+  const s = setup();
+  try {
+    s.tags.add('bernieowner');
+    s.prefabs.spawn(BERNIE_ACTIVE_ID, new THREE.Vector3(1, 0, 0));
+    s.scheduler.advance(1.54);
+    const big = s.live(BERNIE_BIG_ID);
+    expect(s.player.bigbernies).toEqual(new Set([big]));
+    big.remove();
+    expect(s.player.bigbernies).toBeUndefined();
+    expect(big.bernieleader).toBeUndefined();
   } finally {
     s.dispose();
   }
