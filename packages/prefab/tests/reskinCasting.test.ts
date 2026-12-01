@@ -130,7 +130,9 @@ it.each([undefined, 'reskin_tool_brush'])(
     for (let frame = 0; frame < 15; frame++) {
       effects.update(1 / 30);
     }
-    expect(object.children[0].quaternion.equals(quaternion)).toBe(true);
+    // The puff only plays its clip, so the shared batches draw it (a skin's shadow_dust is part of the appearance they
+    // share) and turn it to the camera in their shader.
+    expect(prefabDisplay(object)!.drawnInstanced).toBe(true);
     expect(effects.renderEntities).toHaveLength(1);
     effects.update(1 / 30);
     expect(effects.renderEntities).toEqual([]);

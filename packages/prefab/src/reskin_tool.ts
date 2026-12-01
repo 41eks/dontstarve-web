@@ -182,11 +182,15 @@ export class ReskinEffects {
     if (toolSkinId && !skinArchive) {
       throw new Error(`Unknown reskin tool skin: ${toolSkinId}`);
     }
-    const archive = this.sprites.archive({
-      animationArchive: 'reskin_tool_fx.zip',
-      bank: 'fx_shadow_dust',
-      buildArchives: ['reskin_tool_fx.zip', ...(skinArchive ? [skinArchive] : [])],
-    });
+    // The plain puff is drawn by the shared batches; a skinned tool's shadow_dust override makes its frame its own.
+    const archive = this.sprites.archive(
+      {
+        animationArchive: 'reskin_tool_fx.zip',
+        bank: 'fx_shadow_dust',
+        buildArchives: ['reskin_tool_fx.zip', ...(skinArchive ? [skinArchive] : [])],
+      },
+      { instancedAnimations: 'all' },
+    );
     const prefab = toolSkinId ? `explode_${toolSkinId.replace('_tool', '')}` : 'explode_reskin';
     const sprite = new SpriteState({ name: 'puff', held: true, billboard: true });
     const instance = new PrefabInstance(prefab, sprite);

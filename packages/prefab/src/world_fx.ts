@@ -268,6 +268,9 @@ function define(prefab: string, definition: FxDefinition, world: WorldFxWorld): 
       bank,
       multColour: [tint[0], tint[1], tint[2], opacity],
     },
+    // A one-shot that only plays its clip in the archive's tint is drawn by the shared batches; hidden layers make the
+    // frame the entity's own, which the batches cannot share.
+    ...(hideLayers ? {} : { assetOptions: { instancedAnimations: 'all' } as const }),
     targetable: false,
     alwaysActive: true,
     onSpawned: sound

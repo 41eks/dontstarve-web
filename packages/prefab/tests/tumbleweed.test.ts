@@ -250,6 +250,9 @@ it('rolls with the wind, stops for a long action and restarts, is picked for loo
     expect(lookupPrefabInstance(fx[0].object)!.persists).toBe(false);
     expect(fx[0].object.position.x).toBeCloseTo(weed.position.x);
     await settle();
+    // The break one-shot only plays its clip: the shared batches draw it.
+    await prefabDisplay(fx[0].object)!.artLoaded();
+    expect(prefabDisplay(fx[0].object)!.drawnInstanced).toBe(true);
     step(2);
     expect(manager.renderEntities).toHaveLength(0);
     expect(scene.children).toEqual([]);
