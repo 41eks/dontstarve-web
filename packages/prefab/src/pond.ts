@@ -13,6 +13,7 @@ import type * as CANNON from 'cannon-es';
 import { Fishable } from '../../componets/src/fishable';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { SlipperyFeetTarget } from '../../componets/src/slipperyfeettarget';
+import { WaterSource } from '../../componets/src/watersource';
 import { WILSON_RUN_SPEED } from '../../componets/src/slipperyfeet';
 import { COLLISION } from '../../componets/src/physicsState';
 import { MARSH_PLANT_ID } from './marsh_plant';
@@ -45,6 +46,7 @@ export interface PondWorld {
 
 interface PondComponents extends PrefabComponents {
   fishable?: Fishable;
+  watersource?: WaterSource<PondInstance>;
 }
 
 /** pond.lua's commonfn("") and pondfrog(): marsh_tile art, fishable pondfish, and frozen following snowlevel. */
@@ -74,6 +76,8 @@ export class PondInstance extends PrefabInstance<SpriteState, PondComponents> {
     const fishable = addComponent(this, 'fishable', Fishable, scheduler);
     fishable.AddFish(POND_FISH.prefab, POND_FISH.build);
     fishable.SetRespawnTime(FISH_RESPAWN_TIME);
+
+    addComponent(this, 'watersource', WaterSource<PondInstance>);
 
     this.onRemove(() => {
       this.stopSnowLevel?.();
@@ -159,6 +163,7 @@ export class PondInstance extends PrefabInstance<SpriteState, PondComponents> {
       this.physics.SetCollisionGroup(COLLISION.LAND_OCEAN_LIMITS);
       this.physics.SetCollisionMask(COLLISION.WORLD, COLLISION.ITEMS);
       this.DespawnPlants();
+      this.components.watersource!.available = false;
       const slipperyfeettarget = addComponent(this, 'slipperyfeettarget', SlipperyFeetTarget);
       slipperyfeettarget.SetSlipperyRate(slipperyRate);
     } else if (this.frozen) {
@@ -168,6 +173,7 @@ export class PondInstance extends PrefabInstance<SpriteState, PondComponents> {
       this.physics.SetCollisionGroup(COLLISION.OBSTACLES);
       this.physics.SetCollisionMask(COLLISION.ITEMS, COLLISION.CHARACTERS, COLLISION.GIANTS);
       this.SpawnPlants();
+      this.components.watersource!.available = true;
       removeComponent(this, 'slipperyfeettarget');
     } else if (this.frozen === undefined) {
       this.frozen = false;

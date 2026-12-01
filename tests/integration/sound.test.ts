@@ -39,10 +39,18 @@ async function setup() {
     connect: ReturnType<typeof vi.fn>;
     disconnect: ReturnType<typeof vi.fn>;
   }[] = [];
-  const gains: { gain: { value: number }; connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> }[] =
-    [];
+  const gains: {
+    gain: {
+      value: number;
+      setValueAtTime: ReturnType<typeof vi.fn>;
+      linearRampToValueAtTime: ReturnType<typeof vi.fn>;
+    };
+    connect: ReturnType<typeof vi.fn>;
+    disconnect: ReturnType<typeof vi.fn>;
+  }[] = [];
   const context = {
     state: 'suspended',
+    currentTime: 0,
     destination: {},
     resume: vi.fn(async () => {
       context.state = 'running';
@@ -52,7 +60,11 @@ async function setup() {
     }),
     decodeAudioData: vi.fn(async () => ({}) as AudioBuffer),
     createGain: vi.fn(() => {
-      const gain = { gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() };
+      const gain = {
+        gain: { value: 1, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() },
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+      };
       gains.push(gain);
       return gain;
     }),
@@ -257,6 +269,33 @@ describe('dwarf star source sounds', () => {
     expect(s.sources.slice(0, 2).every(source => source.disconnect.mock.calls.length === 1)).toBe(true);
     expect(s.sources.slice(2).every(source => source.stop.mock.calls.length === 0)).toBe(true);
     second.stop();
+  });
+
+  it('fades the pan flute over its event fade-out when stopped, and stops a sound without one at once', async () => {
+    const s = await setup();
+    const event = 'dontstarve/wilson/flute_LP';
+    await PreloadSounds(event, 'dontstarve/wilson/dig');
+    s.context.state = 'running';
+    s.context.currentTime = 12;
+    const flute = PlaySound(event);
+    const [source] = s.sources;
+    const gain = s.gains.at(-1)!;
+    flute.stop();
+    expect(flute.isPlaying()).toBe(false);
+    // FMOD stops the event over its 400 ms fade-out, so the sample's reverb tail dies away instead of being cut.
+    expect(gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0, 12.4);
+    expect(source.stop).toHaveBeenCalledWith(12.4);
+    expect(source.disconnect).not.toHaveBeenCalled();
+    source.onended!();
+    expect(source.disconnect).toHaveBeenCalledOnce();
+    expect(gain.disconnect).toHaveBeenCalledOnce();
+
+    const dig = PlaySound('dontstarve/wilson/dig');
+    const digSource = s.sources.at(-1)!;
+    dig.stop();
+    expect(digSource.stop).toHaveBeenCalledWith();
+    expect(digSource.disconnect).toHaveBeenCalledOnce();
+    expect(s.gains.at(-1)!.gain.linearRampToValueAtTime).not.toHaveBeenCalled();
   });
 
   it('does not reject preloading on audio failure and retries the failed event', async () => {

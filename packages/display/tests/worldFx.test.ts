@@ -110,6 +110,21 @@ it('draws a spawned fx in the shared batches, with the entity unturned at its fo
   }
 });
 
+it('keeps rendering when a mole move effect starts on a blank frame', async () => {
+  const scene = new THREE.Scene(),
+    fx = createTestWorldFx(scene);
+  try {
+    await spawned(fx, 'mole_move_fx');
+    expect(await renderBatches(scene)).toEqual([]);
+
+    fx.update(1 / 30, new THREE.Quaternion());
+    const batches = await renderBatches(scene);
+    expect(batches.reduce((count, mesh) => count + mesh.count, 0)).toBe(1);
+  } finally {
+    fx.dispose();
+  }
+});
+
 it('removes an fx at animover, or the frames its source waits after it', async () => {
   const scene = new THREE.Scene(),
     fx = createTestWorldFx(scene),

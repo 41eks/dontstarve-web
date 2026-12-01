@@ -349,14 +349,18 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
         entry.ready = entry.appearance;
       }
       const appearance = entry.ready;
-      if (!appearance) {
+      if (!appearance?.source) {
         continue;
       }
       // Whether an entity is drawn follows the tickingarea: a sleeping entity has released its entry.
       if (!entry.visual.visible) {
         continue;
       }
-      const { page: drawn, frame } = appearanceLocation(appearance, entry.frame);
+      const location = appearanceLocation(appearance, entry.frame);
+      if (!location) {
+        continue;
+      }
+      const { page: drawn, frame } = location;
       // Cull the whole assembled frame before sorting or uploading instances, retaining logical
       // playback and the cached atlas while the entity is outside the camera.
       const spatial = (entry.spatial ??= createSpriteSpatial(frame));
@@ -377,13 +381,12 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       }
       let page = pages.get(drawn);
       if (!page) {
-        const first = appearance.frames[0][0];
         pages.set(
           drawn,
           (page = {
             id: nextPageId++,
             page: drawn,
-            source: first.materials[first.image.sampler ?? 0],
+            source: appearance.source,
             members: [],
             entries: [],
             count: 0,

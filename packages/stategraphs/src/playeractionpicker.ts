@@ -182,7 +182,7 @@ export class PlayerActionPicker {
     return doer ? (this.pointspecialactionsfn?.(doer, pos, undefined, right) ?? []) : [];
   }
 
-  /** GetPointActions(position, useitem, true) for the active item; of its POINT entries only deployable is ported. */
+  /** GetPointActions(position, useitem, right) for the active item. */
   private activeItemPointActions(
     player: NonNullable<PlayerActionPicker['player']>,
     item: ItemEntity,
@@ -192,13 +192,21 @@ export class PlayerActionPicker {
       return [];
     }
     const placement = item.components.deployable?.GetPlacement(point, player.doer.Map) ?? { point };
-    return collectPointActions(item, player.doer, placement.point, true)
+    const drops: MouseActionCandidate[] = collectPointActions(item, player.doer, point, false)
+      .filter(action => action === 'DROP')
+      .map(action => ({
+        action: { action, doer: player.doer, invobject: item, pos: point },
+        button: 'left',
+        source: 'inventory',
+      }));
+    const deployments = collectPointActions(item, player.doer, placement.point, true)
       .filter(action => action === 'DEPLOY' || action === 'DEPLOY_TILEARRIVE')
       .map(action => ({
         action: { action, doer: player.doer, invobject: item, pos: placement.point, rotation: placement.rotation },
         button: 'right' as const,
         source: 'inventory' as const,
       }));
+    return [...drops, ...deployments];
   }
 
   /**

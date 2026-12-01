@@ -83,6 +83,7 @@ const steps = [
   step('creatures', 'registerStagehand'),
   step('plants', 'registerLivingTrees'),
   step('plants', 'registerEvergreens'),
+  step('plants', 'registerPineconeSaplings'),
   step('plants', 'registerDeciduousTrees'),
   step('plants', 'registerFarm', { args: 'target, services, farmMap' }),
   step('plants', 'registerMoonTrees'),

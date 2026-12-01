@@ -425,7 +425,7 @@ it('settles wetness on disposal and releases the source bridge and effect', asyn
   clock.dispose();
 });
 
-it('spawns/gives red_cap, bananapop and spoiled_food, replaces a perished ground cap and reloads freshness through c_save', async () => {
+it('spawns and gives perishable food, replaces a perished ground cap and reloads freshness through c_save', async () => {
   vi.stubGlobal(
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -463,19 +463,17 @@ it('spawns/gives red_cap, bananapop and spoiled_food, replaces a perished ground
   );
   let restored: ItemWorldFixture | undefined;
   try {
-    for (const id of ['red_cap', 'bananapop', 'spoiled_food']) {
-      expect((await executeDebugCommand(`c_spawn("${id}")`, inventory, prefab => registry.spawn(prefab))).ok).toBe(
-        true,
-      );
+    for (const id of ['red_cap', 'bonestew', 'spoiled_food']) {
+      const spawned = await executeDebugCommand(`c_spawn("${id}")`, inventory, prefab => registry.spawn(prefab));
+      expect(spawned.ok, `${id}: ${JSON.stringify(spawned)}`).toBe(true);
     }
     expect((await executeDebugCommand('c_give("red_cap", 2)', inventory)).ok).toBe(true);
     expect((await executeDebugCommand('c_give("spoiled_food", 1)', inventory)).ok).toBe(true);
-    expect((await executeDebugCommand('c_give("bananapop", 2)', inventory)).ok).toBe(true);
-    // preparedfoods.lua: bananapop perishes in PERISH_SUPERFAST (3 days).
-    const pop = manager.entities.get('spawn:bananapop')!;
-    expect(pop.components.perishable.timer.value).toEqual({ status: 'perishing', remainingSeconds: 3 * 480 });
+    expect((await executeDebugCommand('c_give("bonestew", 2)', inventory)).ok).toBe(true);
+    const stew = manager.entities.get('spawn:bonestew')!;
+    expect(stew.components.perishable.timer.value).toEqual({ status: 'perishing', remainingSeconds: 10 * 480 });
     world.advance(30);
-    pop.components.perishable.SetPercent(0.15);
+    stew.components.perishable.SetPercent(0.15);
     inventory.getEntity(inventorySlotAddress(2))!.components.perishable.SetPercent(0.8);
     const ground = manager.entities.get('spawn:red_cap')!;
     expect(ground.tile.value.freshnessPercent).toBeCloseTo(1 - 45 / PERISH_MED);
@@ -517,7 +515,7 @@ it('spawns/gives red_cap, bananapop and spoiled_food, replaces a perished ground
       inventory.getEntity(inventorySlotAddress(0))!.snapshot(),
     );
     expect(restoredInventory.get(inventorySlotAddress(1))).toMatchObject({ itemId: 'spoiled_food', count: 1 });
-    expect(restored.entities.get('spawn:bananapop')!.components.perishable.stage.value).toBe('spoiled');
+    expect(restored.entities.get('spawn:bonestew')!.components.perishable.stage.value).toBe('spoiled');
     expect(restoredInventory.getEntity(inventorySlotAddress(2))!.snapshot()).toEqual(
       inventory.getEntity(inventorySlotAddress(2))!.snapshot(),
     );

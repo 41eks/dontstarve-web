@@ -176,7 +176,7 @@ def main():
     # axe.lua: held swap builds, player_actions_axe's chop clips, and moontree.lua's chop petals.
     assets.update('anim/' + name + '.zip' for name in ['swap_axe', 'swap_goldenaxe', 'swap_glassaxe', 'player_actions_axe', 'tree_petal_fx', 'moon_tree'])
     # evergreens.lua normal build: split short/normal and tall/old banks, plus pine_needles_chop.
-    assets.update('anim/' + name + '.zip' for name in ['evergreen_new', 'evergreen_short_normal', 'evergreen_tall_old', 'pine_needles'])
+    assets.update('anim/' + name + '.zip' for name in ['evergreen_new', 'evergreen_new_2', 'evergreen_short_normal', 'evergreen_tall_old', 'pine_needles'])
     # deciduoustrees.lua / fx.lua: trunk, three size banks, seasonal swap_leaves builds and leaf FX.
     assets.update('anim/' + name + '.zip' for name in [
         'tree_leaf_trunk_build', 'tree_leaf_short', 'tree_leaf_normal', 'tree_leaf_tall',
@@ -362,6 +362,10 @@ def main():
     add('farm_hoe', 'quagmire_hoe', 'quagmire_hoe', 'idle', 'farm_hoe')
     add('golden_farm_hoe', 'goldenhoe', 'goldenhoe', 'idle', 'farm_hoe')
     assets.update(['anim/swap_goldenhoe.zip', 'anim/player_actions_till.zip'])
+    # wateringcan.lua MakeWateringCan("wateringcan"): its bank and build, the held swap_wateringcan, and SGwilson's pour
+    # state (water_pre / water) from player_actions_farming.
+    add('wateringcan', 'wateringcan', 'wateringcan', 'idle', 'wateringcan')
+    assets.update(['anim/swap_wateringcan.zip', 'anim/player_actions_farming.zip'])
     assets.add('levels/textures/Ground_noise_dirt.tex')
     for item in ['axe', 'goldenaxe', 'pickaxe', 'goldenpickaxe', 'shovel', 'goldenshovel']:
         source = 'pickaxe' if 'pickaxe' in item else 'shovel' if 'shovel' in item else 'axe'

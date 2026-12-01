@@ -21,7 +21,7 @@ import { TILE_SIZE } from './tile';
 /** The fire is attached only while the item burns, so it is always shown. */
 const SHOWN = readonlySignal(createSignal(true));
 
-// cutgrass.lua / log.lua / livinglog.lua / books.lua: MakeSmallBurnable(SMALL/MED_BURNTIME), MakeSmallPropagator.
+// Item prefabs use MakeSmallBurnable and MakeSmallPropagator unless specified below.
 export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   Record<
     string,
@@ -30,6 +30,7 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
       burnTimeVariance?: number;
       tags: readonly string[];
       fxLevel?: 2 | 3;
+      propagatorSize?: 'small' | 'medium';
       igniteSound?: SoundEventPath;
       loopSound?: SoundEventPath;
       explosive?: true;
@@ -37,6 +38,9 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   >
 > = {
   cutgrass: { burnTime: 30 * 0.25, tags: ['cattoy', 'renewable', 'cutgrass'] },
+  twigs: { burnTime: 30 * 0.25, tags: ['cattoy', 'renewable', 'oceanfishing_bobber', 'twigs'] },
+  beefalowool: { burnTime: 30 * 0.5, tags: ['cattoy'] },
+  charcoal: { burnTime: 30 * 0.5, tags: ['molebait'], fxLevel: 3, propagatorSize: 'medium' },
   log: { burnTime: 30 * 0.5, tags: ['log'] },
   livinglog: { burnTime: 30 * 0.5, tags: [], igniteSound: 'dontstarve/creatures/leif/livinglog_burn' }, // onignite scream.
   papyrus: { burnTime: 30 * 0.25, tags: ['cattoy', 'bookcabinet_item'] }, // papyrus.lua MakeSmallBurnable(SMALL_BURNTIME).
@@ -64,6 +68,7 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   book_silviculture: { burnTime: 30 * 0.5, tags: [] }, // books.lua tags belong to configureBookEntity.
   book_rain: { burnTime: 30 * 0.5, tags: [] },
   book_moon: { burnTime: 30 * 0.5, tags: [] },
+  wateringcan: { burnTime: 30 * 0.25, tags: [] }, // wateringcan.lua MakeSmallBurnable(inst): SMALL_BURNTIME.
 };
 const ASH_MAX_STACK = 40; // ash.lua: TUNING.STACK_SIZE_SMALLITEM
 
@@ -81,20 +86,26 @@ export class BurnableItemController {
 
   constructor(entity: ItemEntity) {
     this.entity = entity;
-    for (const tag of BURNABLE_ITEM_DEFINITIONS[entity.prefab].tags) {
+    const {
+      tags,
+      burnTime,
+      burnTimeVariance = 0,
+      propagatorSize = 'small',
+      explosive,
+    } = BURNABLE_ITEM_DEFINITIONS[entity.prefab];
+    for (const tag of tags) {
       entity.addTag(tag);
     }
     const scheduler = entity.components.perishable.scheduler;
     this.ownsClock = !scheduler;
     this.burnable = addComponent(entity, 'burnable', Burnable, scheduler);
-    const { burnTime, burnTimeVariance = 0, explosive } = BURNABLE_ITEM_DEFINITIONS[entity.prefab];
     this.burnable.SetBurnTime(burnTime + Math.random() * burnTimeVariance);
-    // MakeSmallPropagator; propagator.lua OnUpdate: TheSim:FindEntities(x, y, z, prop_range, nil, TARGET_CANT_TAGS).
+    // propagator.lua OnUpdate: TheSim:FindEntities(x, y, z, prop_range, nil, TARGET_CANT_TAGS).
     this.propagator = addComponent(
       entity,
       'propagator',
       Propagator,
-      'small',
+      propagatorSize,
       radius => entity.TheSim.FindEntities(entity.position, radius, undefined, PROPAGATOR_CANT_TAGS),
       TILE_SIZE / 4,
       scheduler,
@@ -247,7 +258,7 @@ export function bindBurnableItem(
   });
 }
 
-/** The MakeSmallBurnable items without a module of their own. */
+/** The burnable items without a module of their own. */
 export function burnableItemPrefabs(
   world: ItemPrefabWorld,
   exclude: readonly string[],

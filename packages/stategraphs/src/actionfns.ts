@@ -243,6 +243,17 @@ export const ACTION_FNS = {
   },
   ADDFUEL: { fn: addFuel },
   ADDWETFUEL: { fn: addFuel },
+  DROP: {
+    fn: act => {
+      const item = act.invobject,
+        inventory = playerDoer(act).components.inventory;
+      if (!item || !act.pos || !inventory.CanAccessItem(item) || item.components.equippable?.IsRestricted()) {
+        return false;
+      }
+      inventory.DropItem(item, act.pos);
+      return !inventory.CanAccessItem(item);
+    },
+  },
   DEPLOY: {
     // actions.lua ExtraDeployDist: a doer on land reaches a target it cannot walk onto. The projectile and
     // void branches and inst.extra_deploy_distance have no ported user.
@@ -260,15 +271,23 @@ export const ACTION_FNS = {
     },
     fn: deploy,
   },
-  DEPLOY_TILEARRIVE: {
-    fn: deploy,
-    // actions.lua CheckTileWithinRange: anywhere on the target's tile.
-    customarrivecheck: act => {
-      const center = snapToTileCenter(actionPoint(act)),
-        doer = playerDoer(act).position;
-      return Math.abs(center.x - doer.x) <= TILE_SIZE / 2 && Math.abs(center.z - doer.z) <= TILE_SIZE / 2;
+  DEPLOY_TILEARRIVE: { fn: deploy, customarrivecheck: checkTileWithinRange },
+  // The ocean point (FILL_OCEAN) and the filledprefab source check are not ported: no ported fillable has either.
+  FILL: {
+    fn: act => {
+      const target = act.target,
+        item = act.invobject;
+      const [source, filled] = target?.hasTag('watersource')
+        ? [target, item]
+        : item?.hasTag('watersource')
+          ? [item, target]
+          : [undefined, undefined];
+      return !!source && !!filled?.components.fillable?.Fill(source);
     },
   },
+  // actions.lua ExtraPourWaterDist.
+  POUR_WATER: { fn: pourWater, extra_arrive_dist: () => 1.5 * WORLD_SCALE },
+  POUR_WATER_GROUNDTILE: { fn: pourWater, customarrivecheck: checkTileWithinRange },
   PLANTSOIL: {
     fn: act => {
       const inventory = playerDoer(act).components.inventory;
@@ -554,6 +573,34 @@ export const ACTION_FNS = {
 
 /** The actions.lua actions whose fn is ported, which the player's controller can buffer. */
 export type PlayerActionId = keyof typeof ACTION_FNS;
+
+/** actions.lua CheckTileWithinRange: anywhere on the target's tile. */
+function checkTileWithinRange(act: PlayerAction): boolean {
+  const center = snapToTileCenter(actionPoint(act)),
+    doer = playerDoer(act).position;
+  return Math.abs(center.x - doer.x) <= TILE_SIZE / 2 && Math.abs(center.z - doer.z) <= TILE_SIZE / 2;
+}
+
+/**
+ * actions.lua POUR_WATER: an empty can fails (its OUT_OF_WATER reason is not announced); otherwise the water spreads
+ * around the target, or the point. The item mimic check is not ported.
+ */
+function pourWater(act: PlayerAction): boolean {
+  const item = act.invobject,
+    wateryprotection = item?.components.wateryprotection;
+  if (!item || item.isRemoved || !wateryprotection) {
+    return false;
+  }
+  if (item.components.finiteuses.GetUses() <= 0) {
+    return false;
+  }
+  if (act.target && !act.target.isRemoved) {
+    wateryprotection.SpreadProtection(act.target);
+  } else {
+    wateryprotection.SpreadProtectionAtPoint(actionPoint(act));
+  }
+  return true;
+}
 
 /** actions.lua ADDFUEL: detach one live item; return rejected fuel to the active stack or inventory. */
 function addFuel(act: PlayerAction): boolean {

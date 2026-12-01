@@ -27,6 +27,8 @@ export interface Appearance {
   composer?: RgbaSpriteAtlasComposer;
   pages?: RgbaSpriteAtlas[];
   parts?: InstancedPartTable;
+  /** The first visible part supplies the batch colour, even when the clip starts with a blank frame. */
+  source?: THREE.MeshBasicMaterial;
   /** Set once the appearance is drawn from `pages` or `parts`. */
   locations?: AppearanceLocation[];
   /** When no entity last showed or drew it (`releaseUnused`), while none does. */
@@ -60,10 +62,11 @@ export function appearancePageBytes(appearance: Appearance): number {
   return bytes;
 }
 
-/** The page and frame drawn for `frame` of a drawable appearance, holding its last frame past the end. */
-export function appearanceLocation(appearance: Appearance, frame: number): AppearanceLocation {
+/** Where a nonblank frame draws, holding the final frame past the end of its clip. */
+export function appearanceLocation(appearance: Appearance, frame: number): AppearanceLocation | undefined {
   const locations = appearance.locations!;
-  return locations[Math.min(frame, locations.length - 1)];
+  const index = Math.min(frame, locations.length - 1);
+  return appearance.frames[index]?.length ? locations[index] : undefined;
 }
 
 /** Releases an appearance's GPU resources, its pages' textures or its part table, adding them to `released`. */
@@ -136,6 +139,7 @@ export class InstancedSpriteAtlases {
         const parts = spritePerf('parts', animation.name, () => createInstancedPartTable(animation, resolve));
         if (parts && parts.composedBytes >= PART_TABLE_COMPOSED_BYTES) {
           appearance.parts = parts;
+          appearance.source = parts.source;
           appearance.locations = parts.frames.map(frame => ({ page: parts, frame }));
           this.composing.delete(appearance);
           if (performance.now() >= deadline) {
@@ -158,6 +162,8 @@ export class InstancedSpriteAtlases {
       if (pages) {
         appearance.pages = pages;
         appearance.composer = undefined;
+        const first = frames.find(sprites => sprites.length > 0)?.[0];
+        appearance.source = first?.materials[first.image.sampler ?? 0];
         appearance.locations = [];
         for (const atlas of pages) {
           for (const frame of atlas.frames) {

@@ -10,6 +10,7 @@ import { mushroomPlantRegistration } from '@dontstarve-web/prefab/mushroom_plant
 import { mushtreeRegistration } from '@dontstarve-web/prefab/mushtree';
 import { marbleShrubRegistration, MarbleShrubInstance } from '@dontstarve-web/prefab/marbleshrub';
 import { marbleBeanSaplingRegistration } from '@dontstarve-web/prefab/marblebean_sapling';
+import { pineconeSaplingRegistration } from '@dontstarve-web/prefab/pinecone_sapling';
 import { rockAvocadoSaplingRegistration } from '@dontstarve-web/prefab/rock_avocado_fruit_sprout_sapling';
 import { rockAvocadoBushRegistration } from '@dontstarve-web/prefab/rock_avocado_bush';
 import { berrybushRegistration } from '@dontstarve-web/prefab/berrybush';
@@ -26,7 +27,7 @@ import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import { SAVE_CATALOG } from '../save/catalog';
 import { deciduousRegistration } from '@dontstarve-web/prefab/deciduoustrees';
 import { livingTreeRegistration } from '@dontstarve-web/prefab/livingtree';
-import { evergreenRegistration } from '@dontstarve-web/prefab/evergreens';
+import { EvergreenInstance, evergreenRegistration } from '@dontstarve-web/prefab/evergreens';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 
@@ -349,6 +350,32 @@ export function registerEvergreens(
         position,
       );
     },
+  });
+}
+
+export function registerPineconeSaplings(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    inventory,
+    groundItems,
+    prefabFire,
+    turfMap,
+  }: ScenePrefabInputs<'worldState' | 'inventory' | 'groundItems' | 'prefabFire' | 'turfMap'>,
+) {
+  registerPrefabFamily(target, pineconeSaplingRegistration, {
+    handEquipment: inventory.handEquipment,
+    scheduler: worldState.scheduler,
+    fire: prefabFire,
+    spawnPrefab: (id, position) => target.prefabs.spawnAs(EvergreenInstance, id, position),
+    spawnGroundItem: groundItems.spawnGroundItem,
+    dropLoot: (items, position) => {
+      groundItems.flingLoot(
+        items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
+        position,
+      );
+    },
+    isOcean: position => turfMap.isOceanAtWorld(position),
   });
 }
 

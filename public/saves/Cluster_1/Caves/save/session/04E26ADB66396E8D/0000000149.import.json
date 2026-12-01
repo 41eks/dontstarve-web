@@ -483,6 +483,7 @@
   "entityWhitelist": [
     "glasscutter",
     "multitool_axe_pickaxe",
+    "wateringcan",
     "pigking",
     "moonbase",
     "researchlab",
@@ -533,6 +534,7 @@
     "archive_centipede_husk",
     "deciduoustree",
     "moon_tree",
+    "pinecone_sapling",
     "moonbutterfly_sapling",
     "rock_avocado_fruit_sprout_sapling",
     "fireflies",
@@ -721,6 +723,10 @@
     "multitool_axe_pickaxe": {
       "source": 3,
       "imported": 3
+    },
+    "wateringcan": {
+      "source": 0,
+      "imported": 0
     },
     "pigking": {
       "source": 0,
@@ -919,6 +925,10 @@
       "imported": 0
     },
     "moon_tree": {
+      "source": 0,
+      "imported": 0
+    },
+    "pinecone_sapling": {
       "source": 0,
       "imported": 0
     },

@@ -25,6 +25,11 @@ class R:
     def lbuf(s):
         n=s.u32(); b=s.d[s.p:s.p+n]; s.p+=n
         return b[:-1] if b.endswith(b'\0') else b
+def props(f):
+    """The event's volume and pitch (offset 16), and its fade-in / fade-out times in ms (offsets 132 / 136)."""
+    volume, pitch = struct.unpack_from('<2f', f.d, f.p + 16)
+    fade_in, fade_out = struct.unpack_from('<2I', f.d, f.p + 132)
+    return {'volume': volume, 'pitch_octaves': pitch, 'fade_in_ms': fade_in, 'fade_out_ms': fade_out}
 def parse(path, event_properties=False):
     f=R(open(path,'rb').read())
     for t in ('RIFF','LIST','PROJ','OBCT'): f.seek(t)
@@ -37,10 +42,10 @@ def parse(path, event_properties=False):
     def ev():
         t=f.u32()
         if t==16:
-            ni=f.u32(); properties[tuple(stack_idx+[ni])] = dict(zip(('volume', 'pitch_octaves'), struct.unpack_from('<2f', f.d, f.p + 16))); f.skip(160); num=f.u32(); di=f.u32(); f.skip(58); f.lbuf()
+            ni=f.u32(); properties[tuple(stack_idx+[ni])] = props(f); f.skip(160); num=f.u32(); di=f.u32(); f.skip(58); f.lbuf()
             events.append((stack_idx+[ni],[di]))
         elif t==8:
-            ni=f.u32(); properties[tuple(stack_idx+[ni])] = dict(zip(('volume', 'pitch_octaves'), struct.unpack_from('<2f', f.d, f.p + 16))); f.skip(160); nl=f.u32(); refs=[]
+            ni=f.u32(); properties[tuple(stack_idx+[ni])] = props(f); f.skip(160); nl=f.u32(); refs=[]
             for _ in range(nl):
                 f.skip(6); w=f.u32(); ns=w&0xffff; ne=w>>16
                 for _ in range(ns): refs.append(f.u16()); f.skip(56)

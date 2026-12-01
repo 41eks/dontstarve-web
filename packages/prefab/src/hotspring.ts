@@ -7,6 +7,7 @@ import { BathBombable } from '../../componets/src/bathbombable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Heater } from '../../componets/src/heater';
+import { WaterSource } from '../../componets/src/watersource';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { MakePondPhysics, WORLD_SCALE } from './standardcomponents';
 import type { WorldFx } from './world_fx';
@@ -45,7 +46,11 @@ export interface HotspringWorld {
  * its loot, the bathing pool, its sounds and inspectable's status are separate Lua branches that are not ported.
  */
 export class HotspringInstance extends PrefabInstance {
-  declare readonly components: PrefabInstance['components'] & { heater: Heater; bathbombable: BathBombable };
+  declare readonly components: PrefabInstance['components'] & {
+    heater: Heater;
+    bathbombable: BathBombable;
+    watersource: WaterSource<HotspringInstance>;
+  };
   readonly no_wet_prefix = true;
   _fx_task?: EntityTask;
   readonly world: HotspringWorld;
@@ -72,6 +77,8 @@ export class HotspringInstance extends PrefabInstance {
     const bathbombable = addComponent(this, 'bathbombable', BathBombable);
     bathbombable.SetOnBathBombedFn(() => OnBathBombed(this));
     addComponent(this, 'inspectable', Inspectable);
+    // Always available: TurnToGlassed / RemoveGlass, which take the water away, are not ported.
+    addComponent(this, 'watersource', WaterSource<HotspringInstance>);
 
     StartFx(this);
 

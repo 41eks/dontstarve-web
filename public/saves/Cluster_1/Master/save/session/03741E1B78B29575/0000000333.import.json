@@ -391,6 +391,7 @@
   "entityWhitelist": [
     "glasscutter",
     "multitool_axe_pickaxe",
+    "wateringcan",
     "pigking",
     "moonbase",
     "researchlab",
@@ -441,6 +442,7 @@
     "archive_centipede_husk",
     "deciduoustree",
     "moon_tree",
+    "pinecone_sapling",
     "moonbutterfly_sapling",
     "rock_avocado_fruit_sprout_sapling",
     "fireflies",
@@ -480,6 +482,7 @@
     "reeds",
     "livingtree",
     "evergreen",
+    "evergreen_sparse",
     "flower_cave",
     "flower_cave_double",
     "flower_cave_triple",
@@ -723,6 +726,10 @@
       "source": 0,
       "imported": 0
     },
+    "wateringcan": {
+      "source": 1,
+      "imported": 1
+    },
     "pigking": {
       "source": 1,
       "imported": 1
@@ -923,6 +930,10 @@
       "source": 174,
       "imported": 174
     },
+    "pinecone_sapling": {
+      "source": 1,
+      "imported": 1
+    },
     "moonbutterfly_sapling": {
       "source": 0,
       "imported": 0
@@ -1078,6 +1089,10 @@
     "evergreen": {
       "source": 2296,
       "imported": 2296
+    },
+    "evergreen_sparse": {
+      "source": 402,
+      "imported": 402
     },
     "flower_cave": {
       "source": 0,
@@ -2123,6 +2138,18 @@
         -193.731
       ],
       "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wateringcan_id_101685",
+      "prefab": "wateringcan",
+      "sourceIndex": 1,
+      "sourceId": 101685,
+      "sourcePosition": [
+        361.432,
+        0,
+        171.46
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
     },
     {
       "id": "dst_03741E1B78B29575_pigking_index_000001",
@@ -13193,6 +13220,18 @@
         467.93
       ],
       "sourceNode": "StaticLayoutIsland:HermitcrabIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pinecone_sapling_id_138950",
+      "prefab": "pinecone_sapling",
+      "sourceIndex": 1,
+      "sourceId": 138950,
+      "sourcePosition": [
+        -472.546,
+        0,
+        403.542
+      ],
+      "sourceNode": "For a nice walk:BG_71:BGForest"
     },
     {
       "id": "dst_03741E1B78B29575_fireflies_index_000001",
@@ -64217,6 +64256,4830 @@
         94
       ],
       "sourceNode": "For a nice walk:BG_65:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103719",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 1,
+      "sourceId": 103719,
+      "sourcePosition": [
+        -377.298,
+        0,
+        312.175
+      ],
+      "sourceNode": "For a nice walk:5:MandrakeHome"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103720",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 2,
+      "sourceId": 103720,
+      "sourcePosition": [
+        45.682,
+        0,
+        -201.834
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103721",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 3,
+      "sourceId": 103721,
+      "sourcePosition": [
+        -387.072,
+        0,
+        319.329
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103722",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 4,
+      "sourceId": 103722,
+      "sourcePosition": [
+        -400.193,
+        0,
+        436.872
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103723",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 5,
+      "sourceId": 103723,
+      "sourcePosition": [
+        70.625,
+        0,
+        -184.067
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103724",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 6,
+      "sourceId": 103724,
+      "sourcePosition": [
+        -351.697,
+        0,
+        329.877
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103725",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 7,
+      "sourceId": 103725,
+      "sourcePosition": [
+        -441.821,
+        0,
+        339.446
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103726",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 8,
+      "sourceId": 103726,
+      "sourcePosition": [
+        394.568,
+        0,
+        61.497
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103727",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 9,
+      "sourceId": 103727,
+      "sourcePosition": [
+        -392.996,
+        0,
+        315.492
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103728",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 10,
+      "sourceId": 103728,
+      "sourcePosition": [
+        -59.168,
+        0,
+        -189.521
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103729",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 11,
+      "sourceId": 103729,
+      "sourcePosition": [
+        424.7,
+        0,
+        -27.259
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103730",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 12,
+      "sourceId": 103730,
+      "sourcePosition": [
+        -370.123,
+        0,
+        320.45
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103731",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 13,
+      "sourceId": 103731,
+      "sourcePosition": [
+        -420.713,
+        0,
+        325.482
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103732",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 14,
+      "sourceId": 103732,
+      "sourcePosition": [
+        -365.882,
+        0,
+        323.404
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103733",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 15,
+      "sourceId": 103733,
+      "sourcePosition": [
+        -397.331,
+        0,
+        327.732
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103734",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 16,
+      "sourceId": 103734,
+      "sourcePosition": [
+        413.682,
+        0,
+        -43.018
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103735",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 17,
+      "sourceId": 103735,
+      "sourcePosition": [
+        -183.4,
+        0,
+        -352.71
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103736",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 18,
+      "sourceId": 103736,
+      "sourcePosition": [
+        44.5,
+        0,
+        119.44
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103737",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 19,
+      "sourceId": 103737,
+      "sourcePosition": [
+        -299.29,
+        0,
+        -468.5
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103738",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 20,
+      "sourceId": 103738,
+      "sourcePosition": [
+        72.163,
+        0,
+        -198.288
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103739",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 21,
+      "sourceId": 103739,
+      "sourcePosition": [
+        44.33,
+        0,
+        147.04
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103740",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 22,
+      "sourceId": 103740,
+      "sourcePosition": [
+        59.65,
+        0,
+        123.13
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103741",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 23,
+      "sourceId": 103741,
+      "sourcePosition": [
+        72.89,
+        0,
+        116.83
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103742",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 24,
+      "sourceId": 103742,
+      "sourcePosition": [
+        449.503,
+        0,
+        13.979
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103743",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 25,
+      "sourceId": 103743,
+      "sourcePosition": [
+        -204.307,
+        0,
+        -374.657
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103744",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 26,
+      "sourceId": 103744,
+      "sourcePosition": [
+        103.49,
+        0,
+        155.75
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103745",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 27,
+      "sourceId": 103745,
+      "sourcePosition": [
+        -202.851,
+        0,
+        -368.836
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103746",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 28,
+      "sourceId": 103746,
+      "sourcePosition": [
+        407.93,
+        0,
+        75.46
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103747",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 29,
+      "sourceId": 103747,
+      "sourcePosition": [
+        -311.704,
+        0,
+        421.522
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103748",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 30,
+      "sourceId": 103748,
+      "sourcePosition": [
+        404.76,
+        0,
+        56.33
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103749",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 31,
+      "sourceId": 103749,
+      "sourcePosition": [
+        -275.07,
+        0,
+        -440.56
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103750",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 32,
+      "sourceId": 103750,
+      "sourcePosition": [
+        455.37,
+        0,
+        -7.87
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103751",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 33,
+      "sourceId": 103751,
+      "sourcePosition": [
+        428.52,
+        0,
+        0.03
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103752",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 34,
+      "sourceId": 103752,
+      "sourcePosition": [
+        -324.31,
+        0,
+        399.06
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103753",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 35,
+      "sourceId": 103753,
+      "sourcePosition": [
+        76.52,
+        0,
+        115.16
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103754",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 36,
+      "sourceId": 103754,
+      "sourcePosition": [
+        449.307,
+        0,
+        -35.84
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103755",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 37,
+      "sourceId": 103755,
+      "sourcePosition": [
+        -325.518,
+        0,
+        394.208
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103756",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 38,
+      "sourceId": 103756,
+      "sourcePosition": [
+        -413.231,
+        0,
+        320.36
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103757",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 39,
+      "sourceId": 103757,
+      "sourcePosition": [
+        55.014,
+        0,
+        177.081
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103758",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 40,
+      "sourceId": 103758,
+      "sourcePosition": [
+        23.35,
+        0,
+        203.71
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103759",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 41,
+      "sourceId": 103759,
+      "sourcePosition": [
+        76.39,
+        0,
+        120.08
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103760",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 42,
+      "sourceId": 103760,
+      "sourcePosition": [
+        19.98,
+        0,
+        152.78
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103761",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 43,
+      "sourceId": 103761,
+      "sourcePosition": [
+        -451.275,
+        0,
+        360.223
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103762",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 44,
+      "sourceId": 103762,
+      "sourcePosition": [
+        56.71,
+        0,
+        139.46
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103763",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 45,
+      "sourceId": 103763,
+      "sourcePosition": [
+        92.01,
+        0,
+        176.13
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103764",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 46,
+      "sourceId": 103764,
+      "sourcePosition": [
+        35.88,
+        0,
+        159.91
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103765",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 47,
+      "sourceId": 103765,
+      "sourcePosition": [
+        31.01,
+        0,
+        220.87
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103766",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 48,
+      "sourceId": 103766,
+      "sourcePosition": [
+        67.2,
+        0,
+        124.29
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103767",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 49,
+      "sourceId": 103767,
+      "sourcePosition": [
+        31.54,
+        0,
+        164.5
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103768",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 50,
+      "sourceId": 103768,
+      "sourcePosition": [
+        5.263,
+        0,
+        204.275
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103769",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 51,
+      "sourceId": 103769,
+      "sourcePosition": [
+        60.91,
+        0,
+        156.75
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103770",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 52,
+      "sourceId": 103770,
+      "sourcePosition": [
+        63.63,
+        0,
+        135.2
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103771",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 53,
+      "sourceId": 103771,
+      "sourcePosition": [
+        455.91,
+        0,
+        -4.86
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103772",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 54,
+      "sourceId": 103772,
+      "sourcePosition": [
+        24.12,
+        0,
+        128.3
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103773",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 55,
+      "sourceId": 103773,
+      "sourcePosition": [
+        111.34,
+        0,
+        131.15
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103774",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 56,
+      "sourceId": 103774,
+      "sourcePosition": [
+        -431.76,
+        0,
+        331.861
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103775",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 57,
+      "sourceId": 103775,
+      "sourcePosition": [
+        99.4,
+        0,
+        172.58
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103776",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 58,
+      "sourceId": 103776,
+      "sourcePosition": [
+        87.99,
+        0,
+        151.74
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103777",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 59,
+      "sourceId": 103777,
+      "sourcePosition": [
+        59.4,
+        0,
+        196.6
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103778",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 60,
+      "sourceId": 103778,
+      "sourcePosition": [
+        -164.87,
+        0,
+        -408.23
+      ],
+      "sourceNode": "Dig that rock:BG_5:BGNoise"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103779",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 61,
+      "sourceId": 103779,
+      "sourcePosition": [
+        -179.25,
+        0,
+        -356.2
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103780",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 62,
+      "sourceId": 103780,
+      "sourcePosition": [
+        -331.027,
+        0,
+        327.461
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103781",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 63,
+      "sourceId": 103781,
+      "sourcePosition": [
+        43.55,
+        0,
+        187.06
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103782",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 64,
+      "sourceId": 103782,
+      "sourcePosition": [
+        -280.54,
+        0,
+        -456.08
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103783",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 65,
+      "sourceId": 103783,
+      "sourcePosition": [
+        -304.34,
+        0,
+        -439.09
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103784",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 66,
+      "sourceId": 103784,
+      "sourcePosition": [
+        -299.18,
+        0,
+        -431.81
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103785",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 67,
+      "sourceId": 103785,
+      "sourcePosition": [
+        -319.237,
+        0,
+        -456.492
+      ],
+      "sourceNode": "Dig that rock:BG_0:BGNoise"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103786",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 68,
+      "sourceId": 103786,
+      "sourcePosition": [
+        452.123,
+        0,
+        -43.004
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103787",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 69,
+      "sourceId": 103787,
+      "sourcePosition": [
+        60.69,
+        0,
+        -208.78
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103788",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 70,
+      "sourceId": 103788,
+      "sourcePosition": [
+        -64.13,
+        0,
+        -212.01
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103789",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 71,
+      "sourceId": 103789,
+      "sourcePosition": [
+        -60.74,
+        0,
+        -215.12
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103790",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 72,
+      "sourceId": 103790,
+      "sourcePosition": [
+        -48.56,
+        0,
+        -192.43
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103791",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 73,
+      "sourceId": 103791,
+      "sourcePosition": [
+        -296.3,
+        0,
+        -460.67
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103792",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 74,
+      "sourceId": 103792,
+      "sourcePosition": [
+        -327.96,
+        0,
+        391.86
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103793",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 75,
+      "sourceId": 103793,
+      "sourcePosition": [
+        -312.84,
+        0,
+        -440.02
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103794",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 76,
+      "sourceId": 103794,
+      "sourcePosition": [
+        -166.238,
+        0,
+        -402.68
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103795",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 77,
+      "sourceId": 103795,
+      "sourcePosition": [
+        444.34,
+        0,
+        -39.48
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103796",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 78,
+      "sourceId": 103796,
+      "sourcePosition": [
+        452.44,
+        0,
+        -35.01
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103797",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 79,
+      "sourceId": 103797,
+      "sourcePosition": [
+        -207.965,
+        0,
+        -381.651
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103798",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 80,
+      "sourceId": 103798,
+      "sourcePosition": [
+        443.93,
+        0,
+        -36.12
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103799",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 81,
+      "sourceId": 103799,
+      "sourcePosition": [
+        51.36,
+        0,
+        155.45
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103800",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 82,
+      "sourceId": 103800,
+      "sourcePosition": [
+        412.23,
+        0,
+        8.48
+      ],
+      "sourceNode": "Kill the spiders:2:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103801",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 83,
+      "sourceId": 103801,
+      "sourcePosition": [
+        424.93,
+        0,
+        76.83
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103802",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 84,
+      "sourceId": 103802,
+      "sourcePosition": [
+        407.89,
+        0,
+        84.09
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103803",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 85,
+      "sourceId": 103803,
+      "sourcePosition": [
+        423.29,
+        0,
+        80.03
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103804",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 86,
+      "sourceId": 103804,
+      "sourcePosition": [
+        452.86,
+        0,
+        16.95
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103805",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 87,
+      "sourceId": 103805,
+      "sourcePosition": [
+        59.78,
+        0,
+        112.03
+      ],
+      "sourceNode": "Beeeees!:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103806",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 88,
+      "sourceId": 103806,
+      "sourcePosition": [
+        35.76,
+        0,
+        215.7
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103807",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 89,
+      "sourceId": 103807,
+      "sourcePosition": [
+        415.661,
+        0,
+        -33.559
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103808",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 90,
+      "sourceId": 103808,
+      "sourcePosition": [
+        -444.357,
+        0,
+        350.863
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103809",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 91,
+      "sourceId": 103809,
+      "sourcePosition": [
+        -318.545,
+        0,
+        422.501
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103810",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 92,
+      "sourceId": 103810,
+      "sourcePosition": [
+        80.34,
+        0,
+        139.7
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103811",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 93,
+      "sourceId": 103811,
+      "sourcePosition": [
+        -195.297,
+        0,
+        -337.771
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103812",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 94,
+      "sourceId": 103812,
+      "sourcePosition": [
+        -275.96,
+        0,
+        -443.56
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103813",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 95,
+      "sourceId": 103813,
+      "sourcePosition": [
+        -356.14,
+        0,
+        325.298
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103814",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 96,
+      "sourceId": 103814,
+      "sourcePosition": [
+        -179.74,
+        0,
+        -371.76
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103815",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 97,
+      "sourceId": 103815,
+      "sourcePosition": [
+        103.64,
+        0,
+        188.56
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103816",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 98,
+      "sourceId": 103816,
+      "sourcePosition": [
+        99.28,
+        0,
+        120.05
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103817",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 99,
+      "sourceId": 103817,
+      "sourcePosition": [
+        50.581,
+        0,
+        -203.578
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103818",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 100,
+      "sourceId": 103818,
+      "sourcePosition": [
+        27.47,
+        0,
+        204.07
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103819",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 101,
+      "sourceId": 103819,
+      "sourcePosition": [
+        23.92,
+        0,
+        159.41
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103820",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 102,
+      "sourceId": 103820,
+      "sourcePosition": [
+        -328.71,
+        0,
+        396.62
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103821",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 103,
+      "sourceId": 103821,
+      "sourcePosition": [
+        382.394,
+        0,
+        76.819
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103822",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 104,
+      "sourceId": 103822,
+      "sourcePosition": [
+        -371.71,
+        0,
+        324.83
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103823",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 105,
+      "sourceId": 103823,
+      "sourcePosition": [
+        460.422,
+        0,
+        -17.839
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103824",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 106,
+      "sourceId": 103824,
+      "sourcePosition": [
+        435.04,
+        0,
+        4.28
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103825",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 107,
+      "sourceId": 103825,
+      "sourcePosition": [
+        -337.577,
+        0,
+        398.751
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103826",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 108,
+      "sourceId": 103826,
+      "sourcePosition": [
+        60.801,
+        0,
+        -221.932
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103827",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 109,
+      "sourceId": 103827,
+      "sourcePosition": [
+        71.08,
+        0,
+        148.9
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103828",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 110,
+      "sourceId": 103828,
+      "sourcePosition": [
+        52.52,
+        0,
+        182.639
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103829",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 111,
+      "sourceId": 103829,
+      "sourcePosition": [
+        424.61,
+        0,
+        -0.25
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103830",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 112,
+      "sourceId": 103830,
+      "sourcePosition": [
+        408.6,
+        0,
+        47.96
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103831",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 113,
+      "sourceId": 103831,
+      "sourcePosition": [
+        63.88,
+        0,
+        111.39
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103832",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 114,
+      "sourceId": 103832,
+      "sourcePosition": [
+        44.63,
+        0,
+        155.25
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103833",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 115,
+      "sourceId": 103833,
+      "sourcePosition": [
+        60.35,
+        0,
+        144.93
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103834",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 116,
+      "sourceId": 103834,
+      "sourcePosition": [
+        27.3,
+        0,
+        176.89
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103835",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 117,
+      "sourceId": 103835,
+      "sourcePosition": [
+        39.85,
+        0,
+        127.33
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103836",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 118,
+      "sourceId": 103836,
+      "sourcePosition": [
+        64.84,
+        0,
+        156.11
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103837",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 119,
+      "sourceId": 103837,
+      "sourcePosition": [
+        -180.33,
+        0,
+        -391.79
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103838",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 120,
+      "sourceId": 103838,
+      "sourcePosition": [
+        -63.48,
+        0,
+        -215.13
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103839",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 121,
+      "sourceId": 103839,
+      "sourcePosition": [
+        80.36,
+        0,
+        183.26
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103840",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 122,
+      "sourceId": 103840,
+      "sourcePosition": [
+        92.84,
+        0,
+        188.02
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103841",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 123,
+      "sourceId": 103841,
+      "sourcePosition": [
+        -308.55,
+        0,
+        -435.53
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103842",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 124,
+      "sourceId": 103842,
+      "sourcePosition": [
+        -424.211,
+        0,
+        328.948
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103843",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 125,
+      "sourceId": 103843,
+      "sourcePosition": [
+        -444.268,
+        0,
+        354.654
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103844",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 126,
+      "sourceId": 103844,
+      "sourcePosition": [
+        36.957,
+        0,
+        187.785
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103845",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 127,
+      "sourceId": 103845,
+      "sourcePosition": [
+        -332.393,
+        0,
+        331.221
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103846",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 128,
+      "sourceId": 103846,
+      "sourcePosition": [
+        412.22,
+        0,
+        52.44
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103847",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 129,
+      "sourceId": 103847,
+      "sourcePosition": [
+        -420.194,
+        0,
+        429.774
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103848",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 130,
+      "sourceId": 103848,
+      "sourcePosition": [
+        -367.64,
+        0,
+        336.479
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103849",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 131,
+      "sourceId": 103849,
+      "sourcePosition": [
+        63.334,
+        0,
+        -186.139
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103850",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 132,
+      "sourceId": 103850,
+      "sourcePosition": [
+        79.087,
+        0,
+        -202.295
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103851",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 133,
+      "sourceId": 103851,
+      "sourcePosition": [
+        429.187,
+        0,
+        -52.855
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103852",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 134,
+      "sourceId": 103852,
+      "sourcePosition": [
+        -213.807,
+        0,
+        -365.541
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103853",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 135,
+      "sourceId": 103853,
+      "sourcePosition": [
+        42.516,
+        0,
+        -217.833
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103854",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 136,
+      "sourceId": 103854,
+      "sourcePosition": [
+        418.595,
+        0,
+        -34.308
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103855",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 137,
+      "sourceId": 103855,
+      "sourcePosition": [
+        416.197,
+        0,
+        -51.631
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103856",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 138,
+      "sourceId": 103856,
+      "sourcePosition": [
+        427.56,
+        0,
+        4.98
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103857",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 139,
+      "sourceId": 103857,
+      "sourcePosition": [
+        455.85,
+        0,
+        -0.77
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103858",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 140,
+      "sourceId": 103858,
+      "sourcePosition": [
+        445.743,
+        0,
+        -52.352
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103859",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 141,
+      "sourceId": 103859,
+      "sourcePosition": [
+        -289.756,
+        0,
+        -430.354
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103860",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 142,
+      "sourceId": 103860,
+      "sourcePosition": [
+        -194.563,
+        0,
+        -341.493
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103861",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 143,
+      "sourceId": 103861,
+      "sourcePosition": [
+        -400.23,
+        0,
+        455.53
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103862",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 144,
+      "sourceId": 103862,
+      "sourcePosition": [
+        458.346,
+        0,
+        5.867
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103863",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 145,
+      "sourceId": 103863,
+      "sourcePosition": [
+        445.493,
+        0,
+        -47.358
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103864",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 146,
+      "sourceId": 103864,
+      "sourcePosition": [
+        -46.768,
+        0,
+        -221.816
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103865",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 147,
+      "sourceId": 103865,
+      "sourcePosition": [
+        -44.212,
+        0,
+        -208.051
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103866",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 148,
+      "sourceId": 103866,
+      "sourcePosition": [
+        -308.28,
+        0,
+        -451.28
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103867",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 149,
+      "sourceId": 103867,
+      "sourcePosition": [
+        45.777,
+        0,
+        184.741
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103868",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 150,
+      "sourceId": 103868,
+      "sourcePosition": [
+        -327.65,
+        0,
+        403.19
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103869",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 151,
+      "sourceId": 103869,
+      "sourcePosition": [
+        387.82,
+        0,
+        71.42
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103870",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 152,
+      "sourceId": 103870,
+      "sourcePosition": [
+        -332.69,
+        0,
+        395.27
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103871",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 153,
+      "sourceId": 103871,
+      "sourcePosition": [
+        72.71,
+        0,
+        119.97
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103872",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 154,
+      "sourceId": 103872,
+      "sourcePosition": [
+        12.09,
+        0,
+        180.11
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103873",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 155,
+      "sourceId": 103873,
+      "sourcePosition": [
+        31.7,
+        0,
+        216.13
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103874",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 156,
+      "sourceId": 103874,
+      "sourcePosition": [
+        55.06,
+        0,
+        167.03
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103875",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 157,
+      "sourceId": 103875,
+      "sourcePosition": [
+        75.46,
+        0,
+        183.8
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103876",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 158,
+      "sourceId": 103876,
+      "sourcePosition": [
+        111.81,
+        0,
+        128.47
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103877",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 159,
+      "sourceId": 103877,
+      "sourcePosition": [
+        107.51,
+        0,
+        127.84
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103878",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 160,
+      "sourceId": 103878,
+      "sourcePosition": [
+        87.85,
+        0,
+        160.28
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103879",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 161,
+      "sourceId": 103879,
+      "sourcePosition": [
+        84.09,
+        0,
+        115.75
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103880",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 162,
+      "sourceId": 103880,
+      "sourcePosition": [
+        83.61,
+        0,
+        159.03
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103881",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 163,
+      "sourceId": 103881,
+      "sourcePosition": [
+        71.32,
+        0,
+        180.53
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103882",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 164,
+      "sourceId": 103882,
+      "sourcePosition": [
+        60.23,
+        0,
+        203.08
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103883",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 165,
+      "sourceId": 103883,
+      "sourcePosition": [
+        88.39,
+        0,
+        171.16
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103884",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 166,
+      "sourceId": 103884,
+      "sourcePosition": [
+        100.58,
+        0,
+        147.59
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103885",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 167,
+      "sourceId": 103885,
+      "sourcePosition": [
+        -208.5,
+        0,
+        -340.47
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103886",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 168,
+      "sourceId": 103886,
+      "sourcePosition": [
+        -208.8,
+        0,
+        -343.32
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103887",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 169,
+      "sourceId": 103887,
+      "sourcePosition": [
+        -188.77,
+        0,
+        -384.21
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103888",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 170,
+      "sourceId": 103888,
+      "sourcePosition": [
+        -300.46,
+        0,
+        -448.77
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103889",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 171,
+      "sourceId": 103889,
+      "sourcePosition": [
+        -304.34,
+        0,
+        -467.37
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103890",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 172,
+      "sourceId": 103890,
+      "sourcePosition": [
+        -64.14,
+        0,
+        -208.59
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103891",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 173,
+      "sourceId": 103891,
+      "sourcePosition": [
+        56,
+        0,
+        148.1
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103892",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 174,
+      "sourceId": 103892,
+      "sourcePosition": [
+        -323.607,
+        0,
+        411.565
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103893",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 175,
+      "sourceId": 103893,
+      "sourcePosition": [
+        399.37,
+        0,
+        16.82
+      ],
+      "sourceNode": "Kill the spiders:2:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103894",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 176,
+      "sourceId": 103894,
+      "sourcePosition": [
+        424.07,
+        0,
+        72.09
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103895",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 177,
+      "sourceId": 103895,
+      "sourcePosition": [
+        -292.13,
+        0,
+        -464.9
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103896",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 178,
+      "sourceId": 103896,
+      "sourcePosition": [
+        -368.39,
+        0,
+        328.26
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103897",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 179,
+      "sourceId": 103897,
+      "sourcePosition": [
+        32.76,
+        0,
+        172.74
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103898",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 180,
+      "sourceId": 103898,
+      "sourcePosition": [
+        39.39,
+        0,
+        124.59
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103899",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 181,
+      "sourceId": 103899,
+      "sourcePosition": [
+        -408.35,
+        0,
+        311.51
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103900",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 182,
+      "sourceId": 103900,
+      "sourcePosition": [
+        431.87,
+        0,
+        -11.19
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103901",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 183,
+      "sourceId": 103901,
+      "sourcePosition": [
+        -399.92,
+        0,
+        311.1
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103902",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 184,
+      "sourceId": 103902,
+      "sourcePosition": [
+        -404,
+        0,
+        320.22
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103903",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 185,
+      "sourceId": 103903,
+      "sourcePosition": [
+        -400.24,
+        0,
+        324.5
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103904",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 186,
+      "sourceId": 103904,
+      "sourcePosition": [
+        447.64,
+        0,
+        19.62
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103905",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 187,
+      "sourceId": 103905,
+      "sourcePosition": [
+        415.07,
+        0,
+        0.34
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103906",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 188,
+      "sourceId": 103906,
+      "sourcePosition": [
+        448.978,
+        0,
+        23.579
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103907",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 189,
+      "sourceId": 103907,
+      "sourcePosition": [
+        -410.517,
+        0,
+        436.916
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103908",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 190,
+      "sourceId": 103908,
+      "sourcePosition": [
+        -197.967,
+        0,
+        -334.366
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103909",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 191,
+      "sourceId": 103909,
+      "sourcePosition": [
+        -204.329,
+        0,
+        -359.958
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103910",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 192,
+      "sourceId": 103910,
+      "sourcePosition": [
+        72.4,
+        0,
+        139.95
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103911",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 193,
+      "sourceId": 103911,
+      "sourcePosition": [
+        99.91,
+        0,
+        128.11
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103912",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 194,
+      "sourceId": 103912,
+      "sourcePosition": [
+        -200.037,
+        0,
+        -382.724
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103913",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 195,
+      "sourceId": 103913,
+      "sourcePosition": [
+        64.582,
+        0,
+        -229.28
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103914",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 196,
+      "sourceId": 103914,
+      "sourcePosition": [
+        47.992,
+        0,
+        -211.564
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103915",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 197,
+      "sourceId": 103915,
+      "sourcePosition": [
+        -320.874,
+        0,
+        -448.055
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103916",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 198,
+      "sourceId": 103916,
+      "sourcePosition": [
+        -397.096,
+        0,
+        305.567
+      ],
+      "sourceNode": "For a nice walk:5:MandrakeHome"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103917",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 199,
+      "sourceId": 103917,
+      "sourcePosition": [
+        -428.17,
+        0,
+        328.38
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103918",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 200,
+      "sourceId": 103918,
+      "sourcePosition": [
+        -296.34,
+        0,
+        -435.07
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103919",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 201,
+      "sourceId": 103919,
+      "sourcePosition": [
+        -360.46,
+        0,
+        332.95
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103920",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 202,
+      "sourceId": 103920,
+      "sourcePosition": [
+        75.55,
+        0,
+        180.88
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103921",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 203,
+      "sourceId": 103921,
+      "sourcePosition": [
+        428.69,
+        0,
+        -12.8
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103922",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 204,
+      "sourceId": 103922,
+      "sourcePosition": [
+        -169.716,
+        0,
+        -401.838
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103923",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 205,
+      "sourceId": 103923,
+      "sourcePosition": [
+        -316.12,
+        0,
+        412.91
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103924",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 206,
+      "sourceId": 103924,
+      "sourcePosition": [
+        399.33,
+        0,
+        75.35
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103925",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 207,
+      "sourceId": 103925,
+      "sourcePosition": [
+        427.29,
+        0,
+        72.54
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103926",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 208,
+      "sourceId": 103926,
+      "sourcePosition": [
+        -315.23,
+        0,
+        415.22
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103927",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 209,
+      "sourceId": 103927,
+      "sourcePosition": [
+        412.79,
+        0,
+        47.54
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103928",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 210,
+      "sourceId": 103928,
+      "sourcePosition": [
+        56.88,
+        0,
+        152.82
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103929",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 211,
+      "sourceId": 103929,
+      "sourcePosition": [
+        35.68,
+        0,
+        147.44
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103930",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 212,
+      "sourceId": 103930,
+      "sourcePosition": [
+        8.65,
+        0,
+        160.36
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103931",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 213,
+      "sourceId": 103931,
+      "sourcePosition": [
+        56.97,
+        0,
+        132.3
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103932",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 214,
+      "sourceId": 103932,
+      "sourcePosition": [
+        20.09,
+        0,
+        148.6
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103933",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 215,
+      "sourceId": 103933,
+      "sourcePosition": [
+        44.06,
+        0,
+        160.61
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103934",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 216,
+      "sourceId": 103934,
+      "sourcePosition": [
+        47.03,
+        0,
+        119.59
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103935",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 217,
+      "sourceId": 103935,
+      "sourcePosition": [
+        -412.68,
+        0,
+        315.39
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103936",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 218,
+      "sourceId": 103936,
+      "sourcePosition": [
+        28.2,
+        0,
+        144.72
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103937",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 219,
+      "sourceId": 103937,
+      "sourcePosition": [
+        48.52,
+        0,
+        143.83
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103938",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 220,
+      "sourceId": 103938,
+      "sourcePosition": [
+        63.37,
+        0,
+        139.66
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103939",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 221,
+      "sourceId": 103939,
+      "sourcePosition": [
+        8.76,
+        0,
+        152.31
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103940",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 222,
+      "sourceId": 103940,
+      "sourcePosition": [
+        71.4,
+        0,
+        112.61
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103941",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 223,
+      "sourceId": 103941,
+      "sourcePosition": [
+        68.26,
+        0,
+        111.01
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103942",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 224,
+      "sourceId": 103942,
+      "sourcePosition": [
+        451.258,
+        0,
+        -48.041
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103943",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 225,
+      "sourceId": 103943,
+      "sourcePosition": [
+        15.58,
+        0,
+        152.44
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103944",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 226,
+      "sourceId": 103944,
+      "sourcePosition": [
+        12.97,
+        0,
+        135.39
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103945",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 227,
+      "sourceId": 103945,
+      "sourcePosition": [
+        404.42,
+        0,
+        63.12
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103946",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 228,
+      "sourceId": 103946,
+      "sourcePosition": [
+        23.68,
+        0,
+        171.84
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103947",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 229,
+      "sourceId": 103947,
+      "sourcePosition": [
+        12.61,
+        0,
+        207.44
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103948",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 230,
+      "sourceId": 103948,
+      "sourcePosition": [
+        -443.876,
+        0,
+        342.878
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103949",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 231,
+      "sourceId": 103949,
+      "sourcePosition": [
+        -316.438,
+        0,
+        419.913
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103950",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 232,
+      "sourceId": 103950,
+      "sourcePosition": [
+        31.81,
+        0,
+        211.02
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103951",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 233,
+      "sourceId": 103951,
+      "sourcePosition": [
+        10.567,
+        0,
+        176.2
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103952",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 234,
+      "sourceId": 103952,
+      "sourcePosition": [
+        23.75,
+        0,
+        140.64
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103953",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 235,
+      "sourceId": 103953,
+      "sourcePosition": [
+        -307.29,
+        0,
+        -444.99
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103954",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 236,
+      "sourceId": 103954,
+      "sourcePosition": [
+        7.45,
+        0,
+        168.04
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103955",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 237,
+      "sourceId": 103955,
+      "sourcePosition": [
+        -394.952,
+        0,
+        307.735
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103956",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 238,
+      "sourceId": 103956,
+      "sourcePosition": [
+        48.27,
+        0,
+        163.52
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103957",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 239,
+      "sourceId": 103957,
+      "sourcePosition": [
+        16.89,
+        0,
+        144.71
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103958",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 240,
+      "sourceId": 103958,
+      "sourcePosition": [
+        -413.448,
+        0,
+        447.675
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103959",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 241,
+      "sourceId": 103959,
+      "sourcePosition": [
+        20.65,
+        0,
+        212.42
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103960",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 242,
+      "sourceId": 103960,
+      "sourcePosition": [
+        -191.33,
+        0,
+        -360.14
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103961",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 243,
+      "sourceId": 103961,
+      "sourcePosition": [
+        24.73,
+        0,
+        183.37
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103962",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 244,
+      "sourceId": 103962,
+      "sourcePosition": [
+        -449.385,
+        0,
+        355.594
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103963",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 245,
+      "sourceId": 103963,
+      "sourcePosition": [
+        36.61,
+        0,
+        123.07
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103964",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 246,
+      "sourceId": 103964,
+      "sourcePosition": [
+        -191.08,
+        0,
+        -383.6
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103965",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 247,
+      "sourceId": 103965,
+      "sourcePosition": [
+        -355.535,
+        0,
+        328.75
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103966",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 248,
+      "sourceId": 103966,
+      "sourcePosition": [
+        87.18,
+        0,
+        187.9
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103967",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 249,
+      "sourceId": 103967,
+      "sourcePosition": [
+        100.76,
+        0,
+        155.77
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103968",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 250,
+      "sourceId": 103968,
+      "sourcePosition": [
+        -50.544,
+        0,
+        -232.148
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103969",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 251,
+      "sourceId": 103969,
+      "sourcePosition": [
+        75.58,
+        0,
+        176.43
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103970",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 252,
+      "sourceId": 103970,
+      "sourcePosition": [
+        28.76,
+        0,
+        171.6
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103971",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 253,
+      "sourceId": 103971,
+      "sourcePosition": [
+        423.04,
+        0,
+        -4.45
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103972",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 254,
+      "sourceId": 103972,
+      "sourcePosition": [
+        72.62,
+        0,
+        204.12
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103973",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 255,
+      "sourceId": 103973,
+      "sourcePosition": [
+        438.597,
+        0,
+        -27.496
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103974",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 256,
+      "sourceId": 103974,
+      "sourcePosition": [
+        23.68,
+        0,
+        212.53
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103975",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 257,
+      "sourceId": 103975,
+      "sourcePosition": [
+        95.14,
+        0,
+        132.45
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103976",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 258,
+      "sourceId": 103976,
+      "sourcePosition": [
+        51.43,
+        0,
+        140.72
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103977",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 259,
+      "sourceId": 103977,
+      "sourcePosition": [
+        48.93,
+        0,
+        203.92
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103978",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 260,
+      "sourceId": 103978,
+      "sourcePosition": [
+        48.55,
+        0,
+        132.9
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103979",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 261,
+      "sourceId": 103979,
+      "sourcePosition": [
+        -388.217,
+        0,
+        315.496
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103980",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 262,
+      "sourceId": 103980,
+      "sourcePosition": [
+        31.87,
+        0,
+        148.87
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103981",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 263,
+      "sourceId": 103981,
+      "sourcePosition": [
+        12.24,
+        0,
+        155.11
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103982",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 264,
+      "sourceId": 103982,
+      "sourcePosition": [
+        24.7,
+        0,
+        175.79
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103983",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 265,
+      "sourceId": 103983,
+      "sourcePosition": [
+        52.3,
+        0,
+        160.95
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103984",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 266,
+      "sourceId": 103984,
+      "sourcePosition": [
+        19.56,
+        0,
+        175.84
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103985",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 267,
+      "sourceId": 103985,
+      "sourcePosition": [
+        32.05,
+        0,
+        139.2
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103986",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 268,
+      "sourceId": 103986,
+      "sourcePosition": [
+        48.93,
+        0,
+        127.06
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103987",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 269,
+      "sourceId": 103987,
+      "sourcePosition": [
+        93.061,
+        0,
+        116.477
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103988",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 270,
+      "sourceId": 103988,
+      "sourcePosition": [
+        27.74,
+        0,
+        148.11
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103989",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 271,
+      "sourceId": 103989,
+      "sourcePosition": [
+        100.6,
+        0,
+        203.39
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103990",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 272,
+      "sourceId": 103990,
+      "sourcePosition": [
+        80.39,
+        0,
+        155.78
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103991",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 273,
+      "sourceId": 103991,
+      "sourcePosition": [
+        79.48,
+        0,
+        128.34
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103992",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 274,
+      "sourceId": 103992,
+      "sourcePosition": [
+        79.76,
+        0,
+        115.31
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103993",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 275,
+      "sourceId": 103993,
+      "sourcePosition": [
+        55.79,
+        0,
+        124.1
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103994",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 276,
+      "sourceId": 103994,
+      "sourcePosition": [
+        100.97,
+        0,
+        192.26
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103995",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 277,
+      "sourceId": 103995,
+      "sourcePosition": [
+        -403.9,
+        0,
+        307.21
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103996",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 278,
+      "sourceId": 103996,
+      "sourcePosition": [
+        99.18,
+        0,
+        140.12
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103997",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 279,
+      "sourceId": 103997,
+      "sourcePosition": [
+        108.69,
+        0,
+        124.28
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103998",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 280,
+      "sourceId": 103998,
+      "sourcePosition": [
+        55.81,
+        0,
+        203.73
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_103999",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 281,
+      "sourceId": 103999,
+      "sourcePosition": [
+        107.38,
+        0,
+        176.49
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104000",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 282,
+      "sourceId": 104000,
+      "sourcePosition": [
+        104.76,
+        0,
+        139.44
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104001",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 283,
+      "sourceId": 104001,
+      "sourcePosition": [
+        83.02,
+        0,
+        135.35
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104002",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 284,
+      "sourceId": 104002,
+      "sourcePosition": [
+        36.83,
+        0,
+        143.92
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104003",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 285,
+      "sourceId": 104003,
+      "sourcePosition": [
+        108.19,
+        0,
+        159.37
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104004",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 286,
+      "sourceId": 104004,
+      "sourcePosition": [
+        107.95,
+        0,
+        152.5
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104005",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 287,
+      "sourceId": 104005,
+      "sourcePosition": [
+        -404.64,
+        0,
+        324.48
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104006",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 288,
+      "sourceId": 104006,
+      "sourcePosition": [
+        459.57,
+        0,
+        -11.76
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104007",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 289,
+      "sourceId": 104007,
+      "sourcePosition": [
+        16.54,
+        0,
+        180.5
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104008",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 290,
+      "sourceId": 104008,
+      "sourcePosition": [
+        -355.075,
+        0,
+        319.632
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104009",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 291,
+      "sourceId": 104009,
+      "sourcePosition": [
+        444.55,
+        0,
+        -16.61
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104010",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 292,
+      "sourceId": 104010,
+      "sourcePosition": [
+        91.46,
+        0,
+        147.27
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104011",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 293,
+      "sourceId": 104011,
+      "sourcePosition": [
+        95.34,
+        0,
+        180.79
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104012",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 294,
+      "sourceId": 104012,
+      "sourcePosition": [
+        95.78,
+        0,
+        192.36
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104013",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 295,
+      "sourceId": 104013,
+      "sourcePosition": [
+        103.88,
+        0,
+        128.86
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104014",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 296,
+      "sourceId": 104014,
+      "sourcePosition": [
+        72.27,
+        0,
+        199.8
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104015",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 297,
+      "sourceId": 104015,
+      "sourcePosition": [
+        75.96,
+        0,
+        128.95
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104016",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 298,
+      "sourceId": 104016,
+      "sourcePosition": [
+        91.03,
+        0,
+        160.18
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104017",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 299,
+      "sourceId": 104017,
+      "sourcePosition": [
+        -168.33,
+        0,
+        -396
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104018",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 300,
+      "sourceId": 104018,
+      "sourcePosition": [
+        -179.87,
+        0,
+        -396.41
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104019",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 301,
+      "sourceId": 104019,
+      "sourcePosition": [
+        -179.28,
+        0,
+        -360.76
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104020",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 302,
+      "sourceId": 104020,
+      "sourcePosition": [
+        -203.64,
+        0,
+        -344.94
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104021",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 303,
+      "sourceId": 104021,
+      "sourcePosition": [
+        -188.15,
+        0,
+        -372.46
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104022",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 304,
+      "sourceId": 104022,
+      "sourcePosition": [
+        -200.33,
+        0,
+        -343.15
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104023",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 305,
+      "sourceId": 104023,
+      "sourcePosition": [
+        -187.85,
+        0,
+        -367.41
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104024",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 306,
+      "sourceId": 104024,
+      "sourcePosition": [
+        -179.9,
+        0,
+        -363.41
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104025",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 307,
+      "sourceId": 104025,
+      "sourcePosition": [
+        -180.18,
+        0,
+        -388.08
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104026",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 308,
+      "sourceId": 104026,
+      "sourcePosition": [
+        -191.3,
+        0,
+        -392.95
+      ],
+      "sourceNode": "Dig that rock:4:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104027",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 309,
+      "sourceId": 104027,
+      "sourcePosition": [
+        -204.03,
+        0,
+        -383.51
+      ],
+      "sourceNode": "Dig that rock:4:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104028",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 310,
+      "sourceId": 104028,
+      "sourcePosition": [
+        448.222,
+        0,
+        -50.644
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104029",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 311,
+      "sourceId": 104029,
+      "sourcePosition": [
+        -175.38,
+        0,
+        -372
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104030",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 312,
+      "sourceId": 104030,
+      "sourcePosition": [
+        -303.09,
+        0,
+        -444.99
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104031",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 313,
+      "sourceId": 104031,
+      "sourcePosition": [
+        -175.17,
+        0,
+        -396.27
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104032",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 314,
+      "sourceId": 104032,
+      "sourcePosition": [
+        30.46,
+        0,
+        195.581
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104033",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 315,
+      "sourceId": 104033,
+      "sourcePosition": [
+        81.27,
+        0,
+        204.158
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104034",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 316,
+      "sourceId": 104034,
+      "sourcePosition": [
+        16.647,
+        0,
+        130.968
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104035",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 317,
+      "sourceId": 104035,
+      "sourcePosition": [
+        -292.55,
+        0,
+        -431.59
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104036",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 318,
+      "sourceId": 104036,
+      "sourcePosition": [
+        -320.97,
+        0,
+        419.272
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104037",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 319,
+      "sourceId": 104037,
+      "sourcePosition": [
+        -359.53,
+        0,
+        328.94
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104038",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 320,
+      "sourceId": 104038,
+      "sourcePosition": [
+        13.401,
+        0,
+        191.861
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104039",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 321,
+      "sourceId": 104039,
+      "sourcePosition": [
+        -331.861,
+        0,
+        400.494
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104040",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 322,
+      "sourceId": 104040,
+      "sourcePosition": [
+        -303.97,
+        0,
+        -463.97
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104041",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 323,
+      "sourceId": 104041,
+      "sourcePosition": [
+        -214.032,
+        0,
+        -376.985
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104042",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 324,
+      "sourceId": 104042,
+      "sourcePosition": [
+        -311.74,
+        0,
+        -471.53
+      ],
+      "sourceNode": "Dig that rock:BG_0:BGNoise"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104043",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 325,
+      "sourceId": 104043,
+      "sourcePosition": [
+        -275.21,
+        0,
+        -459.85
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104044",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 326,
+      "sourceId": 104044,
+      "sourcePosition": [
+        428.71,
+        0,
+        -4.14
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104045",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 327,
+      "sourceId": 104045,
+      "sourcePosition": [
+        424.51,
+        0,
+        12.95
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104046",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 328,
+      "sourceId": 104046,
+      "sourcePosition": [
+        68.41,
+        0,
+        -176.38
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104047",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 329,
+      "sourceId": 104047,
+      "sourcePosition": [
+        451.45,
+        0,
+        -26.428
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104048",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 330,
+      "sourceId": 104048,
+      "sourcePosition": [
+        -403.548,
+        0,
+        440.579
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104049",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 331,
+      "sourceId": 104049,
+      "sourcePosition": [
+        56.38,
+        0,
+        -223.56
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104050",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 332,
+      "sourceId": 104050,
+      "sourcePosition": [
+        52.24,
+        0,
+        -228.84
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104051",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 333,
+      "sourceId": 104051,
+      "sourcePosition": [
+        91.31,
+        0,
+        172.4
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104052",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 334,
+      "sourceId": 104052,
+      "sourcePosition": [
+        430.96,
+        0,
+        55.572
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104053",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 335,
+      "sourceId": 104053,
+      "sourcePosition": [
+        71.27,
+        0,
+        163.7
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104054",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 336,
+      "sourceId": 104054,
+      "sourcePosition": [
+        -404.93,
+        0,
+        311.85
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104055",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 337,
+      "sourceId": 104055,
+      "sourcePosition": [
+        30.209,
+        0,
+        123.111
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104056",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 338,
+      "sourceId": 104056,
+      "sourcePosition": [
+        64.99,
+        0,
+        116.77
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104057",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 339,
+      "sourceId": 104057,
+      "sourcePosition": [
+        -307.887,
+        0,
+        -475.313
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104058",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 340,
+      "sourceId": 104058,
+      "sourcePosition": [
+        -52.25,
+        0,
+        -228.88
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104059",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 341,
+      "sourceId": 104059,
+      "sourcePosition": [
+        76.6,
+        0,
+        171.3
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104060",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 342,
+      "sourceId": 104060,
+      "sourcePosition": [
+        95.08,
+        0,
+        135.85
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104061",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 343,
+      "sourceId": 104061,
+      "sourcePosition": [
+        -414.498,
+        0,
+        433.891
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104062",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 344,
+      "sourceId": 104062,
+      "sourcePosition": [
+        96.19,
+        0,
+        164.41
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104063",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 345,
+      "sourceId": 104063,
+      "sourcePosition": [
+        -68.81,
+        0,
+        -199.95
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104064",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 346,
+      "sourceId": 104064,
+      "sourcePosition": [
+        -179.04,
+        0,
+        -379.15
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104065",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 347,
+      "sourceId": 104065,
+      "sourcePosition": [
+        -67.07,
+        0,
+        -212.1
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104066",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 348,
+      "sourceId": 104066,
+      "sourcePosition": [
+        -60.82,
+        0,
+        -192.34
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104067",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 349,
+      "sourceId": 104067,
+      "sourcePosition": [
+        -64.98,
+        0,
+        -192.53
+      ],
+      "sourceNode": "Make a pick:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104068",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 350,
+      "sourceId": 104068,
+      "sourcePosition": [
+        439.991,
+        0,
+        -44.965
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104069",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 351,
+      "sourceId": 104069,
+      "sourcePosition": [
+        28.08,
+        0,
+        160.15
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104070",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 352,
+      "sourceId": 104070,
+      "sourcePosition": [
+        443.32,
+        0,
+        -27.83
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104071",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 353,
+      "sourceId": 104071,
+      "sourcePosition": [
+        -279.32,
+        0,
+        -452.36
+      ],
+      "sourceNode": "Dig that rock:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104072",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 354,
+      "sourceId": 104072,
+      "sourcePosition": [
+        8.99,
+        0,
+        139.312
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104073",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 355,
+      "sourceId": 104073,
+      "sourcePosition": [
+        96.612,
+        0,
+        202.538
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104074",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 356,
+      "sourceId": 104074,
+      "sourcePosition": [
+        -402.963,
+        0,
+        457.192
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104075",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 357,
+      "sourceId": 104075,
+      "sourcePosition": [
+        438.455,
+        0,
+        -38.471
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104076",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 358,
+      "sourceId": 104076,
+      "sourcePosition": [
+        95.69,
+        0,
+        139.73
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104077",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 359,
+      "sourceId": 104077,
+      "sourcePosition": [
+        432.67,
+        0,
+        -0.99
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104078",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 360,
+      "sourceId": 104078,
+      "sourcePosition": [
+        44.25,
+        0,
+        204.89
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104079",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 361,
+      "sourceId": 104079,
+      "sourcePosition": [
+        6.293,
+        0,
+        197.381
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104080",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 362,
+      "sourceId": 104080,
+      "sourcePosition": [
+        -383.192,
+        0,
+        317.584
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104081",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 363,
+      "sourceId": 104081,
+      "sourcePosition": [
+        31.19,
+        0,
+        168.86
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104082",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 364,
+      "sourceId": 104082,
+      "sourcePosition": [
+        19.49,
+        0,
+        159.31
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104083",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 365,
+      "sourceId": 104083,
+      "sourcePosition": [
+        451.71,
+        0,
+        -15.58
+      ],
+      "sourceNode": "Kill the spiders:4:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104084",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 366,
+      "sourceId": 104084,
+      "sourcePosition": [
+        -320.819,
+        0,
+        409.431
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104085",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 367,
+      "sourceId": 104085,
+      "sourcePosition": [
+        15.16,
+        0,
+        203.89
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104086",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 368,
+      "sourceId": 104086,
+      "sourcePosition": [
+        40.02,
+        0,
+        203.78
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104087",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 369,
+      "sourceId": 104087,
+      "sourcePosition": [
+        64.19,
+        0,
+        132.65
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104088",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 370,
+      "sourceId": 104088,
+      "sourcePosition": [
+        48.848,
+        0,
+        178.45
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104089",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 371,
+      "sourceId": 104089,
+      "sourcePosition": [
+        48.62,
+        0,
+        167.56
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104090",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 372,
+      "sourceId": 104090,
+      "sourcePosition": [
+        48,
+        0,
+        199.49
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104091",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 373,
+      "sourceId": 104091,
+      "sourcePosition": [
+        99.18,
+        0,
+        160.35
+      ],
+      "sourceNode": "Forest hunters:0:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104092",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 374,
+      "sourceId": 104092,
+      "sourcePosition": [
+        -418.082,
+        0,
+        437.49
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104093",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 375,
+      "sourceId": 104093,
+      "sourcePosition": [
+        -188.37,
+        0,
+        -380.08
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104094",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 376,
+      "sourceId": 104094,
+      "sourcePosition": [
+        36.5,
+        0,
+        172.32
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104095",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 377,
+      "sourceId": 104095,
+      "sourcePosition": [
+        39.1,
+        0,
+        167.56
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104096",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 378,
+      "sourceId": 104096,
+      "sourcePosition": [
+        -405.681,
+        0,
+        436.057
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104097",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 379,
+      "sourceId": 104097,
+      "sourcePosition": [
+        -184.36,
+        0,
+        -391.17
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104098",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 380,
+      "sourceId": 104098,
+      "sourcePosition": [
+        -204.857,
+        0,
+        -364.595
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104099",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 381,
+      "sourceId": 104099,
+      "sourcePosition": [
+        -449.922,
+        0,
+        348.62
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104100",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 382,
+      "sourceId": 104100,
+      "sourcePosition": [
+        -322.976,
+        0,
+        423.852
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104101",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 383,
+      "sourceId": 104101,
+      "sourcePosition": [
+        -342.421,
+        0,
+        403.804
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104102",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 384,
+      "sourceId": 104102,
+      "sourcePosition": [
+        413.527,
+        0,
+        -39.167
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104103",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 385,
+      "sourceId": 104103,
+      "sourcePosition": [
+        87.551,
+        0,
+        -193.788
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104104",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 386,
+      "sourceId": 104104,
+      "sourcePosition": [
+        -324.239,
+        0,
+        420.609
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104105",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 387,
+      "sourceId": 104105,
+      "sourcePosition": [
+        -441.778,
+        0,
+        362.257
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104106",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 388,
+      "sourceId": 104106,
+      "sourcePosition": [
+        74.768,
+        0,
+        -182.497
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104107",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 389,
+      "sourceId": 104107,
+      "sourcePosition": [
+        -339.683,
+        0,
+        395.588
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104108",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 390,
+      "sourceId": 104108,
+      "sourcePosition": [
+        439.979,
+        0,
+        -54.019
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104109",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 391,
+      "sourceId": 104109,
+      "sourcePosition": [
+        423.738,
+        0,
+        -50.344
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104110",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 392,
+      "sourceId": 104110,
+      "sourcePosition": [
+        -407.935,
+        0,
+        445.307
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104111",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 393,
+      "sourceId": 104111,
+      "sourcePosition": [
+        420.599,
+        0,
+        -49.259
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104112",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 394,
+      "sourceId": 104112,
+      "sourcePosition": [
+        -428.426,
+        0,
+        331.638
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104113",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 395,
+      "sourceId": 104113,
+      "sourcePosition": [
+        -393.56,
+        0,
+        326.593
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104114",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 396,
+      "sourceId": 104114,
+      "sourcePosition": [
+        433.817,
+        0,
+        -26.029
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104115",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 397,
+      "sourceId": 104115,
+      "sourcePosition": [
+        75.502,
+        0,
+        -230.601
+      ],
+      "sourceNode": "Killer bees!:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104116",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 398,
+      "sourceId": 104116,
+      "sourcePosition": [
+        -405.449,
+        0,
+        432.064
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104117",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 399,
+      "sourceId": 104117,
+      "sourcePosition": [
+        -188.09,
+        0,
+        -352.75
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104118",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 400,
+      "sourceId": 104118,
+      "sourcePosition": [
+        40.69,
+        0,
+        151.36
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104119",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 401,
+      "sourceId": 104119,
+      "sourcePosition": [
+        -319.78,
+        0,
+        404.54
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_evergreen_sparse_id_104120",
+      "prefab": "evergreen_sparse",
+      "sourceIndex": 402,
+      "sourceId": 104120,
+      "sourcePosition": [
+        444.87,
+        0,
+        -24.9
+      ],
+      "sourceNode": "Kill the spiders:5:CrappyDeepForest"
     },
     {
       "id": "dst_03741E1B78B29575_houndbone_id_111348",

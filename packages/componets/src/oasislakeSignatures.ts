@@ -3,7 +3,3 @@
 export class Oasis {
   constructor(_inst: object) {}
 }
-/** watersource.lua; its `available` setter (the watersource tag) is not ported, so the prefab adds the tag itself as in fn. */
-export class WaterSource {
-  constructor(_inst: object) {}
-}

@@ -5,6 +5,7 @@ import { configureMoleBaitEntity } from '../packages/prefab/src/molebait';
 import { configureRockAvocadoFruitEntity } from '../packages/prefab/src/rock_avocado_fruit';
 import { configureButterflyEntity, configureMoonButterflyEntity } from '../packages/prefab/src/butterfly';
 import { configurePlantableEntity } from '@dontstarve-web/prefab/plantables';
+import { configurePineconeEntity } from '@dontstarve-web/prefab/pinecone_sapling';
 import { configureDockKitEntity } from '@dontstarve-web/prefab/dock_kit';
 import { configureMarbleBeanEntity } from '@dontstarve-web/prefab/marblebean_sapling';
 import { configureWallItemEntity } from '@dontstarve-web/prefab/walls';
@@ -67,6 +68,7 @@ function withTradable(
     configureFoodEntity(entity);
     configureMoleBaitEntity(entity);
     configurePlantableEntity(entity);
+    configurePineconeEntity(entity);
     configureRockAvocadoFruitEntity(entity);
     configureDockKitEntity(entity);
     configureFarmPlowItemEntity(entity);
@@ -130,15 +132,16 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                             ? configureMoonrockNugget
                                             : itemId === ICE_ID
                                               ? configureIceEntity
-                                              : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                ? configureBurnableItemEntity
-                                                : handEquipment
-                                                  ? configureEquipmentEntity
+                                              : handEquipment
+                                                ? configureEquipmentEntity
+                                                : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                  ? configureBurnableItemEntity
                                                   : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(handEquipment?.maxUses === undefined ? {} : { maxUses: handEquipment.maxUses }),
           ...(handEquipment?.useStep === undefined ? {} : { useStep: handEquipment.useStep }),
+          ...(handEquipment?.keepsDepleted ? { keepsDepleted: true as const } : {}),
           ...(itemId === 'backpack'
             ? { equippable: 'body', canGoInContainer: false, containerSlots: BACKPACK_SLOT_COUNT }
             : {}),

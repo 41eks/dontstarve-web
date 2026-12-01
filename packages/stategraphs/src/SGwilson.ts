@@ -18,7 +18,7 @@ import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import type { InventoryStore } from '../../inventory/src';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
-import { WORLD_SCALE } from '../../prefab/src/tile';
+import { snapToTileCenter, WORLD_SCALE } from '../../prefab/src/tile';
 import { clockstate } from '@dontstarve-web/signals';
 import { GetString } from '../../componets/src/stringutil';
 import { ghostActionHandlers, ghostStates } from './SGwilsonghost.ts';
@@ -47,6 +47,7 @@ export type WilsonStateName =
   | 'doshortaction'
   | 'dolongaction'
   | 'till_start'
+  | 'pour'
   | 'till'
   | 'dig_start'
   | 'dig'
@@ -128,6 +129,8 @@ export type WilsonAnimationKey =
   | 'till_pre'
   | 'till_loop'
   | 'till_pst'
+  | 'water_pre'
+  | 'water'
   | 'build_pre'
   | 'build_loop'
   | 'build_pst'
@@ -289,6 +292,8 @@ export interface WilsonStateInst {
     readonly combat?: WilsonCombat;
   };
   PushEvent(name: string, data?: unknown): void;
+  /** inst.Transform:SetRotation(inst:GetAngleToPoint(x, y, z)). */
+  ForceFacePoint(point: { readonly x: number; readonly y: number; readonly z: number }): void;
   /** inst:Hide() / inst:Show() / inst.entity:IsVisible(). */
   Hide(): void;
   Show(): void;
@@ -373,6 +378,8 @@ export interface WilsonStateMem {
   onstartblinking: () => void;
   onstopblinking: () => void;
   endbusy: boolean;
+  /** pour: the can is empty, so no water shows and no sound plays. */
+  nosound: boolean;
 }
 
 /** The data GoToState passes the states that read it. */
@@ -1726,6 +1733,46 @@ const states: WilsonState[] = [
       }),
     ],
   }),
+  // SGwilson.lua pour: the watering can's pour, facing the tile of a point. An empty can pours no water and makes no
+  // sound; playercontroller.lastheldaction, which keeps a held action buffered on exit, is not ported.
+  State({
+    name: 'pour',
+    tags: ['doing', 'busy'],
+    onenter: inst => {
+      const entity = inst.context.entity;
+      entity.locomotor?.stop();
+      inst.context.playClips([clip('water_pre'), clip('water')]);
+      entity.AnimState.Show('water');
+      const action = inst.context.getBufferedAction();
+      inst.statemem.action = action;
+      if (action) {
+        if (action.pos) {
+          const tile = snapToTileCenter(action.pos);
+          entity.ForceFacePoint({ x: tile.x, y: 0, z: tile.z });
+        }
+        if ((action.invobject?.components.finiteuses.GetUses() ?? 1) <= 0) {
+          entity.AnimState.Hide('water');
+          inst.statemem.nosound = true;
+        }
+      }
+      inst.setTimeout(26 * FRAMES);
+    },
+    timeline: [
+      TimeEvent(4 * FRAMES, inst => inst.removeStateTag('busy')),
+      TimeEvent(5 * FRAMES, inst => {
+        if (!inst.statemem.nosound) {
+          inst.context.entity.SoundEmitter.PlaySound('farming/common/watering_can/use');
+        }
+      }),
+      TimeEvent(24 * FRAMES, inst => inst.context.performBufferedAction()),
+    ],
+    ontimeout: inst => inst.goToState('idle', true),
+    onexit: inst => {
+      if (inst.context.getBufferedAction() === inst.statemem.action) {
+        inst.context.clearBufferedAction();
+      }
+    },
+  }),
   State({
     name: 'dolongaction',
     tags: ['doing', 'busy', 'nodangle', 'keep_pocket_rummage'],
@@ -2286,6 +2333,11 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
     return 'castspell';
   }),
   ActionHandler('TILL', 'till_start'),
+  ActionHandler('FILL', 'dolongaction'),
+  ActionHandler('POUR_WATER', (_inst, action) => (action.invobject?.hasTag('wateringcan') ? 'pour' : 'dolongaction')),
+  ActionHandler('POUR_WATER_GROUNDTILE', (_inst, action) =>
+    action.invobject?.hasTag('wateringcan') ? 'pour' : 'dolongaction',
+  ),
   // simplebook (cookbook_open) and aspiring_bookworm (book_peruse) readers are not ported.
   ActionHandler('READ', 'book'),
   // Only the flute branch of SGwilson's PLAY handler is ported.

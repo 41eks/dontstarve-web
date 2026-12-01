@@ -31,6 +31,8 @@ export interface InventoryItemSpec {
   maxUses?: number;
   /** Smallest saved durability increment; golden tools consume fractional source uses. */
   useStep?: number;
+  /** finiteuses without an onfinished (wateringcan.lua): the item is kept with no uses left. */
+  keepsDepleted?: true;
   /** Prefab-owned component initialization, applied to each inventory/world inst. */
   configureEntity?: (entity: import('./entity').ItemEntity) => void;
   /** armor:InitCondition amount; bounds a saved armor condition. */

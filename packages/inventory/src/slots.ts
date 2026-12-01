@@ -43,6 +43,7 @@ const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
   nightsword: 1,
   glasscutter: 1,
   multitool_axe_pickaxe: 1,
+  wateringcan: 1,
   pickaxe: 1,
   goldenpickaxe: 1,
   axe: 1,

@@ -1,6 +1,14 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-01 补充 `evergreen_sparse`。原版 `prefabs/evergreens.lua` 用 `tree(name, "sparse", stage)` 注册四个世界 ID。`c_spawn("evergreen_sparse")` 随机选 1～3 阶段，`evergreen_sparse_short`、`evergreen_sparse_normal`、`evergreen_sparse_tall` 指定阶段，`SetPrefabName` 将四者统一为 `evergreen_sparse` 入档。没有 `inventoryitem`，`c_give("evergreen_sparse")` 会拒绝。`c_save()` 保存位置、阶段、树桩／烧毁状态、腐朽计时和月雹积层。最新源档地表导入 402/402，洞穴 0/0。
+
+2026-12-01 补充 `pinecone_sapling`。原版 `prefabs/planted_tree.lua:183` 用 `sapling_fn` 注册世界实体，支持 `c_spawn("pinecone_sapling")`，构造函数没有 `inventoryitem`，所以 `c_give("pinecone_sapling")` 会拒绝。松果可用 `c_give("pinecone", count)` 入栏，在光标槽右键部署成幼苗。`c_save()` 保留幼苗的位置、ID 和 `timer.grow` 的剩余时间、初始时长、暂停状态。最新源档地表导入 1/1，洞穴 0/0。
+
+2026-12-01 补齐普通锅料理。`prefabs/preparedfoods.lua` 遍历 `preparedfoods` 调用 `MakePreparedFood`，为每条声明注册带 `inventoryitem` 的 prefab。项目从同一份料理声明注册 68 个 `c_spawn` ID，并支持 `c_give("bonestew", 2)` 等入栏命令。有保质期的料理在 `c_save()` 中保存新鲜度，读档继续计时。
+
 2026-12-01 补充 `rabbithouse`。原版 `prefabs/rabbithouse.lua` 通过 `Prefab("rabbithouse", fn, assets, prefabs)` 注册兔屋，并注册 `MakePlacer("rabbithouse_placer", …)`；`fn` 没有 `inventoryitem`，原版可 `c_spawn("rabbithouse")`，`c_give` 时 `inventory:GiveItem` 拒绝它。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("rabbithouse")` 拒绝。`rabbithouse_yule_glow_fx`（`prefabs/rabbithouse_yule_glow_fx.lua`）是 `rabbithouse_yule` 皮肤的 `init_fn` 生成的 `persists = false` 子实体，随皮肤出现，不单独暴露 `c_spawn`，也不入档。存档字段：`OnSave` 的 `burnt`（存为 `building.burnt`）；`skinname` 限 `rabbithouse_carrat`、`rabbithouse_hallowed`、`rabbithouse_yule`。`spawner:OnSave` 的 `child`／`childid`（兔人）在导入时校验后丢弃（`bunnyman` 未移植）。`Cluster_65` 洞穴快照 `0000000154` 有 52 个，全部导入；地表快照没有。
+
+2026-12-01 补充 `wateringcan`。原版 `prefabs/wateringcan.lua` 用 `MakeWateringCan` 注册 `Prefab("wateringcan", fn, assets, prefabs)`，同一文件还注册了 `premiumwateringcan`，后者未移植。构造函数添加 `inventoryitem` 和手部 `equippable`，`finiteuses:SetUses(0)` 让新壶为空。项目支持 `c_spawn("wateringcan")` 在玩家脚点生成空壶，`c_give("wateringcan", count)` 给出独立空壶，默认一个。`c_save()` 保存 ID、位置、皮肤和 `finiteuses.uses`；原版 `SetDoesNotStartFull` 让空壶也写入 0，读档后仍为空壶。
 
 2026-12-01 补充 `multitool_axe_pickaxe`。原版 `prefabs/axe_pickaxe.lua` 通过 `Prefab("multitool_axe_pickaxe", fn, assets)` 注册多用斧镐，构造函数添加 `inventoryitem` 和手部 `equippable`。项目支持 `c_spawn("multitool_axe_pickaxe")` 在玩家脚点生成和 `c_give("multitool_axe_pickaxe", count)` 给出独立工具，省略数量时给一把。`c_save()` 保留位置、ID、皮肤及剩余耐久。
 

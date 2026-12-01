@@ -4,8 +4,11 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import { Growable } from '../../componets/src/growable';
+import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
+import { Waxable } from '../../componets/src/oceantreeSignatures';
 import { Timer } from '../../componets/src/timer';
+import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
 import {
   LunarHailBuildup,
   LUNARHAIL_BUILDUP_DECAY_RATE,
@@ -22,6 +25,7 @@ import type { Worker } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
+import { PINECONE_SAPLING_CONFIG } from './generated/pinecone_sapling.schema';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import {
   declareLunarHailBuildup,
@@ -36,7 +40,32 @@ import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
 import type { WorldEventEmitter } from './worldContext';
 
 export const EVERGREEN_ID = 'evergreen' as const;
-export const EVERGREEN_SPAWN_IDS = [EVERGREEN_ID, 'evergreen_short', 'evergreen_normal', 'evergreen_tall'] as const;
+export const EVERGREEN_SPARSE_ID = 'evergreen_sparse' as const;
+const EVERGREEN_IDS = [EVERGREEN_ID, EVERGREEN_SPARSE_ID] as const;
+type EvergreenId = (typeof EVERGREEN_IDS)[number];
+const EVERGREEN_VARIANTS = {
+  [EVERGREEN_ID]: {
+    spawnIds: [EVERGREEN_ID, 'evergreen_short', 'evergreen_normal', 'evergreen_tall'],
+    buildArchive: 'evergreen_new.zip',
+    minimapIcon: 'evergreen.png',
+    loot: [['log'], ['log', 'pinecone'], ['log', 'log', 'log', 'pinecone', 'pinecone'], ['pinecone']],
+    dropPinecones: true,
+    minimumTint: 1,
+  },
+  [EVERGREEN_SPARSE_ID]: {
+    spawnIds: [EVERGREEN_SPARSE_ID, 'evergreen_sparse_short', 'evergreen_sparse_normal', 'evergreen_sparse_tall'],
+    buildArchive: 'evergreen_new_2.zip',
+    minimapIcon: 'evergreen_lumpy.png',
+    loot: [['log'], ['log', 'log'], ['log', 'log', 'log'], []],
+    dropPinecones: false,
+    minimumTint: 0.5,
+  },
+} as const;
+type EvergreenVariant = (typeof EVERGREEN_VARIANTS)[EvergreenId];
+export const EVERGREEN_SPAWN_IDS = [
+  ...EVERGREEN_VARIANTS[EVERGREEN_ID].spawnIds,
+  ...EVERGREEN_VARIANTS[EVERGREEN_SPARSE_ID].spawnIds,
+] as const;
 export type EvergreenSpawnId = (typeof EVERGREEN_SPAWN_IDS)[number];
 export const EVERGREEN_STAGES = ['short', 'normal', 'tall', 'old'] as const;
 export const EVERGREEN_CHOPS = [5, 10, 15, 1] as const;
@@ -47,18 +76,13 @@ export const EVERGREEN_GROW_TIME = [
   { base: 1500, random: 600 },
   { base: 300, random: 150 },
 ] as const;
-const LOOT = [
-  [{ itemId: 'log', count: 1 }],
-  [
-    { itemId: 'log', count: 2 },
-    { itemId: 'pinecone', count: 1 },
-  ],
-  [
-    { itemId: 'log', count: 3 },
-    { itemId: 'pinecone', count: 2 },
-  ],
-  [{ itemId: 'pinecone', count: 1 }],
-] as const;
+const EVERGREEN_ANIM = ['evergreen_short_normal.zip', 'evergreen_tall_old.zip'] as const;
+const DEAD_DECAY_TIME = 30 * TOTAL_DAY_TIME;
+
+export function evergreenArchives(prefab: EvergreenId) {
+  const { buildArchive: build } = EVERGREEN_VARIANTS[prefab];
+  return [...EVERGREEN_ANIM.map(animation => ({ animation, build })), 'pine_needles.zip', 'snow.zip'];
+}
 
 // evergreens.lua OnBurnt: GetBuild(inst).drop_pinecones adds a 10% pinecone to the burnt tree's loot.
 SetSharedLootTable('evergreen_burnt', [['pinecone', 0.1]]);
@@ -81,33 +105,48 @@ export interface EvergreenWorld {
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
-/** evergreens.lua's normal build. Growth and work belong to the logical tree, independently of loaded art. */
+/** evergreens.lua's normal and sparse builds share growth and work independently of loaded art. */
 export class EvergreenInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
     growable: Growable;
     lootdropper: LootDropper;
     lunarhailbuildup?: LunarHailBuildup;
     timer: Timer;
+    waxable: Waxable;
   };
   readonly world: EvergreenWorld;
   readonly random: () => number;
+  readonly variant: EvergreenVariant;
   readonly sounds = new Set<SoundHandle>();
   /** MakeLargeBurnable/MakeMediumPropagator (or the stump's small pair) while the tree is awake. */
   fire?: BurnableBinding;
   burntcone = false;
   pineconetask?: EntityTask;
+  declare growfromseed: () => void;
 
-  constructor(world: EvergreenWorld, position: ReadonlyVector3, stage: number, random: () => number) {
-    super(EVERGREEN_ID, new SpriteState({ name: 'sway1_loop_short', billboard: true }));
+  constructor(
+    world: EvergreenWorld,
+    position: ReadonlyVector3,
+    stage: number,
+    random: () => number,
+    id: EvergreenId = EVERGREEN_ID,
+  ) {
+    super(id, new SpriteState({ name: 'sway1_loop_short', billboard: true }));
     this.world = world;
     this.random = random;
+    this.variant = EVERGREEN_VARIANTS[id];
     this.BindScheduler(world.scheduler);
     this.setActive(false);
     this.setPosition(position.x, 0, position.z);
     this.deploySmartRadius = 1;
     this.minimap.SetPriority(-1);
-    for (const tag of ['plant', 'tree', 'evergreens', 'evergreen', 'petrifiable']) {
+    for (const tag of ['plant', 'tree', 'evergreens', id, 'petrifiable']) {
       this.addTag(tag);
+    }
+    const { minimumTint } = this.variant;
+    if (minimumTint < 1) {
+      const tint = minimumTint + random() * (1 - minimumTint);
+      this.sprite.setColour([tint, tint, tint]);
     }
     // evergreens.lua MakeSnowCoveredPristine + MakeSnowCovered: the build's own `snow` symbol is replaced from
     // snow.zip; the display shows it while the world is snow covered.
@@ -144,6 +183,7 @@ export class EvergreenInstance extends PrefabInstance {
     this.OnLoad = (_inst, data) => onload(this, data);
     this.OnEntitySleep = OnEntitySleep;
     this.OnEntityWake = OnEntityWake;
+    this.growfromseed = () => handler_growfromseed(this);
     this.onRemove(() => {
       unbindFire(this);
       for (const sound of this.sounds) {
@@ -156,6 +196,7 @@ export class EvergreenInstance extends PrefabInstance {
     // MakeSnowCovered's MakeLunarHailBuildup comes after SetStage in evergreens.lua, so a new tree keeps the
     // component's medium amounts until its next Set*; a loaded one gets its stage's from growable's OnLoad.
     MakeLunarHailBuildup(this);
+    addComponent(this, 'waxable', Waxable, { hasWaxFn: true, needsSpray: true });
   }
 }
 
@@ -216,9 +257,7 @@ function setStage(inst: EvergreenInstance): void {
     inst.components.lunarhailbuildup?.SetTotalWorkAmount(amounts[0]);
     inst.components.lunarhailbuildup?.SetMoonGlassAmount(amounts[1]);
   }
-  inst.components.lootdropper.SetLoot(
-    LOOT[stageOf(inst)].flatMap(({ itemId, count }) => Array.from({ length: count }, () => itemId)),
-  );
+  inst.components.lootdropper.SetLoot(inst.variant.loot[stageOf(inst)]);
   if (stageOf(inst) === 3) {
     inst.removeTag('shelter');
   } else {
@@ -245,6 +284,15 @@ function grow(inst: EvergreenInstance): void {
     ['grow_old_to_short', 'grow_short_to_normal', 'grow_normal_to_tall', 'grow_tall_to_old'][stage],
     () => inst.sprite.start(rest(inst)),
   );
+}
+
+/** evergreens.lua: start the short stage and play the seed transition before the tree sways. */
+function handler_growfromseed(inst: EvergreenInstance): void {
+  inst.components.growable.SetStage(1);
+  inst.sprite.playOnce(PINECONE_SAPLING_CONFIG.grownTreeClip.name);
+  playSound(inst, 'dontstarve/forest/treeGrow');
+  const [sway1, sway2] = PINECONE_SAPLING_CONFIG.grownTreeSways;
+  inst.sprite.pushAnimation((inst.random() > 0.5 ? sway1 : sway2).name, true);
 }
 
 function unbindFire(inst: EvergreenInstance): void {
@@ -278,7 +326,9 @@ function burntChanges(inst: EvergreenInstance): void {
   inst.removeTag('shelter');
   inst.removeTag('petrifiable');
   inst.components.lootdropper.SetLoot([]);
-  inst.components.lootdropper.SetChanceLootTable('evergreen_burnt');
+  if (inst.variant.dropPinecones) {
+    inst.components.lootdropper.SetChanceLootTable('evergreen_burnt');
+  }
   const workable = inst.components.workable;
   if (workable) {
     workable.SetWorkLeft(1);
@@ -295,6 +345,7 @@ function OnBurnt(inst: EvergreenInstance, immediate: boolean): void {
   inst.addTag('burnt');
   inst.minimap.SetIcon('evergreen_burnt.png');
   inst.sprite.start(rest(inst));
+  startDecay(inst);
   if (immediate) {
     burntChanges(inst);
   } else {
@@ -356,6 +407,13 @@ function dig_up_stump(inst: EvergreenInstance): void {
   inst.remove();
 }
 
+/** Both evergreen builds use the same DEAD_DECAY_TIME preset. An imported timer keeps its saved deadline. */
+function startDecay(inst: EvergreenInstance): void {
+  if (!inst.components.timer.TimerExists('decay')) {
+    inst.components.timer.StartTimer('decay', DEAD_DECAY_TIME * (0.5 + inst.random()));
+  }
+}
+
 /** make_stump: replace CHOP work with one DIG, removing the lunar hail buildup and shelter. */
 function make_stump(inst: EvergreenInstance): void {
   unbindFire(inst);
@@ -371,6 +429,7 @@ function make_stump(inst: EvergreenInstance): void {
   workable.SetWorkLeft(1);
   workable.SetOnFinishCallback(dig_up_stump);
   bindFire(inst);
+  startDecay(inst);
 }
 
 /** chop_tree: the sound always; an old tree shows nothing else. */
@@ -409,11 +468,19 @@ function chop_down_tree(inst: EvergreenInstance, worker: Worker): void {
   inst.sprite.playOnce(clip, () => inst.sprite.start(rest(inst)));
 }
 
+function inspect_tree(inst: EvergreenInstance): string | undefined {
+  if (inst.hasTag('burnt')) {
+    return 'BURNT';
+  }
+  return inst.hasTag('stump') ? 'CHOPPED' : undefined;
+}
+
 function OnEntityWake(inst: EvergreenInstance): void {
   bindFire(inst);
   if (inst.hasTag('burnt')) {
     startPineconeTask(inst);
   }
+  addComponent(inst, 'inspectable', Inspectable).getstatus = () => inspect_tree(inst);
 }
 
 function OnEntitySleep(inst: EvergreenInstance): void {
@@ -425,6 +492,7 @@ function OnEntitySleep(inst: EvergreenInstance): void {
     }
   }
   unbindFire(inst);
+  removeComponent(inst, 'inspectable');
 }
 
 /** onsave: a burning tree is saved as burnt; a burning stump is still a stump. */
@@ -463,26 +531,28 @@ function onSpawned(inst: EvergreenInstance): void {
   inst.CanMouseThrough = CanMouseThroughWithoutActions;
 }
 
-/** evergreens.lua normal build: one bank for every stage; its clips are split across two anim archives. */
+/** evergreens.lua tree(): each build uses the same bank, split across two animation archives. */
 export function evergreenPrefabs(
   world: EvergreenWorld,
   random: () => number = Math.random,
 ): Readonly<Record<EvergreenSpawnId, PrefabEntityDefinition<EvergreenInstance>>> {
-  const definition = (id: EvergreenSpawnId): PrefabEntityDefinition<EvergreenInstance> => ({
+  const definition = (id: EvergreenId, stage: number): PrefabEntityDefinition<EvergreenInstance> => ({
     fn: position =>
       new EvergreenInstance(
         world,
         position,
-        id === EVERGREEN_ID ? Math.min(3, Math.floor(random() * 3) + 1) : EVERGREEN_SPAWN_IDS.indexOf(id),
+        stage === 0 ? Math.min(3, Math.floor(random() * 3) + 1) : stage,
         random,
+        id,
       ),
     assets: {
-      animationArchive: 'evergreen_short_normal.zip',
-      extraAnimationArchives: ['evergreen_tall_old.zip'],
-      buildArchives: ['evergreen_new.zip', 'snow.zip'],
+      animationArchive: EVERGREEN_ANIM[0],
+      extraAnimationArchives: [EVERGREEN_ANIM[1]],
+      buildArchives: [EVERGREEN_VARIANTS[id].buildArchive, 'snow.zip'],
       bank: 'evergreen_short',
     },
     assetOptions: {
+      colour: EVERGREEN_VARIANTS[id].minimumTint < 1 ? [1, 1, 1] : undefined,
       staticBillboard: true,
       instancedAnimations: EVERGREEN_STAGES.flatMap(stage => [
         `sway1_loop_${stage}`,
@@ -492,16 +562,17 @@ export function evergreenPrefabs(
       ]),
     },
     physics: { make: MakeObstaclePhysics, radius: 0.25 },
-    minimapIcon: 'evergreen.png',
+    minimapIcon: EVERGREEN_VARIANTS[id].minimapIcon,
     onSpawned,
   });
-  return Object.fromEntries(EVERGREEN_SPAWN_IDS.map(id => [id, definition(id)])) as Record<
-    EvergreenSpawnId,
-    PrefabEntityDefinition<EvergreenInstance>
-  >;
+  return Object.fromEntries(
+    EVERGREEN_IDS.flatMap(id =>
+      EVERGREEN_VARIANTS[id].spawnIds.map((spawnId, stage) => [spawnId, definition(id, stage)]),
+    ),
+  ) as Record<EvergreenSpawnId, PrefabEntityDefinition<EvergreenInstance>>;
 }
 
 export const evergreenRegistration = {
   create: evergreenPrefabs,
-  families: { evergreens: definePrefabIds([EVERGREEN_ID], EVERGREEN_SPAWN_IDS) },
+  families: { evergreens: definePrefabIds(EVERGREEN_IDS, EVERGREEN_SPAWN_IDS) },
 };

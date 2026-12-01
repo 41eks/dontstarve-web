@@ -23,6 +23,7 @@ import type { Fuel } from '../../componets/src/fuel';
 import { Fueled } from '../../componets/src/fueled';
 import { Temperature, type TemperatureWorld, type TemperatureSaveData } from '../../componets/src/temperature';
 import type { Heater } from '../../componets/src/heater';
+import { NO_TAGS, type DerivedTags } from '../../componets/src/derivedTags';
 import { SpriteState } from '@dontstarve-web/display/spriteState';
 import type { EntityPersistData, HeldEntityRecord } from '../../prefab/src/saveRecord';
 
@@ -94,8 +95,10 @@ export class StackableComponent {
   }
 }
 
+const USESDEPLETED: readonly string[] = Object.freeze(['usesdepleted']);
+
 /** finiteuses.lua: Use changes the component and invokes inst removal on depletion. */
-export class FiniteUsesComponent {
+export class FiniteUsesComponent implements DerivedTags {
   private onFinished?: (inst: ItemEntity) => boolean;
   private readonly consumption = new Map<string, number>();
   private readonly state;
@@ -105,15 +108,38 @@ export class FiniteUsesComponent {
     const maximum = this.maximumState.get();
     return maximum === undefined ? undefined : (this.state.get() ?? maximum) / maximum;
   });
+  /** finiteuses.lua SetUses: "usesdepleted" while no uses are left (a removed item keeps none either). */
+  readonly derivedTags;
   private readonly entity: ItemEntity;
 
   constructor(entity: ItemEntity, remaining?: number) {
     this.entity = entity;
     this.state = createSignal(remaining);
     this.uses = readonlySignal(this.state);
+    this.derivedTags = createMemo(() => (this.state.get() === 0 ? USESDEPLETED : NO_TAGS));
   }
   GetPercent(): number {
     return this.percent.value ?? 1;
+  }
+  GetUses(): number {
+    return this.remaining ?? this.maximum ?? 0;
+  }
+  /**
+   * finiteuses.lua SetUses: percentusedchange, then onfinished when the uses run out from a positive count (the inst
+   * is removed unless an onfinished keeps it).
+   */
+  setUses(value: number): boolean {
+    if (this.entity.isRemoved || this.maximum === undefined || !Number.isFinite(value)) {
+      return false;
+    }
+    const wasPositive = this.GetUses() > 0;
+    const next = Math.min(this.maximum, Math.max(0, value));
+    this.entity.PushEvent('percentusedchange', { percent: next / this.maximum });
+    if (next === 0 && wasPositive && !(this.onFinished ? this.onFinished(this.entity) : this.entity.remove())) {
+      return false;
+    }
+    this.remaining = next;
+    return true;
   }
   /** finiteuses.lua OnSave: the uses left, unless the item is unused. */
   OnSave(): { uses: number } | undefined {
@@ -182,6 +208,7 @@ export class FiniteUsesComponent {
   }
   dispose(): void {
     this.percent.dispose();
+    this.derivedTags.dispose();
     this.consumption.clear();
     this.onFinished = undefined;
   }
@@ -223,6 +250,10 @@ export interface ItemComponents {
   fishingrod?: import('../../componets/src/fishingrod').FishingRod;
   terraformer?: import('../../componets/src/terraformer').Terraformer;
   farmtiller?: import('../../componets/src/farmtiller').FarmTiller;
+  fillable?: import('../../componets/src/fillable').Fillable<ItemEntity>;
+  wateryprotection?: import('../../componets/src/wateryprotection').WateryProtection<ItemEntity>;
+  /** inv_rocks_ice.lua: ice is a source to FILL from. */
+  watersource?: import('../../componets/src/watersource').WaterSource<ItemEntity>;
   lighter?: import('../../componets/src/lighter').Lighter;
   burnable?: import('../../componets/src/burnable').Burnable;
   propagator?: import('../../componets/src/propagator').Propagator;

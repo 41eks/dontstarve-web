@@ -52,9 +52,11 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 - `tumbleweedPrefabs`（`tumbleweed.ts`）：`tumbleweed` 与 `tumbleweedbreakfx` 的 `PrefabEntityDefinition`，由应用层的 `PrefabEntityManager` 注册；`TumbleweedInstance` 持有 `blowinwind`／`locomotor`、地面检查与长动作重启任务，经注入的 `componentUpdates`（StartUpdatingComponent）在物理步进后跟随刚体并更新风速，采摘时经注入的 `spawnPrefab` 生成 `tumbleweedbreakfx`（只播 `break`，`instancedAnimations: 'all'` 由共享批次绘制）。`c_spawn("tumbleweed")`，无 `c_give`；燃烧、音效与作祟未移植。
 - `berniePrefabs`（`bernie.ts`）：`bernie_active`、`bernie_big` 的 `PrefabEntityDefinition`，由应用层的 `PrefabEntityManager` 注册。地上的 `bernie_inactive` 物品在醒着时按 `tryreanimate` 每秒寻找 16 单位内理智疯狂、可见的玩家，经注入的 `spawnPrefab` 生成 `bernie_active`（皮肤加 `_active`）后移除自身。三种形态转换保留位置和朝向。休眠停止唤醒与脑更新任务，唤醒后按游戏时间继续。`BernieInstance` 持有 health、`SGbernie`／`SGberniebig`（`activate`→`idle_nodir`→`idle`、`deactivate`）、在游戏时间上计时的 AnimState，以及 `BernieBrain`／`BernieBigBrain`：带 `bernieowner` 标签的疯狂玩家在 8 单位内时变大（`leader.bigbernies` 记录领队，休眠或移除时释放占用），没有疯狂玩家时坐下并经注入的 `spawnInactive` 变回物品（去掉皮肤后缀）。health 存为 `health`（`current`／`maximum`），读档的 `bernie_big` 直接进入 `idle`。`c_spawn("bernie_active")`、`c_spawn("bernie_big")` 无额外参数，物品仍为 `c_give("bernie_inactive")`；跟随、战斗、嘲讽、拾取替换、燃料与腐坏、技能树、音效未移植。
 - `itemPrefabs`（`itemPrefabs.ts`）：每个库存物品与地面展示美术的 `PrefabEntityDefinition<ItemEntity>`，由应用层的 `PrefabEntityManager` 注册，库存的物品注册表经它 SpawnPrefab。物品在世界中各自以 prefab ID 存档（`world.entities.<prefab>[]`，记录含 `stack`，火把／提灯／留声机另有 `torch`／`lantern`／`phonograph`），不再使用 `ground_item` 分组；被持有的物品（包括地上背包里的物品）处于 limbo，由持有者保存。`c_spawn` 与 `c_give` 支持的 ID 与语法不变；`c_spawn` 按源 `SpawnPrefab` 生成而不经过丢弃，所以 `c_spawn("lantern")` 的提灯为关闭状态（只有 `ondropped` 会打开），需对它执行 TURNON 或丢弃一次。
+- `pinecone_sapling`（`planted_tree.lua` 的 `sapling_fn`）支持 `c_spawn("pinecone_sapling")`，无额外参数，`c_give("pinecone_sapling")` 会拒绝世界实体。`c_give("pinecone", 3)` 入栏三枚松果，光标持有时左键地面丢整堆、右键在合法位置种下一枚。幼苗从 schema 读取 bank/build、非循环 `idle_planted`、DIG 工作量、掉落和生长预设，150～300 秒后长成 `evergreen_short`，挖掘掉落一根树枝。`c_save()` 保存实体 ID、位置和 `saplingTimer.timers.grow`。
 - `archiveCentipedeHuskPrefabs`（`archive_centipede.ts`）：档案馆蜈蚣残骸 `archive_centipede_husk` 的 `PrefabEntityDefinition`，由应用层的 `PrefabEntityManager` 注册；`ArchiveCentipedeHuskInstance` 持有 health（每秒回复 1 点）、`OnHealthDelta`／`OnAttacked` 的分段动画、`idle2task` 和 lootdropper／inspectable／combat／hauntable，`OnSave`／`OnLoad` 按 `health`（`current`／`maximum`）存取，读档时 `ForceUpdateHUD` 不切换动画。`c_spawn("archive_centipede_husk")` 无额外参数，没有 `c_give`；活体 `archive_centipede` 与 `possess` 复活未移植。
 - `chesspiecePrefabs`（`chesspieces.ts`）：大理石信天翁雕像 `chesspiece_malbatross_marble` 的 `PrefabEntityDefinition`，由应用层的 `PrefabEntityManager` 注册；`ChesspieceInstance` 持有 `workable`（锤 1 次）、`lootdropper`（`marble`）、`heavyobstaclephysics` 等组件，存档写 `chesspiece.materialid`，`submersible` 组件自存 `force_no_repositioning`。`c_spawn`，无 `c_give`；其他雕像、材质与月相变形未移植。
 - `moonTreePrefabs`、`evergreenPrefabs`、`deciduousPrefabs`、`mushtreePrefabs`：月树与幼苗、常青树、桦树、蘑菇树（含 `_stump` 与烧毁特效）的 `PrefabEntityDefinition`，由应用层的 `PrefabEntityManager` 注册；不生成森林
+- 稀疏常青树 `evergreen_sparse` 共用常青树的动画 bank，使用 `evergreen_new_2.zip`、灰度染色和 `evergreen_lumpy.png`。小／中／大阶段砍倒掉落 1／2／3 根原木，老树砍倒和烧毁后均无松果。树桩和烧毁树的腐朽计时随 `c_save()` 保存。`c_spawn("evergreen_sparse")` 随机生成小／中／大阶段，`c_spawn("evergreen_sparse_short")`、`_normal`、`_tall` 固定阶段，均以 `evergreen_sparse` 入档。世界树形态没有 `c_give`。
 - `torch.ts`：`torch.lua` 的回调按源注册在实例的组件上（`configureTorchEntity` 对应 `fn()`）：`burnable:SetOnExtinguishFn(OnExtinguish)`、`fueled:SetSectionCallback(onfuelchange)`、`inventoryitem:SetOnPutInInventoryFn(OnPutInInventory)`，`equippable` 的 `onequip`／`onunequip` 经 `createTorchHandLifecycle` 接入；`inst.fires`、声音任务、`_owner`、`_fuelratemult` 和 `SetFuelRateMult` 都在 `TorchEntity`（`ItemEntity` 子类，经 `registerItemEntityClass` 注册）上。燃烧状态即 `burnable:IsBurning()`。
 - `@dontstarve-web/animation/residentSprite` 的 `ResidentSprite` / `ResidentSpriteController`：固定实体的 visual 驻留封装，保留根节点与动画请求；`ResidentEntity` 记录稳定的身份和脚点。常青树、桦树、月树和蘑菇树通过 `PrefabInstance` + `PrefabDisplay` 与 `watchTileActivity()` 加载／释放 visual，不重建实体或 Workable。
 - `cookPotPrefabs`（`cook_pot.ts`）、`bookstationPrefabs`（`bookstation.ts`）：烹饪锅与书架的 `PrefabEntityDefinition`，和其他建筑一样由应用层的 `PrefabEntityManager` 注册，placer 为 `COOK_POT_PLACER`／`BOOKSTATION_PLACER`
@@ -222,8 +224,12 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 
 动画 bank 和 build 可以来自不同的包：火把使用 `torch.zip` 的 `idle` 与
 `swap_torch.zip` 的 build，锤子使用 `hammer.zip` 与 `swap_hammer.zip`。
-肉丸等食物使用 `cook_pot_food` bank，并按源 Lua 将 `swap_food` 替换为对应
-食物的 symbol；新食物的 `cook_pot_foodN` build 也保留原路径。
+普通锅料理使用 `cook_pot_food` bank，并按源 Lua 将 `swap_food` 替换为对应
+食物的 symbol；新食物的 `cook_pot_foodN` build 也保留原路径。配方判定、食物类型、回复数值和保质期共用
+`componets/src/preparedfoods.ts` 的声明。创建物品时按该声明装配 `edible`，有正保质期的料理开始腐烂并在到期后替换为
+`spoiled_food`。普通锅料理带 `tradable`，猪王会拒收金币价值为 0 的料理。
+声明中的 68 个料理 ID 均支持 `c_spawn("id")` 和 `c_give("id", count)`，数量省略时为 1。
+例如 `c_spawn("bonestew")` 在地上生成炖肉汤，`c_give("bonestew", 2)` 给物品栏两份，`c_save()` 保存已有的新鲜度。
 掉落的墙体物品使用 `wall.zip`（绝望石墙为 `wall_dreadstone.zip`）的 `idle`
 （`wall_segment-7`），建造后的墙仍显示 `half` 的正面／侧面。石头和冰固定采用源包的 `f1` 姿态；不实现随机外观或融化。
 各帧所有部件合并为一个 Mesh，保留材质组顺序及 DoubleSide 单次绘制。
@@ -289,6 +295,10 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 图标从真实 inventory atlas 读取，地面模型使用原始动画，不使用图标回退。
 本次提供局部照明，尚未接入原版 Bloom 后处理、腐坏和食用效果。
 
+用 `c_give("firestaff")` 获取火杖，装备后右键地面上的树枝（`twigs`）、牛毛（`beefalowool`）或木炭（`charcoal`）。火球命中后点燃物品，每次命中消耗 1 点耐久和 1 点理智。树枝燃烧 7.5 游戏秒，牛毛和木炭燃烧 15 游戏秒，烧完在原处留下灰烬。
+
+用 `c_spawn("twigs")`、`c_spawn("beefalowool")` 或 `c_spawn("charcoal")` 在地面生成对应物品，每次生成 1 个。`c_give("twigs", 3)` 等命令可指定放入物品栏的数量，省略时给 1 个。`c_save()` 保存未点燃的物品和燃尽后留下的灰烬。
+
 唤星者魔杖由 `@dontstarve-web/prefab/staff` 提供，经库存装备（`inventory.EquipFromInventory(staff)`），
 由 equippable 的 onequip 在玩家的装备插槽上声明外观。手持使用 `swap_staffs.zip`
 的 `swap_yellowstaff`，地面使用 `staffs.zip` 的 bank/build `staffs`、`yellowstaff`
@@ -312,6 +322,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 `exportRecords()` 返回可保存记录，`dispose()` 移除所有星体并释放共享资源。
 
 `c_spawn("pighead")` 和 `c_spawn("mermhead")` 生成可检查、可闹鬼的头部建筑。闹鬼会唤醒头部，4 秒后在非满月时恢复睡眠。烧毁状态通过 `c_save()` 保存在 `components.building.burnt`。
+
+`c_spawn("wateringcan")` 在玩家脚点生成一个空浇水壶，`c_give("wateringcan", count)` 给予指定数量的独立空壶，默认一个。浇水壶装备在手部。右键池塘、绿洲湖、温泉、洞穴水池等水源时执行“装满”，装满后有 40 次用量；用冰装水每块加 1 次。右键着火、闷烧或枯萎的目标，或者农田地皮上的点，会进入 `pour` 状态，在第 24 帧浇水并消耗 1 次：熄灭 2.25 范围内的火和闷烧，给可枯萎植物 30 秒保护，并让带温度组件的实体降温 5 度。玩家不受影响。壶里没水时动作失败，不出水也没有声音。空壶可以当燃料（15 秒），也能被点燃，烧完留下灰烬。支持 `wateringcan_cactus` 和 `wateringcan_rustic` 皮肤。`c_save()` 保留 ID、地面位置、皮肤、湿度和用量，空壶的 0 次用量也会保存。
 
 `c_spawn("multitool_axe_pickaxe")` 在玩家脚点生成多用斧镐。`c_give("multitool_axe_pickaxe", count)` 给予指定数量的独立工具，默认一把。它装备在手部，可砍伐、采矿和处理要求硬质工具的目标，效率均为 4/3。满耐久 800，砍伐、采矿、武器命中分别消耗 1、3、1 点，基础伤害为 42.5。支持 `multitool_axe_pickaxe_pickaxeaxe` 皮肤，入水切换漂浮帧并显示两层波纹。`c_save()` 保留 ID、地面位置、皮肤、耐久和湿度。
 

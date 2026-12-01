@@ -1,6 +1,6 @@
 import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS } from './birds';
-import { BANANAJUICE_ID, MUSHROOM_ITEM_IDS } from './food';
+import { MUSHROOM_ITEM_IDS } from './food';
 import { FARM_PLOW_ITEM_ID } from './farm_plow';
 import { ROCK_AVOCADO_FRUIT_ID } from './rock_avocado_bush';
 import { TRINKET_IDS } from './trinkets';
@@ -8,6 +8,7 @@ import { VEGGIE_ITEM_IDS } from './veggies';
 import type { ItemEntity, InventoryStack } from '@dontstarve-web/inventory';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { LootLaunch } from '../../componets/src/inventoryphysics';
+import { foods } from '../../componets/src/preparedfoods';
 import { BERNIE_ITEM_ID, bernieItemPrefabs } from './bernie';
 import { BURNABLE_ITEM_DEFINITIONS, burnableItemPrefabs } from './burnableItems';
 import { butterflyPrefabs } from './butterfly';
@@ -30,6 +31,7 @@ import { lightbulbPrefabs } from './lightbulb';
 import { lightflierPrefabs } from './lightflier';
 import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
 import { multitoolAxePickaxePrefab } from './multitool_axe_pickaxe';
+import { WATERINGCAN_ID, wateringcanPrefab } from './wateringcan';
 import { molePrefabs } from './mole';
 import { declareNightmareTimepieceSprite, NIGHTMARE_TIMEPIECE_ID } from './nightmare_timepiece';
 import { phonographPrefabs } from './phonograph';
@@ -59,7 +61,8 @@ export function itemPrefabs(
       [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
       [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
     },
-    burnableItemPrefabs(world, [GUNPOWDER_ID, POOP_ID, 'rock_avocado_fruit_ripe']),
+    burnableItemPrefabs(world, [GUNPOWDER_ID, POOP_ID, 'rock_avocado_fruit_ripe', WATERINGCAN_ID]),
+    { [WATERINGCAN_ID]: wateringcanPrefab(world) },
     {
       [HEATROCK_ID]: groundItemPrefab(HEATROCK_ID, world, {
         configure: inst => declareHeatRockSprite(inst, inst.sprite),
@@ -121,9 +124,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'record',
       'seeds',
       ...VEGGIE_ITEM_IDS,
-      'meatballs',
-      BANANAJUICE_ID,
-      'bananapop',
+      ...Object.keys(foods),
       ...MUSHROOM_ITEM_IDS,
       'spoiled_food',
       'farm_hoe',
@@ -134,6 +135,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'goldenpickaxe',
       'nightsword',
       GLASSCUTTER_CONFIG.prefab,
+      WATERINGCAN_ID,
       MULTITOOL_AXE_PICKAXE_CONFIG.prefab,
       'dreadstone',
       'wagpunk_bits',
