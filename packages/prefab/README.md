@@ -289,6 +289,10 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 图标从真实 inventory atlas 读取，地面模型使用原始动画，不使用图标回退。
 本次提供局部照明，尚未接入原版 Bloom 后处理、腐坏和食用效果。
 
+用 `c_give("firestaff")` 获取火杖，装备后右键地面上的树枝（`twigs`）、牛毛（`beefalowool`）或木炭（`charcoal`）。火球命中后点燃物品，每次命中消耗 1 点耐久和 1 点理智。树枝燃烧 7.5 游戏秒，牛毛和木炭燃烧 15 游戏秒，烧完在原处留下灰烬。
+
+用 `c_spawn("twigs")`、`c_spawn("beefalowool")` 或 `c_spawn("charcoal")` 在地面生成对应物品，每次生成 1 个。`c_give("twigs", 3)` 等命令可指定放入物品栏的数量，省略时给 1 个。`c_save()` 保存未点燃的物品和燃尽后留下的灰烬。
+
 唤星者魔杖由 `@dontstarve-web/prefab/staff` 提供，经库存装备（`inventory.EquipFromInventory(staff)`），
 由 equippable 的 onequip 在玩家的装备插槽上声明外观。手持使用 `swap_staffs.zip`
 的 `swap_yellowstaff`，地面使用 `staffs.zip` 的 bank/build `staffs`、`yellowstaff`

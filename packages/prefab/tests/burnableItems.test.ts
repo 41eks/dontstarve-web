@@ -1,7 +1,12 @@
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { pickupDoer } from '../../../tests/fixtures/playerDoer';
-import { collectEquippedItemActions } from '../../stategraphs/src/componentactions';
+import { collectEquippedItemActions, performLightAction } from '../../stategraphs/src/componentactions';
+import { createBufferedAction } from '../../stategraphs/src/actionfns';
+import { getActionString } from '../../stategraphs/src/actions';
+import { Combat } from '../../componets/src/combat';
+import { addComponent } from '../src/components';
+import { staffProjectilePrefabs } from '../src/staff_projectile';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { findActionEntity } from '../src/actionEntity';
 import * as THREE from 'three';
@@ -14,7 +19,6 @@ import { INVENTORY_ITEM_SPECS } from '../../../src/inventoryItems';
 import { ItemEntity, inventorySlotAddress } from '../../inventory/src';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import type { BurnableItemController } from '../src/burnableItems';
-import { performLightAction } from '../../stategraphs/src/componentactions';
 import { performPickupAction } from '../../stategraphs/src/pickup';
 import { serializeSave } from '../../../src/save/serialize';
 import { deserializeSave } from '../../../src/save/deserialize';
@@ -252,6 +256,90 @@ it('supports c_spawn, blocks noncombustible targets and preserves identity/state
     manager.update(15, new THREE.Quaternion());
     expect(entity.isRemoved).toBe(true);
     expect(manager.groundStacks().map(stack => stack.itemId)).toEqual(['cutgrass', 'ash', 'rocks', 'ash']);
+  } finally {
+    registry.dispose();
+    inventory.dispose();
+    restored.manager.dispose();
+    restored.inventory.dispose();
+  }
+});
+
+it('lets the fire staff ignite restored twigs, beefalo wool and charcoal on projectile impact', async () => {
+  const { inventory, manager } = setup();
+  const restored = setup();
+  const registry = new EntityRegistry();
+  const items = ['twigs', 'beefalowool', 'charcoal'];
+  registry.register(
+    PREFAB_DEFINITIONS.groundItems,
+    manager.registration(
+      id => new THREE.Vector3(8 + 6 * items.indexOf(id), 0, 0),
+      id => `spawn:${id}`,
+    ),
+  );
+  try {
+    expect((await executeDebugCommand('c_give("firestaff")', inventory)).ok).toBe(true);
+    for (const id of items) {
+      expect(
+        (await executeDebugCommand(`c_spawn("${id}");c_give("${id}",3)`, inventory, id => registry.spawn(id))).ok,
+      ).toBe(true);
+    }
+
+    const records = itemEntities(registry.exportRecords());
+    let json = '';
+    expect(
+      (
+        await executeDebugCommand('c_save()', inventory, undefined, () => {
+          json = serializeSave(
+            deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+            {
+              entities: records,
+              inventory: inventory.exportSaved(),
+              elapsedSeconds: 0,
+              playerTransform: { position: [0, 0, 0], rotationY: 0 },
+            },
+            SAVE_CATALOG,
+          );
+        })
+      ).ok,
+    ).toBe(true);
+    const saved = deserializeSave(json, SAVE_CATALOG);
+    loadSavedInventory(restored.inventory, saved, SAVE_CATALOG.recipes);
+    const targets = restored.manager
+      .restoreEntities(saved.world.entities)
+      .map(model => prefabInstance<ItemEntity>(model)!);
+    expect(restored.manager.exportEntities()).toEqual(records);
+    expect(restored.inventory.exportState()).toEqual(inventory.exportState());
+
+    restored.manager.prefabs.register(
+      staffProjectilePrefabs({
+        fx: { spawn: vi.fn(), shatter: vi.fn() },
+        componentUpdates: restored.manager.componentUpdates,
+      }),
+    );
+    const staff = restored.inventory.FindItem(item => item.prefab === 'firestaff')!;
+    const doer = pickupDoer(restored.player, restored.inventory);
+    expect(restored.inventory.EquipFromInventory(staff)).toBe(true);
+    addComponent(
+      doer,
+      'combat',
+      Combat,
+      () => restored.manager.scheduler.now,
+      () => staff.components.weapon,
+    );
+
+    expect(targets.map(target => target.prefab)).toEqual(expect.arrayContaining(items));
+    for (const target of targets) {
+      expect(collectEquippedItemActions(staff, doer, target, true)).toEqual(['ATTACK']);
+      const action = createBufferedAction('ATTACK', { doer, target, invobject: staff });
+      expect(getActionString(action)).toBe('点燃');
+      expect(action.do()).toBe(true);
+      expect(target.components.burnable!.IsBurning()).toBe(false);
+      for (let frame = 0; frame < 15; frame++) {
+        restored.manager.update(1 / 60);
+      }
+      expect(target.components.burnable!.IsBurning()).toBe(true);
+    }
+    expect(staff.components.finiteuses.remaining).toBe(17);
   } finally {
     registry.dispose();
     inventory.dispose();
