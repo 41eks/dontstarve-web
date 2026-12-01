@@ -2,7 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { MakeHeavyObstaclePhysics } from './standardcomponents';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
@@ -32,7 +32,7 @@ SetSharedLootTable(CAVEIN_BOULDER_ID, [
   ['flint', 0.1],
 ]);
 
-export interface CaveinBoulderWorld extends ToolMouseTargetWorld {
+export interface CaveinBoulderWorld {
   /** lootdropper:SpawnLootPrefab; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -161,7 +161,7 @@ export function caveinBoulderPrefabs(
       assetOptions: { instancedAnimations: 'all' },
       physics: { make: MakeHeavyObstaclePhysics, radius: PHYSICS_RADIUS },
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

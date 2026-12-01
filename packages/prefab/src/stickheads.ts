@@ -264,14 +264,12 @@ export function stickHeadPrefabs(world: PrefabWorldContext) {
       STICK_HEAD_CONFIG[PIG_HEAD_ID].bank,
       undefined,
       (position, sprites) => create_pighead(world, position, sprites),
-      world,
     ),
     [MERM_HEAD_ID]: buildingPrefab(
       DECLARATIONS[MERM_HEAD_ID],
       STICK_HEAD_CONFIG[MERM_HEAD_ID].bank,
       undefined,
       (position, sprites) => create_mermhead(world, position, sprites),
-      world,
     ),
   };
 }

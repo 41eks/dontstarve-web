@@ -49,7 +49,7 @@
     "instance-method": 6
   },
   "packages/prefab/src/grotto_pool.ts": {
-    "instance-method": 3
+    "instance-method": 2
   },
   "packages/prefab/src/hats.ts": {
     "prefab-io": 3
@@ -76,7 +76,7 @@
   },
   "packages/prefab/src/molehill.ts": {
     "component-dispose-on-remove": 3,
-    "instance-method": 8
+    "instance-method": 6
   },
   "packages/prefab/src/moontree.ts": {
     "instance-method": 1

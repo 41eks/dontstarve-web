@@ -19,7 +19,7 @@ import { Growable, type GrowableSave } from '../../componets/src/growable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { ToolMouseTarget } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { AcidInfusible, type AcidInfusibleInst } from '../../componets/src/acidinfusible';
 import { MakeAcidSmokes } from './acidsmoke_endless';
@@ -741,7 +741,7 @@ export function mushtreePrefabs(
         if (stump) {
           inst.makeStump();
         }
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     });
     prefabs[id] = tree(false);

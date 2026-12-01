@@ -31,7 +31,7 @@ import {
   RemovePhysicsColliders,
   WORLD_SCALE,
 } from './standardcomponents';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
 import type { WorldEventEmitter } from './worldContext';
 
@@ -69,7 +69,7 @@ export interface EvergreenSaveState {
   burntcone?: true;
 }
 
-export interface EvergreenWorld extends ToolMouseTargetWorld {
+export interface EvergreenWorld {
   readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
@@ -92,7 +92,6 @@ export class EvergreenInstance extends PrefabInstance {
   readonly world: EvergreenWorld;
   readonly random: () => number;
   readonly sounds = new Set<SoundHandle>();
-  mouseTarget?: ToolMouseTarget;
   /** MakeLargeBurnable/MakeMediumPropagator (or the stump's small pair) while the tree is awake. */
   fire?: BurnableBinding;
   burntcone = false;
@@ -461,7 +460,7 @@ function onload(inst: EvergreenInstance, data: EntityPersistData): void {
 function onSpawned(inst: EvergreenInstance): void {
   inst.sprite.start(rest(inst));
   inst.components.growable.OnEntitySleep();
-  inst.mouseTarget = new ToolMouseTarget(inst, inst.world.handEquipment);
+  inst.CanMouseThrough = CanMouseThroughWithoutActions;
 }
 
 /** evergreens.lua normal build: one bank for every stage; its clips are split across two anim archives. */

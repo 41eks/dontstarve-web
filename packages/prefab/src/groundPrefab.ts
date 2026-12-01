@@ -6,7 +6,6 @@ import type { BernieWorld } from './bernie';
 import type { ButterflyWorld } from './butterfly';
 import type { FirefliesWorld } from './fireflies';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import type { HandEquipment, ReadonlySignal } from '@dontstarve-web/signals';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -82,7 +81,6 @@ export interface ItemPrefabWorld
   moleWorld?: import('./molehill').MoleHabitat;
   lightflierWorld?: import('./lightflier').LightFlierHabitat;
   fx?: GroundFx;
-  handEquipment?: ReadonlySignal<HandEquipment | null>;
   /** AllPlayers and SpawnPrefab for the Bernie item's tryreanimate; without it the item never reanimates. */
   bernieWorld?: BernieWorld;
   butterflyWorld: ButterflyWorld;

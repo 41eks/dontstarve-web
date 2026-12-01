@@ -258,9 +258,9 @@ inventory.Unequip('hand'); // 收回背包；mininglantern 的规则决定何时
 `lightOverride`，实例属性传递各实体的覆盖值，发光半径和淡入淡出仍由原控制器负责。
 昼夜与位置监听在休眠时保持门控；`tickingarea` 恢复为 true 后，显隐 effect 先检查同步后的昼夜，
 白天立即清除旧光照、淡变与延迟任务并隐藏虫群、禁用 NET。活动区进入白天或白天丢弃也立即隐藏。
-萤火虫的鼠标交互还要求玩家装备 `bugnet`：prefab 私有监听注入的手部装备 signal，空手或其他工具时
-给逻辑实体和模型加上 `NOCLICK`；装备虫网后仅在原本可点击时移除。换装备不改变光源、动画或 `NET`
-工作状态，休眠暂停装备监听，唤醒重新读取，永久移除时释放监听。源 `firefly`、`cattoyairborne`、`flying`、
+萤火虫声明 `inst.CanMouseThrough`：悬停时向玩家的动作选取器询问它的左右键动作，只有手持 `bugnet`
+（有 `NET`）时才停住鼠标，空手或其他工具时鼠标穿过虫群落到后面的实体或地面。换装备不改变标签、光源、
+动画或 `NET` 工作状态，也不另设装备监听。源 `firefly`、`cattoyairborne`、`flying`、
 `NOBLOCK` 标签也应用在逻辑实体上。
 
 `inventoryphysics`（`packages/componets/src/inventoryphysics.ts`）的 `LootFling` 接收实体的 `transform`，直接推进其中的地面坐标；

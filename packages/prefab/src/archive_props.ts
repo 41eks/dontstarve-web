@@ -9,7 +9,7 @@ import { SetEightFaced } from './eightFaced';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { addComponent } from './components';
@@ -57,7 +57,7 @@ export interface ArchivePropSaveState {
   storyprogress?: number;
 }
 
-export interface ArchivePropsWorld extends ToolMouseTargetWorld {
+export interface ArchivePropsWorld {
   /** worldgenitemfn's DoTaskInTime(0). */
   scheduler: GameTimeScheduler;
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
@@ -283,7 +283,7 @@ export function archivePropsPrefabs(
       },
       physics: obstacle,
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
     [ARCHIVE_RUNE_STATUE_ID]: {

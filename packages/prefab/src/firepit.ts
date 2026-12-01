@@ -223,7 +223,7 @@ function onhammered(inst: PrefabInstance): void {
 export function firePitPrefabs(world: PrefabWorldContext) {
   return {
     [FIRE_PIT_ID]: {
-      ...buildingPrefab(declaration, 'firepit', 0.3, position => new FirePitInstance(world, position), world),
+      ...buildingPrefab(declaration, 'firepit', 0.3, position => new FirePitInstance(world, position)),
       // fn: MiniMapEntity:SetIcon("firepit.png").
       minimapIcon: 'firepit.png',
     },

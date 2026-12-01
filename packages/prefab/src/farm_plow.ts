@@ -17,7 +17,7 @@ import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { snapToTileCenter, TILE_SIZE } from './tile';
-import { ToolMouseTarget } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { FARM_PLANT_ART } from './veggies';
 import type { WorldContext } from './worldContext';
 
@@ -581,7 +581,7 @@ export function farmPrefabs(world: FarmWorld): Readonly<Record<string, PrefabEnt
       assets: soil('farm_plow.zip', 'farm_plow'),
       physics: { make: MakeObstaclePhysics, radius: 0.5 },
       onSpawned: plow => {
-        new ToolMouseTarget(plow, world.handEquipment);
+        plow.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     } satisfies PrefabEntityDefinition<FarmPlowInstance>,
     farm_soil: {

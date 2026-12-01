@@ -47,7 +47,7 @@ export class PandorasChestInstance extends PrefabInstance {
 export function pandorasChestPrefabs(world: PrefabWorldContext) {
   return {
     [PANDORAS_CHEST_ID]: {
-      ...buildingPrefab(declaration, 'pandoras_chest', undefined, () => new PandorasChestInstance(world), world),
+      ...buildingPrefab(declaration, 'pandoras_chest', undefined, () => new PandorasChestInstance(world)),
       minimapIcon: 'pandoraschest.png',
     },
   };

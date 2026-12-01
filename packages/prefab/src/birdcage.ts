@@ -523,7 +523,6 @@ export function birdcagePrefabs(world: PrefabWorldContext) {
         'birdcage',
         0.5,
         (_position, sprites) => new BirdcageInstance(world, sprites.archives),
-        world,
       ),
       minimapIcon: 'birdcage.png',
     },

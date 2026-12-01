@@ -516,13 +516,7 @@ function OnRemoveEntity(inst: MoonbaseInstance): void {
 export function moonbasePrefabs(world: PrefabWorldContext) {
   return {
     [MOONBASE_ID]: {
-      ...buildingPrefab(
-        declaration,
-        'moonbase',
-        1,
-        (_position, sprites) => new MoonbaseInstance(world, sprites),
-        world,
-      ),
+      ...buildingPrefab(declaration, 'moonbase', 1, (_position, sprites) => new MoonbaseInstance(world, sprites)),
       minimapIcon: 'moonbase.png',
     },
   };

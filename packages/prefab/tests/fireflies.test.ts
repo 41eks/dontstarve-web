@@ -7,10 +7,9 @@ import { FIREFLIES_LIGHT, FirefliesEntity } from '../src/fireflies';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { createSignal, type HandEquipment } from '../../signals/src';
+import { createSignal } from '../../signals/src';
 import { DisposeTileStates, GetTileStateAtPoint } from '../../componets/src/tileManager';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
-import { configureBugNetEntity } from '../src/bugnet';
 import { findActionEntity } from '../src/actionEntity';
 import { mouseTargets } from '../src/mouseTargets';
 import { prefabInstance } from '../src/prefabInstance';
@@ -18,7 +17,6 @@ import { displayLights } from '../../display/src/displaySprites';
 import { WORLD_SCALE } from '../src/tile';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { workTargets } from '../../../tests/fixtures/workTargets';
-import { testItem } from '../../../tests/fixtures/testInventory';
 
 /** The inst.Light an entity's model declares. */
 const declaredLight = (model: THREE.Object3D) => prefabInstance(model)?.light.peek();
@@ -41,13 +39,6 @@ function assets() {
   );
 }
 
-function netEquipment(): HandEquipment {
-  const entity = testItem({ itemId: 'bugnet', count: 1 });
-  configureBugNetEntity(entity);
-  cleanups.push(() => entity.destroy());
-  return { itemId: 'bugnet', EQUIPSLOTS: 'HANDS', entity };
-}
-
 /** A swarm spawned at the origin of an item world, with math.random at 0: 3 s fadein, .75 s fadeout, 2 s checks. */
 function setup(night: boolean) {
   assets();
@@ -56,7 +47,6 @@ function setup(night: boolean) {
   const { cycle, playerpositions, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
   cycle.set(night ? 'night' : 'day');
   playerpositions.set([new THREE.Vector3(40, 0, 0)]);
-  const handEquipment = createSignal<HandEquipment | null>(null);
   const inventory = createPickupInventory();
   const manager = new ItemWorldFixture(
     new THREE.Scene(),
@@ -67,7 +57,7 @@ function setup(night: boolean) {
     '/anim',
     new THREE.Group(),
     undefined,
-    { getWatchWorldContent, handEquipment },
+    { getWatchWorldContent },
     undefined,
     undefined,
     scheduler,
@@ -92,7 +82,6 @@ function setup(night: boolean) {
     model,
     cycle,
     playerpositions,
-    handEquipment,
     tick: (seconds: number) => {
       for (let i = 0; i < Math.round(seconds / FRAMES); i++) {
         scheduler.advance(FRAMES);
@@ -174,12 +163,10 @@ describe('fireflies.lua light, proximity and isnight', () => {
     expect(s.inst.hasTag('NOCLICK')).toBe(true);
   });
 
-  it('is a mouse target only while lit and a held tool can NET it', async () => {
+  it('is a mouse target only while lit, and lets the mouse through unless the player can NET it', async () => {
     const s = setup(false);
     const target = findActionEntity(s.model);
     expect(target).toBeDefined();
-    s.handEquipment.set(netEquipment());
-    await settle();
     // NOCLICK by day.
     expect(mouseTargets.has(target!)).toBe(false);
     s.cycle.set('night');
@@ -187,10 +174,11 @@ describe('fireflies.lua light, proximity and isnight', () => {
     s.tick(2.1);
     await settle();
     expect(mouseTargets.has(target!)).toBe(true);
-    s.handEquipment.set({ itemId: 'axe', EQUIPSLOTS: 'HANDS' });
-    await settle();
-    expect(mouseTargets.has(target!)).toBe(false);
     expect(s.inst.hasTag('NOCLICK')).toBe(false);
+    // CanMouseThrough asks the player's picker: a held net's NET catches the mouse, no action lets it through.
+    const picker = (left?: string) => ({ DoGetMouseActions: () => ({ left }) });
+    expect(s.inst.CanMouseThrough!(s.inst, picker('NET'))).toEqual([false, true]);
+    expect(s.inst.CanMouseThrough!(s.inst, picker())).toEqual([true, true]);
   });
 });
 

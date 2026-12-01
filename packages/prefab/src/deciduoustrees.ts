@@ -14,7 +14,7 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { MakeObstaclePhysics, RemovePhysicsColliders, WORLD_SCALE } from './standardcomponents';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
 import type { WorldEventEmitter } from './worldContext';
 
@@ -57,7 +57,7 @@ const FRAMES = 1 / 30;
 // deciduoustrees.lua onburntchanges: GetBuild(inst).drop_acorns adds a 10% acorn to the burnt tree's loot.
 SetSharedLootTable('deciduoustree_burnt', [['acorn', 0.1]]);
 
-export interface DeciduousWorld extends ToolMouseTargetWorld, LeafWorld {
+export interface DeciduousWorld extends LeafWorld {
   readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
@@ -82,7 +82,6 @@ export class DeciduousInstance extends PrefabInstance {
   readonly leaves: DeciduousTreeLeaves;
   readonly color: number;
   leavesInitialized = false;
-  mouseTarget?: ToolMouseTarget;
   /** MakeLargeBurnable/MakeMediumPropagator (or the stump's small pair) while the tree is awake. */
   fire?: BurnableBinding;
   burntcone = false;
@@ -483,7 +482,7 @@ function onSpawned(inst: DeciduousInstance): void {
   }
   applyBuild(inst);
   inst.components.growable.OnEntitySleep();
-  inst.mouseTarget = new ToolMouseTarget(inst, inst.world.handEquipment);
+  inst.CanMouseThrough = CanMouseThroughWithoutActions;
 }
 
 /** deciduoustrees.lua normal build: three size anims over one trunk, with the season's leaves as a symbol override. */

@@ -13,7 +13,7 @@ import {
 import type { PrefabEntityDefinition, PrefabEntityFn, PrefabInstance } from './prefabInstance';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
-import { ToolMouseTarget } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { PrefabWorldContext } from './worldContext';
 
 /** A building's entry in definitions.json: its art, its name and label, and its skins' builds. */
@@ -141,22 +141,12 @@ export function MakeBuildingContainer(
 }
 
 /** What the mouse and the tools find on a building once it has its display: the greenstaff, the reskin tool and its workable. */
-function MakeBuildingTargets(inst: PrefabInstance, world: Pick<PrefabWorldContext, 'handEquipment'>): void {
+function MakeBuildingTargets(inst: PrefabInstance): void {
   if (!inst.components.workable) {
     return;
   }
-  // A building that does something without a tool keeps its own actions under the mouse while no tool is held.
-  new ToolMouseTarget(inst, world.handEquipment, {
-    canInteractWithoutTool: () =>
-      !inst.hasTag('burnt') &&
-      !!(
-        inst.components.container ||
-        inst.components.trader ||
-        inst.components.fueled ||
-        inst.components.prototyper ||
-        inst.components.occupiable
-      ),
-  });
+  // Its actions catch the mouse; with none for the player, the mouse goes through it.
+  inst.CanMouseThrough = CanMouseThroughWithoutActions;
   inst.onRemove(() => removeComponent(inst, 'workable'));
 }
 
@@ -169,7 +159,6 @@ export function buildingPrefab<Instance extends PrefabInstance>(
   bank: string,
   radius: number | undefined,
   fn: PrefabEntityFn<Instance>,
-  world: Pick<PrefabWorldContext, 'handEquipment'>,
 ): PrefabEntityDefinition<Instance> {
   const { archive, buildArchive = archive, skinArchives, skinSymbols, baseSymbols, skinAnimationBanks } = declaration;
   return {
@@ -181,7 +170,7 @@ export function buildingPrefab<Instance extends PrefabInstance>(
     ...(skinAnimationBanks ? { skinAnimationBanks } : {}),
     ...(radius === undefined ? {} : { physics: { make: MakeObstaclePhysics, radius } }),
     onSpawned: inst => {
-      MakeBuildingTargets(inst, world);
+      MakeBuildingTargets(inst);
       registerBuildingContainer(inst);
     },
   };

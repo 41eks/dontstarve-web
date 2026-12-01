@@ -335,12 +335,8 @@ export function sewingMannequinPrefabs(world: PrefabWorldContext): {
   let mannequin: ReturnType<typeof MakeMannequin> | undefined;
   return {
     [SEWING_MANNEQUIN_ID]: {
-      ...buildingPrefab(
-        declaration,
-        CONFIG.bank,
-        undefined,
-        (_position, sprites) => (mannequin ??= MakeMannequin(world, sprites)).fn(),
-        world,
+      ...buildingPrefab(declaration, CONFIG.bank, undefined, (_position, sprites) =>
+        (mannequin ??= MakeMannequin(world, sprites)).fn(),
       ),
       // MiniMapEntity:SetIcon("sewing_mannequin.png").
       minimapIcon: CONFIG.minimapIcon,

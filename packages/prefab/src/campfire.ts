@@ -3,7 +3,6 @@ import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
 import { PlaySound } from './sound';
-import type { PrefabWorldContext } from './worldContext';
 
 export const CAMPFIRE_ID = 'campfire' as const;
 export type CampfireId = typeof CAMPFIRE_ID;
@@ -28,6 +27,6 @@ export class CampfireInstance extends PrefabInstance {
   }
 }
 
-export function campfirePrefabs(world: PrefabWorldContext) {
-  return { [CAMPFIRE_ID]: buildingPrefab(declaration, 'campfire', 0.2, () => new CampfireInstance(), world) };
+export function campfirePrefabs() {
+  return { [CAMPFIRE_ID]: buildingPrefab(declaration, 'campfire', 0.2, () => new CampfireInstance()) };
 }

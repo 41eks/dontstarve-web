@@ -73,7 +73,6 @@ export function registerMolehills(
     );
   };
   const habitat = createMoleHabitat({
-    handEquipment: inventory.handEquipment,
     itemSpecs: SAVE_CATALOG.items,
     getWatchWorldContent: worldState.getWatchWorldContent,
     cameraHeading: view.cameraHeading,

@@ -2,7 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import {
   MakeObstaclePhysics,
   MakeSnowCovered,
@@ -171,7 +171,7 @@ export function rockArchives(prefab: RockPrefabId) {
   ];
 }
 
-export interface RockWorld extends ToolMouseTargetWorld {
+export interface RockWorld {
   scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab when the rock is mined out; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
@@ -308,7 +308,7 @@ export function rockPrefabs(
       physics: { make: MakeObstaclePhysics, radius: 1 },
       minimapIcon: minimapicon,
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     };
   }
@@ -393,7 +393,7 @@ export function moonglassRockPrefabs(
       physics: { make: MakeObstaclePhysics, radius: 1 },
       minimapIcon: 'rock_moonglass.png',
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

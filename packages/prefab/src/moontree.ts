@@ -16,7 +16,7 @@ import type { EntityPersistData } from './saveRecord';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponents';
 import { TILE_SIZE } from './tile';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type BurnSpec, type FireFxHost } from './treeFire';
 import type { WorldEventEmitter } from './worldContext';
 
@@ -67,7 +67,7 @@ SetSharedLootTable('moontree_burnt', [['charcoal', 1]]);
 
 const UNIT = TILE_SIZE / 4;
 
-export interface MoonTreeWorld extends ToolMouseTargetWorld {
+export interface MoonTreeWorld {
   readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
@@ -96,7 +96,6 @@ export class MoonTreeInstance extends PrefabInstance {
   readonly world: MoonTreeWorld;
   readonly random: () => number;
   readonly sounds = new Set<SoundHandle>();
-  mouseTarget?: ToolMouseTarget;
   /** MakeXBurnable + MakeXPropagator while the tree is awake. */
   burn?: BurnableBinding;
 
@@ -425,7 +424,7 @@ function on_load(inst: MoonTreeInstance, data: EntityPersistData): void {
 
 function onSpawned(inst: MoonTreeInstance): void {
   inst.components.growable.OnEntitySleep();
-  inst.mouseTarget = new ToolMouseTarget(inst, inst.world.handEquipment);
+  inst.CanMouseThrough = CanMouseThroughWithoutActions;
 }
 
 /** moonbutterfly's planted form: a timer until it becomes a short moon tree, or one DIG for twigs. */
@@ -521,7 +520,7 @@ export function moonTreePrefabs(
       assets: { animationArchive: 'baby_moon_tree.zip', buildArchives: ['baby_moon_tree.zip'], bank: 'baby_moon_tree' },
       assetOptions: { staticBillboard: true, instancedAnimations: 'all' },
       onSpawned: inst => {
-        new ToolMouseTarget(inst, world.handEquipment);
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
       },
     },
   };

@@ -133,7 +133,7 @@ function onhammered(inst: PrefabInstance): void {
 export function tentPrefabs(world: PrefabWorldContext) {
   return {
     [TENT_ID]: {
-      ...buildingPrefab(declaration, 'tent', 1, () => new TentInstance(world), world),
+      ...buildingPrefab(declaration, 'tent', 1, () => new TentInstance(world)),
       minimapIcon: 'tent.png',
     },
   };

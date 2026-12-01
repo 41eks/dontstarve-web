@@ -181,7 +181,6 @@ export function moondialPrefabs(world: PrefabWorldContext) {
       MOONDIAL_CONFIG.bank,
       MOONDIAL_CONFIG.physicsRadius,
       (_position, sprites) => new MoondialInstance(world, sprites),
-      world,
     ),
   };
 }

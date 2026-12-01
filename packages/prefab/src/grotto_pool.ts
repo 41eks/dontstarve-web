@@ -20,7 +20,7 @@ import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
-import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { WorldFx } from './world_fx';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 
@@ -115,7 +115,7 @@ export interface GrottoGlassSaveState {
   workleft: number;
 }
 
-export interface GrottoPoolWorld extends ToolMouseTargetWorld {
+export interface GrottoPoolWorld {
   scheduler: GameTimeScheduler;
   /** World sound presentation owns nearest-pool selection, fading and playback (ms_registergrottopool). */
   registerWaterfallPool(position: THREE.Vector3, radius: number, large: boolean): () => void;
@@ -422,7 +422,7 @@ export function grottoPoolPrefabs(
     assets: PROP_ASSETS,
     assetOptions: INSTANCED,
     onSpawned: inst => {
-      new ToolMouseTarget(inst, world.handEquipment);
+      inst.CanMouseThrough = CanMouseThroughWithoutActions;
     },
   });
   return {

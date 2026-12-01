@@ -570,7 +570,7 @@ it('runs thousands of watchSignal bridges on one source in order without nesting
   const source = createSignal(0);
   const stops: (() => void)[] = [];
   const seen: number[] = [];
-  // One bridge per mouse target, as ToolMouseTarget watches the hand equipment.
+  // One bridge per entity on a shared world source, as thousands of awake prefabs may watch one signal.
   for (let i = 0; i < 20000; i++) {
     const local = watchSignal(source, stop => stops.push(stop));
     stops.push(

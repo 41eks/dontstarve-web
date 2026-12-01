@@ -1,6 +1,6 @@
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
-import { ToolMouseTarget } from './toolMouseTarget';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Combat, type CombatActor } from '../../componets/src/combat';
@@ -237,8 +237,8 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): FenceInstance 
 }
 
 /** What the mouse and the tools find on a fence: the hammer and the reskin tool. */
-function onspawned(inst: FenceInstance, world: Pick<PrefabWorldContext, 'handEquipment'>): void {
-  new ToolMouseTarget(inst, world.handEquipment);
+function onspawned(inst: FenceInstance): void {
+  inst.CanMouseThrough = CanMouseThroughWithoutActions;
 }
 
 /** The Prefab fence.lua returns for the placed fence; fence_item is a ground and inventory item. */
@@ -256,7 +256,7 @@ export function fencePrefabs(
       skins: FENCE_SKIN_ARCHIVES,
       // MakeObstaclePhysics(inst, .5); inst.Physics:SetDontRemoveOnSleep(true).
       physics: { make: (inst, radius) => MakeObstaclePhysics(inst, radius).SetDontRemoveOnSleep(true), radius: 0.5 },
-      onSpawned: inst => onspawned(inst, world),
+      onSpawned: inst => onspawned(inst),
     },
   };
 }

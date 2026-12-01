@@ -100,7 +100,6 @@ export class ItemWorldFixture {
       fx,
       moleWorld,
       lightflierWorld,
-      handEquipment: inventory.handEquipment,
       bernieWorld,
       butterflyWorld,
       firefliesWorld,

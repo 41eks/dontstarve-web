@@ -3,7 +3,6 @@ import type * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import type { ActionWorldContext } from '@dontstarve-web/stategraphs/actionContext';
 import type { EventEmitter, WorldContentContext } from '@dontstarve-web/signals';
-import type { ToolMouseTargetWorld } from './toolMouseTarget';
 import type { SpellCastMap } from '../../componets/src/spellcaster';
 import type { TerraformerMap } from '../../componets/src/terraformer';
 import type { FarmTillerMap } from '../../componets/src/farmtiller';
@@ -29,7 +28,7 @@ export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTiller
  * Application inputs for placement wiring. The scene is handed directly to display owners during
  * construction; retained prefab services and behavior callbacks use PrefabWorldContext without it.
  */
-export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext>, ToolMouseTargetWorld {
+export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext> {
   worldEvents?: WorldEventEmitter;
   map?: PrefabWorldMap;
   topology?: import('./topology').TopologySave;

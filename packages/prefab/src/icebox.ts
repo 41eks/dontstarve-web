@@ -73,7 +73,7 @@ export class IceBoxInstance extends PrefabInstance {
 export function iceBoxPrefabs(world: PrefabWorldContext) {
   return {
     [ICE_BOX_ID]: {
-      ...buildingPrefab(declaration, 'icebox', undefined, () => new IceBoxInstance(world), world),
+      ...buildingPrefab(declaration, 'icebox', undefined, () => new IceBoxInstance(world)),
       // fn: MiniMapEntity:SetIcon("icebox.png").
       minimapIcon: 'icebox.png',
     },

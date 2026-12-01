@@ -120,7 +120,6 @@ function createItemWorld(
     physics: world,
     fx: worldFx,
     ...companions,
-    handEquipment: inventory.handEquipment,
     butterflyWorld: {
       getWatchWorldContent: worldState.getWatchWorldContent,
       constrainPosition: position => {

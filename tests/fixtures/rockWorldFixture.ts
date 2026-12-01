@@ -28,11 +28,10 @@ export function rockWorld(
     rockPrefabs({
       scheduler,
       spawnGroundItem,
-      handEquipment: options.handEquipment,
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
-  prefabs.register(caveinBoulderPrefabs({ spawnGroundItem, handEquipment: options.handEquipment }));
+  prefabs.register(caveinBoulderPrefabs({ spawnGroundItem }));
   prefabs.register(moonrockseedPrefabs());
   return {
     scheduler,

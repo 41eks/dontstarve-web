@@ -154,7 +154,7 @@ function createmachine(
   return {
     placer: buildingPlacer(declaration, name),
     prefab: (world: PrefabWorldContext) => ({
-      ...buildingPrefab(declaration, name, 0.4, () => fn(world), world),
+      ...buildingPrefab(declaration, name, 0.4, () => fn(world)),
       minimapIcon: `${name}.png`,
     }),
   };
