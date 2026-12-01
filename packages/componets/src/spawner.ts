@@ -7,6 +7,29 @@ export interface SpawnerChild {
   setHome(home: unknown): void;
   enterHome(): void;
   leaveHome(): void;
+  /** EntityScript:GetSaveRecord, which OnSave writes for the child inside. */
+  GetSaveRecord(): unknown;
+  /** child.GUID, which OnSave writes for a living child outside and LoadPostPass finds in newents. */
+  readonly id: string;
+  readonly components: { readonly health?: { IsDead(): boolean } };
+}
+
+/** The record a child's GetSaveRecord writes, which SpawnSaveRecord reads back. */
+export type SpawnerChildRecord<T extends SpawnerChild> = ReturnType<T['GetSaveRecord']>;
+
+/** spawner.lua OnSave: the child inside's save record, a living child outside's GUID, or the pending spawn's delay. */
+export interface SpawnerSave<Record = unknown> {
+  child?: Record;
+  childid?: string;
+  startdelay?: number;
+}
+
+/** What loading a spawner needs from its owner's world. */
+export interface SpawnerLoad<T extends SpawnerChild> {
+  /** SpawnSaveRecord of the child inside. */
+  SpawnSaveRecord(record: SpawnerChildRecord<T>): T | undefined;
+  /** LoadPostPass's newents[childid].entity, when it is this spawner's kind of child. */
+  childOf(entity: unknown): T | undefined;
 }
 export class Spawner<T extends SpawnerChild> {
   child?: T;
@@ -24,10 +47,18 @@ export class Spawner<T extends SpawnerChild> {
   private delay: number;
   /** Configure's childname, which a prefab's own spawn code reads (rabbithouse.lua oninit). */
   childname?: string;
-  constructor(inst: unknown, scheduler: GameTimeScheduler, spawn: () => T | undefined, delay: number) {
+  private readonly load?: SpawnerLoad<T>;
+  constructor(
+    inst: unknown,
+    scheduler: GameTimeScheduler,
+    spawn: () => T | undefined,
+    delay: number,
+    load?: SpawnerLoad<T>,
+  ) {
     this.inst = inst;
     this.spawn = spawn;
     this.delay = delay;
+    this.load = load;
     this.task = new ComponentTimer(scheduler, () => this.ReleaseChild());
     this.timer = this.task.snapshot;
   }
@@ -107,6 +138,44 @@ export class Spawner<T extends SpawnerChild> {
   }
   get remainingSeconds(): number | undefined {
     return this.task.remainingSeconds;
+  }
+  /**
+   * Spawner:OnSave: the child inside, else a living child outside by GUID, else the pending spawn's delay. The external
+   * world-settings timer is not ported, so the delay is always this timer's.
+   */
+  OnSave(): SpawnerSave<SpawnerChildRecord<T>> {
+    const child = this.child;
+    if (child !== undefined && this.IsOccupied()) {
+      return { child: child.GetSaveRecord() as SpawnerChildRecord<T> };
+    }
+    if (child !== undefined && !child.components.health?.IsDead()) {
+      return { childid: child.id };
+    }
+    const startdelay = this.task.remainingSeconds;
+    return startdelay === undefined ? {} : { startdelay };
+  }
+  /** Spawner:OnLoad: SpawnSaveRecord of the child inside, which goes home, or the saved delay. */
+  OnLoad(data: SpawnerSave<SpawnerChildRecord<T>>): void {
+    this.CancelSpawning();
+    if (data.child !== undefined) {
+      const child = this.load?.SpawnSaveRecord(data.child);
+      if (child !== undefined) {
+        this.TakeOwnership(child);
+        this.GoHome(child);
+      }
+    }
+    if (data.startdelay !== undefined) {
+      this.SpawnWithDelay(data.startdelay);
+    }
+  }
+  /** Spawner:LoadPostPass: the child outside, found by its GUID among the entities this load restored. */
+  LoadPostPass(newents: (id: string) => unknown, saved: SpawnerSave<SpawnerChildRecord<T>>): void {
+    if (saved.childid !== undefined) {
+      const child = this.load?.childOf(newents(saved.childid));
+      if (child !== undefined) {
+        this.TakeOwnership(child);
+      }
+    }
   }
   dispose(): void {
     this.CancelSpawning();

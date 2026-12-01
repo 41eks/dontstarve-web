@@ -90,7 +90,7 @@ export const RABBITHOUSE_PLACER = buildingPlacer(declaration, CONFIG.bank);
  */
 export interface RabbitHouseChild extends SpawnerChild {
   readonly components: {
-    readonly health?: { SetPercent(percent: number): void };
+    readonly health?: { SetPercent(percent: number): void; IsDead(): boolean };
     readonly drownable?: { CheckDrownable(): void };
   };
   PushEvent(event: 'onvacatehome', data: undefined): void;

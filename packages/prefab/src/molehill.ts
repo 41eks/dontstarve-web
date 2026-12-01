@@ -8,7 +8,7 @@ import { Inventory } from '../../componets/src/inventory';
 import { Spawner } from '../../componets/src/spawner';
 import { Workable } from '../../componets/src/workable';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import type { EntityPersistData, HeldEntityRecord } from './saveRecord';
+import type { HeldEntityRecord } from './saveRecord';
 import { ToolMouseTarget, type ToolMouseTargetWorld } from './toolMouseTarget';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldFx } from './world_fx';
@@ -18,11 +18,7 @@ export const MOLEHILL_ID = 'molehill' as const;
 // tuning.lua: day_time = 10 * 30; MOLE_RESPAWN_TIME = day_time * 4.
 export const MOLE_RESPAWN_TIME = 1200;
 /** spawner.lua OnSave: the occupant's GetSaveRecord, the GUID of a living child outside, or the spawn delay. */
-export interface SpawnerSave {
-  child?: HeldEntityRecord;
-  childid?: string;
-  startdelay?: number;
-}
+export type SpawnerSave = import('../../componets/src/spawner').SpawnerSave<HeldEntityRecord>;
 
 /** What the scene gives the moles and their hills; hills and move FX are spawned through the shared prefab manager. */
 export interface MoleHabitatServices
@@ -36,15 +32,12 @@ export interface MoleHabitatServices
 
 export interface MoleHabitat extends MoleWorld, ToolMouseTargetWorld {
   showMole(entity: ItemEntity, position: THREE.Vector3): void;
-  /** OnLoadPostPass's newents lookup: `found` runs once the mole with this entity ID joins the world. */
-  findMole(id: string, found: (mole: Mole) => void): () => void;
 }
 
 /** The world the moles share: TheSim's mole query, MAKEMOLEHILL's SpawnPrefab and SGmole's mole_move_fx. */
 export function createMoleHabitat(services: MoleHabitatServices): MoleHabitat {
   const { spawnPrefab, fx, ...world } = services;
   const moles = new Set<Mole>();
-  const waiting = new Map<string, Set<(mole: Mole) => void>>();
   return {
     ...world,
     getMoles: () => [...moles],
@@ -56,35 +49,11 @@ export function createMoleHabitat(services: MoleHabitatServices): MoleHabitat {
     },
     registerMole: mole => {
       moles.add(mole);
-      const found = waiting.get(mole.id);
-      waiting.delete(mole.id);
-      for (const fn of found ?? []) {
-        fn(mole);
-      }
       return () => {
         moles.delete(mole);
       };
     },
     spawnMoveFx: position => fx.spawn('mole_move_fx', position),
-    findMole: (id, found) => {
-      const mole = [...moles].find(candidate => candidate.id === id);
-      if (mole) {
-        found(mole);
-        return () => {};
-      }
-      let set = waiting.get(id);
-      if (!set) {
-        waiting.set(id, (set = new Set()));
-      }
-      const pending = set;
-      pending.add(found);
-      return () => {
-        pending.delete(found);
-        if (!pending.size && waiting.get(id) === pending) {
-          waiting.delete(id);
-        }
-      };
-    },
   };
 }
 
@@ -99,9 +68,6 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
   declare readonly prefab: typeof MOLEHILL_ID;
   private readonly world: MoleHabitat;
   private readonly cycle;
-  /** A saved child outside the hill, until OnLoadPostPass finds it. */
-  private pendingChildId?: string;
-  private stopPending?: () => void;
 
   constructor(world: MoleHabitat, position: ReadonlyVector3) {
     super(MOLEHILL_ID, new SpriteState({ name: 'mound_idle', billboard: true }));
@@ -130,6 +96,22 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
         return mole;
       },
       MOLE_RESPAWN_TIME,
+      {
+        // spawner:OnLoad's SpawnSaveRecord of the mole inside: a mole of this world, at its hill.
+        SpawnSaveRecord: record => {
+          const child = world.restoreItem(record);
+          if (!(child instanceof Mole)) {
+            throw new Error('SpawnPrefab("mole") made no mole');
+          }
+          configureMoleEntity(child);
+          BindMoleWorld(child, world);
+          const position = this.getPosition();
+          child.setPosition(position.x, position.y, position.z);
+          world.showMole(child, position);
+          return child;
+        },
+        childOf: entity => (entity instanceof Mole ? entity : undefined),
+      },
     );
     spawner.onoccupied = () => {
       if (this.cycle.value !== 'day') {
@@ -145,7 +127,6 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
     workable.SetOnFinishCallback(() => this.dig_up());
 
     this.onRemove(() => {
-      this.stopPending?.();
       spawner.dispose();
       inventory.dispose();
       workable.dispose();
@@ -215,54 +196,6 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
     }
     this.components.inventory.DropEverything();
     this.remove();
-  }
-
-  /** The inventory saves itself; spawner.lua OnSave writes the child under `spawner`. */
-  override OnSave(_inst: unknown, data: EntityPersistData): void {
-    const { spawner } = this.components;
-    data.spawner = spawner.IsOccupied()
-      ? { child: spawner.child!.GetSaveRecord() }
-      : spawner.child && !spawner.child.components.health.IsDead()
-        ? { childid: spawner.child.id }
-        : this.pendingChildId
-          ? { childid: this.pendingChildId }
-          : spawner.remainingSeconds === undefined
-            ? {}
-            : { startdelay: spawner.remainingSeconds };
-  }
-
-  /** spawner.lua OnLoad: SpawnSaveRecord of the occupant, the living child's relink, or the spawn delay. */
-  override OnLoad(_inst: unknown, data: EntityPersistData): void {
-    const saved = data.spawner;
-    if (!saved) {
-      return;
-    }
-    const { spawner } = this.components,
-      world = this.world;
-    if (saved.child) {
-      spawner.CancelSpawning();
-      const child = world.restoreItem(saved.child);
-      if (!(child instanceof Mole)) {
-        throw new Error('SpawnPrefab("mole") made no mole');
-      }
-      configureMoleEntity(child);
-      BindMoleWorld(child, world);
-      const position = this.getPosition();
-      child.setPosition(position.x, position.y, position.z);
-      world.showMole(child, position);
-      spawner.TakeOwnership(child);
-      spawner.GoHome(child);
-    } else if (saved.childid) {
-      spawner.CancelSpawning();
-      this.pendingChildId = saved.childid;
-      this.stopPending = world.findMole(saved.childid, child => {
-        this.pendingChildId = undefined;
-        this.stopPending = undefined;
-        spawner.TakeOwnership(child);
-      });
-    } else {
-      spawner.SpawnWithDelay(saved.startdelay ?? 0);
-    }
   }
 }
 

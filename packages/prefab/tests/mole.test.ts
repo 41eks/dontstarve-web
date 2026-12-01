@@ -1,4 +1,4 @@
-import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
+import { LoadPostPass, PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { addComponent } from '../src/components';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { createEmptyEntity } from '../src/prefabInstance';
@@ -339,7 +339,7 @@ it('saves an occupied molehill with its stored items and releases the same child
   restored.dispose();
 });
 
-it('c_spawn and c_save keep a hill whose child is outside, which reclaims that mole when it rejoins the world', async () => {
+it('c_spawn and c_save keep a hill whose child is outside, which reclaims that mole in the load post pass', async () => {
   const f = await fixture(true),
     inventory = createInventoryStore([]);
   const registry = new EntityRegistry([], f.prefabs, () => new THREE.Vector3(6, 0, 3));
@@ -381,21 +381,26 @@ it('c_spawn and c_save keep a hill whose child is outside, which reclaims that m
   f.dispose();
   inventory.dispose();
 
-  const restored = await fixture(true),
-    restoredRegistry = new EntityRegistry([], restored.prefabs, () => new THREE.Vector3());
-  restoredRegistry.registerPrefabs(PREFAB_DEFINITIONS.molehills);
-  await restoredRegistry.restoreAll({ molehill: entities.molehill });
-  const loaded = molehill(restored.prefabs.get(id));
+  // One load, as restoreAll's PopulateWorld: the hill and the mole outside it, then the post pass, where
+  // spawner:LoadPostPass takes the child by its GUID.
+  const restored = await fixture(true);
+  const [record] = entities.molehill!;
+  const loaded = molehill(restored.prefabs.restore('molehill', record));
   expect(loaded.position.toArray()).toEqual([6, 0, 3]);
   expect(loaded.components.spawner.child).toBeUndefined();
-  // The saved childid is kept until the mole joins, as OnLoadPostPass's newents lookup.
-  expect(restored.hills()[0].components.spawner).toEqual({ childid: moleId });
-  expect(restored.hills()[0].components.inventory).toBeUndefined();
+  // spawner:OnLoad cancelled the hill's first spawn.
+  expect(loaded.components.spawner.timer.value.status).toBe('stopped');
   const child = restored.mole(new THREE.Vector3(9, 0, 3), moleId);
+  LoadPostPass(
+    new Map([
+      [id, { entity: loaded, data: record.components }],
+      [moleId, { entity: child, data: {} }],
+    ]),
+  );
   expect(loaded.components.spawner.child).toBe(child);
   expect(child.home).toBe(loaded);
   expect(loaded.components.spawner.timer.value.status).toBe('stopped');
-  restoredRegistry.dispose();
+  expect(restored.hills()[0].components).toEqual({ spawner: { childid: moleId } });
   restored.dispose();
 });
 

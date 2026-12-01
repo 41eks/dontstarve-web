@@ -143,25 +143,26 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
       this.components.knownlocations.RememberLocation('home', home.getPosition());
     }
   }
-  /** spawner:GoHome's child:RemoveFromScene, as the mole stops in its hill. */
+  /**
+   * spawner:GoHome: child:RemoveFromScene (limbo pauses the stategraph and drops the brain), locomotor:Stop and
+   * RemoveComponent("homeseeker"). The enterlimbo / OnEntitySleep sound kill, the sleeper's StopTesting and the body
+   * are this port's.
+   */
   // conventions-allow instance-method: spawner:GoHome calls it on the child.
   enterHome(): void {
-    this.physics.SetActive(false);
     this.occupied = true;
-    this.addTag('INLIMBO');
-    this.brain?.Stop();
+    this.RemoveFromScene();
+    this.physics.SetActive(false);
     this.locomotor.Stop();
     this.animstate.stop();
-    this.stategraph.pause();
     this.components.sleeper?.StopTesting();
     StopSounds(this);
     this.components.homeseeker.SetHome();
   }
-  /** spawner:ReleaseChild's child:ReturnToScene beside the hill. */
+  /** spawner:ReleaseChild: child:ReturnToScene beside the hill (the stategraph resumes and a new brain starts). */
   // conventions-allow instance-method: spawner:ReleaseChild calls it on the child.
   leaveHome(): void {
     this.occupied = false;
-    this.removeTag('INLIMBO');
     // spawner:ReleaseChild places the child beside its hill; without one it returns where it stands.
     const home = this.home;
     if (home) {
@@ -173,11 +174,10 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
         position.z - Math.sin(angle) * WORLD_SCALE,
       );
     }
+    this.ReturnToScene();
     this.physics.Teleport();
     this.physics.SetActive(true);
-    this.stategraph.resume();
     this.stategraph.goToState('idle');
-    this.brain?.Start();
     this.components.sleeper?.StartTesting();
   }
   /** ACTIONS.MAKEMOLEHILL's fn. */
@@ -374,10 +374,8 @@ export function BindMoleWorld(
   inst.SetStateGraph(() => inst.stategraph.sg);
   inst.stategraph.sg.onNewState(() => SyncStateTags(inst));
   SyncStateTags(inst);
+  // A held mole is in limbo, where SetBrain makes no brain until it returns to the scene.
   inst.SetBrain(mole => new MoleBrain(mole, WORLD_SCALE));
-  if (!inWorld(inst)) {
-    inst.brain?.Stop();
-  }
   inst.homechecktask = inst.DoTaskInTime(inst.make_home_delay, TestForMakeHome);
   const needsHomeElapsed = inst.saved?.needsHomeElapsed ?? inst.loadedNeedsHomeElapsed;
   if (needsHomeElapsed !== undefined) {
@@ -495,16 +493,15 @@ export function OnHomeDugUp(inst: Mole): void {
   }
 }
 
+/** onpickup, with the held inst already in limbo (its stategraph paused, its brain dropped). */
 function onpickup(inst: Mole): void {
   inst.physics.SetActive(false);
   inst.PushEvent('ontrapped');
   inst.components.homeseeker.SetHome();
   inst.components.sleeper?.StopTesting();
-  inst.brain?.Stop();
   inst.locomotor?.Stop();
   inst.ClearBufferedAction();
   inst.stategraph?.goToState('idle');
-  inst.stategraph?.pause();
   inst.animstate?.stop();
   StopStunnedSounds(inst);
   StopSounds(inst);
@@ -517,11 +514,10 @@ function ondrop(inst: Mole): void {
   inst.dropPending = true;
   inst.components.perishable.StopPerishing();
   StopSounds(inst);
+  // Back in the scene: the stategraph resumes and a new brain starts with it.
   if (inst.stategraph) {
     inst.dropPending = false;
-    inst.stategraph.resume();
     inst.stategraph.goToState('stunned', true);
-    inst.brain?.Start();
     inst.components.sleeper?.StartTesting();
   }
   if (!inst.home?.isValid()) {
