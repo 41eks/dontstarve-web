@@ -702,10 +702,8 @@ export function performToolWork(
   ) {
     return false;
   }
-  const worked = workable.WorkedBy(
-    worker,
-    action === 'NET' ? 1 : (tool?.components.tool?.GetEffectiveness(action) ?? 1),
-  );
+  const workTool = action === 'NET' ? undefined : tool?.components.tool;
+  const worked = workable.WorkedBy(worker, workTool?.GetEffectiveness(action) ?? 1, workTool);
   // BufferedAction:Do → inst:OnUsedAsItem → finiteuses:OnUsedAsItem, after successful work.
   if (worked) {
     const uses = tool?.components.finiteuses;

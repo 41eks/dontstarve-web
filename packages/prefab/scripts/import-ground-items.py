@@ -331,6 +331,9 @@ def main():
     # glasscutter.lua: overlaid with the Lua-recorded configuration at runtime.
     add('glasscutter', 'glasscutter', 'glasscutter', 'idle', 'glasscutter')
     assets.add('anim/swap_glasscutter.zip')
+    # axe_pickaxe.lua has a separate swap build in addition to its ground bank.
+    add('multitool_axe_pickaxe', 'multitool_axe_pickaxe', 'multitool_axe_pickaxe', 'idle', 'axe_pickaxe')
+    assets.add('anim/swap_multitool_axe_pickaxe.zip')
     # nightsword.lua: ground nightmaresword bank/build; equip uses swap_nightmaresword.
     add('nightsword', 'nightmaresword', 'nightmaresword', 'idle', 'nightsword')
     assets.add('anim/swap_nightmaresword.zip')

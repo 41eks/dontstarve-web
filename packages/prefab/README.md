@@ -313,6 +313,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("pighead")` 和 `c_spawn("mermhead")` 生成可检查、可闹鬼的头部建筑。闹鬼会唤醒头部，4 秒后在非满月时恢复睡眠。烧毁状态通过 `c_save()` 保存在 `components.building.burnt`。
 
+`c_spawn("multitool_axe_pickaxe")` 在玩家脚点生成多用斧镐。`c_give("multitool_axe_pickaxe", count)` 给予指定数量的独立工具，默认一把。它装备在手部，可砍伐、采矿和处理要求硬质工具的目标，效率均为 4/3。满耐久 800，砍伐、采矿、武器命中分别消耗 1、3、1 点，基础伤害为 42.5。支持 `multitool_axe_pickaxe_pickaxeaxe` 皮肤，入水切换漂浮帧并显示两层波纹。`c_save()` 保留 ID、地面位置、皮肤、耐久和湿度。
+
 `c_spawn("glasscutter")` 在玩家脚点生成玻璃刀。`c_give("glasscutter", count)` 给予指定数量的独立玻璃刀，默认一把。装备在手部，满耐久 75，基础伤害 68。带有 `shadowsubmissive` 的目标受到 1.25 倍伤害，攻击纯暗影目标消耗 0.5 点耐久，其他命中消耗 1 点。入水切换到浮动姿势并显示两层波纹。支持 `glasscutter_mystical` 与 `glasscutter_terraprisma`。`c_save()` 保存 ID、位置、皮肤、耐久和湿度。
 
 `c_spawn("krampus_sack")` 在玩家脚点生成坎普斯背包。`c_give("krampus_sack", 2)` 给予两个独立背包，省略数量时给予一个。装备到身体槽会打开 Lua 的 2 列 × 7 行侧边容器，卸下即关闭，背包不能放入储物容器。地面显示原版美术和小地图图标，`reskin_tool` 支持 `krampus_sack_basket`、`krampus_sack_garden` 和 `krampus_sack_voidbag`。执行 `c_save()` 后，读档会恢复背包的身份、地面位置或装备槽、皮肤，以及包内物品的槽位和数量。

@@ -247891,6 +247891,40 @@
           "skinname": "glasscutter_mystical"
         }
       ],
+      "multitool_axe_pickaxe": [
+        {
+          "id": "dst_04E26ADB66396E8D_multitool_axe_pickaxe_id_115920",
+          "transform": {
+            "position": [
+              -799.128,
+              0.0,
+              -947.385
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 709
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_multitool_axe_pickaxe_id_115922",
+          "transform": {
+            "position": [
+              2043.066,
+              0.0,
+              1104.273
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 680
+            }
+          }
+        }
+      ],
       "atrium_fence": [
         {
           "id": "dst_04E26ADB66396E8D_atrium_fence_id_103345",

@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-01 补充 `multitool_axe_pickaxe`。原版 `prefabs/axe_pickaxe.lua` 通过 `Prefab("multitool_axe_pickaxe", fn, assets)` 注册多用斧镐，构造函数添加 `inventoryitem` 和手部 `equippable`。项目支持 `c_spawn("multitool_axe_pickaxe")` 在玩家脚点生成和 `c_give("multitool_axe_pickaxe", count)` 给出独立工具，省略数量时给一把。`c_save()` 保留位置、ID、皮肤及剩余耐久。
+
 2026-12-01 补充 `glasscutter`。原版 `prefabs/glasscutter.lua` 通过 `Prefab("glasscutter", fn, assets)` 注册，`fn` 添加 `inventoryitem` 和手部 `equippable`。项目的 `c_spawn("glasscutter")` 在玩家脚点放下一把，`c_give("glasscutter", count)` 给予指定数量的独立玻璃刀，默认一把。`c_save()` 保存实例 ID、位置（地面形态）、剩余耐久和皮肤。源档最新地表和洞穴分别导入 10 把和 4 把。
 
 2026-11-30 补充 `sewing_mannequin`：`prefabs/sewing_mannequin.lua` 注册 `Prefab("sewing_mannequin", fn, assets, prefabs)` 与 `MakePlacer("sewing_mannequin_placer", …)`；`fn` 没有 `inventoryitem`，原版可 `c_spawn("sewing_mannequin")`，`c_give` 时 `inventory:GiveItem` 拒绝它。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("sewing_mannequin")` 拒绝（`debugCommands.ts` 现按配方的 `placer` 拒绝所有世界建筑）。存档字段：`OnSave` 的 `burnt`（存为 `building.burnt`）、`savedrotation` 的 `rotation`，以及 `inventory:OnSave` 的已装备物品（`inventory.equip`，按 `EQUIPSLOTS` 名；`maxslots` 为 0，`items` 总为空）；`skinname` 限 `sewing_mannequin_an`。`Cluster_65` 地表快照 `0000000333` 有 2 个，均导入：一个戴 `mask_dollhat`（其 `costume_doll_body` 项目没有，记入 `containerItems.skipped`），一个戴 `skeletonhat`、朝向 -77.5°；洞穴快照没有。

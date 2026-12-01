@@ -211,6 +211,7 @@ export interface ItemComponents {
   container?: Container<InventoryStack, ItemEntity, StorageSlot>;
   waterproofer?: import('../../componets/src/waterproofer').WaterProofer;
   tool?: import('../../componets/src/tool').Tool;
+  shadowlevel?: import('../../componets/src/shadowlevel').ShadowLevel;
   fertilizer?: import('../../componets/src/fertilizer').Fertilizer;
   bathbomb?: import('../../componets/src/bathbomb').BathBomb;
   shaver?: import('../../componets/src/shaver').Shaver;

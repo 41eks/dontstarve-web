@@ -15,6 +15,7 @@ export interface ToolInst extends WorkInst {
 
 /** components/tool.lua: capability belongs to the item, independent of its prefab ID. */
 export class Tool {
+  private tough = false;
   private readonly actions = new Map<ToolAction, number>();
   private readonly inst: ToolInst;
   private readonly stopPercentListener?: () => void;
@@ -32,6 +33,12 @@ export class Tool {
   SetAction(action: ToolAction, effectiveness = 1): void {
     this.actions.set(action, effectiveness);
     this.inst.addTag(`${action}_tool`);
+  }
+  EnableToughWork(tough = true): void {
+    this.tough = tough;
+  }
+  CanDoToughWork(): boolean {
+    return this.tough;
   }
   CanDoAction(action: ToolAction): boolean {
     return this.actions.has(action);

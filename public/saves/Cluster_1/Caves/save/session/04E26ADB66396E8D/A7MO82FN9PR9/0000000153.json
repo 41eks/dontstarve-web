@@ -20,7 +20,11 @@
         "1": {
           "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_items_0",
           "prefab": "multitool_axe_pickaxe",
-          "components": {}
+          "components": {
+            "finiteuses": {
+              "uses": 138
+            }
+          }
         },
         "2": {
           "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_items_1",

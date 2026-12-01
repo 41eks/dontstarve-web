@@ -5352,6 +5352,38 @@
         }
       }
     },
+    "multitool_axe_pickaxe": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/axe_pickaxe.lua",
+      "name": "多用斧镐",
+      "icon": "multitool_axe_pickaxe.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "multitool_axe_pickaxe.zip",
+      "buildArchives": [
+        "multitool_axe_pickaxe.zip",
+        "swap_multitool_axe_pickaxe.zip"
+      ],
+      "bank": "multitool_axe_pickaxe",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "multitool_axe_pickaxe_pickaxeaxe": "dynamic/multitool_axe_pickaxe_pickaxeaxe.zip"
+      },
+      "floater": {
+        "size": "med",
+        "verticalOffset": 0.05,
+        "scale": [
+          0.7,
+          0.4,
+          0.7
+        ],
+        "bankSwap": {
+          "floatIndex": -13.0,
+          "build": "swap_multitool_axe_pickaxe",
+          "symbol": "swap_multitool_axe_pickaxe"
+        }
+      }
+    },
     "nightsword": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/nightsword.lua",
       "name": "暗夜剑",
@@ -12259,6 +12291,12 @@
       "itemId": "opalstaff",
       "name": "原始唤月者魔杖",
       "icon": "moonstaff_swamp.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "multitool_axe_pickaxe_pickaxeaxe": {
+      "itemId": "multitool_axe_pickaxe",
+      "name": "镐斧",
+      "icon": "multitool_axe_pickaxe_pickaxeaxe.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "nightsword_cotl": {

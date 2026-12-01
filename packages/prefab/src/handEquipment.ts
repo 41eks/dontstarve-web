@@ -21,6 +21,8 @@ import { configureGlasscutterEntity, GLASSCUTTER_CONFIG, glasscutterVisual } fro
 import { configureFarmHoeEntity, farmHoeVisual } from './farm_hoe';
 import { configureHammerEntity, HAMMER_USES, hammerVisual } from './hammer';
 import { configureLanternEntity, createLanternHandLifecycle, LANTERN_FUEL, lanternVisual } from './lantern';
+import { configureMultitoolAxePickaxeEntity, multitoolAxePickaxeVisual } from './multitool_axe_pickaxe';
+import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
 import { configureNightswordEntity, nightswordVisual } from './nightsword';
 import { configurePickaxeEntity, PICKAXE_USES, pickaxeVisual } from './pickaxe';
 import { GOLDENTOOLFACTOR, WILSON_ATTACK } from './handTool';
@@ -173,6 +175,11 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
     maxUses: GLASSCUTTER_CONFIG.weapon.uses,
     useStep: GLASSCUTTER_CONFIG.weapon.shadowWear,
     configureEntity: configureGlasscutterEntity,
+  },
+  multitool_axe_pickaxe: {
+    visual: multitoolAxePickaxeVisual,
+    maxUses: MULTITOOL_AXE_PICKAXE_CONFIG.uses,
+    configureEntity: configureMultitoolAxePickaxeEntity,
   },
   reskin_tool: {
     visual: reskinToolVisual,

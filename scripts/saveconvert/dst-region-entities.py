@@ -32,7 +32,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
 
 DEFINITIONS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())
 ANIMATED_BUILDINGS = DEFINITIONS['animatedBuildings']
-GLASSCUTTER = DEFINITIONS['equipment']['glasscutter']
+EQUIPMENT = DEFINITIONS['equipment']
 
 
 @dataclass(frozen=True)
@@ -454,11 +454,18 @@ def storage(slot_count, *, upgraded_skins=True, **saved):
                   order=('container', 'building'), skins=building_skins(upgraded_skins))
 
 
-ENTITIES = {
-    'glasscutter': entity({
-        'finiteuses': C['finite_uses'](GLASSCUTTER['maxUses'], GLASSCUTTER['useStep']),
+def equipment_entity(prefab: str) -> Entity:
+    """The recorded durability and skins for a non-stackable loose weapon or tool."""
+    spec = EQUIPMENT[prefab]
+    return entity({
+        'finiteuses': C['finite_uses'](spec['maxUses'], spec['useStep']),
         'inventoryitemmoisture': inventory_item_moisture('clamped'),
-    }, empty=True, skins=set(GLASSCUTTER['skinArchives']), height='raised'),
+    }, empty=True, skins=set(spec['skinArchives']), height='raised')
+
+
+ENTITIES = {
+    'glasscutter': equipment_entity('glasscutter'),
+    'multitool_axe_pickaxe': equipment_entity('multitool_axe_pickaxe'),
     # pigking.lua has no OnSave; trader and sleep/stategraph state are rebuilt on load.
     'pigking': stateless(),
     # moonbase.lua OnSave/OnLoad: workable owns the repair state; pickable gates the held staff.

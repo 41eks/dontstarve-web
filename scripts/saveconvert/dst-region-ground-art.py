@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GROUND_ART_WITH_ENTITY_RULES = {'mole', 'butterfly', 'moonbutterfly', 'fireflies', 'lightflier',
-                     'bernie_inactive', 'crow', 'robin', 'robin_winter', 'canary', 'glasscutter'}
+                     'bernie_inactive', 'crow', 'robin', 'robin_winter', 'canary', 'glasscutter', 'multitool_axe_pickaxe'}
 
 
 def ground_art_catalog():

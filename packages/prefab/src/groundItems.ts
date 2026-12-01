@@ -15,6 +15,7 @@ import { MakeInventoryFloatable } from './standardcomponents';
 import { bindFloatFx, type FloatEffectDefinition } from './float_fx';
 import { TILE_SIZE } from './tile';
 import { GLASSCUTTER_CONFIG } from './generated/glasscutter.schema';
+import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
 import { configureTurfEntity } from './turfs';
 
 export interface GroundItemAssetDefinition extends ArchiveSpriteDefinition {
@@ -90,31 +91,38 @@ function rgba(id: string, colour: readonly number[]): readonly [number, number, 
   return [r, g, b, a];
 }
 const CATALOG_ITEMS: Readonly<Record<string, GroundItemCatalogEntry>> = catalog.items;
+const RECORDED_EQUIPMENT: Readonly<
+  Record<string, typeof GLASSCUTTER_CONFIG | typeof MULTITOOL_AXE_PICKAXE_CONFIG | undefined>
+> = {
+  [GLASSCUTTER_CONFIG.prefab]: GLASSCUTTER_CONFIG,
+  [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: MULTITOOL_AXE_PICKAXE_CONFIG,
+};
 export const GROUND_ITEM_DEFINITIONS: Readonly<Record<string, GroundItemAssetDefinition>> = Object.fromEntries(
-  Object.entries(CATALOG_ITEMS).map(([id, { groundTile, multColour, floater, ...item }]) => [
-    id,
-    {
-      ...item,
-      ...(id === GLASSCUTTER_CONFIG.prefab
-        ? {
-            animationArchive: GLASSCUTTER_CONFIG.archive,
-            buildArchives: [GLASSCUTTER_CONFIG.archive, GLASSCUTTER_CONFIG.swapArchive],
-            bank: GLASSCUTTER_CONFIG.bank,
-            animation: GLASSCUTTER_CONFIG.clips[GLASSCUTTER_CONFIG.idle].name,
-            loop: GLASSCUTTER_CONFIG.loop,
-            tags: GLASSCUTTER_CONFIG.tags,
-            skinArchives: GLASSCUTTER_CONFIG.skins,
-          }
-        : {}),
-      ...(groundTile === undefined ? {} : { groundTile: groundTileName(id, groundTile) }),
-      ...(multColour === undefined ? {} : { multColour: rgba(id, multColour) }),
-      ...(id === GLASSCUTTER_CONFIG.prefab
-        ? { floater: GLASSCUTTER_CONFIG.floater }
-        : floater === undefined
-          ? {}
-          : { floater: itemFloater(id, floater) }),
-    },
-  ]),
+  Object.entries(CATALOG_ITEMS).map(([id, { groundTile, multColour, floater, ...item }]) => {
+    const equipment = RECORDED_EQUIPMENT[id];
+    return [
+      id,
+      {
+        ...item,
+        ...(equipment
+          ? {
+              animationArchive: equipment.archive,
+              buildArchives: [equipment.archive, equipment.swapArchive],
+              bank: equipment.bank,
+              animation: equipment.clips[equipment.idle].name,
+              loop: equipment.loop,
+              tags: equipment.tags,
+              skinArchives: equipment.skins,
+              floater: equipment.floater,
+            }
+          : floater === undefined
+            ? {}
+            : { floater: itemFloater(id, floater) }),
+        ...(groundTile === undefined ? {} : { groundTile: groundTileName(id, groundTile) }),
+        ...(multColour === undefined ? {} : { multColour: rgba(id, multColour) }),
+      },
+    ];
+  }),
 );
 /** Additional art shares the ground factory without registering inventory/gameplay support. */
 export type GroundArtDefinition = Omit<GroundItemAssetDefinition, 'icon' | 'atlas'> & {

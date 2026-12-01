@@ -143,6 +143,12 @@ The CLI writes the recorded skins into `animatedBuildings.wood_chair.skinArchive
 The client and MasterSim record the same ground declarations. The MasterSim scenarios run unskinned and skinned equip and unequip, attack callbacks with representative targets, and the original floater's bank swap and child ripple setup. The schema reads the weapon, swap symbols, skins, equip sound and ripple definitions from these recordings. Clip tables come from the mirrored ground, float and ripple banks. The generator writes the allowed skins and durability bounds to `definitions.json` for the save converter.
 
 
+## Multitool axe-pickaxe
+
+The `multitool_axe_pickaxe` profile loads `prefabs/axe_pickaxe.lua`. It records the client, unskinned MasterSim, and a
+skinned MasterSim scenario that runs the real floater bank swap and ripple setup. The equipment skin, two work
+actions, consumption, tough-work flag, shadow level, and clip tables come from the traces and mirrored animations.
+
 ## Sewing mannequin
 
 ```sh

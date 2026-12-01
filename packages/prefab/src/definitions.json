@@ -1,5 +1,12 @@
 {
   "equipment": {
+    "multitool_axe_pickaxe": {
+      "skinArchives": {
+        "multitool_axe_pickaxe_pickaxeaxe": "dynamic/multitool_axe_pickaxe_pickaxeaxe.zip"
+      },
+      "maxUses": 800,
+      "useStep": 1
+    },
     "glasscutter": {
       "skinArchives": {
         "glasscutter_mystical": "dynamic/glasscutter_mystical.zip",

@@ -390,6 +390,7 @@
   },
   "entityWhitelist": [
     "glasscutter",
+    "multitool_axe_pickaxe",
     "pigking",
     "moonbase",
     "researchlab",
@@ -716,6 +717,10 @@
     "glasscutter": {
       "source": 11,
       "imported": 11
+    },
+    "multitool_axe_pickaxe": {
+      "source": 0,
+      "imported": 0
     },
     "pigking": {
       "source": 1,
@@ -111448,13 +111453,6 @@
       }
     ],
     "droppedComponents": [
-      {
-        "path": "inventory.items.1",
-        "prefab": "multitool_axe_pickaxe",
-        "components": [
-          "finiteuses"
-        ]
-      },
       {
         "path": "inventory.items.2",
         "prefab": "voidcloth_umbrella",

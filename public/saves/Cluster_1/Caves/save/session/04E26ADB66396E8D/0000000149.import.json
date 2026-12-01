@@ -482,6 +482,7 @@
   },
   "entityWhitelist": [
     "glasscutter",
+    "multitool_axe_pickaxe",
     "pigking",
     "moonbase",
     "researchlab",
@@ -713,6 +714,10 @@
   ],
   "entityCounts": {
     "glasscutter": {
+      "source": 3,
+      "imported": 3
+    },
+    "multitool_axe_pickaxe": {
       "source": 3,
       "imported": 3
     },
@@ -1665,6 +1670,42 @@
         -385.622
       ],
       "sourceNode": "MoreAltars:2:PitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_multitool_axe_pickaxe_id_115716",
+      "prefab": "multitool_axe_pickaxe",
+      "sourceIndex": 1,
+      "sourceId": 115716,
+      "sourcePosition": [
+        -282.376,
+        0,
+        295.795
+      ],
+      "sourceNode": "Military:3:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_multitool_axe_pickaxe_id_115718",
+      "prefab": "multitool_axe_pickaxe",
+      "sourceIndex": 2,
+      "sourceId": 115718,
+      "sourcePosition": [
+        665.022,
+        0,
+        -388.091
+      ],
+      "sourceNode": "TheLabyrinth:0:RuinedGuarden"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_multitool_axe_pickaxe_id_115720",
+      "prefab": "multitool_axe_pickaxe",
+      "sourceIndex": 3,
+      "sourceId": 115720,
+      "sourcePosition": [
+        311.212,
+        0,
+        136.765
+      ],
+      "sourceNode": "CaveExitTask10:0:CaveExitRoom"
     },
     {
       "id": "dst_04E26ADB66396E8D_atrium_fence_id_103535",

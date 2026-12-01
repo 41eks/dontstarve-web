@@ -179,3 +179,5 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 所有记录由 `itemPrefabs` 的物品 prefab 在共享 `PrefabEntityManager` 上生成，复用 PrefabInstance/PrefabDisplay 和 tile 活动订阅；休眠释放 visual，保存保留逻辑记录，唤醒恢复外观。新增的 `c_spawn` ID、语法和例子见 [prefab README](../packages/prefab/README.md)。
 玻璃刀 `glasscutter` 按交互物品导入。地面记录保留 `finiteuses.uses`（0.5～75，以 0.5 为步长）、可选的 `inventoryitemmoisture` 和白名单内的 `skinname`。省略耐久字段时按原版满耐久 75 读取。最新 `Cluster_65` 的地表 10/10 把、洞穴 4/4 把均已导入，洞穴记录含 49.5 点耐久的玻璃刀。
+
+多用斧镐 `multitool_axe_pickaxe` 的地面记录保留 `finiteuses.uses`（1～800 的整数）、可选的湿度及 `multitool_axe_pickaxe_pickaxeaxe` 皮肤。省略耐久字段时恢复满耐久。最新 Master 快照无地面记录，Caves 的两把全部导入，剩余耐久分别为 709 和 680。10 份玩家快照恢复了多用斧镐的耐久，两个分片的最新玩家记录均为 138。导入差异工具按物品槽和 prefab 核对玩家库存变化。

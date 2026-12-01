@@ -168,6 +168,7 @@ export type PlayerCarryItem =
   | 'hammer'
   | 'nightsword'
   | 'glasscutter'
+  | 'multitool_axe_pickaxe'
   | 'reskin_tool'
   | PickaxeTool
   | AxeTool

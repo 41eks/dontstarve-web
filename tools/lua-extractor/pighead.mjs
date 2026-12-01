@@ -10,6 +10,11 @@ import { recordPrefab } from './record.mjs';
 import { atriumRubbleConfig, atriumRubbleProfile, atriumRubbleSignatures } from './atrium-rubble-config.mjs';
 import { glasscutterConfig, glasscutterProfile, glasscutterSignatures } from './glasscutter-config.mjs';
 import { livingTreeConfig, livingTreeProfile, livingTreeSignatures } from './livingtree-config.mjs';
+import {
+  multitoolAxePickaxeConfig,
+  multitoolAxePickaxeProfile,
+  multitoolAxePickaxeSignatures,
+} from './multitool-axe-pickaxe-config.mjs';
 import { moondialConfig, moondialProfile, moondialSignatures } from './moondial-config.mjs';
 import {
   rockAvocadoBushConfig,
@@ -123,6 +128,16 @@ const PROFILES = {
         maxUses: config.weapon.uses,
         useStep: config.weapon.shadowWear,
       },
+    }),
+  },
+  multitool_axe_pickaxe: {
+    profile: multitoolAxePickaxeProfile,
+    config: multitoolAxePickaxeConfig,
+    signatures: multitoolAxePickaxeSignatures,
+    constant: 'MULTITOOL_AXE_PICKAXE_CONFIG',
+    catalogSection: 'equipment',
+    catalog: config => ({
+      [config.prefab]: { skinArchives: config.skins, maxUses: config.uses, useStep: 1 },
     }),
   },
   livingtree: {

@@ -28,6 +28,8 @@ import { declareHeatRockSprite, HEATROCK_ID } from './heatrock';
 import { lanternPrefabs } from './lantern';
 import { lightbulbPrefabs } from './lightbulb';
 import { lightflierPrefabs } from './lightflier';
+import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
+import { multitoolAxePickaxePrefab } from './multitool_axe_pickaxe';
 import { molePrefabs } from './mole';
 import { declareNightmareTimepieceSprite, NIGHTMARE_TIMEPIECE_ID } from './nightmare_timepiece';
 import { phonographPrefabs } from './phonograph';
@@ -53,7 +55,10 @@ export function itemPrefabs(
   }
   return Object.assign(
     prefabs,
-    { [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world) },
+    {
+      [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
+      [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
+    },
     burnableItemPrefabs(world, [GUNPOWDER_ID, POOP_ID, 'rock_avocado_fruit_ripe']),
     {
       [HEATROCK_ID]: groundItemPrefab(HEATROCK_ID, world, {
@@ -129,6 +134,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'goldenpickaxe',
       'nightsword',
       GLASSCUTTER_CONFIG.prefab,
+      MULTITOOL_AXE_PICKAXE_CONFIG.prefab,
       'dreadstone',
       'wagpunk_bits',
       'cutstone',

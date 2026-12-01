@@ -1,4 +1,5 @@
 import type { LuaFn } from './luaFn';
+import type { Tool } from './tool';
 import { NO_TAGS, type DerivedTags } from './derivedTags';
 import {
   batch,
@@ -127,7 +128,6 @@ export class Workable<Inst extends WorkableInst = WorkableInst> implements Deriv
       this.enabledState.set(value);
     }
   }
-  /** tough, set by SetRequiresToughWork; the toughworker check in WorkedBy is not ported. */
   tough?: boolean;
   SetRequiresToughWork(tough: boolean): void {
     this.tough = tough;
@@ -143,12 +143,20 @@ export class Workable<Inst extends WorkableInst = WorkableInst> implements Deriv
     this.onfinish = fn;
   }
 
-  WorkedBy(worker: Worker, numworks = 1): boolean {
+  /** A recoiling swing still runs the work callbacks with zero work. */
+  ShouldRecoil(worker: Worker, tool?: Pick<Tool, 'CanDoToughWork'>): boolean {
+    return this.tough === true && !worker.hasTag?.('toughworker') && !tool?.CanDoToughWork();
+  }
+
+  WorkedBy(worker: Worker, numworks = 1, tool?: Pick<Tool, 'CanDoToughWork'>): boolean {
     if (!this.CanBeWorked()) {
       return false;
     }
     if (this.now) {
       this.lastworktimeState.set(this.now());
+    }
+    if (this.ShouldRecoil(worker, tool)) {
+      numworks = 0;
     }
     if (numworks > 0) {
       const remaining = this.workleftState.value;

@@ -482,6 +482,7 @@
   },
   "entityWhitelist": [
     "glasscutter",
+    "multitool_axe_pickaxe",
     "pigking",
     "moonbase",
     "researchlab",
@@ -710,6 +711,10 @@
     "glasscutter": {
       "source": 4,
       "imported": 4
+    },
+    "multitool_axe_pickaxe": {
+      "source": 2,
+      "imported": 2
     },
     "pigking": {
       "source": 0,
@@ -1652,6 +1657,30 @@
         -385.622
       ],
       "sourceNode": "MoreAltars:2:PitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_multitool_axe_pickaxe_id_115952",
+      "prefab": "multitool_axe_pickaxe",
+      "sourceIndex": 1,
+      "sourceId": 115952,
+      "sourcePosition": [
+        -282.376,
+        0,
+        295.795
+      ],
+      "sourceNode": "Military:3:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_multitool_axe_pickaxe_id_115954",
+      "prefab": "multitool_axe_pickaxe",
+      "sourceIndex": 2,
+      "sourceId": 115954,
+      "sourcePosition": [
+        665.022,
+        0,
+        -388.091
+      ],
+      "sourceNode": "TheLabyrinth:0:RuinedGuarden"
     },
     {
       "id": "dst_04E26ADB66396E8D_atrium_fence_id_103742",
@@ -94371,13 +94400,6 @@
     ],
     "skipped": [],
     "droppedComponents": [
-      {
-        "path": "inventory.items.1",
-        "prefab": "multitool_axe_pickaxe",
-        "components": [
-          "finiteuses"
-        ]
-      },
       {
         "path": "inventory.items.2",
         "prefab": "voidcloth_umbrella",

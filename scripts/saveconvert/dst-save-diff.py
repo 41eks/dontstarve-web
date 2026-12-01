@@ -10,6 +10,7 @@ files are. With --expect, the exit status is 1 if anything outside those prefab 
 changed, or if an expected ID changed nowhere.
 """
 import argparse
+from collections import Counter
 import json
 import subprocess
 import sys
@@ -53,6 +54,61 @@ def compare_groups(before, after):
     return groups
 
 
+def compare_player_report(before, after):
+    """An import report's player metadata and item-level skipped/dropped changes."""
+    if not isinstance(before, dict) or not isinstance(after, dict):
+        return set(), before != after
+    prefabs, other = set(), False
+    for key in before.keys() | after.keys():
+        old, new = before.get(key), after.get(key)
+        if old == new:
+            continue
+        if key not in ('skipped', 'droppedComponents') or not isinstance(old, list) or not isinstance(new, list):
+            other = True
+            continue
+        rows = lambda entries: Counter(json.dumps(row, sort_keys=True) for row in entries)
+        previous, current = rows(old), rows(new)
+        for row in previous.keys() | current.keys():
+            if previous[row] == current[row]:
+                continue
+            prefab = json.loads(row).get('prefab')
+            if isinstance(prefab, str):
+                prefabs.add(prefab)
+            else:
+                other = True
+    return prefabs, other
+
+
+def compare_player_session(before, after):
+    """Compare held item records by their slots, leaving other player and session data subject to exact comparison."""
+    prefabs = set()
+    old, new = before['player'], after['player']
+    other = [key for key in sorted(before.keys() | after.keys()) if key != 'player' and before.get(key) != after.get(key)]
+    other += [f'player.{key}' for key in sorted(old.keys() | new.keys())
+              if key != 'inventory' and old.get(key) != new.get(key)]
+    old_inventory, new_inventory = old.get('inventory', {}), new.get('inventory', {})
+    for key in sorted(old_inventory.keys() | new_inventory.keys()):
+        old_slot, new_slot = old_inventory.get(key), new_inventory.get(key)
+        if old_slot == new_slot:
+            continue
+        if key in ('items', 'equip') and isinstance(old_slot, dict) and isinstance(new_slot, dict):
+            slots = ((old_slot.get(slot), new_slot.get(slot)) for slot in old_slot.keys() | new_slot.keys())
+        elif key == 'activeitem':
+            slots = [(old_slot, new_slot)]
+        else:
+            other.append(f'player.inventory.{key}')
+            continue
+        for old_item, new_item in slots:
+            if old_item == new_item:
+                continue
+            records = [item for item in (old_item, new_item) if item is not None]
+            if not records or any(not isinstance(item, dict) or not isinstance(item.get('prefab'), str) for item in records):
+                other.append(f'player.inventory.{key}')
+                continue
+            prefabs.update(item['prefab'] for item in records)
+    return prefabs, other
+
+
 def compare_report(before, after):
     """Prefab IDs and non-prefab report keys that differ between two .import.json files."""
     prefabs, other = set(), []
@@ -69,6 +125,11 @@ def compare_report(before, after):
             old_rows, new_rows = pairs(old), pairs(new)
             prefabs |= {new_rows[row] for row in new_rows.keys() - old_rows.keys()}
             prefabs |= {old_rows[row] for row in old_rows.keys() - new_rows.keys()}
+        elif key == 'player':
+            changed, has_other = compare_player_report(old, new)
+            prefabs |= changed
+            if has_other:
+                other.append(key)
         elif key == 'containerItems':
             # Each row's path starts with the prefab of the entity that held the item ("<prefab>.<suffix>...").
             rows = lambda report: {json.dumps(row, sort_keys=True): row['path'].split('.', 1)[0]
@@ -138,6 +199,11 @@ def run(repo, base, output, expect):
             for name, change in groups.items():
                 entry = summary.setdefault(name, {'reports': 0, 'worlds': {}})
                 entry['worlds'][change] = entry['worlds'].get(change, 0) + 1
+        elif isinstance(before.get('player'), dict) and isinstance(after.get('player'), dict):
+            prefabs, other = compare_player_session(before, after)
+            for name in prefabs:
+                entry = summary.setdefault(name, {'reports': 0, 'worlds': {}})
+                entry['playerSaves'] = entry.get('playerSaves', 0) + 1
         else:
             other = [key for key in sorted(set(before) | set(after)) if before.get(key) != after.get(key)]
         other_changes += [f'{short}: {key}' for key in other]
@@ -147,7 +213,8 @@ def run(repo, base, output, expect):
         worlds = ', '.join(f'{kind} {old}->{new} in {count} worlds'
                            for (kind, old, new), count in sorted(entry['worlds'].items()))
         marker = '' if not expect or name in expect else ' UNEXPECTED'
-        print(f'  {name}: {worlds or "no world change"}; {entry["reports"]} reports{marker}')
+        held = f'; {entry["playerSaves"]} player saves' if entry.get('playerSaves') else ''
+        print(f'  {name}: {worlds or "no world change"}; {entry["reports"]} reports{held}{marker}')
     if not summary:
         print('  no entity groups changed')
 
