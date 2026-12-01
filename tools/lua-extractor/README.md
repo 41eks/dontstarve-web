@@ -194,6 +194,21 @@ pnpm extract:lua --prefab livingtree --check
 python3 packages/prefab/scripts/import-livingtree-sounds.py
 ```
 
+## Rabbit house
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py --prefab rabbithouse
+pnpm extract:lua --prefab rabbithouse
+pnpm extract:lua --prefab rabbithouse --check
+pnpm extract:lua --prefab rabbithouse --scaffold onhit
+```
+
+The profile runs `prefabs/rabbithouse.lua`, which requires `worldsettingsutil.lua` and `prefabutil.lua` itself, with `util.lua` loaded. It records the client and two MasterSim seeds; the two seeds draw different `MakeLargePropagator` values, which the config checks against the `large` preset's ranges. The first MasterSim scenario records skins, the second runs the workable's `onhit`. The recorder accepts `spawner:Configure` / `CancelSpawning` and the `worldsettingstimer:AddTimer` that `WorldSettings_Spawner_SpawnDelay` adds.
+
+`rabbithouse_init_fn` spawns the yule skin's `SKIN_FX_PREFAB` from another file. A profile's `prefabFiles` lists such files: the sandbox's `SpawnPrefab` also resolves the prefabs they return, and the clip scan covers their plays. The config checks that only `rabbithouse_yule` spawns a child, parented to the house with its `glow` symbol from the skin build, and records the child's bank, build, clip, light override, final offset, tags and `persists`. The glow bank `rabbithouse_glowfx` is only in the mirrored `dynamic/rabbithouse_yule.zip` (`glowfn` declares no assets), so the skin archives are mirrored before generation; the catalog row's skins must already match the recording.
+
+`rabbithouse.schema.ts` supplies the archive, bank, build, looping idle clip, tags, obstacle radius, minimap icon, the disabled light's settings, the snow symbol, the skins, the house's clip table (10 clips of the `rabbithouse` bank) and the glow's (`idle`, `hit`), the component list, hammer work, spawner and world-settings timer configuration, lunar hail amounts, burn settings and haunt cooldown. No scenario runs the callbacks other than `onhit`, so 14 functions and `onhit`'s glow branch are listed by `--unexecuted`.
+
 ## Atrium rubble
 
 ```sh

@@ -500,6 +500,7 @@
     "stagehand",
     "wood_chair",
     "sewing_mannequin",
+    "rabbithouse",
     "support_pillar",
     "oasislake",
     "beehive",
@@ -787,6 +788,10 @@
     "sewing_mannequin": {
       "source": 0,
       "imported": 0
+    },
+    "rabbithouse": {
+      "source": 52,
+      "imported": 52
     },
     "support_pillar": {
       "source": 4,
@@ -6473,6 +6478,630 @@
         -533
       ],
       "sourceNode": "AtriumMaze:BG_29:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105447",
+      "prefab": "rabbithouse",
+      "sourceIndex": 1,
+      "sourceId": 105447,
+      "sourcePosition": [
+        -404.32,
+        0,
+        -355.82
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105448",
+      "prefab": "rabbithouse",
+      "sourceIndex": 2,
+      "sourceId": 105448,
+      "sourcePosition": [
+        -396.19,
+        0,
+        -339.88
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105449",
+      "prefab": "rabbithouse",
+      "sourceIndex": 3,
+      "sourceId": 105449,
+      "sourcePosition": [
+        -396.07,
+        0,
+        -356
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105450",
+      "prefab": "rabbithouse",
+      "sourceIndex": 4,
+      "sourceId": 105450,
+      "sourcePosition": [
+        -388.07,
+        0,
+        -347.88
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105451",
+      "prefab": "rabbithouse",
+      "sourceIndex": 5,
+      "sourceId": 105451,
+      "sourcePosition": [
+        -388.07,
+        0,
+        -339.88
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105452",
+      "prefab": "rabbithouse",
+      "sourceIndex": 6,
+      "sourceId": 105452,
+      "sourcePosition": [
+        -387.94,
+        0,
+        -355.88
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105453",
+      "prefab": "rabbithouse",
+      "sourceIndex": 7,
+      "sourceId": 105453,
+      "sourcePosition": [
+        -202,
+        0,
+        -94
+      ],
+      "sourceNode": "MudWorld:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105454",
+      "prefab": "rabbithouse",
+      "sourceIndex": 8,
+      "sourceId": 105454,
+      "sourcePosition": [
+        265.68,
+        0,
+        188.68
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105455",
+      "prefab": "rabbithouse",
+      "sourceIndex": 9,
+      "sourceId": 105455,
+      "sourcePosition": [
+        273.31,
+        0,
+        192
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105456",
+      "prefab": "rabbithouse",
+      "sourceIndex": 10,
+      "sourceId": 105456,
+      "sourcePosition": [
+        275.81,
+        0,
+        201.56
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105457",
+      "prefab": "rabbithouse",
+      "sourceIndex": 11,
+      "sourceId": 105457,
+      "sourcePosition": [
+        -460.69,
+        0,
+        -125.69
+      ],
+      "sourceNode": "BlueForest:0:DropperDesolation"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105458",
+      "prefab": "rabbithouse",
+      "sourceIndex": 12,
+      "sourceId": 105458,
+      "sourcePosition": [
+        -479.5,
+        0,
+        -133.38
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105459",
+      "prefab": "rabbithouse",
+      "sourceIndex": 13,
+      "sourceId": 105459,
+      "sourcePosition": [
+        -484,
+        0,
+        -123
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105460",
+      "prefab": "rabbithouse",
+      "sourceIndex": 14,
+      "sourceId": 105460,
+      "sourcePosition": [
+        273.37,
+        0,
+        207.5
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105461",
+      "prefab": "rabbithouse",
+      "sourceIndex": 15,
+      "sourceId": 105461,
+      "sourcePosition": [
+        263,
+        0,
+        212
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105462",
+      "prefab": "rabbithouse",
+      "sourceIndex": 16,
+      "sourceId": 105462,
+      "sourcePosition": [
+        -233.4,
+        0,
+        -494.77
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105463",
+      "prefab": "rabbithouse",
+      "sourceIndex": 17,
+      "sourceId": 105463,
+      "sourcePosition": [
+        256.18,
+        0,
+        209
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105464",
+      "prefab": "rabbithouse",
+      "sourceIndex": 18,
+      "sourceId": 105464,
+      "sourcePosition": [
+        251.25,
+        0,
+        198.56
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105465",
+      "prefab": "rabbithouse",
+      "sourceIndex": 19,
+      "sourceId": 105465,
+      "sourcePosition": [
+        -469.44,
+        0,
+        -141.58
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105466",
+      "prefab": "rabbithouse",
+      "sourceIndex": 20,
+      "sourceId": 105466,
+      "sourcePosition": [
+        -438.51,
+        0,
+        -338.4
+      ],
+      "sourceNode": "RabbitCity:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105467",
+      "prefab": "rabbithouse",
+      "sourceIndex": 21,
+      "sourceId": 105467,
+      "sourcePosition": [
+        -442.43,
+        0,
+        -345.56
+      ],
+      "sourceNode": "RabbitCity:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105468",
+      "prefab": "rabbithouse",
+      "sourceIndex": 22,
+      "sourceId": 105468,
+      "sourcePosition": [
+        -441.35,
+        0,
+        -357.24
+      ],
+      "sourceNode": "RabbitCity:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105469",
+      "prefab": "rabbithouse",
+      "sourceIndex": 23,
+      "sourceId": 105469,
+      "sourcePosition": [
+        -446.87,
+        0,
+        -353.07
+      ],
+      "sourceNode": "RabbitCity:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105470",
+      "prefab": "rabbithouse",
+      "sourceIndex": 24,
+      "sourceId": 105470,
+      "sourcePosition": [
+        -470.38,
+        0,
+        -405.49
+      ],
+      "sourceNode": "RabbitCity:1:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105471",
+      "prefab": "rabbithouse",
+      "sourceIndex": 25,
+      "sourceId": 105471,
+      "sourcePosition": [
+        -493.17,
+        0,
+        -394.15
+      ],
+      "sourceNode": "RabbitCity:1:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105472",
+      "prefab": "rabbithouse",
+      "sourceIndex": 26,
+      "sourceId": 105472,
+      "sourcePosition": [
+        -490.93,
+        0,
+        -378.07
+      ],
+      "sourceNode": "RabbitCity:1:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105473",
+      "prefab": "rabbithouse",
+      "sourceIndex": 27,
+      "sourceId": 105473,
+      "sourcePosition": [
+        -421.09,
+        0,
+        -301.04
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105474",
+      "prefab": "rabbithouse",
+      "sourceIndex": 28,
+      "sourceId": 105474,
+      "sourcePosition": [
+        -425.7,
+        0,
+        -306.22
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105475",
+      "prefab": "rabbithouse",
+      "sourceIndex": 29,
+      "sourceId": 105475,
+      "sourcePosition": [
+        -417.21,
+        0,
+        -293.26
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105476",
+      "prefab": "rabbithouse",
+      "sourceIndex": 30,
+      "sourceId": 105476,
+      "sourcePosition": [
+        -370.34,
+        0,
+        -346.39
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105477",
+      "prefab": "rabbithouse",
+      "sourceIndex": 31,
+      "sourceId": 105477,
+      "sourcePosition": [
+        265.89,
+        0,
+        218.58
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105478",
+      "prefab": "rabbithouse",
+      "sourceIndex": 32,
+      "sourceId": 105478,
+      "sourcePosition": [
+        270.52,
+        0,
+        217.52
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105479",
+      "prefab": "rabbithouse",
+      "sourceIndex": 33,
+      "sourceId": 105479,
+      "sourcePosition": [
+        286.07,
+        0,
+        173.12
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105481",
+      "prefab": "rabbithouse",
+      "sourceIndex": 34,
+      "sourceId": 105481,
+      "sourcePosition": [
+        245.1,
+        0,
+        214.97
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105482",
+      "prefab": "rabbithouse",
+      "sourceIndex": 35,
+      "sourceId": 105482,
+      "sourcePosition": [
+        301.12,
+        0,
+        185.26
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105484",
+      "prefab": "rabbithouse",
+      "sourceIndex": 36,
+      "sourceId": 105484,
+      "sourcePosition": [
+        306.83,
+        0,
+        194.31
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105486",
+      "prefab": "rabbithouse",
+      "sourceIndex": 37,
+      "sourceId": 105486,
+      "sourcePosition": [
+        266.87,
+        0,
+        170.74
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105488",
+      "prefab": "rabbithouse",
+      "sourceIndex": 38,
+      "sourceId": 105488,
+      "sourcePosition": [
+        255.06,
+        0,
+        191.06
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105489",
+      "prefab": "rabbithouse",
+      "sourceIndex": 39,
+      "sourceId": 105489,
+      "sourcePosition": [
+        174.79,
+        0,
+        154.63
+      ],
+      "sourceNode": "RabbitTown:3:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105490",
+      "prefab": "rabbithouse",
+      "sourceIndex": 40,
+      "sourceId": 105490,
+      "sourcePosition": [
+        -246.9,
+        0,
+        -505.38
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105491",
+      "prefab": "rabbithouse",
+      "sourceIndex": 41,
+      "sourceId": 105491,
+      "sourcePosition": [
+        -237.78,
+        0,
+        -502.23
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105492",
+      "prefab": "rabbithouse",
+      "sourceIndex": 42,
+      "sourceId": 105492,
+      "sourcePosition": [
+        -162.88,
+        0,
+        -450.51
+      ],
+      "sourceNode": "GreenForest:BG_100:BGGreenMush"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105493",
+      "prefab": "rabbithouse",
+      "sourceIndex": 43,
+      "sourceId": 105493,
+      "sourcePosition": [
+        -173.07,
+        0,
+        -462.5
+      ],
+      "sourceNode": "GreenForest:BG_100:BGGreenMush"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105494",
+      "prefab": "rabbithouse",
+      "sourceIndex": 44,
+      "sourceId": 105494,
+      "sourcePosition": [
+        -464,
+        0,
+        -133.32
+      ],
+      "sourceNode": "BlueForest:0:DropperDesolation"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105495",
+      "prefab": "rabbithouse",
+      "sourceIndex": 45,
+      "sourceId": 105495,
+      "sourcePosition": [
+        -473.57,
+        0,
+        -135.82
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105496",
+      "prefab": "rabbithouse",
+      "sourceIndex": 46,
+      "sourceId": 105496,
+      "sourcePosition": [
+        -481,
+        0,
+        -116.19
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105497",
+      "prefab": "rabbithouse",
+      "sourceIndex": 47,
+      "sourceId": 105497,
+      "sourcePosition": [
+        -470.57,
+        0,
+        -111.25
+      ],
+      "sourceNode": "BlueForest:0:DropperDesolation"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105498",
+      "prefab": "rabbithouse",
+      "sourceIndex": 48,
+      "sourceId": 105498,
+      "sourcePosition": [
+        -463.07,
+        0,
+        -115.07
+      ],
+      "sourceNode": "BlueForest:0:DropperDesolation"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105499",
+      "prefab": "rabbithouse",
+      "sourceIndex": 49,
+      "sourceId": 105499,
+      "sourcePosition": [
+        -74,
+        0,
+        -166
+      ],
+      "sourceNode": "MudCave:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105500",
+      "prefab": "rabbithouse",
+      "sourceIndex": 50,
+      "sourceId": 105500,
+      "sourcePosition": [
+        -396.19,
+        0,
+        -347.88
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105501",
+      "prefab": "rabbithouse",
+      "sourceIndex": 51,
+      "sourceId": 105501,
+      "sourcePosition": [
+        -404.07,
+        0,
+        -339.94
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbithouse_id_105502",
+      "prefab": "rabbithouse",
+      "sourceIndex": 52,
+      "sourceId": 105502,
+      "sourcePosition": [
+        -404.13,
+        0,
+        -348.07
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
     },
     {
       "id": "dst_04E26ADB66396E8D_support_pillar_id_102093",

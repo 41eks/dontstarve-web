@@ -1,4 +1,4 @@
-return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_requires, extra_stubs)
+return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_requires, extra_stubs, prefab_files)
     local env = {
         assert = assert, error = error, ipairs = ipairs, next = next, pairs = pairs,
         pcall = pcall, select = select, tonumber = tonumber, tostring = tostring, type = type,
@@ -63,13 +63,13 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
     for _, name in ipairs(extra_requires or {}) do
         env.require(name)
     end
-    local definitions
-    -- SpawnPrefab of a prefab the same file returns runs that prefab's recorded constructor.
+    -- SpawnPrefab of a prefab the same file or a profile's other prefab file (a skin's fx_prefab) returns runs its fn.
+    local definitions, loaded_files = nil, {}
     recorder.setPrefabResolver(function(name)
-        for i = 1, definitions.n do
-            if definitions[i].name == name then
-                return definitions[i].fn()
-            end
+        for _, file in ipairs({ prefab_file, table.unpack(prefab_files or {}) }) do
+            local found = file == prefab_file and definitions or loaded_files[file] or table.pack(load_source(file)())
+            loaded_files[file] = found
+            for _, prefab in ipairs(found) do if prefab.name == name then return prefab.fn() end end
         end
         error("SpawnPrefab of a prefab outside " .. prefab_file .. ": " .. name)
     end)

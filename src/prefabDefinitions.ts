@@ -209,6 +209,7 @@ import { stagehandRegistration, STAGEHAND_ART } from '@dontstarve-web/prefab/sta
 import { STAGEHAND_CONFIG } from '../packages/prefab/src/generated/stagehand.schema';
 import { WOOD_CHAIR_ID } from '@dontstarve-web/prefab/furniture_chairs';
 import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
+import { RABBITHOUSE_ID } from '@dontstarve-web/prefab/rabbithouse';
 import { LUA_EQUIPSLOTS } from '../packages/inventory/src/creatureInventory';
 import { RESEARCH_LAB_IDS } from '@dontstarve-web/prefab/scienceprototyper';
 import { SCULPTING_TABLE_ID } from '@dontstarve-web/prefab/sculptingtable';
@@ -1284,6 +1285,9 @@ const WORLD_PREFAB_DEFINITIONS = {
       [MOONBASE_ID]: moonbase,
       [WOOD_CHAIR_ID]: woodChair,
       [SEWING_MANNEQUIN_ID]: sewingMannequin,
+      // rabbithouse.lua OnSave writes only burnt (as building.burnt). spawner.lua's child (bunnyman) is not ported, so a
+      // project record never carries spawner state.
+      [RABBITHOUSE_ID]: burntBuilding,
       [LIGHTNING_ROD_ID]: lightningRod,
       [FIRE_PIT_ID]: firepit,
       [FENCE_ID]: fence,

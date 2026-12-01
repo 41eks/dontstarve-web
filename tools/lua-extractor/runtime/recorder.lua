@@ -129,6 +129,10 @@ local component_methods = {
     equippable = { "SetOnEquip", "SetOnUnequip" },
     floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat" },
     bloomer = {},
+    -- rabbithouse.lua: Configure and CancelSpawning, then worldsettingsutil.lua's external timer fields and
+    -- worldsettingstimer:AddTimer.
+    spawner = { "Configure", "CancelSpawning" },
+    worldsettingstimer = { "AddTimer" },
 }
 
 local function create_entity()

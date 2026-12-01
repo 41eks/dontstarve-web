@@ -22,6 +22,7 @@ import {
   rockAvocadoBushSignatures,
 } from './rock-avocado-bush-config.mjs';
 import { woodChairConfig, woodChairProfile, woodChairSignatures } from './wood-chair-config.mjs';
+import { rabbitHouseConfig, rabbitHouseProfile, rabbitHouseSignatures } from './rabbithouse-config.mjs';
 import {
   sewingMannequinConfig,
   sewingMannequinProfile,
@@ -190,6 +191,16 @@ const PROFILES = {
       sewing_mannequin: { archive: config.archive, idleAnimation: config.idleAnimation, skinArchives: config.skins },
     }),
   },
+  rabbithouse: {
+    profile: rabbitHouseProfile,
+    config: rabbitHouseConfig,
+    signatures: rabbitHouseSignatures,
+    constant: 'RABBITHOUSE_CONFIG',
+    // The skin import, save converter and building placer read the catalog's row: its art and recorded skins.
+    catalog: config => ({
+      rabbithouse: { archive: config.archive, idleAnimation: config.idleAnimation, skinArchives: config.skins },
+    }),
+  },
   rock_avocado_bush: {
     profile: rockAvocadoBushProfile,
     config: rockAvocadoBushConfig,
@@ -286,6 +297,7 @@ async function main() {
     scenarios: profile.scenarios,
     requires: profile.requires,
     stubs: profile.stubs,
+    prefabFiles: profile.prefabFiles,
     clipDomains: profile.clipDomains,
     includeCallbackSource: values['callback-source'],
   });

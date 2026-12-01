@@ -19,14 +19,23 @@ export class Spawner<T extends SpawnerChild> {
   onoccupied?: () => void;
   onvacate?: (child: T) => void;
   private readonly inst: unknown;
-  private readonly spawn: () => T;
-  private readonly delay: number;
-  constructor(inst: unknown, scheduler: GameTimeScheduler, spawn: () => T, delay: number) {
+  /** SpawnPrefab(self.childname): undefined, as Lua's nil, when the child prefab cannot be spawned. */
+  private readonly spawn: () => T | undefined;
+  private delay: number;
+  /** Configure's childname, which a prefab's own spawn code reads (rabbithouse.lua oninit). */
+  childname?: string;
+  constructor(inst: unknown, scheduler: GameTimeScheduler, spawn: () => T | undefined, delay: number) {
     this.inst = inst;
     this.spawn = spawn;
     this.delay = delay;
     this.task = new ComponentTimer(scheduler, () => this.ReleaseChild());
     this.timer = this.task.snapshot;
+  }
+  /** Configure(childname, delay, startdelay): the child prefab and respawn delay, then the first spawn's delay. */
+  Configure(childname: string, delay: number, startdelay = 0): void {
+    this.childname = childname;
+    this.delay = delay;
+    this.SpawnWithDelay(startdelay);
   }
   SpawnWithDelay(delay: number): void {
     this.task.start(Math.max(0, delay));
@@ -67,9 +76,12 @@ export class Spawner<T extends SpawnerChild> {
     this.CancelSpawning();
     if (!this.child) {
       const child = this.spawn();
-      this.TakeOwnership(child);
-      this.GoHome(child);
-      this.CancelSpawning();
+      if (child) {
+        this.TakeOwnership(child);
+        if (this.GoHome(child)) {
+          this.CancelSpawning();
+        }
+      }
     }
     if (!this.IsOccupied()) {
       return false;

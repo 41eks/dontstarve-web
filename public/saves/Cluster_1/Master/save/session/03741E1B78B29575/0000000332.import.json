@@ -408,6 +408,7 @@
     "stagehand",
     "wood_chair",
     "sewing_mannequin",
+    "rabbithouse",
     "support_pillar",
     "oasislake",
     "beehive",
@@ -792,6 +793,10 @@
     "sewing_mannequin": {
       "source": 2,
       "imported": 2
+    },
+    "rabbithouse": {
+      "source": 0,
+      "imported": 0
     },
     "support_pillar": {
       "source": 0,

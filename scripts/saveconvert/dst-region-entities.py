@@ -116,6 +116,23 @@ def held_staff(context):
         context.write('moonbase', state)
 
 
+def rabbithouse_spawner(value, context):
+    """spawner.lua OnSave of a rabbit house: the bunnyman inside (child, its GetSaveRecord), the GUID of the one outside
+    (childid), the internal timer's startdelay, or the external timer's externaltimerfinished. bunnyman is not ported, so
+    the state is checked and dropped: the house imports empty, as one whose child has not been spawned."""
+    if not isinstance(value, dict) or set(value) - {'child', 'childid', 'startdelay', 'externaltimerfinished'} \
+            or len(value) > 1:
+        context.fail('spawner', value)
+    if 'child' in value and (not isinstance(value['child'], dict) or value['child'].get('prefab') != 'bunnyman'):
+        context.fail('spawner child', value['child'])
+    if 'childid' in value and (type(value['childid']) is not int or value['childid'] < 0):
+        context.fail('spawner childid', value['childid'])
+    if 'startdelay' in value and (type(value['startdelay']) not in (int, float) or not math.isfinite(value['startdelay'])):
+        context.fail('spawner startdelay', value['startdelay'])
+    if 'externaltimerfinished' in value and value['externaltimerfinished'] is not True:
+        context.fail('spawner externaltimerfinished', value['externaltimerfinished'])
+
+
 # inventory.lua EQUIPSLOTS names -> the project equip kind an item declares.
 MANNEQUIN_EQUIP_SLOTS = {'hands': 'hand', 'head': 'head', 'body': 'body'}
 
@@ -525,6 +542,9 @@ ENTITIES = {
     'sewing_mannequin': entity({'burnt': flag(('building', 'burnt')), 'savedrotation': saved_rotation,
                                 'inventory': mannequin_equipment}, base={'building': {}},
                                onload=(mannequin_burnt,), skins=building_skins()),
+    # rabbithouse.lua saves burnt; spawner.lua its bunnyman (inside or outside), which the project does not port.
+    'rabbithouse': entity({'burnt': flag(('building', 'burnt')), 'spawner': rabbithouse_spawner},
+                          base={'building': {}}, skins=building_skins()),
     # support_pillar.lua saves reinforced and constructionsite materials. Regen belongs to the dreadstone pillar.
     'support_pillar': entity({'reinforced': integer(1, 10, ('supportPillar', 'reinforced')),
                               'constructionsite': construction_site({'rocks': 40})}),

@@ -49,6 +49,7 @@ import { CAMPFIRE_ID, CAMPFIRE_PLACER, campfirePrefabs } from '@dontstarve-web/p
 import { SALT_BOX_ID, SALT_BOX_PLACER, saltBoxPrefabs } from '@dontstarve-web/prefab/saltbox';
 import { NIGHT_LIGHT_ID, NIGHT_LIGHT_PLACER, nightLightPrefabs } from '@dontstarve-web/prefab/nightlight';
 import { PIG_HOUSE_ID, PIG_HOUSE_PLACER, pigHousePrefabs } from '@dontstarve-web/prefab/pighouse';
+import { RABBITHOUSE_ID, RABBITHOUSE_PLACER, rabbitHousePrefabs } from '@dontstarve-web/prefab/rabbithouse';
 import { BIRDCAGE_ID, BIRDCAGE_PLACER, birdcagePrefabs } from '@dontstarve-web/prefab/birdcage';
 import { MOONDIAL_ID, MOONDIAL_PLACER, moondialPrefabs } from '@dontstarve-web/prefab/moondial';
 import { WOOD_CHAIR_ID, WOOD_CHAIR_PLACER, woodChairPrefabs } from '@dontstarve-web/prefab/furniture_chairs';
@@ -72,6 +73,7 @@ const MANAGED_BUILDING_PLACERS = {
   [CAMPFIRE_ID]: CAMPFIRE_PLACER,
   [NIGHT_LIGHT_ID]: NIGHT_LIGHT_PLACER,
   [PIG_HOUSE_ID]: PIG_HOUSE_PLACER,
+  [RABBITHOUSE_ID]: RABBITHOUSE_PLACER,
   [TREASURE_CHEST_ID]: TREASURE_CHEST_PLACER,
   [PANDORAS_CHEST_ID]: PANDORAS_CHEST_PLACER,
   [ICE_BOX_ID]: ICE_BOX_PLACER,
@@ -145,6 +147,7 @@ export class PlaceableBuildingPlacement implements PlayerPlacement {
       ...campfirePrefabs(services),
       ...nightLightPrefabs(services),
       ...pigHousePrefabs(services),
+      ...rabbitHousePrefabs(services),
       ...treasureChestPrefabs(services),
       ...pandorasChestPrefabs(services),
       ...iceBoxPrefabs(services),

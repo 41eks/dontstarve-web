@@ -406,6 +406,17 @@
         "pighouse_logcabin": "dynamic/pighouse_logcabin.zip"
       }
     },
+    "rabbithouse": {
+      "archive": "rabbit_house.zip",
+      "buildLabel": "兔屋",
+      "idleAnimation": "idle",
+      "name": "RabbitHouse",
+      "skinArchives": {
+        "rabbithouse_carrat": "dynamic/rabbithouse_carrat.zip",
+        "rabbithouse_hallowed": "dynamic/rabbithouse_hallowed.zip",
+        "rabbithouse_yule": "dynamic/rabbithouse_yule.zip"
+      }
+    },
     "mushroom_light": {
       "archive": "mushroom_light.zip",
       "buildLabel": "蘑菇灯",

@@ -103,7 +103,14 @@ export async function recordPrefab(
   sourceRoot,
   file,
   prefab,
-  { includeCallbackSource = false, scenarios = defaultScenarios, requires = [], stubs = {}, clipDomains } = {},
+  {
+    includeCallbackSource = false,
+    scenarios = defaultScenarios,
+    requires = [],
+    stubs = {},
+    prefabFiles = [],
+    clipDomains,
+  } = {},
 ) {
   const sources = new Map();
   const sourceNodes = new Map();
@@ -133,6 +140,7 @@ export async function recordPrefab(
       lua.global.set('sandboxSource', runtime[1]);
       lua.global.set('extraRequires', requires);
       lua.global.set('extraStubs', stubs);
+      lua.global.set('prefabFiles', prefabFiles);
       const { result, lines, entered } = lua.doStringSync(`
         local recorder = assert(load(recorderSource, "@recorder.lua"))()
         local record = assert(load(sandboxSource, "@sandbox.lua"))()
@@ -149,7 +157,9 @@ export async function recordPrefab(
             entered[info.linedefined] = true
           end
         end, "cl")
-        local ok, result = pcall(record, recorder, readSource, prefabFile, prefabId, scenario, extraRequires, extraStubs)
+        local ok, result = pcall(
+          record, recorder, readSource, prefabFile, prefabId, scenario, extraRequires, extraStubs, prefabFiles
+        )
         debug.sethook()
         if not ok then
           error(result, 0)
@@ -224,7 +234,14 @@ export async function recordPrefab(
     }
   }
   const unexecuted = unexecutedRegions(readSource(file), executedLines, enteredFunctions);
-  const clipPlays = recordedClipPlays(file, readSource, recordings, unexecuted, clipDomains?.(readSource(file)));
+  const clipPlays = recordedClipPlays(
+    file,
+    readSource,
+    recordings,
+    unexecuted,
+    clipDomains?.(readSource(file)),
+    prefabFiles,
+  );
   // After every scan, so each file a scan read is an input.
   const inputs = [...sources.keys()].sort().map(path => ({
     path,
@@ -263,11 +280,11 @@ function scenarioDomains(recordings) {
 
 /**
  * The prefab file's AnimState plays (scanClipPlays); those of each callback another file defines that a recording
- * registered, such as standardcomponents.lua's DefaultBurntStructureFn; and those of each stategraph a recording set
- * with inst:SetStateGraph, from stategraphs/<name>.lua. A play in the prefab file says whether any scenario ran its
+ * registered, such as standardcomponents.lua's DefaultBurntStructureFn; those of each stategraph a recording set with
+ * inst:SetStateGraph, from stategraphs/<name>.lua; and those of the profile's other prefab files. A play in the prefab file says whether any scenario ran its
  * line; the others have no coverage.
  */
-function recordedClipPlays(file, readSource, recordings, unexecuted, clipDomains) {
+function recordedClipPlays(file, readSource, recordings, unexecuted, clipDomains, prefabFiles) {
   // readSource lets a stategraph's CommonStates.Add* calls be expanded from stategraphs/commonstates.lua.
   const options = { domains: { ...scenarioDomains(recordings), ...clipDomains }, readSource };
   const notRun = line =>
@@ -286,6 +303,10 @@ function recordedClipPlays(file, readSource, recordings, unexecuted, clipDomains
   }
   for (const stategraph of [...stategraphs].sort()) {
     const path = `stategraphs/${stategraph}.lua`;
+    plays.push(...scanClipPlays(readSource(path), path, undefined, options));
+  }
+  // A profile's other prefab files, whose constructors a recording runs through SpawnPrefab (a skin's fx_prefab).
+  for (const path of prefabFiles) {
     plays.push(...scanClipPlays(readSource(path), path, undefined, options));
   }
   const callbacks = new Map();
