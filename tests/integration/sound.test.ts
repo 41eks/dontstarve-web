@@ -271,24 +271,44 @@ describe('dwarf star source sounds', () => {
     second.stop();
   });
 
-  it('fades the pan flute over its event fade-out when stopped, and stops a sound without one at once', async () => {
+  it('plays the pan flute as notes spawned every 340-400 ms until stopped, then fades them over 400 ms', async () => {
     const s = await setup();
     const event = 'dontstarve/wilson/flute_LP';
     await PreloadSounds(event, 'dontstarve/wilson/dig');
-    s.context.state = 'running';
-    s.context.currentTime = 12;
-    const flute = PlaySound(event);
-    const [source] = s.sources;
-    const gain = s.gains.at(-1)!;
-    flute.stop();
-    expect(flute.isPlaying()).toBe(false);
-    // FMOD stops the event over its 400 ms fade-out, so the sample's reverb tail dies away instead of being cut.
-    expect(gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0, 12.4);
-    expect(source.stop).toHaveBeenCalledWith(12.4);
-    expect(source.disconnect).not.toHaveBeenCalled();
-    source.onended!();
-    expect(source.disconnect).toHaveBeenCalledOnce();
-    expect(gain.disconnect).toHaveBeenCalledOnce();
+    vi.useFakeTimers();
+    try {
+      s.context.state = 'running';
+      s.context.currentTime = 12;
+      const flute = PlaySound(event);
+      const gain = s.gains.at(-1)!;
+      expect(s.sources).toHaveLength(1);
+      // A note ending does not end the event: sounddef 88 keeps spawning notes.
+      s.sources[0].onended!();
+      expect(flute.isPlaying()).toBe(true);
+      vi.advanceTimersByTime(339);
+      expect(s.sources).toHaveLength(1);
+      vi.advanceTimersByTime(61);
+      expect(s.sources).toHaveLength(2);
+      // At most five notes sound at once: with five still ringing, the next interval spawns none.
+      vi.advanceTimersByTime(4 * 400);
+      expect(s.sources).toHaveLength(6);
+      vi.advanceTimersByTime(400);
+      expect(s.sources).toHaveLength(6);
+      const ringing = s.sources.slice(1);
+      flute.stop();
+      expect(flute.isPlaying()).toBe(false);
+      // FMOD stops the event over its 400 ms fade-out, so the ringing notes die away instead of being cut.
+      expect(gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0, 12.4);
+      expect(ringing.every(source => source.stop.mock.calls[0]?.[0] === 12.4)).toBe(true);
+      vi.advanceTimersByTime(2000);
+      expect(s.sources).toHaveLength(6);
+      for (const source of ringing) {
+        source.onended!();
+      }
+      expect(gain.disconnect).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
 
     const dig = PlaySound('dontstarve/wilson/dig');
     const digSource = s.sources.at(-1)!;

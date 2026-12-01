@@ -932,13 +932,15 @@ const sounds = {
   'dontstarve/common/use_book_light': { bank: 'together', streams: [481, 482, 483, 484], loop: false },
   'dontstarve/common/use_book_close': { bank: 'sfx', streams: [347, 348, 349, 350], loop: false },
   // SGwilson.lua play_flute → dontstarve.fev wilson/flute_LP → sounddef 88 → wilson ReedFlute_1..7 (file_index 80–86).
-  // The event's 400 ms fade-out: KillSound at play_flute's frame 85 fades the reverb out instead of cutting it.
+  // Each ReedFlute sample is one note. Sounddef 88 spawns a note every 340–400 ms, at most 5 at once, until
+  // play_flute's KillSound at frame 85 stops the event over its 400 ms fade-out: the melody.
   'dontstarve/wilson/flute_LP': {
     bank: 'wilson',
     streams: [81, 82, 83, 84, 85, 86, 87],
     loop: false,
     volume: 0.3162277638912201,
     fadeOut: 0.4,
+    spawn: { minSeconds: 0.34, maxSeconds: 0.4, maxSpawned: 5 },
   },
   'dontstarve/common/book_spell': { bank: 'common', streams: [148], loop: false },
   // books.lua layer_sound / book_fx.lua OnFail → wickerbottom_rework.fev sounddefs 17+23 / 16.
@@ -1157,6 +1159,12 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
   const eventVolume = 'volume' in definition ? definition.volume : 1;
   /** The FEV event's fade-out time: stopping the event fades it to silence over it, as FMOD's EventInstance stop does. */
   const fadeOut: number = 'fadeOut' in definition ? definition.fadeOut : 0;
+  /**
+   * A sounddef's spawn time and maximum spawned sounds: while the event plays, another of its waveforms starts after each
+   * interval unless that many are still sounding, so the event lasts until it is stopped.
+   */
+  const spawn = 'spawn' in definition ? definition.spawn : undefined;
+  let spawnTimer: ReturnType<typeof setTimeout> | undefined;
   const sound = gain ? { position, gain, volume: eventVolume } : undefined;
   const handle: SoundHandle = {
     looping: sounds[path].loop,
@@ -1190,6 +1198,7 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
         return;
       }
       stopped = true;
+      clearTimeout(spawnTimer);
       playing.delete(handle);
       soundGains.delete(handle);
       if (fadeOut > 0 && gain && audio?.state === 'running' && sources.size > 0) {
@@ -1249,7 +1258,7 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
     source.onended = () => {
       sources.delete(source);
       source.disconnect();
-      if (--remaining === 0) {
+      if (!spawn && --remaining === 0) {
         stopped = true;
         playing.delete(handle);
         soundGains.delete(handle);
@@ -1265,15 +1274,7 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
       source.start();
     }
   };
-  if (envelopes) {
-    for (let i = 0; i < filenames.length; i++) {
-      const layer = audio.createGain();
-      layer.connect(gain!);
-      layerGains.push(layer);
-    }
-    handle.setParameter?.('intensity', 0);
-  }
-  for (const [layerIndex, filename] of filenames.entries()) {
+  const play = (filename: string, layerIndex: number) => {
     const buffer = buffers.get(filename);
     if (buffer) {
       start(buffer, layerIndex);
@@ -1287,6 +1288,33 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
           }
         });
     }
+  };
+  if (spawn) {
+    const [files] = soundLayers(path);
+    const scheduleSpawn = () => {
+      const delay = spawn.minSeconds + Math.random() * (spawn.maxSeconds - spawn.minSeconds);
+      spawnTimer = setTimeout(() => {
+        if (stopped) {
+          return;
+        }
+        if (sources.size < spawn.maxSpawned) {
+          play(files[Math.floor(Math.random() * files.length)], 0);
+        }
+        scheduleSpawn();
+      }, delay * 1000);
+    };
+    scheduleSpawn();
+  }
+  if (envelopes) {
+    for (let i = 0; i < filenames.length; i++) {
+      const layer = audio.createGain();
+      layer.connect(gain!);
+      layerGains.push(layer);
+    }
+    handle.setParameter?.('intensity', 0);
+  }
+  for (const [layerIndex, filename] of filenames.entries()) {
+    play(filename, layerIndex);
   }
   return handle;
 }
