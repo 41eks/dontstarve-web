@@ -139,6 +139,10 @@ describe('caged birds', () => {
     const restored = new BirdcageInstance(world);
     restored.SetPersistData(persisted);
     expect(restored.CAGE_STATE).toBe('_death');
+    // The inventory's OnLoad holds the meat; OnLoadPostPass puts it on the shelf.
+    expect(restored.components.inventory.GetItemInSlot(1)?.prefab).toBe('smallmeat');
+    expect(restored.components.shelf.itemonshelf.value).toBeUndefined();
+    restored.LoadPostPass(() => undefined, persisted);
     expect(restored.components.shelf.itemonshelf.value?.prefab).toBe('smallmeat');
     expect(restored.components.occupiable).toBeUndefined();
     restored.remove();

@@ -7,7 +7,7 @@ import { SpriteState } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
 import catalog from './groundItems.json' with { type: 'json' };
 import { AnimState, type AnimStateArt } from '@dontstarve-web/animation/animState';
-import { batch, type WorldPhase } from '@dontstarve-web/signals';
+import type { WorldPhase } from '@dontstarve-web/signals';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Inventory } from '../../componets/src/inventory';
 import { Occupiable } from '../../componets/src/occupiable';
@@ -45,9 +45,9 @@ export const CAGE_STATES = {
 export type CageState = (typeof CAGE_STATES)[keyof typeof CAGE_STATES];
 export type BirdcageStatus = 'GENERIC' | 'SLEEPING' | 'STARVING' | 'HUNGRY' | 'OCCUPIED' | 'DEAD' | 'SKELETON';
 /** occupiable.lua OnSave: the occupant's GetSaveRecord. */
-export interface OccupiableSave {
-  occupant?: import('./saveRecord').HeldEntityRecord;
-}
+export type OccupiableSave = import('../../componets/src/occupiable').OccupiableSave<
+  import('./saveRecord').HeldEntityRecord
+>;
 
 // birdcage.lua BUILD_OVERRIDES: poisoned canaries and mutated birds are not ported.
 const BUILD_OVERRIDES: Readonly<Record<string, string>> = { canary_poisoned: 'canary', mutatedbird: 'bird_lunar' };
@@ -167,6 +167,7 @@ export class BirdcageInstance extends PrefabInstance {
 
     this.OnSave = OnSave;
     this.OnLoad = OnLoad;
+    this.OnLoadPostPass = OnLoadPostPass;
     this.onRemove(() => OnRemoveEntity(this));
   }
 }
@@ -424,7 +425,9 @@ function OnBirdStarve(inst: BirdcageInstance, bird: ItemEntity): void {
 
 /** The occupiable fn registers, and OnLoseShelfItem registers again after OnGetShelfItem removed it. */
 function AddOccupiable(inst: BirdcageInstance): void {
-  const occupiable = addComponent(inst, 'occupiable', Occupiable<ItemEntity, BirdcageInstance>);
+  const occupiable = addComponent(inst, 'occupiable', Occupiable<ItemEntity, BirdcageInstance>, record =>
+    restoreWorldItem(inst, record),
+  );
   occupiable.occupanttype = 'bird';
   occupiable.onoccupied = OnOccupied;
   occupiable.onemptied = OnEmptied;
@@ -458,35 +461,28 @@ function OnLoseShelfItem(inst: BirdcageInstance): void {
 /** birdcage.lua OnSave: CAGE_STATE and bird_type; occupiable saves the bird and the inventory the shelf's item. */
 function OnSave(inst: BirdcageInstance, data: EntityPersistData): void {
   SaveBuilding(inst, data);
-  const occupant = GetBird(inst);
-  if (occupant && !occupant.isRemoved) {
-    data.occupiable = { occupant: occupant.GetSaveRecord() };
-  }
   data.CAGE_STATE = inst.CAGE_STATE;
   if (inst.bird_type !== undefined) {
     data.bird_type = inst.bird_type;
   }
 }
 
-/** OnLoad, then OnLoadPostPass: components first (the occupant), then the inst data and the shelf. */
+/**
+ * birdcage.lua OnLoad, after the components' own (occupiable's bird, the inventory's item). The SICK state's
+ * StartSickAnimationTask is not ported (poisoned canaries are not), so every state's idle loops.
+ */
 function OnLoad(inst: BirdcageInstance, data: EntityPersistData): void {
-  if (data.CAGE_STATE === undefined) {
-    return;
+  if (data.CAGE_STATE !== undefined) {
+    SetCageState(inst, data.CAGE_STATE);
   }
-  const cageState = data.CAGE_STATE;
-  batch(() => {
-    // occupiable.lua OnLoad: SpawnSaveRecord of the occupant, then Occupy.
-    const occupant = data.occupiable?.occupant;
-    if (occupant) {
-      inst.components.occupiable?.Occupy(restoreWorldItem(inst, occupant));
-    }
-    SetCageState(inst, cageState);
-    if (data.bird_type !== undefined) {
-      SetBirdType(inst, data.bird_type);
-    }
-  });
+  if (data.bird_type !== undefined) {
+    SetBirdType(inst, data.bird_type);
+  }
   PlayStateAnim(inst, 'idle', true);
-  // Check in inventory, put on shelf if needed.
+}
+
+/** OnLoadPostPass: check in inventory, put on shelf if needed. */
+function OnLoadPostPass(inst: BirdcageInstance): void {
   const item = inst.components.inventory.GetItemInSlot(1);
   if (item) {
     inst.components.shelf.PutItemOnShelf(item);

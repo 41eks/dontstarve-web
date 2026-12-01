@@ -15,9 +15,19 @@ export interface OccupantItem<Owner = OccupiableInst> {
   flush(): void;
   /** occupier:Remove(): the occupant is destroyed after it perished. */
   destroy(): void;
+  /** EntityScript:GetSaveRecord, which Occupiable:OnSave writes. */
+  GetSaveRecord(): unknown;
   /** EntityScript:RemoveFromScene / ReturnToScene, for an occupant that has a scene. */
   RemoveFromScene?(): void;
   ReturnToScene?(): void;
+}
+
+/** The record an occupant's GetSaveRecord writes, which SpawnSaveRecord reads back. */
+export type OccupantRecord<Item extends { GetSaveRecord(): unknown }> = ReturnType<Item['GetSaveRecord']>;
+
+/** occupiable.lua OnSave: the occupant's GetSaveRecord. */
+export interface OccupiableSave<Record> {
+  occupant?: Record;
 }
 
 /** components/occupier.lua: only remembers the cage that owns the occupant. */
@@ -48,9 +58,12 @@ export class Occupiable<Item extends OccupantItem<OccupiableInst>, Inst extends 
   onemptied?: (inst: Inst) => void;
   onperishfn?: (inst: Inst, occupant: Item) => void;
   private readonly inst: Inst;
+  /** SpawnSaveRecord, for OnLoad's occupant: the owner's world spawns it. */
+  private readonly spawnSaveRecord?: (record: OccupantRecord<Item>) => Item | undefined;
 
-  constructor(inst: Inst) {
+  constructor(inst: Inst, spawnSaveRecord?: (record: OccupantRecord<Item>) => Item | undefined) {
     this.inst = inst;
+    this.spawnSaveRecord = spawnSaveRecord;
   }
 
   get occupanttype(): string | undefined {
@@ -124,6 +137,24 @@ export class Occupiable<Item extends OccupantItem<OccupiableInst>, Inst extends 
     };
     this.stopListening = stop;
     return true;
+  }
+
+  /** Occupiable:OnSave: a valid occupant's save record. */
+  OnSave(): OccupiableSave<OccupantRecord<Item>> {
+    const occupant = this.occupantState.value;
+    return occupant !== undefined && !occupant.isRemoved
+      ? { occupant: occupant.GetSaveRecord() as OccupantRecord<Item> }
+      : {};
+  }
+
+  /** Occupiable:OnLoad: SpawnSaveRecord of the saved occupant, which then occupies. */
+  OnLoad(data: OccupiableSave<OccupantRecord<Item>>): void {
+    if (data.occupant !== undefined) {
+      const occupant = this.spawnSaveRecord?.(data.occupant);
+      if (occupant !== undefined) {
+        this.Occupy(occupant);
+      }
+    }
   }
 
   /** The occupant leaves alive; the caller gives it to the harvester. */
