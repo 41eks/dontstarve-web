@@ -2,7 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import type * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import { createEffect, watchSignal, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Timer } from '../../componets/src/timer';
 import { ChildSpawner, type ChildSpawnerSave } from '../../componets/src/childspawner';
 import { Burnable } from '../../componets/src/burnable';
@@ -14,7 +14,7 @@ import { addComponent } from './components';
 import { Pickable, type PickableSaveState } from './components/pickable';
 import { bulbPlantLight, BULB_PLANT_LIGHT_SAMPLE_INTERVAL, type BulbPlantLightState } from './bulb_plant';
 import type { LightFlier, LightFlierHabitat } from './lightflier';
-import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type EntityTask, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { WORLD_SCALE } from './standardcomponents';
 
@@ -85,8 +85,6 @@ export class LightFlierFlowerInstance extends PrefabInstance {
   /** The LightWatcher's sampling while the entity is awake, and whether it last reported light. */
   _lightwatchtask?: EntityTask;
   _inlight = false;
-  /** Saved children outside that OnLoadPostPass has not found yet. */
-  _pendingchildren: string[] = [];
   constructor(world: LightFlierFlowerWorld, art: SpriteResources['archives']) {
     super(LIGHTFLIER_FLOWER_ID, new SpriteState({ name: 'off', held: true, billboard: true }));
     this.world = world;
@@ -290,13 +288,9 @@ function WatchLight(inst: LightFlierFlowerInstance): void {
   }
 }
 
-/** OnEntityWake: the LightWatcher starts "in light", so TurnOnInLight waits a second; OnEntitySleep stops sampling. */
-function OnEntityWake(inst: LightFlierFlowerInstance, awake: boolean): void {
+/** The engine's LightWatcher, which samples only while the entity is awake: it starts "in light" on each wake. */
+function LightWatcherWake(inst: LightFlierFlowerInstance): void {
   inst._lightwatchtask?.Cancel();
-  inst._lightwatchtask = undefined;
-  if (!awake) {
-    return;
-  }
   inst._inlight = true;
   IsInLight(inst);
   inst._lightwatchtask = inst.DoPeriodicTask(
@@ -304,18 +298,28 @@ function OnEntityWake(inst: LightFlierFlowerInstance, awake: boolean): void {
     WatchLight,
     BULB_PLANT_LIGHT_SAMPLE_INTERVAL * (0.5 + random(inst.world) * 0.5),
   );
-  inst.DoTaskInTime(1, flower => {
-    if (IsInLight(flower)) {
-      TurnOn(flower);
-    }
-  });
   OnUpdateLight(inst);
+}
+
+function LightWatcherSleep(inst: LightFlierFlowerInstance): void {
+  inst._lightwatchtask?.Cancel();
+  inst._lightwatchtask = undefined;
+}
+
+function TurnOnInLight(inst: LightFlierFlowerInstance): void {
+  if (IsInLight(inst)) {
+    TurnOn(inst);
+  }
+}
+
+/** OnWake: the LightWatcher initializes to "in light", so wait a frame (or a few, apparently). */
+function OnWake(inst: LightFlierFlowerInstance): void {
+  inst.DoTaskInTime(1, TurnOnInLight);
 }
 
 function OnSave(flower: LightFlierFlowerInstance, data: EntityPersistData): void {
   const { pickable, childspawner, timer } = flower.components;
   const children = childspawner.OnSave();
-  children.childrenoutside.push(...flower._pendingchildren);
   const recharge = timer.GetTimeLeft('recharge'),
     turnoff = timer.GetTimeLeft('turnoff');
   data.lightflierFlower = {
@@ -332,7 +336,7 @@ function OnSave(flower: LightFlierFlowerInstance, data: EntityPersistData): void
   delete data.timer;
 }
 
-/** onload_single and OnLoadPostPass: the settled clip of the saved state, then the children outside as they load. */
+/** onload_single: the plant, light state and components' saved state, and the settled clip of that state. */
 function OnLoad(flower: LightFlierFlowerInstance, data: EntityPersistData): void {
   const saved = data.lightflierFlower;
   if (!saved) {
@@ -359,16 +363,24 @@ function OnLoad(flower: LightFlierFlowerInstance, data: EntityPersistData): void
     flower.sprite.holdLastFrame(STATE_ANIMS[flower.light_state][1]);
   }
   EndLight(flower);
-  const outside = saved.childspawner.childrenoutside;
-  flower._pendingchildren = [...outside];
-  for (const id of outside) {
-    const stop = flower.world.habitat.waitForFly(id, fly => {
-      flower._pendingchildren = flower._pendingchildren.filter(pending => pending !== id);
-      childspawner.TakeSavedChildren(() => fly, [id]);
-    });
-    flower.onRemove(stop);
+}
+
+/**
+ * childspawner:LoadPostPass's children outside, which this record keeps inside lightflierFlower, then OnLoadPostPass:
+ * a picked flower with enough of them found calls one home.
+ */
+function OnLoadPostPass(flower: LightFlierFlowerInstance, newents: NewEnts, data: EntityPersistData): void {
+  const saved = data.lightflierFlower;
+  if (!saved) {
+    return;
   }
-  if (!pickable.canBePicked && outside.length >= TARGET_NUM_CHILDREN_OUTSIDE) {
+  const { pickable, childspawner } = flower.components;
+  const flies = flower.world.habitat.flies;
+  childspawner.TakeSavedChildren(id => {
+    const entity = newents(id);
+    return [...flies].find(fly => fly === entity);
+  }, saved.childspawner.childrenoutside);
+  if (!pickable.canBePicked && childspawner.numchildrenoutside >= TARGET_NUM_CHILDREN_OUTSIDE) {
     StartCallForLightflierTask(flower);
   }
 }
@@ -439,14 +451,16 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
   // MakeHauntableIgnite's ignite is disabled in the source.
   addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetOnHauntFn(() => false);
   inst.ListenForEvent('timerdone', ontimerdone);
-  const status = watchSignal(inst.status, stop => inst.onRemove(stop));
-  createEffect(() => OnEntityWake(inst, status.get() === 'active'));
+  inst.ListenForEvent('entitywake', LightWatcherWake);
+  inst.ListenForEvent('entitysleep', LightWatcherSleep);
   inst.onRemove(() => {
     CancelCallForLightflierTask(inst);
     inst.light.set(null);
   });
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;
+  inst.OnLoadPostPass = OnLoadPostPass;
+  inst.OnEntityWake = OnWake;
   return inst;
 }
 

@@ -6,12 +6,10 @@ import { ItemEntity, type InventoryStack } from '@dontstarve-web/inventory';
 import {
   createEffect,
   createMemo,
-  createSignal,
-  readonlySignal,
+  untrack,
   watchSignal,
   WorldContentKey,
   type GetWatchWorldContent,
-  type TileStateQuery,
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
 import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
@@ -75,7 +73,6 @@ export interface LightFlierPlayer {
 export interface LightFlierServices {
   scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
-  tickingarea?: TileStateQuery;
   cameraHeading?: ReadonlySignal<number>;
   /** Match the host physics substep budget for direct flight integration. */
   maxMovementStep?: number;
@@ -92,8 +89,6 @@ type Leader = FormationLeader<LightFlierPlayer, LightFlier>;
 /** Shared world services, source assets and nonpersistent formationleader entities. */
 export class LightFlierHabitat {
   readonly flies = new Set<LightFlier>();
-  /** OnLoadPostPass's newents: homes waiting for a saved child by its entity ID. */
-  private readonly waiting = new Map<string, Set<(fly: LightFlier) => void>>();
   readonly formations = new Set<Leader>();
   private readonly leaderTimers = new Map<Leader, ComponentTimer>();
   private readonly distributenext = new Set<Leader>();
@@ -104,30 +99,6 @@ export class LightFlierHabitat {
   }
   bind(fly: LightFlier): void {
     BindLightFlierWorld(fly, this, LIGHTFLIER_ANIMATION_LENGTHS);
-    const found = this.waiting.get(fly.id);
-    this.waiting.delete(fly.id);
-    for (const fn of found ?? []) {
-      fn(fly);
-    }
-  }
-  /** `found` runs once the lightflier with this entity ID joins the world, or now if it has. */
-  waitForFly(id: string, found: (fly: LightFlier) => void): () => void {
-    const fly = [...this.flies].find(candidate => candidate.id === id);
-    if (fly) {
-      found(fly);
-      return () => {};
-    }
-    let set = this.waiting.get(id);
-    if (!set) {
-      this.waiting.set(id, (set = new Set()));
-    }
-    set.add(found);
-    return () => {
-      set!.delete(found);
-      if (!set!.size && this.waiting.get(id) === set) {
-        this.waiting.delete(id);
-      }
-    };
   }
   spawn(position: Vector3): LightFlier {
     if (this.disposed) {
@@ -260,7 +231,6 @@ export class LightFlierHabitat {
       timer.stop();
     }
     this.leaderTimers.clear();
-    this.waiting.clear();
     this.flies.clear();
   }
 }
@@ -300,9 +270,12 @@ export class LightFlier extends ItemEntity implements LightFlierBrainInst, LocoM
   targetSearchEnabled = false;
   erosion?: ErodeAway;
   erosionAmount = 0;
-  readonly activeState = createSignal(true);
-  readonly active = readonlySignal(this.activeState);
-  asleephometask?: EntityTask;
+  /** OnIsDay's DoTaskInTime(10 + math.random(), OnSleepGoHome) while asleep in the day. */
+  _hometask?: EntityTask;
+  /** WatchWorldState("isday", OnIsDay), as StopWatchingDay ends it. */
+  _stopwatchingday?: () => void;
+  /** OnEntitySleep's enterlimbo / exitlimbo listeners, as OnEntityWake removes them. */
+  _limbolisteners?: (() => void)[];
   /** Physics:SetMotorVel's speed along the heading. */
   speed = 0;
   readonly cleanups: (() => void)[] = [];
@@ -449,16 +422,18 @@ function WakeUp(inst: LightFlier): void {
 /** EnableBuzz: the fly_LP loop in the emitter's "loop" slot. */
 function EnableBuzz(inst: LightFlier, enabled: boolean): void {
   const sound = inst.SoundEmitter!;
-  if (!enabled || !inWorld(inst) || !inst.active.value || isDead(inst)) {
+  if (!enabled || !inWorld(inst) || inst.IsAsleep() || isDead(inst)) {
     sound.KillSound('loop');
   } else if (!sound.PlayingSound('loop')) {
     sound.PlaySound(LIGHTFLIER_SOUNDS[0], 'loop');
   }
 }
 
-/** Physics belongs to the logical item and survives replacing its display. */
+/** Physics belongs to the logical item and survives replacing its display; a sleeping entity's body is not simulated. */
 export function BindLightFlierPhysics(inst: LightFlier, world?: import('cannon-es').World): void {
-  inst.physics.SetActive(inst.active.value);
+  inst.physics.SetActive(!inst.IsAsleep());
+  inst.ListenForEvent('entitysleep', () => inst.physics.SetActive(false));
+  inst.ListenForEvent('entitywake', () => inst.physics.SetActive(true));
   if (world) {
     inst.bindPhysics(world, () => inst.getPosition());
   }
@@ -587,31 +562,19 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   if (services.getWatchWorldContent) {
     addComponent(inst, 'sleeper', Sleeper, services.getWatchWorldContent).sleeptestfn = () => false;
     inst.addTag('sleeper');
-    const activity = inst.transform.getTileActivity(services.tickingarea, stop => inst.cleanups.push(stop));
-    const cycle = services.getWatchWorldContent(
-      WorldContentKey.Cycle,
-      stop => inst.cleanups.push(stop),
-      activity ? { active: activity } : undefined,
-    );
-    const area = activity ? watchSignal(activity, stop => inst.cleanups.push(stop)) : undefined;
-    createEffect(() => {
-      const active = area?.get() ?? true,
-        day = cycle.get() === 'day';
-      SetActive(inst, active);
-      if (!active && day && inWorld(inst)) {
-        inst.asleephometask ??= inst.DoTaskInTime(10 + inst.random(), OnSleepGoHome);
-      } else {
-        inst.asleephometask?.Cancel();
-        inst.asleephometask = undefined;
-      }
-    });
   }
+  inst.OnEntitySleep = OnEntitySleep;
+  inst.OnEntityWake = OnEntityWake;
+  // A sleeping entity is not heard: the buzz stops with it and resumes when it wakes in the world.
+  inst.ListenForEvent('entitysleep', () => EnableBuzz(inst, false));
+  inst.ListenForEvent('entitywake', () => EnableBuzz(inst, true));
   if (inWorld(inst)) {
-    if (inst.active.value) {
+    if (!inst.IsAsleep()) {
       StartLookingForTarget(inst);
       EnableBuzz(inst, true);
     } else {
-      inst.brain?.Pause();
+      // The habitat binds a fly that is already asleep: the engine's first OnEntitySleep for it.
+      OnEntitySleep(inst);
     }
   } else {
     OnPutInInventory(inst);
@@ -619,9 +582,79 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
 }
 
 function OnSleepGoHome(inst: LightFlier): void {
-  inst.asleephometask = undefined;
-  if (!inst.active.value && inst.home?.isValid()) {
-    inst.home.components.childspawner.GoHome(inst);
+  inst._hometask = undefined;
+  const home = inst.home;
+  if (home?.isValid()) {
+    home.components.childspawner.GoHome(inst);
+  }
+}
+
+function OnIsDay(inst: LightFlier, isday: boolean): void {
+  if (isday) {
+    inst._hometask ??= inst.DoTaskInTime(10 + inst.random(), OnSleepGoHome);
+  } else {
+    inst._hometask?.Cancel();
+    inst._hometask = undefined;
+  }
+}
+
+function StopWatchingDay(inst: LightFlier): void {
+  inst._stopwatchingday?.();
+  inst._stopwatchingday = undefined;
+  inst._hometask?.Cancel();
+  inst._hometask = undefined;
+}
+
+/** WatchWorldState("isday", OnIsDay), then OnIsDay with TheWorld.state.isday: the clock's day phase. */
+function StartWatchingDay(inst: LightFlier): void {
+  const getWatchWorldContent = inst.habitat?.services.getWatchWorldContent;
+  if (!getWatchWorldContent || inst._stopwatchingday) {
+    return;
+  }
+  const cleanups: (() => void)[] = [];
+  const cycle = getWatchWorldContent(WorldContentKey.Cycle, stop => cleanups.push(stop));
+  const isday = createMemo(() => cycle.get() === 'day');
+  let previous = isday.value;
+  cleanups.push(
+    createEffect(() => {
+      const day = isday.get();
+      if (day !== previous) {
+        previous = day;
+        untrack(() => OnIsDay(inst, day));
+      }
+    }),
+    () => isday.dispose(),
+  );
+  inst._stopwatchingday = () =>
+    cleanups
+      .splice(0)
+      .reverse()
+      .forEach(stop => stop());
+  OnIsDay(inst, isday.value);
+}
+
+/** OnEntitySleep: the day watch while out of limbo, following enterlimbo / exitlimbo; no target search while asleep. */
+function OnEntitySleep(inst: LightFlier): void {
+  inst._limbolisteners ??= [
+    inst.ListenForEvent('enterlimbo', StopWatchingDay),
+    inst.ListenForEvent('exitlimbo', StartWatchingDay),
+  ];
+  if (!inst.inlimbo) {
+    StartWatchingDay(inst);
+  }
+  StopLookingForTarget(inst);
+}
+
+function OnEntityWake(inst: LightFlier): void {
+  for (const stop of inst._limbolisteners?.splice(0) ?? []) {
+    stop();
+  }
+  inst._limbolisteners = undefined;
+  if (!inst.inlimbo) {
+    StopWatchingDay(inst);
+  }
+  if (!inst.components.inventoryitem.owner) {
+    StartLookingForTarget(inst);
   }
 }
 
@@ -640,30 +673,6 @@ function FindTarget(inst: LightFlier): void {
   inst.habitat!.findFormation(inst);
   if (!inWorld(inst)) {
     StopLookingForTarget(inst);
-  }
-}
-
-/** OnEntitySleep / OnEntityWake as the fly's tile activity reports them. */
-function SetActive(inst: LightFlier, active: boolean): void {
-  if (inst.active.value === active) {
-    return;
-  }
-  inst.activeState.set(active);
-  inst.physics.SetActive(active);
-  const follower = inst.components.formationfollower;
-  if (!active) {
-    follower.LeaveFormation();
-    follower.StopUpdating();
-    StopLookingForTarget(inst);
-    inst.brain?.Pause();
-    EnableBuzz(inst, false);
-  } else if (inWorld(inst)) {
-    follower.StartUpdating();
-    StartLookingForTarget(inst);
-    if (!inst.components.freezable?.IsFrozen() && !IsSleeping(inst)) {
-      inst.brain?.Resume();
-    }
-    EnableBuzz(inst, true);
   }
 }
 
@@ -696,15 +705,12 @@ function OnPutInInventory(inst: LightFlier): void {
 
 function OnDropped(inst: LightFlier): void {
   inst.physics.Teleport();
-  inst.physics.SetActive(inst.active.value);
+  inst.physics.SetActive(!inst.IsAsleep());
   inst.components.perishable.StopPerishing();
   inst.components.workable?.SetWorkLeft(1);
   inst.components.knownlocations.RememberLocation('home', inst.getPosition());
   inst.components.formationfollower.StartUpdating();
   inst.stategraph?.goToState('idle');
-  if (!inst.active.value) {
-    inst.brain?.Pause();
-  }
   StartLookingForTarget(inst);
   inst.components.sleeper?.StartTesting();
   EnableBuzz(inst, true);
@@ -712,7 +718,7 @@ function OnDropped(inst: LightFlier): void {
 
 /** One frame: the brain, the formation's FollowerOnUpdate, the locomotor, the stategraph and the motor. */
 export function UpdateLightFlier(inst: LightFlier, dt: number): void {
-  if (!inWorld(inst) || !inst.active.value) {
+  if (!inWorld(inst) || inst.IsAsleep()) {
     return;
   }
   const body = inst.physicsBody;
@@ -851,7 +857,7 @@ export function lightflierPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
         inst.onRemove(
           world.componentUpdates.register({
             OnUpdate: dt => {
-              if (inst.status.value !== 'active' || !fly.active.value) {
+              if (inst.status.value !== 'active') {
                 return;
               }
               UpdateLightFlier(fly, dt);

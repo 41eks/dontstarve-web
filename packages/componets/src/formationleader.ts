@@ -8,6 +8,8 @@ export interface FormationMember<Target> {
     formationfollower: FormationFollower<Target, any>;
     follower?: Follower<Target>;
     health?: { IsDead(): boolean };
+    /** inventoryitem:GetContainer(): whether a holder has the member. */
+    inventoryitem?: { readonly owner?: unknown };
   };
   ListenForEvent(name: string, fn: () => void): () => void;
 }

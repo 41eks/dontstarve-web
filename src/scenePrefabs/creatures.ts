@@ -146,7 +146,6 @@ export function registerLightFlierFlowers(
     maxMovementStep: MAX_PHYSICS_FRAME_TIME,
     scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
-    tickingarea: worldState.tickingarea,
     cameraHeading: view.cameraHeading,
     getPlayers: () => [lightFlierPlayer],
     fx: worldFx,

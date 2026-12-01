@@ -25,7 +25,8 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
-import { PrefabEntityManager, PrefabInstance, prefabInstance } from '../src/prefabInstance';
+import { bindInstance, LoadPostPass, PrefabEntityManager, PrefabInstance, prefabInstance } from '../src/prefabInstance';
+import { watchTileActivity } from '../src/tileActivity';
 import { createInventoryStore, testSavedItem } from '../../../tests/fixtures/testInventory';
 
 /** The inst.Light an entity's model declares. */
@@ -75,12 +76,16 @@ function setup(players: LightFlierPlayer[] = [], withWorld = false) {
   const habitat = new LightFlierHabitat({
     scheduler,
     getWatchWorldContent: world?.getWatchWorldContent,
-    tickingarea: world?.tickingarea,
     getPlayers: () => players,
     spawnItem: state => {
       const entity = new LightFlier(state, undefined, testSavedItem);
       MakeLightFlier(entity);
       prefabs.track(entity);
+      // As the manager gives a ground item: its tile's activity sleeps and wakes it.
+      bindInstance(entity.transform.model, entity);
+      entity.onRemove(
+        watchTileActivity(entity.transform.model, world?.tickingarea, active => entity.setActive(active)),
+      );
       entities.push(entity);
       return entity;
     },
@@ -182,6 +187,8 @@ it('restores child ownership and returns home only at the source stategraph fram
       paused: true,
       childspawner: { childrenoutside: [fly.id] },
     });
+    // One load, as restoreAll's PopulateWorld: the flower and its lightflier, then the post pass, where
+    // childspawner:LoadPostPass claims the saved child.
     const home = restored.spawn(new THREE.Vector3(), record);
     const child = new LightFlier(state, undefined, testSavedItem);
     restored.entities.push(child);
@@ -189,6 +196,13 @@ it('restores child ownership and returns home only at the source stategraph fram
     restored.prefabs.track(child);
     configureLightFlierEntity(child);
     restored.habitat.bind(child);
+    expect(child.home).toBeUndefined();
+    LoadPostPass(
+      new Map([
+        [record.id, { entity: home, data: record.components }],
+        [child.id, { entity: child, data: {} }],
+      ]),
+    );
     expect(child.home).toBe(home);
     expect(home.components.childspawner.OnSave().childrenoutside).toEqual([fly.id]);
     child.getPosition().copy(home.getPosition());
@@ -306,10 +320,43 @@ it('freezes and thaws through scheduler tasks, and returns an offscreen child ho
     expect(swapFrozen()).toMatchObject({ archive: undefined });
     s.awake.set(false);
     await task();
-    expect(fly.active.value).toBe(false);
+    expect(fly.IsAsleep()).toBe(true);
     s.scheduler.advance(11); // No visual/update() call; entity sleep's daytime callback owns the commit.
     expect(fly.isRemoved).toBe(true);
     expect(home.components.pickable.canBePicked).toBe(true);
+  } finally {
+    s.dispose();
+  }
+});
+
+it('a child that wakes before its daytime trip home stays out, searching and following again', async () => {
+  const s = setup([], true);
+  try {
+    const home = s.spawn(new THREE.Vector3());
+    home.components.pickable.Pick();
+    const fly = [...s.habitat.flies][0];
+    await task();
+    expect(fly.targetsearchtask).toBeDefined();
+    // OnEntitySleep: out of the formation's updates, no target search, and OnIsDay's trip home pending.
+    s.awake.set(false);
+    await task();
+    expect(fly.IsAsleep()).toBe(true);
+    expect(fly.brain).toBeUndefined();
+    expect(fly.components.formationfollower.updating).toBe(false);
+    expect(fly.targetsearchtask).toBeUndefined();
+    expect(fly._hometask).toBeDefined();
+    // OnEntityWake before it fires: StopWatchingDay cancels it, and the fly searches and follows again.
+    s.scheduler.advance(5);
+    s.awake.set(true);
+    await task();
+    expect(fly.IsAsleep()).toBe(false);
+    expect(fly._hometask).toBeUndefined();
+    expect(fly.brain).toBeDefined();
+    expect(fly.components.formationfollower.updating).toBe(true);
+    expect(fly.targetsearchtask).toBeDefined();
+    s.scheduler.advance(11);
+    expect(fly.isRemoved).toBe(false);
+    expect(home.components.childspawner.numchildrenoutside).toBe(1);
   } finally {
     s.dispose();
   }

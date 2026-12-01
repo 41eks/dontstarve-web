@@ -30,6 +30,18 @@ export class FormationFollower<Target, Member extends FormationMember<Target>> {
   StartUpdating(): void {
     this.updating = true;
   }
+  /** FormationFollower:OnEntitySleep: out of its formation, and no longer updating. */
+  OnEntitySleep(): void {
+    this.LeaveFormation();
+    this.StopUpdating();
+  }
+  /** FormationFollower:OnEntityWake: updating again, unless a holder has it (it wakes when put in an inventory). */
+  OnEntityWake(): void {
+    if (this.inst.components.inventoryitem?.owner) {
+      return;
+    }
+    this.StartUpdating();
+  }
   dispose(): void {
     this.LeaveFormation();
     this.StopUpdating();
