@@ -19,6 +19,7 @@ import { createSignal } from '../../packages/signals/src/signal';
 import { SoundPresentationScheduler } from '../../packages/sound/src';
 import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { SpriteState } from '../../packages/display/src/spriteState';
+import { testItem } from '../fixtures/testInventory';
 
 afterEach(() => {
   DisposeSounds();
@@ -544,6 +545,29 @@ describe('SoundEmitter', () => {
     expect(named.stop).toHaveBeenCalledOnce();
     expect(unnamedLoop.stop).toHaveBeenCalledOnce();
     expect(shot.stop).not.toHaveBeenCalled();
+  });
+
+  it('plays a held item sounds at its holder, following it, and at its own position once dropped', async () => {
+    const { s } = await emitterSetup();
+    const item = testItem({ itemId: 'wateringcan', count: 1 });
+    const emitter = item.AddSoundEmitter();
+    const far = SOUND_MAX_DISTANCE + 1;
+    const holder = new THREE.Vector3();
+    item.transform.setPosition(far, 0, 0);
+    UpdateSoundListener(new THREE.Vector3());
+    // owner:AddChild: the held inst sounds where its holder stands, not where it was picked up.
+    item.components.inventoryitem.owner = { hasTag: () => false, getPosition: () => holder, PushEvent() {} };
+    emitter.PlaySound(LOOP, 'held');
+    const held = s.gains.at(-1)!;
+    expect(held.gain.value).toBeGreaterThan(0);
+    holder.set(far, 0, 0);
+    UpdateSoundListener(new THREE.Vector3());
+    expect(held.gain.value).toBe(0);
+    item.components.inventoryitem.owner = null;
+    item.transform.setPosition(far, 0, 0);
+    emitter.PlaySound(LOOP, 'dropped');
+    expect(s.gains.at(-1)!.gain.value).toBe(0);
+    item.remove();
   });
 
   it('KillAllSounds stops everything, one-shots included', async () => {

@@ -529,7 +529,7 @@ export class PrefabInstance<
     if (this.SoundEmitter) {
       return this.SoundEmitter;
     }
-    const emitter = (this.SoundEmitter = new SoundEmitter(atListener ? undefined : this.position));
+    const emitter = (this.SoundEmitter = new SoundEmitter(atListener ? undefined : () => this.GetWorldPosition()));
     this.onRemove(() => emitter.OnRemoveEntity());
     return emitter;
   }
@@ -839,6 +839,10 @@ export class PrefabInstance<
   }
   getPosition(): Vector3 {
     return this.transform.model.position;
+  }
+  /** Transform:GetWorldPosition, as the SoundEmitter places a sound; a held item overrides it with its holder's. */
+  GetWorldPosition(): ReadonlyVector3 {
+    return this.position;
   }
 
   /** EntityScript:GetDistanceSqToInst: both entities must be valid, as the source asserts. */
