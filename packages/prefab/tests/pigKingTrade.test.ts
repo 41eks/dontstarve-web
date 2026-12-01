@@ -2,7 +2,7 @@ import { fixedCamera } from '../src/followcamera';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ItemEntity } from '@dontstarve-web/inventory';
+import { ItemEntity, inventorySlotAddress } from '@dontstarve-web/inventory';
 import * as CANNON from 'cannon-es';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
@@ -11,6 +11,7 @@ import { configureTradableEntity, hasTradableGoldValue } from '../src/tradable';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { testItem } from '../../../tests/fixtures/testInventory';
+import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -125,16 +126,25 @@ describe('Pig King trading and sleeping', () => {
 
   it('refuses items without gold value, and non-tradable items cannot be given at all', async () => {
     const { king, dropLoot, run, dispose } = await setup();
-    const monster = give(king, item('monstermeat'));
-    expect(monster.accepted).toBe(false);
-    expect(monster.take).not.toHaveBeenCalled();
-    expect(king.sg.stateName).toBe('unimpressed');
-    run(2);
-    expect(king.sg.stateName).toBe('idle');
-    expect(king.trader.AbleToAccept(item('axe', false)).ok).toBe(false);
-    run(1);
-    expect(dropLoot).not.toHaveBeenCalled();
-    dispose();
+    const inventory = createPickupInventory();
+    try {
+      inventory.add('bonestew', 1);
+      const stew = inventory.getEntity(inventorySlotAddress(0))!;
+      expect(stew.components.tradable?.goldvalue).toBe(0);
+      expect(king.trader.AbleToAccept(stew).ok).toBe(true);
+      const trade = give(king, stew);
+      expect(trade.accepted).toBe(false);
+      expect(trade.take).not.toHaveBeenCalled();
+      expect(king.sg.stateName).toBe('unimpressed');
+      run(2);
+      expect(king.sg.stateName).toBe('idle');
+      expect(king.trader.AbleToAccept(item('axe', false)).ok).toBe(false);
+      run(1);
+      expect(dropLoot).not.toHaveBeenCalled();
+    } finally {
+      inventory.dispose();
+      dispose();
+    }
   });
 
   it('sleeps at night without trading, then wakes at day and trades again', async () => {

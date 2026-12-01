@@ -94,6 +94,7 @@
 | Lua | TS | 示例 | 差异 |
 | --- | --- | --- | --- |
 | `inst:AddComponent("x")` | `const x = addComponent(this, 'x', X, ...args)`（`src/components.ts`） | `moontree.ts` | 只能这样加组件，见 [AGENTS.md](../AGENTS.md#components)；`inst:RemoveComponent("x")` 用 `removeComponent`；查有没有实现：`dst-lua-inventory.py` |
+| `edible.foodtype`、`edible.secondaryfoodtype` | `Edible` 的同名属性 | `food.ts` | 组件为两种食物类型各添加 `edible_<type>` 标签，普通锅料理的类型来自 `preparedfoods.ts` |
 | `damagetypebonus:AddBonus(tag, source, multiplier)`、`weapon:GetDamage(attacker, target)` | `DamageTypeBonus.AddBonus(tag, source, multiplier)`、`Weapon.GetDamage(target)` | `glasscutter.ts`、`componets/src/weapon.ts` | 武器组件按目标标签读取倍率，`Combat.CalcDamage` 传入实际目标 |
 | `tool:EnableToughWork(true)`、`workable:ShouldRecoil(worker, tool, numworks)` | `Tool.EnableToughWork`、`Workable.ShouldRecoil` | `multitool_axe_pickaxe.ts`、`stategraphs/src/componentactions.ts` | 共享动作把工具传给 `WorkedBy`，由目标组件判断是否把工作量减为 0。反冲动画事件未接入 |
 | `shadowlevel:SetDefaultLevel(level)`、`GetCurrentLevel()` | `ShadowLevel` 的同名方法 | `multitool_axe_pickaxe.ts` | 组件持有等级和标签，构造的默认等级不入档 |

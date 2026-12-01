@@ -2,7 +2,7 @@ import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Edible } from '../../componets/src/edible';
 import { PERISH_FAST, PERISH_MED, PERISH_SUPERFAST } from '../../componets/src/perishable';
-import { foods } from '../../componets/src/preparedfoods';
+import { foods, type PreparedFoodId } from '../../componets/src/preparedfoods';
 import { SEEDS_HUNGER, configureSeedEntity } from './seeds';
 import { MOONBUTTERFLY_PERISH_TIME } from './moonbutterflyTuning';
 import { BUTTERFLY_PERISH_TIME } from './butterfly';
@@ -38,13 +38,18 @@ export const FOOD_EFFECTS: Readonly<Record<string, FoodEffects & { readonly food
   seeds: { health: 0, hunger: SEEDS_HUNGER, sanity: 0, foodtype: 'SEEDS' },
   // prefabs/veggies.lua: raw, cooked, dried and seed items.
   ...VEGGIE_FOOD_EFFECTS,
-  // preparedfoods.lua: meatballs → HEALING_SMALL / CALORIES_SMALL * 5 / SANITY_TINY.
-  meatballs: { health: 3, hunger: 62.5, sanity: 5, foodtype: 'MEAT' },
-  // preparedfoods.lua: bananajuice → HEALING_MEDSMALL / CALORIES_MED / SANITY_LARGE.
-  // prefabs/preparedfoods.lua installs edible; the fooddrink tag selects quick drinking.
-  [BANANAJUICE_ID]: { health: 8, hunger: 25, sanity: 33, foodDrink: true },
-  // preparedfoods.lua: bananapop → HEALING_MED / CALORIES_SMALL / SANITY_LARGE (VEGGIE, not a drink).
-  bananapop: { health: 20, hunger: 12.5, sanity: 33 },
+  ...Object.fromEntries(
+    Object.values(foods).map(({ name, health, hunger, sanity, foodtype, tags }) => [
+      name,
+      {
+        health,
+        hunger,
+        sanity,
+        foodtype: foodtype ?? 'GENERIC',
+        ...(tags?.includes('fooddrink') && { foodDrink: true }),
+      },
+    ]),
+  ),
   // prefabs/mushrooms.lua's data table, resolved against tuning.lua.
   // prefabs/moontree_blossom.lua: HEALING_TINY, no hunger, VEGGIE.
   moon_tree_blossom: { health: 1, hunger: 0, sanity: 0 },
@@ -100,8 +105,12 @@ export const PERISHABLE_FOODS: Readonly<
   moonbutterfly: { perishTime: MOONBUTTERFLY_PERISH_TIME },
   // prefabs/inv_rocks_ice.lua: PERISH_SUPERFAST with SetOnPerishFn (no replacement prefab).
   ice: { perishTime: PERISH_SUPERFAST },
-  // prefabs/preparedfoods.lua uses the recipe's perishtime.
-  bananapop: { perishTime: foods.bananapop.perishtime!, replacement: 'spoiled_food' },
+  // MakePreparedFood starts perishing only when the recipe declares a positive perishtime.
+  ...Object.fromEntries(
+    Object.values(foods).flatMap(({ name, perishtime = 0 }) =>
+      perishtime > 0 ? [[name, { perishTime: perishtime, replacement: 'spoiled_food' }]] : [],
+    ),
+  ),
   // prefabs/veggies.lua sets perishable with spoiled_food on every raw, cooked, dried and seed item.
   ...Object.fromEntries(
     Object.entries(VEGGIE_PERISH_TIMES).map(([id, perishTime]) => [id, { perishTime, replacement: 'spoiled_food' }]),
@@ -112,6 +121,13 @@ export const PERISHABLE_FOODS: Readonly<
 export function configureFoodEntity(entity: ItemEntity): void {
   configureVeggieEntity(entity);
   configureSeedEntity(entity);
+  const recipe = Object.hasOwn(foods, entity.prefab) ? foods[entity.prefab as PreparedFoodId] : undefined;
+  if (recipe) {
+    entity.addTag('preparedfood');
+    for (const tag of recipe.tags ?? []) {
+      entity.addTag(tag);
+    }
+  }
   const values = FOOD_EFFECTS[entity.prefab];
   if (!values) {
     return;
@@ -125,9 +141,7 @@ export function configureFoodEntity(entity: ItemEntity): void {
     edible.hungervalue = values.hunger;
     edible.sanityvalue = values.sanity;
     edible.foodtype = values.foodtype ?? 'VEGGIE';
-  }
-  if (values.foodDrink) {
-    entity.addTag('fooddrink');
+    edible.secondaryfoodtype = recipe?.secondaryfoodtype;
   }
 }
 

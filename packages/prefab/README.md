@@ -222,8 +222,12 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 
 动画 bank 和 build 可以来自不同的包：火把使用 `torch.zip` 的 `idle` 与
 `swap_torch.zip` 的 build，锤子使用 `hammer.zip` 与 `swap_hammer.zip`。
-肉丸等食物使用 `cook_pot_food` bank，并按源 Lua 将 `swap_food` 替换为对应
-食物的 symbol；新食物的 `cook_pot_foodN` build 也保留原路径。
+普通锅料理使用 `cook_pot_food` bank，并按源 Lua 将 `swap_food` 替换为对应
+食物的 symbol；新食物的 `cook_pot_foodN` build 也保留原路径。配方判定、食物类型、回复数值和保质期共用
+`componets/src/preparedfoods.ts` 的声明。创建物品时按该声明装配 `edible`，有正保质期的料理开始腐烂并在到期后替换为
+`spoiled_food`。普通锅料理带 `tradable`，猪王会拒收金币价值为 0 的料理。
+声明中的 68 个料理 ID 均支持 `c_spawn("id")` 和 `c_give("id", count)`，数量省略时为 1。
+例如 `c_spawn("bonestew")` 在地上生成炖肉汤，`c_give("bonestew", 2)` 给物品栏两份，`c_save()` 保存已有的新鲜度。
 掉落的墙体物品使用 `wall.zip`（绝望石墙为 `wall_dreadstone.zip`）的 `idle`
 （`wall_segment-7`），建造后的墙仍显示 `half` 的正面／侧面。石头和冰固定采用源包的 `f1` 姿态；不实现随机外观或融化。
 各帧所有部件合并为一个 Mesh，保留材质组顺序及 DoubleSide 单次绘制。

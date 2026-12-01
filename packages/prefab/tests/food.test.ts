@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { inventoryUse } from '../../../tests/fixtures/inventoryUseFixture';
-import { FOOD_EFFECTS } from '../src/food';
 import { playerInst, createPlayer } from '../../../tests/fixtures/playerVisual';
 import { PlaySound } from '../src/sound';
 import { GroundItemAssets, GROUND_ITEM_DEFINITIONS } from '../src/groundItems';
@@ -172,7 +171,7 @@ it('drinks source bananajuice art, consumes once at frame 12 and restores the re
     store.replaceState(saved, {});
     expect(store.getEntity(slot)).not.toBe(entity);
     expect(store.getEntity(slot)?.id).toBe(entity.id);
-    expect(store.get(slot)).toEqual({ itemId: 'bananajuice', count: 1 });
+    expect(store.get(slot)).toEqual({ itemId: 'bananajuice', count: 1, freshnessPercent: 1 });
   } finally {
     actions.dispose();
     store.dispose();
@@ -217,8 +216,40 @@ it('preserves food and stats when cancelled or replaced before commit and clamps
   }
 });
 
-it('makes bananapop edible with its source preparedfoods values as a solid VEGGIE food', () => {
-  expect(FOOD_EFFECTS.bananapop).toEqual({ health: 20, hunger: 12.5, sanity: 33 });
+it('eats bonestew using the stats declared by its recipe', async () => {
+  const { animation, actions, store, slot, entity } = await fixture('bonestew');
+  playerStats.health.SetVal(100);
+  try {
+    expect(entity.hasTag('preparedfood')).toBe(true);
+    expect(entity.components.edible?.GetHunger()).toBe(150);
+    expect(actions.use(entity)).toBe(true);
+    expect(animation.sg.stateName).toBe('eat');
+    for (let frame = 0; frame < 28; frame++) {
+      advancePlayer(animation, 1 / 30);
+    }
+    expect(getPlayerStats()).toEqual({ health: 112, hunger: 150, sanity: 40 });
+    expect(store.get(slot)?.count).toBe(1);
+  } finally {
+    actions.dispose();
+    store.dispose();
+  }
+});
+
+it('applies secondary food types and keeps foods with no perish time fresh indefinitely', () => {
+  const store = createPickupInventory();
+  try {
+    store.add('beefalofeed', 1);
+    store.add('jellybean', 1);
+    const feed = store.getEntity(inventorySlotAddress(0))!;
+    expect(feed.components.edible).toMatchObject({ foodtype: 'ROUGHAGE', secondaryfoodtype: 'WOOD' });
+    expect(feed.hasTag('edible_WOOD')).toBe(true);
+    const jellybean = store.getEntity(inventorySlotAddress(1))!;
+    expect(jellybean.components.edible?.foodtype).toBe('GOODIES');
+    expect(jellybean.tile.value.freshnessPercent).toBeUndefined();
+    expect(jellybean.components.perishable.timer.value).toEqual({ status: 'stopped' });
+  } finally {
+    store.dispose();
+  }
 });
 
 it('keeps the buffered food entity when it moves to another inventory slot', async () => {

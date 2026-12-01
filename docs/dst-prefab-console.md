@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-01 补齐普通锅料理。`prefabs/preparedfoods.lua` 遍历 `preparedfoods` 调用 `MakePreparedFood`，为每条声明注册带 `inventoryitem` 的 prefab。项目从同一份料理声明注册 68 个 `c_spawn` ID，并支持 `c_give("bonestew", 2)` 等入栏命令。有保质期的料理在 `c_save()` 中保存新鲜度，读档继续计时。
+
 2026-12-01 补充 `rabbithouse`。原版 `prefabs/rabbithouse.lua` 通过 `Prefab("rabbithouse", fn, assets, prefabs)` 注册兔屋，并注册 `MakePlacer("rabbithouse_placer", …)`；`fn` 没有 `inventoryitem`，原版可 `c_spawn("rabbithouse")`，`c_give` 时 `inventory:GiveItem` 拒绝它。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("rabbithouse")` 拒绝。`rabbithouse_yule_glow_fx`（`prefabs/rabbithouse_yule_glow_fx.lua`）是 `rabbithouse_yule` 皮肤的 `init_fn` 生成的 `persists = false` 子实体，随皮肤出现，不单独暴露 `c_spawn`，也不入档。存档字段：`OnSave` 的 `burnt`（存为 `building.burnt`）；`skinname` 限 `rabbithouse_carrat`、`rabbithouse_hallowed`、`rabbithouse_yule`。`spawner:OnSave` 的 `child`／`childid`（兔人）在导入时校验后丢弃（`bunnyman` 未移植）。`Cluster_65` 洞穴快照 `0000000154` 有 52 个，全部导入；地表快照没有。
 
 2026-12-01 补充 `multitool_axe_pickaxe`。原版 `prefabs/axe_pickaxe.lua` 通过 `Prefab("multitool_axe_pickaxe", fn, assets)` 注册多用斧镐，构造函数添加 `inventoryitem` 和手部 `equippable`。项目支持 `c_spawn("multitool_axe_pickaxe")` 在玩家脚点生成和 `c_give("multitool_axe_pickaxe", count)` 给出独立工具，省略数量时给一把。`c_save()` 保留位置、ID、皮肤及剩余耐久。
