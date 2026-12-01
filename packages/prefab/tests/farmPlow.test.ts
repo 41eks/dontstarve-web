@@ -251,27 +251,36 @@ it('restores drilling progress, attached soil and remaining item uses without re
   try {
     // farm_plow.lua deploy_item_save_record: the item's GetSaveRecord, with one use left.
     const deployItem = { id: 'saved_item', prefab: 'farm_plow_item', components: { finiteuses: { uses: 1 } } };
-    farm.spawn(
-      'farm_plow',
-      new THREE.Vector3(6, 0, 6),
-      { farmPlow: { phase: 'drill_loop', remainingSeconds: 2, deployItem } },
-      'saved_plow',
-    );
+    // One load with the soil ahead of its plow, and a soil whose plow is not in the save.
+    farm.load([
+      {
+        prefab: 'farm_soil',
+        position: new THREE.Vector3(6, 0, 10.5),
+        id: 'saved_soil',
+        components: { farmSoil: { broken: false, plowId: 'saved_plow' } },
+      },
+      {
+        prefab: 'farm_soil',
+        position: new THREE.Vector3(10.5, 0, 10.5),
+        id: 'orphan_soil',
+        components: { farmSoil: { broken: false, plowId: 'missing_plow' } },
+      },
+      {
+        prefab: 'farm_plow',
+        position: new THREE.Vector3(6, 0, 6),
+        id: 'saved_plow',
+        components: { farmPlow: { phase: 'drill_loop', remainingSeconds: 2, deployItem } },
+      },
+    ]);
+    // farm_soil.lua OnLoadPostPass, with no game time passed: the soil is plowing with the plow restored after it, and
+    // the soil without one collapses (OnCollapse: not saved, removed after its till_remove).
+    expect(farm.prefabs.get('saved_soil')!.hasTag('NOCLICK')).toBe(true);
+    expect(farm.prefabs.get('orphan_soil')).toBeUndefined();
+    expect(farm.decor().map(({ record }) => record.id)).toEqual(['saved_soil']);
+    expect(farm.decor()[0].record.components.farmSoil).toEqual({ broken: false, plowId: 'saved_plow' });
     const exported = farm.plows();
     exported[0].components.farmPlow!.deployItem!.components.finiteuses = { uses: 3 };
     expect(farm.plows()[0].components.farmPlow!.deployItem).toEqual(deployItem);
-    farm.spawn(
-      'farm_soil',
-      new THREE.Vector3(6, 0, 10.5),
-      { farmSoil: { broken: false, plowId: 'saved_plow' } },
-      'saved_soil',
-    );
-    await farm.advance(0.1);
-    // OnLoadPostPass links the soil to its restored plow.
-    expect(farm.decor().find(({ record }) => record.id === 'saved_soil')?.record.components.farmSoil).toEqual({
-      broken: false,
-      plowId: 'saved_plow',
-    });
     // OnSave writes the records the save reader returns unchanged.
     const entities = { farm_plow: farm.plows(), farm_soil: farm.decor().map(({ record }) => record) },
       inventory = createPickupInventory();

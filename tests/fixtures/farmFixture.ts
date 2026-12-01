@@ -10,7 +10,12 @@ import {
   type FarmWorld,
 } from '../../packages/prefab/src/farm_plow';
 import { createFarmMap } from '../../packages/prefab/src/farmMap';
-import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import {
+  LoadPostPass,
+  PrefabEntityManager,
+  type NewEnt,
+  type PrefabInstance,
+} from '../../packages/prefab/src/prefabInstance';
 import type { EntityPersistData } from '../../packages/prefab/src/saveRecord';
 import { newEntityId } from '../../packages/prefab/src/saveRecord';
 import type { TurfMap } from '../../packages/prefab/src/turfMap';
@@ -37,7 +42,6 @@ export function farmFixture(
       fx: options.fx,
       random: options.random,
       spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
-      getEntity: id => prefabs.get(id),
       spawnSaveRecord: options.spawnSaveRecord ?? (() => {}),
       spawnLoot: options.spawnLoot,
     }),
@@ -55,6 +59,17 @@ export function farmFixture(
         position,
         components || id ? { id: id ?? newEntityId(), components: components ?? {} } : undefined,
       ),
+    /**
+     * One load, as EntityRegistry.restoreAll runs PopulateWorld: SpawnSaveRecord of each record in order, then the post
+     * pass over every entity it restored.
+     */
+    load(saved: readonly { prefab: string; position: THREE.Vector3; id: string; components: EntityPersistData }[]) {
+      const newents = new Map<string, NewEnt>();
+      for (const { prefab, position, id, components } of saved) {
+        newents.set(id, { entity: prefabs.spawn(prefab, position, { id, components }), data: components });
+      }
+      LoadPostPass(newents);
+    },
     plows: () => records([FARM_PLOW_ID]).map(({ record }) => record),
     decor: () => records(FARM_DECOR_IDS),
     seeds: () => records(PLANTED_SEED_IDS),

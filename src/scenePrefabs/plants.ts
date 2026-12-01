@@ -439,7 +439,6 @@ export function registerFarm(
     worldEvents: view.worldEvents,
     handEquipment: inventory.handEquipment,
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
-    getEntity: id => prefabs.get(id),
     spawnSaveRecord: (position, item) => {
       inventory.entities.restore(item).setPosition(position.x, 0, position.z);
     },

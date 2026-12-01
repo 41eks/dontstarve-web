@@ -117,11 +117,24 @@ it('excludes broken soil and soil still being plowed from USEITEM actions', () =
   try {
     const position = new THREE.Vector3(3, 0, 3);
     turf.plow(position);
-    for (const [id, state] of [
-      ['broken', { broken: true }],
-      ['working', { broken: false, plowId: 'plow' }],
-    ] as const) {
-      const soil = farm.spawn('farm_soil', position, { farmSoil: state }, id)!;
+    // Broken soil, and soil loaded with the plow still drilling it (OnLoadPostPass's SetPlowing).
+    farm.spawn('farm_soil', position, { farmSoil: { broken: true } }, 'broken');
+    farm.load([
+      {
+        prefab: 'farm_soil',
+        position,
+        id: 'working',
+        components: { farmSoil: { broken: false, plowId: 'plow' } },
+      },
+      {
+        prefab: 'farm_plow',
+        position: new THREE.Vector3(9, 0, 9),
+        id: 'plow',
+        components: { farmPlow: { phase: 'drill_loop', remainingSeconds: 5, deployItem: null } },
+      },
+    ]);
+    for (const id of ['broken', 'working']) {
+      const soil = farm.prefabs.get(id)!;
       expect(soil.hasTag('NOCLICK')).toBe(true);
       expect(collectUseItemActions(seeds, doer, soil, false)).toEqual([]);
     }

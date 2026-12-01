@@ -12,7 +12,7 @@ import { Inspectable } from '../../componets/src/dragonflySignatures';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { FarmPlantWorld } from '../../componets/src/farmplantable';
 import { addComponent } from './components';
-import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type EntityTask, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
@@ -108,8 +108,6 @@ export interface FarmWorld extends Partial<Pick<FarmPlantWorld, 'worldEvents'>> 
   map: FarmSoilMap;
   /** SpawnPrefab for the farm prefabs one another spawns. */
   spawnPrefab(prefab: string, position: THREE.Vector3): PrefabInstance;
-  /** The saved entity a plow's soil was dug by: OnLoadPostPass's newents. */
-  getEntity(entityId: string): PrefabInstance | undefined;
   /** SpawnSaveRecord(deploy_item_save_record) at the position. */
   spawnSaveRecord(position: THREE.Vector3, item: import('./saveRecord').HeldEntityRecord): void;
   /** lootdropper:SpawnLootPrefab. */
@@ -132,9 +130,12 @@ export class FarmPlowInstance extends PrefabInstance {
   }
 }
 
+/** The plow a soil is dug by: any entity of the load, as OnLoadPostPass finds it by GUID. */
+type SoilPlow = NonNullable<ReturnType<NewEnts>>;
+
 /** farm_soil.lua: the plow SetPlowing listens to. */
 export class FarmSoilInstance extends PrefabInstance {
-  _plow?: PrefabInstance;
+  _plow?: SoilPlow;
   /** _onremoveplow and _onfinishplowing, as their RemoveEventCallback. */
   _plowListeners: (() => void)[] = [];
 }
@@ -319,8 +320,11 @@ function plowOnSave(plow: FarmPlowInstance, data: EntityPersistData): void {
   delete data.timer;
 }
 
-/** OnLoadPostPass: deploy_item, then a running drilling timer resumes DoDrilling in place of StartUp. */
-function plowOnLoad(plow: FarmPlowInstance, data: EntityPersistData): void {
+/**
+ * farm_plow.lua OnLoadPostPass: deploy_item, then a running drilling timer resumes DoDrilling in place of StartUp. The
+ * timer is this port's farmPlow record, restarted here rather than by the timer component's OnLoad.
+ */
+function OnLoadPostPass(plow: FarmPlowInstance, _newents: NewEnts, data: EntityPersistData): void {
   const saved = data.farmPlow;
   if (!saved) {
     return;
@@ -357,7 +361,7 @@ function main_fn(world: FarmWorld): FarmPlowInstance {
   inst.startup_task = inst.DoTaskInTime(0, StartUp);
   inst.ListenForEvent('timerdone', timerdone);
   inst.OnSave = plowOnSave;
-  inst.OnLoad = plowOnLoad;
+  inst.OnLoadPostPass = OnLoadPostPass;
   return inst;
 }
 
@@ -399,7 +403,7 @@ function OnCollapse(inst: FarmSoilInstance): void {
   }
 }
 
-export function SetPlowing(inst: FarmSoilInstance, plow: PrefabInstance): void {
+export function SetPlowing(inst: FarmSoilInstance, plow: SoilPlow): void {
   CancelPlowing(inst);
   inst._plow = plow;
   inst._plowListeners = [
@@ -422,28 +426,26 @@ function soilOnSave(soil: FarmSoilInstance, data: EntityPersistData): void {
   data.farmSoil = { broken: soil.hasTag('NOBLOCK'), ...(soil._plow ? { plowId: String(soil._plow.entityId) } : {}) };
 }
 
-function soilOnLoad(soil: FarmSoilInstance, data: EntityPersistData, world: FarmWorld): void {
-  const saved = data.farmSoil;
-  if (saved?.broken) {
+function soilOnLoad(soil: FarmSoilInstance, data: EntityPersistData): void {
+  if (data.farmSoil?.broken) {
     OnBreak(soil);
     soil.sprite.playOnce('collapse_idle');
   } else {
     soil.sprite.playOnce('till_idle');
   }
-  const plowId = saved?.plowId;
-  if (plowId === undefined) {
-    return;
-  }
-  // OnLoadPostPass runs once every saved entity exists: the plow may be restored after its soil.
-  soil.addTag('NOCLICK');
-  soil.DoTaskInTime(0, () => {
-    const plow = world.getEntity(plowId);
-    if (plow && !plow.isRemoved) {
+}
+
+/** farm_soil.lua OnLoadPostPass: every entity of the load exists, so the plow is found whichever was restored first. */
+function soilOnLoadPostPass(soil: FarmSoilInstance, newents: NewEnts, data: EntityPersistData): void {
+  const plowId = data.farmSoil?.plowId;
+  if (plowId !== undefined) {
+    const plow = newents(plowId);
+    if (plow !== undefined) {
       SetPlowing(soil, plow);
     } else {
       OnCollapse(soil);
     }
-  });
+  }
 }
 
 function soil_fn(world: FarmWorld): FarmSoilInstance {
@@ -466,7 +468,8 @@ function soil_fn(world: FarmWorld): FarmSoilInstance {
   inst.ListenForEvent('breaksoil', () => OnBreak(inst));
   inst.ListenForEvent('collapsesoil', () => OnCollapse(inst));
   inst.OnSave = soilOnSave;
-  inst.OnLoad = (loaded, data) => soilOnLoad(loaded, data, world);
+  inst.OnLoad = soilOnLoad;
+  inst.OnLoadPostPass = soilOnLoadPostPass;
   return inst;
 }
 
