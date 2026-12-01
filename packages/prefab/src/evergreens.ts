@@ -22,6 +22,7 @@ import type { Worker } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
+import { PINECONE_SAPLING_CONFIG } from './generated/pinecone_sapling.schema';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import {
   declareLunarHailBuildup,
@@ -97,6 +98,7 @@ export class EvergreenInstance extends PrefabInstance {
   fire?: BurnableBinding;
   burntcone = false;
   pineconetask?: EntityTask;
+  declare growfromseed: () => void;
 
   constructor(world: EvergreenWorld, position: ReadonlyVector3, stage: number, random: () => number) {
     super(EVERGREEN_ID, new SpriteState({ name: 'sway1_loop_short', billboard: true }));
@@ -145,6 +147,7 @@ export class EvergreenInstance extends PrefabInstance {
     this.OnLoad = (_inst, data) => onload(this, data);
     this.OnEntitySleep = OnEntitySleep;
     this.OnEntityWake = OnEntityWake;
+    this.growfromseed = () => handler_growfromseed(this);
     this.onRemove(() => {
       unbindFire(this);
       for (const sound of this.sounds) {
@@ -246,6 +249,15 @@ function grow(inst: EvergreenInstance): void {
     ['grow_old_to_short', 'grow_short_to_normal', 'grow_normal_to_tall', 'grow_tall_to_old'][stage],
     () => inst.sprite.start(rest(inst)),
   );
+}
+
+/** evergreens.lua: start the short stage and play the seed transition before the tree sways. */
+function handler_growfromseed(inst: EvergreenInstance): void {
+  inst.components.growable.SetStage(1);
+  inst.sprite.playOnce(PINECONE_SAPLING_CONFIG.grownTreeClip.name);
+  playSound(inst, 'dontstarve/forest/treeGrow');
+  const [sway1, sway2] = PINECONE_SAPLING_CONFIG.grownTreeSways;
+  inst.sprite.pushAnimation((inst.random() > 0.5 ? sway1 : sway2).name, true);
 }
 
 function unbindFire(inst: EvergreenInstance): void {

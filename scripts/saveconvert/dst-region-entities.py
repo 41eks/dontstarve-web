@@ -600,6 +600,14 @@ ENTITIES = {
     }, defaults={'size': 'normal'}, onload=(
         exclusive('stump', 'burnt'), tree_growth(ignore=('size', 'lunarhailbuildup')), size_matches_stage)),
     # planted_tree.lua: the timer component owns the saved grow deadline.
+    'pinecone_sapling': entity({'timer': timers({
+        'grow': ordered(
+            DEFINITIONS['plantedSaplings']['pinecone_sapling']['growth']['base']
+            + DEFINITIONS['plantedSaplings']['pinecone_sapling']['growth']['random'],
+            DEFINITIONS['plantedSaplings']['pinecone_sapling']['growth']['base']
+            - DEFINITIONS['plantedSaplings']['pinecone_sapling']['growth']['random'],
+        ),
+    }, exact=True, into='saplingTimer')}),
     'moonbutterfly_sapling': entity({'timer': timers({'grow': ordered(300, 150)}, exact=True, into='saplingTimer')},
                                     required=('timer',)),
     # rock_avocado_fruit.lua rock_avocado_fruit_sprout_sapling: the timer component owns the grow deadline

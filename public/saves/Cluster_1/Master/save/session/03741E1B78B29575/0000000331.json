@@ -720564,6 +720564,162 @@
           }
         }
       ],
+      "pinecone_sapling": [
+        {
+          "id": "dst_03741E1B78B29575_pinecone_sapling_id_198378",
+          "transform": {
+            "position": [
+              -834.999,
+              0.0,
+              -677.46
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "saplingTimer": {
+              "timers": {
+                "grow": {
+                  "timeleft": 183.00794123844,
+                  "initial_time": 275.40794605748,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pinecone_sapling_id_198379",
+          "transform": {
+            "position": [
+              -906.018,
+              0.0,
+              -1298.634
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "saplingTimer": {
+              "timers": {
+                "grow": {
+                  "timeleft": 94.008823039105,
+                  "initial_time": 186.40882785814,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pinecone_sapling_id_198833",
+          "transform": {
+            "position": [
+              -753.558,
+              0.0,
+              -408.36
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "saplingTimer": {
+              "timers": {
+                "grow": {
+                  "timeleft": 152.96430849386,
+                  "initial_time": 214.36431169612,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pinecone_sapling_id_198834",
+          "transform": {
+            "position": [
+              -793.605,
+              0.0,
+              -370.794
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "saplingTimer": {
+              "timers": {
+                "grow": {
+                  "timeleft": 93.969645066506,
+                  "initial_time": 155.36964826877,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pinecone_sapling_id_198835",
+          "transform": {
+            "position": [
+              -145.668,
+              0.0,
+              296.337
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "saplingTimer": {
+              "timers": {
+                "grow": {
+                  "timeleft": 147.21037874245,
+                  "initial_time": 208.61038194471,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pinecone_sapling_id_199723",
+          "transform": {
+            "position": [
+              -956.364,
+              0.0,
+              -429.345
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "saplingTimer": {
+              "timers": {
+                "grow": {
+                  "timeleft": 143.8933022591,
+                  "initial_time": 174.29330384459,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pinecone_sapling_id_197744",
+          "transform": {
+            "position": [
+              -696.405,
+              0.0,
+              -756.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "saplingTimer": {
+              "timers": {
+                "grow": {
+                  "timeleft": 133.5516044495,
+                  "initial_time": 256.95161088532,
+                  "paused": false
+                }
+              }
+            }
+          }
+        }
+      ],
       "fireflies": [
         {
           "id": "dst_03741E1B78B29575_fireflies_index_000001",

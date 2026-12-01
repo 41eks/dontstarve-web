@@ -107,6 +107,11 @@ import {
 } from '@dontstarve-web/prefab/skeleton';
 import { marbleBeanSaplingRegistration } from '@dontstarve-web/prefab/marblebean_sapling';
 import {
+  pineconeSaplingRegistration,
+  PINECONE_SAPLING_ARCHIVES,
+  PINECONE_SAPLING_GROWTH,
+} from '@dontstarve-web/prefab/pinecone_sapling';
+import {
   rockAvocadoSaplingRegistration,
   ROCK_AVOCADO_SPROUT_GROW_TIME,
 } from '@dontstarve-web/prefab/rock_avocado_fruit_sprout_sapling';
@@ -1535,6 +1540,15 @@ const WORLD_PREFAB_DEFINITIONS = {
     marbleBeanSaplingRegistration.families.marbleBeanSaplings,
     componentParser({ keys: ['saplingTimer'] }),
     ['marblebean.zip'],
+  ),
+  pineconeSaplings: describePrefabs(
+    pineconeSaplingRegistration.families.pineconeSaplings,
+    componentParser({
+      keys: ['saplingTimer'],
+      timerDuration: PINECONE_SAPLING_GROWTH.base + PINECONE_SAPLING_GROWTH.random,
+      minimumTimerDuration: PINECONE_SAPLING_GROWTH.base - PINECONE_SAPLING_GROWTH.random,
+    }),
+    PINECONE_SAPLING_ARCHIVES,
   ),
   marbleShrubs: describePrefabs(
     marbleShrubRegistration.families.marbleShrubs,

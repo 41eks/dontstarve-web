@@ -720316,6 +720316,30 @@
           }
         }
       ],
+      "pinecone_sapling": [
+        {
+          "id": "dst_03741E1B78B29575_pinecone_sapling_id_138950",
+          "transform": {
+            "position": [
+              -1375.638,
+              0.0,
+              -1156.626
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "saplingTimer": {
+              "timers": {
+                "grow": {
+                  "timeleft": 173.87240740185,
+                  "initial_time": 191.73907500034,
+                  "paused": false
+                }
+              }
+            }
+          }
+        }
+      ],
       "fireflies": [
         {
           "id": "dst_03741E1B78B29575_fireflies_index_000001",

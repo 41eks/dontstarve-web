@@ -533,6 +533,7 @@
     "archive_centipede_husk",
     "deciduoustree",
     "moon_tree",
+    "pinecone_sapling",
     "moonbutterfly_sapling",
     "rock_avocado_fruit_sprout_sapling",
     "fireflies",
@@ -914,6 +915,10 @@
       "imported": 0
     },
     "moon_tree": {
+      "source": 0,
+      "imported": 0
+    },
+    "pinecone_sapling": {
       "source": 0,
       "imported": 0
     },

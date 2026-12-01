@@ -56,6 +56,7 @@ export interface PrefabComponentSchema {
   /** MakeXBurnable(inst, nil, nil, true): a structure whose onsave can write `building.burnt`. */
   readonly burntStructure?: true;
   readonly timerDuration?: number;
+  readonly minimumTimerDuration?: number;
   readonly bulbVariants?: readonly BulbPlantVariant[];
   /** pickable.lua regentime bounding a saved regrow task. */
   readonly pickCycles?: number;
@@ -650,7 +651,7 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         const initial_time = number(
           grow.initial_time,
           `${p}.timers.grow.initial_time`,
-          schema.timerDuration ?? 150,
+          schema.minimumTimerDuration ?? schema.timerDuration ?? 150,
           schema.timerDuration ?? 300,
         );
         components.saplingTimer = {

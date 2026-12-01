@@ -440,6 +440,7 @@
     "archive_centipede_husk",
     "deciduoustree",
     "moon_tree",
+    "pinecone_sapling",
     "moonbutterfly_sapling",
     "rock_avocado_fruit_sprout_sapling",
     "fireflies",
@@ -921,6 +922,10 @@
     "moon_tree": {
       "source": 174,
       "imported": 174
+    },
+    "pinecone_sapling": {
+      "source": 7,
+      "imported": 7
     },
     "moonbutterfly_sapling": {
       "source": 0,
@@ -13188,6 +13193,90 @@
         -269.91
       ],
       "sourceNode": "MoonIsland_Forest:1:MoonIsland_Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pinecone_sapling_id_203343",
+      "prefab": "pinecone_sapling",
+      "sourceIndex": 1,
+      "sourceId": 203343,
+      "sourcePosition": [
+        -481.783,
+        0,
+        417.041
+      ],
+      "sourceNode": "For a nice walk:BG_71:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pinecone_sapling_id_204273",
+      "prefab": "pinecone_sapling",
+      "sourceIndex": 2,
+      "sourceId": 204273,
+      "sourcePosition": [
+        -146.553,
+        0,
+        173.573
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pinecone_sapling_id_205073",
+      "prefab": "pinecone_sapling",
+      "sourceIndex": 3,
+      "sourceId": 205073,
+      "sourcePosition": [
+        -462.91,
+        0,
+        430.433
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pinecone_sapling_id_205075",
+      "prefab": "pinecone_sapling",
+      "sourceIndex": 4,
+      "sourceId": 205075,
+      "sourcePosition": [
+        -281.602,
+        0,
+        253.523
+      ],
+      "sourceNode": "For a nice walk:BG_63:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pinecone_sapling_id_205074",
+      "prefab": "pinecone_sapling",
+      "sourceIndex": 5,
+      "sourceId": 205074,
+      "sourcePosition": [
+        -326.1,
+        0,
+        177.382
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pinecone_sapling_id_204272",
+      "prefab": "pinecone_sapling",
+      "sourceIndex": 6,
+      "sourceId": 204272,
+      "sourcePosition": [
+        -243.704,
+        0,
+        161.633
+      ],
+      "sourceNode": "For a nice walk:BG_66:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pinecone_sapling_id_202519",
+      "prefab": "pinecone_sapling",
+      "sourceIndex": 7,
+      "sourceId": 202519,
+      "sourcePosition": [
+        -444.084,
+        0,
+        444.793
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
     },
     {
       "id": "dst_03741E1B78B29575_fireflies_index_000001",

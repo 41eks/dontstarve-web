@@ -147,6 +147,7 @@ export type EquippedAction =
   | 'REEL'
   | 'TERRAFORM'
   | 'TILL'
+  | 'DROP'
   | 'DEPLOY'
   | 'DEPLOY_TILEARRIVE';
 export type UseItemAction =
@@ -205,7 +206,7 @@ type EquippedFn = (
   right: boolean,
 ) => void;
 /** The acting player as POINT entries read it: spellcaster:CanCast also reads its position and sanity. */
-export type PointActionDoer = EquippedActionDoer & SpellCastDoer;
+export type PointActionDoer = EquippedActionDoer & SpellCastDoer & SceneActionDoer;
 type PointFn = (
   inst: ComponentActionEntity,
   doer: PointActionDoer,
@@ -456,6 +457,12 @@ export const COMPONENT_ACTIONS: {
     },
   },
   POINT: {
+    inventoryitem: (inst, doer, _pos, actions, right) => {
+      // GetLeftClickActions applies POINT.inventoryitem to the active item, not the equipped hand item.
+      if (!right && doer.components?.inventory?.GetActiveItem?.() === inst) {
+        actions.push('DROP');
+      }
+    },
     // GetPlatformAtPoint is not ported (no boats); IsTeleportingPermittedFromPointToPoint always permits.
     blinkstaff: (inst, doer, pos, actions, right) => {
       const map = inst.components.blinkstaff?.world?.map;

@@ -42,6 +42,7 @@ import {
   registerTumbleweeds,
   registerLivingTrees,
   registerEvergreens,
+  registerPineconeSaplings,
   registerDeciduousTrees,
   registerFarm,
   registerMoonTrees,
@@ -173,6 +174,7 @@ export function registerScenePrefabs(
   registerStagehand(target, services);
   registerLivingTrees(target, services);
   registerEvergreens(target, services);
+  registerPineconeSaplings(target, services);
   registerDeciduousTrees(target, services);
   registerFarm(target, services, farmMap);
   registerMoonTrees(target, services);
