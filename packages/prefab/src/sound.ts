@@ -575,7 +575,14 @@ const sounds = {
     pitchOctaves: 0.0,
   },
   // blinkstaff.lua presound / postsound → dontstarve.fev sounddef 925 (sfx/objects/teleportstaff), common file_index 283 + 1.
-  'dontstarve/common/staff_blink': { bank: 'common', streams: [284], loop: false },
+  // The event's volume (-6 dB) and pitch (+5 semitones).
+  'dontstarve/common/staff_blink': {
+    bank: 'common',
+    streams: [284],
+    loop: false,
+    volume: 0.5011872053146362,
+    pitchOctaves: 0.4166666567325592,
+  },
   // trident.lua / SGwilson.lua play_strum and fx.lua crab_king_waterspout → hookline_2.fev sounddefs 43 / 32
   // (trident_gnarwail_DST-001..003 at file_index 302–304; waterspike_V2_crabking_DST-001..015 at 286–300), each + 1.
   'hookline_2/characters/trident_attack': { bank: 'hookline_2', streams: [303, 304, 305], loop: false },
@@ -902,7 +909,13 @@ const sounds = {
   'dontstarve/common/icebox_close': { bank: 'sfx', streams: [382], loop: false },
   'dontstarve/wilson/chest_open': { bank: 'wilson', streams: [15], loop: false },
   'dontstarve/wilson/chest_close': { bank: 'wilson', streams: [14], loop: false },
-  'dontstarve/wilson/attack_weapon': { bank: 'sfx', streams: [1230, 1231, 1232, 1233], loop: false },
+  // SGwilson.lua attack / quicktele → dontstarve.fev sounddef 39 (attack_whoosh_weapon_1..4), sfx file_index 1229–1232.
+  'dontstarve/wilson/attack_weapon': {
+    bank: 'sfx',
+    streams: [1230, 1231, 1232, 1233],
+    loop: false,
+    volume: 0.12661932408809662,
+  },
   // SGwilson.lua attack, firestaff → dontstarve.fev sounddef 624 (firestaff_swing_1..4) → sfx file_index 1260–1263.
   'dontstarve/wilson/attack_firestaff': { bank: 'sfx', streams: [1261, 1262, 1263, 1264], loop: false },
   // staff.lua onattack_red → sounddef 625 (fireball_explo.wav) → sfx file_index 1259.
