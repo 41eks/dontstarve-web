@@ -5,7 +5,37 @@
         "multitool_axe_pickaxe_pickaxeaxe": "dynamic/multitool_axe_pickaxe_pickaxeaxe.zip"
       },
       "maxUses": 800,
-      "useStep": 1
+      "useStep": 1,
+      "ground": {
+        "animationArchive": "multitool_axe_pickaxe.zip",
+        "buildArchives": [
+          "multitool_axe_pickaxe.zip",
+          "swap_multitool_axe_pickaxe.zip"
+        ],
+        "bank": "multitool_axe_pickaxe",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "sharp",
+          "tool",
+          "weapon",
+          "shadowlevel"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            0.7,
+            0.4,
+            0.7
+          ],
+          "bankSwap": {
+            "floatIndex": -13,
+            "build": "swap_multitool_axe_pickaxe",
+            "symbol": "swap_multitool_axe_pickaxe"
+          }
+        }
+      }
     },
     "glasscutter": {
       "skinArchives": {
@@ -13,7 +43,35 @@
         "glasscutter_terraprisma": "dynamic/glasscutter_terraprisma.zip"
       },
       "maxUses": 75,
-      "useStep": 0.5
+      "useStep": 0.5,
+      "ground": {
+        "animationArchive": "glasscutter.zip",
+        "buildArchives": [
+          "glasscutter.zip",
+          "swap_glasscutter.zip"
+        ],
+        "bank": "glasscutter",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "sharp",
+          "pointy"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            1.21,
+            0.4,
+            1.21
+          ],
+          "bankSwap": {
+            "floatIndex": -22,
+            "build": "swap_glasscutter",
+            "symbol": "swap_glasscutter"
+          }
+        }
+      }
     }
   },
   "animatedBuildings": {

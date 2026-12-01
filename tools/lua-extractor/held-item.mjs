@@ -152,3 +152,19 @@ export function floatingConfig(recording, floater) {
   }
   return { archive, bank, clip, symbol, clips, effects };
 }
+
+/**
+ * The ground art of a held item's config, as its definitions.json equipment row carries it beside the skins: the ground
+ * items read every such row, so a newly recorded item needs no per-item registration there.
+ */
+export function heldItemGround(config) {
+  return {
+    animationArchive: config.archive,
+    buildArchives: [config.archive, config.swapArchive],
+    bank: config.bank,
+    animation: config.clips[config.idle].name,
+    loop: config.loop,
+    tags: config.tags,
+    floater: config.floater,
+  };
+}

@@ -14,8 +14,7 @@ import type { FloaterSize, FloaterSwapData } from '../../componets/src/floater';
 import { MakeInventoryFloatable } from './standardcomponents';
 import { bindFloatFx, type FloatEffectDefinition } from './float_fx';
 import { TILE_SIZE } from './tile';
-import { GLASSCUTTER_CONFIG } from './generated/glasscutter.schema';
-import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
+import definitions from './definitions.json' with { type: 'json' };
 import { configureTurfEntity } from './turfs';
 
 export interface GroundItemAssetDefinition extends ArchiveSpriteDefinition {
@@ -91,30 +90,29 @@ function rgba(id: string, colour: readonly number[]): readonly [number, number, 
   return [r, g, b, a];
 }
 const CATALOG_ITEMS: Readonly<Record<string, GroundItemCatalogEntry>> = catalog.items;
-const RECORDED_EQUIPMENT: Readonly<
-  Record<string, typeof GLASSCUTTER_CONFIG | typeof MULTITOOL_AXE_PICKAXE_CONFIG | undefined>
-> = {
-  [GLASSCUTTER_CONFIG.prefab]: GLASSCUTTER_CONFIG,
-  [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: MULTITOOL_AXE_PICKAXE_CONFIG,
-};
+/**
+ * definitions.json's equipment rows, which `pnpm extract:lua` writes from a recorded item's schema: its skins and, as
+ * `ground`, the art, idle clip, tags and floater its fn declares. Every such row replaces the catalog's ground art.
+ */
+interface RecordedEquipmentRow {
+  readonly skinArchives: Readonly<Record<string, string>>;
+  readonly ground?: Pick<GroundItemAssetDefinition, 'animationArchive' | 'buildArchives' | 'bank' | 'animation'> & {
+    readonly loop: boolean;
+    readonly tags: readonly string[];
+    readonly floater: NonNullable<GroundItemCatalogEntry['floater']>;
+  };
+}
+const RECORDED_EQUIPMENT: Readonly<Record<string, RecordedEquipmentRow | undefined>> = definitions.equipment;
 export const GROUND_ITEM_DEFINITIONS: Readonly<Record<string, GroundItemAssetDefinition>> = Object.fromEntries(
   Object.entries(CATALOG_ITEMS).map(([id, { groundTile, multColour, floater, ...item }]) => {
-    const equipment = RECORDED_EQUIPMENT[id];
+    const recorded = RECORDED_EQUIPMENT[id],
+      ground = recorded?.ground;
     return [
       id,
       {
         ...item,
-        ...(equipment
-          ? {
-              animationArchive: equipment.archive,
-              buildArchives: [equipment.archive, equipment.swapArchive],
-              bank: equipment.bank,
-              animation: equipment.clips[equipment.idle].name,
-              loop: equipment.loop,
-              tags: equipment.tags,
-              skinArchives: equipment.skins,
-              floater: equipment.floater,
-            }
+        ...(recorded && ground
+          ? { ...ground, skinArchives: recorded.skinArchives, floater: itemFloater(id, ground.floater) }
           : floater === undefined
             ? {}
             : { floater: itemFloater(id, floater) }),
@@ -322,6 +320,34 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
     ITEM_WORLD_SERVICES.set(world, services);
   }
   return services;
+}
+
+/** A recorded item's floating presentation in its schema: the floating_item bank swap and the float effects. */
+export interface RecordedFloating {
+  readonly floating: {
+    readonly bank: string;
+    readonly clip: string;
+    readonly symbol: string;
+    readonly clips: Readonly<Record<string, { readonly name: string }>>;
+    readonly effects: readonly (Omit<FloatEffectDefinition, 'clip'> & {
+      readonly clip: string;
+      readonly clips: Readonly<Record<string, { readonly name: string }>>;
+    })[];
+  };
+  readonly skins: Readonly<Record<string, string>>;
+}
+
+/** The floating art bindItemWorld takes, from a recorded item's schema: each clip named from its bank's clip table. */
+export function recordedFloatingArt({
+  floating,
+  skins,
+}: RecordedFloating): NonNullable<Parameters<typeof bindItemWorld>[2]> {
+  const { bank, clip, symbol, clips, effects } = floating;
+  return {
+    floating: { bank, clip: clips[clip].name, symbol },
+    skinArchives: skins,
+    effects: effects.map(({ clips: effectClips, ...effect }) => ({ ...effect, clip: effectClips[effect.clip].name })),
+  };
 }
 
 /**

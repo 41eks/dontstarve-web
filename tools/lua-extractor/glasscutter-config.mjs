@@ -1,5 +1,5 @@
 import { args, firstArgs, ops } from './config-helpers.mjs';
-import { floatingConfig, heldItemArt, launchHaunt } from './held-item.mjs';
+import { floatingConfig, heldItemArt, heldItemGround, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
 const profile = {
@@ -115,6 +115,11 @@ export default {
   signatures,
   catalogSection: 'equipment',
   catalog: config => ({
-    glasscutter: { skinArchives: config.skins, maxUses: config.weapon.uses, useStep: config.weapon.shadowWear },
+    glasscutter: {
+      skinArchives: config.skins,
+      maxUses: config.weapon.uses,
+      useStep: config.weapon.shadowWear,
+      ground: heldItemGround(config),
+    },
   }),
 };

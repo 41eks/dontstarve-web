@@ -10,7 +10,7 @@ import {
   type onequip as OnEquip,
   type onunequip as OnUnequip,
 } from './generated/glasscutter.schema';
-import { bindItemWorld, GROUND_ITEM_DEFINITIONS, type ItemPrefabDefinition } from './groundItems';
+import { bindItemWorld, GROUND_ITEM_DEFINITIONS, recordedFloatingArt, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { MakeHauntableLaunch } from './standardcomponents';
 
@@ -82,13 +82,13 @@ export const glasscutterVisual: EquipmentVisualFactory = inst => {
 
 export function glasscutterPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
   const assets = GROUND_ITEM_DEFINITIONS[CONFIG.prefab];
-  const { archive, bank, clip: floatClip, symbol, clips, effects } = CONFIG.floating;
+  const floatingArt = recordedFloatingArt(CONFIG);
   const fn: LuaFactory = () => {
     const inst = world.newItem(CONFIG.prefab);
     const clip = CONFIG.clips[CONFIG.idle].name;
     inst.sprite.resetPresentation({ name: clip, billboard: true });
     // The floater switches to the floating_item bank of its declared archive.
-    inst.AnimState.DeclareAnimationAssets([CONFIG.archive, archive], world.sprites.archives);
+    inst.AnimState.DeclareAnimationAssets([CONFIG.archive, CONFIG.floating.archive], world.sprites.archives);
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     inst.AnimState.SetBank(CONFIG.bank);
     inst.AnimState.SetBuild(CONFIG.archive);
@@ -96,14 +96,7 @@ export function glasscutterPrefab(world: ItemPrefabWorld): ItemPrefabDefinition 
     for (const tag of CONFIG.tags) {
       inst.addTag(tag);
     }
-    bindItemWorld(inst, world, {
-      floating: { bank, clip: clips[floatClip].name, symbol },
-      skinArchives: CONFIG.skins,
-      effects: effects.map(({ clips, ...effect }) => {
-        const bankClips: Readonly<Record<string, { name: string }>> = clips;
-        return { ...effect, clip: bankClips[effect.clip].name };
-      }),
-    });
+    bindItemWorld(inst, world, floatingArt);
     return inst;
   };
   return {

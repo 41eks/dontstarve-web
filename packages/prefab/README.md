@@ -210,7 +210,7 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 兔子帽按 `rabbit_custom_init` 以 `rabbit_build` 为 build，`AddOverrideBuild("hat_rabbit")` 声明为 `buildArchives: ['hat_rabbit.zip', 'rabbit_build.zip']`（覆盖 build 在前），由 display 随 archive 一起加载。
 
 `@dontstarve-web/prefab/groundItems` 提供 `GROUND_ITEM_DEFINITIONS`、`groundArtArchive(itemId, variant?)`
-和 `groundItemPrefab(itemId, world, { configure? })`。prefab 的 `fn` 在物品自己的 `sprite` 上声明 clip、标签、符号覆盖、
+和 `groundItemPrefab(itemId, world, { configure? })`。由 `pnpm extract:lua` 录制的装备（`glasscutter`、`multitool_axe_pickaxe`）的地面美术、待机 clip、标签和漂浮参数写在 `definitions.json` 的 `equipment.<id>.ground`，`GROUND_ITEM_DEFINITIONS` 按这些行替换目录里的地面美术，不再逐件登记；漂浮时的 `floating_item` 美术和水波效果用 `recordedFloatingArt(schema)` 交给 `bindItemWorld`。prefab 的 `fn` 在物品自己的 `sprite` 上声明 clip、标签、符号覆盖、
 地面层和缩放，美术按定义的 `assets` 由 `PrefabEntityManager` 的 display 在读档之后加载，换 bank 的 variant（`blueprint` 的 rare）在 `onSpawned` 里用 `AnimState.SetBank`／`SetBuild` 声明；地面、背包、装备栏和
 存档中的皮肤都来自该实例的 `sprite.skinId`，存档写在记录的 `skinname`（与建筑等所有实体相同）。休眠和 limbo 时 display 释放 sprite，模型、身份与组件保留。
 通用资源加载、动画选择、符号覆盖、模型创建和逐帧绘制由

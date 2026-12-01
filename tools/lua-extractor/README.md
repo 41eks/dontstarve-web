@@ -161,6 +161,8 @@ The CLI writes the recorded skins into `animatedBuildings.wood_chair.skinArchive
 
 The client and MasterSim record the same ground declarations. The MasterSim scenarios run unskinned and skinned equip and unequip, attack callbacks with representative targets, and the original floater's bank swap and child ripple setup. The schema reads the weapon, swap symbols, skins, equip sound and ripple definitions from these recordings. Clip tables come from the mirrored ground, float and ripple banks. The generator writes the allowed skins and durability bounds to `definitions.json` for the save converter.
 
+The held-item profiles (`glasscutter`, `multitool_axe_pickaxe`) also write `ground` to their `equipment` row: the archive and swap archive, bank, idle clip, loop, tags and floater, from `held-item.mjs`'s `heldItemGround`. `groundItems.ts` applies every row that has one over the catalog's ground art, so the next recorded item needs only its profile's catalog row. Its module passes its schema to `recordedFloatingArt` for `bindItemWorld`'s floating art.
+
 
 ## Multitool axe-pickaxe
 

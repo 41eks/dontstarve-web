@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { args, ops } from './config-helpers.mjs';
-import { floatingConfig, heldItemArt, launchHaunt } from './held-item.mjs';
+import { floatingConfig, heldItemArt, heldItemGround, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
 const profile = {
@@ -111,6 +111,6 @@ export default {
   signatures,
   catalogSection: 'equipment',
   catalog: config => ({
-    [config.prefab]: { skinArchives: config.skins, maxUses: config.uses, useStep: 1 },
+    [config.prefab]: { skinArchives: config.skins, maxUses: config.uses, useStep: 1, ground: heldItemGround(config) },
   }),
 };
