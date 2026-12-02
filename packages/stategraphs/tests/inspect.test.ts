@@ -141,6 +141,30 @@ describe('ACTIONS.LOOKAT', () => {
     dispose();
   });
 
+  it('ends the inspection animation when movement starts and lets the description finish', () => {
+    const { instance, dispose } = entity();
+    const scheduler = new GameTimeScheduler();
+    const player = wilsonPlayer();
+    const graph = player.sg;
+    const doer = testPlayer({ entity: player });
+    const talker = addComponent(doer, 'talker', Talker, scheduler);
+    try {
+      expect(graph.pushBufferedAction(createBufferedAction('LOOKAT', { doer, target: instance }))).toBe(true);
+      expect(graph.stateName).toBe('talk');
+      graph.onMovementInput(true, true);
+      graph.requestMovement('walk');
+      expect(graph.stateName).toBe('walk');
+      expect(talker.line.value).toBe(describeStrings.BIRDCAGE.GENERIC);
+      scheduler.advance(2.5);
+      expect(talker.line.value).toBeUndefined();
+      expect(graph.stateName).toBe('walk');
+    } finally {
+      doer.remove();
+      scheduler.dispose();
+      dispose();
+    }
+  });
+
   it('Alt examines a target even when the click would do something else, on the move too', () => {
     const { instance, display, dispose } = entity();
     new THREE.Scene().add(display.model);

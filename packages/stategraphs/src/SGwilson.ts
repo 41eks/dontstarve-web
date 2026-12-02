@@ -2450,7 +2450,7 @@ export class WilsonStateGraph {
         this.sg.goToState('shell_hit');
       }
     });
-    // SGwilson.lua EventHandler("locomote"): an idle-tagged shell state yields to movement.
+    // SGwilson.lua EventHandler("locomote"): talking and idle shell states yield to movement.
     this.sg.listenForEvent('locomote', () => {
       if ((this.sg.hasStateTag('shell') || this.sg.hasStateTag('talking')) && !this.sg.hasStateTag('busy')) {
         this.finish();
@@ -2614,7 +2614,7 @@ export class WilsonStateGraph {
     if (interrupting || wantsToMoveForward) {
       this.cancelAction('FISH');
     }
-    if (wantsToMoveForward && (this.isSleeping || this.isSlipping || this.hasStateTag('shell'))) {
+    if (wantsToMoveForward && (this.isSleeping || this.isSlipping || this.hasAnyStateTag('shell', 'talking'))) {
       this.pushLocomote();
     }
   }
