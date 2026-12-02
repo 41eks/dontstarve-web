@@ -15,6 +15,23 @@ export interface PhysicsBinding {
   dispose(): void;
 }
 
+/** MakeCharacterPhysics(inst, mass, .5): SetCapsule(.5, 1), so its highest sphere is centred 1.5 above the ground. */
+const CHARACTER_RADIUS = 0.5;
+const CHARACTER_TOP = 1.5;
+
+/**
+ * How far from its centre a static capsule stops a character. The engine's SetCapsule centres the shape at
+ * radius + height / 2, so it rests on the ground and its lower sphere is centred `radius` up. A sphere centred above
+ * the character's highest one is met below its widest ring: the centres are then radius + CHARACTER_RADIUS apart, and
+ * radius - CHARACTER_TOP of that is vertical. Moving bodies here are circles on the ground, so the static shape takes
+ * this radius. Taller movers (giants) would be stopped slightly further out in the source.
+ */
+function groundRadius({ radius, cylinder }: PhysicsJson['capsule']): number {
+  return cylinder || radius <= CHARACTER_TOP
+    ? radius
+    : Math.sqrt((radius + CHARACTER_RADIUS) ** 2 - (radius - CHARACTER_TOP) ** 2) - CHARACTER_RADIUS;
+}
+
 /**
  * The declared capsule as Cannon shapes. A static capsule stands on its ground origin with end caps that let
  * planners read the footprint; a moving one is a circle on the ground plane, so it is one sphere. A static triangle
@@ -34,11 +51,11 @@ function shapeBody(body: CANNON.Body, { capsule, mass, triangleMesh }: PhysicsJs
     );
     return;
   }
-  const radius = capsule.radius * WORLD_SCALE;
   if (mass > 0) {
-    body.addShape(new CANNON.Sphere(radius));
+    body.addShape(new CANNON.Sphere(capsule.radius * WORLD_SCALE));
     return;
   }
+  const radius = groundRadius(capsule) * WORLD_SCALE;
   const length = capsule.height * WORLD_SCALE;
   body.addShape(new CANNON.Cylinder(radius, radius, length, 24));
   body.addShape(new CANNON.Sphere(radius), new CANNON.Vec3(0, -length / 2, 0));
