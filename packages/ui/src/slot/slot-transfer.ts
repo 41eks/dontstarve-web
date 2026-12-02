@@ -1,5 +1,6 @@
 import { createEffect } from '@dontstarve-web/signals';
 import { createAtlasImage } from '@dontstarve-web/animation/atlasImage';
+import type { ActiveItemPlacement } from '@dontstarve-web/inventory';
 import { sameSlotAddress, type SlotAddress, type SlotItem, type SlotModel } from './slot-model';
 
 export interface SlotTransferRequest {
@@ -10,7 +11,7 @@ export interface SlotTransferRequest {
   entityId?: string;
   skinId?: string;
   amount: number;
-  /** Occupied-slot clicks exchange the cursor and target; drag requests keep merge behavior. */
+  /** The target stack when a click exchanges it with the cursor. */
   swapWith?: { entityId?: string; itemId: string; skinId?: string; count: number };
 }
 
@@ -51,18 +52,6 @@ function transferAmount(source: SlotModel, target: SlotModel, item: SlotItem): n
   return Math.max(0, Math.min(item.count, maxStack - (targetItem?.count ?? 0)));
 }
 
-function canSwap(source: SlotModel, target: SlotModel, item: SlotItem): boolean {
-  const other = target.getItem();
-  return (
-    other !== null &&
-    !sameSlotAddress(source.address, target.address) &&
-    target.accepts(item) &&
-    source.accepts(other) &&
-    item.count <= Math.min(item.maxStack, target.maxStack?.(item) ?? item.maxStack) &&
-    other.count <= Math.min(other.maxStack, source.maxStack?.(other) ?? other.maxStack)
-  );
-}
-
 export class SlotTransferController {
   private drag?: ActiveDrag;
   private cursor?: SlotModel;
@@ -71,6 +60,7 @@ export class SlotTransferController {
   private pendingPickup?: { operationId: number; origin: SlotAddress };
   private pointer = { x: 0, y: 0 };
   private returnCursor?: (origin?: SlotAddress) => void;
+  private activeItemPlacement?: (to: SlotAddress) => ActiveItemPlacement | undefined;
   private selected?: RegisteredSlot;
   private operationId = 0;
   private preview?: HTMLDivElement;
@@ -180,9 +170,14 @@ export class SlotTransferController {
   }
 
   /** The UI reads the authoritative cursor projection and only requests domain transfers. */
-  bindCursor(slot: SlotModel, onReturn: (origin?: SlotAddress) => void): () => void {
+  bindCursor(
+    slot: SlotModel,
+    onReturn: (origin?: SlotAddress) => void,
+    activeItemPlacement: (to: SlotAddress) => ActiveItemPlacement | undefined,
+  ): () => void {
     this.cursor = slot;
     this.returnCursor = onReturn;
+    this.activeItemPlacement = activeItemPlacement;
     const stop = createEffect(() => this.refreshCursor());
     return () => {
       stop();
@@ -192,6 +187,7 @@ export class SlotTransferController {
       this.clearCursorPreview();
       this.cursor = undefined;
       this.returnCursor = undefined;
+      this.activeItemPlacement = undefined;
     };
   }
 
@@ -213,9 +209,12 @@ export class SlotTransferController {
       }
       return { handled: true, request };
     }
-    const request = slot.getItem()
-      ? this.createSwapRequest(this.cursor, slot, held)
-      : this.createTransferRequest(this.cursor, slot, held);
+    const placement = this.activeItemPlacement?.(slot.address);
+    if (placement?.kind === 'transfer') {
+      return { handled: true, request: this.createTransferRequest(this.cursor, slot, held, placement.amount) };
+    }
+    const other = slot.getItem();
+    const request = placement?.kind === 'swap' && other ? this.createSwapRequest(this.cursor, slot, held, other) : null;
     return { handled: true, request };
   }
 
@@ -349,31 +348,20 @@ export class SlotTransferController {
   }
 
   private updateCursorTarget(clientX: number, clientY: number): void {
-    const item = this.cursor?.getItem();
-    if (!item || !this.cursor) {
-      return;
-    }
     const target = this.findTarget(clientX, clientY);
-    if (this.cursorTarget === target) {
-      return;
+    if (this.cursorTarget !== target) {
+      this.cursorTarget?.button.classList.remove('is-drop-target');
+      this.cursorTarget = target;
     }
-    this.cursorTarget?.button.classList.remove('is-drop-target');
-    this.cursorTarget = target;
-    if (
-      target &&
-      (target.slot.getItem()
-        ? canSwap(this.cursor, target.slot, item)
-        : transferAmount(this.cursor, target.slot, item) > 0)
-    ) {
-      target.button.classList.add('is-drop-target');
-    }
+    target?.button.classList.toggle('is-drop-target', this.activeItemPlacement?.(target.slot.address) !== undefined);
   }
 
-  private createSwapRequest(source: SlotModel, target: SlotModel, item: SlotItem): SlotTransferRequest | null {
-    if (!canSwap(source, target, item)) {
-      return null;
-    }
-    const other = target.getItem()!;
+  private createSwapRequest(
+    source: SlotModel,
+    target: SlotModel,
+    item: SlotItem,
+    other: SlotItem,
+  ): SlotTransferRequest {
     return {
       operationId: ++this.operationId,
       from: { ...source.address },
@@ -391,8 +379,12 @@ export class SlotTransferController {
     };
   }
 
-  private createTransferRequest(source: SlotModel, target: SlotModel, item: SlotItem): SlotTransferRequest | null {
-    const amount = transferAmount(source, target, item);
+  private createTransferRequest(
+    source: SlotModel,
+    target: SlotModel,
+    item: SlotItem,
+    amount = transferAmount(source, target, item),
+  ): SlotTransferRequest | null {
     return amount <= 0
       ? null
       : {
