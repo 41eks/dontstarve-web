@@ -421,6 +421,23 @@ function DoHurtSound(entity: WilsonStateInst): void {
   entity.SoundEmitter.PlaySound('dontstarve/characters/wilson/hurt');
 }
 
+/** SGwilson.lua DoTalkSound: the default voice events for the characters with imported speech. */
+const talkSounds = new Map<string, SoundEventPath>([
+  ['wortox', 'dontstarve/characters/wortox/talk_LP'],
+  ['wilson', 'dontstarve/characters/wilson/talk_LP'],
+]);
+
+function DoTalkSound(entity: WilsonStateInst): void {
+  const sound = talkSounds.get(entity.prefab);
+  if (sound && !entity.hasTag('mime')) {
+    entity.SoundEmitter.PlaySound(sound, 'talk');
+  }
+}
+
+function StopTalkSound(entity: WilsonStateInst): void {
+  entity.SoundEmitter.KillSound('talk');
+}
+
 /**
  * SGwilson.lua SetSleeperSleepState / SetSleeperAwakeState: the player controller and the inventory bar. The grue,
  * talker IgnoreAll, firebug, map controls, OnSleepIn and popups are not ported.
@@ -946,17 +963,18 @@ const states: WilsonState[] = [
     timeline: [TimeEvent(12 * FRAMES, inst => inst.goToState('idle', true))],
   }),
   State({
-    // SGwilson.lua talk; the character's talk_LP has no sound mapping yet.
     name: 'talk',
     tags: ['idle', 'talking'],
     onenter: (inst, noanim) => {
       if (noanim !== true) {
         inst.context.playClips([{ ...clip('dial_loop'), loop: true }]);
       }
+      DoTalkSound(inst.context.entity);
       inst.setTimeout(1.5 + Math.random() * 0.5);
     },
     ontimeout: inst => inst.goToState('idle'),
     events: [EventHandler('donetalking', inst => inst.goToState('idle'))],
+    onexit: inst => StopTalkSound(inst.context.entity),
   }),
   State({
     name: 'idle',
@@ -2565,8 +2583,11 @@ export class WilsonStateGraph {
     this.sg.update(dt);
   }
 
-  /** The entity is removed: no pending animation or buffered action may outlive it. */
+  /** Release the current graph's animation, voice and action when the entity removes or replaces it. */
   dispose(): void {
+    if (this.stateName === 'talk') {
+      StopTalkSound(this.entity);
+    }
     this.playback.stop();
     this.releaseAction();
     this.sg.dispose();
@@ -2674,10 +2695,8 @@ export class WilsonStateGraph {
       return;
     }
     this.ghost = true;
-    this.playback.stop();
-    this.releaseAction();
+    this.dispose();
     this.movementState = 'idle';
-    this.sg.dispose();
     this.sg = new StateGraphInstance(this, ghostStates, ghostActionHandlers);
     // stategraph.lua pushes "newstate" to the inst on every GoToState.
     this.sg.onNewState(() => this.entity.PushEvent('newstate', { statename: this.sg.stateName }));
