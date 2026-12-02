@@ -37,7 +37,7 @@ export {
   type ItemSlot,
 } from './slots';
 export { craft } from './craft';
-export { InventoryStore, type EquipmentExistenceStates } from './store';
+export { InventoryStore, type ActiveItemPlacement, type EquipmentExistenceStates } from './store';
 export { PreparedFoodSlot } from './preparedFoodSlot';
 export type {
   EquipmentKind,

@@ -9,6 +9,7 @@ import {
   cursorSlotAddress,
   PLAYER_CURSOR_CONTAINER_ID,
   type EquipmentKind,
+  type ActiveItemPlacement,
   type SlotAddress,
 } from '@dontstarve-web/inventory';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
@@ -54,6 +55,7 @@ export interface BindableInventory<TItem> {
   readonly itemslots: readonly EntitySlotSignal<TItem>[];
   readonly equipslots: Readonly<Partial<Record<(typeof equipmentSlots)[number]['kind'], EntitySlotSignal<TItem>>>>;
   readonly activeitemslot?: EntitySlotSignal<TItem>;
+  getActiveItemPlacement(to: SlotAddress): ActiveItemPlacement | undefined;
 }
 
 export class DstInventoryBarElement extends AssetElement {
@@ -95,6 +97,7 @@ export class DstInventoryBarElement extends AssetElement {
 
   private readonly cursor = createSlotContainer({ id: PLAYER_CURSOR_CONTAINER_ID, kind: 'inventory', slotKeys: ['0'] });
   private stopCursor?: () => void;
+  private activeItemPlacement?: (to: SlotAddress) => ActiveItemPlacement | undefined;
 
   private readonly selectedSlot = createSignal<SlotAddress | null>(null);
   private readonly contextMenuState = createSignal<SlotContextMenuRequest | null>(null);
@@ -114,12 +117,19 @@ export class DstInventoryBarElement extends AssetElement {
 
   /** inventorybar.lua: the item, equipment and cursor slots follow the inst in each inventory slot. */
   bindInventory<TItem>(inventory: BindableInventory<TItem>, toItem: (item: TItem) => InventoryBarItem): () => void {
+    const activeItemPlacement = (to: SlotAddress) => inventory.getActiveItemPlacement(to);
+    this.activeItemPlacement = activeItemPlacement;
     const stops = [
       bindSlotEntities(this.inventory, inventory.itemslots, toItem),
       bindSlotEntities(this.equipment, inventory.equipslots, toItem),
       bindSlotEntities(this.cursor, [inventory.activeitemslot], toItem),
     ];
-    return () => stops.forEach(stop => stop());
+    return () => {
+      stops.forEach(stop => stop());
+      if (this.activeItemPlacement === activeItemPlacement) {
+        this.activeItemPlacement = undefined;
+      }
+    };
   }
 
   setSlot(address: SlotAddress, item: InventoryBarItem | null): void {
@@ -169,11 +179,15 @@ export class DstInventoryBarElement extends AssetElement {
 
   protected render(): void {
     if (!this.stopCursor) {
-      this.stopCursor = slotTransferController.bindCursor(this.cursor.getSlot(cursorSlotAddress().slotKey), origin => {
-        this.dispatchEvent(
-          new CustomEvent('game:cursor-return-request', { bubbles: true, composed: true, detail: { origin } }),
-        );
-      });
+      this.stopCursor = slotTransferController.bindCursor(
+        this.cursor.getSlot(cursorSlotAddress().slotKey),
+        origin => {
+          this.dispatchEvent(
+            new CustomEvent('game:cursor-return-request', { bubbles: true, composed: true, detail: { origin } }),
+          );
+        },
+        to => this.activeItemPlacement?.(to),
+      );
     }
     if (this.initialized) {
       this.shadowRoot!.querySelector<HTMLImageElement>('.inventory-bar__inspect img')!.src = this.inspectAsset();

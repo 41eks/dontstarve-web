@@ -53,6 +53,8 @@ export interface EquipmentExistenceStates {
   bodyEquipmentExistenceState?: Signal<BodyEquipment | null>;
 }
 
+export type ActiveItemPlacement = { readonly kind: 'transfer'; readonly amount: number } | { readonly kind: 'swap' };
+
 function changedEquipmentKinds(addresses: readonly SlotAddress[]): EquipmentKind[] {
   return EQUIPMENT_KINDS.filter(kind =>
     addresses.some(address => addressKey(address) === addressKey(equipmentSlotAddress(kind))),
@@ -842,6 +844,41 @@ export class InventoryStore {
     return this.registrationByAddress.get(addressKey(address))?.slot.getEntity() ?? null;
   }
 
+  /** invslot.lua: compatible stacks take what fits; other occupied slots may exchange items. */
+  getActiveItemPlacement(to: SlotAddress): ActiveItemPlacement | undefined {
+    const held = this.GetActiveItem();
+    const slot = this.registrationByAddress.get(addressKey(to))?.slot;
+    if (!held || !slot || to.containerId === PLAYER_CURSOR_CONTAINER_ID || !this.accessibleBackpackAddress(to)) {
+      return undefined;
+    }
+
+    const spec = this.requireItemSpec(held.prefab);
+    if (!this.acceptsItem(slot, spec, held.prefab)) {
+      return undefined;
+    }
+
+    const limit = Math.min(spec.maxStack, slot.maxStack?.(held.prefab) ?? spec.maxStack);
+    const heldCount = held.components.stackable.count;
+    const target = slot.getEntity();
+    if (!target || (limit > 1 && target.components.stackable.CanStackWith(held))) {
+      const amount = Math.min(heldCount, limit - (target?.components.stackable.count ?? 0));
+      return amount > 0 ? { kind: 'transfer', amount } : undefined;
+    }
+
+    const cursor = this.activeitemslot;
+    const targetSpec = this.requireItemSpec(target.prefab);
+    if (
+      heldCount <= limit &&
+      cursor &&
+      this.acceptsItem(cursor, targetSpec, target.prefab) &&
+      target.components.stackable.count <=
+        Math.min(targetSpec.maxStack, cursor.maxStack?.(target.prefab) ?? targetSpec.maxStack)
+    ) {
+      return { kind: 'swap' };
+    }
+    return undefined;
+  }
+
   /** inventory.lua ReturnActiveItem: GiveItem prefers the slot the item was taken from (inst.prevslot). */
   ReturnActiveItem(): boolean {
     return this.returnCursor(this.activeItemPrevSlot);
@@ -947,6 +984,11 @@ export class InventoryStore {
         (!isSameStack(entity.snapshot(), expected.itemId, expected.skinId) ||
           (expected.entityId !== undefined && expected.entityId !== entity.id)))
     ) {
+      return false;
+    }
+    const target = this.getEntity(to);
+    target?.flush();
+    if (this.getEntity(to) !== target || (target && !target.components.stackable.CanStackWith(entity))) {
       return false;
     }
     const state = entity.snapshot();
@@ -1321,13 +1363,6 @@ export class InventoryStore {
       }
       const spec = this.itemSpecs.get(change.itemId);
       const registration = this.registrationByAddress.get(addressKey(change.slot));
-      if (
-        change.delta > 0 &&
-        change.itemId === 'backpack' &&
-        (registration?.slot instanceof StorageSlot || registration?.slot instanceof PreparedFoodSlot)
-      ) {
-        return false;
-      }
       if (!spec || !registration || !this.validUses(change, spec) || !this.validRecord(change)) {
         return false;
       }
@@ -1356,7 +1391,7 @@ export class InventoryStore {
         continue;
       }
 
-      if (!slot.accepts(spec, change.itemId)) {
+      if (!this.acceptsItem(slot, spec, change.itemId)) {
         return false;
       }
       if (current && !isSameStack(current, change.itemId, change.skinId)) {
@@ -1506,6 +1541,13 @@ export class InventoryStore {
       (item.freshnessPercent === undefined ||
         (Number.isFinite(item.freshnessPercent) && item.freshnessPercent >= 0 && item.freshnessPercent <= 1)) &&
       (item.wet === undefined || typeof item.wet === 'boolean')
+    );
+  }
+
+  private acceptsItem(slot: ItemSlot, spec: InventoryItemSpec, itemId: string): boolean {
+    return (
+      !(itemId === 'backpack' && (slot instanceof StorageSlot || slot instanceof PreparedFoodSlot)) &&
+      slot.accepts(spec, itemId)
     );
   }
 
