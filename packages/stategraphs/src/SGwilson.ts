@@ -1211,16 +1211,19 @@ const states: WilsonState[] = [
     name: 'quickeat',
     tags: ['busy', 'keep_pocket_rummage'],
     // SGwilson.lua quickeat: the drink clips for fooddrink-tagged food.
-    onenter: inst =>
+    onenter: inst => {
+      const food = inst.context.getBufferedAction()?.invobject;
+      inst.statemem.doeatingsfx = food?.components.edible?.foodtype !== 'GEARS';
       inst.context.playClips(
         inst.context.isDrinking
           ? [clip('quick_drink_pre'), clip('quick_drink')]
           : [clip('quick_eat_pre'), clip('quick_eat')],
-      ),
+      );
+    },
     timeline: [
       // DoEatSound(inst): the eating handle, unless one is already playing.
       TimeEvent(10 * FRAMES, inst => {
-        if (!inst.context.entity.SoundEmitter.PlayingSound('eating')) {
+        if (inst.statemem.doeatingsfx && !inst.context.entity.SoundEmitter.PlayingSound('eating')) {
           inst.context.entity.SoundEmitter.PlaySound(
             inst.context.isDrinking ? 'dontstarve/wilson/sip' : 'dontstarve/wilson/eat',
             'eating',
@@ -1242,6 +1245,11 @@ const states: WilsonState[] = [
         }
       }),
     ],
+    onexit: inst => {
+      if (inst.statemem.doeatingsfx) {
+        inst.context.entity.SoundEmitter.KillSound('eating');
+      }
+    },
   }),
   State({
     name: 'doshortaction',

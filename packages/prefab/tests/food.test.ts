@@ -98,6 +98,39 @@ it('eats raw meat through the long MEAT eat state and commits its edible stats a
   }
 });
 
+it('stops the chewing sound when quickeat ends or is interrupted', async () => {
+  const { animation, actions, store, entity } = await fixture('blue_cap');
+  const eat = async () => {
+    const stop = vi.fn();
+    vi.mocked(PlaySound).mockReturnValue({ stop, setVolume() {}, isPlaying: () => true });
+    expect(await actions.use(entity)).toBe(true);
+    expect(animation.sg.stateName).toBe('quickeat');
+    for (let frame = 0; frame < 11; frame++) {
+      advancePlayer(animation, 1 / 30);
+    }
+    expect(PlaySound).toHaveBeenLastCalledWith('dontstarve/wilson/eat', undefined);
+    expect(animation.SoundEmitter.PlayingSound('eating')).toBe(true);
+    expect(stop).not.toHaveBeenCalled();
+    return stop;
+  };
+  try {
+    // wilson/eat keeps spawning chews until it is stopped: SGwilson quickeat's onexit kills it.
+    const finished = await eat();
+    for (let frame = 0; frame < 60; frame++) {
+      advancePlayer(animation, 1 / 30);
+    }
+    expect(animation.sg.stateName).toBe('idle');
+    expect(finished).toHaveBeenCalledOnce();
+    expect(animation.SoundEmitter.PlayingSound('eating')).toBe(false);
+    const interrupted = await eat();
+    animation.sg.cancelAction();
+    expect(interrupted).toHaveBeenCalledOnce();
+  } finally {
+    actions.dispose();
+    store.dispose();
+  }
+});
+
 it('renders source raw/cooked mushroom poses and applies harmful and restorative food values', async () => {
   const assets = new GroundItemAssets();
   const raw = await createGroundItemVisual('green_cap');
