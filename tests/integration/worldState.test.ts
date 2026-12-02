@@ -1,6 +1,7 @@
 import { onSignalChange } from '../../packages/signals/tests/signalChanges';
 import { testMap } from '../fixtures/tileMapFixture';
 import { describe, expect, it, vi } from 'vitest';
+import { PhysicsState } from '../../packages/componets/src/physicsState';
 import { createWorldState, createWorldClockUpdater } from '../../src/worldState';
 import { getDstCycle } from '../../src/tuning';
 import {
@@ -125,6 +126,28 @@ describe('session world temperature', () => {
         updater.update(0.02);
       }
       expect(state.playerpositions.value).toBe(stationary);
+    } finally {
+      state.dispose();
+    }
+  });
+
+  it('publishes the player positions as soon as the player teleports', () => {
+    const state = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} });
+    const physics = new PhysicsState();
+    const player = new Vector3(0, 0, 0);
+    const updater = createWorldClockUpdater(state, 0, () => [player], physics.moved);
+    try {
+      const before = state.playerpositions.value;
+      player.set(36, 0, -24);
+      updater.update(0.02);
+      // Walking still waits for the 60th active frame.
+      expect(state.playerpositions.value).toBe(before);
+      physics.Teleport();
+      expect(state.playerpositions.value).toEqual([new Vector3(36, 0, -24)]);
+      updater.dispose();
+      player.set(0, 0, 0);
+      physics.Teleport();
+      expect(state.playerpositions.value).toEqual([new Vector3(36, 0, -24)]);
     } finally {
       state.dispose();
     }
