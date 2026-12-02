@@ -71,6 +71,15 @@ export class StackableComponent {
   set count(value: number) {
     this.state.set(value);
   }
+  /** stackable.lua CanStackWith: the receiving prefab may further restrict compatible items. */
+  CanStackWith(item: ItemEntity): boolean {
+    const inst = this.entity;
+    if (inst.prefab !== item.prefab || inst.skinId !== item.skinId) {
+      return false;
+    }
+    return inst.stackable_CanStackWithFn === undefined || inst.stackable_CanStackWithFn(inst, item);
+  }
+
   /** stackable.lua OnSave: only a stack of more than one is written. */
   OnSave(): { stack: number } | undefined {
     return this.count !== 1 ? { stack: this.count } : undefined;
@@ -366,6 +375,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     this.temperatureWorld = world;
     this.components.temperature?.BindWorld(world);
   }
+  stackable_CanStackWithFn?: (inst: ItemEntity, item: ItemEntity) => boolean;
   spelltype?: string;
   _cached_reskinname?: Map<string, string | undefined>;
   castsound?: import('../../prefab/src/sound').SoundEventPath;

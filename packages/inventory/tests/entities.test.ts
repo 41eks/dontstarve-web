@@ -244,6 +244,32 @@ describe('DST item identity and ownership', () => {
     store.dispose();
   });
 
+  it('checks prefab and skin, then lets the receiving prefab veto stack compatibility', () => {
+    const entities = testItemRegistry();
+    const receiving = entities.create({ itemId: 'log', count: 20 });
+    const incoming = entities.create({ itemId: 'log', count: 3, wet: true });
+    const otherPrefab = entities.create({ itemId: 'twigs', count: 1 });
+    const { stackable } = receiving.components;
+    try {
+      expect(stackable.CanStackWith(incoming)).toBe(true);
+      const accepts = vi.fn(() => false);
+      receiving.stackable_CanStackWithFn = accepts;
+      expect(stackable.CanStackWith(otherPrefab)).toBe(false);
+      incoming.skinId = 'other_skin';
+      expect(stackable.CanStackWith(incoming)).toBe(false);
+      expect(accepts).not.toHaveBeenCalled();
+      receiving.skinId = incoming.skinId;
+      expect(stackable.CanStackWith(incoming)).toBe(false);
+      expect(accepts).toHaveBeenCalledExactlyOnceWith(receiving, incoming);
+      accepts.mockReturnValue(true);
+      expect(stackable.CanStackWith(incoming)).toBe(true);
+      expect(stackable.count).toBe(20);
+      expect(incoming.components.stackable.count).toBe(3);
+    } finally {
+      entities.dispose();
+    }
+  });
+
   it('creates an inst for a split, keeps the receiving stack and removes the merged inst', () => {
     const store = setup();
     store.add('log', 8);
