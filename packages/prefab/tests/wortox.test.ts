@@ -161,7 +161,7 @@ it('commits BLINK after the pre-animation, teleports after 11 frames and restore
   state.dispose();
 });
 
-it('runs the map right click as BLINK_MAP without walking, revalidates before commit and snaps only after teleporting', () => {
+it('accepts the map right click during map pause, revalidates before commit and snaps only after teleporting', () => {
   vi.stubGlobal('window', new EventTarget());
   const point = new Vector3(1200, 0, -900);
   const tryToPortalHop = vi.fn(() => false),
@@ -204,12 +204,29 @@ it('runs the map right click as BLINK_MAP without walking, revalidates before co
   const doer = testPlayer({ model: player });
   world.mouseActions.pointspecialactionsfn = (_doer, pos, useitem, right) =>
     GetPointSpecialActions(inst, player.position, pos, useitem, right);
-  const controller = new PlayerController(world, graph, locomotor, createEquipmentExistenceState('HANDS'), doer);
+  let paused = true;
+  const controller = new PlayerController(
+    world,
+    graph,
+    locomotor,
+    createEquipmentExistenceState('HANDS'),
+    doer,
+    undefined,
+    {
+      isPaused: () => paused,
+      isInputBlocked: () => true,
+    },
+  );
   try {
+    expect(controller.OnControl('SECONDARY', true, { clientX: 0, clientY: 0 })).toBe(false);
+    inst.controllerEnabled = false;
+    expect(controller.OnMapAction(point)).toBe(false);
+    inst.controllerEnabled = true;
     eligible = false;
     expect(controller.OnMapAction(point)).toBe(false);
     eligible = true;
     expect(controller.OnMapAction(point)).toBe(true);
+    paused = false; // The map releases its pause after the action request is accepted.
     locomotor.update(16, 1 / 30);
     expect(graph.getBufferedAction()?.action).toBe('BLINK_MAP');
     valid = false;

@@ -167,10 +167,14 @@ export class PlayerController {
     return picked && this.createAction(picked);
   }
 
-  /** PlayerController:DoAction sends the original BufferedAction to the locomotor. */
   DoAction(action: PlayerAction<WilsonAction>): boolean {
+    return this.worldControlsEnabled && this.pushAction(action);
+  }
+
+  /** Sends the original BufferedAction to the locomotor. */
+  private pushAction(action: PlayerAction<WilsonAction>): boolean {
     if (
-      !this.worldControlsEnabled ||
+      !this.playerControlsEnabled ||
       action.doer !== this.doer ||
       (!action.target && !action.pos && (!action.invobject || action.action === 'WALKTO')) ||
       this.stategraph.blocksActionRequests ||
@@ -200,7 +204,8 @@ export class PlayerController {
    * position (ACTIONS_MAP_REMAP), and locomotor:PushAction runs it.
    */
   OnMapAction(position: Vector3): boolean {
-    if (!this.worldControlsEnabled) {
+    // The map owns its input and releases its pause after it receives acceptance.
+    if (!this.playerControlsEnabled) {
       return false;
     }
     const { checkingmapactions, checkingmapactions_pos } = this.doer;
@@ -218,7 +223,7 @@ export class PlayerController {
       return false;
     }
     const action = this.createAction({ action: mapAction, pos: position });
-    return !!action && this.DoAction(action);
+    return !!action && this.pushAction(action);
   }
 
   /** playercontroller.lua GetAttackTarget: the nearest valid combat target in reach, none while already attacking. */
@@ -288,14 +293,12 @@ export class PlayerController {
     }
   }
 
+  private get playerControlsEnabled(): boolean {
+    return !this.disposed && !this.doer.isRemoved && this.doer.controllerEnabled !== false;
+  }
+
   private get worldControlsEnabled(): boolean {
-    return (
-      !this.disposed &&
-      !this.doer.isRemoved &&
-      !this.controls.isPaused?.() &&
-      !this.controls.isInputBlocked?.() &&
-      this.doer.controllerEnabled !== false
-    );
+    return this.playerControlsEnabled && !this.controls.isPaused?.() && !this.controls.isInputBlocked?.();
   }
 
   private stopDragWalking(): void {
