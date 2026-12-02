@@ -76,6 +76,14 @@ export interface ArchiveSpriteOptions {
   pickable?: boolean;
   /** The bank and build the entity already switched to (AnimState:SetBank / SetBuild); its first clip is found there. */
   artSource?: SpriteArtSource;
+  /** The skin the entity already wears: the first frame is drawn in it. */
+  skin?: ArchiveSpriteSkin;
+}
+
+/** Which of a definition's builds to load: a skin with every base symbol is drawn without the base build. */
+export interface ArchiveSpriteLoad {
+  /** Leaves out `buildArchives[0]`; `loadBaseBuild()` supplies it if a later skin needs it. */
+  readonly withoutBaseBuild?: boolean;
 }
 
 export interface ArchiveSpriteBuild {
@@ -321,6 +329,8 @@ export interface ArchiveSprite {
   clearOverrideBuild(name: string): void;
   /** The entity's merged AnimState declarations (symbol overrides, hidden symbols, light overrides, bloom, symbol animations). */
   setAnimState(state: ResolvedAnimState): void;
+  /** Loads the base build of a sprite created without it; undefined when the sprite has it. */
+  loadBaseBuild?(): Promise<void> | undefined;
   /** Bank and builds loaded by the display in place of the definition's; the clip is kept when the bank has it. */
   setArtSource(source: SpriteArtSource): void;
   setTint(tint: SpriteTint): void;
@@ -339,7 +349,8 @@ export interface ArchiveSprite {
 
 interface LoadedArchiveSprite {
   readonly parsed: ParsedAnim;
-  readonly sharedBuilds: ArchiveSpriteBuild[];
+  /** By `buildArchives` index; only a base build left out is undefined. */
+  readonly sharedBuilds: (ArchiveSpriteBuild | undefined)[];
   readonly sharedSkin?: ArchiveSpriteBuild;
 }
 
@@ -347,11 +358,16 @@ async function loadArchiveSprite(
   assets: ArchiveSpriteAssets,
   definition: ArchiveSpriteDefinition,
   options: ArchiveSpriteOptions,
+  { withoutBaseBuild = false }: ArchiveSpriteLoad = {},
 ): Promise<LoadedArchiveSprite> {
   const archives = [definition.animationArchive, ...(definition.extraAnimationArchives ?? [])];
   const [parts, sharedBuilds, sharedSkin] = await Promise.all([
     Promise.all(archives.map(archive => assets.loadAnimation(archive))),
-    Promise.all(definition.buildArchives.map(archive => assets.loadBuild(archive, definition))),
+    Promise.all(
+      definition.buildArchives.map((archive, index) =>
+        withoutBaseBuild && index === 0 ? undefined : assets.loadBuild(archive, definition),
+      ),
+    ),
     options.skinArchive ? assets.loadBuild(options.skinArchive, definition) : undefined,
   ]);
   const parsed = parts.length === 1 ? parts[0] : { animations: parts.flatMap(part => part.animations) };
@@ -400,9 +416,17 @@ function constructArchiveSprite(
     return result as T;
   };
   const builds = sharedBuilds.map(own);
+  const buildAt = (index: number): ArchiveSpriteBuild => {
+    const build = builds[index];
+    if (!build) {
+      throw new Error(`Sprite ${definition.bank} was created without its base build`);
+    }
+    return build;
+  };
+  const loadedBuilds = () => builds.filter(build => build !== undefined);
   let artSource: SpriteArtSource | undefined = options.artSource;
-  let activeBuilds = artSource ? [artSource.build, ...(artSource.fallbackBuilds ?? [])].map(own) : builds;
-  let skin: ArchiveSpriteSkin | undefined = own(sharedSkin);
+  let activeBuilds = artSource ? [artSource.build, ...(artSource.fallbackBuilds ?? [])].map(own) : loadedBuilds();
+  let skin: ArchiveSpriteSkin | undefined = own(options.skin ?? sharedSkin);
   const applyOpacity = (opacity: number) => {
     for (const material of ownedMaterials) {
       material.transparent = opacity < 1;
@@ -435,7 +459,7 @@ function constructArchiveSprite(
   const overrides = new Map(
     Object.entries(definition.symbolOverrides ?? {}).map(([symbol, override]) => [
       smallHash(symbol),
-      { hash: smallHash(override.symbol), source: builds[definition.buildArchives.indexOf(override.archive)] },
+      { hash: smallHash(override.symbol), source: buildAt(definition.buildArchives.indexOf(override.archive)) },
     ]),
   );
   const hidden = new Set((definition.hiddenSymbols ?? []).map(smallHash));
@@ -760,6 +784,28 @@ function constructArchiveSprite(
       animState = next;
       redraw();
     },
+    loadBaseBuild() {
+      if (disposed || builds[0] || definition.buildArchives.length === 0) {
+        return undefined;
+      }
+      const supply = (build: ArchiveSpriteBuild) => {
+        if (disposed || builds[0]) {
+          return;
+        }
+        builds[0] = own(build);
+        if (!artSource) {
+          activeBuilds = loadedBuilds();
+          redraw();
+        }
+      };
+      const archive = definition.buildArchives[0],
+        ready = assets.peekBuild(archive, definition);
+      if (ready) {
+        supply(ready);
+        return undefined;
+      }
+      return assets.loadBuild(archive, definition).then(supply);
+    },
     setArtSource(next) {
       if (disposed || next === artSource) {
         return;
@@ -894,7 +940,7 @@ function constructArchiveSprite(
         if (index < 0) {
           throw new Error(`Sprite ${model.name} has no build archive ${archive}`);
         }
-        const replacement = { hash: smallHash(sourceSymbol), source: builds[index] };
+        const replacement = { hash: smallHash(sourceSymbol), source: buildAt(index) };
         if (previous?.hash === replacement.hash && previous.source === replacement.source) {
           return;
         }
@@ -910,7 +956,7 @@ function constructArchiveSprite(
       if (disposed || (activeBuilds.length === 1 && activeBuilds[0] === builds[index])) {
         return;
       }
-      activeBuilds = [builds[index]];
+      activeBuilds = [buildAt(index)];
       redraw();
     },
     setSymbolHidden(symbol: string, isHidden: boolean) {
@@ -1003,17 +1049,18 @@ export async function preloadSharedArchiveSprite(
   assets: ArchiveSpriteAssets,
   definition: Omit<ArchiveSpriteDefinition, 'animation' | 'loop'>,
   options: Omit<ArchiveSpriteOptions, 'sharedAnimations'> = {},
+  load: ArchiveSpriteLoad = {},
 ): Promise<
   (
     animation: string,
     loop: boolean,
     name?: string,
-    appearance?: Pick<ArchiveSpriteOptions, 'colour' | 'artSource'>,
+    appearance?: Pick<ArchiveSpriteOptions, 'colour' | 'artSource' | 'skin'>,
   ) => ArchiveSprite
 > {
   const shared = { ...options, sharedAnimations: 'all' } as const;
   const loaded = await spritePerfAsync('preload', `${definition.bank ?? ''} ${definition.animationArchive ?? ''}`, () =>
-    loadArchiveSprite(assets, definition as ArchiveSpriteDefinition, shared),
+    loadArchiveSprite(assets, definition as ArchiveSpriteDefinition, shared, load),
   );
   return (animation, loop, name, appearance) =>
     spritePerf('construct', animation, () =>
@@ -1058,7 +1105,9 @@ export async function preloadSharedArchiveFrames(
   assets: ArchiveSpriteAssets,
   definition: Omit<ArchiveSpriteDefinition, 'animation' | 'loop'>,
 ): Promise<SharedArchiveFrames> {
-  const { parsed, sharedBuilds } = await loadArchiveSprite(assets, definition as ArchiveSpriteDefinition, {});
+  const loaded = await loadArchiveSprite(assets, definition as ArchiveSpriteDefinition, {});
+  const { parsed } = loaded,
+    sharedBuilds = loaded.sharedBuilds.filter(build => build !== undefined);
   const bankHash = smallHash(definition.bank);
   const clips = new Map<string, ParsedAnim['animations'][number] | undefined>();
   const frames = new Map<string, readonly ResolvedSprite[]>();

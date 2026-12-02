@@ -154,6 +154,7 @@
     "./bugnet": "./src/bugnet.ts",
     "./panflute": "./src/panflute.ts",
     ".": "./src/index.ts",
+    "./wholeSkins.json": "./src/wholeSkins.json",
     "./definitions.json": "./src/definitions.json",
     "./saveRecord": "./src/saveRecord.ts",
     "./cook_pot": "./src/cook_pot.ts",

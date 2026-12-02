@@ -105,6 +105,8 @@ build 从 DST `databundles/anim_dynamic.zip` 提取，`.dyn` 文件原样复制�
 可通过 `python3 packages/prefab/scripts/import-building-skins.py` 重新同步，或用
 `--source <DST data 目录>` 指定来源。`COOK_POT_SKIN_ARCHIVES` 和
 `RESEARCH_LAB_SKIN_ARCHIVES` 导出对应的皮肤资源映射。
+新增或更新建筑皮肤后再运行 `python3 packages/prefab/scripts/import-whole-skins.py`（`--check` 只核对）：它列出包含默认 build 全部符号的皮肤，
+写入 `src/wholeSkins.json`；这些皮肤绘制时不加载默认 build。
 
 箱子 `treasurechest` 按 DST `treasurechest.lua` 的状态切换：点击关闭的箱子播放
 `open` 并停留在打开帧，再次点击播放 `close`，完成后回到 `closed`。

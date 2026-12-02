@@ -482,6 +482,10 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
   setSkin(skin: import('./sprite').SpriteSkin | undefined): void {
     this.sprite?.setSkin(skin);
   }
+  /** Loads the drawn sprite's base build if it was created without it; undefined when there is nothing to load. */
+  loadBaseBuild(): Promise<void> | undefined {
+    return this.sprite?.loadBaseBuild?.();
+  }
   setFacing(facing: number): void {
     this.sprite?.setFacing(facing);
   }
