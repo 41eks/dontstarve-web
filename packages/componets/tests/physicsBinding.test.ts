@@ -8,6 +8,7 @@ import {
   CHARACTER_COLLISION_MASK,
   MakeCharacterPhysics,
   MakeGhostPhysics,
+  MakeObstaclePhysics,
   WORLD_SCALE,
 } from '../../prefab/src/standardcomponents';
 import { createPlayerPrefab, PLAYER_PHYSICS_RADIUS } from '../../../tests/fixtures/playerVisual';
@@ -22,6 +23,39 @@ afterEach(() => {
 });
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+// oasislake's SetCapsule(6, 2) rests on the ground, so a character meets it below its widest ring, at the shore of the
+// lake's art (about 5 units across its radius); a narrow capsule and a cylinder stop it at their own radius.
+it.each([
+  ['oasislake capsule', 6, false, 4.19],
+  ['tree capsule', 1, false, 1],
+  ['atrium pillar cylinder', 2.35, true, 2.35],
+] as const)('stops a walking character at the ground edge of the %s', (_name, radius, cylinder, edge) => {
+  const world = new CANNON.World();
+  const obstacle = { physics: new PhysicsState() },
+    character = { physics: new PhysicsState() };
+  MakeObstaclePhysics(obstacle, radius);
+  if (cylinder) {
+    obstacle.physics.SetCylinder(radius, 6);
+  }
+  MakeCharacterPhysics(character, 75, 0.5);
+  const fixed = bindPhysics(world, obstacle.physics, () => new Vector3());
+  const walker = bindPhysics(world, character.physics, () => new Vector3(9 * WORLD_SCALE, 0, 0));
+  const body = walker.body!;
+  for (let frame = 0; frame < 240; frame++) {
+    body.velocity.set(-6 * WORLD_SCALE, 0, 0);
+    body.position.y = 0.5 * WORLD_SCALE;
+    body.position.z = 0;
+    world.step(1 / 60);
+  }
+  const reached = body.position.x / WORLD_SCALE - 0.5;
+  expect(reached).toBeGreaterThan(edge - 0.2);
+  expect(reached).toBeLessThan(edge + 0.1);
+  // Physics:GetRadius, which action distances use, stays the declared radius.
+  expect(obstacle.physics.GetRadius()).toBe(radius);
+  walker.dispose();
+  fixed.dispose();
+});
 
 it('binds a moving character: frictionless damped sphere, ghost and toggled masks, teleport and release on one body', async () => {
   const world = new CANNON.World();

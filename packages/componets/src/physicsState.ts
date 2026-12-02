@@ -19,7 +19,7 @@ export const COLLISION = {
 /** inst.Physics as data. Sizes are in DST units; the binding scales them to the world. */
 export interface PhysicsJson {
   /** Physics:SetCapsule(rad, height). */
-  readonly capsule: { readonly radius: number; readonly height: number };
+  readonly capsule: { readonly radius: number; readonly height: number; readonly cylinder?: true };
   /** Physics:SetTriangleMesh: flat x, y, z triangles relative to the ground origin, in place of the capsule. Static bodies only. */
   readonly triangleMesh?: readonly number[];
   /** Physics:SetMass; 0 is static. */
@@ -70,9 +70,9 @@ export class PhysicsState {
   SetCapsule(radius: number, height = 2): void {
     this.write({ capsule: { radius, height } });
   }
-  /** Physics:SetCylinder(rad, height): `PhysicsBinding` already builds a static capsule on a cylinder of this size. */
+  /** Physics:SetCylinder(rad, height): as wide at the ground as anywhere, unlike a capsule. */
   SetCylinder(radius: number, height: number): void {
-    this.write({ capsule: { radius, height } });
+    this.write({ capsule: { radius, height, cylinder: true } });
   }
   SetTriangleMesh(triangleMesh: readonly number[]): void {
     this.write({ triangleMesh });

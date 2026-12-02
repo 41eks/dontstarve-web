@@ -140,7 +140,7 @@ it('save records load with the clip, tags and bank their Lua declares', async ()
     const atrium = s.prefabs.spawn(PILLAR_ATRIUM_ID, at, record());
     expect(tags(atrium)).toEqual(['blocker', 'groundhole', 'pillar_atrium']);
     expect(atrium.sprite.sprite.value.clip).toMatchObject({ name: 'idle', loop: true });
-    expect(atrium.physics.json.value!.capsule).toEqual({ radius: 2.35, height: 6 });
+    expect(atrium.physics.json.value!.capsule).toEqual({ radius: 2.35, height: 6, cylinder: true });
     await artLoaded(atrium);
     expect(requested('pillar_atrium.zip')).toBe(true);
 
@@ -148,7 +148,7 @@ it('save records load with the clip, tags and bank their Lua declares', async ()
     const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
     const whole = s.prefabs.spawnAs(ArchivePillarInstance, ARCHIVE_PILLAR_ID, at, record({ broken: false }));
     expect(tags(whole)).toEqual(['blocker', 'archive_pillar']);
-    expect(whole.physics.json.value!.capsule).toEqual({ radius: 1.8, height: 6 });
+    expect(whole.physics.json.value!.capsule).toEqual({ radius: 1.8, height: 6, cylinder: true });
     expect(whole.minimap.icon).toBe('pillar_archive.png');
     expect(whole.sprite.sprite.value.clip).toMatchObject({ name: 'idle', loop: true });
     await artLoaded(whole);
