@@ -25,6 +25,7 @@ import type { PickaxeTool } from './pickaxe';
 import type { PitchforkTool } from './pitchfork';
 import { OnMakePlayerGhost, OnRespawnFromGhost, PlayerBuild } from './player_common_extensions';
 import type { ShovelTool } from './shovel';
+import type { SoundEventPath } from './sound';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
@@ -497,6 +498,29 @@ export function updatePlayer(inst: PlayerInstance, dt: number): void {
   inst.sg.update(step);
 }
 
+/** constants.lua PICKUPSOUNDS. NONE has no sound. */
+const PICKUPSOUNDS = new Map<string, SoundEventPath>([
+  ['wood', 'aqol/new_test/wood'],
+  ['gem', 'aqol/new_test/gem'],
+  ['cloth', 'aqol/new_test/cloth'],
+  ['metal', 'aqol/new_test/metal'],
+  ['rock', 'aqol/new_test/rock'],
+  ['vegetation_firm', 'aqol/new_test/vegetation_firm'],
+  ['vegetation_grassy', 'aqol/new_test/vegetation_grassy'],
+  ['squidgy', 'aqol/new_test/squidgy'],
+  ['grainy', 'aqol/new_test/grainy'],
+  ['paper', 'aqol/new_test/paper'],
+  ['DEFAULT_FALLBACK', 'dontstarve/HUD/collect_resource'],
+]);
+
+/** player_common.lua OnGotNewItem: the HUD plays the received item's sound at the listener. */
+function OnGotNewItem(inst: PlayerInstance, { item }: EntityEventData['gotnewitem']): void {
+  const sound = PICKUPSOUNDS.get(item.pickupsound ?? 'DEFAULT_FALLBACK');
+  if (sound) {
+    inst.SoundEmitter.PlaySound(sound);
+  }
+}
+
 /** player_common.lua OnPlayerDeath: inst.deathcause. */
 function OnPlayerDeath(inst: PlayerInstance, data: EntityEventData['death']): void {
   inst.deathcause = data?.cause ?? 'unknown';
@@ -672,6 +696,7 @@ export function MakePlayerCharacter(
     inst.fxScheduler = new GameTimeScheduler();
     inst.bookFx = new BookFxController(inst, inst.fxScheduler, resources);
 
+    inst.ListenForEvent('gotnewitem', OnGotNewItem);
     // ListenForEvent("death", ex_fns.OnPlayerDeath); SGwilson's own death handler hears the same event.
     inst.ListenForEvent('death', OnPlayerDeath);
     // ListenForEvent("itemranout", fns.OnItemRanOut)

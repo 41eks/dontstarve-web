@@ -22,6 +22,8 @@ export interface GroundItemAssetDefinition extends ArchiveSpriteDefinition {
   readonly name: string;
   readonly icon: string;
   readonly atlas: string;
+  /** The prefab constructor's pickupsound, or tiledefs.lua's value for turf items. */
+  readonly pickupSound?: string;
   /** tiledefs.lua's terrain key, independent of the inventory and ground art. */
   readonly groundTile?: GroundTileName;
   /** The source item has the molebait tag and a bait component. */
@@ -215,6 +217,7 @@ export function groundItemPrefab(
   return {
     fn: (_position, sprites) => {
       const inst = world.newItem(itemId);
+      inst.pickupsound = art.pickupSound;
       inst.sprite.resetPresentation({ name: art.animation, held: !art.loop, billboard: !art.ground });
       if (bankVariants.length || floatingBank.length) {
         inst.AnimState.DeclareAnimationAssets(

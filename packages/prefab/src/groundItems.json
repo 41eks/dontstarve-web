@@ -16,6 +16,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "ROAD",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -66,6 +67,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "PEBBLEBEACH",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -91,6 +93,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "MONKEY_GROUND",
+      "pickupSound": "grainy",
       "tags": [
         "groundtile",
         "molebait"
@@ -116,6 +119,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "SHELLBEACH",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -141,6 +145,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "MARSH",
+      "pickupSound": "squidgy",
       "tags": [
         "groundtile",
         "molebait"
@@ -166,6 +171,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "ROCKY",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -191,6 +197,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "SAVANNA",
+      "pickupSound": "vegetation_grassy",
       "tags": [
         "groundtile",
         "molebait"
@@ -216,6 +223,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "FOREST",
+      "pickupSound": "vegetation_grassy",
       "tags": [
         "groundtile",
         "molebait"
@@ -241,6 +249,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "GRASS",
+      "pickupSound": "vegetation_grassy",
       "tags": [
         "groundtile",
         "molebait"
@@ -266,6 +275,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "DECIDUOUS",
+      "pickupSound": "cloth",
       "tags": [
         "groundtile",
         "molebait"
@@ -291,6 +301,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "DESERT_DIRT",
+      "pickupSound": "grainy",
       "tags": [
         "groundtile",
         "molebait"
@@ -316,6 +327,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "CAVE",
+      "pickupSound": "squidgy",
       "tags": [
         "groundtile",
         "molebait"
@@ -341,6 +353,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "FUNGUS",
+      "pickupSound": "vegetation_firm",
       "tags": [
         "groundtile",
         "molebait"
@@ -366,6 +379,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "FUNGUSRED",
+      "pickupSound": "vegetation_firm",
       "tags": [
         "groundtile",
         "molebait"
@@ -391,6 +405,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "FUNGUSGREEN",
+      "pickupSound": "vegetation_firm",
       "tags": [
         "groundtile",
         "molebait"
@@ -416,6 +431,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "FUNGUSMOON",
+      "pickupSound": "vegetation_firm",
       "tags": [
         "groundtile",
         "molebait"
@@ -441,6 +457,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "SINKHOLE",
+      "pickupSound": "squidgy",
       "tags": [
         "groundtile",
         "molebait"
@@ -466,6 +483,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "UNDERROCK",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -491,6 +509,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "VENT",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -516,6 +535,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "MUD",
+      "pickupSound": "squidgy",
       "tags": [
         "groundtile",
         "molebait"
@@ -541,6 +561,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "ARCHIVE",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -566,6 +587,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "VAULT_CLEAN",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -591,6 +613,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "BRICK_GLOW",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -616,6 +639,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "BRICK",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -641,6 +665,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "TILES_GLOW",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -666,6 +691,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "TILES",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -691,6 +717,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "TRIM_GLOW",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -716,6 +743,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "TRIM",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -741,6 +769,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "METEOR",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -766,6 +795,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "SCALE",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -791,6 +821,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "WOODFLOOR",
+      "pickupSound": "wood",
       "tags": [
         "groundtile",
         "molebait"
@@ -841,6 +872,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "CHECKER",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -866,6 +898,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "MOSAIC_GREY",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -891,6 +924,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "MOSAIC_RED",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -916,6 +950,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "MOSAIC_BLUE",
+      "pickupSound": "rock",
       "tags": [
         "groundtile",
         "molebait"
@@ -941,6 +976,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "CARPET2",
+      "pickupSound": "cloth",
       "tags": [
         "groundtile",
         "molebait"
@@ -966,6 +1002,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "CARPET",
+      "pickupSound": "cloth",
       "tags": [
         "groundtile",
         "molebait"
@@ -991,6 +1028,7 @@
       "skinArchives": {},
       "moleBait": true,
       "groundTile": "BEARD_RUG",
+      "pickupSound": "cloth",
       "tags": [
         "groundtile",
         "molebait"
@@ -1014,6 +1052,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_grassy",
       "tags": [
         "cattoy",
         "renewable",
@@ -1039,6 +1078,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "wood",
       "tags": [
         "cattoy",
         "renewable",
@@ -1064,6 +1104,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "wood",
       "tags": [
         "log"
       ],
@@ -1087,6 +1128,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_grassy",
       "tags": [],
       "floater": {
         "size": "med",
@@ -1107,6 +1149,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "wood",
       "tags": [],
       "floater": {
         "size": "med",
@@ -1132,6 +1175,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "cloth",
       "tags": [
         "cattoy"
       ],
@@ -1154,6 +1198,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "moleBait": true,
       "sinks": true,
       "tags": [
@@ -1174,6 +1219,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "moleBait": true,
       "elementalFoodHunger": 1.0,
       "sinks": true,
@@ -1197,6 +1243,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "metal",
       "moleBait": true,
       "elementalFoodHunger": 2.0,
       "sinks": true,
@@ -1220,6 +1267,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "metal",
       "moleBait": true,
       "tags": [
         "molebait"
@@ -1243,6 +1291,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "wood",
       "moleBait": true,
       "tags": [
         "molebait"
@@ -1287,6 +1336,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "cloth",
       "tags": [
         "cattoy"
       ],
@@ -1331,6 +1381,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "tags": [
         "blowpipeammo",
         "reloaditem_ammo",
@@ -1359,6 +1410,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "moleBait": true,
       "elementalFoodHunger": 2.0,
       "sinks": true,
@@ -1381,6 +1433,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "wood",
       "tags": [],
       "floater": {
         "size": "med",
@@ -1430,6 +1483,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_grassy",
       "floater": {
         "size": "small"
       }
@@ -1448,6 +1502,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_grassy",
       "tags": [
         "dryable"
       ],
@@ -1486,6 +1541,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "cloth",
       "tags": [
         "cattoy"
       ],
@@ -1508,6 +1564,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "tags": [],
       "floater": {
         "size": "small",
@@ -1529,6 +1586,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.03
@@ -1607,6 +1665,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "moleBait": true,
       "elementalFoodHunger": 3.0,
       "sinks": true,
@@ -1628,6 +1687,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "moleBait": true,
       "elementalFoodHunger": 1.0,
       "sinks": true,
@@ -1893,6 +1953,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "tags": [],
       "floater": {
         "size": "med",
@@ -1918,6 +1979,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "metal",
       "moleBait": true,
       "floater": {
         "size": "med",
@@ -1938,6 +2000,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "elementalFoodHunger": 1.0,
       "sinks": true,
       "tags": []
@@ -1977,6 +2040,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "wood",
       "floater": {
         "size": "med",
         "verticalOffset": 0.2,
@@ -1997,6 +2061,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "paper",
       "tags": [
         "cattoy",
         "bookcabinet_item"
@@ -2040,6 +2105,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_grassy",
       "floater": {
         "size": "small"
       }
@@ -2058,6 +2124,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_grassy",
       "floater": {
         "size": "small"
       }
@@ -2095,6 +2162,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "paper",
       "tags": [],
       "floater": {
         "size": "med",
@@ -2115,6 +2183,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "paper",
       "floater": {
         "size": "med",
         "scale": 0.75
@@ -2134,6 +2203,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "paper",
       "inventoryImageVariants": {
         "blueprint_rare.tex": {
           "icon": "blueprint_rare.tex",
@@ -2195,6 +2265,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "moleBait": true,
       "elementalFoodHunger": 1.0,
       "sinks": true,
@@ -2248,6 +2319,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "moleBait": true,
       "sinks": true,
       "tags": [
@@ -2593,6 +2665,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_grassy",
       "tags": [
         "cattoy",
         "vasedecoration",
@@ -3578,6 +3651,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "tags": [
         "deployedplant",
         "deployedfarmplant",
@@ -3602,6 +3676,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "tags": [
         "deployedplant",
         "deployedfarmplant",
@@ -3627,6 +3702,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.1,
@@ -3667,6 +3743,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.1,
@@ -3707,6 +3784,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.1,
@@ -3896,6 +3974,7 @@
       "loop": true,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "gem",
       "moleBait": true,
       "elementalFoodHunger": 5.0,
       "tags": [
@@ -3923,6 +4002,7 @@
       "loop": true,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "gem",
       "moleBait": true,
       "elementalFoodHunger": 5.0,
       "tags": [
@@ -3950,6 +4030,7 @@
       "loop": true,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "gem",
       "moleBait": true,
       "elementalFoodHunger": 5.0,
       "tags": [
@@ -3977,6 +4058,7 @@
       "loop": true,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "gem",
       "moleBait": true,
       "elementalFoodHunger": 5.0,
       "tags": [
@@ -4004,6 +4086,7 @@
       "loop": true,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "gem",
       "moleBait": true,
       "elementalFoodHunger": 5.0,
       "tags": [
@@ -4031,6 +4114,7 @@
       "loop": true,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "gem",
       "moleBait": true,
       "elementalFoodHunger": 5.0,
       "tags": [
@@ -4058,6 +4142,7 @@
       "loop": true,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "gem",
       "moleBait": true,
       "elementalFoodHunger": 5.0,
       "tags": [
@@ -4085,6 +4170,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "cloth",
       "tags": [
         "cattoy",
         "birdfeather"
@@ -4109,6 +4195,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "cloth",
       "tags": [
         "cattoy",
         "birdfeather"
@@ -4133,6 +4220,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "cloth",
       "tags": [
         "cattoy",
         "birdfeather"
@@ -4157,6 +4245,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "cloth",
       "tags": [
         "cattoy",
         "birdfeather"
@@ -4568,6 +4657,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.07,
@@ -4588,6 +4678,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "moleBait": true,
       "elementalFoodHunger": 2.0,
       "sinks": true,
@@ -6715,6 +6806,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.05,
@@ -6754,6 +6846,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "tags": [
         "cookable",
         "weighable_OVERSIZEDVEGGIES"
@@ -6797,6 +6890,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -6833,6 +6927,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -6870,6 +6965,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -6906,6 +7002,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -6942,6 +7039,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "scale": 0.8
@@ -6980,6 +7078,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.1,
@@ -7019,6 +7118,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "med",
         "scale": 0.7
@@ -7057,6 +7157,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "med",
         "scale": 0.7
@@ -7094,6 +7195,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "med",
         "scale": 0.7
@@ -7132,6 +7234,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7168,6 +7271,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "med",
         "verticalOffset": 0.05,
@@ -7206,6 +7310,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "med",
         "scale": 0.7
@@ -7244,6 +7349,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.1,
@@ -7282,6 +7388,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.05,
@@ -7320,6 +7427,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "med",
         "scale": 0.7
@@ -7357,6 +7465,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "large",
         "verticalOffset": 0.05,
@@ -7395,6 +7504,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.05,
@@ -7433,6 +7543,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small",
         "verticalOffset": 0.1,
@@ -7471,6 +7582,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7489,6 +7601,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7507,6 +7620,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7525,6 +7639,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7543,6 +7658,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7561,6 +7677,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7579,6 +7696,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7597,6 +7715,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7615,6 +7734,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7633,6 +7753,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7651,6 +7772,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7669,6 +7791,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7687,6 +7810,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -7705,6 +7829,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "vegetation_firm",
       "floater": {
         "size": "small"
       }
@@ -9545,6 +9670,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "wood",
       "tags": [
         "waterproofer"
       ],
@@ -9596,6 +9722,7 @@
       "skinArchives": {
         "eyeplant_bulb_trap_plantera": "dynamic/eyeplant_trap_plantera.zip"
       },
+      "pickupSound": "vegetation_firm",
       "tags": [],
       "floater": {
         "size": "small",
@@ -9723,6 +9850,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "rock",
       "moleBait": true,
       "elementalFoodHunger": 1.0,
       "tags": [
@@ -9810,6 +9938,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "paper",
       "tags": [
         "_named",
         "sketch"
@@ -9892,6 +10021,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "paper",
       "tags": [],
       "floater": {
         "size": "med",
@@ -10534,6 +10664,7 @@
         "bundle_mystical": "dynamic/bundle_mystical.zip",
         "bundle_vintage": "dynamic/bundle_vintage.zip"
       },
+      "pickupSound": "paper",
       "sinks": true,
       "tags": [
         "bundle",
@@ -10555,6 +10686,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "pickupSound": "paper",
       "sinks": true,
       "tags": [
         "bundle",
@@ -10624,6 +10756,7 @@
         }
       },
       "skinArchives": {},
+      "pickupSound": "rock",
       "tags": [
         "singingshell"
       ],
@@ -10652,6 +10785,7 @@
         }
       },
       "skinArchives": {},
+      "pickupSound": "rock",
       "tags": [
         "singingshell"
       ],
@@ -10680,6 +10814,7 @@
         }
       },
       "skinArchives": {},
+      "pickupSound": "rock",
       "tags": [
         "singingshell"
       ],

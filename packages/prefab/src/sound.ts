@@ -4,6 +4,48 @@ import { TILE_SIZE } from './tile';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // constants.lua PICKUPSOUNDS, resolved from aqol.fev and dontstarve.fev.
+  'aqol/new_test/wood': { bank: 'aqol', streams: [25, 26, 27, 28], loop: false, volume: 0.5011872053146362 },
+  'aqol/new_test/gem': { bank: 'aqol', streams: [16, 17, 14, 15], loop: false, volume: 0.5011872053146362 },
+  'aqol/new_test/cloth': { bank: 'aqol', streams: [11, 12, 13], loop: false, volume: 0.3548133969306946 },
+  'aqol/new_test/metal': { bank: 'aqol', streams: [18, 19, 20, 21], loop: false, volume: 0.5623413324356079 },
+  'aqol/new_test/rock': {
+    bank: 'aqol',
+    streams: [42, 41, 40, 39, 38, 37],
+    loop: false,
+    volume: 0.25118863582611084,
+    pitchOctaves: 0.1458333283662796,
+  },
+  'aqol/new_test/vegetation_firm': {
+    bank: 'aqol',
+    streams: [24, 22, 23],
+    loop: false,
+    volume: 0.3981071710586548,
+    pitchOctaves: 0.1458333283662796,
+  },
+  'aqol/new_test/vegetation_grassy': {
+    bank: 'aqol',
+    streams: [33, 32, 31, 30, 29],
+    loop: false,
+    volume: 0.5011872053146362,
+    pitchOctaves: 0.0625,
+  },
+  'aqol/new_test/squidgy': {
+    bank: 'aqol',
+    streams: [6, 5, 4, 7],
+    loop: false,
+    volume: 0.5011872053146362,
+    pitchOctaves: 0.1041666641831398,
+  },
+  'aqol/new_test/grainy': {
+    bank: 'aqol',
+    streams: [1, 3, 2],
+    loop: false,
+    volume: 0.3548133969306946,
+    pitchOctaves: 0.0416666679084301,
+  },
+  'aqol/new_test/paper': { bank: 'aqol', streams: [9, 8, 10], loop: false, pitchOctaves: 0.02083333395421505 },
+  'dontstarve/HUD/collect_resource': { bank: 'sfx', streams: [441], loop: false, volume: 0.23442287743091583 },
   // atrium_fence.lua: dontstarve.fev sounddefs 2315 and 2436.
   'dontstarve/common/together/atrium/gate_spike': {
     bank: 'together',

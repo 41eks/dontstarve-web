@@ -25,7 +25,13 @@ it('handles GiveItem when partially or completely full, notifying only received 
   const receive = vi.fn(),
     drop = vi.fn();
   const source = { x: 8, y: 0, z: 9 };
-  inventory.bindActor(playerEntity({ x: 4, y: 0, z: 5 }));
+  const actor = playerEntity({ x: 4, y: 0, z: 5 });
+  inventory.bindActor(actor);
+  const gotNewItem = vi.fn();
+  actor.ListenForEvent('gotnewitem', (_actor, data) => {
+    expect(inventory.count('cutgrass')).toBe(40);
+    gotNewItem(data);
+  });
   inventory.subscribeReceived(receive);
   try {
     const partial = inventory.entities.create({ itemId: 'cutgrass', count: 3, wet: true });
@@ -36,6 +42,7 @@ it('handles GiveItem when partially or completely full, notifying only received 
       [expect.objectContaining({ slot: inventorySlotAddress(0), itemId: 'cutgrass', delta: 1 })],
       source,
     );
+    expect(gotNewItem).toHaveBeenCalledExactlyOnceWith({ item: partial, slot: inventorySlotAddress(0) });
     expect(drop).toHaveBeenNthCalledWith(1, partial);
     expect(partial.snapshot()).toMatchObject({ count: 2, wet: true });
     expect(partial.components.inventoryitem.owner).toBeNull();
@@ -46,6 +53,7 @@ it('handles GiveItem when partially or completely full, notifying only received 
     expect(inventory.GiveItem(full, source)).toBe(true);
     expect(inventory.count('cutgrass')).toBe(40);
     expect(receive).toHaveBeenCalledOnce();
+    expect(gotNewItem).toHaveBeenCalledOnce();
     expect(drop).toHaveBeenNthCalledWith(2, full);
     expect(full.isRemoved).toBe(false);
     expect(full.snapshot().count).toBe(3);

@@ -1,4 +1,5 @@
 import type { ItemEntity } from '../../inventory/src/entity';
+import type { SlotAddress } from '../../inventory/src/types';
 import type { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import type { Worker } from './workable';
 
@@ -38,6 +39,8 @@ export interface EntityEventData {
   };
   /** tool.lua / finiteuses.lua: a depleted tool tells its owner. */
   toolbroke: { readonly tool: { readonly prefab: string; readonly nobrokentoolfx?: boolean } };
+  /** inventory.lua GiveItem: a new item received from the world. */
+  gotnewitem: { readonly item: ItemEntity; readonly slot: SlotAddress };
   /** inventory.lua Equip / Unequip. */
   equip: { readonly item: ItemEntity; readonly eslot: EquipSlot };
   unequip: { readonly item: ItemEntity; readonly eslot: EquipSlot };

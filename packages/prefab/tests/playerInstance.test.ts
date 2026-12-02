@@ -10,7 +10,12 @@ import { prefabInstance } from '../src/prefabInstance';
 import { smallHash } from '../../animation/src/animationAssets';
 import { declaredAnimState } from '../../../tests/fixtures/animStateFixture';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
-import { testItem } from '../../../tests/fixtures/testInventory';
+import { createInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
+import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
+import { pickupDoer } from '../../../tests/fixtures/playerDoer';
+import { ItemEntity } from '@dontstarve-web/inventory';
+import { performPickupAction } from '../../stategraphs/src/pickup';
+import { PlaySound } from '../src/sound';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -48,6 +53,41 @@ async function createPlayer() {
   players.push(prefab);
   return { ...prefab, world, animation: prefab.instance };
 }
+
+it('plays the prefab pickup sound once when a ground stack is received across slots', async () => {
+  const { model } = await createPlayer();
+  const inventory = createInventoryStore();
+  const items = new ItemWorldFixture(
+    new THREE.Scene(),
+    new THREE.PerspectiveCamera(),
+    undefined,
+    '/dst/data/databundles/images.zip',
+    inventory,
+    '/dst/data/anim',
+    model,
+  );
+  const player = pickupDoer(model, inventory);
+  const received = vi.fn();
+  inventory.subscribeReceived(received);
+  try {
+    const position = new THREE.Vector3(8, 0, 9);
+    expect(inventory.add('log', 19)).toBe(true);
+    const log = items.spawnGroundItem({ itemId: 'log', name: 'Log', icon: 'log.tex', count: 3 }, position);
+    vi.mocked(PlaySound).mockClear();
+
+    expect(performPickupAction(log, player)).toBe(true);
+    expect(received.mock.calls[0]![0]).toHaveLength(2);
+    expect(PlaySound).toHaveBeenCalledExactlyOnceWith('aqol/new_test/wood', undefined);
+
+    const stinger = items.prefabs.spawnAs(ItemEntity, 'stinger', position);
+    expect(performPickupAction(stinger, player)).toBe(true);
+    expect(PlaySound).toHaveBeenCalledTimes(2);
+    expect(PlaySound).toHaveBeenLastCalledWith('dontstarve/HUD/collect_resource', undefined);
+  } finally {
+    items.dispose();
+    inventory.dispose();
+  }
+});
 
 it('declares player art and retains its entity, equipment, body and shared assets through sleep and wake', async () => {
   const { instance, model, body, world, animation } = await createPlayer();

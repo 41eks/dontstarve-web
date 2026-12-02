@@ -435,6 +435,10 @@ export class InventoryStore {
     }
     const incoming = count === state.count ? entity : this.entities.create({ ...state, entityId: undefined, count });
     const received = this.receiveToSlots(incoming, slots, allocations => {
+      const slot = allocations[0]?.slot;
+      if (source && slot) {
+        this.actor.PushEvent('gotnewitem', { item: entity, slot });
+      }
       for (const listener of this.receipts) {
         listener(allocations, source);
       }

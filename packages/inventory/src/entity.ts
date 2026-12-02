@@ -375,6 +375,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     this.temperatureWorld = world;
     this.components.temperature?.BindWorld(world);
   }
+  pickupsound?: string;
   stackable_CanStackWithFn?: (inst: ItemEntity, item: ItemEntity) => boolean;
   spelltype?: string;
   _cached_reskinname?: Map<string, string | undefined>;

@@ -66,6 +66,17 @@ def main():
             return item != 'puffin'
         return True
 
+    def pickup_sound(item, source, source_text):
+        """Read the constructor's pickupsound as consumed by player_common.lua."""
+        if source in ('mushrooms', 'veggies') and item.endswith(('_cooked', '_dried')):
+            return None
+        if source == 'rock_avocado_fruit' and item != source:
+            return None
+        sounds = set(re.findall(r'^\s*inst\.pickupsound\s*=\s*"([^"]+)"', source_text, re.M))
+        if len(sounds) > 1:
+            raise ValueError(f'Multiple pickup sounds in {source}.lua for {item}')
+        return next(iter(sounds), None)
+
     def add(item, bank, build, animation, source, animation_archive=None, overrides=None, loop=False, icon_name=None):
         animation_archive = animation_archive or build + '.zip'
         builds = [build + '.zip']
@@ -84,6 +95,9 @@ def main():
             'symbolOverrides': overrides or {}, 'skinArchives': {},
         }
         source_text = read(source)
+        sound = pickup_sound(item, source, source_text)
+        if sound is not None:
+            definition['pickupSound'] = sound
         if 'AddTag("molebait")' in source_text and 'AddComponent("bait")' in source_text:
             if source != 'rock_avocado_fruit' or item in ('rock_avocado_fruit', 'rock_avocado_fruit_ripe'):
                 definition['moleBait'] = True
@@ -104,7 +118,10 @@ def main():
             turf.get('build_override', bank_build), turf.get('anim', turf['name']), 'turfs',
             animation_archive=turf.get('animzip_override', bank_build) + '.zip',
             icon_name='turf_' + turf.get('invicon_override', turf['name']))
-        items['turf_' + turf['name']]['groundTile'] = tile['name']
+        item = items['turf_' + turf['name']]
+        item['groundTile'] = tile['name']
+        if 'pickupsound' in turf:
+            item['pickupSound'] = turf['pickupsound']
 
     # These constructors have literal bank/build/clip values before SetPristine.
     for item in SIMPLE:
