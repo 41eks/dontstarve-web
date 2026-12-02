@@ -30,9 +30,18 @@ import { BeefaloStateGraph, type BeefaloStateName } from '../../stategraphs/src/
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { animationLengths } from './animationTimings';
+import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 
 export const BEEFALO_ID = 'beefalo' as const;
+
+/** beefalo.lua sounds used by the wild adult stategraph. */
+const sounds = {
+  walk: 'dontstarve/beefalo/walk',
+  grunt: 'dontstarve/beefalo/grunt',
+  curious: 'dontstarve/beefalo/curious',
+  sleep: 'dontstarve/beefalo/sleep',
+} as const;
 
 /** beefalo.lua, beefalobrain.lua and SGBeefalo.lua; distances use this world's scale. */
 export const BEEFALO_BEHAVIOR = {
@@ -108,6 +117,9 @@ const BEEFALO_CLIP_LENGTHS: ReadonlyMap<string, number> = new Map(
 /** beefalo.lua: the fields it keeps on inst, and the engine's Physics and AnimState the stategraph and locomotor drive. */
 export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
   declare readonly components: BeefaloComponents;
+  declare SoundEmitter: SoundEmitter;
+  declare sounds: typeof sounds;
+  declare didalertnoise?: true;
   declare sg: BeefaloStateGraph['sg'] | undefined;
   /** The brain's TheWorld: its day and its entity queries. */
   world!: BrainWorld;
@@ -237,6 +249,8 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   const { scheduler } = world,
     random = world.random ?? Math.random;
   const inst = new BeefaloInstance(scheduler);
+  inst.AddSoundEmitter();
+  inst.sounds = sounds;
   inst.BindScheduler(scheduler);
   for (const tag of ['beefalo', 'animal', 'largecreature', 'bearded']) {
     inst.addTag(tag);
@@ -322,6 +336,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   });
   inst.stategraph = new BeefaloStateGraph(
     {
+      entity: inst,
       locomotor,
       sleeper,
       hairGrowthPending: () => inst.hairGrowthPending,

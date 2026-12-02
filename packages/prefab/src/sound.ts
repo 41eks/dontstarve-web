@@ -4,6 +4,19 @@ import { TILE_SIZE } from './tile';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // SGBeefalo.lua → dontstarve.fev → beefalo.fsb (one-based stream IDs).
+  'dontstarve/beefalo/walk': { bank: 'beefalo', streams: [60, 61, 62], loop: false, volume: 0.11220184713602066 },
+  'dontstarve/beefalo/grunt': { bank: 'beefalo', streams: [56, 57, 58], loop: false, volume: 0.17782793939113617 },
+  'dontstarve/beefalo/curious': { bank: 'beefalo', streams: [55], loop: false, volume: 0.3162277638912201 },
+  'dontstarve/beefalo/sleep': {
+    bank: 'beefalo',
+    streams: [56, 57, 58],
+    loop: false,
+    volume: 0.10000000149011612,
+    pitchOctaves: -0.0625,
+  },
+  'dontstarve/beefalo/hairgrow_vocal': { bank: 'beefalo', streams: [87], loop: false, volume: 0.2818382978439331 },
+  'dontstarve/beefalo/hairgrow_pop': { bank: 'beefalo', streams: [59], loop: false, volume: 0.3162277638912201 },
   // constants.lua PICKUPSOUNDS, resolved from aqol.fev and dontstarve.fev.
   'aqol/new_test/wood': { bank: 'aqol', streams: [25, 26, 27, 28], loop: false, volume: 0.5011872053146362 },
   'aqol/new_test/gem': { bank: 'aqol', streams: [16, 17, 14, 15], loop: false, volume: 0.5011872053146362 },

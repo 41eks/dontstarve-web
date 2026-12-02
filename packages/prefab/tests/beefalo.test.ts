@@ -23,6 +23,7 @@ import {
 } from '@dontstarve-web/signals';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { FRAMES } from '../../stategraphs/src/stategraph';
 import { ArchiveSpriteAssets, createArchiveSprite } from '../../animation/src/archiveSprite';
 import { smallHash } from '../../animation/src/animationAssets';
 import { COLLISION } from '../../componets/src/physicsState';
@@ -227,6 +228,7 @@ describe('wild beefalo behavior', () => {
 
   it('uses FaceEntity alert states and keeps the target until the source keep distance is exceeded', () => {
     const s = setup();
+    const playSound = vi.spyOn(s.inst.SoundEmitter, 'PlaySound');
     const player = s.addPlayer(new THREE.Vector3(10, 0, 0));
     s.tick(1);
     expect(s.inst.state).toBe('actual_alert');
@@ -239,6 +241,7 @@ describe('wild beefalo behavior', () => {
     s.tick(3);
     expect(s.inst.state).toBe('actual_alert');
     expect(s.body.velocity.x).toBe(0);
+    expect(playSound).toHaveBeenCalledExactlyOnceWith('dontstarve/beefalo/curious');
     player.setPosition(19, 0, 0);
     s.tick(2);
     // walk_pre has ended within those two seconds of game time.
@@ -264,8 +267,32 @@ describe('wild beefalo behavior', () => {
     s.dispose();
   });
 
+  it('plays footsteps at the walk frames and cancels pending footsteps when it stops', () => {
+    const s = setup();
+    try {
+      const playSound = vi.spyOn(s.inst.SoundEmitter, 'PlaySound');
+      s.inst.StopBrain();
+      s.inst.stategraph.goToState('walk');
+      s.scheduler.advanceTo(14 * FRAMES);
+      expect(playSound).not.toHaveBeenCalled();
+      s.scheduler.advanceTo(15 * FRAMES);
+      expect(playSound).toHaveBeenCalledExactlyOnceWith('dontstarve/beefalo/walk');
+      s.scheduler.advanceTo(40 * FRAMES);
+      expect(playSound).toHaveBeenCalledTimes(2);
+      expect(playSound).toHaveBeenLastCalledWith('dontstarve/beefalo/walk');
+
+      s.scheduler.advanceTo(60 * FRAMES);
+      s.inst.stategraph.goToState('walk_stop');
+      s.scheduler.advanceTo(90 * FRAMES);
+      expect(playSound).toHaveBeenCalledTimes(2);
+    } finally {
+      s.dispose();
+    }
+  });
+
   it('interrupts movement to sleep at night and wakes at dawn', async () => {
     const s = setup();
+    const playSound = vi.spyOn(s.inst.SoundEmitter, 'PlaySound');
     s.tick(2.1);
     // The day/night effect reacts in a microtask without advancing game time.
     s.setNight(true);
@@ -275,6 +302,11 @@ describe('wild beefalo behavior', () => {
     expect(s.body.velocity.x).toBe(0);
     s.complete();
     expect(s.clip()).toBe('sleep_loop');
+    const sleepingSince = s.scheduler.now;
+    s.scheduler.advanceTo(sleepingSince + 45 * FRAMES);
+    expect(playSound).not.toHaveBeenCalled();
+    s.scheduler.advanceTo(sleepingSince + 46 * FRAMES);
+    expect(playSound).toHaveBeenCalledExactlyOnceWith('dontstarve/beefalo/sleep');
     s.setNight(false);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(s.inst.components.sleeper.IsAsleep()).toBe(false);

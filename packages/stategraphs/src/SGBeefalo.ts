@@ -1,5 +1,6 @@
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { EventHandler, StateGraphInstance, type StateDefinition } from './stategraph';
+import type { BeefaloInstance } from '../../prefab/src/beefalo';
+import { EventHandler, FRAMES, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
 
 /** SGBeefalo.lua and commonstates.lua: states used by the passive wild adult. */
 export type BeefaloStateName =
@@ -21,6 +22,7 @@ export type BeefaloStateName =
   | 'actual_alert';
 
 export interface BeefaloStateInst {
+  readonly entity: Pick<BeefaloInstance, 'SoundEmitter' | 'sounds' | 'didalertnoise'>;
   readonly locomotor: {
     StopMoving(): void;
     WalkForward(): void;
@@ -53,6 +55,11 @@ const states: StateDefinition<BeefaloStateInst, BeefaloStateName>[] = [
     tags: ['idle', 'canrotate', 'alert'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
+      const { entity } = sg.context;
+      if (!entity.didalertnoise) {
+        entity.SoundEmitter.PlaySound(entity.sounds.curious);
+        entity.didalertnoise = true;
+      }
       if (!sg.context.isCurrentAnimation('alert_idle')) {
         sg.context.playAnimation('alert_pre');
         sg.context.pushAnimation('alert_idle', true);
@@ -78,6 +85,11 @@ const states: StateDefinition<BeefaloStateInst, BeefaloStateName>[] = [
       }
       sg.setTimeout(1 + inst.random());
     },
+    timeline: [
+      TimeEvent(5 * FRAMES, sg => {
+        sg.context.entity.didalertnoise = undefined;
+      }),
+    ],
     ontimeout: sg => {
       const rand = sg.context.random();
       // Wild beefalo.lua initializes hunger to zero. No saddle, Carrat or mood branch is active here.
@@ -112,15 +124,26 @@ const states: StateDefinition<BeefaloStateInst, BeefaloStateName>[] = [
       sg.goToState('idle', true);
     },
   },
-  ...(['shake', 'bellow'] as const).map(name => ({
-    name,
-    tags: name === 'shake' ? ['idle', 'canrotate'] : ['canrotate'],
-    onenter: (sg: SG) => {
+  {
+    name: 'shake',
+    tags: ['idle', 'canrotate'],
+    onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation(name);
+      sg.context.playAnimation('shake');
     },
     events: onAnimOver,
-  })),
+  },
+  {
+    name: 'bellow',
+    tags: ['canrotate'],
+    onenter: sg => {
+      sg.context.locomotor.StopMoving();
+      sg.context.playAnimation('bellow');
+      const { entity } = sg.context;
+      entity.SoundEmitter.PlaySound(entity.sounds.grunt);
+    },
+    events: onAnimOver,
+  },
   {
     name: 'walk_start',
     tags: ['moving', 'canrotate'],
@@ -138,6 +161,13 @@ const states: StateDefinition<BeefaloStateInst, BeefaloStateName>[] = [
       sg.context.playAnimation('walk_loop', true);
       sg.setTimeout(sg.context.getCurrentAnimationLength());
     },
+    timeline: [
+      TimeEvent(FRAMES, sg => {
+        sg.context.entity.didalertnoise = undefined;
+      }),
+      TimeEvent(15 * FRAMES, ({ context: { entity } }) => entity.SoundEmitter.PlaySound(entity.sounds.walk)),
+      TimeEvent(40 * FRAMES, ({ context: { entity } }) => entity.SoundEmitter.PlaySound(entity.sounds.walk)),
+    ],
     ontimeout: sg => sg.goToState('walk'),
   },
   {
@@ -172,6 +202,7 @@ const states: StateDefinition<BeefaloStateInst, BeefaloStateName>[] = [
     name: 'sleeping',
     tags: ['busy', 'sleeping'],
     onenter: sg => sg.context.playAnimation('sleep_loop'),
+    timeline: [TimeEvent(46 * FRAMES, ({ context: { entity } }) => entity.SoundEmitter.PlaySound(entity.sounds.sleep))],
     events: [
       EventHandler('animover', sg => {
         sg.statemem.continuesleeping = true;
@@ -208,6 +239,7 @@ const states: StateDefinition<BeefaloStateInst, BeefaloStateName>[] = [
     onenter: sg => {
       sg.context.locomotor.StopMoving();
       sg.context.playAnimation('hair_growth_pre');
+      sg.context.entity.SoundEmitter.PlaySound('dontstarve/beefalo/hairgrow_vocal');
     },
     events: [EventHandler('animover', sg => sg.goToState('hair_growth_pop'))],
   },
@@ -217,6 +249,7 @@ const states: StateDefinition<BeefaloStateInst, BeefaloStateName>[] = [
     onenter: sg => {
       sg.context.locomotor.StopMoving();
       sg.context.playAnimation('hair_growth');
+      sg.context.entity.SoundEmitter.PlaySound('dontstarve/beefalo/hairgrow_pop');
       sg.context.growHair();
     },
     events: onAnimOver,
