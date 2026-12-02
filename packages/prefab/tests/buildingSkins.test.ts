@@ -433,7 +433,8 @@ describe('DST building skins', () => {
     expect(meshes()).toBe(0);
 
     awake.set(true);
-    await tick();
+    // It was reskinned while its sprite was released: it is drawn once that skin has loaded.
+    await prefabDisplay(model)!.artLoaded();
     expect(meshes()).toBe(1);
     expect(model.parent).toBe(world.scene);
     expect(prefabInstance(model)!.sprite).toBe(animation);
