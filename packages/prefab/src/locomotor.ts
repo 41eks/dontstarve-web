@@ -1,6 +1,9 @@
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
-import type { LocomotorAction } from '@dontstarve-web/stategraphs/actionContext';
+import { customArriveCheck, extraArriveDist, type PlayerAction } from '@dontstarve-web/stategraphs/actionfns';
+import { getActionDef } from '@dontstarve-web/stategraphs/actions';
+import type { WilsonAction } from '@dontstarve-web/stategraphs/SGwilson';
+import { ItemEntity } from '../../inventory/src/entity';
 import { LocoMotorPath, type LocoMotorPathfinder, type PathCaps } from '../../componets/src/locomotor';
 import type { GroundCreep, GroundCreepEntityInst } from '../../componets/src/groundcreep';
 import { TILE_SIZE, WORLD_SCALE } from './tile';
@@ -86,10 +89,11 @@ export interface LocomotorOptions {
 export const ARRIVE_STEP = 0.15 * WORLD_SCALE;
 
 interface PendingAction {
-  readonly action: LocomotorAction;
+  readonly action: PlayerAction<WilsonAction>;
   readonly arriveDistance: number;
-  readonly arrive: () => void;
-  readonly fail: () => void;
+  readonly getPosition: () => THREE.Vector3;
+  readonly arrived?: () => boolean;
+  readonly submit: (action: PlayerAction<WilsonAction>) => boolean;
 }
 
 /** What the locomotor reads and drives of the entity's physics body: its position, and its horizontal velocity. */
@@ -153,33 +157,59 @@ export class Locomotor {
     this.physicsRadius = options.physicsRadius ?? this.footprintRadius;
   }
 
-  /** The BufferedAction the locomotor is walking towards, before the inst buffers it. */
-  get bufferedAction(): LocomotorAction | undefined {
+  /** The destination's action until it is handed to the entity's buffer. */
+  get bufferedAction(): PlayerAction<WilsonAction> | undefined {
     return this.pending?.action;
   }
 
-  /**
-   * locomotor:PushAction for an entity target: GoToEntity with ARRIVE_STEP plus both physics radii (at least the
-   * action's distance) as the arrive distance. On arrival `arrive` runs, the inst's PushBufferedAction; an
-   * invalid action, a new destination, manual movement or Stop fails it instead.
-   */
-  PushAction(action: LocomotorAction, arrive: () => void, fail: () => void): void {
-    this.stop();
-    // distance raises the physical arrive distance; without one, mindistance does.
-    const physical = ARRIVE_STEP + (action.target.getPhysicsRadius?.() ?? 0) + this.physicsRadius;
-    const arriveDistance =
-      action.distance !== undefined ? Math.max(physical, action.distance) : Math.max(physical, action.minDistance ?? 0);
-    const pending: PendingAction = { action, arriveDistance, arrive, fail };
-    this.pending = pending;
+  /** locomotor.lua PushAction sends actions on arrival, or immediately if no movement is needed. */
+  PushAction(action: PlayerAction<WilsonAction>, submit: PendingAction['submit']): boolean {
     if (!action.isValid()) {
-      this.stop();
-      return;
+      return false;
     }
+    const { target, pos, doer } = action;
+    const { distance: defaultDistance, mindistance, instant, arrive_anywhere } = getActionDef(action.action) ?? {};
+    const point = pos && new THREE.Vector3(pos.x, pos.y, pos.z);
+    const getPosition = target
+      ? () =>
+          (target instanceof ItemEntity ? target.components.inventoryitem.GetHeldPosition() : undefined) ??
+          target.getPosition()
+      : () => point!;
+
+    if (action.action === 'WALKTO') {
+      return target || point ? this.goToPoint(getPosition()) : false;
+    }
+    if (instant) {
+      if (target || point) {
+        this.faceActionPoint(action, getPosition());
+      }
+      return submit(action);
+    }
+
+    this.stop();
+    if (!target && !point) {
+      return submit(action);
+    }
+
+    const physical = ARRIVE_STEP + (target?.getPhysicsRadius() ?? 0) + this.physicsRadius;
+    const distance = action.distance ?? defaultDistance;
+    const arriveDistance =
+      distance === undefined
+        ? Math.max(physical, (mindistance ?? 0) * WORLD_SCALE)
+        : Math.max(physical, distance * WORLD_SCALE + extraArriveDist(action));
+    const combat = doer?.components.combat;
+    const attackRange =
+      action.action === 'ATTACK' && target && doer && combat
+        ? () => doer.getPosition().distanceToSquared(target.getPosition()) <= combat.CalcAttackRangeSq(target)
+        : undefined;
+    const arrived = customArriveCheck(action) ?? (arrive_anywhere ? () => true : attackRange);
+    const pending: PendingAction = { action, arriveDistance, getPosition, arrived, submit };
     if (this.hasArrived(pending)) {
-      this.arrive(pending);
-      return;
+      return this.arrive(pending);
     }
-    this.pathing?.FindPath(this.body.position, action.target.getPosition());
+    this.pending = pending;
+    this.pathing?.FindPath(this.body.position, getPosition());
+    return true;
   }
 
   /** locomotor:Clear: drop the destination and fail the walked-to action. */
@@ -189,24 +219,31 @@ export class Locomotor {
 
   /** OnUpdate's reached_dest: within the arrive distance, or half this frame's run distance when that is longer. */
   private hasArrived(pending: PendingAction, runDistance = 0): boolean {
-    if (pending.action.arrived) {
-      return pending.action.arrived();
+    if (pending.arrived) {
+      return pending.arrived();
     }
-    const target = pending.action.target.getPosition();
+    const target = pending.getPosition();
     return (
       (target.x - this.body.position.x) ** 2 + (target.z - this.body.position.z) ** 2 <=
       Math.max(pending.arriveDistance, runDistance * 0.5) ** 2
     );
   }
 
-  private arrive(pending: PendingAction): void {
+  private faceActionPoint(action: PlayerAction<WilsonAction>, point: THREE.Vector3): void {
+    const doer = action.doer;
+    doer?.sprite?.facePoint(doer.getPosition(), point);
+  }
+
+  private arrive(pending: PendingAction): boolean {
     this.pending = undefined;
-    this.stop();
-    pending.arrive();
+    this.halt();
+    const { action } = pending;
+    this.faceActionPoint(action, pending.getPosition());
+    return pending.submit(action);
   }
 
   get destination(): THREE.Vector3 | undefined {
-    return this.point?.clone() ?? this.pending?.action.target.getPosition().clone();
+    return this.point?.clone() ?? this.pending?.getPosition().clone();
   }
 
   WantsToMoveForward(): boolean {
@@ -250,11 +287,11 @@ export class Locomotor {
   }
 
   stop(): void {
-    this.failPending();
     this.halt();
+    this.failPending();
   }
 
-  /** LocoMotor:Stop keeps any walked-to action here for the caller to fail. */
+  /** Stops moving before the pending action's callbacks run. */
   private halt(): void {
     this.runningInDirection = false;
     this.point = undefined;
@@ -266,7 +303,7 @@ export class Locomotor {
   private failPending(): void {
     const pending = this.pending;
     this.pending = undefined;
-    pending?.fail();
+    pending?.action.fail();
   }
 
   /** A supplied manual direction cancels automatic travel, even when opposite keys cancel out. */

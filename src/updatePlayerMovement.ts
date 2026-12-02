@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import type { Locomotor } from '@dontstarve-web/prefab/locomotor';
-import { cancelEmote, wakeFromBed, playerInst } from '@dontstarve-web/prefab/player_common';
+import { playerInst } from '@dontstarve-web/prefab/player_common';
 import { input } from './InputManager';
 import type { PlayerBody } from './types/Player';
 import { MAX_PHYSICS_FRAME_TIME } from './physicsTiming';
@@ -55,57 +55,10 @@ export function updateMovement(
       heading.set(playerBody.velocity.x, 0, playerBody.velocity.z).normalize();
       instance.worldHeading = (Math.atan2(-heading.z, heading.x) * 180) / Math.PI;
     }
-    if (instance.emote !== null && interrupting) {
-      cancelEmote(instance);
-    }
     const sg = instance.sg;
-    const reskinning = () => sg?.isPerformingAction('CASTSPELL', 'reskin_tool') === true;
-    // The tool actions' looping states yield to movement input.
-    if (sg && interrupting) {
-      for (const action of ['MINE', 'CHOP', 'HAMMER', 'TERRAFORM'] as const) {
-        sg.cancelAction(action);
-      }
-    }
-    if (reskinning() && interrupting) {
-      sg!.cancelAction('CASTSPELL');
-    }
-    // SGwilson's locomote event leaves the non-busy fishing states.
-    if (sg && (interrupting || wantsToMoveForward)) {
-      sg.cancelAction('FISH');
-    }
-    // Movement while asleep is the locomote event that wakes the sleeper; the sleeper never walks.
-    const sleeping = instance.sg.isSleeping;
-    if (sleeping && wantsToMoveForward) {
-      wakeFromBed(instance);
-    }
-    // SGwilson's locomote event: movement input leaves the idle-tagged shell state; the busy ones ignore it.
-    const hiding = instance.sg.hasStateTag('shell') === true;
-    if (hiding && wantsToMoveForward) {
-      instance.sg.pushLocomote();
-    }
-    const castingBusy =
-      sg !== undefined &&
-      sg.hasStateTag('busy') &&
-      ((sg.isPerformingAction('CASTSPELL') && !reskinning()) ||
-        sg.isPerformingAction('READ') ||
-        sg.isPerformingAction('PLAY'));
-    // SGwilson's death state has the dead tag: the corpse never moves.
-    const dead = instance.sg.isDead === true;
-    // playercontroller:Enable(false) (forcetele, wakeup, portal_rez...) ignores movement input.
-    const acting =
-      !instance.controllerEnabled ||
-      sg?.isPerformingAction('BLINK') ||
-      dead ||
-      slipping ||
-      sleeping ||
-      hiding ||
-      castingBusy ||
-      instance.emote !== null ||
-      reskinning() ||
-      (['NET', 'MINE', 'CHOP', 'HAMMER', 'TERRAFORM'] as const).some(action => sg?.isPerformingAction(action));
-    if (slipping && instance.wantsToMoveForward) {
-      instance.sg.pushLocomote();
-    }
+    const stateControlledMovement = slipping || sg.isSleeping || sg.hasStateTag('shell');
+    sg.onMovementInput(interrupting, wantsToMoveForward);
+    const acting = stateControlledMovement || sg.blocksMovement;
     if (acting) {
       locomotor.stop();
     }

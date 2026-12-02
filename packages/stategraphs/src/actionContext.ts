@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
-import type { WilsonStateGraph } from './SGwilson.ts';
+import type { WilsonAction } from './SGwilson.ts';
+import type { PlayerAction } from './actionfns.ts';
 import type { PointerRaycaster } from './pointerRaycaster.ts';
 import type { PlayerActionPicker } from './playeractionpicker.ts';
 import type { EventEmitter } from '../../signals/src/EventEmitter.ts';
@@ -25,33 +26,15 @@ export interface ActionWorldContext {
   registerFrameTask?: (update: (dt: number) => void) => () => void;
 }
 
-/** What locomotor:PushAction / GoToEntity reads from a BufferedAction with an entity target. */
-export interface LocomotorAction {
-  readonly target: { getPosition(): THREE.Vector3; getPhysicsRadius?(): number };
-  /** actions.lua Action.distance, already in world units. */
-  readonly distance?: number;
-  /** actions.lua Action.mindistance, already in world units: GoToEntity arrives no closer than this. */
-  readonly minDistance?: number;
-  /** actions.lua customarrivecheck / combat:LocomotorCanAttack, in place of the arrive distance. */
-  arrived?(): boolean;
-  isValid(): boolean;
-}
-
 export interface ActionLocomotor {
   readonly destination: THREE.Vector3 | undefined;
   goToPoint(point: THREE.Vector3): boolean;
   stop(): void;
-  /** locomotor:PushAction: walk to the action's target, then `arrive` buffers it on the inst; otherwise `fail`. */
-  PushAction?(action: LocomotorAction, arrive: () => void, fail: () => void): void;
 }
 
-/**
- * Browser admission for hand-tool requests (PlayerController has no such rule): a spell cast other
- * than reskin_tool's veryquickcast, or a bug-net swing, keeps the hand until it ends.
- */
-export function isHandActionBusy(stategraph: WilsonStateGraph): boolean {
-  return (
-    stategraph.isPerformingAction('NET') ||
-    (stategraph.isPerformingAction('CASTSPELL') && !stategraph.isPerformingAction('CASTSPELL', 'reskin_tool'))
-  );
+export interface PlayerLocomotor extends ActionLocomotor {
+  readonly bufferedAction: PlayerAction<WilsonAction> | undefined;
+  PushAction(action: PlayerAction<WilsonAction>, submit: (action: PlayerAction<WilsonAction>) => boolean): boolean;
+  RunInDirection(direction: THREE.Vector3): void;
+  StopRunningInDirection(): void;
 }

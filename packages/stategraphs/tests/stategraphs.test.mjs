@@ -263,7 +263,7 @@ for (const [label, action, commitFrame, invobject] of [
         );
         graph.update(2 * FRAMES);
         if (reason === 'unequip') {
-          graph.pushEvent('unequip', { eslot: 'HANDS' });
+          graph.pushEvent('unequip', { item: invobject, eslot: 'HANDS' });
         }
         if (reason === 'cancel') {
           graph.cancelAction();

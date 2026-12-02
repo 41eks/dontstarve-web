@@ -2,6 +2,9 @@ import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Locomotor, staticObstacleTest } from '../src/locomotor';
+import { BufferedAction } from '../../stategraphs/src/bufferedaction';
+import type { PlayerAction } from '../../stategraphs/src/actionfns';
+import { createEmptyEntity } from '../src/prefabInstance';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { Pathfinder, STATUS_CALCULATING } from '../src/pathfinder';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
@@ -239,10 +242,14 @@ it('PushAction walks to an obstacle-centred target, buffers it within ARRIVE_STE
   const pathfinder = new Pathfinder(land);
   pathfinder.AddWall(obstacle);
   const locomotor = new Locomotor(player, { pathfinder, physicsRadius: 1.5 });
-  const arrive = vi.fn(),
+  const arrive = vi.fn(() => true),
     fail = vi.fn();
-  const action = { target: { getPosition: () => obstacle, getPhysicsRadius: () => 1 }, isValid: () => true };
-  locomotor.PushAction(action, arrive, fail);
+  const { instance: target } = createEmptyEntity('target');
+  target.copyPosition(obstacle);
+  target.physicsRadiusOverride = 1 / WORLD_SCALE;
+  const action: PlayerAction<'PICK'> = new BufferedAction('PICK', () => true, undefined, { target });
+  action.addFailAction(fail);
+  locomotor.PushAction(action, arrive);
   expect(locomotor.bufferedAction).toBe(action);
   expect(locomotor.destination!.toArray()).toEqual(obstacle.toArray());
   for (let i = 0; i < 120 && !arrive.mock.calls.length; i++) {
@@ -256,7 +263,7 @@ it('PushAction walks to an obstacle-centred target, buffers it within ARRIVE_STE
   expect(locomotor.bufferedAction).toBeUndefined();
   expect(fail).not.toHaveBeenCalled();
   player.position.set(-10, player.position.y, 0);
-  locomotor.PushAction(action, arrive, fail);
+  locomotor.PushAction(action, arrive);
   expect(locomotor.goToPoint(new THREE.Vector3(-5, 0, 0))).toBe(true);
   expect(fail).toHaveBeenCalledOnce();
   expect(arrive).toHaveBeenCalledOnce();

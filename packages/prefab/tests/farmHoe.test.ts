@@ -209,7 +209,7 @@ it('takes TILL at the point, creates one hole at till_loop frame 11, and drops a
       advancePlayer(animation, 1 / 30);
       expect(animation.sg.isPerformingAction('TILL')).toBe(true);
     });
-    window.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Escape' }));
+    controller.OnControl('CANCEL', true);
     advance(animation, 60);
     expect(farm.decor()).toEqual(preserved);
     rightClick();

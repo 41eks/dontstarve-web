@@ -186,7 +186,7 @@ it('preserves food and stats when cancelled or replaced before commit and clamps
   try {
     await eat();
     advancePlayer(animation, 0.1);
-    window.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Escape' }));
+    actions.controller.OnControl('CANCEL', true);
     advancePlayer(animation, 1);
     expect(store.get(slot)?.count).toBe(2);
     expect(getPlayerStats()).toEqual({ health: 140, hunger: 90, sanity: 35 });

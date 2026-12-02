@@ -233,7 +233,12 @@ it('force attacks a wall with Ctrl+F, walks into range, punches on frame 8 and r
   const hand = createSignal<HandEquipment | null>(null);
   // The player inst: DoAttackButton searches around it and ATTACK runs its combat.
   const doer = playerDoer(player);
-  const controller = new PlayerController(world, animation.sg, locomotor, hand, doer, () => false);
+  let blocked = false;
+  const controller = new PlayerController(world, animation.sg, locomotor, hand, doer, undefined, {
+    isInputBlocked: () => blocked,
+  });
+  const { bindWorldKeys } = await import('../../../src/InputManager');
+  const stopKeys = bindWorldKeys(window, controller);
   const key = (type: string, code: string, ctrlKey: boolean) => {
     const event = Object.assign(new Event(type, { cancelable: true }), { code, ctrlKey, repeat: false });
     window.dispatchEvent(event);
@@ -257,6 +262,12 @@ it('force attacks a wall with Ctrl+F, walks into range, punches on frame 8 and r
     key('keydown', 'KeyF', false);
     key('keyup', 'KeyF', false);
     expect(controller.bufferedAction).toBeUndefined();
+    blocked = true;
+    expect(key('keydown', 'KeyF', true).defaultPrevented).toBe(false);
+    expect(controller.bufferedAction).toBeUndefined();
+    blocked = false;
+    controller.update();
+    expect(controller.bufferedAction).toBeUndefined();
     expect(key('keydown', 'KeyF', true).defaultPrevented).toBe(true);
     expect(controller.bufferedAction).toMatchObject({ action: 'ATTACK', target: prefabInstance(hay) });
     expect(locomotor.bufferedAction).toBeDefined();
@@ -278,6 +289,7 @@ it('force attacks a wall with Ctrl+F, walks into range, punches on frame 8 and r
     step(60);
     expect(health.currenthealth).toBe(30);
   } finally {
+    stopKeys();
     controller.dispose();
     placement.dispose();
   }

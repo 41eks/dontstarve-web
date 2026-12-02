@@ -218,13 +218,10 @@ it('picks DEPLOY_TILEARRIVE for the held item, arrives anywhere on the tile and 
     world.player.position.set(-30, 0, 2);
     const action = actor.controller.createAction({ action: point, invobject: entity, pos: click })!;
     expect(actor.controller.DoAction(action)).toBe(true);
-    const [walk, arrive] = actor.locomotor.pushAction.mock.calls[0];
-    expect(walk.distance).toBeUndefined();
-    expect(walk.arrived!()).toBe(false);
+    expect(actor.locomotor.locomotor.bufferedAction).toBe(action);
     // CheckTileWithinRange: inside the clicked tile, however far from the click itself.
     world.player.position.set(0.5, 0, 11);
-    expect(walk.arrived!()).toBe(true);
-    arrive();
+    actor.locomotor.locomotor.update(1, 1 / 30);
     expect(actor.graph.stateName).toBe('doshortaction');
     actor.graph.update(5 / 30);
     expect(farm.plows()).toEqual([]);

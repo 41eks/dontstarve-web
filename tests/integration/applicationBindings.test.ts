@@ -32,7 +32,10 @@ vi.mock('@dontstarve-web/ui', () => ({
   createFollowText: vi.fn(() => ({ update: vi.fn(), dispose: vi.fn() })),
 }));
 vi.mock('../../src/emoteWheel', () => ({ setupEmoteWheel: vi.fn(() => vi.fn()) }));
-vi.mock('../../src/InputManager', () => ({ bindWorldControls: vi.fn(() => vi.fn()) }));
+vi.mock('../../src/InputManager', () => ({
+  bindWorldControls: vi.fn(() => vi.fn()),
+  bindWorldKeys: vi.fn(() => vi.fn()),
+}));
 
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());

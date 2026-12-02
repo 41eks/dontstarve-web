@@ -91,21 +91,20 @@ function grassActor(s: Awaited<ReturnType<typeof setup>>, placement?: PlayerPlac
 }
 
 it('a right click walks, plants dug_grass barren at frame six, keeps the stack held and survives c_save', async () => {
-  const s = await setup('dug_grass', new THREE.Vector3(2, 0, 0)),
+  const s = await setup('dug_grass', new THREE.Vector3(8, 0, 0)),
     { grasses, actor } = grassActor(s);
   const deployed = vi.fn();
   actor.doer.ListenForEvent('deployitem', (_inst, data) => deployed(data));
   try {
     expect(actor.rightClick()).toBe(true);
-    const walk = actor.locomotor.pushAction.mock.calls[0];
-    expect(walk[0].target.getPosition().toArray()).toEqual([2, 0, 0]);
-    walk[1]();
+    expect(actor.locomotor.locomotor.destination!.toArray()).toEqual([8, 0, 0]);
+    actor.locomotor.arrive();
     actor.graph.update(5 / 30);
     expect(grasses.exportRecords().map(({ record }) => record)).toEqual([]);
     actor.graph.update(1 / 30);
     expect(s.held()).toBe(1);
     const [record] = grasses.exportRecords().map(({ record }) => record);
-    expect(record.transform.position).toEqual([2, 0, 0]);
+    expect(record.transform.position).toEqual([8, 0, 0]);
     expect(record.components.pickable).toMatchObject({ transplanted: true });
     expect(plantInstance(workTargets('DIG', s.scene)[0].model).components.pickable.IsBarren()).toBe(true);
     expect(deployed).toHaveBeenCalledWith({ prefab: 'dug_grass' });
@@ -130,7 +129,7 @@ it('a right click walks, plants dug_grass barren at frame six, keeps the stack h
     ).toBe(true);
     const reloaded = plantManager(grassPrefabs, s.scene, { spawnGroundItem: vi.fn() as never });
     const model = await drawn(
-      reloaded.spawn('grass', new THREE.Vector3(2, 0, 0), deserializeSave(json, SAVE_CATALOG).world.entities.grass[0])
+      reloaded.spawn('grass', new THREE.Vector3(8, 0, 0), deserializeSave(json, SAVE_CATALOG).world.entities.grass[0])
         .transform.model,
     );
     expect(plantInstance(model).components.pickable.IsBarren()).toBe(true);
@@ -239,10 +238,9 @@ it('turfs share the DEPLOY path: the raw click is walked to, and a tile lost on 
   try {
     expect(getActionString(s.world.mouseActions!.getMouseActions().right!)).toBe('放置地皮');
     actor.rightClick();
-    const walk = actor.locomotor.pushAction.mock.calls[0];
-    expect(walk[0].target.getPosition().toArray()).toEqual([7, 0, 8]);
+    expect(actor.locomotor.locomotor.destination!.toArray()).toEqual([7, 0, 8]);
     dirt = false;
-    walk[1]();
+    actor.locomotor.arrive();
     expect(actor.graph.stateName).toBe('doshortaction');
     actor.graph.update(6 / 30);
     expect(setTile).not.toHaveBeenCalled();
@@ -251,7 +249,7 @@ it('turfs share the DEPLOY path: the raw click is walked to, and a tile lost on 
     dirt = true;
     actor.graph.update(1);
     actor.rightClick();
-    actor.locomotor.pushAction.mock.calls[1][1]();
+    actor.locomotor.arrive();
     actor.graph.update(6 / 30);
     expect(setTile).toHaveBeenCalledOnce();
     expect(s.held()).toBe(1);

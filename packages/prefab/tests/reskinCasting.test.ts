@@ -34,7 +34,6 @@ import { displayLightOverride } from '../../display/src/displaySprites';
 import { prefabDisplay } from '../../display/src/prefabDisplay';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { bufferingStategraph } from '../../../tests/fixtures/bufferingStategraph';
-import { testItem } from '../../../tests/fixtures/testInventory';
 import type { EntitySaveRecord } from '../src/saveRecord';
 
 beforeEach(() => {
@@ -71,13 +70,15 @@ it('casts at source frame nine once and cancels before commitment on unequip or 
   const player = await createPlayer('/dst/data/anim');
   const animation = playerInst(player);
   const animationEquipper = createPlayerEquipper(animation);
-  await animationEquipper.equip('reskin_tool');
   const cast = vi.fn();
-  const tool = testItem({ itemId: 'reskin_tool', count: 1 });
-  tool.spelltype = 'RESKIN';
-  tool.addTag('veryquickcast');
+  const equip = () => {
+    const tool = animationEquipper.equip('reskin_tool')!;
+    tool.addTag('veryquickcast');
+    return tool;
+  };
+  let equipped = equip();
   const push = () =>
-    animation.sg.pushBufferedAction(new BufferedAction('CASTSPELL', cast, undefined, { invobject: tool }));
+    animation.sg.pushBufferedAction(new BufferedAction('CASTSPELL', cast, undefined, { invobject: equipped }));
   expect(push()).toBe(true);
   expect(push()).toBe(false);
   advance(animation, 8);
@@ -92,7 +93,7 @@ it('casts at source frame nine once and cancels before commitment on unequip or 
   await animationEquipper.equip(null);
   advance(animation, 30);
   expect(cast).toHaveBeenCalledOnce();
-  await animationEquipper.equip('reskin_tool');
+  equipped = equip();
   push();
   advance(animation, 8);
   playPickup(animation);

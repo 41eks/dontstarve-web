@@ -1,6 +1,6 @@
 import type { EventData } from '../../componets/src/entityEvents';
 import { AnimationPlayback } from '@dontstarve-web/animation/animationPlayback';
-import type { BufferedActionObject } from './bufferedaction.ts';
+import { getActionDef } from './actions.ts';
 import type { PlayerAction, PlayerActionId, PlayerActionTarget } from './actionfns.ts';
 import {
   ActionHandler as DefineActionHandler,
@@ -15,7 +15,7 @@ import { wortoxStates } from './SGwortox.ts';
 import type { Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
-import type { InventoryStore } from '../../inventory/src';
+import type { InventoryStore, ItemEntity } from '../../inventory/src';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { snapToTileCenter, WORLD_SCALE } from '../../prefab/src/tile';
@@ -616,6 +616,7 @@ const states: WilsonState[] = [
         return;
       }
       inst.context.performBufferedAction();
+      inst.context.releaseAction();
       inst.context.entity.Hide();
       inst.addStateTag('sleeping');
       inst.removeStateTag('busy');
@@ -2356,9 +2357,7 @@ export class WilsonStateGraph {
   private clipStartedAt = 0;
   private preparedEmote: readonly WilsonAnimationClip[] = [];
   private foodDrink = false;
-  private activeAction: WilsonAction | null = null;
-  private activeBufferedAction: PlayerAction<WilsonAction> | undefined;
-  private activeInvobject: BufferedActionObject | undefined;
+  private activeAction?: PlayerAction<WilsonAction>;
 
   constructor(entity: WilsonStateInst) {
     this.entity = entity;
@@ -2548,10 +2547,10 @@ export class WilsonStateGraph {
   }
   pushEvent(name: string, data?: unknown): void {
     this.sg.pushEvent(name, data);
-    // Browser equipment replacement cancels all owned actions, including states
-    // without a Lua-local unequip handler (castspell/veryquickcastspell/bugnet).
-    if (name === 'unequip' && !this.isSoulHopping) {
-      this.cancelAction();
+    // Cancel states without a Lua-local unequip handler when they used the removed hand item.
+    const unequip = name === 'unequip' ? (data as EventData<'unequip'>) : undefined;
+    if (unequip?.eslot === 'HANDS' && unequip.item) {
+      this.cancelActionUsingHandItem(unequip.item);
     }
   }
   update(dt: number): void {
@@ -2572,13 +2571,74 @@ export class WilsonStateGraph {
   /** Browser action ownership is separate from Lua's state tags. */
   isPerformingAction(action: WilsonAction, invobjectPrefab?: string): boolean {
     return (
-      this.activeAction === action &&
-      (invobjectPrefab === undefined || this.activeInvobject?.prefab === invobjectPrefab)
+      this.activeAction?.action === action &&
+      (invobjectPrefab === undefined || this.activeAction.invobject?.prefab === invobjectPrefab)
     );
   }
-  isActionActive(action: PlayerAction<WilsonAction>): boolean {
-    return this.activeBufferedAction === action;
+
+  get activeBufferedAction(): PlayerAction<WilsonAction> | undefined {
+    return this.activeAction;
   }
+
+  cancelActionUsingHandItem(item: ItemEntity): void {
+    if (this.activeAction?.invobject === item && !this.isSoulHopping) {
+      this.cancelAction(this.activeAction.action);
+    }
+  }
+
+  get blocksActionRequests(): boolean {
+    return this.hasAnyStateTag('busy', 'prenet', 'netting') || this.stateName === 'castspell';
+  }
+
+  interruptActionForDirectMovement(): void {
+    if (!this.hasStateTag('busy')) {
+      this.cancelAction();
+    }
+  }
+
+  /** Browser direct movement and locomotor intent drive the source's locomote transitions. */
+  onMovementInput(interrupting: boolean, wantsToMoveForward: boolean): void {
+    if (interrupting) {
+      this.cancelEmote();
+      const action = this.activeAction?.action;
+      if (
+        action === 'MINE' ||
+        action === 'CHOP' ||
+        action === 'HAMMER' ||
+        action === 'TERRAFORM' ||
+        this.stateName === 'veryquickcastspell'
+      ) {
+        this.cancelAction();
+      }
+    }
+    if (interrupting || wantsToMoveForward) {
+      this.cancelAction('FISH');
+    }
+    if (wantsToMoveForward && (this.isSleeping || this.isSlipping || this.hasStateTag('shell'))) {
+      this.pushLocomote();
+    }
+  }
+
+  get blocksMovement(): boolean {
+    const action = this.activeAction?.action;
+    return (
+      !this.entity.controllerEnabled ||
+      this.isDead ||
+      this.isSleeping ||
+      this.isSlipping ||
+      this.hasStateTag('shell') ||
+      this.stateName === 'emote' ||
+      this.stateName === 'veryquickcastspell' ||
+      action === 'BLINK' ||
+      action === 'NET' ||
+      action === 'MINE' ||
+      action === 'CHOP' ||
+      action === 'HAMMER' ||
+      action === 'TERRAFORM' ||
+      (this.hasStateTag('busy') && (this.stateName === 'castspell' || action === 'READ' || action === 'PLAY'))
+    );
+  }
+
   get isSoulHopping(): boolean {
     return this.isPerformingAction('BLINK') || this.isPerformingAction('BLINK_MAP');
   }
@@ -2586,9 +2646,7 @@ export class WilsonStateGraph {
   /** A state that outlives the action's equipment (loserod, catchfish) stops being cancelled by `unequip`. */
   releaseAction(): void {
     this.clearBufferedAction();
-    this.activeAction = null;
-    this.activeBufferedAction = undefined;
-    this.activeInvobject = undefined;
+    this.activeAction = undefined;
   }
 
   /** AnimState owns the clip queue and publishes completion events to this graph. */
@@ -2675,6 +2733,13 @@ export class WilsonStateGraph {
    * TestForStart validates the new one and sg:StartAction enters its handler's destination state.
    */
   pushBufferedAction(action: PlayerAction<WilsonAction>): boolean {
+    if (this.blocksActionRequests || !action.isValid()) {
+      return false;
+    }
+    // Browser instant actions may run within the current state, for example REEL while fishing.
+    if (getActionDef(action.action)?.instant) {
+      return action.do();
+    }
     const current = this.bufferedAction;
     if (
       current &&
@@ -2685,20 +2750,13 @@ export class WilsonStateGraph {
     ) {
       return false;
     }
-    // Browser input admission mirrors PlayerController:IsBusy(). The generic
-    // stategraph resolves the action's source destination without this UI guard.
-    if (this.hasStateTag('busy') || !action.isValid()) {
-      return false;
-    }
     const destination = this.sg.getActionState(action);
     if (destination === null) {
       return false;
     }
     this.clearBufferedAction();
     this.bufferedAction = action;
-    this.activeAction = action.action;
-    this.activeBufferedAction = action;
-    this.activeInvobject = action.invobject;
+    this.activeAction = action;
     // SGwilson quickeat onenter: the food's own "fooddrink" tag picks the drink clips.
     this.foodDrink = action.action === 'EAT' && !!(action.target ?? action.invobject)?.hasTag('fooddrink');
     this.sg.goToState(destination);
@@ -2759,7 +2817,7 @@ export class WilsonStateGraph {
   }
 
   cancelAction(action?: WilsonAction): void {
-    if (this.activeAction !== null && (!action || this.activeAction === action)) {
+    if (this.activeAction && (!action || this.activeAction.action === action)) {
       this.finish();
     }
   }

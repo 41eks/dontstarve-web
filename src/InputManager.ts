@@ -81,6 +81,45 @@ export class InputManager {
 
 export const input = new InputManager();
 
+/** Browser shortcut handling shares the same logical controls as pointer input. */
+export function bindWorldKeys(target: Window, controller: Pick<PlayerController, 'OnControl'>): () => void {
+  const keyDown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented || event.composedPath().some(isTextInput)) {
+      return;
+    }
+    const forceAttack = controller.OnControl('FORCE_ATTACK', event.ctrlKey);
+    if (event.code === 'Escape' && !event.repeat) {
+      controller.OnControl('CANCEL', true);
+    } else if (event.code === 'KeyF') {
+      if (forceAttack) {
+        event.preventDefault();
+      }
+      if (!event.repeat) {
+        controller.OnControl('ATTACK', true);
+      }
+    }
+  };
+  const keyUp = (event: KeyboardEvent): void => {
+    controller.OnControl('FORCE_ATTACK', event.ctrlKey);
+    if (event.code === 'KeyF') {
+      controller.OnControl('ATTACK', false);
+    }
+  };
+  const release = (): void => {
+    controller.OnControl('ATTACK', false);
+    controller.OnControl('FORCE_ATTACK', false);
+  };
+  target.addEventListener('keydown', keyDown);
+  target.addEventListener('keyup', keyUp);
+  target.addEventListener('blur', release);
+  return () => {
+    target.removeEventListener('keydown', keyDown);
+    target.removeEventListener('keyup', keyUp);
+    target.removeEventListener('blur', release);
+    release();
+  };
+}
+
 /** UI elements receive their own DOM events. Only an unconsumed canvas press goes to the world. */
 export function bindWorldControls(
   canvas: HTMLCanvasElement,
@@ -142,8 +181,9 @@ export type Key = 'KeyW' | 'KeyA' | 'KeyS' | 'KeyD' | 'ShiftLeft' | 'Space';
 
 function isTextInput(target: EventTarget | null): boolean {
   return (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    (target instanceof HTMLElement && target.isContentEditable)
+    typeof HTMLElement !== 'undefined' &&
+    (target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      (target instanceof HTMLElement && target.isContentEditable))
   );
 }

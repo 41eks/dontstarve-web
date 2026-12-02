@@ -24,6 +24,8 @@ export type PlayerActionTarget = ComponentActionTarget & {
 
 /** act.doer of the player's actions: the player, and the wortox.lua soul-hop functions it may have. */
 export interface PlayerActionDoer extends PickupDoer {
+  /** The instance's declared facing, applied by display. */
+  readonly sprite?: { facePoint(from: Vector3, to: Vector3): void };
   readonly components: PickupDoer['components'] & {
     builder?: Pick<import('../../componets/src/builder').Builder, 'MakeRecipeAtPoint' | 'DoBuild'>;
     playercontroller?: Pick<import('./playercontroller').PlayerController, 'DoAction'>;
@@ -668,7 +670,11 @@ export function createBufferedAction<Action extends string>(
     action,
     () => fns?.fn(buffered) ?? false,
     () =>
-      !objects.invobject?.isRemoved && !objects.target?.isRemoved && validfn() && (fns?.validfn?.(buffered) ?? true),
+      !objects.doer.isRemoved &&
+      !objects.invobject?.isRemoved &&
+      !objects.target?.isRemoved &&
+      validfn() &&
+      (fns?.validfn?.(buffered) ?? true),
     objects,
   );
   return buffered;

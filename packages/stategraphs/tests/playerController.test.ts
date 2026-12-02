@@ -206,6 +206,8 @@ describe('PlayerController', () => {
       s.controller.OnControl('PRIMARY', false);
       s.controller.update(1);
       expect(s.locomotor.destination).toEqual(point);
+      expect(s.controller.OnControl('CANCEL', true)).toBe(true);
+      expect(s.locomotor.destination).toBeUndefined();
 
       s.target('rock1', 'MINE', new THREE.Vector3(12, 0, 0));
       expect(s.click(0)).toBe(true);
@@ -285,7 +287,7 @@ describe('PlayerController', () => {
         target: rock.entity,
         invobject: s.equipped.entity,
       });
-      expect(s.locomotor.bufferedAction).toBeDefined();
+      expect(s.locomotor.bufferedAction).toBe(s.controller.bufferedAction);
       expect(s.animation.sg.pushBufferedAction).not.toHaveBeenCalled();
       // ARRIVE_STEP plus both physics radii: the target has none, the player .5.
       s.player.position.x = 10 - 2.1;
@@ -342,7 +344,7 @@ describe('PlayerController', () => {
           s.controller.update();
         }
         if (reason === 'Escape') {
-          window.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Escape' }));
+          s.controller.OnControl('CANCEL', true);
         }
         if (reason === 'another action') {
           s.actionEvents.emit('action:begin', { owner: {}, action: 'MIGRATE' });
@@ -631,6 +633,9 @@ describe('PlayerController with the Wilson stategraph', () => {
     const inventory = createPickupInventory();
     inventory.add('book_rain', 1);
     inventory.add('panflute', 1);
+    inventory.add('goldenpickaxe', 1);
+    inventory.add('axe', 1);
+    inventory.transfer(inventorySlotAddress(2), equipmentSlotAddress('hand'), 1);
     const book = inventory.getEntity(inventorySlotAddress(0))!,
       flute = inventory.getEntity(inventorySlotAddress(1))!;
     // The player inst reads with its own sanity component.
@@ -668,6 +673,9 @@ describe('PlayerController with the Wilson stategraph', () => {
       expect([read.action, read.invobject, read.target]).toEqual(['READ', book, undefined]);
       expect(controller.DoAction(read)).toBe(true);
       expect(animation.sg.stateName).toBe('book');
+      inventory.transfer(equipmentSlotAddress('hand'), inventorySlotAddress(2), 1);
+      inventory.transfer(inventorySlotAddress(3), equipmentSlotAddress('hand'), 1);
+      expect(controller.bufferedAction).toBe(read);
       expect(ForcePrecipitation).not.toHaveBeenCalled(); // The book's fn waits for the state's action frame.
       finish();
       expect(ForcePrecipitation).toHaveBeenCalledExactlyOnceWith(true);

@@ -243,7 +243,7 @@ it('an accepted action cancels a paid preview through events and skips its own c
     cancel.mockClear();
     equipped.set(tool);
     expect(cast()).toBe(true);
-    expect(cancel).toHaveBeenCalledOnce(); // The owner resets itself once; its event skips itself.
+    expect(cancel).not.toHaveBeenCalled(); // The action event skips its own controller.
     expect(world.scene.children).toEqual([existing, model]);
     expect(released).toHaveBeenCalledOnce();
     expect(cursor.hidden).toBe(true);

@@ -11,7 +11,6 @@ import { createGroundItemVisual } from '../../../tests/fixtures/groundItemVisual
 import { playerInst, createPlayer, type PlayerInstance } from '../../../tests/fixtures/playerVisual';
 import { inventoryItemMaxStack } from '../../inventory/src/slots';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
-import { testItem } from '../../../tests/fixtures/testInventory';
 
 vi.mock('../../../src/InputManager', () => ({
   input: { isPressed: () => false, isManualMovement: { get: () => false }, isActionInterrupting: { get: () => false } },
@@ -83,12 +82,10 @@ describe('original bugnet assets and Wilson action', () => {
     const controller = playerInst(player);
     const controllerEquipper = createPlayerEquipper(controller);
     const capture = vi.fn();
-    const net = testItem({ itemId: 'bugnet', count: 1 });
-    net.addTag('NET_tool');
+    const net = controllerEquipper.equip('bugnet')!;
     const swing = () =>
       controller.sg.pushBufferedAction(new BufferedAction('NET', capture, undefined, { invobject: net }));
     const netting = () => controller.sg.isPerformingAction('NET');
-    await controllerEquipper.equip('bugnet');
     expect(swing()).toBe(true);
     expect(netting()).toBe(true);
     expect(swing()).toBe(false);

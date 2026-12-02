@@ -19,7 +19,7 @@ import { DeployPlacer } from '../packages/prefab/src/deployPlacer';
 import { equippedActionEntity } from '../packages/stategraphs/src/componentactions';
 import { registerFrontTask } from './animate';
 import { IsAutopaused } from './autopause';
-import { bindWorldControls, input } from './InputManager';
+import { bindWorldControls, bindWorldKeys, input } from './InputManager';
 import type { startScene } from './scene';
 
 type SceneResources = Awaited<ReturnType<typeof startScene>>;
@@ -64,10 +64,10 @@ class PlayerControllerComponent extends PlayerController {
     view: WorldContext,
     locomotor: PlayerLocomotor,
     handEquipment: InventoryStore['handEquipment'],
-    isActionInterrupting: () => boolean,
+    isManualMovement: () => boolean,
     controls: ConstructorParameters<typeof PlayerController>[6],
   ) {
-    super(view, player.sg, locomotor, handEquipment, player, isActionInterrupting, controls);
+    super(view, player.sg, locomotor, handEquipment, player, isManualMovement, controls);
   }
 }
 
@@ -110,8 +110,13 @@ export function bindPlayerInteraction(
     view,
     locomotor,
     handEquipment,
-    isActionInterrupting,
-    { isPaused: IsAutopaused, isInputBlocked: () => input.isBlocked(), placement: buildingPlacement },
+    () => input.isManualMovement.get(),
+    {
+      isPaused: IsAutopaused,
+      isInputBlocked: () => input.isBlocked(),
+      isActionInterrupting,
+      placement: buildingPlacement,
+    },
   );
   let stopWorldControls: (() => void) | undefined;
   retain(() => {
@@ -123,7 +128,12 @@ export function bindPlayerInteraction(
       }
     }
   });
-  stopWorldControls = bindWorldControls(view.renderer.domElement, controller);
+  const stopPointer = bindWorldControls(view.renderer.domElement, controller);
+  const stopKeys = bindWorldKeys(window, controller);
+  stopWorldControls = () => {
+    stopKeys();
+    stopPointer();
+  };
 
   // SGwilson.lua fishing states reach inst.components.inventory:GetEquippedItem(HANDS).components.fishingrod.
   const heldRod = () =>
