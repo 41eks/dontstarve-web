@@ -4,6 +4,26 @@ import { TILE_SIZE } from './tile';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // SGwilson.lua DoTalkSound → dontstarve.fev sounddefs 1584 and 46.
+  'dontstarve/characters/wortox/talk_LP': {
+    bank: 'wortox',
+    streams: [
+      154, 155, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139,
+      140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153,
+    ],
+    loop: false,
+    volume: 0.1412537544965744,
+    fadeOut: 0.5,
+    spawn: { minSeconds: 0.042, maxSeconds: 0.07, maxSpawned: 1 },
+  },
+  'dontstarve/characters/wilson/talk_LP': {
+    bank: 'wilson',
+    streams: [100, 102, 103, 104, 105, 106, 97, 98, 99],
+    loop: false,
+    volume: 0.25118863582611084,
+    fadeOut: 0.2,
+    spawn: { minSeconds: 0.042, maxSeconds: 0.07, maxSpawned: 1 },
+  },
   // SGBeefalo.lua → dontstarve.fev → beefalo.fsb (one-based stream IDs).
   'dontstarve/beefalo/walk': { bank: 'beefalo', streams: [60, 61, 62], loop: false, volume: 0.11220184713602066 },
   'dontstarve/beefalo/grunt': { bank: 'beefalo', streams: [56, 57, 58], loop: false, volume: 0.17782793939113617 },

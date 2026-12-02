@@ -56,6 +56,21 @@ async function createPlayer() {
   return { ...prefab, world, animation: prefab.instance };
 }
 
+it('plays the Wortox voice in SGwilson talk and stops it at the state timeout', async () => {
+  const { instance } = await createPlayer();
+  const killSound = vi.spyOn(instance.SoundEmitter, 'KillSound');
+  vi.mocked(PlaySound).mockClear();
+
+  instance.PushEvent('ontalk', { duration: 2.5 });
+  expect(instance.sg.stateName).toBe('talk');
+  expect(PlaySound).toHaveBeenCalledExactlyOnceWith('dontstarve/characters/wortox/talk_LP', undefined);
+  killSound.mockClear();
+
+  instance.sg.update(2);
+  expect(instance.sg.stateName).toBe('idle');
+  expect(killSound).toHaveBeenCalledExactlyOnceWith('talk');
+});
+
 it('plays the prefab pickup sound once when a ground stack is received across slots', async () => {
   const { model } = await createPlayer();
   const inventory = createInventoryStore();

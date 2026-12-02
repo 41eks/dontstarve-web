@@ -123,25 +123,33 @@ describe('ACTIONS.LOOKAT', () => {
     dispose();
   });
 
-  it('says the description and takes the talk state until the line ends', () => {
-    const { instance, dispose } = entity();
+  it('voices the description without animation and stops the voice when the line ends', () => {
+    const { instance, inspectable, dispose } = entity();
+    inspectable.noanim = true;
     const scheduler = new GameTimeScheduler();
     const player = wilsonPlayer(() => 1),
       graph = player.sg;
+    const idleClip = graph.animationClip;
     // The player inst says the line with its own talker; its talk events reach its stategraph.
     const doer = testPlayer({ model: player.transform.model });
     const talker = addComponent(doer, 'talker', Talker, scheduler);
     expect(createBufferedAction('LOOKAT', { doer, target: instance }).do()).toBe(true);
     expect(talker.line.value).toBe(describeStrings.BIRDCAGE.GENERIC);
     expect(graph.stateName).toBe('talk');
+    expect(graph.animationClip).toBe(idleClip);
+    expect(player.SoundEmitter.PlaySound).toHaveBeenCalledExactlyOnceWith(
+      'dontstarve/characters/wilson/talk_LP',
+      'talk',
+    );
     scheduler.advance(2.5);
     expect(graph.stateName).toBe('idle');
+    expect(player.SoundEmitter.KillSound).toHaveBeenCalledExactlyOnceWith('talk');
     graph.dispose();
     scheduler.dispose();
     dispose();
   });
 
-  it('ends the inspection animation when movement starts and lets the description finish', () => {
+  it('ends the inspection animation and voice when movement starts and lets the description finish', () => {
     const { instance, dispose } = entity();
     const scheduler = new GameTimeScheduler();
     const player = wilsonPlayer();
@@ -154,6 +162,7 @@ describe('ACTIONS.LOOKAT', () => {
       graph.onMovementInput(true, true);
       graph.requestMovement('walk');
       expect(graph.stateName).toBe('walk');
+      expect(player.SoundEmitter.KillSound).toHaveBeenCalledExactlyOnceWith('talk');
       expect(talker.line.value).toBe(describeStrings.BIRDCAGE.GENERIC);
       scheduler.advance(2.5);
       expect(talker.line.value).toBeUndefined();
