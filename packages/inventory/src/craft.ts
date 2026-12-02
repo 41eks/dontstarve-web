@@ -17,24 +17,23 @@ export interface CraftResult {
 
 export function planCraft(
   recipe: InventoryRecipeDefinition,
-  slots: readonly InventorySlot[],
-  ingredientSlots: readonly ItemSlot[] = [],
+  slots: readonly ItemSlot[],
+  productStackLimit: (slotIndex: number) => number,
 ): CraftResult | null {
   if (!Number.isSafeInteger(recipe.productCount) || recipe.productCount <= 0) {
     return null;
   }
 
-  const allSlots: readonly ItemSlot[] = [...slots, ...ingredientSlots];
-  if (recipe.requiredItems?.some(itemId => !allSlots.some(slot => slot.get()?.itemId === itemId))) {
+  if (recipe.requiredItems?.some(itemId => !slots.some(slot => slot.get()?.itemId === itemId))) {
     return null;
   }
-  const next = allSlots.map(slot => cloneStack(slot.getEntity()?.snapshot() ?? null));
+  const next = slots.map(slot => cloneStack(slot.getEntity()?.snapshot() ?? null));
   if (
     next.some((stack, index) => {
       if (!stack) {
         return false;
       }
-      const maxStack = allSlots[index].maxStack?.(stack.itemId);
+      const maxStack = slots[index].maxStack?.(stack.itemId);
       return (
         !Number.isSafeInteger(stack.count) ||
         stack.count <= 0 ||
@@ -71,6 +70,10 @@ export function planCraft(
     return { items: next, products: [] };
   }
 
+  const limits = slots.map((_, index) => {
+    const limit = productStackLimit(index);
+    return Number.isSafeInteger(limit) && limit > 0 ? limit : 0;
+  });
   const products: { slotIndex: number; count: number }[] = [];
   let productsRemaining = recipe.productCount;
   for (let index = 0; index < slots.length && productsRemaining > 0; index += 1) {
@@ -78,7 +81,7 @@ export function planCraft(
     if (!stack || !isProductStack(stack, recipe)) {
       continue;
     }
-    const available = slots[index].maxStack(recipe.productId) - stack.count;
+    const available = limits[index] - stack.count;
     if (available <= 0) {
       continue;
     }
@@ -89,11 +92,8 @@ export function planCraft(
   }
 
   for (let index = 0; index < slots.length && productsRemaining > 0; index += 1) {
-    if (next[index] !== null) {
-      continue;
-    }
-    const maxStack = slots[index].maxStack(recipe.productId);
-    if (!Number.isSafeInteger(maxStack) || maxStack <= 0) {
+    const maxStack = limits[index];
+    if (next[index] !== null || maxStack === 0) {
       continue;
     }
     const count = Math.min(productsRemaining, maxStack);
@@ -109,14 +109,18 @@ export function planCraft(
   return productsRemaining === 0 ? { items: next, products } : null;
 }
 
-/** Returns backpack stacks followed by ingredient-only stacks, without changing the slots. */
+/** Returns inventory stacks followed by ingredient-only stacks, without changing the slots. */
 export function craft(
   recipe: InventoryRecipeDefinition,
   slots: readonly InventorySlot[],
   ingredientSlots: readonly ItemSlot[] = [],
 ): InventoryItems | null {
   return (
-    planCraft(recipe, slots, ingredientSlots)?.items.map(stack => {
+    planCraft(
+      recipe,
+      [...slots, ...ingredientSlots],
+      index => slots[index]?.maxStack(recipe.productId) ?? 0,
+    )?.items.map(stack => {
       if (!stack) {
         return null;
       }

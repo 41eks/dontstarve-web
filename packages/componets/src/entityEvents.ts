@@ -39,7 +39,7 @@ export interface EntityEventData {
   };
   /** tool.lua / finiteuses.lua: a depleted tool tells its owner. */
   toolbroke: { readonly tool: { readonly prefab: string; readonly nobrokentoolfx?: boolean } };
-  /** inventory.lua GiveItem: a new item received from the world. */
+  /** inventory.lua GiveItem: a new item received into the inventory. */
   gotnewitem: { readonly item: ItemEntity; readonly slot: SlotAddress };
   /** inventory.lua Equip / Unequip. */
   equip: { readonly item: ItemEntity; readonly eslot: EquipSlot };

@@ -140,11 +140,12 @@ describe('entity-owned backpack containers', () => {
     expect(restored.transfer(body, a, 1)).toBe(true);
     expect(restored.transfer(b, body, 1)).toBe(true);
     expect(
-      restored.craft({ recipeId: 'test', productId: 'log', productCount: 1, ingredients: { log: 1 }, buffered: false }),
+      restored.craft({ recipeId: 'test', productId: 'log', productCount: 2, ingredients: { log: 1 }, buffered: false }),
     ).toBe(true);
     expect(restored.getEntity(firstSlot)!.id).toBe(torch.id);
     expect(restored.getEntity(secondSlot)!.id).toBe(log.id);
-    expect(restored.get(secondSlot)!.count).toBe(2);
+    // GiveItem fills an existing stack in the equipped backpack before using an empty inventory slot.
+    expect(restored.get(secondSlot)!.count).toBe(4);
     inventory.dispose();
     restored.dispose();
   });

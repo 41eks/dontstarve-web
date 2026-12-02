@@ -13,8 +13,10 @@ import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { createInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { pickupDoer } from '../../../tests/fixtures/playerDoer';
-import { ItemEntity } from '@dontstarve-web/inventory';
+import { backpackSlotAddress, equipmentSlotAddress, inventorySlotAddress, ItemEntity } from '@dontstarve-web/inventory';
 import { performPickupAction } from '../../stategraphs/src/pickup';
+import { INVENTORY_RECIPES } from '../../ui/src/categories/shared';
+import { playBuild } from '../src/player_common';
 import { PlaySound } from '../src/sound';
 
 vi.mock('../src/sound', () => ({
@@ -83,6 +85,47 @@ it('plays the prefab pickup sound once when a ground stack is received across sl
     expect(performPickupAction(stinger, player)).toBe(true);
     expect(PlaySound).toHaveBeenCalledTimes(2);
     expect(PlaySound).toHaveBeenLastCalledWith('dontstarve/HUD/collect_resource', undefined);
+  } finally {
+    items.dispose();
+    inventory.dispose();
+  }
+});
+
+it('crafts into the equipped backpack and plays the product sound when the build finishes', async () => {
+  const { instance, model } = await createPlayer();
+  const inventory = createInventoryStore();
+  const items = new ItemWorldFixture(
+    new THREE.Scene(),
+    new THREE.PerspectiveCamera(),
+    undefined,
+    '/dst/data/databundles/images.zip',
+    inventory,
+    '/dst/data/anim',
+    model,
+  );
+  inventory.bindActor(instance);
+  const handoff = vi.fn();
+  try {
+    const first = inventorySlotAddress(0);
+    const body = equipmentSlotAddress('body');
+    expect(inventory.add('backpack', 1)).toBe(true);
+    expect(inventory.transfer(first, body, 1)).toBe(true);
+    const backpack = inventory.getEntity(body)!;
+    const destination = backpackSlotAddress(backpack.id, 0);
+    expect(inventory.add('cutgrass', 4)).toBe(true);
+    expect(inventory.add('log', (inventory.GetNumSlots() - 1) * inventory.getItemSpec('log').maxStack)).toBe(true);
+    vi.mocked(PlaySound).mockClear();
+
+    expect(playBuild(instance, () => inventory.craft(INVENTORY_RECIPES.rope, undefined, handoff))).toBe(true);
+    expect(PlaySound).toHaveBeenCalledExactlyOnceWith('dontstarve/wilson/make_trap', undefined);
+    expect(handoff).not.toHaveBeenCalled();
+    instance.sg.update(1);
+
+    expect(inventory.get(first)).toEqual({ itemId: 'cutgrass', count: 1 });
+    expect(inventory.get(destination)).toEqual({ itemId: 'rope', count: 1 });
+    expect(handoff).toHaveBeenCalledExactlyOnceWith([{ itemId: 'rope', delta: 1, slot: destination }]);
+    expect(PlaySound).toHaveBeenCalledTimes(2);
+    expect(PlaySound).toHaveBeenLastCalledWith('aqol/new_test/cloth', undefined);
   } finally {
     items.dispose();
     inventory.dispose();

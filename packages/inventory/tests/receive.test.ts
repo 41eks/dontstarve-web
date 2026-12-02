@@ -115,9 +115,14 @@ it('reports crafted products in freed ingredient slots and preserves the selecte
 it('emits no receipts for buffered builds, failed recipes or ordinary slot transfers', () => {
   const inventory = store([{ itemId: 'cutgrass', count: 3 }, null]);
   const receive = vi.fn();
+  const actor = playerEntity();
+  const gotNewItem = vi.fn();
+  inventory.bindActor(actor);
+  actor.ListenForEvent('gotnewitem', gotNewItem);
   const recipe = { recipeId: 'rope', productId: 'rope', productCount: 1, ingredients: { cutgrass: 3 }, buffered: true };
   expect(inventory.craft(recipe, undefined, receive)).toBe(true);
   expect(inventory.craft(recipe, undefined, receive)).toBe(false);
   expect(inventory.craft({ ...recipe, buffered: false }, undefined, receive)).toBe(false);
   expect(receive).not.toHaveBeenCalled();
+  expect(gotNewItem).not.toHaveBeenCalled();
 });

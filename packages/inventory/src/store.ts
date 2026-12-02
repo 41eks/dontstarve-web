@@ -1312,13 +1312,22 @@ export class InventoryStore {
       return false;
     }
     const inventorySlots = this.inventorySlots();
-    const ingredientSlots = this.accessibleMaterialSlots().filter(({ slot }) => !(slot instanceof InventorySlot));
-    const slots = [...inventorySlots, ...ingredientSlots];
+    const otherMaterialSlots = this.accessibleMaterialSlots().filter(({ slot }) => !(slot instanceof InventorySlot));
+    const slots = [...inventorySlots, ...otherMaterialSlots];
     const current = slots.map(({ slot }) => slot.get());
+    const destinations = new Set(this.receptionSlots());
+    const spec = this.itemSpecs.get(recipe.productId);
     const result = planCraft(
       skinId === undefined ? recipe : { ...recipe, productSkinId: skinId },
-      inventorySlots.map(({ slot }) => slot),
-      ingredientSlots.map(({ slot }) => slot),
+      slots.map(({ slot }) => slot),
+      index => {
+        const registration = slots[index];
+        const { slot } = registration;
+        if (!spec || !destinations.has(registration) || !this.acceptsItem(slot, spec, recipe.productId)) {
+          return 0;
+        }
+        return Math.min(spec.maxStack, slot.maxStack?.(recipe.productId) ?? spec.maxStack);
+      },
     );
     if (!result) {
       return false;
@@ -1340,11 +1349,18 @@ export class InventoryStore {
       this.bufferedBuilds.set(recipe.recipeId, skinId ?? recipe.productSkinId);
     }
     this.notify(changed, changedEquipmentKinds(changed));
-    if (result.products.length) {
+    const firstProduct = result.products[0];
+    if (firstProduct) {
+      // builder.lua DoBuild gives the newly crafted item through Inventory:GiveItem.
+      const { address, slot } = slots[firstProduct.slotIndex];
+      const item = slot.getEntity();
+      if (item) {
+        this.actor.PushEvent('gotnewitem', { item, slot: cloneAddress(address) });
+      }
       const productSkinId = skinId ?? recipe.productSkinId;
       onReceived?.(
         result.products.map(({ slotIndex, count }) => ({
-          slot: cloneAddress(inventorySlots[slotIndex].address),
+          slot: cloneAddress(slots[slotIndex].address),
           itemId: recipe.productId,
           ...(productSkinId === undefined ? {} : { skinId: productSkinId }),
           delta: count,
