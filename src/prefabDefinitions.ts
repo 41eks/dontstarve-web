@@ -174,7 +174,7 @@ import { saplingRegistration, SAPLING_REGROW_TIME } from '@dontstarve-web/prefab
 import { pondRegistration } from '@dontstarve-web/prefab/pond';
 import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
 import { tumbleweedRegistration } from '@dontstarve-web/prefab/tumbleweed';
-import { hotspringRegistration } from '@dontstarve-web/prefab/hotspring';
+import { HOTSPRING_WORK, hotspringRegistration } from '@dontstarve-web/prefab/hotspring';
 import { lavaPondRegistration } from '@dontstarve-web/prefab/lava_pond';
 import { portalRegistration } from '@dontstarve-web/prefab/portal';
 import { nightmareGrowthRegistration } from '@dontstarve-web/prefab/nightmaregrowth';
@@ -1687,11 +1687,11 @@ const WORLD_PREFAB_DEFINITIONS = {
   ]),
   lavaPondRocks: describePrefabs(lavaPondRegistration.families.lavaPondRocks, empty, ['scorched_rock.zip']),
   tumbleweeds: describePrefabs(tumbleweedRegistration.families.tumbleweeds, empty),
-  hotsprings: describePrefabs(hotspringRegistration.families.hotsprings, componentParser({ keys: ['hotspring'] }), [
-    'crater_pool.zip',
-    'crater_steam.zip',
-    'slow_steam.zip',
-  ]),
+  hotsprings: describePrefabs(
+    hotspringRegistration.families.hotsprings,
+    componentParser({ keys: ['hotspring', 'workable'], workLeft: HOTSPRING_WORK }),
+    ['crater_pool.zip', 'crater_steam.zip', 'slow_steam.zip'],
+  ),
   nightmareGrowths: describePrefabs(
     nightmareGrowthRegistration.families.nightmareGrowths,
     componentParser({ keys: ['nightmareGrowth'] }),

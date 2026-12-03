@@ -1126,6 +1126,31 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
   },
+  // hotspring.lua → turnoftides.fev sounddefs 201 (refill), 202 (glassify), 10 (small_splash) and 203 (bathbomb).
+  'turnoftides/common/together/water/hotspring/refill': {
+    bank: 'turnoftides',
+    streams: [505, 506, 507],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'turnoftides/common/together/water/hotspring/glassify': {
+    bank: 'turnoftides',
+    streams: [493, 494, 495, 496],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'turnoftides/common/together/water/hotspring/small_splash': {
+    bank: 'turnoftides',
+    streams: [279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'turnoftides/common/together/water/hotspring/bathbomb': {
+    bank: 'turnoftides',
+    streams: [497, 498, 499, 500, 501],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
   'dontstarve/common/together/moondial/full_LP': {
     bank: 'together',
     streams: [1329],

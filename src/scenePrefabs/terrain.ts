@@ -116,11 +116,13 @@ export function registerLavaPonds(target: ScenePrefabTarget, { worldState }: Sce
 
 export function registerHotsprings(
   target: ScenePrefabTarget,
-  { worldState, worldFx }: ScenePrefabInputs<'worldState' | 'worldFx'>,
+  { worldState, worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, hotspringRegistration, {
     scheduler: worldState.scheduler,
     fx: worldFx,
+    spawnGroundItem: groundItems.spawnGroundItem,
+    getWatchWorldContent: worldState.getWatchWorldContent,
   });
 }
 

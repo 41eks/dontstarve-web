@@ -568,7 +568,17 @@
       "ran": false
     },
     {
-      "dynamic": "picked_anim",
+      "clip": "picked",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/rock_avocado_bush.lua",
+      "line": 171,
+      "within": "onpickedfn",
+      "ran": false
+    },
+    {
+      "clip": "crumble",
       "kind": "play",
       "loop": "omitted",
       "target": "inst",

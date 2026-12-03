@@ -1,8 +1,10 @@
+local scenario = ...
 local operations = {}
 local proxies = {}
 local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
 local engine_callbacks, float_settings, item_skins = {}, {}, {}
 local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {}
+local world_watchers = {}
 local vector3
 local next_entity = 0
 local lunar_hail_workable = false
@@ -95,7 +97,7 @@ local component_methods = {
     locomotor = { "SetTriggersCreep" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
     inspectable = {},
-    workable = { "SetWorkAction", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback" },
+    workable = { "SetWorkAction", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable" },
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" },
     propagator = { "SetOnFlashPoint" },
@@ -134,7 +136,18 @@ local component_methods = {
     spawner = { "Configure", "CancelSpawning" },
     worldsettingstimer = { "AddTimer" },
     timer = {},
+    -- hotspring.lua.
+    heater = { "SetThermics" },
+    bathbombable = { "SetOnBathBombedFn" },
+    watersource = {},
+    bathingpool = { "SetRadius", "SetOnStartBeingOccupiedBy", "SetOnStopBeingOccupiedBy" },
 }
+
+-- With scenario.taskHandles, DoTaskInTime and DoPeriodicTask return a handle whose Cancel is recorded. The other
+-- profiles' recordings keep the nil they were written with.
+local function task_handle(entity)
+    return scenario.taskHandles and proxy(entity, "task", {}, recorded_methods(entity, "task", { "Cancel" })) or nil
+end
 
 local function create_entity()
     next_entity = next_entity + 1
@@ -143,9 +156,19 @@ local function create_entity()
     -- inst.GUID: the recorded entity id, so a skin init_fn passing it can be matched to its entity.
     local fields = { components = components, GUID = entity }
     local methods = recorded_methods(entity, "inst", {
-        "WatchWorldState", "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove",
+        "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove",
     })
 
+    methods.WatchWorldState = function(_, name, callback)
+        record(entity, "inst", "call", "WatchWorldState", name, callback)
+        local watchers = world_watchers[entity] or {}
+        watchers[name] = callback
+        world_watchers[entity] = watchers
+    end
+    methods.StopWatchingWorldState = function(_, name, callback)
+        record(entity, "inst", "call", "StopWatchingWorldState", name, callback)
+        world_watchers[entity][name] = nil
+    end
     methods.PushEvent = function(_, name, data)
         record(entity, "inst", "call", "PushEvent", name, data)
     end
@@ -160,6 +183,7 @@ local function create_entity()
     methods.DoPeriodicTask = function(_, period, callback, initialdelay)
         record(entity, "inst", "call", "DoPeriodicTask", period, callback, initialdelay)
         periodic_callbacks[entity] = callback
+        return task_handle(entity)
     end
     engine_callbacks[methods.Remove] = "inst.Remove"
     methods.DoTaskInTime = function(_, seconds, callback, ...)
@@ -171,6 +195,7 @@ local function create_entity()
         next_tasks[entity] = task
         tasks[seconds] = at_time
         task_callbacks[entity] = tasks
+        return task_handle(entity)
     end
     methods.GetPosition = function() return vector3(0, 0, 0) end
     methods.RemoveComponent = function(_, name)
@@ -194,7 +219,7 @@ local function create_entity()
         record(entity, "inst", "call", "HasTag", tag)
         return tags[tag] == true
     end
-    methods.AddComponent = function(_, name)
+    methods.AddComponent = function(self, name)
         local names = assert(component_methods[name], "unsupported component: " .. name)
         record(entity, "inst", "call", "AddComponent", name)
         local target = "components." .. name
@@ -239,6 +264,39 @@ local function create_entity()
                     settings[#settings + 1] = { setter, table.pack(...) }
                 end
             end
+        elseif name == "bathbombable" then
+            -- components/bathbombable.lua: prefab callbacks read its two state fields.
+            local state, onbathbombed = { can_be_bathbombed = true, is_bathbombed = false }, nil
+            component_calls.SetOnBathBombedFn = function(_, callback)
+                record(entity, target, "call", "SetOnBathBombedFn", callback)
+                onbathbombed = callback
+            end
+            component_calls.DisableBathBombing = function()
+                record(entity, target, "call", "DisableBathBombing")
+                state.can_be_bathbombed, state.is_bathbombed = false, false
+            end
+            component_calls.Reset = function()
+                record(entity, target, "call", "Reset")
+                state.can_be_bathbombed, state.is_bathbombed = true, false
+            end
+            -- The prefab's OnLoad and the sandbox both call it, so the call itself is not recorded.
+            component_calls.OnBathBombed = function()
+                state.can_be_bathbombed, state.is_bathbombed = false, true
+                onbathbombed(components[name].inst)
+            end
+            state.inst = self
+            components[name] = proxy(entity, target, state, component_calls)
+        elseif name == "bathingpool" then
+            -- No occupant can be recorded: entering a pool runs the player stategraph.
+            component_calls.ForEachOccupant = function(_, callback, ...)
+                record(entity, target, "call", "ForEachOccupant", callback, ...)
+            end
+            local radius
+            component_calls.SetRadius = function(_, value)
+                record(entity, target, "call", "SetRadius", value)
+                radius = value
+            end
+            component_calls.GetRadius = function() return radius end
         elseif name == "burnable" then
             component_calls.Extinguish = function() record(entity, target, "call", "Extinguish") end
         elseif name == "lunarhailbuildup" then
@@ -267,7 +325,7 @@ local function create_entity()
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
-            "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetFloatParams",
+            "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar" },
         DynamicShadow = { "SetSize" },
@@ -329,8 +387,11 @@ return {
     sendEvent = function(inst, name, source, data)
         assert(event_callbacks[proxies[inst].entity][name], name)(source, data)
     end,
-    runWorkCallback = function(inst, setter, worker)
-        assert(work_callbacks[proxies[inst].entity][setter], setter)(inst, worker)
+    runWorkCallback = function(inst, setter, worker, ...)
+        assert(work_callbacks[proxies[inst].entity][setter], setter)(inst, worker, ...)
+    end,
+    runWorldWatcher = function(inst, name, value)
+        assert(world_watchers[proxies[inst].entity][name], name)(inst, value)
     end,
     initSkin = function(inst, skin, equipped_scenario)
         if equipped_scenario then

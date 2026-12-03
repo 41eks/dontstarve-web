@@ -259,11 +259,22 @@ export function scanClipPlays(source, file, range, { domains = {}, readSource } 
   const wrappers = findWrappers(source, chunk);
   const evaluator = new LuaEvaluator(source, chunk, { domains });
   const top = evaluator.scope(chunk, new Map());
+  // The enclosing function's locals; its parameters, which its callers pass, are UNKNOWN.
+  const scopes = new Map([[undefined, top]]);
+  const scopeOf = within => {
+    if (!scopes.has(within)) {
+      const unknown = within.parameters.map(() => [UNKNOWN]);
+      scopes.set(within, evaluator.scope(within, evaluator.bind(within, unknown, top)));
+    }
+    return scopes.get(within);
+  };
   const plays = [];
   const inRange = node => !range || (node.loc.start.line >= range.startLine && node.loc.end.line <= range.endLine);
   const push = (node, within, entry, clip) => {
     const at = { file, line: node.loc.start.line, within: functionName(source, within, names) };
-    plays.push(...playsOf(evaluator.evaluate(clip, top), clip ? text(source, clip) : 'nil', { ...entry, ...at }));
+    plays.push(
+      ...playsOf(evaluator.evaluate(clip, scopeOf(within)), clip ? text(source, clip) : 'nil', { ...entry, ...at }),
+    );
   };
   walk(chunk, (node, within) => {
     if (node.type !== 'CallExpression' || !inRange(node)) {

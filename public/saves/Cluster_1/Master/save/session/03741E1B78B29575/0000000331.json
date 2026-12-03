@@ -804281,7 +804281,10 @@
             "rotationY": 0
           },
           "components": {
-            "hotspring": {}
+            "hotspring": {},
+            "workable": {
+              "workleft": 0
+            }
           }
         },
         {
@@ -804295,7 +804298,10 @@
             "rotationY": 0
           },
           "components": {
-            "hotspring": {}
+            "hotspring": {},
+            "workable": {
+              "workleft": 6
+            }
           }
         },
         {
@@ -804309,7 +804315,10 @@
             "rotationY": 0
           },
           "components": {
-            "hotspring": {}
+            "hotspring": {},
+            "workable": {
+              "workleft": 6
+            }
           }
         },
         {
@@ -804323,7 +804332,10 @@
             "rotationY": 0
           },
           "components": {
-            "hotspring": {}
+            "hotspring": {},
+            "workable": {
+              "workleft": 6
+            }
           }
         },
         {
@@ -804337,7 +804349,10 @@
             "rotationY": 0
           },
           "components": {
-            "hotspring": {}
+            "hotspring": {},
+            "workable": {
+              "workleft": 6
+            }
           }
         },
         {
@@ -804351,7 +804366,10 @@
             "rotationY": 0
           },
           "components": {
-            "hotspring": {}
+            "hotspring": {},
+            "workable": {
+              "workleft": 6
+            }
           }
         },
         {
@@ -804365,7 +804383,10 @@
             "rotationY": 0
           },
           "components": {
-            "hotspring": {}
+            "hotspring": {},
+            "workable": {
+              "workleft": 6
+            }
           }
         },
         {
@@ -804379,7 +804400,10 @@
             "rotationY": 0
           },
           "components": {
-            "hotspring": {}
+            "hotspring": {},
+            "workable": {
+              "workleft": 6
+            }
           }
         },
         {
@@ -804393,7 +804417,10 @@
             "rotationY": 0
           },
           "components": {
-            "hotspring": {}
+            "hotspring": {},
+            "workable": {
+              "workleft": 6
+            }
           }
         }
       ],

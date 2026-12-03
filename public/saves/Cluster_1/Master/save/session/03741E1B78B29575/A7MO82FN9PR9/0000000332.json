@@ -82,7 +82,11 @@
         "8": {
           "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_7",
           "prefab": "bonestew",
-          "components": {}
+          "components": {
+            "perishable": {
+              "time": 2814.7355611482
+            }
+          }
         },
         "9": {
           "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_8",

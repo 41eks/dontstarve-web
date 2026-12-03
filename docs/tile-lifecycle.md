@@ -18,7 +18,7 @@
 
 返回值支持 `awake()`、`get()`、`value`。memo 由缓存持有；同一个 tile signal 的多个消费者共享 memo，不能由某个消费者提前释放。`getWatchWorldContent` 的 `{ tile }` 门控约定该 signal 为消费者私有，其清理函数会释放世界输入监听和对应 memo；直接查询的私有 tracker 可由拥有者在永久移除时释放 memo，或交给世界统一释放。`WorldState.dispose()` 调用 `DisposeTileStates(playerPosition)` 统一释放全部 memo、排队的管理器 effect 和位置监听，再释放首个玩家位置 memo。显式调用某个 tile memo 的 `dispose()` 会将它从缓存移除，下次查询重新创建；某半径的最后一个 memo 释放时回收对应网格，整个缓存的最后一个 memo 释放时解除位置桥接。重复查询不增加引用计数，重复释放无影响。普通管理器 effect 按现有微任务调度，位置写入后的派生结果在后续宏任务观察；尚未接入帧阶段、缓冲圈和实体生命周期。
 
-[hotspring.ts](../packages/prefab/src/hotspring.ts) 复用实例 transform 的共享活动区；显示与静态碰撞体各自持有引用，并通过私有 `watchSignal` 驱动活动集合和 Cannon 模拟集合。inactive 时 `PrefabDisplay` 释放 visual 并摘下根节点，实例、heater、bathbombable、逻辑 timer 和存档状态保留；唤醒后复用根节点重建 visual，不重播生成或投入沐浴球动作。蒸汽 FX 由独立实体和 display 管理。永久移除释放监听及活动区引用，最后一个使用者退出时释放 memo。未注入查询或查询返回 `undefined` 时保持 active。
+[hotspring.ts](../packages/prefab/src/hotspring.ts) 复用实例 transform 的共享活动区；显示与静态碰撞体各自持有引用，并通过私有 `watchSignal` 驱动活动集合和 Cannon 模拟集合。inactive 时 `PrefabDisplay` 释放 visual 并摘下根节点，实例、heater、bathbombable、逻辑 timer 和存档状态保留；唤醒后复用根节点重建 visual，不重播生成或投入沐浴球动作。月圆结晶和待注满任务影响存档，休眠时照常运行。蒸汽 FX 由独立实体和 display 管理。永久移除释放监听及活动区引用，最后一个使用者退出时释放 memo。未注入查询或查询返回 `undefined` 时保持 active。
 
 [localLighting.ts](../packages/display/src/localLighting.ts) 由场景注入所属世界的 `tickingarea`，GPU 光照贴图与 CPU `sampleLightLevel()` 共用活动过滤。按光源的世界坐标查找 tile，同格所有光源共用一个私有 `watchSignal` 活动视图；移动或带父节点的子光源按当前世界位置查新格子。区域外或存档地图范围外的光源跳过叠加、衰减计算及光照贴图范围扩张，但不删除光源设置；玩家返回后恢复贡献。按 tile 的查询缓存保留到光照系统显式释放，同时清理私有监听和对应 memo；没有注入查询的独立场景保持不门控。
 

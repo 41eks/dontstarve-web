@@ -224,6 +224,52 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 local Floater = env.require("components/floater")
                 recorder.runFloater(entity, Floater(entity))
             end
+            -- Ordered steps for a prefab whose callbacks depend on each other's state. Each step has one of: `call`, an
+            -- instance function and its arguments; `component`, a component method and its arguments; `watch`, a world
+            -- state and its new value; `work`, a workable callback and the work left; `periodic`; `task`, the newest
+            -- one-shot task; `populating`; `returns`, a component field function whose result is
+            -- recorded; `save`, OnSave's recorded data.
+            if scenario.spawnStubs then
+                recorder.setPrefabResolver(function(name)
+                    for _, stub in ipairs(scenario.spawnStubs) do
+                        if name:find(stub) == 1 then
+                            local spawned = env.CreateEntity()
+                            spawned.entity:AddTransform()
+                            return spawned
+                        end
+                    end
+                    error("SpawnPrefab without a stub: " .. name)
+                end)
+            end
+            for _, step in ipairs(scenario.steps or {}) do
+                if step.call then
+                    entity[step.call[1]](entity, table.unpack(step.call, 2))
+                elseif step.component then
+                    local component = entity.components[step.component[1]]
+                    component[step.component[2]](component, table.unpack(step.component, 3))
+                elseif step.watch then
+                    env.TheWorld.state[step.watch[1]] = step.watch[2]
+                    recorder.runWorldWatcher(entity, step.watch[1], step.watch[2])
+                elseif step.work then
+                    recorder.runWorkCallback(entity, step.work[1], { components = {} }, step.work[2])
+                elseif step.periodic then
+                    recorder.runPeriodicTask(entity)
+                elseif step.task then
+                    recorder.runNextTask(entity)
+                elseif step.populating ~= nil then
+                    env.POPULATING = step.populating
+                elseif step.returns then
+                    local name, field = step.returns[1], step.returns[2]
+                    local callback = entity.components[name][field]
+                    recorder.recordReturn(entity, "components." .. name, field, callback, callback(entity))
+                elseif step.save then
+                    local data = {}
+                    entity.OnSave(entity, data)
+                    recorder.recordReturn(entity, "inst", "OnSave", entity.OnSave, data)
+                else
+                    error("unknown step")
+                end
+            end
             for _, attack in ipairs(scenario.attacks or {}) do
                 local target = attack.valid ~= nil and {
                     IsValid = function() return attack.valid end,

@@ -142,7 +142,7 @@ export async function recordPrefab(
       lua.global.set('extraStubs', stubs);
       lua.global.set('prefabFiles', prefabFiles);
       const { result, lines, entered } = lua.doStringSync(`
-        local recorder = assert(load(recorderSource, "@recorder.lua"))()
+        local recorder = assert(load(recorderSource, "@recorder.lua"))(scenario)
         local record = assert(load(sandboxSource, "@sandbox.lua"))()
         -- Coverage of the prefab file: a line hook for executed lines, a call hook for entered functions.
         local target, lines, entered = "@" .. prefabFile, {}, {}

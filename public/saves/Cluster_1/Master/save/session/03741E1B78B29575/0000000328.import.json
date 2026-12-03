@@ -115657,13 +115657,6 @@
         ]
       },
       {
-        "path": "inventory.items.7",
-        "prefab": "bananajuice",
-        "components": [
-          "perishable"
-        ]
-      },
-      {
         "path": "inventory.items.11",
         "prefab": "beef_bell",
         "components": [
