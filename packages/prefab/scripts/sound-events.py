@@ -7,8 +7,10 @@ Each entry `'<project>/<event>'` takes from `<project>.fev` (fev-events.py --pro
   fadeOut        the event's fade-out in seconds, which stop() fades over (omitted at 0)
   spawn          on the entry or the layer whose bank and streams are the sounddef's waveforms: the sounddef's spawn
                  time and maximum spawned sounds, when it spawns
+  playMode       when declared on a layer, check its mode and ordered streams against the FEV playlist
 
---check exits 1 when an entry differs; --write rewrites the differing fields, then run prettier on sound.ts. Entries
+--check exits 1 when an entry differs; --write rewrites event parameters, then run prettier on sound.ts. Fix a
+reported playlist difference in the sound declaration. Entries
 whose event is missing from the FEV, or a spawning sounddef no layer matches, are reported and left alone.
 """
 import argparse
@@ -64,7 +66,7 @@ def layers(value):
         bank = re.search(r"bank: '([^']+)'", own)
         streams = re.search(r'streams: \[([^\]]*)\]', own)
         if bank and streams:
-            result.append((start, end, bank[1], frozenset(int(s) for s in streams[1].split(',') if s.strip())))
+            result.append((start, end, bank[1], tuple(int(s) for s in streams[1].split(',') if s.strip())))
     return result
 
 
@@ -104,7 +106,20 @@ def expected(path, events, props):
         'pitchOctaves': p['pitch_octaves'],
         'fadeOut': p['fade_out_ms'] / 1000,
         'spawns': spawns,
+        'playlists': [
+            (mode, tuple((bank, index + 1) for _, bank, index, _ in files))
+            for (_, files), mode in zip(events[project][event], p['play_modes'], strict=True)
+        ],
     }
+
+
+def playlist_differences(value, want):
+    """Check layers whose FEV play mode has been ported, including the order of their streams."""
+    for start, end, bank, streams in layers(value):
+        obj = value[start:end] if start else re.sub(r'layers: \[.*\]', 'layers: []', value, flags=re.S)
+        mode = re.search(r"playMode: '([^']+)'", obj)
+        if mode and (mode[1], tuple((bank, stream) for stream in streams)) not in want['playlists']:
+            yield f"{bank} streams {list(streams)} with playMode {mode[1]} do not match any ordered FEV playlist"
 
 
 def update(value, want):
@@ -163,6 +178,7 @@ def main():
     text = SOUND_TS.read_text()
     events, props = {}, {}
     changed = []
+    invalid_playlists = False
     out = text
     for path, (start, end) in sorted(entries(text).items(), key=lambda item: -item[1][0]):
         want = expected(path, events, props)
@@ -176,14 +192,17 @@ def main():
             print(f'{path}: {d}; left alone')
         diffs = [d for d in diffs if d not in unmatched]
         if diffs:
-            changed.append((path, diffs))
             out = out[:start] + new + out[end:]
+        playlist_diffs = list(playlist_differences(value, want))
+        invalid_playlists |= bool(playlist_diffs)
+        if diffs or playlist_diffs:
+            changed.append((path, diffs + playlist_diffs))
     for path, diffs in sorted(changed):
         print(f'{path}: ' + '; '.join(diffs))
     print(f'{len(changed)} of {len(entries(text))} entries differ from their FEV events')
     if args.write:
         SOUND_TS.write_text(out)
-    elif changed:
+    if invalid_playlists or (changed and not args.write):
         sys.exit(1)
 
 

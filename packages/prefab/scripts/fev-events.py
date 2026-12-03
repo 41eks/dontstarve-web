@@ -8,6 +8,13 @@ vgmstream-cli -s is file_index + 1.
 Usage: fev-events.py <file.fev> <event-path|substring>... [--substring] [--properties|--json]
 """
 import json, struct, sys
+
+# FMOD Designer sound definition play modes, stored as a little-endian u32.
+PLAY_MODES = {
+    0: 'sequential', 1: 'random', 2: 'randomNoRepeat', 3: 'sequentialEventRestart',
+    4: 'shuffle', 5: 'programmerSelected', 6: 'shuffleGlobal', 7: 'sequentialGlobal',
+}
+
 class R:
     def __init__(s, d): s.d=d; s.p=0
     def seek(s, n):
@@ -66,11 +73,11 @@ def parse(path, event_properties=False):
             for _ in range(v): ev()
             stack_idx.pop()
     n=f.u32()
-    # Each sounddef property record: spawn time min / max in ms (offsets 4 / 8) and maximum spawned sounds (offset 12).
-    spawns=[struct.unpack_from('<3I', f.d, f.p + 74 * i + 4) for i in range(n)]
-    f.skip(74*n); nd=f.u32(); defs=[]; def_spawns=[]
+    # Each sounddef property record: play mode (0), spawn delay in ms (4 / 8), maximum spawned sounds (12).
+    sounddef_properties=[struct.unpack_from('<4I', f.d, f.p + 74 * i) for i in range(n)]
+    f.skip(74*n); nd=f.u32(); defs=[]; def_properties=[]
     for _ in range(nd):
-        ni=f.u32(); def_spawns.append(spawns[f.u32()]); nw=f.u32(); files=[]
+        ni=f.u32(); def_properties.append(sounddef_properties[f.u32()]); nw=f.u32(); files=[]
         for _ in range(nw):
             t=f.u32(); f.u32()
             if t==0:
@@ -90,7 +97,8 @@ def parse(path, event_properties=False):
     if event_properties:
         return {'/'.join(strs[i] for i in p): {
             **properties[tuple(p)],
-            'spawn': [dict(zip(('min_ms', 'max_ms', 'max_spawned'), def_spawns[d])) for d in r if d < len(defs)],
+            'play_modes': [PLAY_MODES.get(def_properties[d][0], def_properties[d][0]) for d in r if d < len(defs)],
+            'spawn': [dict(zip(('min_ms', 'max_ms', 'max_spawned'), def_properties[d][1:])) for d in r if d < len(defs)],
         } for p,r in events}
     return {'/'.join(strs[i] for i in p):[(d,defs[d]) for d in r if d<len(defs)] for p,r in events}
 def json_events(path, queries, substring):
@@ -103,9 +111,10 @@ def json_events(path, queries, substring):
             continue
         p = properties[key]
         definitions = []
-        for (definition, files), spawn in zip(events[key], p['spawn'], strict=True):
+        for (definition, files), spawn, play_mode in zip(events[key], p['spawn'], p['play_modes'], strict=True):
             definitions.append({
                 'id': definition,
+                'playMode': play_mode,
                 'spawn': {
                     'minSeconds': spawn['min_ms'] / 1000,
                     'maxSeconds': spawn['max_ms'] / 1000,

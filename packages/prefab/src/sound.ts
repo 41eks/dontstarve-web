@@ -1459,11 +1459,11 @@ const sounds = {
     volume: 0.3162277638912201,
   },
   // SGwilson.lua play_flute → dontstarve.fev wilson/flute_LP → sounddef 88 → wilson ReedFlute_1..7 (file_index 80–86).
-  // Each ReedFlute sample is one note. Sounddef 88 spawns a note every 340–400 ms, at most 5 at once, until
-  // play_flute's KillSound at frame 85 stops the event over its 400 ms fade-out: the melody.
+  // Sounddef 88 plays the notes in playlist order, with a 340–400 ms spawn interval and at most 5 at once.
   'dontstarve/wilson/flute_LP': {
     bank: 'wilson',
     streams: [81, 82, 83, 84, 85, 86, 87],
+    playMode: 'sequential',
     loop: false,
     volume: 0.3162277638912201,
     fadeOut: 0.4,
@@ -1631,12 +1631,6 @@ function evaluateEnvelope(points: Envelope, x: number): number {
   return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
 }
 
-function soundLayers(path: SoundEventPath): string[][] {
-  const event = sounds[path];
-  const layers = [event, ...('layers' in event ? event.layers : [])];
-  return layers.map(layer => layer.streams.map(stream => `${layer.bank}.fsb-${stream}.wav`));
-}
-
 /** A sounddef's spawn time and maximum spawned sounds (`fev-events.py --properties`). */
 interface SoundSpawn {
   readonly minSeconds: number;
@@ -1644,11 +1638,20 @@ interface SoundSpawn {
   readonly maxSpawned: number;
 }
 
-/** Each layer's sounddef spawn settings, the event's own first; undefined where the sounddef plays once. */
-function soundSpawns(path: SoundEventPath): readonly (SoundSpawn | undefined)[] {
+interface SoundLayer {
+  readonly bank: string;
+  readonly streams: readonly number[];
+  readonly playMode?: 'sequential';
+  readonly spawn?: SoundSpawn;
+}
+
+function soundLayers(path: SoundEventPath): readonly SoundLayer[] {
   const event = sounds[path];
-  const layers: readonly object[] = [event, ...('layers' in event ? event.layers : [])];
-  return layers.map(layer => ('spawn' in layer ? (layer.spawn as SoundSpawn) : undefined));
+  return [event, ...('layers' in event ? event.layers : [])];
+}
+
+function soundFiles(layer: SoundLayer): string[] {
+  return layer.streams.map(stream => `${layer.bank}.fsb-${stream}.wav`);
 }
 
 function loadSound(filename: string, audio: AudioContext): Promise<AudioBuffer> {
@@ -1682,7 +1685,7 @@ export async function PreloadSounds(...paths: SoundEventPath[]): Promise<void> {
   }
   await Promise.all(
     paths
-      .flatMap(path => soundLayers(path).flat())
+      .flatMap(path => soundLayers(path).flatMap(soundFiles))
       .map(filename =>
         loadSound(filename, audio).catch((error: unknown) => {
           if (audio === context) {
@@ -1701,9 +1704,20 @@ export function PrewarmSounds(): Promise<void> {
 /** Optional ground position enables distance attenuation; all sounds use the overall volume multiplier. */
 export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offsetSeconds = 0): SoundHandle {
   const audio = getContext();
-  const filenames = soundLayers(path).map(files =>
-    files.length === 1 ? files[0] : files[Math.floor(Math.random() * files.length)],
-  );
+  const layers = soundLayers(path);
+  const filesByLayer = layers.map(soundFiles);
+  const nextIndex = layers.map(() => 0);
+  function selectFile(layerIndex: number): string {
+    const files = filesByLayer[layerIndex];
+    if (layers[layerIndex].playMode === 'sequential') {
+      const index = nextIndex[layerIndex];
+      // FMOD Sequential holds the final playlist entry once the sequence is exhausted.
+      nextIndex[layerIndex] = Math.min(index + 1, files.length - 1);
+      return files[index];
+    }
+    return files.length === 1 ? files[0] : files[Math.floor(Math.random() * files.length)];
+  }
+  const filenames = layers.map((_, index) => selectFile(index));
   const sources = new Set<AudioBufferSourceNode>();
   const layerGains: GainNode[] = [];
   const envelopes = intensityEnvelopes(path);
@@ -1719,7 +1733,7 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
    * maximum are sounding; at the maximum, the next interval starts when one of them ends. Such an event lasts until it
    * is stopped.
    */
-  const spawns = soundSpawns(path);
+  const spawns = layers.map(layer => layer.spawn);
   const spawning = spawns.some(Boolean);
   const spawnTimers = new Set<ReturnType<typeof setTimeout>>();
   const layerSources = filenames.map(() => new Set<AudioBufferSourceNode>());
@@ -1856,10 +1870,8 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
         });
     }
   };
-  const layers = soundLayers(path);
   const scheduleSpawn = (layerIndex: number) => {
-    const spawn = spawns[layerIndex]!,
-      files = layers[layerIndex];
+    const spawn = spawns[layerIndex]!;
     const delay = spawn.minSeconds + Math.random() * (spawn.maxSeconds - spawn.minSeconds);
     const timer = setTimeout(() => {
       spawnTimers.delete(timer);
@@ -1867,7 +1879,7 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
         return;
       }
       if (layerSources[layerIndex].size < spawn.maxSpawned) {
-        play(files[Math.floor(Math.random() * files.length)], layerIndex);
+        play(selectFile(layerIndex), layerIndex);
         scheduleSpawn(layerIndex);
       } else {
         waiting.add(layerIndex);
