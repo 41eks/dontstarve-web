@@ -1,5 +1,6 @@
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { BeefaloInstance } from '../../prefab/src/beefalo';
+import type { BEEFALO_CONFIG } from '../../prefab/src/generated/beefalo.schema';
 import { EventHandler, FRAMES, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
 
 /** SGBeefalo.lua and commonstates.lua: states used by the passive wild adult. */
@@ -21,6 +22,9 @@ export type BeefaloStateName =
   | 'alert'
   | 'actual_alert';
 
+/** The clips of beefalo.lua's bank. */
+type BeefaloClip = keyof typeof BEEFALO_CONFIG.clips;
+
 export interface BeefaloStateInst {
   readonly entity: Pick<BeefaloInstance, 'SoundEmitter' | 'sounds' | 'didalertnoise'>;
   readonly locomotor: {
@@ -32,10 +36,10 @@ export interface BeefaloStateInst {
   readonly hunger?: { GetPercent(): number };
   hairGrowthPending(): boolean;
   growHair(): void;
-  playAnimation(name: string, loop?: boolean): void;
-  pushAnimation(name: string, loop?: boolean): void;
+  playAnimation(name: BeefaloClip, loop?: boolean): void;
+  pushAnimation(name: BeefaloClip, loop?: boolean): void;
   getCurrentAnimationLength(): number;
-  isCurrentAnimation(name: string): boolean;
+  isCurrentAnimation(name: BeefaloClip): boolean;
   random(): number;
 }
 

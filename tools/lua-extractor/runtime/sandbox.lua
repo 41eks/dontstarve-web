@@ -281,6 +281,8 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     -- `field`: a component field's callback and its arguments.
                     local callback, value = recorder.runComponentField(entity, table.unpack(step.field))
                     recorder.recordReturn(entity, "components." .. step.field[1], step.field[2], callback, value)
+                elseif step.set then
+                    recorder.setComponentField(entity, table.unpack(step.set))
                 elseif step.occupied ~= nil then
                     recorder.setOccupied(step.occupied)
                 elseif step.event then

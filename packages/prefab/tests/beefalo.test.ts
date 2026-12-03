@@ -27,6 +27,7 @@ import { FRAMES } from '../../stategraphs/src/stategraph';
 import { ArchiveSpriteAssets, createArchiveSprite } from '../../animation/src/archiveSprite';
 import { smallHash } from '../../animation/src/animationAssets';
 import { COLLISION } from '../../componets/src/physicsState';
+import { BEEFALO_CONFIG } from '../src/generated/beefalo.schema';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { updateSceneMatrices } from '../../animation/src/matrixUpdates';
@@ -509,6 +510,26 @@ describe('wild beefalo behavior', () => {
 });
 
 describe('beefalo health', () => {
+  it('declares its Lua clip, bank, tags and inspectable status, without an aura while wild', () => {
+    const s = setup();
+    try {
+      expect(s.inst.sprite.currentAnimation).toBe(BEEFALO_CONFIG.initialClip);
+      expect(BEEFALO_ART.bank).toBe(BEEFALO_CONFIG.bank);
+      for (const tag of ['beefalo', 'animal', 'largecreature', 'bearded', 'has_beard']) {
+        expect(s.inst.hasTag(tag)).toBe(true);
+      }
+      // Only a domesticated pudgy beefalo adds sanityaura, and domestication is not ported.
+      expect(s.inst.components.sanityaura).toBeUndefined();
+      const status = () => s.inst.components.inspectable!.getstatus!(s.inst);
+      expect(status()).toBeUndefined();
+      s.inst.components.beard.SetBits(0);
+      expect(status()).toBe('NAKED');
+      expect(s.inst.hasTag('has_beard')).toBe(false);
+    } finally {
+      s.dispose();
+    }
+  });
+
   it('has the source maximum and regenerates BEEFALO_HEALTH_REGEN every ten seconds up to it', () => {
     const s = setup();
     const { health } = s.inst.components;

@@ -52,7 +52,7 @@ export const archiveName = path => path.slice('anim/'.length);
 
 /** The facings Transform's last face mode on the entity needs: 1 without one. */
 export function facings(recording, entity = recording.entity) {
-  const modes = { SetNoFaced: 1, SetFourFaced: 4, SetEightFaced: 8 };
+  const modes = { SetNoFaced: 1, SetFourFaced: 4, SetSixFaced: 6, SetEightFaced: 8 };
   const change = recording.operations.findLast(
     op => op.entity === entity && op.target === 'Transform' && Object.hasOwn(modes, op.name),
   );
@@ -97,6 +97,7 @@ export function hammerWorkable(recording, prefab) {
 const PROPAGATOR_PRESETS = {
   small: { damagerange: 2, ranges: { flashpoint: [5, 5], propagaterange: [3, 2], heatoutput: [3, 2] } },
   medium: { damagerange: 3, ranges: { flashpoint: [15, 10], propagaterange: [5, 2], heatoutput: [5, 3.5] } },
+  large: { damagerange: 3, ranges: { flashpoint: [45, 10], propagaterange: [6, 2], heatoutput: [6, 3.5] } },
 };
 
 /**

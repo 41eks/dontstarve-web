@@ -17,8 +17,8 @@ import { Beard, type BeardSave } from '../../componets/src/beard';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Sleeper } from '../../componets/src/sleeper';
+import { Inspectable } from '../../componets/src/inspectable';
 import { Health } from '../../componets/src/health';
-import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
 import type { LocoMotorPathfinder } from '../../componets/src/locomotor';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { KnownLocations } from '../../componets/src/knownlocations';
@@ -28,39 +28,41 @@ import type { FaceEntityInst } from '../../brains/src/behaviours/faceentity';
 import type { BrainEntity, BrainWorld } from '../../brains/src/types';
 import { BeefaloStateGraph, type BeefaloStateName } from '../../stategraphs/src/SGBeefalo';
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
+import {
+  BEEFALO_CONFIG as CONFIG,
+  type CanShaveTest as CanShaveTestFn,
+  type CanSpawnPoop as CanSpawnPoopFn,
+  type GetStatus as GetStatusFn,
+  type OnResetBeard as OnResetBeardFn,
+} from './generated/beefalo.schema';
 import type { EntityPersistData } from './saveRecord';
 import { animationLengths } from './animationTimings';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 
-export const BEEFALO_ID = 'beefalo' as const;
+export const BEEFALO_ID = CONFIG.prefab;
 
-/** beefalo.lua sounds used by the wild adult stategraph. */
-const sounds = {
-  walk: 'dontstarve/beefalo/walk',
-  grunt: 'dontstarve/beefalo/grunt',
-  curious: 'dontstarve/beefalo/curious',
-  sleep: 'dontstarve/beefalo/sleep',
-} as const;
+/** inst.sounds. */
+const { sounds } = CONFIG;
 
 /** beefalo.lua, beefalobrain.lua and SGBeefalo.lua; distances use this world's scale. */
 export const BEEFALO_BEHAVIOR = {
-  radius: 0.5 * WORLD_SCALE,
-  walkSpeed: 1 * WORLD_SCALE,
+  radius: CONFIG.physics.radius * WORLD_SCALE,
+  walkSpeed: CONFIG.walkspeed * WORLD_SCALE,
   wanderDay: 20 * WORLD_SCALE,
   wanderNight: 5 * WORLD_SCALE,
   faceDistance: 4 * WORLD_SCALE,
   keepFaceDistance: 6 * WORLD_SCALE,
-  poopMinSeconds: 40,
-  poopMaxSeconds: 100,
-  poopSpacing: 8 * WORLD_SCALE,
-  poopDensityRadius: 20 * WORLD_SCALE,
+  poopMinSeconds: CONFIG.periodicspawner.randomTimes[0],
+  poopMaxSeconds: CONFIG.periodicspawner.randomTimes[0] + CONFIG.periodicspawner.randomTimes[1],
+  poopSpacing: CONFIG.periodicspawner.minimumSpacing * WORLD_SCALE,
+  poopDensityRadius: CONFIG.periodicspawner.density[0] * WORLD_SCALE,
 } as const;
 
 /** TUNING.BEEFALO_BEARD_BITS / BEEFALO_HAIR_GROWTH_DAYS. */
-export const BEEFALO_BEARD_BITS = 3;
-export const BEEFALO_HAIR_GROWTH_DAYS = 3;
-export const BEEFALO_PRIZE = 'beefalowool';
+export const BEEFALO_BEARD_BITS = CONFIG.beard.bits;
+export const BEEFALO_HAIR_GROWTH_DAYS = CONFIG.beard.growthDays;
+export const BEEFALO_PRIZE = CONFIG.beard.prize;
 
 export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldContent'> {
   scheduler: GameTimeScheduler;
@@ -103,10 +105,7 @@ type BeefaloComponents = PrefabComponents & {
   health: Health;
 };
 
-/** tuning.lua BEEFALO_HEALTH (500 * 2, harder for multiplayer), BEEFALO_HEALTH_REGEN and BEEFALO_HEALTH_REGEN_PERIOD. */
-export const BEEFALO_HEALTH = 500 * 2;
-const BEEFALO_HEALTH_REGEN_PERIOD = 10;
-const BEEFALO_HEALTH_REGEN = (BEEFALO_HEALTH / (TOTAL_DAY_TIME * 3)) * BEEFALO_HEALTH_REGEN_PERIOD;
+export const BEEFALO_HEALTH = CONFIG.health.max;
 
 /** The source banks the stategraph's clips come from, first match wins, as the sprite factory merges them. */
 const BEEFALO_BANKS = ['beefalo_basic.zip', 'beefalo_actions.zip', 'beefalo_actions_domestic.zip'] as const;
@@ -133,7 +132,7 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
   declare brain: BeefaloBrain | undefined;
 
   constructor(scheduler: GameTimeScheduler) {
-    super(BEEFALO_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
+    super(BEEFALO_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
     this.animstate = new AnimState(scheduler, BEEFALO_CLIP_LENGTHS, event => this.PushEvent(event));
   }
 
@@ -171,17 +170,30 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
 }
 
 /** OnResetBeard; brushable, domestication and skins are not ported. has_beard and the shaved build follow the beard's hairy memo. */
-function OnResetBeard(inst: BeefaloInstance): void {
+const OnResetBeard: OnResetBeardFn = inst => {
   if (inst.components.sleeper.IsAsleep()) {
     inst.stategraph.sg.statemem.continuesleeping = true;
   }
   inst.stategraph.goToState('shaved');
-}
+};
 
-/** CanShaveTest; health and the beef bell owner are not ported. */
-function CanShaveTest(inst: BeefaloInstance): { ok: true } | { ok: false; reason?: string } {
+/** CanShaveTest; the beef bell owner is not ported. */
+const CanShaveTest: CanShaveTestFn = inst => {
+  if (inst.components.health.IsDead()) {
+    return { ok: false };
+  }
   return inst.components.sleeper.IsAsleep() ? { ok: true } : { ok: false, reason: 'AWAKEBEEFALO' };
-}
+};
+
+/** GetStatus; the bell's leader and domestication are not ported. */
+const GetStatus: GetStatusFn = inst =>
+  inst.components.health.IsDead() ? 'DEAD' : inst.components.beard.bits.value === 0 ? 'NAKED' : undefined;
+
+/** CanSpawnPoop; hitching and riding are not ported. */
+const CanSpawnPoop: CanSpawnPoopFn = inst => !inst.components.health.IsDead();
+
+/** The pristine tags of components that are not ported: their actions would find no component behind them. */
+const UNPORTED_TAGS: readonly string[] = ['trader', 'herdmember', 'saddleable', 'domesticatable', 'saltlicker'];
 
 /** OnShaved: ApplyBuildOverrides, which the hairy memo below performs for the shaved build. */
 function OnShaved(): void {}
@@ -252,8 +264,10 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   inst.AddSoundEmitter();
   inst.sounds = sounds;
   inst.BindScheduler(scheduler);
-  for (const tag of ['beefalo', 'animal', 'largecreature', 'bearded']) {
-    inst.addTag(tag);
+  for (const tag of CONFIG.tags) {
+    if (!UNPORTED_TAGS.includes(tag)) {
+      inst.addTag(tag);
+    }
   }
   inst.setRotation(0);
 
@@ -263,13 +277,13 @@ function fn(world: BeefaloWorld): BeefaloInstance {
     spawnPrize: (prefab, count, point) => world.spawnPrize(prefab, count, new THREE.Vector3(point.x, point.y, point.z)),
   });
   beard.SetBits(BEEFALO_BEARD_BITS);
-  beard.SetDaysGrowth(BEEFALO_HAIR_GROWTH_DAYS + 1);
+  beard.SetDaysGrowth(CONFIG.beard.daysgrowth);
   beard.onreset = () => OnResetBeard(inst);
-  beard.canshavetest = () => CanShaveTest(inst);
+  beard.canshavetest = () => CanShaveTest(inst, undefined);
   beard.prize = BEEFALO_PRIZE;
   beard.AddCallback(0, OnShaved);
   beard.AddCallback(BEEFALO_HAIR_GROWTH_DAYS, () => OnHairGrowth(inst));
-  // AddTag("has_beard") in fn, RemoveTag in OnResetBeard and OnLoadPostPass, and ApplyBuildOverrides' shaved build: both
+  // RemoveTag("has_beard") in OnResetBeard and OnLoadPostPass, and ApplyBuildOverrides' shaved build: both
   // follow whether the beard has bits.
   inst.onRemove(
     createRenderEffect(() => {
@@ -287,7 +301,9 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   const health = addComponent(inst, 'health', Health, undefined, scheduler);
   health.SetMaxHealth(BEEFALO_HEALTH);
   health.nofadeout = true;
-  health.StartRegen(BEEFALO_HEALTH_REGEN, BEEFALO_HEALTH_REGEN_PERIOD);
+  health.StartRegen(CONFIG.health.regen, CONFIG.health.period);
+
+  addComponent(inst, 'inspectable', Inspectable).getstatus = (_inst, viewer) => GetStatus(inst, viewer);
 
   addComponent(inst, 'knownlocations', KnownLocations);
 
@@ -297,6 +313,9 @@ function fn(world: BeefaloWorld): BeefaloInstance {
     PeriodicSpawner,
     scheduler,
     () => {
+      if (!CanSpawnPoop(inst)) {
+        return { spawned: false };
+      }
       // SetPrefab("poop"): it drops a body length behind the beefalo.
       const heading = THREE.MathUtils.degToRad(inst.transform.rotation);
       const position = inst.position
@@ -309,8 +328,8 @@ function fn(world: BeefaloWorld): BeefaloInstance {
     random,
     () => world.getPoopPositions(),
   );
-  periodicspawner.SetRandomTimes(40, 60);
-  periodicspawner.SetDensityInRange(BEEFALO_BEHAVIOR.poopDensityRadius, 2);
+  periodicspawner.SetRandomTimes(...CONFIG.periodicspawner.randomTimes);
+  periodicspawner.SetDensityInRange(BEEFALO_BEHAVIOR.poopDensityRadius, CONFIG.periodicspawner.density[1]);
   periodicspawner.SetMinimumSpacing(BEEFALO_BEHAVIOR.poopSpacing);
   periodicspawner.Start();
 
@@ -319,10 +338,10 @@ function fn(world: BeefaloWorld): BeefaloInstance {
     pathfinder: world.pathfinder,
   });
   locomotor.walkspeed = BEEFALO_BEHAVIOR.walkSpeed;
-  locomotor.runspeed = 7 * WORLD_SCALE;
+  locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random);
-  sleeper.SetResistance(3);
+  sleeper.SetResistance(CONFIG.sleepResistance);
 
   // The drawn sprite follows the logical clip at once.
   let shownAnimation = inst.animstate.animation.value;
@@ -390,8 +409,8 @@ function OnUpdate(inst: BeefaloInstance, world: BeefaloWorld, dt: number): void 
 }
 
 /** AnimState:SetBuild names; the shaved build replaces the whole hairy build while hair regrows. */
-export const BEEFALO_BUILD = 'beefalo_build.zip';
-export const BEEFALO_SHAVED_BUILD = 'beefalo_shaved_build.zip';
+export const BEEFALO_BUILD = CONFIG.build;
+export const BEEFALO_SHAVED_BUILD = CONFIG.shavedBuild;
 /**
  * beefalo.lua SetBank("beefalo") over its basic, actions and domestic ANIM archives, with both builds it switches
  * between, and Hide("HEAT"). Its six faces are the clips' facings, mirrored for the left-hand ones.
@@ -400,8 +419,8 @@ export const BEEFALO_ART = {
   animationArchive: BEEFALO_BANKS[0],
   extraAnimationArchives: BEEFALO_BANKS.slice(1),
   buildArchives: [BEEFALO_BUILD, BEEFALO_SHAVED_BUILD],
-  bank: 'beefalo',
-  hiddenLayers: ['HEAT'],
+  bank: CONFIG.bank,
+  hiddenLayers: [...CONFIG.hiddenLayers],
 };
 
 /** The Prefab beefalo.lua returns, drawn from its shared archive over its hairy and shaved builds. */
@@ -418,8 +437,11 @@ export function beefaloPrefabs(
         return inst;
       },
       assets: BEEFALO_ART,
-      // MakeCharacterPhysics(inst, 100, .5)
-      physics: { make: (inst, radius) => MakeCharacterPhysics(inst, 100, radius), radius: 0.5 },
+      // MakeCharacterPhysics
+      physics: {
+        make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
+        radius: CONFIG.physics.radius,
+      },
       onSpawned: inst => {
         // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
         inst.setRotation(inst.transform.rotation);

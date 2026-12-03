@@ -1,6 +1,6 @@
 local scenario = ...
 local operations = {}
-local proxies = {}
+local proxies, proxy_values = {}, {}
 local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
 local engine_callbacks, float_settings, item_skins = {}, {}, {}
 local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {}
@@ -78,7 +78,7 @@ local function proxy(entity, target, values, methods)
             values[key] = value
         end,
     })
-    proxies[object] = { kind = "reference", entity = entity, target = target }
+    proxies[object], proxy_values[object] = { kind = "reference", entity = entity, target = target }, values
     return object
 end
 
@@ -107,9 +107,9 @@ local component_methods = {
     roseinspectable = { "SetOnResidueActivated", "SetForcedInduceCooldownOnActivate" },
     sittable = {},
     savedrotation = {},
-    health = { "SetMaxHealth", "SetInvincible", "Kill" },
+    health = { "SetMaxHealth", "SetInvincible", "Kill", "StartRegen", "SetPercent" },
     playerprox = { "SetDist", "SetOnPlayerNear", "SetOnPlayerFar", "SetPlayerAliveMode" },
-    combat = { "SetOnHit" },
+    combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget" },
     teleporter = { "SetEnabled" },
     pickable = {},
     witherable = {},
@@ -144,7 +144,31 @@ local component_methods = {
     -- birdcage.lua.
     occupiable = {},
     shelf = { "SetOnShelfItem", "SetOnTakeItem", "PutItemOnShelf" },
-    sleeper = { "SetSleepTest", "SetWakeTest", "WakeUp" },
+    sleeper = { "SetSleepTest", "SetWakeTest", "WakeUp", "SetResistance" },
+    -- beefalo.lua.
+    planardamage = {},
+    beard = { "EnableGrowth" },
+    brushable = { "SetOnBrushed", "SetBrushable" },
+    eater = { "SetDiet", "SetAbsorptionModifiers", "SetOnEatFn" },
+    knownlocations = { "RememberLocation", "ForgetLocation" },
+    leader = {},
+    follower = { "SetLeader", "DisableLeashing" },
+    periodicspawner = { "SetPrefab", "SetRandomTimes", "SetDensityInRange", "SetMinimumSpacing", "SetSpawnTestFn", "SetOnSpawnFn", "Start", "TrySpawn" },
+    rideable = { "SetRequiredObedience", "SetCustomRiderTest", "SetSaddleable", "SetShouldSave", "Buck" },
+    hunger = { "SetMax", "SetRate", "SetPercent", "SetOverrideStarveFn", "Pause" },
+    domesticatable = { "SetDomesticationTrigger", "SetMinObedience", "DeltaDomestication", "DeltaObedience", "DeltaTendency", "TryBecomeDomesticated", "PauseDomesticationDecay" },
+    freezable = { "SetShatterFXLevel", "SetResistance", "AddShatterFX" },
+    saltlicker = { "SetUp" },
+    herdmember = { "Enable" },
+    uniqueid = {},
+    beefalometrics = {},
+    drownable = {},
+    skinner_beefalo = { "ClearAllClothing" },
+    named = { "SetName" },
+    writeable = { "SetDefaultWriteable", "SetAutomaticDescriptionEnabled", "SetWriteableDistance", "SetOnWrittenFn", "SetOnWritingEndedFn" },
+    hitchable = { "Unhitch" },
+    colourtweener = { "StartTween" },
+    markable_proxy = {},
     -- nightlight.lua.
     fueled = { "SetSections", "SetTakeFuelFn", "SetUpdateFn", "SetSectionCallback" },
     -- hotspring.lua.
@@ -331,6 +355,11 @@ local function create_entity()
                     settings[#settings + 1] = { setter, table.pack(...) }
                 end
             end
+        elseif name == "beard" then
+            component_calls.AddCallback = function(_, days, callback)
+                record(entity, target, "call", "AddCallback", days, callback)
+                component_callbacks[target .. ".AddCallback" .. days .. entity] = callback
+            end
         elseif name == "occupiable" then
             component_calls.GetOccupant = function() return occupied and occupant_inst() or nil end
             component_calls.IsOccupied = function() return occupied == true end
@@ -458,7 +487,8 @@ local function create_entity()
             component_calls.AliveModes = { AliveOnly = "AliveOnly" }
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
-            or name == "shelf" or name == "trader" or name == "sleeper" then
+            or name == "shelf" or name == "trader" or name == "sleeper"
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)
@@ -468,7 +498,14 @@ local function create_entity()
                 end
             end
         end
+        for method, value in pairs(scenario.queries and scenario.queries[name] or {}) do
+            if value == "nil" then value = nil end
+            component_calls[method] = function() return value end
+        end
         local component = components[name] or proxy(entity, target, {}, component_calls)
+        for field, value in pairs(scenario.componentFields and scenario.componentFields[name] or {}) do
+            proxy_values[component][field] = value
+        end
         components[name] = component
         return component
     end
@@ -480,7 +517,7 @@ local function create_entity()
 
     local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep" })
     local engine_objects = {
-        Transform = { "SetNoFaced", "SetFourFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation" },
+        Transform = { "SetNoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation" },
         AnimState = {
             "SetBank", "SetBuild", "PlayAnimation", "PushAnimation", "SetLightOverride",
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
@@ -489,7 +526,7 @@ local function create_entity()
             "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
             "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom",
         },
-        MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar" },
+        MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled" },
         DynamicShadow = { "SetSize" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
         Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetDontRemoveOnSleep", "Teleport" },
@@ -532,6 +569,11 @@ local function create_entity()
             fields[name] = object
             return object
         end
+    end
+    if scenario.stategraph then
+        local sg_methods = recorded_methods(entity, "sg", { "GoToState" })
+        sg_methods.HasStateTag = function() return false end
+        fields.sg = proxy(entity, "sg", { statemem = proxy(entity, "sg.statemem", {}, {}) }, sg_methods)
     end
     fields.entity = proxy(entity, "entity", {}, engine_methods)
     local inst = proxy(entity, "inst", fields, methods)
@@ -608,6 +650,10 @@ return {
         for i = 1, args.n do args[i] = callback_argument(inst, args[i]) end
         local callback = inst.components[name][field]
         return callback, callback(table.unpack(args, 1, args.n))
+    end,
+    -- A component field the callbacks read, set without recording a write.
+    setComponentField = function(inst, name, field, value)
+        proxy_values[inst.components[name]][field] = value
     end,
     setOccupied = function(value)
         occupied = value
