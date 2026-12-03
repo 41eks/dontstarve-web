@@ -115,6 +115,8 @@
 | `talker.fontsize`／`font`／`colour`／`offset` | `Talker` 同名字段 | `sewing_mannequin.ts` | 只保存配置，头顶文字的样式还没用它们 |
 | `inst.components.workable.workleft = n`（直接写字段） | `workable.WriteWorkLeft(n)` | `moon_fissure.ts` | 不钳制、不改 `workable` 开关；`SetWorkLeft` 至少为 1 |
 | `workable:Destroy(destroyer)` | `workable.Destroy(destroyer)` | `nightmaregrowth.ts` | 以剩余的全部工作量调用 `WorkedBy` |
+| `lootdropper:SetLootSetupFn(fn)` | `lootdropper.SetLootSetupFn(fn)` | `support_pillar.ts` | 每次生成掉落前调用，通常在里面 `SetLoot` |
+| `constructionsite:RemoveMaterial`、`DropAllMaterials` | `constructionsite.RemoveMaterial(prefab, num)`、`DropAllMaterials(drop)` | `support_pillar.ts` | 由 prefab 传入的 `drop` 生成掉落物 |
 | 组件回调（`SetOnFinishCallback` 等） | 同名方法 | `chesspieces.ts` | 回调写在所属 prefab 模块 |
 | `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()` | `tentacle_pillar.ts`、`fence.ts` | `SetTarget` 的事件未移植，清空目标用 `DropTarget()` |
 | `inst.components.sanityaura.aurafn = fn`、`fallofffn = fn` | `SanityAura.aurafn`／`fallofffn` 字段，`GetBaseAura(observer)`／`GetAura(observer)` 按源计算 | `moon_fissure.ts` | 光环值随状态变化用 `aurafn`，固定值用 `aura`；`max_distsq` 和 `distsq` 用 DST 单位。玩家的 `Sanity.OnUpdate` 每帧汇总 20 单位内的光环；同 `SetBaseAuraName` 只算一次；骑乘坐骑的光环未移植 |

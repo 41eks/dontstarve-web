@@ -16,8 +16,8 @@ export interface ConstructionSiteInst {
 /**
  * components/constructionsite.lua: the materials held, the enabled flag, the construction prefab and OnSave / OnLoad.
  * Not ported: the builder and ForceStopConstruction's constructionbuilder (a nil builder makes it a no-op here),
- * OnStartConstruction / OnStopConstruction / OnConstruct and their callbacks, AddMaterial / RemoveMaterial /
- * DropAllMaterials, IsComplete / ForceCompletion and the replica's slot counts.
+ * OnStartConstruction / OnStopConstruction / OnConstruct and their callbacks, AddMaterial, IsComplete /
+ * ForceCompletion and the replica's slot counts.
  */
 export class ConstructionSite {
   private readonly inst: ConstructionSiteInst;
@@ -51,6 +51,27 @@ export class ConstructionSite {
 
   GetSlotCount(slot: number): number {
     return this.GetMaterialCount(CONSTRUCTION_PLANS[this.inst.prefab]?.[slot - 1]?.type);
+  }
+
+  /** RemoveMaterial: the amount removed. */
+  RemoveMaterial(prefab: string, num = 1): number {
+    const material = this.materials.get(prefab);
+    if (!material) {
+      return 0;
+    }
+    const removed = Math.min(num, material.amount);
+    material.amount -= removed;
+    if (material.amount <= 0) {
+      this.materials.delete(prefab);
+    }
+    return removed;
+  }
+
+  /** DropAllMaterials: `drop` spawns each material's items, which splits them into stacks. */
+  DropAllMaterials(drop: (prefab: string, count: number) => void): void {
+    for (const [prefab, { amount }] of [...this.materials]) {
+      drop(prefab, this.RemoveMaterial(prefab, amount));
+    }
   }
 
   OnSave(): ConstructionSiteSave | undefined {

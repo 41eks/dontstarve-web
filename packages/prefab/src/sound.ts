@@ -1126,6 +1126,15 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
   },
+  // support_pillar.lua → meta2.fev sounddefs 22 (collapse) and 23 (quake).
+  'meta2/pillar/pillar_collapse': {
+    bank: 'meta2',
+    streams: [11, 13, 12],
+    loop: false,
+    volume: 0.5011872053146362,
+    pitchOctaves: -0.0416666679084301,
+  },
+  'meta2/pillar/pillar_quake': { bank: 'meta2', streams: [14, 16, 15], loop: false, volume: 0.3162277638912201 },
   // nightlight.lua → dontstarve.fev sounddef 515, and nightlight_flame.lua's 2006 with 2007 and 2008.
   'dontstarve/common/nightmareAddFuel': {
     bank: 'common',

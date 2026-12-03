@@ -5,8 +5,14 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
+import * as sound from '../src/sound';
 import type { EntitySaveRecord } from '../src/saveRecord';
-import { supportPillarPrefabs, SUPPORT_PILLAR_ID, SupportPillarInstance } from '../src/support_pillar';
+import {
+  supportPillarPrefabs,
+  SUPPORT_PILLAR_DEBRIS_ID,
+  SUPPORT_PILLAR_ID,
+  SupportPillarInstance,
+} from '../src/support_pillar';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -14,6 +20,7 @@ import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
+import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -31,7 +38,21 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
     scheduler,
   });
-  const definitions = supportPillarPrefabs();
+  const walls = new Set<string>(),
+    collapses: unknown[] = [],
+    loot: string[] = [];
+  const key = ({ x, z }: { x: number; z: number }) => `${x},${z}`;
+  vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
+  const definitions = supportPillarPrefabs({
+    scheduler,
+    fx: { collapse: (size, _position, material) => void collapses.push([size, material]) },
+    pathfinder: { AddWall: point => void walls.add(key(point)), RemoveWall: point => void walls.delete(key(point)) },
+    spawnGroundItem: ({ itemId, count }) => {
+      loot.push(`${itemId}x${count}`);
+      return undefined;
+    },
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
+  });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.supportPillars);
@@ -47,7 +68,21 @@ function setup(playerPosition = new THREE.Vector3()) {
     displays.dispose();
     scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, dispose };
+  return {
+    scheduler,
+    walls,
+    collapses,
+    loot,
+    scene,
+    awake,
+    prefabs,
+    registry,
+    definitions,
+    spawn,
+    records,
+    requested,
+    dispose,
+  };
 }
 /**
  * Cluster_65's 0000000145 Caves snapshot has four pillars, each `{ reinforced = 5..9, constructionsite = { materials =
@@ -73,7 +108,7 @@ afterEach(() => {
 });
 
 it('loads a saved pillar with the clip, tags, bank and component values MakePillar fn and OnLoad declare', async () => {
-  const { spawn, records, definitions, requested, dispose } = setup();
+  const { scheduler, walls, collapses, loot, prefabs, spawn, records, definitions, requested, dispose } = setup();
   try {
     const saved = importedRecord('dst_04E26ADB66396E8D_support_pillar_id_102571', [4, 0, -8], 40, 9);
     const inst = spawn(saved);
@@ -127,6 +162,36 @@ it('loads a saved pillar with the clip, tags, bank and component values MakePill
     ]).toEqual(['_2', 'idle_2', true, true]);
     await prefabDisplay(inst.transform.model)!.artLoaded();
     expect(requested('support_pillar.zip')).toBe(true);
+    // DoTaskInTime(0, RegisterPathFinding): 4x4 walls around each pillar.
+    scheduler.advance(0);
+    expect(walls.size).toBe(32);
+    expect([inst.nameoverride, partial.nameoverride]).toEqual(['support_pillar_complete', undefined]);
+    // onhit takes a reinforced level first, then one material; a critical hit empties the pillar, which collapses.
+    const player = testPlayer();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    inst.components.workable.WorkedBy(player, 1);
+    expect([inst.reinforced, constructionsite.GetSlotCount(1), clip(inst).name]).toEqual([8, 40, 'idle_hit']);
+    inst.components.workable.WorkedBy(player, 1000);
+    expect([inst.reinforced, constructionsite.GetSlotCount(1), inst.suffix, inst.nameoverride]).toEqual([
+      0,
+      0,
+      '_4',
+      'support_pillar_broken',
+    ]);
+    expect([clip(inst).name, inst.components.workable.CanBeWorked(), loot]).toEqual(['idle_hit_3', false, ['rocksx1']]);
+    expect([...prefabs.instances(SUPPORT_PILLAR_DEBRIS_ID)].map(fx => clip(fx).name)).toEqual(['hit_debris']);
+    // onhammered: the scaffold's cutstone, the materials left and collapse_big; its walls go with it.
+    loot.length = 0;
+    partial.components.workable.WorkedBy(player, 4);
+    partial.components.workable.SetWorkLeft(1);
+    partial.components.workable.SetOnWorkCallback(undefined);
+    partial.components.workable.WorkedBy(player, 1);
+    expect([partial.isRemoved, loot, collapses, walls.size]).toEqual([
+      true,
+      ['cutstonex1', 'rocksx14'],
+      [['big', 'rock']],
+      16,
+    ]);
   } finally {
     dispose();
   }

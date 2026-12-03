@@ -32,6 +32,7 @@ export class LootDropper {
   droprecipeloot = true;
   /** y_speed: the upward fling speed of dropped loot; flinging is not ported. */
   y_speed?: number;
+  private lootsetupfn?: (lootdropper: LootDropper) => void;
   private chanceLootTable?: string;
   private loot: readonly string[] = [];
   private chanceLoot: { prefab: string; chance: number }[] = [];
@@ -55,7 +56,12 @@ export class LootDropper {
   SetLoot(loot: readonly string[]): void {
     this.loot = [...loot];
   }
+  /** SetLootSetupFn: runs before each roll, usually to SetLoot. */
+  SetLootSetupFn(fn: ((lootdropper: LootDropper) => void) | undefined): void {
+    this.lootsetupfn = fn;
+  }
   GenerateLoot(random = Math.random): string[] {
+    this.lootsetupfn?.(this);
     const loot = [
       ...this.chanceLoot.filter(({ chance }) => chance >= 1 || random() <= chance).map(({ prefab }) => prefab),
       ...(sharedLootTables.get(this.chanceLootTable ?? '') ?? [])

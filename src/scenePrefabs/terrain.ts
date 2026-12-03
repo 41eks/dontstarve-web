@@ -19,6 +19,7 @@ import { caveExitRegistration, MASTER_SHARD } from '@dontstarve-web/prefab/cave_
 import type { WorldMigratorShard } from '../../packages/componets/src/worldmigrator';
 import { grottoPoolRegistration } from '@dontstarve-web/prefab/grotto_pool';
 import { pondRegistration } from '@dontstarve-web/prefab/pond';
+import { supportPillarRegistration } from '@dontstarve-web/prefab/support_pillar';
 import { hotspringRegistration } from '@dontstarve-web/prefab/hotspring';
 import { lavaPondRegistration } from '@dontstarve-web/prefab/lava_pond';
 import { wormholeRegistration } from '@dontstarve-web/prefab/wormhole';
@@ -190,6 +191,25 @@ export function registerMastMalbatross(target: ScenePrefabTarget, { worldState }
   registerPrefabFamily(target, mastMalbatrossRegistration, {
     scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
+  });
+}
+
+export function registerSupportPillars(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    worldFx,
+    groundItems,
+    pathfinder,
+  }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems' | 'pathfinder'>,
+) {
+  const { prefabs } = target;
+  registerPrefabFamily(target, supportPillarRegistration, {
+    scheduler: worldState.scheduler,
+    fx: worldFx,
+    pathfinder,
+    spawnGroundItem: groundItems.spawnGroundItem,
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   });
 }
 

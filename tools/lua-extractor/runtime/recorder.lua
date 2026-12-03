@@ -5,7 +5,7 @@ local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
 local engine_callbacks, float_settings, item_skins = {}, {}, {}
 local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {}
 local world_watchers = {}
-local component_callbacks = {}
+local component_callbacks, entity_fields = {}, {}
 local vector3
 local next_entity = 0
 local lunar_hail_workable = false
@@ -94,11 +94,11 @@ local function recorded_methods(entity, target, names)
 end
 
 local component_methods = {
-    lootdropper = { "SetLoot", "SetLootSetupFn", "SetChanceLootTable", "AddChanceLoot", "SpawnLootPrefab", "DropLoot" },
+    lootdropper = { "SetLoot", "SetLootSetupFn", "SetChanceLootTable", "AddChanceLoot", "SpawnLootPrefab", "DropLoot", "SetFlingTarget" },
     locomotor = { "SetTriggersCreep" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
     inspectable = {},
-    workable = { "SetWorkAction", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable" },
+    workable = { "SetWorkAction", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork" },
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" },
     propagator = { "SetOnFlashPoint" },
@@ -138,6 +138,9 @@ local component_methods = {
     worldsettingstimer = { "AddTimer" },
     timer = {},
     sanityaura = {},
+    -- support_pillar.lua.
+    deployhelper = {},
+    constructionsite = { "SetConstructionPrefab", "SetOnConstructedFn", "Enable", "Disable", "ForceStopConstruction", "DropAllMaterials" },
     -- nightlight.lua.
     fueled = { "SetSections", "SetTakeFuelFn", "SetUpdateFn", "SetSectionCallback" },
     -- hotspring.lua.
@@ -160,7 +163,7 @@ local function create_entity()
     -- inst.GUID: the recorded entity id, so a skin init_fn passing it can be matched to its entity.
     local fields = { components = components, GUID = entity }
     local methods = recorded_methods(entity, "inst", {
-        "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial",
+        "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial", "SetPrefabNameOverride",
     })
 
     methods.WatchWorldState = function(_, name, callback)
@@ -190,6 +193,7 @@ local function create_entity()
         return task_handle(entity)
     end
     engine_callbacks[methods.Remove] = "inst.Remove"
+    engine_callbacks[methods.ListenForEvent] = "inst.ListenForEvent"
     methods.DoTaskInTime = function(_, seconds, callback, ...)
         record(entity, "inst", "call", "DoTaskInTime", seconds, callback, ...)
         local tasks = task_callbacks[entity] or {}
@@ -202,6 +206,7 @@ local function create_entity()
         return task_handle(entity)
     end
     methods.IsValid = function() return true end
+    methods.IsAsleep = function() return scenario.asleep == true end
     methods.GetPosition = function() return vector3(0, 0, 0) end
     methods.RemoveComponent = function(_, name)
         record(entity, "inst", "call", "RemoveComponent", name)
@@ -302,6 +307,34 @@ local function create_entity()
                 radius = value
             end
             component_calls.GetRadius = function() return radius end
+        elseif name == "lootdropper" and scenario.lootEntities then
+            component_calls.SpawnLootPrefab = function(_, ...)
+                record(entity, target, "call", "SpawnLootPrefab", ...)
+                next_entity = next_entity + 1
+                local loot = next_entity
+                return proxy(loot, "inst", {
+                    Transform = { GetWorldPosition = function() return 0, 0, 0 end },
+                    Physics = proxy(loot, "Physics", {}, recorded_methods(loot, "Physics", { "Teleport" })),
+                }, {})
+            end
+        elseif name == "constructionsite" then
+            -- components/constructionsite.lua: one material, up to the plan's amount.
+            local materials = {}
+            component_calls.AddMaterial = function(_, material, num)
+                record(entity, target, "call", "AddMaterial", material, num)
+                local held = materials[material] or 0
+                local delta = math.min(num, scenario.planAmount - held)
+                materials[material] = held + delta
+                return num - delta
+            end
+            component_calls.RemoveMaterial = function(_, material, num)
+                record(entity, target, "call", "RemoveMaterial", material, num)
+                num = math.min(num, materials[material] or 0)
+                materials[material] = (materials[material] or 0) - num
+                return num
+            end
+            component_calls.GetMaterialCount = function(_, material) return materials[material] or 0 end
+            component_calls.GetSlotCount = function() return (select(2, next(materials))) or 0 end
         elseif name == "burnable" then
             local burning, light_radius = false, scenario.lightRadius
             component_calls.Extinguish = function()
@@ -347,7 +380,7 @@ local function create_entity()
             -- SetPlayerAliveMode(inst.components.playerprox.AliveModes.AliveOnly): the enum the constructor passes.
             component_calls.AliveModes = { AliveOnly = "AliveOnly" }
         end
-        if name == "fueled" or name == "hauntable" then
+        if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper" then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)
@@ -367,7 +400,7 @@ local function create_entity()
         return child
     end
 
-    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB" })
+    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep" })
     local engine_objects = {
         Transform = { "SetNoFaced", "SetFourFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation" },
         AnimState = {
@@ -375,12 +408,12 @@ local function create_entity()
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
-            "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation",
+            "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar" },
         DynamicShadow = { "SetSize" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
-        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere" },
+        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetDontRemoveOnSleep", "Teleport" },
         SoundEmitter = { "PlaySound" },
         Network = {},
     }
@@ -397,6 +430,15 @@ local function create_entity()
                     rotation = value
                 end
                 methods.GetRotation = function() return rotation end
+            elseif name == "AnimState" then
+                local current
+                methods.PlayAnimation = function(_, ...)
+                    record(entity, name, "call", "PlayAnimation", ...)
+                    current = (...)
+                end
+                methods.IsCurrentAnimation = function(_, clip) return current == clip end
+                methods.GetCurrentAnimationFrame = function() return scenario.currentFrame or 0 end
+                methods.GetBuild = function() return scenario.currentBuild end
             elseif name == "Physics" then
                 -- Obstacle profiles set mass to zero before their callbacks query it.
                 local mass
@@ -412,7 +454,9 @@ local function create_entity()
         end
     end
     fields.entity = proxy(entity, "entity", {}, engine_methods)
-    return proxy(entity, "inst", fields, methods)
+    local inst = proxy(entity, "inst", fields, methods)
+    entity_fields[inst] = fields
+    return inst
 end
 
 local resolve_prefab
@@ -468,11 +512,15 @@ return {
     runWorkCallback = function(inst, setter, worker, ...)
         assert(work_callbacks[proxies[inst].entity][setter], setter)(inst, worker, ...)
     end,
-    -- A callback a component setter took, with `self` in the arguments standing for the entity.
+    -- A callback a component setter took, with `self` in the arguments standing for the entity and `lootdropper` for its lootdropper.
     runComponentCallback = function(inst, name, setter, ...)
         local args = table.pack(...)
         for i = 1, args.n do
             if args[i] == "self" then args[i] = inst end
+            if args[i] == "lootdropper" then
+                local lootdropper = inst.components.lootdropper
+                args[i] = { inst = inst, SetLoot = function(_, loot) lootdropper:SetLoot(loot) end }
+            end
         end
         local key = "components." .. name .. "." .. setter .. proxies[inst].entity
         local callback = assert(component_callbacks[key], key)
@@ -480,6 +528,20 @@ return {
     end,
     observed = function(inst, distance)
         append(proxies[inst].entity, "observer", "call", "IsNear", location(debug.getinfo(3, "Sl")), distance)
+    end,
+    wall = function(name)
+        return function(_, x, y, z) record(0, "Pathfinder", "call", name, x, y, z) end
+    end,
+    globalCall = function(name)
+        return function(...) record(0, "global", "call", name, ...) end
+    end,
+    netVariable = function()
+        local current
+        return proxy(0, "net", {}, {
+            set = function(_, value) current = value end,
+            set_local = function(_, value) current = value end,
+            value = function() return current end,
+        })
     end,
     worldEvent = function(_, name, data)
         record(0, "TheWorld", "call", "PushEvent", name, data)
@@ -527,6 +589,10 @@ return {
         record(0, "global", "call", "SetSharedLootTable", name, loot)
     end,
     createEntity = create_entity,
+    -- The engine names an entity once its fn has returned.
+    setPrefab = function(inst, name)
+        entity_fields[inst].prefab = name
+    end,
     setPrefabResolver = function(resolve)
         resolve_prefab = resolve
     end,

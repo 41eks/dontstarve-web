@@ -80,6 +80,7 @@ import {
   registerWatertreePillars,
   registerOceanTreePillars,
   registerMastMalbatross,
+  registerSupportPillars,
   registerPonds,
   registerNightmareRocks,
 } from './scenePrefabs/terrain';
@@ -92,7 +93,6 @@ import { bernieRegistration } from '@dontstarve-web/prefab/bernie';
 import { statueGlommerRegistration } from '@dontstarve-web/prefab/statueglommer';
 import { oceanVineRegistration } from '@dontstarve-web/prefab/oceanvine';
 import { reedsRegistration } from '@dontstarve-web/prefab/reeds';
-import { supportPillarRegistration } from '@dontstarve-web/prefab/support_pillar';
 import { oasislakeRegistration } from '@dontstarve-web/prefab/oasislake';
 import { beehiveRegistration } from '@dontstarve-web/prefab/beehive';
 import { shadowForgeRegistration } from '@dontstarve-web/prefab/shadow_forge';
@@ -194,7 +194,7 @@ export function registerScenePrefabs(
     getWatchWorldContent: services.worldState.getWatchWorldContent,
   });
   registerMastMalbatross(target, services);
-  registerPrefabFamily(target, supportPillarRegistration);
+  registerSupportPillars(target, services);
   registerPrefabFamily(target, oasislakeRegistration, { scheduler: services.worldState.scheduler });
   registerPrefabFamily(target, beehiveRegistration, {
     scheduler: services.worldState.scheduler,

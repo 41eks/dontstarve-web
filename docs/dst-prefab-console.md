@@ -570,7 +570,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `lichen` | 可生成 | 不能入栏 | `prefabs/lichen.lua` |
 | `reeds` | 可生成 | 不能入栏 | `prefabs/reeds.lua` |
 | `mast_malbatross` | 可生成 | 不能入栏 | `prefabs/mast.lua` |
-| `support_pillar` | 可生成 | 不能入栏 | `prefabs/support_pillar.lua` |
+| `support_pillar` | 可生成 | 不能入栏 | `prefabs/support_pillar.lua`：敲打减加固层和石料、垮塌、锤毁掉落、寻路墙已接入；地震、施工、脚手架未移植 |
 | `shadow_forge` | 可生成 | 不能入栏 | `prefabs/shadow_forge.lua` |
 | `oasislake` | 可生成 | 不能入栏 | `prefabs/oasislake.lua` |
 | `beehive` | 可生成 | 不能入栏 | `prefabs/beehive.lua` |

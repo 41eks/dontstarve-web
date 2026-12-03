@@ -105,7 +105,7 @@ const steps = [
     '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent }',
   ),
   step('terrain', 'registerMastMalbatross'),
-  family('support_pillar', 'supportPillarRegistration'),
+  step('terrain', 'registerSupportPillars'),
   family('oasislake', 'oasislakeRegistration', '{ scheduler: services.worldState.scheduler }'),
   family(
     'beehive',

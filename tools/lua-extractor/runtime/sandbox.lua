@@ -16,9 +16,9 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             MINE = { kind = "symbol", name = "ACTIONS.MINE" },
         },
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
-        TheNet = { IsOnlineMode = function() return scenario.online == true end },
+        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return false end }, net_tinybyte = recorder.netVariable, ErodeAway = recorder.globalCall("ErodeAway"),
         ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities) },
-        TheWorld = setmetatable({ ismastersim = scenario.master, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent } }),
+        TheWorld = setmetatable({ ismastersim = scenario.master, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end } }),
         CreateEntity = recorder.createEntity,
         SetSharedLootTable = recorder.setSharedLootTable,
         Asset = function(kind, path, parameter)
@@ -125,7 +125,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
     for i = 1, definitions.n do
         local prefab = definitions[i]
         if prefab.name == prefab_id then
-            local entity = prefab.fn()
+            local entity = prefab.fn() recorder.setPrefab(entity, prefab.name)
             for _, call in ipairs(scenario.instanceCalls or {}) do
                 local name = call[1]
                 entity[name](entity, table.unpack(call, 2))
@@ -254,7 +254,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     env.TheWorld.state[step.watch[1]] = step.watch[2]
                     recorder.runWorldWatcher(entity, step.watch[1], step.watch[2])
                 elseif step.work then
-                    recorder.runWorkCallback(entity, step.work[1], { components = {} }, step.work[2])
+                    recorder.runWorkCallback(entity, step.work[1], { components = step.locomotor and { locomotor = {} } or {}, GetPosition = function() return env.Vector3(1, 0, 0) end }, step.work[2], step.work[3])
                 elseif step.periodic then
                     recorder.runPeriodicTask(entity)
                 elseif step.task then

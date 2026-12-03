@@ -20,6 +20,7 @@ EVENTS_BY_PREFAB = {
                                        for event in ('refill', 'glassify', 'small_splash', 'bathbomb'))),),
     'nightmaregrowth': (('grotto', ('common/nightmare_growth/crack', 'common/nightmare_growth/grow')),),
     'nightlight': (('dontstarve', ('common/nightmareAddFuel', 'common/nightlight')),),
+    'support_pillar': (('meta2', ('pillar/pillar_collapse', 'pillar/pillar_quake')),),
     # SGwormhole.lua idle: the idle loop and the breath its second sounddef spawns.
     'wormhole': (('dontstarve', ('common/teleportworm/idle',)),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
