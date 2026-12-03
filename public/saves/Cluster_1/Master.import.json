@@ -410,6 +410,7 @@
     "stagehand",
     "wood_chair",
     "sewing_mannequin",
+    "nightlight",
     "rabbithouse",
     "support_pillar",
     "oasislake",
@@ -517,6 +518,7 @@
     "grotto_waterfall_small1",
     "grotto_waterfall_small2",
     "pond",
+    "nightmaregrowth",
     "hotspring",
     "stafflight",
     "staffcoldlight",
@@ -801,6 +803,10 @@
     "sewing_mannequin": {
       "source": 2,
       "imported": 2
+    },
+    "nightlight": {
+      "source": 1,
+      "imported": 1
     },
     "rabbithouse": {
       "source": 0,
@@ -1229,6 +1235,10 @@
     "pond": {
       "source": 27,
       "imported": 27
+    },
+    "nightmaregrowth": {
+      "source": 0,
+      "imported": 0
     },
     "hotspring": {
       "source": 9,
@@ -2323,6 +2333,18 @@
         390,
         0,
         -298.5
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_nightlight_id_116452",
+      "prefab": "nightlight",
+      "sourceIndex": 1,
+      "sourceId": 116452,
+      "sourcePosition": [
+        402,
+        0,
+        -301.5
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },

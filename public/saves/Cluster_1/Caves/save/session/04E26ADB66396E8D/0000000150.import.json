@@ -502,6 +502,7 @@
     "stagehand",
     "wood_chair",
     "sewing_mannequin",
+    "nightlight",
     "rabbithouse",
     "support_pillar",
     "oasislake",
@@ -609,6 +610,7 @@
     "grotto_waterfall_small1",
     "grotto_waterfall_small2",
     "pond",
+    "nightmaregrowth",
     "hotspring",
     "stafflight",
     "staffcoldlight",
@@ -797,6 +799,10 @@
     "sewing_mannequin": {
       "source": 0,
       "imported": 0
+    },
+    "nightlight": {
+      "source": 1,
+      "imported": 1
     },
     "rabbithouse": {
       "source": 52,
@@ -1225,6 +1231,10 @@
     "pond": {
       "source": 4,
       "imported": 4
+    },
+    "nightmaregrowth": {
+      "source": 1,
+      "imported": 1
     },
     "hotspring": {
       "source": 0,
@@ -6511,6 +6521,18 @@
         -548
       ],
       "sourceNode": "AtriumMaze:BG_30:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightlight_id_112647",
+      "prefab": "nightlight",
+      "sourceIndex": 1,
+      "sourceId": 112647,
+      "sourcePosition": [
+        306.5,
+        0,
+        118
+      ],
+      "sourceNode": "CaveExitTask6:BG_4:BGSinkhole"
     },
     {
       "id": "dst_04E26ADB66396E8D_rabbithouse_id_111342",
@@ -79975,6 +79997,18 @@
         -469.22
       ],
       "sourceNode": "GreenForest:5:GreenMushPonds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmaregrowth_id_114699",
+      "prefab": "nightmaregrowth",
+      "sourceIndex": 1,
+      "sourceId": 114699,
+      "sourcePosition": [
+        -533.375,
+        0,
+        -67.427
+      ],
+      "sourceNode": "BlueForest:BG_34:BGBlueMush"
     },
     {
       "id": "dst_04E26ADB66396E8D_staffcoldlight_id_172695",

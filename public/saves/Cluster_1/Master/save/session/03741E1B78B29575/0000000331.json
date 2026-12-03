@@ -699490,6 +699490,25 @@
           }
         }
       ],
+      "nightlight": [
+        {
+          "id": "dst_03741E1B78B29575_nightlight_id_113486",
+          "transform": {
+            "position": [
+              1248.0,
+              0.0,
+              958.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "fueled": {
+              "fuel": 0
+            }
+          }
+        }
+      ],
       "oasislake": [
         {
           "id": "dst_03741E1B78B29575_oasislake_index_000001",

@@ -253571,6 +253571,25 @@
           "components": {}
         }
       ],
+      "nightlight": [
+        {
+          "id": "dst_04E26ADB66396E8D_nightlight_id_112801",
+          "transform": {
+            "position": [
+              967.5,
+              0.0,
+              -414.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "fueled": {
+              "fuel": 0
+            }
+          }
+        }
+      ],
       "rabbithouse": [
         {
           "id": "dst_04E26ADB66396E8D_rabbithouse_id_105332",
@@ -351296,6 +351315,24 @@
                 ]
               }
             ]
+          }
+        }
+      ],
+      "nightmaregrowth": [
+        {
+          "id": "dst_04E26ADB66396E8D_nightmaregrowth_id_100696",
+          "transform": {
+            "position": [
+              -1552.125,
+              0.0,
+              142.281
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "nightmareGrowth": {
+              "crackRotation": 132.03443908691
+            }
           }
         }
       ],
