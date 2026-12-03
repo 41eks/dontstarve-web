@@ -17,7 +17,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
         },
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
         TheNet = { IsOnlineMode = function() return scenario.online == true end },
-        ShakeAllCameras = recorder.shakeAllCameras,
+        ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities) },
         TheWorld = { ismastersim = scenario.master, state = scenario.state or { isfullmoon = scenario.fullMoon } },
         CreateEntity = recorder.createEntity,
         SetSharedLootTable = recorder.setSharedLootTable,
@@ -228,7 +228,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             -- instance function and its arguments; `component`, a component method and its arguments; `watch`, a world
             -- state and its new value; `work`, a workable callback and the work left; `periodic`; `task`, the newest
             -- one-shot task; `populating`; `returns`, a component field function whose result is
-            -- recorded; `save`, OnSave's recorded data.
+            -- recorded (`reader` adds a viewer); `event`, a listener and its data; `save`, OnSave's recorded data.
             if scenario.spawnStubs then
                 recorder.setPrefabResolver(function(name)
                     for _, stub in ipairs(scenario.spawnStubs) do
@@ -237,6 +237,9 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                             spawned.entity:AddTransform()
                             return spawned
                         end
+                    end
+                    for i = 1, definitions.n do
+                        if definitions[i].name == name then return definitions[i].fn() end
                     end
                     error("SpawnPrefab without a stub: " .. name)
                 end)
@@ -261,7 +264,12 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 elseif step.returns then
                     local name, field = step.returns[1], step.returns[2]
                     local callback = entity.components[name][field]
-                    recorder.recordReturn(entity, "components." .. name, field, callback, callback(entity))
+                    local viewer = step.reader ~= nil and {
+                        components = { inventory = { EquipHasTag = function() return step.reader end } },
+                    } or nil
+                    recorder.recordReturn(entity, "components." .. name, field, callback, callback(entity, viewer))
+                elseif step.event then
+                    recorder.sendEvent(entity, step.event[1], entity, step.event[2])
                 elseif step.save then
                     local data = {}
                     entity.OnSave(entity, data)

@@ -142,10 +142,14 @@ export function registerPortals(target: ScenePrefabTarget, { worldState }: Scene
   });
 }
 
-export function registerNightmareGrowths(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
+export function registerNightmareGrowths(
+  target: ScenePrefabTarget,
+  { worldState, worldFx }: ScenePrefabInputs<'worldState' | 'worldFx'>,
+) {
   const { prefabs } = target;
   registerPrefabFamily(target, nightmareGrowthRegistration, {
     scheduler: worldState.scheduler,
+    fx: worldFx,
     spawnPrefab: (prefab, position) => prefabs.spawnAs(NightmareGrowthCrackInstance, prefab, position),
   });
 }

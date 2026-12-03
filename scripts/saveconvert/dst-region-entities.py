@@ -781,6 +781,9 @@ ENTITIES = {
     'grotto_waterfall_small2': grotto_glass(),
     # pond.lua saves plants and the unported frog childspawner and worldsettingstimer. A frozen pond has no plants.
     'pond': entity({'plants': pond_plants, 'childspawner': ignored, 'worldsettingstimer': ignored}),
+    # nightmaregrowth.lua OnSave: the crack's Transform:GetRotation and the assigned story line.
+    'nightmaregrowth': entity({'crack_rotation': number(-180, 360, ('nightmareGrowth', 'crackRotation')),
+                               'storyprogress': integer(1, 5, ('nightmareGrowth', 'storyprogress'))}),
     # hotspring.lua OnSave writes at most one state flag; its MINE workable saves workleft without a maximum.
     'hotspring': entity({**{state: flag(('hotspring', state)) for state in HOTSPRING_STATES},
                          'workable': work_left(6, require_maxwork=True, integer=True, keep=('workable', 'workleft'))},

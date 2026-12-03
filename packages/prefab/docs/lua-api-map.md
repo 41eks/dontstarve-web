@@ -114,6 +114,7 @@
 | `trader.acceptnontradable = true`（`alltrader`） | `trader.acceptsNonTradable = true` | `sewing_mannequin.ts`、`sculptingtable.ts` | 拿着任意物品左键点 `alltrader` 由 `USEITEM.inventoryitem` 给出 `GIVE`；`deleteitemonaccept = false` 时 `AcceptGift` 先 `inventory:GiveItem`（满了就掉在地上）再调用 `onaccept` |
 | `talker.fontsize`／`font`／`colour`／`offset` | `Talker` 同名字段 | `sewing_mannequin.ts` | 只保存配置，头顶文字的样式还没用它们 |
 | `inst.components.workable.workleft = n`（直接写字段） | `workable.WriteWorkLeft(n)` | `moon_fissure.ts` | 不钳制、不改 `workable` 开关；`SetWorkLeft` 至少为 1 |
+| `workable:Destroy(destroyer)` | `workable.Destroy(destroyer)` | `nightmaregrowth.ts` | 以剩余的全部工作量调用 `WorkedBy` |
 | 组件回调（`SetOnFinishCallback` 等） | 同名方法 | `chesspieces.ts` | 回调写在所属 prefab 模块 |
 | `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()` | `tentacle_pillar.ts`、`fence.ts` | `SetTarget` 的事件未移植，清空目标用 `DropTarget()` |
 | `inst.components.sanityaura.aurafn = fn`、`fallofffn = fn` | `SanityAura.aurafn`／`fallofffn` 字段，`GetBaseAura(observer)`／`GetAura(observer)` 按源计算 | `moon_fissure.ts` | 光环值随状态变化用 `aurafn`，固定值用 `aura`；`max_distsq` 和 `distsq` 用 DST 单位。玩家的 `Sanity.OnUpdate` 每帧汇总 20 单位内的光环；同 `SetBaseAuraName` 只算一次；骑乘坐骑的光环未移植 |

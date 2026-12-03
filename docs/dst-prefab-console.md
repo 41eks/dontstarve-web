@@ -562,6 +562,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `atrium_statue` | 可生成 | 不能入栏 | `prefabs/atrium_statue.lua` |
 | `atrium_overgrowth` | 可生成 | 不能入栏 | `prefabs/atrium_overgrowth.lua` |
 | `atrium_rubble` | 可生成 | 不能入栏 | `prefabs/atrium_rubble.lua` |
+| `nightmaregrowth` | 可生成 | 不能入栏 | `prefabs/nightmaregrowth.lua`：sanityaura、碑文 inspectable、下一帧的 SpawnCrack（摧毁周边可工作物）；项目存档 `nightmareGrowth` 的 `crackRotation` 与 `storyprogress`；生成器与 retrofit prefab 未移植 |
 | `ruins_statue_mage` | 可生成 | 不能入栏 | `prefabs/statueruins.lua` |
 | `ruins_statue_mage_nogem` | 可生成 | 不能入栏 | `prefabs/statueruins.lua` |
 | `ruins_statue_head` | 可生成 | 不能入栏 | `prefabs/statueruins.lua` |

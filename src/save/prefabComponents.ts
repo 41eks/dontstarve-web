@@ -12,6 +12,7 @@ import {
 import { FARM_PLOW_DRILLING_DURATION, FARM_PLOW_USES, FARM_PLOW_ITEM_ID } from '@dontstarve-web/prefab/farm_plow';
 import { SCULPTABLE_MATERIALS } from '@dontstarve-web/prefab/sculptingtable';
 import { BIRDCAGE_STARVE_LOOT, CAGE_STATES } from '@dontstarve-web/prefab/birdcage';
+import { NIGHTMAREGROWTH_STORY_LINES } from '@dontstarve-web/prefab/nightmaregrowth';
 import { COOK_POT_ID } from '@dontstarve-web/prefab/cook_pot';
 import { MOLE_ID } from '@dontstarve-web/prefab/mole';
 import { BIRD_IDS, isBirdId } from '@dontstarve-web/prefab/birds';
@@ -674,11 +675,23 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         };
       }
     }
-    if (keys.includes('nightmareGrowth')) {
+    if (keys.includes('nightmareGrowth') && c.nightmareGrowth !== undefined) {
       const componentPath = `${path}.nightmareGrowth`;
-      const growth = object(c.nightmareGrowth, componentPath, ['crackRotation']);
+      const growth = object(c.nightmareGrowth, componentPath, ['crackRotation', 'storyprogress']);
       components.nightmareGrowth = {
-        crackRotation: number(growth.crackRotation, `${componentPath}.crackRotation`, 0, 360),
+        ...(growth.crackRotation === undefined
+          ? {}
+          : { crackRotation: number(growth.crackRotation, `${componentPath}.crackRotation`, -180, 360) }),
+        ...(growth.storyprogress === undefined
+          ? {}
+          : {
+              storyprogress: integer(
+                growth.storyprogress,
+                `${componentPath}.storyprogress`,
+                1,
+                NIGHTMAREGROWTH_STORY_LINES,
+              ),
+            }),
       };
     }
     // savedrotation.lua OnSave: Transform:GetRotation, a heading in (-180, 180], absent at 0.

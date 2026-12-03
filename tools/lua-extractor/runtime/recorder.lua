@@ -136,6 +136,7 @@ local component_methods = {
     spawner = { "Configure", "CancelSpawning" },
     worldsettingstimer = { "AddTimer" },
     timer = {},
+    sanityaura = {},
     -- hotspring.lua.
     heater = { "SetThermics" },
     bathbombable = { "SetOnBathBombedFn" },
@@ -197,6 +198,7 @@ local function create_entity()
         task_callbacks[entity] = tasks
         return task_handle(entity)
     end
+    methods.IsValid = function() return true end
     methods.GetPosition = function() return vector3(0, 0, 0) end
     methods.RemoveComponent = function(_, name)
         record(entity, "inst", "call", "RemoveComponent", name)
@@ -319,13 +321,13 @@ local function create_entity()
 
     local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB" })
     local engine_objects = {
-        Transform = { "SetNoFaced", "SetFourFaced", "SetEightFaced", "SetPosition", "SetScale" },
+        Transform = { "SetNoFaced", "SetFourFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation" },
         AnimState = {
             "SetBank", "SetBuild", "PlayAnimation", "PushAnimation", "SetLightOverride",
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
-            "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams",
+            "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar" },
         DynamicShadow = { "SetSize" },
@@ -341,6 +343,12 @@ local function create_entity()
             local methods = recorded_methods(entity, name, names)
             if name == "Transform" then
                 methods.GetWorldPosition = function() return 0, 0, 0 end
+                local rotation = 0
+                methods.SetRotation = function(_, value)
+                    record(entity, name, "call", "SetRotation", value)
+                    rotation = value
+                end
+                methods.GetRotation = function() return rotation end
             elseif name == "Physics" then
                 -- Obstacle profiles set mass to zero before their callbacks query it.
                 local mass
@@ -365,6 +373,25 @@ return {
     operations = operations,
     setVector3 = function(constructor)
         vector3 = constructor
+    end,
+    -- TheSim:FindEntities answers with the scenario's entities: `workable` says whether each can be worked.
+    findEntities = function(found)
+        return function(_, x, y, z, radius, must, cant, oneof)
+            record(0, "global", "call", "FindEntities", x, y, z, radius, must, cant, oneof)
+            local entities = {}
+            for i, state in ipairs(found or {}) do
+                local target = create_entity()
+                target.entity:AddTransform()
+                target.components.workable = proxy(proxies[target].entity, "components.workable", {}, {
+                    CanBeWorked = function() return state.workable end,
+                    Destroy = function(_, worker)
+                        record(proxies[target].entity, "components.workable", "call", "Destroy", worker)
+                    end,
+                })
+                entities[i] = target
+            end
+            return entities
+        end
     end,
     shakeAllCameras = function(...)
         record(0, "global", "call", "ShakeAllCameras", ...)

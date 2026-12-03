@@ -1126,6 +1126,20 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
   },
+  // nightmaregrowth.lua → grotto.fev sounddefs 80 with 85 (crack) and 82 (grow).
+  'grotto/common/nightmare_growth/crack': {
+    bank: 'grotto_sfx',
+    streams: [501, 505, 502, 503, 504],
+    loop: false,
+    volume: 0.2426610141992569,
+    layers: [{ bank: 'grotto_sfx', streams: [340], spawn: { minSeconds: 0, maxSeconds: 0, maxSpawned: 1 } }],
+  },
+  'grotto/common/nightmare_growth/grow': {
+    bank: 'grotto_sfx',
+    streams: [506, 509, 507, 508],
+    loop: false,
+    volume: 0.2426610141992569,
+  },
   // hotspring.lua → turnoftides.fev sounddefs 201 (refill), 202 (glassify), 10 (small_splash) and 203 (bathbomb).
   'turnoftides/common/together/water/hotspring/refill': {
     bank: 'turnoftides',

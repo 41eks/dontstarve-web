@@ -18,6 +18,7 @@ EVENTS_BY_PREFAB = {
     'atrium_fence': (('dontstarve', ('common/together/atrium/gate_spike', 'common/together/atrium/retract')),),
     'hotspring': (('turnoftides', tuple(f'common/together/water/hotspring/{event}'
                                        for event in ('refill', 'glassify', 'small_splash', 'bathbomb'))),),
+    'nightmaregrowth': (('grotto', ('common/nightmare_growth/crack', 'common/nightmare_growth/grow')),),
     # SGwormhole.lua idle: the idle loop and the breath its second sounddef spawns.
     'wormhole': (('dontstarve', ('common/teleportworm/idle',)),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.

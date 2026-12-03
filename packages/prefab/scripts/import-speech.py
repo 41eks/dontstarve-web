@@ -1,4 +1,4 @@
-"""Build the examine and announce strings from the DST Lua sources: chinese_s.po's STRINGS.CHARACTERS and ARCHIVE_RUNE_STATUE entries."""
+"""Build the examine and announce strings from the DST Lua sources: chinese_s.po's STRINGS.CHARACTERS, ARCHIVE_RUNE_STATUE and NIGHTMARE_OVERGROWTH entries."""
 import argparse
 import json
 from pathlib import Path
@@ -13,7 +13,7 @@ ENTRY = re.compile(r'msgctxt "((?:[^"\\]|\\.)*)"\nmsgid "((?:[^"\\]|\\.)*)"\nmsg
 
 
 def wanted(path):
-    if path[:2] == ['STRINGS', 'ARCHIVE_RUNE_STATUE']:
+    if path[:2] in (['STRINGS', 'ARCHIVE_RUNE_STATUE'], ['STRINGS', 'NIGHTMARE_OVERGROWTH']):
         return path[1:]
     if path[:2] == ['STRINGS', 'CHARACTERS'] and len(path) > 3 and path[2] in CHARACTERS and path[3] in CHARACTER_KEYS:
         return path[1:]

@@ -174,6 +174,12 @@ export class Workable<Inst extends WorkableInst = WorkableInst> implements Deriv
     return true;
   }
 
+  Destroy(destroyer: Worker): void {
+    if (this.CanBeWorked()) {
+      this.WorkedBy(destroyer, this.workleftState.value);
+    }
+  }
+
   SetOnLoadFn(fn: WorkableOnLoadFn<Inst> | undefined): void {
     this.onload = fn;
   }
