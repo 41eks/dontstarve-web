@@ -174,7 +174,7 @@ import { saplingRegistration, SAPLING_REGROW_TIME } from '@dontstarve-web/prefab
 import { pondRegistration } from '@dontstarve-web/prefab/pond';
 import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
 import { tumbleweedRegistration } from '@dontstarve-web/prefab/tumbleweed';
-import { hotspringRegistration } from '@dontstarve-web/prefab/hotspring';
+import { HOTSPRING_WORK, hotspringRegistration } from '@dontstarve-web/prefab/hotspring';
 import { lavaPondRegistration } from '@dontstarve-web/prefab/lava_pond';
 import { portalRegistration } from '@dontstarve-web/prefab/portal';
 import { nightmareGrowthRegistration } from '@dontstarve-web/prefab/nightmaregrowth';
@@ -195,6 +195,7 @@ import { TENT_ID, TENT_USES } from '@dontstarve-web/prefab/tent';
 import { BUILDING_PREFAB_IDS } from './placeableBuilding';
 import { INVENTORY_ITEM_SPECS } from './inventoryItems';
 import type { AnimationArchiveSpec } from '@dontstarve-web/animation/preloadArchives';
+import wholeSkins from '@dontstarve-web/prefab/wholeSkins.json' with { type: 'json' };
 import definitions from '@dontstarve-web/prefab/definitions.json' with { type: 'json' };
 import { componentParser, type PrefabComponentParser } from './save/prefabComponents';
 import { fail } from './save/validation';
@@ -225,6 +226,7 @@ import { FIRE_PIT_ID } from '@dontstarve-web/prefab/firepit';
 
 /** The fields of a saved entity that choose its art, read while the save is scanned before restore. */
 export interface ArchiveSaveRecord {
+  readonly skinname?: string;
   readonly components?: {
     readonly stack?: { readonly skinId?: string; readonly variant?: string };
     readonly rock_type?: import('@dontstarve-web/prefab/rocks').MoonglassRockType;
@@ -327,13 +329,32 @@ function buildingSkins(prefab: string): readonly string[] {
 }
 
 /** definitions.json's building and wall archives, by the prefab a save names. */
-const ARCHIVED_BUILDINGS: Readonly<Partial<Record<string, { archive: string; buildArchive?: string }>>> =
-  definitions.animatedBuildings;
+const ARCHIVED_BUILDINGS: Readonly<
+  Partial<Record<string, { archive: string; buildArchive?: string; skinArchives?: Readonly<Record<string, string>> }>>
+> = definitions.animatedBuildings;
+const WHOLE_SKINS: Readonly<Partial<Record<string, readonly string[]>>> = wholeSkins;
 const ARCHIVED_WALLS: Readonly<Partial<Record<string, { archive: string; buildArchive?: string }>>> = definitions.walls;
-/** Base art only; skins load when applied. definitions.json supplies each archive's bank and build. */
-function buildingArchives(prefab: string): readonly AnimationArchiveSpec[] {
-  const spec = ARCHIVED_BUILDINGS[prefab] ?? ARCHIVED_WALLS[prefab];
-  return spec ? [{ animation: spec.archive, build: spec.buildArchive ?? spec.archive }] : [];
+/**
+ * The builds the records are drawn with: their skins' and the base build, which a skin with every base symbol does not
+ * use. A wall's skins load when applied. definitions.json supplies each archive's bank and build.
+ */
+function buildingArchives(prefab: string, records: readonly ArchiveSaveRecord[]): readonly AnimationArchiveSpec[] {
+  const building = ARCHIVED_BUILDINGS[prefab];
+  const spec = building ?? ARCHIVED_WALLS[prefab];
+  if (!spec) {
+    return [];
+  }
+  const builds = new Set<string>();
+  for (const { skinname } of records) {
+    const skin = skinname === undefined ? undefined : building?.skinArchives?.[skinname];
+    if (skin) {
+      builds.add(skin);
+    }
+    if (!skin || !WHOLE_SKINS[prefab]?.includes(skinname!)) {
+      builds.add(spec.buildArchive ?? spec.archive);
+    }
+  }
+  return [...builds].map(build => ({ animation: spec.archive, build }));
 }
 
 /** An item record's art: its prefab's ground art, for the variant and skin its stack names. */
@@ -1292,13 +1313,13 @@ const WORLD_PREFAB_DEFINITIONS = {
       [FIRE_PIT_ID]: firepit,
       [FENCE_ID]: fence,
     }),
-    {
-      ...mapPrefabs(BUILDING_PREFAB_IDS.prefabIds, buildingArchives),
-      [FENCE_ID]: [
-        { animation: 'fence.zip', build: 'fence.zip' },
-        { animation: 'fence_thin.zip', build: 'fence.zip' },
-      ],
-    },
+    (prefab, records) =>
+      prefab === FENCE_ID
+        ? [
+            { animation: 'fence.zip', build: 'fence.zip' },
+            { animation: 'fence_thin.zip', build: 'fence.zip' },
+          ]
+        : buildingArchives(prefab, records),
     buildingSkins,
   ),
   flowers: describePrefabs(flowerRegistration.families.flowers, componentParser({ keys: ['flower'] }), ['flowers.zip']),
@@ -1666,11 +1687,11 @@ const WORLD_PREFAB_DEFINITIONS = {
   ]),
   lavaPondRocks: describePrefabs(lavaPondRegistration.families.lavaPondRocks, empty, ['scorched_rock.zip']),
   tumbleweeds: describePrefabs(tumbleweedRegistration.families.tumbleweeds, empty),
-  hotsprings: describePrefabs(hotspringRegistration.families.hotsprings, componentParser({ keys: ['hotspring'] }), [
-    'crater_pool.zip',
-    'crater_steam.zip',
-    'slow_steam.zip',
-  ]),
+  hotsprings: describePrefabs(
+    hotspringRegistration.families.hotsprings,
+    componentParser({ keys: ['hotspring', 'workable'], workLeft: HOTSPRING_WORK }),
+    ['crater_pool.zip', 'crater_steam.zip', 'slow_steam.zip'],
+  ),
   nightmareGrowths: describePrefabs(
     nightmareGrowthRegistration.families.nightmareGrowths,
     componentParser({ keys: ['nightmareGrowth'] }),

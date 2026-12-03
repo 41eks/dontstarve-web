@@ -64,6 +64,8 @@ export interface PrefabComponentSchema {
   /** cave_fern.lua `names`: the pose clips a plant may save as `variant.anim`. */
   readonly plantVariants?: readonly string[];
   readonly regrowTime?: number;
+  /** Work count of a workable.savestate without SetMaxWork: it saves workleft alone, up to this. */
+  readonly workLeft?: number;
   /** finiteuses.lua maximum bounding the saved uses. */
   readonly finiteUses?: number;
   readonly growthStages?: number;
@@ -86,6 +88,9 @@ export interface PrefabComponentSchema {
 export type PrefabComponentParser = (value: unknown, path: string, context: EntitySaveContext) => EntityPersistData;
 
 /** Component readers are reusable; the prefab definition chooses its schema. */
+/** hotspring.lua OnSave's states. */
+const HOTSPRING_STATES = ['delay_refill', 'glassed', 'isbathbombed', 'empty'] as const;
+
 export function componentParser(schema: PrefabComponentSchema): PrefabComponentParser {
   return (value, path, { prefab, catalog, held, slotItems, transform }) => {
     const { keys } = schema;
@@ -213,13 +218,17 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
       }
     }
     if (keys.includes('hotspring') && c.hotspring !== undefined) {
-      const spring = object(c.hotspring, `${path}.hotspring`, ['isbathbombed']);
+      const spring = object(c.hotspring, `${path}.hotspring`, HOTSPRING_STATES);
       components.hotspring = {};
-      if (spring.isbathbombed !== undefined) {
-        if (spring.isbathbombed !== true) {
-          fail(`${path}.hotspring.isbathbombed`, 'expected true');
+      const saved = HOTSPRING_STATES.filter(state => spring[state] !== undefined);
+      if (saved.length > 1) {
+        fail(`${path}.hotspring`, 'expected at most one state');
+      }
+      for (const state of saved) {
+        if (spring[state] !== true) {
+          fail(`${path}.hotspring.${state}`, 'expected true');
         }
-        components.hotspring.isbathbombed = true;
+        components.hotspring[state] = true;
       }
     }
     if (keys.includes('burning') && c.burning !== undefined) {
@@ -764,9 +773,13 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
     }
     if (keys.includes('workable') && c.workable !== undefined) {
       const p = `${path}.workable`,
-        work = object(c.workable, p, ['workleft', 'maxwork']);
-      const maxwork = number(work.maxwork, `${p}.maxwork`, 6, 6);
-      components.workable = { maxwork, workleft: number(work.workleft, `${p}.workleft`, 0, maxwork) };
+        work = object(c.workable, p, schema.workLeft === undefined ? ['workleft', 'maxwork'] : ['workleft']);
+      if (schema.workLeft !== undefined) {
+        components.workable = { workleft: number(work.workleft, `${p}.workleft`, 0, schema.workLeft) };
+      } else {
+        const maxwork = number(work.maxwork, `${p}.maxwork`, 6, 6);
+        components.workable = { maxwork, workleft: number(work.workleft, `${p}.workleft`, 0, maxwork) };
+      }
     }
     if (keys.includes('finiteuses') && c.finiteuses !== undefined) {
       const p = `${path}.finiteuses`,

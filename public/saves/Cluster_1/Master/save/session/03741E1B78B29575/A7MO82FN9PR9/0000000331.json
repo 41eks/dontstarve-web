@@ -75,6 +75,9 @@
           "components": {
             "stackable": {
               "stack": 2
+            },
+            "perishable": {
+              "time": 3091.1171569587
             }
           }
         },

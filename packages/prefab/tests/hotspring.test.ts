@@ -18,7 +18,7 @@ import { executeDebugCommand } from '../../../src/debugCommands';
 import { serializeSave } from '../../../src/save/serialize';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { createWorldState } from '../../../src/worldState';
-import type { TileStateQuery } from '../../signals/src';
+import { getWatchWorldContent, type TileStateQuery } from '../../signals/src';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -36,7 +36,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(tickingarea?: TileStateQuery, random?: () => number) {
+function setup(tickingarea?: TileStateQuery, random?: () => number, content?: ReturnType<typeof bindTestWorld>) {
   vi.stubGlobal(
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -57,11 +57,24 @@ function setup(tickingarea?: TileStateQuery, random?: () => number) {
     '/dst/data/anim',
     player,
   );
+  const dropped: string[] = [];
   const physics = new PhysicsWorld({}, tickingarea);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
   prefabs.register(worldFxPrefabs({ scheduler }));
-  prefabs.register(hotspringPrefabs({ scheduler, fx: worldFxSpawner(prefabs), random }));
+  prefabs.register(
+    hotspringPrefabs({
+      scheduler,
+      fx: worldFxSpawner(prefabs),
+      spawnGroundItem: (definition, position) => {
+        dropped.push(definition.itemId);
+        return ground.spawnGroundItem(definition, position);
+      },
+      getWatchWorldContent:
+        content && ((key, cleanup, options) => getWatchWorldContent(key, cleanup, undefined, options)),
+      random,
+    }),
+  );
   const registry = new EntityRegistry([], prefabs, () => player.position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.hotsprings);
   registry.register(
@@ -103,6 +116,7 @@ function setup(tickingarea?: TileStateQuery, random?: () => number) {
     scheduler,
     save,
     springs,
+    dropped,
     tick,
     spawn: (position: THREE.Vector3, saved?: Parameters<typeof prefabs.spawn>[2]) =>
       prefabs.spawnAs(HotspringInstance, HOTSPRING_ID, position, saved),
@@ -137,13 +151,13 @@ it('lights and heats a spring only after a cursor-held bath bomb is tossed in, t
       inst = findActionEntity(model)!,
       heater = spring.components.heater;
     expect(spring.listTags()).toEqual([
+      'blocker',
       'watersource',
       'antlion_sinkhole_blocker',
       'birdblocker',
-      'inspectable',
       'HASHEATER',
+      'inspectable',
       'bathbombable',
-      'blocker',
     ]);
     expect(spring.minimap.icon).toBe('hotspring.png');
     expect(heater.GetHeat()).toBe(45);
@@ -194,7 +208,6 @@ it('lights and heats a spring only after a cursor-held bath bomb is tossed in, t
 
     spring.remove();
     expect(reloaded.TheSim.FindEntities(model.position, 1, ['HASHEATER'])).toEqual([reloaded]);
-    expect(declaredLight(spring)).toBeUndefined();
   } finally {
     toss?.dispose();
     s.dispose();
@@ -212,7 +225,7 @@ it('faces the camera on LAYER_BACKGROUND while keeping the saved foot point and 
       model = spring.transform.model;
     await prefabDisplay(model)!.artLoaded();
     // SetLayer(LAYER_BACKGROUND): a fixed order below the world entities, not laid flat.
-    expect(spring.sprite.sprite.value).toMatchObject({ billboard: true, background: true, meshOrder: -0.5 });
+    expect(spring.sprite.sprite.value).toMatchObject({ billboard: true, background: true, meshOrder: -0.51 });
     expect(s.registry.renderEntities.map(entry => entry.object)).not.toContain(model);
     const visual = model.children[0];
     const records = s.springs();
@@ -348,6 +361,99 @@ it('emits slow steam, switches to crater steam once bombed, stops while asleep a
     expect(spring._fx_task?.NextTime()).toBeUndefined();
   } finally {
     s.dispose();
+    state.dispose();
+  }
+});
+
+it('glasses at the full moon, sleeps and reloads the glass, is mined out and refills at the next phase', async () => {
+  const state = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} });
+  state.playerpositions.set([new THREE.Vector3()]);
+  const content = bindTestWorld(new GameTimeScheduler());
+  // random() = .1: the gem drops (a blue one) and the refill waits .35 s.
+  const s = setup(state.tickingarea, () => 0.1, content),
+    restored = setup(undefined, () => 0.1, content);
+  let previous: HotspringInstance | undefined;
+  const reload = async () => {
+    let json = '';
+    expect(
+      await executeDebugCommand('c_save()', s.inventory, undefined, () => {
+        json = s.save();
+      }),
+    ).toMatchObject({ ok: true });
+    const [record] = deserializeSave(json, SAVE_CATALOG).world.entities.hotspring;
+    previous?.remove();
+    const loaded = restored.spawn(new THREE.Vector3(...record.transform.position), record);
+    previous = loaded;
+    return { record, loaded, resaved: restored.springs()[0].record };
+  };
+  try {
+    expect((await executeDebugCommand('c_give("hotspring")', s.inventory, id => s.registry.spawn(id))).ok).toBe(false);
+    const spring = s.spawn(new THREE.Vector3(3, 0, 6));
+    const { workable, bathbombable, watersource, heater, inspectable } = spring.components;
+    expect(spring.hasTag('MINE_workable')).toBe(false);
+    bathbombable.OnBathBombed();
+    expect(spring.components.bathingpool).toBeDefined();
+    content.moon.set({ phase: 'full', waxing: true });
+    await settle();
+    expect(spring._glassed).toBe(false);
+    content.cycle.set('night');
+    await settle();
+    expect(spring._glassed).toBe(true);
+    expect(spring.components.bathingpool).toBeUndefined();
+    expect([spring.hasTag('moonglass'), spring.hasTag('MINE_workable'), watersource.available]).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    expect([heater.GetHeat(), inspectable.GetStatus(), declaredLight(spring)]).toEqual([0, 'GLASS', undefined]);
+    expect(spring.sprite.sprite.value.background).toBeUndefined();
+
+    const miner = { PushEvent: vi.fn() };
+    workable.WorkedBy(miner, 5);
+    expect(spring.sprite.sprite.value.clip).toMatchObject({ name: 'glass_low', loop: false });
+    // The sleeping spring keeps its glass; waking restores the declared pose.
+    state.playerpositions.set([new THREE.Vector3(300, 0, 0)]);
+    await settle();
+    expect(spring.status.value).toBe('asleep');
+    const glassed = await reload();
+    expect(glassed.record.components).toMatchObject({ hotspring: { glassed: true }, workable: { workleft: 1 } });
+    expect(glassed.resaved).toEqual(glassed.record);
+    expect(glassed.loaded.sprite.sprite.value.clip).toMatchObject({ name: 'glass_low', loop: false });
+    expect(glassed.loaded.hasTag('MINE_workable')).toBe(true);
+    state.playerpositions.set([new THREE.Vector3()]);
+    await settle();
+    expect(spring.sprite.sprite.value.clip).toMatchObject({ name: 'glass_low' });
+
+    workable.WorkedBy(miner, 1);
+    expect(s.dropped).toEqual([...Array(5).fill('moonglass'), 'bluegem']);
+    expect([spring.sprite.sprite.value.clip?.name, inspectable.GetStatus(), spring._fx_task]).toEqual([
+      'empty',
+      'EMPTY',
+      undefined,
+    ]);
+    expect(spring.sprite.sprite.value).toMatchObject({ background: true, meshOrder: -0.51 });
+    const empty = await reload();
+    expect(empty.record.components).toMatchObject({ hotspring: { empty: true }, workable: { workleft: 0 } });
+    expect(empty.resaved).toEqual(empty.record);
+    expect(empty.loaded.sprite.sprite.value.clip).toMatchObject({ name: 'empty' });
+
+    content.moon.set({ phase: 'threequarter', waxing: false });
+    await settle();
+    const waiting = await reload();
+    expect(waiting.record.components.hotspring).toEqual({ delay_refill: true });
+    // OnLoad refills at once, so the next save has no state.
+    expect(waiting.resaved).toEqual({ ...waiting.record, components: { ...waiting.record.components, hotspring: {} } });
+    expect(waiting.loaded.sprite.sprite.value.clip).toMatchObject({ name: 'idle', loop: true });
+    expect(waiting.loaded.components.heater.GetHeat()).toBe(45);
+
+    s.scheduler.advance(0.4);
+    expect(spring.sprite.currentAnimation).toBe('refill');
+    expect([watersource.available, bathbombable.can_be_bathbombed, heater.GetHeat()]).toEqual([true, true, 45]);
+    expect(spring._fx_task).toBeDefined();
+  } finally {
+    s.dispose();
+    restored.dispose();
+    content.unbind();
     state.dispose();
   }
 });

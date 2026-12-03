@@ -116023,13 +116023,6 @@
         ]
       },
       {
-        "path": "inventory.items.8",
-        "prefab": "bonestew",
-        "components": [
-          "perishable"
-        ]
-      },
-      {
         "path": "inventory.items.11",
         "prefab": "beef_bell",
         "components": [

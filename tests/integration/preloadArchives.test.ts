@@ -56,6 +56,23 @@ describe('saved prefab archive scan', () => {
     expect(buildings).not.toContainEqual({ animation: 'tent.zip', build: 'tent.zip' });
   });
 
+  it('lists the builds building records are drawn with, without the base build of a skin that has every symbol', () => {
+    const candy = { skinname: 'cookpot_candy' };
+    expect(savedPrefabArchives(definitions, { cookpot: [candy] })).toEqual([
+      { animation: 'cook_pot.zip', build: 'dynamic/cookpot_candy.zip' },
+    ]);
+    expect(savedPrefabArchives(definitions, { cookpot: [candy, {}] })).toContainEqual({
+      animation: 'cook_pot.zip',
+      build: 'cook_pot.zip',
+    });
+    // The cabin lacks the base build's trick_eyes.
+    const pighouse = savedPrefabArchives(definitions, { pighouse: [{ skinname: 'pighouse_cabin' }] });
+    expect(pighouse.map(spec => (typeof spec === 'string' ? spec : spec.build))).toEqual([
+      'dynamic/pighouse_cabin.zip',
+      'pig_house.zip',
+    ]);
+  });
+
   it("resolves ground item art from each record's catalog entry, including symbol overrides and skins", () => {
     const stack = (itemId: string, skinId?: string) => ({ components: { stack: { itemId, count: 1, skinId } } });
     const archives = savedPrefabArchives(definitions, {

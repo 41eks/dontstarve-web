@@ -6,6 +6,7 @@ the rule from dst-region-components.py and the prefab's tuning limits, in the or
 is not listed is unsupported and fails the import, so adding a prefab means stating how each saved key converts rather
 than copying arbitrary Lua data. `onload` rules check what the prefab's OnLoad reads across several keys.
 """
+from itertools import combinations
 import json
 import math
 from dataclasses import dataclass, field
@@ -78,6 +79,9 @@ def building_skins(upgraded=True):
 
 
 # --- Rules for saved state that only these prefabs have ---------------------------------------------------------------
+
+# hotspring.lua OnSave's states.
+HOTSPRING_STATES = ('delay_refill', 'glassed', 'isbathbombed', 'empty')
 
 # moonbase.lua: the staffs a moon stone holds, and timer.lua's charge tasks (tuning.lua MOONBASE_CHARGE_*).
 MOONBASE_STAFFS = ('yellowstaff', 'opalstaff')
@@ -777,10 +781,11 @@ ENTITIES = {
     'grotto_waterfall_small2': grotto_glass(),
     # pond.lua saves plants and the unported frog childspawner and worldsettingstimer. A frozen pond has no plants.
     'pond': entity({'plants': pond_plants, 'childspawner': ignored, 'worldsettingstimer': ignored}),
-    # hotspring.lua saves at most one state flag; only the normal and bath-bombed, non-glass states are supported. Every
-    # hot spring saves its MINE workable, which the project does not port.
-    'hotspring': entity({'workable': work_left(6, require_maxwork=True, integer=True),
-                         'isbathbombed': flag(('hotspring', 'isbathbombed'))}, base={'hotspring': {}}),
+    # hotspring.lua OnSave writes at most one state flag; its MINE workable saves workleft without a maximum.
+    'hotspring': entity({**{state: flag(('hotspring', state)) for state in HOTSPRING_STATES},
+                         'workable': work_left(6, require_maxwork=True, integer=True, keep=('workable', 'workleft'))},
+                        base={'hotspring': {}},
+                        onload=tuple(exclusive(*pair) for pair in combinations(HOTSPRING_STATES, 2))),
     # tuning.lua YELLOWSTAFF_STAR_DURATION and OPALSTAFF_STAR_DURATION.
     'stafflight': stafflight(480 * 3.5),
     'staffcoldlight': stafflight(480 * 2),

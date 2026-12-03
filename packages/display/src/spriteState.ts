@@ -44,6 +44,8 @@ export interface SkinJson {
   readonly symbols?: readonly string[];
   readonly baseSymbols?: readonly string[];
   readonly animationBanks?: Readonly<Record<string, readonly string[]>>;
+  /** The skins whose build has every symbol of the base build: they are drawn without loading it. */
+  readonly wholeSkins?: readonly string[];
 }
 
 /** Named bank and builds. The display resolves them from the owner's shared cache. */

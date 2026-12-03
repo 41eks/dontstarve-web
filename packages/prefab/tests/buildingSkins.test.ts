@@ -289,6 +289,77 @@ describe('DST building skins', () => {
     },
   );
 
+  it('first draws a saved cookpot in its skin, loading the base build only once the skin is cleared', async () => {
+    const loadBuild = vi.spyOn(ArchiveSpriteAssets.prototype, 'loadBuild');
+    const { buildings } = labWorld();
+    const builds = () => loadBuild.mock.calls.map(([archive]) => archive);
+    const model = buildings.spawnFromSave('cookpot', {
+      id: 'cookpot:skinned',
+      transform: { position: [3, 0, 4], rotationY: 0 },
+      components: { building: {}, container: { items: {} } },
+      skinname: 'cookpot_candy',
+    }) as THREE.Group;
+    const instance = prefabInstance<PrefabInstance>(model)!;
+    const drawn: string[][] = [];
+    const record = () => {
+      const names = new Set<string>();
+      model.traverse(object => {
+        if (object instanceof THREE.Mesh) {
+          for (const material of [object.material].flat()) {
+            names.add(material.name.split(':')[1]);
+          }
+        }
+      });
+      if (names.size) {
+        drawn.push([...names]);
+      }
+    };
+    // Every attached sprite, at the moment it is attached.
+    const add = model.add.bind(model);
+    vi.spyOn(model, 'add').mockImplementation((...objects) => {
+      const result = add(...objects);
+      record();
+      return result;
+    });
+    await prefabDisplay(model)!.artLoaded();
+    record();
+    expect(drawn.length).toBeGreaterThan(1);
+    expect(new Set(drawn.flat())).toEqual(new Set(['cookpot_candy']));
+    expect(builds()).toContain('dynamic/cookpot_candy.zip');
+    expect(builds()).not.toContain('cook_pot.zip');
+
+    const mesh = meshOf(model);
+    drawn.length = 0;
+    instance.skinId = undefined;
+    record();
+    expect(drawn).toEqual([['cookpot_candy']]);
+    await prefabDisplay(model)!.artLoaded();
+    drawn.length = 0;
+    record();
+    expect(drawn).toEqual([['cook_pot']]);
+    expect(meshOf(model)).toBe(mesh);
+    expect(builds()).toContain('cook_pot.zip');
+    buildings.dispose();
+  });
+
+  it('leaves a building undrawn and reports the error when its skin cannot be loaded', async () => {
+    const serve = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation(async (input, init) =>
+      String(input).includes('cookpot_clay') ? new Response(null, { status: 404 }) : serve(input, init),
+    );
+    const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { buildings } = labWorld();
+    const model = buildings.spawnFromSave('cookpot', {
+      id: 'cookpot:missing',
+      transform: { position: [3, 0, 4], rotationY: 0 },
+      components: { building: {}, container: { items: {} } },
+      skinname: 'cookpot_clay',
+    }) as THREE.Group;
+    await vi.waitFor(() => expect(report).toHaveBeenCalled());
+    expect(prefabInstance<PrefabInstance>(model)!.sprite.loaded).toBe(false);
+    buildings.dispose();
+  });
+
   it('commits skins through the json without replacing the sprite and rejects a removed target', async () => {
     const { buildings } = labWorld();
     const model = buildings.spawnFromSave('researchlab4', {
@@ -362,7 +433,8 @@ describe('DST building skins', () => {
     expect(meshes()).toBe(0);
 
     awake.set(true);
-    await tick();
+    // It was reskinned while its sprite was released: it is drawn once that skin has loaded.
+    await prefabDisplay(model)!.artLoaded();
     expect(meshes()).toBe(1);
     expect(model.parent).toBe(world.scene);
     expect(prefabInstance(model)!.sprite).toBe(animation);

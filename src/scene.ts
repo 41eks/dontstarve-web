@@ -117,7 +117,12 @@ export async function startScene(
   inventory: InventoryStore,
 ) {
   playerInstance.locomotor = locomotor;
-  const clockUpdater = createWorldClockUpdater(worldState, initialSave.world.elapsedSeconds, () => [player.position]);
+  const clockUpdater = createWorldClockUpdater(
+    worldState,
+    initialSave.world.elapsedSeconds,
+    () => [player.position],
+    playerInstance.physics.moved,
+  );
   const scheduler = worldState.scheduler;
   const registry = createScenePrefabRegistry(prefabs, () => player.position, prefabDisplays);
   const target = { prefabs, registry };
@@ -132,6 +137,7 @@ export async function startScene(
     const errors: unknown[] = [];
     for (const release of [
       stopDugTurf,
+      () => clockUpdater.dispose(),
       ...prefabDisposers,
       () => ropeBridges?.dispose(),
       () => registry.dispose(),

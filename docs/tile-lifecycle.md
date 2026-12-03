@@ -8,7 +8,7 @@
 
 世界创建时先调用 `BindTileMapSize(world.map.generator.options.size)` 注入世界坐标尺寸。每格 12 单位，有符号地皮范围为 `floor(-size / 24)` 到 `ceil(size / 24) - 1`，key 偏移和网格边长从该范围推导，包含边缘不足整格的地皮；坐标有效范围仍严格为 `[-size / 2, size / 2)`。`TileTracker` 和绑定的查询保留各自世界的配置；世界释放时解除尺寸绑定，旧世界释放不会解除新世界绑定。独立组件场景若需要活动查询，也须先注入尺寸；未绑定时坐标 key 无效。
 
-当前 `WorldState` 从自己的 `playerpositions` 快照纯派生首个玩家位置；没有玩家时为 `undefined`，所有 tile inactive。位置沿用现有初始化和每 60 活动帧采样，不改变更新频率或增加多人并集。范围采用下述方形规则，半径须为非负整数；目标初次查询时超出存档地图范围或 X/Z 无效则返回 `undefined`（该实体之后不会被门控，即使移入网格；会从网格外生成的移动实体需要自行处理）；已有 memo 的实体移出网格时返回 `false`。玩家 X/Z 无效时发布 inactive。缓存按世界绑定的位置源隔离，同一世界、同一个实体 tile signal 对象和半径的查询返回同一个 memo；两个实体即使当前 tile key 数值相同，也有独立 memo，以便以后分别跨格。各实体共享当前格子的活动 signal；不同世界或半径独立。
+当前 `WorldState` 从自己的 `playerpositions` 快照纯派生首个玩家位置；没有玩家时为 `undefined`，所有 tile inactive。位置沿用现有初始化和每 60 活动帧采样；玩家 `Physics:Teleport`（`physics.moved` 信号）时立即发布一次，目的地的 tile 随传送唤醒，不改变更新频率或增加多人并集。范围采用下述方形规则，半径须为非负整数；目标初次查询时超出存档地图范围或 X/Z 无效则返回 `undefined`（该实体之后不会被门控，即使移入网格；会从网格外生成的移动实体需要自行处理）；已有 memo 的实体移出网格时返回 `false`。玩家 X/Z 无效时发布 inactive。缓存按世界绑定的位置源隔离，同一世界、同一个实体 tile signal 对象和半径的查询返回同一个 memo；两个实体即使当前 tile key 数值相同，也有独立 memo，以便以后分别跨格。各实体共享当前格子的活动 signal；不同世界或半径独立。
 
 每个玩家位置源仅创建一个私有 `watchSignal` 桥接和一个普通 `createEffect` 管理器。每个已使用的半径拥有按注入地图尺寸创建的独立 `titlestates: Signal<boolean>[][]`。玩家跨 tile 后，先遍历旧活动方形区域，将不属于新区域的格子设为 inactive；重叠区域保持原值。随后从新玩家格开始，按方形螺旋逐圈激活新区域，超过活动半径立即停止，仅写入变化的 signal。整个过程用 `batch()` 一起提交，先关闭旧区域再激活新区域，传送也不会遗留旧 active 格。
 
@@ -18,7 +18,7 @@
 
 返回值支持 `awake()`、`get()`、`value`。memo 由缓存持有；同一个 tile signal 的多个消费者共享 memo，不能由某个消费者提前释放。`getWatchWorldContent` 的 `{ tile }` 门控约定该 signal 为消费者私有，其清理函数会释放世界输入监听和对应 memo；直接查询的私有 tracker 可由拥有者在永久移除时释放 memo，或交给世界统一释放。`WorldState.dispose()` 调用 `DisposeTileStates(playerPosition)` 统一释放全部 memo、排队的管理器 effect 和位置监听，再释放首个玩家位置 memo。显式调用某个 tile memo 的 `dispose()` 会将它从缓存移除，下次查询重新创建；某半径的最后一个 memo 释放时回收对应网格，整个缓存的最后一个 memo 释放时解除位置桥接。重复查询不增加引用计数，重复释放无影响。普通管理器 effect 按现有微任务调度，位置写入后的派生结果在后续宏任务观察；尚未接入帧阶段、缓冲圈和实体生命周期。
 
-[hotspring.ts](../packages/prefab/src/hotspring.ts) 复用实例 transform 的共享活动区；显示与静态碰撞体各自持有引用，并通过私有 `watchSignal` 驱动活动集合和 Cannon 模拟集合。inactive 时 `PrefabDisplay` 释放 visual 并摘下根节点，实例、heater、bathbombable、逻辑 timer 和存档状态保留；唤醒后复用根节点重建 visual，不重播生成或投入沐浴球动作。蒸汽 FX 由独立实体和 display 管理。永久移除释放监听及活动区引用，最后一个使用者退出时释放 memo。未注入查询或查询返回 `undefined` 时保持 active。
+[hotspring.ts](../packages/prefab/src/hotspring.ts) 复用实例 transform 的共享活动区；显示与静态碰撞体各自持有引用，并通过私有 `watchSignal` 驱动活动集合和 Cannon 模拟集合。inactive 时 `PrefabDisplay` 释放 visual 并摘下根节点，实例、heater、bathbombable、逻辑 timer 和存档状态保留；唤醒后复用根节点重建 visual，不重播生成或投入沐浴球动作。月圆结晶和待注满任务影响存档，休眠时照常运行。蒸汽 FX 由独立实体和 display 管理。永久移除释放监听及活动区引用，最后一个使用者退出时释放 memo。未注入查询或查询返回 `undefined` 时保持 active。
 
 [localLighting.ts](../packages/display/src/localLighting.ts) 由场景注入所属世界的 `tickingarea`，GPU 光照贴图与 CPU `sampleLightLevel()` 共用活动过滤。按光源的世界坐标查找 tile，同格所有光源共用一个私有 `watchSignal` 活动视图；移动或带父节点的子光源按当前世界位置查新格子。区域外或存档地图范围外的光源跳过叠加、衰减计算及光照贴图范围扩张，但不删除光源设置；玩家返回后恢复贡献。按 tile 的查询缓存保留到光照系统显式释放，同时清理私有监听和对应 memo；没有注入查询的独立场景保持不门控。
 

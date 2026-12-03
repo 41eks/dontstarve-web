@@ -95137,13 +95137,6 @@
         ]
       },
       {
-        "path": "inventory.items.12",
-        "prefab": "bonestew",
-        "components": [
-          "perishable"
-        ]
-      },
-      {
         "path": "inventory.equip.body.container.3",
         "prefab": "voidcloth_scythe",
         "components": [

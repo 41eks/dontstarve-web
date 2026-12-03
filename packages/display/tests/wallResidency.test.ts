@@ -109,6 +109,8 @@ it('shares layered wall art, releases only visuals, restores current health/faci
     expect(structureHealth(placement.exportRecords()[0].record.components)!.current).toBe(0);
     awake.set(true);
     await settle();
+    // The wall put on its skin after its sprite was released: it is drawn once that skin has loaded.
+    await prefabDisplay(model)!.artLoaded();
     expect(instance.sprite).toBe(controller);
     expect(controller.currentAnimation).toBe('broken');
     expect(meshes(model)[0].geometry.drawRange.count).toBe(12);

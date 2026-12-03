@@ -123,6 +123,16 @@ const NO_FX_ENTRIES: ReadonlySignal<readonly FxRenderEntry[]> = (() => {
   return { get: () => none, value: none };
 })();
 
+function declaredSkin(json: SpriteJson): { declaration?: SkinJson; id?: string } {
+  const op = json.appearance.get('skin');
+  return op?.kind === 'skin' ? { declaration: op.skin, id: json.skinId } : {};
+}
+
+/** Whether drawing this skin takes the base build too: unskinned art, and skins that lack some base symbols. */
+function needsBaseBuild(declaration: SkinJson, id: string | undefined): boolean {
+  return id === undefined || !declaration.wholeSkins?.includes(id);
+}
+
 export class PrefabDisplay {
   private readonly engine: DisplayEngine;
   /** This display in the display layer's sprite list: its drawn instance and its sprite json. */
@@ -153,7 +163,7 @@ export class PrefabDisplay {
     string,
     { readonly op: Extract<AppearanceJson, { kind: 'anim-state' }>; drawn?: AnimStateJson; stop(): void }
   >();
-  private skin?: { declaration: SkinJson; id: string | undefined; value: SpriteSkin | undefined };
+  private skin?: { declaration: SkinJson; id: string; value: SpriteSkin };
   private sourceArt?: { declaration: NamedSpriteArt; value: SpriteArtSource };
   /** The deferred sprite source while this display loads it. */
   private sourceLoading?: Promise<unknown>;
@@ -245,7 +255,23 @@ export class PrefabDisplay {
       const clip = { name: first.clip.name, loop: !held, none: first.clip.none };
       // A sprite built after a release (the tile woke) starts in the bank and build the json declares now: its clip
       // may exist only there, as floating_item's do.
-      const create = (clip: { name: string; loop: boolean }) => archive.create({ ...clip, source: this.builtSource() });
+      // A skinned sprite is first drawn in its skin: building it waits for the skin declared by then.
+      const create = (clip: { name: string; loop: boolean }): ReturnType<ArchiveSpriteSource['create']> => {
+        const json = this.state.sprite.value,
+          { declaration, id } = declaredSkin(json),
+          source = this.builtSource();
+        if (!declaration || id === undefined) {
+          return archive.create({ ...clip, source });
+        }
+        const withoutBaseBuild =
+          !needsBaseBuild(declaration, id) && (!json.source || json.source === this.archiveDeclares);
+        const skin = this.resolveSkin(declaration, id);
+        if (skin) {
+          return archive.create({ ...clip, source, skin, withoutBaseBuild });
+        }
+        archive.preload?.({ withoutBaseBuild });
+        return this.loadSkin(declaration, id).then(() => create(clip));
+      };
       this.engine = new ArchiveEngine(new ResidentSprite(options.root, create, clip, archive.initial, options.name));
     } else {
       const source =
@@ -1089,28 +1115,25 @@ export class PrefabDisplay {
     return undefined;
   }
 
-  /** Skin assets belong to the declared owner; loading rechecks the current json before dressing anything. */
+  /**
+   * Skin assets belong to the declared owner; loading rechecks the current json before dressing anything. Until the new
+   * skin's art has loaded, and the base build it needs, the sprite keeps the appearance it has.
+   */
   private dressSkin(declaration: SkinJson, id: string | undefined): void {
     if (!this.engine.loaded) {
       return;
     }
-    if (id === undefined) {
-      this.skin = { declaration, id, value: undefined };
-      this.engine.setSkin(undefined);
-      return;
-    }
-    const archive = declaration.archives[id];
-    if (!archive) {
-      throw new Error(`Unsupported skin ${id} for ${this.model.name || 'a sprite'}`);
-    }
-    const build = declaration.art.peekBuild(archive, declaration.materialOptions);
-    const banks = declaration.animationBanks?.[id] ?? [];
-    const animations = banks.length ? declaration.art.peekAnimation(archive) : undefined;
-    if (!build || (banks.length && !animations)) {
+    const skin = id === undefined ? undefined : this.resolveSkin(declaration, id);
+    const base = needsBaseBuild(declaration, id) ? this.engine.loadBaseBuild?.() : undefined;
+    if (base || (id !== undefined && !skin)) {
+      const archive = id === undefined ? '' : declaration.archives[id];
       const key = `skin:${archive}:${JSON.stringify(declaration.materialOptions)}`;
-      if (!this.loadingArt.has(key)) {
+      if (this.loadingArt.has(key)) {
+        // The request already under way dresses the sprite.
+        void base?.catch(() => undefined);
+      } else {
         this.loadingArt.add(key);
-        void this.loadSkin(declaration, id).then(
+        void Promise.all([base, id === undefined ? undefined : this.loadSkin(declaration, id)]).then(
           () => {
             this.loadingArt.delete(key);
             if (!this.disposed && this.engine.loaded) {
@@ -1127,12 +1150,27 @@ export class PrefabDisplay {
       }
       return;
     }
+    this.engine.setSkin(skin);
+  }
+
+  /** The skin's art as a sprite draws it, or undefined until it has loaded. */
+  private resolveSkin(declaration: SkinJson, id: string): SpriteSkin | undefined {
+    const archive = declaration.archives[id];
+    if (!archive) {
+      throw new Error(`Unsupported skin ${id} for ${this.model.name || 'a sprite'}`);
+    }
+    const build = declaration.art.peekBuild(archive, declaration.materialOptions);
+    const banks = declaration.animationBanks?.[id] ?? [];
+    const animations = banks.length ? declaration.art.peekAnimation(archive) : undefined;
+    if (!build || (banks.length && !animations)) {
+      return undefined;
+    }
     const previous = this.skin;
     if (
       previous?.declaration !== declaration ||
       previous.id !== id ||
-      previous.value?.build !== build.build ||
-      previous.value?.animations !== animations
+      previous.value.build !== build.build ||
+      previous.value.animations !== animations
     ) {
       this.skin = {
         declaration,
@@ -1146,7 +1184,7 @@ export class PrefabDisplay {
         },
       };
     }
-    this.engine.setSkin(this.skin!.value);
+    return this.skin!.value;
   }
 
   private async loadSkin(declaration: SkinJson, id: string): Promise<void> {
@@ -1353,6 +1391,12 @@ export class PrefabDisplay {
         !this.resolveSource(json.source)
       ) {
         requests.push(this.loadSource(json.source));
+      }
+      if (skin?.kind === 'skin' && needsBaseBuild(skin.skin, json.skinId)) {
+        const base = this.engine.loadBaseBuild?.();
+        if (base) {
+          requests.push(base);
+        }
       }
       if (skin?.kind === 'skin' && json.skinId !== undefined) {
         const { art, archives, materialOptions, animationBanks } = skin.skin,

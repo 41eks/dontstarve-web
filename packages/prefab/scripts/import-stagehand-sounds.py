@@ -16,6 +16,8 @@ EVENTS_BY_PREFAB = {
     'stagehand': (('dontstarve', tuple(f'creatures/together/stagehand/{event}' for event in ('hit', 'awake_pre', 'footstep'))),),
     'glasscutter': (('terraria1', ('skins/terraprisma_summon',)),),
     'atrium_fence': (('dontstarve', ('common/together/atrium/gate_spike', 'common/together/atrium/retract')),),
+    'hotspring': (('turnoftides', tuple(f'common/together/water/hotspring/{event}'
+                                       for event in ('refill', 'glassify', 'small_splash', 'bathbomb'))),),
     # SGwormhole.lua idle: the idle loop and the breath its second sounddef spawns.
     'wormhole': (('dontstarve', ('common/teleportworm/idle',)),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.

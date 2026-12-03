@@ -1,3 +1,4 @@
+import wholeSkins from './wholeSkins.json' with { type: 'json' };
 import { MiniMapState } from '../../map/src/minimapState';
 import { watchMiniMapEntity } from '../../map/src/minimapEntities';
 import type * as CANNON from 'cannon-es';
@@ -1473,6 +1474,9 @@ export function LoadPostPass(newents: ReadonlyMap<string, NewEnt>): void {
   }
 }
 
+/** import-whole-skins.py: the skins whose build has every symbol of the prefab's base build. */
+const WHOLE_SKINS: Readonly<Record<string, readonly string[]>> = wholeSkins;
+
 /** The `fn` of a prefab definition: Prefab(name, fn, assets)'s constructor. */
 export type PrefabEntityFn<Instance> = (position: ReadonlyVector3, sprites: SpriteResources) => Instance;
 
@@ -1730,6 +1734,7 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
         materialOptions,
         ...(skinSymbols ? { symbols: skinSymbols } : {}),
         ...(baseSymbols ? { baseSymbols } : {}),
+        ...(Object.hasOwn(WHOLE_SKINS, prefabId) ? { wholeSkins: WHOLE_SKINS[prefabId] } : {}),
         ...(skinAnimationBanks ? { animationBanks: skinAnimationBanks } : {}),
       });
     }

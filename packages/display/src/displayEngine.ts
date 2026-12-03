@@ -42,6 +42,8 @@ export interface DisplayEngine {
   setPaused?(paused: boolean): void;
   setPlaybackRate?(rate: number): void;
   setSkin(skin: SpriteSkin | undefined): void;
+  /** Loads the base build the drawn sprite was created without; undefined when it has it. Archive sprites only. */
+  loadBaseBuild?(): Promise<void> | undefined;
   setArtSource?(source: SpriteArtSource): void;
   setAnimState?(state: ResolvedAnimState): void;
   setTint?(tint: SpriteTint): void;
@@ -146,6 +148,9 @@ export class ArchiveEngine implements DisplayEngine {
   setSkin(skin: SpriteSkin | undefined): void {
     this.resident.setSkin(skin);
   }
+  loadBaseBuild(): Promise<void> | undefined {
+    return this.resident.loadBaseBuild();
+  }
   setAnimation(name: string): void {
     this.resident.setAnimation(name);
   }
@@ -248,8 +253,19 @@ export class ArchiveEngine implements DisplayEngine {
 
 /** Creates an archive sprite in the clip an entity is logically in; `initial` is already built in the first clip. */
 export interface ArchiveSpriteSource {
-  /** `source`: the bank and build the entity has switched to, which a sprite built now starts in. */
-  create(clip: { name: string; loop: boolean; source?: SpriteArtSource }): ArchiveSprite | Promise<ArchiveSprite>;
+  /**
+   * `source`: the bank and build the entity has switched to, which a sprite built now starts in. `skin`: the skin it
+   * wears. `withoutBaseBuild`: that skin draws every symbol, so the base build is not loaded for it.
+   */
+  create(clip: {
+    name: string;
+    loop: boolean;
+    source?: SpriteArtSource;
+    skin?: SpriteSkin;
+    withoutBaseBuild?: boolean;
+  }): ArchiveSprite | Promise<ArchiveSprite>;
+  /** Starts loading what `create` will need, while the skin itself loads. */
+  preload?(options: { withoutBaseBuild: boolean }): void;
   initial?: ArchiveSprite;
   /** The archive's frames, shared by the followers composited from it; a value once they have loaded. */
   frames?(): SharedArchiveFrames | Promise<SharedArchiveFrames>;

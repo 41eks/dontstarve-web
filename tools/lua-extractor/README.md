@@ -267,6 +267,19 @@ A scenario's `inspections: n` calls `inspectable.getstatus` on the recorded enti
 
 The schema's clip table holds the bank's `idle1` and `idle2`. `SetAnimId`'s `"idle"..tostring(id)` is listed as a dynamic clip, and the config checks that every id in the preset names a bank clip.
 
+## Hotspring
+
+```sh
+python3 packages/prefab/scripts/import-ground-items.py
+python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab hotspring
+pnpm extract:lua --prefab hotspring
+pnpm extract:lua --prefab hotspring --check
+```
+
+The profile records the client and nine MasterSim scenarios. A scenario's `steps` run in order on the recorded entity: instance calls, component calls, world-state changes, work callbacks, tasks, returned values and `OnSave`. `taskHandles: true` makes the recorder return handles from `DoTaskInTime` / `DoPeriodicTask`, so a callback's `Cancel` runs, and `spawnStubs` gives `SpawnPrefab` a bare entity for prefabs whose name starts with one of them. `master-cycle` takes one spring through every state; the config checks each state's status, heat and saved field. Only the bathing pool's occupant callbacks are unexecuted.
+
+The clip scan binds the enclosing function's locals, so `sparkle_anim` and `glass_idle` are enumerated from `choose_anim_by_level`.
+
 ## Atrium fence
 
 The atrium_fence profile records the client and three MasterSim seeds, including loaded shape, proximity and power

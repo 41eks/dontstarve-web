@@ -54,9 +54,6 @@
   "packages/prefab/src/hats.ts": {
     "prefab-io": 3
   },
-  "packages/prefab/src/hotspring.ts": {
-    "component-dispose-on-remove": 2
-  },
   "packages/prefab/src/lava_pond.ts": {
     "component-dispose-on-remove": 1,
     "instance-method": 3

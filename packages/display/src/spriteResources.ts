@@ -34,31 +34,55 @@ export class SpriteResources {
     const key = JSON.stringify([definition, options]);
     let source = this.archiveSources.get(key);
     if (!source) {
-      let loaded: Awaited<ReturnType<typeof preloadSharedArchiveSprite>> | undefined;
-      let pending: Promise<NonNullable<typeof loaded>> | undefined;
+      type Create = Awaited<ReturnType<typeof preloadSharedArchiveSprite>>;
+      // The archive with every build, and the one whole skins are drawn with, which leaves out the base build.
+      const full: { loaded?: Create; pending?: Promise<Create> } = {},
+        bare: typeof full = {};
+      const load = (withoutBaseBuild: boolean): Create | Promise<Create> => {
+        if (full.loaded) {
+          return full.loaded;
+        }
+        const art = withoutBaseBuild ? bare : full;
+        if (art.loaded) {
+          return art.loaded;
+        }
+        art.pending ??= preloadSharedArchiveSprite(this.archives, definition, options, { withoutBaseBuild }).then(
+          create => (art.loaded = create),
+          error => {
+            art.pending = undefined;
+            throw error;
+          },
+        );
+        return art.pending;
+      };
+      // A symbol override drawn from the base build keeps it.
+      const bareAllowed = !Object.values(definition.symbolOverrides ?? {}).some(
+        ({ archive }) => archive === definition.buildArchives[0],
+      );
       let frames: SharedArchiveFrames | Promise<SharedArchiveFrames> | undefined;
       source = {
         create: clip => {
           if (this.disposed) {
             throw new Error('Sprite resources disposed');
           }
-          const appearance = clip.source ? { artSource: clip.source } : undefined;
-          if (loaded) {
-            return loaded(clip.name, clip.loop, undefined, appearance);
+          const appearance = {
+            ...(clip.source ? { artSource: clip.source } : {}),
+            ...(clip.skin ? { skin: clip.skin } : {}),
+          };
+          const ready = load(bareAllowed && clip.withoutBaseBuild === true);
+          if (!(ready instanceof Promise)) {
+            return ready(clip.name, clip.loop, undefined, appearance);
           }
-          pending ??= preloadSharedArchiveSprite(this.archives, definition, options).then(
-            create => (loaded = create),
-            error => {
-              pending = undefined;
-              throw error;
-            },
-          );
-          return pending.then(create => {
+          return ready.then(create => {
             if (this.disposed) {
               throw new Error('Sprite resources disposed');
             }
             return create(clip.name, clip.loop, undefined, appearance);
           });
+        },
+        preload: ({ withoutBaseBuild }) => {
+          // `create` reports the failure.
+          void Promise.resolve(load(bareAllowed && withoutBaseBuild)).catch(() => undefined);
         },
         frames: () => {
           if (this.disposed) {

@@ -200,10 +200,6 @@ export const ROCK_AVOCADO_BUSH_CONFIG = {
       expression: 'BUSH_ANIMS[stage].idle',
       at: 'prefabs/rock_avocado_bush.lua:30 play_grow',
     },
-    {
-      expression: 'picked_anim',
-      at: 'prefabs/rock_avocado_bush.lua:171 onpickedfn',
-    },
   ],
   tags: ['plant', 'renewable', 'slurtlepickable'],
   physics: {

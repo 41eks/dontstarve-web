@@ -2,8 +2,11 @@ import {
   batch,
   GameTimeScheduler,
   createMemo,
+  createRenderEffect,
   createSignal,
   readonlySignal,
+  untrack,
+  watchSignal,
   bindWorldContent,
   getWatchWorldContent,
   clockstate,
@@ -227,11 +230,15 @@ export function createWorldState(
   };
 }
 
-/** Accumulate active frame time without writing clock/temperature signals between settlements. */
+/**
+ * Accumulate active frame time without writing clock/temperature signals between settlements. `teleports` counts the
+ * player's Physics:Teleport calls: each publishes the positions at once, so the destination's tiles wake with the move.
+ */
 export function createWorldClockUpdater(
   state: WorldState,
   initialElapsedSeconds: number,
   getPlayerPositions?: () => readonly Vector3[],
+  teleports?: ReadonlySignal<number>,
 ) {
   let elapsedSeconds = initialElapsedSeconds;
   let pendingFrames = 0,
@@ -251,6 +258,18 @@ export function createWorldClockUpdater(
     }
   };
   publishPlayerPositions();
+  const cleanups: (() => void)[] = [];
+  if (teleports) {
+    const teleported = watchSignal(teleports, stop => cleanups.push(stop));
+    let seen = teleported.value;
+    createRenderEffect(() => {
+      const count = teleported.get();
+      if (count !== seen) {
+        seen = count;
+        untrack(publishPlayerPositions);
+      }
+    });
+  }
   const flush = () => {
     if (pendingFrames === 0) {
       return;
@@ -290,6 +309,8 @@ export function createWorldClockUpdater(
   return {
     update: updateClock,
     flush,
+    /** Stops following teleports. */
+    dispose: () => cleanups.splice(0).forEach(stop => stop()),
     get elapsedSeconds() {
       return elapsedSeconds;
     },

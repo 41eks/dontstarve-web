@@ -117509,13 +117509,6 @@
     ],
     "droppedComponents": [
       {
-        "path": "inventory.items.8",
-        "prefab": "bonestew",
-        "components": [
-          "perishable"
-        ]
-      },
-      {
         "path": "inventory.items.9",
         "prefab": "pickaxe_lunarplant",
         "components": [
