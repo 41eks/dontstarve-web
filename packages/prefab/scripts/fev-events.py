@@ -5,9 +5,9 @@ Port of AssetArchive's src-tauri/src/fmodparse.rs (FmodFev::parse). Event paths 
 project name: use `wilson/hit`, not `dontstarve/wilson/hit`. file_index is zero-based;
 vgmstream-cli -s is file_index + 1.
 
-Usage: fev-events.py <file.fev> <event-path|substring>... [--substring] [--properties]
+Usage: fev-events.py <file.fev> <event-path|substring>... [--substring] [--properties|--json]
 """
-import struct, sys
+import json, struct, sys
 class R:
     def __init__(s, d): s.d=d; s.p=0
     def seek(s, n):
@@ -93,10 +93,46 @@ def parse(path, event_properties=False):
             'spawn': [dict(zip(('min_ms', 'max_ms', 'max_spawned'), def_spawns[d])) for d in r if d < len(defs)],
         } for p,r in events}
     return {'/'.join(strs[i] for i in p):[(d,defs[d]) for d in r if d<len(defs)] for p,r in events}
+def json_events(path, queries, substring):
+    events = parse(path)
+    properties = parse(path, event_properties=True)
+    keys = dict.fromkeys(key for query in queries for key in events if query in key) if substring else queries
+    result = {}
+    for key in keys:
+        if key not in events:
+            continue
+        p = properties[key]
+        definitions = []
+        for (definition, files), spawn in zip(events[key], p['spawn'], strict=True):
+            definitions.append({
+                'id': definition,
+                'spawn': {
+                    'minSeconds': spawn['min_ms'] / 1000,
+                    'maxSeconds': spawn['max_ms'] / 1000,
+                    'maxSpawned': spawn['max_spawned'],
+                },
+                'waveforms': [
+                    {'path': name, 'bank': bank, 'stream': index + 1, 'lengthMs': length}
+                    for name, bank, index, length in files
+                ],
+            })
+        result[key] = {
+            'volume': p['volume'],
+            'pitchOctaves': p['pitch_octaves'],
+            'fadeIn': p['fade_in_ms'] / 1000,
+            'fadeOut': p['fade_out_ms'] / 1000,
+            'definitions': definitions,
+        }
+    return result
+
+
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if a not in ('--substring', '--properties')]
+    args = [a for a in sys.argv[1:] if a not in ('--substring', '--properties', '--json')]
     substring = '--substring' in sys.argv
     if len(args) < 2: sys.exit(__doc__)
+    if '--json' in sys.argv:
+        print(json.dumps(json_events(args[0], args[1:], substring)))
+        sys.exit(0)
     show_properties = '--properties' in sys.argv
     events = parse(args[0], event_properties=show_properties)
     for query in args[1:]:

@@ -1,4 +1,45 @@
 import luaparse from 'luaparse';
+import { childNodes, stringValue } from './lua-eval.mjs';
+
+export const luaText = (source, node) => source.slice(...node.range);
+
+/** Visits every node with its innermost enclosing function and its immediate AST parent. */
+export function walkLua(node, visit, within, parent) {
+  visit(node, within, parent);
+  const next = node.type === 'FunctionDeclaration' ? node : within;
+  for (const child of childNodes(node)) {
+    walkLua(child, visit, next, node);
+  }
+}
+
+export function luaFunctionNames(source, chunk) {
+  const names = new Map();
+  walkLua(chunk, node => {
+    if (node.type === 'AssignmentStatement' || node.type === 'LocalStatement') {
+      node.init.forEach((init, index) => {
+        if (init.type === 'FunctionDeclaration' && node.variables[index]) {
+          names.set(init, luaText(source, node.variables[index]));
+        }
+      });
+    } else if (node.type === 'TableConstructorExpression') {
+      const named = node.fields.find(field => field.type === 'TableKeyString' && field.key.name === 'name');
+      const state = stringValue(named?.value);
+      for (const field of node.fields) {
+        if (field.type === 'TableKeyString' && field.value.type === 'FunctionDeclaration') {
+          names.set(field.value, state === undefined ? field.key.name : `${state}.${field.key.name}`);
+        }
+      }
+    }
+  });
+  return names;
+}
+
+export function luaFunctionName(source, node, names) {
+  if (!node) {
+    return 'main chunk';
+  }
+  return names.get(node) ?? (node.identifier ? luaText(source, node.identifier) : `function@${node.loc.start.line}`);
+}
 
 export function parseLuaSource(source) {
   const nodes = [];
@@ -42,21 +83,6 @@ export function returnsValue(statements) {
 
 const LOOP_STATEMENTS = new Set(['WhileStatement', 'ForNumericStatement', 'ForGenericStatement']);
 const CLAUSES = { IfClause: 'if', ElseifClause: 'elseif', ElseClause: 'else' };
-
-function childNodes(node) {
-  const children = [];
-  for (const [key, value] of Object.entries(node)) {
-    if (key === 'loc' || key === 'range') {
-      continue;
-    }
-    for (const item of Array.isArray(value) ? value : [value]) {
-      if (item !== null && typeof item === 'object' && typeof item.type === 'string') {
-        children.push(item);
-      }
-    }
-  }
-  return children;
-}
 
 /** The lines of function bodies declared under `nodes`, which only run when those functions are called. */
 function functionInteriors(nodes, interiors = []) {

@@ -174,10 +174,13 @@ export class LuaEvaluator {
         const left = next(node.left);
         const right = next(node.right);
         if (node.operator === '..') {
-          if ([...left, ...right].some(atom => typeof atom !== 'string')) {
-            return [UNKNOWN];
-          }
-          return atoms(left.flatMap(a => right.map(b => a + b)));
+          const leftStrings = left.filter(atom => typeof atom === 'string');
+          const rightStrings = right.filter(atom => typeof atom === 'string');
+          const unresolved = left.length !== leftStrings.length || right.length !== rightStrings.length;
+          return atoms(
+            leftStrings.flatMap(a => rightStrings.map(b => a + b)),
+            unresolved ? [UNKNOWN] : [],
+          );
         }
         if (node.operator === '==' || node.operator === '~=') {
           const results = [];

@@ -69,6 +69,22 @@ The list shows up in three places:
 
 `--scaffold` and `--unexecuted` read the checked-in snapshot and fail when it was recorded from a different Lua file, so regenerate after the source changes. Everything listed comes from the Lua source alone and has to be ported by reading it. The pighead profile marks a signature only when neither `pighead` nor `mermhead` runs the function. Its scaffold and `--unexecuted` read the pighead snapshot.
 
+## SoundEmitter schema
+
+Pass `--sound-emitter` to print a standalone TypeScript schema. Use `node` directly when redirecting stdout to a file.
+
+```sh
+node tools/lua-extractor/pighead.mjs --prefab beefalo --sound-emitter > beefalo.sound-emitter.schema.ts
+node tools/lua-extractor/pighead.mjs --prefab wortox --sound-emitter \
+  --sound-root /data/copy/AssetArchive-Dev/data/DST/data/sound > wortox.sound-emitter.schema.ts
+```
+
+The scan reads the prefab's Lua file or its configured profile file, the profile's extra prefab files, literal top-level `require "prefabs/..."` imports and stategraphs named in `SetStateGraph`. Use repeatable `--sound-source <relative.lua>` for an additional callback or stategraph source. A prefab with its own Lua file can be scanned without a recording profile.
+
+The generated `<PREFAB>_SOUND_EMITTER` lists `AddSoundEmitter` declarations, calls on `SoundEmitter`, and the known event paths. Each call keeps its entity expression, positional arguments, file, enclosing function and line. Calls inside a `TimeEvent` callback also keep its Lua time expression. Explicit `nil` arguments become `null`. A computed argument keeps its Lua expression and any string candidates inferred from the prefab's `inst.sounds` table, the selected prefab ID or local expressions. Shared files may contain calls for multiple prefab variants. The schema lists call sites and candidates for review, including branches that may never run for the selected prefab.
+
+With `--sound-root`, Python reads the original FEV projects and adds `fmod` entries for known paths. Each entry includes its volume, pitch, fade times in seconds, sound definitions, spawn settings and one-based FSB stream numbers. Paths absent from the supplied FEVs appear in `unresolvedEvents`. This mode only reads source assets and prints the schema.
+
 ## Clips
 
 Every snapshot carries `clipPlays`, a static scan (`clip-scan.mjs`) of each `AnimState:PlayAnimation` / `PushAnimation`. It covers three sources:

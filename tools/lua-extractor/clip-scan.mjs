@@ -1,17 +1,14 @@
 import { facingNames } from './anim-bin.mjs';
 import { childNodes, FALSE, LuaEvaluator, NIL, parseLua as parse, stringValue, TRUE, UNKNOWN } from './lua-eval.mjs';
+import {
+  luaFunctionName as functionName,
+  luaFunctionNames as assignNames,
+  luaText as text,
+  walkLua as walk,
+} from './lua-source.mjs';
 
 const SINKS = { PlayAnimation: 'play', PushAnimation: 'push' };
 const COMMONSTATES = 'stategraphs/commonstates.lua';
-
-/** Visits every node with the innermost enclosing function (undefined at the chunk's top level). */
-function walk(node, visit, within) {
-  visit(node, within);
-  const next = node.type === 'FunctionDeclaration' ? node : within;
-  for (const child of childNodes(node)) {
-    walk(child, visit, next);
-  }
-}
 
 /** `X.AnimState:PlayAnimation(...)` / `PushAnimation(...)`: the kind and the entity expression X. */
 function sinkOf(call) {
@@ -41,8 +38,6 @@ function commonStatesCall(call) {
     : undefined;
 }
 
-const text = (source, node) => source.slice(...node.range);
-
 function loopValue(node) {
   if (!node) {
     return 'omitted';
@@ -54,13 +49,6 @@ function loopValue(node) {
     return 'omitted';
   }
   return 'dynamic';
-}
-
-function functionName(source, node, names) {
-  if (!node) {
-    return 'main chunk';
-  }
-  return names.get(node) ?? (node.identifier ? text(source, node.identifier) : `function@${node.loc.start.line}`);
 }
 
 /**
@@ -111,29 +99,6 @@ function callerTarget(source, wrapper, call, target) {
   }
   const argument = call.arguments[index];
   return argument ? [text(source, argument), ...rest].join('') : target;
-}
-
-function assignNames(source, chunk) {
-  const names = new Map();
-  walk(chunk, node => {
-    if (node.type === 'AssignmentStatement' || node.type === 'LocalStatement') {
-      node.init.forEach((init, index) => {
-        if (init.type === 'FunctionDeclaration' && node.variables[index]) {
-          names.set(init, text(source, node.variables[index]));
-        }
-      });
-    } else if (node.type === 'TableConstructorExpression') {
-      // A stategraph State{ name = "hit", onenter = function ... }: its functions are named for their state.
-      const named = node.fields.find(field => field.type === 'TableKeyString' && field.key.name === 'name');
-      const state = stringValue(named?.value);
-      for (const field of node.fields) {
-        if (field.type === 'TableKeyString' && field.value.type === 'FunctionDeclaration') {
-          names.set(field.value, state === undefined ? field.key.name : `${state}.${field.key.name}`);
-        }
-      }
-    }
-  });
-  return names;
 }
 
 /** One play per clip name the argument can be, and one computed entry when it can also be anything but a name or nil. */
