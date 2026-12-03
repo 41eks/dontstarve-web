@@ -83,7 +83,7 @@ The scan reads the prefab's Lua file or its configured profile file, the profile
 
 The generated `<PREFAB>_SOUND_EMITTER` lists `AddSoundEmitter` declarations, calls on `SoundEmitter`, and the known event paths. Each call keeps its entity expression, positional arguments, file, enclosing function and line. Calls inside a `TimeEvent` callback also keep its Lua time expression. Explicit `nil` arguments become `null`. A computed argument keeps its Lua expression and any string candidates inferred from the prefab's `inst.sounds` table, the selected prefab ID or local expressions. Shared files may contain calls for multiple prefab variants. The schema lists call sites and candidates for review, including branches that may never run for the selected prefab.
 
-With `--sound-root`, Python reads the original FEV projects and adds `fmod` entries for known paths. Each entry includes its volume, pitch, fade times in seconds, sound definitions, spawn settings and one-based FSB stream numbers. Paths absent from the supplied FEVs appear in `unresolvedEvents`. This mode only reads source assets and prints the schema.
+With `--sound-root`, Python reads the original FEV projects and adds `fmod` entries for known paths. Each entry includes its volume, pitch, and fade times in seconds. Its sound definitions include `playMode`, spawn settings and one-based FSB stream numbers in playlist order. An unidentified play mode keeps its numeric value. Paths absent from the supplied FEVs appear in `unresolvedEvents`. This mode only reads source assets and prints the schema.
 
 ## Clips
 
