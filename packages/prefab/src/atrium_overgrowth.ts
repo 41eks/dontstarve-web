@@ -51,7 +51,7 @@ function rune_onload(inst: AtriumOvergrowthInstance, data: EntityPersistData): v
  * atrium_overgrowth.lua fn("atrium_overgrowth"), for loading, drawing and saving. Not ported: inspectable's getstatus
  * (rune_getstatus) and descriptionfn (rune_getdescription), so nothing calls rune_AdvanceStory; roseinspectable is a
  * constructor-only signature, so MakeRoseTarget_CreateFuel_IncreasedHorror's SetOnResidueActivated and
- * SetForcedInduceCooldownOnActivate are skipped; sanityaura's GetAura is not ported; the SoundEmitter. The deprecated
+ * SetForcedInduceCooldownOnActivate are skipped; the SoundEmitter. The deprecated
  * atrium_idol is not ported.
  */
 function fn(): AtriumOvergrowthInstance {

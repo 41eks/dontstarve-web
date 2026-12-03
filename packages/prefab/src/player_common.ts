@@ -49,6 +49,8 @@ import { AreaAware, type AreaAwareWorld } from '../../componets/src/areaaware';
 export const WILSON_HEALTH = 150;
 export const WILSON_HUNGER = 150;
 export const WILSON_SANITY = 200;
+/** sanity.lua SANITYRECALC_CANT_TAGS */
+const SANITYRECALC_CANT_TAGS = ['FX', 'NOCLICK', 'DECOR', 'INLIMBO'];
 export interface PlayerStats {
   readonly health: Health;
   readonly hunger: Hunger;
@@ -76,7 +78,11 @@ export function createPlayerStats(
   hunger.SetRate(75 / 480);
   hunger.SetKillRate(WILSON_HEALTH / 120);
   hunger.OnLoad({ hunger: saved.hunger ?? 105 });
-  const sanity = addComponent(inst, 'sanity', Sanity, WILSON_SANITY);
+  const sanity = addComponent(inst, 'sanity', Sanity, WILSON_SANITY, {
+    observer: inst,
+    findSanityAuras: radius =>
+      inst.TheSim.FindEntities(inst.position, radius * WORLD_SCALE, ['sanityaura'], SANITYRECALC_CANT_TAGS),
+  });
   sanity.OnLoad({ current: saved.sanity ?? 35, sane: saved.sanitySane, mode: saved.sanityMode });
   const eater = addComponent(inst, 'eater', Eater);
   inst.onRemove(() => {

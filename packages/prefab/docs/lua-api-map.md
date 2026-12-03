@@ -116,7 +116,7 @@
 | `inst.components.workable.workleft = n`（直接写字段） | `workable.WriteWorkLeft(n)` | `moon_fissure.ts` | 不钳制、不改 `workable` 开关；`SetWorkLeft` 至少为 1 |
 | 组件回调（`SetOnFinishCallback` 等） | 同名方法 | `chesspieces.ts` | 回调写在所属 prefab 模块 |
 | `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()` | `tentacle_pillar.ts`、`fence.ts` | `SetTarget` 的事件未移植，清空目标用 `DropTarget()` |
-| `inst.components.sanityaura.aurafn = fn`、`fallofffn = fn` | `SanityAura.aurafn`／`fallofffn` 字段，`GetBaseAura(observer)`／`GetAura(observer)` 按源计算 | `moon_fissure.ts` | 光环值随状态变化用 `aurafn`，固定值用 `aura`；`max_distsq` 单位按源 |
+| `inst.components.sanityaura.aurafn = fn`、`fallofffn = fn` | `SanityAura.aurafn`／`fallofffn` 字段，`GetBaseAura(observer)`／`GetAura(observer)` 按源计算 | `moon_fissure.ts` | 光环值随状态变化用 `aurafn`，固定值用 `aura`；`max_distsq` 和 `distsq` 用 DST 单位。玩家的 `Sanity.OnUpdate` 每帧汇总 20 单位内的光环；同 `SetBaseAuraName` 只算一次；骑乘坐骑的光环未移植 |
 | `inventoryitem:SetOnDroppedFn(fn)`、`SetOnPutInInventoryFn(fn)` | 同名方法 | `fireflies.ts` | `ondropfn` 在 `OnDropped` 推 `ondropped` 之前调用，与 Lua 相同；只推事件不会调用它们 |
 | `POINT.inventoryitem` → `ACTIONS.DROP` | `PlayerActionPicker` 左键收集光标槽的 DROP，`actionfns.ts` 在 `doshortaction` 的执行帧调用 `InventoryStore.DropItem` | 光标槽内的 `pinecone` | 走到目标点后丢整堆，提交时重验库存归属。 |
 | `tree:growfromseed()` | `EvergreenInstance.growfromseed()` | `pinecone_sapling.ts`、`evergreens.ts` | 设置第一阶段后播种子生长，再将随机 sway 加入队列。 |

@@ -1,7 +1,27 @@
 import { batch, createMemo, createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { EquipmentKind } from '../../inventory/src/types';
 import type { Equippable, EquippableOwner } from './equippable';
+import type { SanityAura, SanityAuraObserver } from './sanityaura';
 import { SourceModifierList } from './sourcemodifierlist';
+
+/** tuning.lua SANITY_AURA_SEACH_RANGE, in DST units. */
+const SANITY_AURA_SEARCH_RANGE = 20;
+
+/** An entity Recalc's search finds. */
+export interface SanityAuraSource {
+  hasTag(tag: string): boolean;
+  readonly components: { readonly sanityaura?: Pick<SanityAura, 'GetAura' | 'baseauraname'> };
+}
+
+/** Where Recalc finds the auras around the entity; without it no aura reaches it. */
+export interface SanityAuraWorld {
+  readonly observer: SanityAuraObserver;
+  /** TheSim:FindEntities(x, y, z, radius, {"sanityaura"}, {"FX", "NOCLICK", "DECOR", "INLIMBO"}), nearest first; radius in DST units. */
+  findSanityAuras(radius: number): readonly SanityAuraSource[];
+}
+
+/** SourceModifierList.boolean */
+const booleanModifiers = () => new SourceModifierList(0, Math.max);
 
 export interface SanityInst extends EquippableOwner {
   readonly components: {
@@ -85,6 +105,14 @@ export class Sanity {
   /** sanity.lua self.ratescale, which the sanity badge's arrow reads through the replica. */
   ratescale: RateScale = RATE_SCALE.NEUTRAL;
   readonly externalmodifiers = new SourceModifierList(0, (a, b) => a + b);
+  /** Deprecated in the source in favour of neg_aura_modifiers, but characters still set it. */
+  neg_aura_mult = 1;
+  readonly neg_aura_modifiers = new SourceModifierList();
+  neg_aura_absorb = 0;
+  private readonly sanity_aura_immune_sources = booleanModifiers();
+  private readonly neg_aura_immune_sources = booleanModifiers();
+  private readonly sanity_aura_immunities = new Map<string, SourceModifierList>();
+  private readonly auraWorld?: SanityAuraWorld;
   custom_rate_fn?: (inst: SanityInst, dt: number) => number;
   redirect?: (inst: SanityInst, delta: number, overtime?: boolean) => void;
   onSane?: (inst: SanityInst) => void;
@@ -95,8 +123,9 @@ export class Sanity {
   private oldIsSane = true;
   private oldMode: SanityMode = SANITY_MODE_INSANITY;
 
-  constructor(inst: SanityInst, maximum = 100) {
+  constructor(inst: SanityInst, maximum = 100, auraWorld?: SanityAuraWorld) {
     this.inst = inst;
+    this.auraWorld = auraWorld;
     this.SetMax(maximum);
   }
   get current(): number {
@@ -304,8 +333,68 @@ export class Sanity {
       dapperness *= this.dapperness_mult;
     }
     return (
-      (dapperness + this.externalmodifiers.Get() + (this.custom_rate_fn?.(this.inst, dt) ?? 0)) * this.rate_modifier
+      (dapperness + this.GetAuraDelta() + this.externalmodifiers.Get() + (this.custom_rate_fn?.(this.inst, dt) ?? 0)) *
+      this.rate_modifier
     );
+  }
+  AddSanityAuraImmunity(tag: string, source: unknown = this.inst): void {
+    let sources = this.sanity_aura_immunities.get(tag);
+    if (!sources) {
+      sources = booleanModifiers();
+      this.sanity_aura_immunities.set(tag, sources);
+    }
+    sources.SetModifier(source, 1);
+  }
+  RemoveSanityAuraImmunity(tag: string, source: unknown = this.inst): void {
+    const sources = this.sanity_aura_immunities.get(tag);
+    sources?.RemoveModifier(source);
+    if (sources?.IsEmpty()) {
+      this.sanity_aura_immunities.delete(tag);
+    }
+  }
+  SetFullAuraImmunity(immunity: boolean, source: unknown = this.inst): void {
+    this.sanity_aura_immune_sources.SetModifier(source, Number(immunity));
+  }
+  SetNegativeAuraImmunity(immunity: boolean, source: unknown = this.inst): void {
+    this.neg_aura_immune_sources.SetModifier(source, Number(immunity));
+  }
+  GetAuraMultipliers(): number {
+    return this.neg_aura_mult * this.neg_aura_modifiers.Get();
+  }
+  /** Recalc's aura_delta. Not ported: the ridden mount's aura, which needs the rider component. */
+  private GetAuraDelta(): number {
+    if (!this.auraWorld || this.sanity_aura_immune_sources.Get()) {
+      return 0;
+    }
+    const { observer } = this.auraWorld;
+    const usedNames = new Set<string>();
+    let delta = 0;
+    for (const entity of this.auraWorld.findSanityAuras(SANITY_AURA_SEARCH_RANGE)) {
+      const { sanityaura } = entity.components;
+      if (!sanityaura || entity === (observer as unknown)) {
+        continue;
+      }
+      if ([...this.sanity_aura_immunities].some(([tag, sources]) => sources.Get() && entity.hasTag(tag))) {
+        continue;
+      }
+      const name = sanityaura.baseauraname;
+      if (name !== undefined) {
+        // A name counts as used even when its nearest aura is out of its own range.
+        if (usedNames.has(name)) {
+          continue;
+        }
+        usedNames.add(name);
+      }
+      const aura = sanityaura.GetAura(observer);
+      if (aura >= 0) {
+        delta += aura;
+        continue;
+      }
+      const absorbed = (this.neg_aura_absorb > 0 ? this.neg_aura_absorb * -aura : aura) * this.GetAuraMultipliers();
+      // Like the source, immunity is tested on the value after absorption.
+      delta += absorbed < 0 && this.neg_aura_immune_sources.Get() ? 0 : absorbed;
+    }
+    return delta;
   }
   private isUpdatingBlocked(): boolean {
     return (
@@ -361,6 +450,12 @@ export class Sanity {
   dispose(): void {
     this.disposed = true;
     this.externalmodifiers.Reset();
+    this.neg_aura_modifiers.Reset();
+    this.sanity_aura_immune_sources.Reset();
+    this.neg_aura_immune_sources.Reset();
+    for (const sources of this.sanity_aura_immunities.values()) {
+      sources.Reset();
+    }
     this.percent.dispose();
     this.sane.dispose();
     this.insane.dispose();
