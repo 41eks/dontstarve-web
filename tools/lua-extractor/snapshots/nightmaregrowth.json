@@ -2130,28 +2130,6 @@
         },
         {
           "args": [],
-          "entity": 2,
-          "kind": "call",
-          "name": "AddTransform",
-          "source": {
-            "file": "recorder.lua",
-            "line": 384
-          },
-          "target": "entity"
-        },
-        {
-          "args": [],
-          "entity": 3,
-          "kind": "call",
-          "name": "AddTransform",
-          "source": {
-            "file": "recorder.lua",
-            "line": 384
-          },
-          "target": "entity"
-        },
-        {
-          "args": [],
           "entity": 4,
           "kind": "call",
           "name": "AddTransform",

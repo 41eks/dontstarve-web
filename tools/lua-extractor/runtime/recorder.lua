@@ -5,6 +5,7 @@ local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
 local engine_callbacks, float_settings, item_skins = {}, {}, {}
 local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {}
 local world_watchers = {}
+local component_callbacks = {}
 local vector3
 local next_entity = 0
 local lunar_hail_workable = false
@@ -137,6 +138,8 @@ local component_methods = {
     worldsettingstimer = { "AddTimer" },
     timer = {},
     sanityaura = {},
+    -- nightlight.lua.
+    fueled = { "SetSections", "SetTakeFuelFn", "SetUpdateFn", "SetSectionCallback" },
     -- hotspring.lua.
     heater = { "SetThermics" },
     bathbombable = { "SetOnBathBombedFn" },
@@ -157,7 +160,7 @@ local function create_entity()
     -- inst.GUID: the recorded entity id, so a skin init_fn passing it can be matched to its entity.
     local fields = { components = components, GUID = entity }
     local methods = recorded_methods(entity, "inst", {
-        "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove",
+        "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial",
     })
 
     methods.WatchWorldState = function(_, name, callback)
@@ -300,7 +303,42 @@ local function create_entity()
             end
             component_calls.GetRadius = function() return radius end
         elseif name == "burnable" then
-            component_calls.Extinguish = function() record(entity, target, "call", "Extinguish") end
+            local burning, light_radius = false, scenario.lightRadius
+            component_calls.Extinguish = function()
+                record(entity, target, "call", "Extinguish")
+                burning = false
+            end
+            component_calls.Ignite = function()
+                record(entity, target, "call", "Ignite")
+                burning = true
+            end
+            component_calls.IsBurning = function() return burning end
+            component_calls.GetLargestLightRadius = function() return light_radius end
+        elseif name == "fueled" then
+            -- components/fueled.lua: the section queries follow the recorded fuel level; no callback runs by itself.
+            local fuel, sections = 0, 1
+            local state = { maxfuel = 0 }
+            component_calls.SetSections = function(_, value)
+                record(entity, target, "call", "SetSections", value)
+                sections = value
+            end
+            component_calls.InitializeFuelLevel = function(_, value)
+                record(entity, target, "call", "InitializeFuelLevel", value)
+                fuel = value
+            end
+            component_calls.MakeEmpty = function()
+                record(entity, target, "call", "MakeEmpty")
+                fuel = 0
+            end
+            component_calls.IsEmpty = function() return fuel <= 0 end
+            component_calls.GetPercent = function() return state.maxfuel > 0 and fuel / state.maxfuel or 0 end
+            component_calls.GetCurrentSection = function(self)
+                return fuel <= 0 and 0 or math.min(math.floor(self:GetPercent() * sections) + 1, sections)
+            end
+            component_calls.GetSectionPercent = function(self)
+                return self:GetPercent() * sections - self:GetCurrentSection() + 1
+            end
+            components[name] = proxy(entity, target, state, component_calls)
         elseif name == "lunarhailbuildup" then
             component_calls.IsBuildupWorkable = function()
                 return lunar_hail_workable
@@ -308,6 +346,16 @@ local function create_entity()
         elseif name == "playerprox" then
             -- SetPlayerAliveMode(inst.components.playerprox.AliveModes.AliveOnly): the enum the constructor passes.
             component_calls.AliveModes = { AliveOnly = "AliveOnly" }
+        end
+        if name == "fueled" or name == "hauntable" then
+            for method, call in pairs(component_calls) do
+                if method:match("^Set") then
+                    component_calls[method] = function(component, ...)
+                        component_callbacks[target .. "." .. method .. entity] = (...)
+                        return call(component, ...)
+                    end
+                end
+            end
         end
         local component = components[name] or proxy(entity, target, {}, component_calls)
         components[name] = component
@@ -380,15 +428,18 @@ return {
             record(0, "global", "call", "FindEntities", x, y, z, radius, must, cant, oneof)
             local entities = {}
             for i, state in ipairs(found or {}) do
-                local target = create_entity()
-                target.entity:AddTransform()
-                target.components.workable = proxy(proxies[target].entity, "components.workable", {}, {
+                next_entity = next_entity + 1
+                local id = next_entity
+                local workable = proxy(id, "components.workable", {}, {
                     CanBeWorked = function() return state.workable end,
                     Destroy = function(_, worker)
-                        record(proxies[target].entity, "components.workable", "call", "Destroy", worker)
+                        record(id, "components.workable", "call", "Destroy", worker)
                     end,
                 })
-                entities[i] = target
+                entities[i] = proxy(id, "inst", {
+                    components = { workable = workable },
+                    Transform = { GetWorldPosition = function() return 0, 0, 0 end },
+                }, { IsValid = function() return true end })
             end
             return entities
         end
@@ -416,6 +467,22 @@ return {
     end,
     runWorkCallback = function(inst, setter, worker, ...)
         assert(work_callbacks[proxies[inst].entity][setter], setter)(inst, worker, ...)
+    end,
+    -- A callback a component setter took, with `self` in the arguments standing for the entity.
+    runComponentCallback = function(inst, name, setter, ...)
+        local args = table.pack(...)
+        for i = 1, args.n do
+            if args[i] == "self" then args[i] = inst end
+        end
+        local key = "components." .. name .. "." .. setter .. proxies[inst].entity
+        local callback = assert(component_callbacks[key], key)
+        return callback, callback(table.unpack(args, 1, args.n))
+    end,
+    observed = function(inst, distance)
+        append(proxies[inst].entity, "observer", "call", "IsNear", location(debug.getinfo(3, "Sl")), distance)
+    end,
+    worldEvent = function(_, name, data)
+        record(0, "TheWorld", "call", "PushEvent", name, data)
     end,
     runWorldWatcher = function(inst, name, value)
         assert(world_watchers[proxies[inst].entity][name], name)(inst, value)

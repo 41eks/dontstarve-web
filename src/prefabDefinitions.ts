@@ -223,6 +223,7 @@ import { BIRDCAGE_ID } from '@dontstarve-web/prefab/birdcage';
 import { MOONBASE_ID } from '@dontstarve-web/prefab/moonbase';
 import { LIGHTNING_ROD_ID } from '@dontstarve-web/prefab/lightning_rod';
 import { FIRE_PIT_ID } from '@dontstarve-web/prefab/firepit';
+import { NIGHT_LIGHT_FUEL_MAX, NIGHT_LIGHT_ID } from '@dontstarve-web/prefab/nightlight';
 
 /** The fields of a saved entity that choose its art, read while the save is scanned before restore. */
 export interface ArchiveSaveRecord {
@@ -817,6 +818,8 @@ const sculptingTable = componentParser({ keys: ['building', 'sculptingtable'] })
 const birdcage = componentParser({ keys: ['building', 'CAGE_STATE', 'bird_type', 'occupiable', 'inventory'] });
 const lightningRod = componentParser({ keys: ['building', 'lightningrod'] });
 const firepit = componentParser({ keys: ['building', 'firepit'] });
+/** nightlight.lua has no OnSave; fueled.lua saves a level other than full. */
+const nightlight = componentParser({ keys: ['building', 'fueled'], maxFuel: NIGHT_LIGHT_FUEL_MAX });
 const moonbase = componentParser({ keys: ['building', 'workable', 'moonbase'] });
 /** furniture_chairs.lua OnSave writes only burnt (as building.burnt); savedrotation saves its own record. */
 const woodChair = componentParser({ keys: ['building', 'savedrotation'], burntStructure: true });
@@ -1311,6 +1314,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       [RABBITHOUSE_ID]: burntBuilding,
       [LIGHTNING_ROD_ID]: lightningRod,
       [FIRE_PIT_ID]: firepit,
+      [NIGHT_LIGHT_ID]: nightlight,
       [FENCE_ID]: fence,
     }),
     (prefab, records) =>

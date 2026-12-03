@@ -18,7 +18,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
         TheNet = { IsOnlineMode = function() return scenario.online == true end },
         ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities) },
-        TheWorld = { ismastersim = scenario.master, state = scenario.state or { isfullmoon = scenario.fullMoon } },
+        TheWorld = setmetatable({ ismastersim = scenario.master, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent } }),
         CreateEntity = recorder.createEntity,
         SetSharedLootTable = recorder.setSharedLootTable,
         Asset = function(kind, path, parameter)
@@ -268,6 +268,18 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                         components = { inventory = { EquipHasTag = function() return step.reader end } },
                     } or nil
                     recorder.recordReturn(entity, "components." .. name, field, callback, callback(entity, viewer))
+                elseif step.run then
+                    -- `run`: a component, its setter and the arguments of the callback it took; `random` fixes math.random.
+                    local random = env.math.random
+                    if step.random then env.math.random = function() return step.random end end
+                    local callback, value = recorder.runComponentCallback(entity, table.unpack(step.run))
+                    env.math.random = random
+                    recorder.recordReturn(entity, "components." .. step.run[1], step.run[2], callback, value)
+                elseif step.observer then
+                    -- `observer`: sanityaura.aurafn for an observer `near` the entity or not.
+                    local observer = { IsNear = function(_, _, distance) recorder.observed(entity, distance) return step.observer == "near" end }
+                    local callback = entity.components.sanityaura.aurafn
+                    recorder.recordReturn(entity, "components.sanityaura", "aurafn", callback, callback(entity, observer))
                 elseif step.event then
                     recorder.sendEvent(entity, step.event[1], entity, step.event[2])
                 elseif step.save then

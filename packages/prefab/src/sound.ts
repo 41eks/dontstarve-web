@@ -1126,6 +1126,23 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
   },
+  // nightlight.lua → dontstarve.fev sounddef 515, and nightlight_flame.lua's 2006 with 2007 and 2008.
+  'dontstarve/common/nightmareAddFuel': {
+    bank: 'common',
+    streams: [107],
+    loop: false,
+    volume: 0.5011872053146362,
+    pitchOctaves: 0.0416666679084301,
+  },
+  'dontstarve/common/nightlight': {
+    bank: 'sanity',
+    streams: [44],
+    loop: true,
+    layers: [
+      { bank: 'sanity', streams: [45] },
+      { bank: 'sanity', streams: [46] },
+    ],
+  },
   // nightmaregrowth.lua → grotto.fev sounddefs 80 with 85 (crack) and 82 (grow).
   'grotto/common/nightmare_growth/crack': {
     bank: 'grotto_sfx',

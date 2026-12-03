@@ -12,6 +12,7 @@ import { configureWallItemEntity } from '@dontstarve-web/prefab/walls';
 import { configureFenceItemEntity } from '@dontstarve-web/prefab/fence';
 import { configureFarmPlowItemEntity } from '@dontstarve-web/prefab/farm_plow';
 import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bathbomb';
+import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
 import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
 import { TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
@@ -77,6 +78,9 @@ function withTradable(
     configureMarbleBeanEntity(entity);
     if (Object.hasOwn(FERTILIZER_CYCLES, itemId)) {
       configureFertilizerEntity(entity);
+    }
+    if (itemId === NIGHTMAREFUEL_ID) {
+      configureNightmareFuelEntity(entity);
     }
     if (itemId === BATHBOMB_ID) {
       configureBathbombEntity(entity);

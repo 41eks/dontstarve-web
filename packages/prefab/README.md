@@ -183,6 +183,10 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 未注入状态的独立预览默认按满理智展示；卸下或换帽立即移除 FX 实体及光源，
 并解除 memo 对理智的依赖，不与手持提灯的光源互相覆盖。
 
+暗夜灯（`nightlight.ts`）的配置、clip 和皮肤来自 `generated/nightlight.schema.ts`。它烧噩梦燃料：燃料分 4 段，决定 `nightlight_flame`
+（`nightlight_flame.ts`）的等级；玩家在火光半径一半以内时受 −0.05 的理智光环。`c_spawn("nightlight")` 无额外参数，不能 `c_give`；
+可用 `c_give("nightmarefuel")` 取得燃料。存档只多 `fueled.fuel`，满燃料时省略。
+
 火坑（`firepit.ts`）按 `firepit.lua` 挂载 `burnable` 与 `fueled`（`packages/componets/src/fueled.ts`，
 世界实体的 `fueled.lua`：4 段、`FIREPIT_FUEL_MAX` 360、初始 180、`bonusmult` 2，消耗为游戏时间
 调度器上每秒一次的周期任务）。燃料段变化时 `onfuelchange` 点燃或熄灭，并以

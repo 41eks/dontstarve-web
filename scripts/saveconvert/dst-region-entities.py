@@ -121,6 +121,13 @@ def held_staff(context):
         context.write('moonbase', state)
 
 
+def nightlight_fuel(value, context):
+    """fueled.lua OnSave: the fuel below NIGHTLIGHT_FUEL_MAX, (night_time + dusk_time) * 3."""
+    if not isinstance(value, dict) or set(value) != {'fuel'} or not in_range(value['fuel'], 0, 540):
+        context.fail('fueled', value)
+    context.write('fueled', {'fuel': value['fuel']})
+
+
 def rabbithouse_spawner(value, context):
     """spawner.lua OnSave of a rabbit house: the bunnyman inside (child, its GetSaveRecord), the GUID of the one outside
     (childid), the internal timer's startdelay, or the external timer's externaltimerfinished. bunnyman is not ported, so
@@ -558,6 +565,8 @@ ENTITIES = {
     'sewing_mannequin': entity({'burnt': flag(('building', 'burnt')), 'savedrotation': saved_rotation,
                                 'inventory': mannequin_equipment}, base={'building': {}},
                                onload=(mannequin_burnt,), skins=building_skins()),
+    # nightlight.lua has no OnSave; fueled.lua saves fuel when it is not full (NIGHTLIGHT_FUEL_MAX).
+    'nightlight': entity({'fueled': nightlight_fuel}, base={'building': {}}, skins=building_skins()),
     # rabbithouse.lua saves burnt; spawner.lua its bunnyman (inside or outside), which the project does not port.
     'rabbithouse': entity({'burnt': flag(('building', 'burnt')), 'spawner': rabbithouse_spawner},
                           base={'building': {}}, skins=building_skins()),

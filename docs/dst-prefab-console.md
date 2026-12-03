@@ -534,7 +534,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `moondial` | 可生成 | 不能入栏 | `prefabs/moondial.lua` |
 | `wood_chair` | 可生成 | 不能入栏 | `prefabs/furniture_chairs.lua` |
 | `sewing_mannequin` | 可生成 | 不能入栏 | `prefabs/sewing_mannequin.lua` |
-| `nightlight` | 可生成 | 不能入栏 | `prefabs/nightlight.lua` |
+| `nightlight` | 可生成 | 不能入栏 | `prefabs/nightlight.lua`：噩梦燃料 fueled（4 段）、`nightlight_flame`、按火光半径的 sanityaura、作祟熄灭；项目存档 `fueled.fuel`（满燃料时省略）；`nightlightmanager` 未移植 |
 | `mushroom_light` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua` |
 | `mushroom_light2` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua` |
 | `treasurechest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |

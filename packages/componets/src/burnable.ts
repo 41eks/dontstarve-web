@@ -260,6 +260,16 @@ export class Burnable {
       }
     }
   }
+  /**
+   * The largest enabled light of the fire. The source compares Light:GetCalculatedRadius, which the engine derives from
+   * the light's radius, intensity and falloff; its formula is unknown, so this is the declared radius, in DST units.
+   */
+  GetLargestLightRadius(): number | undefined {
+    const radii = this.fxchildren.flatMap(({ components: { firefx } }) =>
+      firefx?.level === undefined ? [] : [firefx.current_radius],
+    );
+    return radii.length ? Math.max(...radii) : undefined;
+  }
   /** StartUpdatingComponent of each fx child's firefx. */
   UpdateFX(dt: number): void {
     for (const fx of this.fxchildren) {

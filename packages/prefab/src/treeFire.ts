@@ -9,6 +9,7 @@ import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { CAMPFIREFIRE_ART, CampfireFire } from './campfirefire';
 import { Fire, FIRE_ART, FIRE_ART_OPTIONS, FIRE_ID } from './fire';
+import { NIGHTLIGHT_FLAME, NIGHTLIGHT_FLAME_ART } from './nightlight_flame';
 import { TILE_SIZE } from './tile';
 
 /** tuning.lua TREE_BURN_TIME. */
@@ -18,6 +19,7 @@ export const TREE_BURN_TIME = 45;
 export class FireFxHost {
   readonly source: ArchiveSpriteSource;
   private readonly campfireSource: ArchiveSpriteSource;
+  private readonly nightlightSource: ArchiveSpriteSource;
   private readonly fires = new Set<Fire | CampfireFire>();
   private readonly resources: SpriteResources;
   private disposed = false;
@@ -27,6 +29,7 @@ export class FireFxHost {
     this.resources = new SpriteResources(assetBaseUrl);
     this.source = this.resources.archive(FIRE_ART, FIRE_ART_OPTIONS);
     this.campfireSource = this.resources.archive(CAMPFIREFIRE_ART);
+    this.nightlightSource = this.resources.archive(NIGHTLIGHT_FLAME_ART);
   }
 
   /** Each fire is spawned at once; its display draws it when the shared art has loaded. */
@@ -48,6 +51,14 @@ export class FireFxHost {
       throw new Error('Fire effects have been disposed');
     }
     return this.add(new CampfireFire(this.campfireSource, owner, data, this.updates));
+  }
+
+  /** SpawnPrefab("nightlight_flame") for a Burnable:SpawnFX on `owner`. */
+  spawnNightlightFlame(owner: PrefabInstance, data: BurnFXData): CampfireFire {
+    if (this.disposed) {
+      throw new Error('Fire effects have been disposed');
+    }
+    return this.add(new CampfireFire(this.nightlightSource, owner, data, this.updates, NIGHTLIGHT_FLAME));
   }
 
   private add<Effect extends Fire | CampfireFire>(fire: Effect): Effect {

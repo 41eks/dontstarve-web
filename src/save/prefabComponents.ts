@@ -84,6 +84,8 @@ export interface PrefabComponentSchema {
   readonly grottoChildren?: number;
   /** lunarhailbuildup.lua's largest totalworkamount for the prefab, bounding the saved workleft. */
   readonly lunarHailWork?: number;
+  /** fueled.lua maxfuel bounding the saved fuel. */
+  readonly maxFuel?: number;
 }
 
 export type PrefabComponentParser = (value: unknown, path: string, context: EntitySaveContext) => EntityPersistData;
@@ -819,6 +821,10 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         fail(`${p}.charged`, 'expected true');
       }
       components.lightninggoat = { charged: true, chargeleft: integer(goat.chargeleft, `${p}.chargeleft`, 1, 3) };
+    }
+    if (keys.includes('fueled') && c.fueled !== undefined) {
+      const fueled = object(c.fueled, `${path}.fueled`, ['fuel']);
+      components.fueled = { fuel: number(fueled.fuel, `${path}.fueled.fuel`, 0, schema.maxFuel) };
     }
     if (keys.includes('firepit') && c.firepit !== undefined) {
       const p = `${path}.firepit`,

@@ -36,6 +36,16 @@ const FIRE_LEVELS: readonly FireFXLevel[] = [0.1, 0.3, 0.6, 1].map((soundintensi
   soundintensity,
 }));
 
+/** A fire prefab drawn with campfirefire's clips: its own levels and tags. */
+export interface CampfireFireKind {
+  readonly prefab: string;
+  readonly levels: readonly FireFXLevel[];
+  readonly tags: readonly string[];
+  /** SetFinalOffset of a fire that follows its symbol without followlayered. */
+  readonly finalOffset?: number;
+}
+const CAMPFIREFIRE: CampfireFireKind = { prefab: CAMPFIREFIRE_ID, levels: FIRE_LEVELS, tags: ['FX', 'HASHEATER'] };
+
 // A follower is shown for as long as it exists; its removal takes the declaration away.
 const SHOWN = createSignal(true);
 let nextId = 0;
@@ -58,23 +68,31 @@ export class CampfireFire implements BurnFX, FireFXInst {
     return this.instance.onRemove(remove);
   }
   private readonly owner: PrefabInstance;
-  private readonly key = `${CAMPFIREFIRE_ID}:${nextId++}`;
+  private readonly key: string;
   private readonly sounds = new Map<string, SoundHandle>();
   private readonly cleanups: (() => void)[] = [];
   private onAnimOver?: () => void;
 
   /** `updates` is firefx.lua's StartUpdatingComponent, as for fire.lua. */
-  constructor(source: ArchiveSpriteSource, owner: PrefabInstance, data: BurnFXData, updates?: ComponentUpdates) {
+  constructor(
+    source: ArchiveSpriteSource,
+    owner: PrefabInstance,
+    data: BurnFXData,
+    updates?: ComponentUpdates,
+    kind = CAMPFIREFIRE,
+  ) {
     this.owner = owner;
+    this.key = `${kind.prefab}:${nextId++}`;
     // It only plays and queues clips: its owner merges it from the fire's shared frames, with no display of its own.
     const instance = new PrefabInstance(
-      CAMPFIREFIRE_ID,
-      new SpriteState({ name: FIRE_LEVELS[0].anim, plainClips: source }),
+      kind.prefab,
+      new SpriteState({ name: kind.levels[0].anim, plainClips: source }),
       undefined,
       owner.status,
     );
-    instance.addTag('FX');
-    instance.addTag('HASHEATER');
+    for (const tag of kind.tags) {
+      instance.addTag(tag);
+    }
     instance.persists = false;
     this.instance = instance;
     owner.AddChild(instance);
@@ -83,10 +101,14 @@ export class CampfireFire implements BurnFX, FireFXInst {
       sprite: instance.sprite,
       active: SHOWN,
       sortLayer: 2,
-      composite: { symbol: data.follow, offset: [data.x, data.y] },
+      composite: {
+        symbol: data.follow,
+        offset: [data.x, data.y],
+        ...(kind.finalOffset === undefined ? {} : { finalOffset: kind.finalOffset }),
+      },
     });
     const firefx = addComponent(this, 'firefx', FireFX);
-    firefx.levels = FIRE_LEVELS;
+    firefx.levels = kind.levels;
     if (updates) {
       this.cleanups.push(updates.register(firefx));
     }
