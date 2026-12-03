@@ -147,7 +147,11 @@ it('lights an evergreen with a torch, burns it for 45 seconds, then leaves one c
     expect(target.hasTag('canlight')).toBe(false);
     expect(target.components.workable!.GetWorkLeft()).toBe(1);
     const record = s.records()[0];
-    expect(record.components).toEqual({ evergreen: { burnt: true }, growable: { stage: 2 } });
+    expect(record.components).toEqual({
+      evergreen: { burnt: true },
+      growable: { stage: 2 },
+      evergreenTimer: { timers: { decay: { timeleft: 14399.5, initial_time: 14400, paused: false } } },
+    });
     // onpineconetask runs once, ten seconds after burning; the 10% pinecone does not drop at random()=.5.
     s.scheduler.advance(10);
     expect(s.dropLoot).not.toHaveBeenCalled();
@@ -203,7 +207,11 @@ it('burns an evergreen stump to ash and removes it, and finishes a burning tree 
     await area.visit(new THREE.Vector3(500, 0, 0));
     await flush(); // OnEntitySleep
     expect(fires(s.scene)).toBe(0);
-    expect(s.records()[0].components).toEqual({ evergreen: { burnt: true }, growable: { stage: 3 } });
+    expect(s.records()[0].components).toEqual({
+      evergreen: { burnt: true },
+      growable: { stage: 3 },
+      evergreenTimer: { timers: { decay: { timeleft: 14400, initial_time: 14400, paused: false } } },
+    });
     await area.visit(new THREE.Vector3());
     expect(prefabInstance(tree.transform.model)!.sprite.currentAnimation).toBe('burnt_tall');
   } finally {
