@@ -235,6 +235,7 @@ export interface ItemComponents {
   combat?: import('../../componets/src/combat').Combat;
   bait?: import('../../componets/src/bait').Bait;
   sleeper?: import('../../componets/src/sleeper').Sleeper;
+  sanityaura?: import('../../componets/src/sanityaura').SanityAura;
   freezable?: import('../../componets/src/freezable').Freezable;
   stackable: StackableComponent;
   fueled?: Fueled<ItemEntity>;

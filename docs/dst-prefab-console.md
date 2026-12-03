@@ -529,7 +529,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `sculptingtable` | 可生成 | 不能入栏 | `prefabs/sculptingtable.lua` |
 | `winterometer` | 可生成 | 不能入栏 | `prefabs/winterometer.lua` |
 | `lightning_rod` | 可生成 | 不能入栏 | `prefabs/lightningrod.lua` |
-| `birdcage` | 可生成 | 不能入栏 | `prefabs/birdcage.lua` |
+| `birdcage` | 可生成 | 不能入栏 | `prefabs/birdcage.lua`：理智光环取笼中鸟的 `GetBaseAura`；中毒鸟（`birdpoisoned`）和变异鸟未移植 |
 | `moonbase` | 可生成 | 不能入栏 | `prefabs/moonbase.lua` |
 | `moondial` | 可生成 | 不能入栏 | `prefabs/moondial.lua` |
 | `wood_chair` | 可生成 | 不能入栏 | `prefabs/furniture_chairs.lua` |

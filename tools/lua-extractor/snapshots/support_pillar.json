@@ -3133,8 +3133,8 @@
           "kind": "call",
           "name": "SetLoot",
           "source": {
-            "file": "recorder.lua",
-            "line": 522
+            "file": "prefabs/support_pillar.lua",
+            "line": 450
           },
           "target": "components.lootdropper"
         },

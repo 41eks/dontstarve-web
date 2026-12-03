@@ -1357,6 +1357,13 @@ const sounds = {
     loop: false,
     volume: 0.031081359833478928,
   },
+  // birdcage.lua DoSickAnimationTask → dontstarve.fev sounddef 1370 (canary_cough_dst_1..6).
+  'dontstarve/creatures/together/canary/cough': {
+    bank: 'together',
+    streams: [760, 761, 762, 763, 764, 765],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
   // birds.lua BIRD_SOUNDS.death → sounddefs 3171+3170 / 3169+3170 / 3196+3170 (chirp over bird_fall_drop_dead, sfx file_index 126–128)
   // and 2177+1370 (canary_death_2 over canary_cough_dst_4..6, together file_index 762–766).
   'dontstarve/birds/death_crow': {

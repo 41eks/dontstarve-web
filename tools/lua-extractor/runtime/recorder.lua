@@ -119,8 +119,8 @@ local component_methods = {
     -- sewing_mannequin.lua: configured by field writes, except trader's accept test.
     talker = {},
     stageactor = {},
-    inventory = {},
-    trader = { "SetAbleToAcceptTest" },
+    inventory = { "DropEverything" },
+    trader = { "SetAbleToAcceptTest", "SetAcceptTest", "Enable", "Disable" },
     activatable = {},
     colouradder = {},
     weapon = { "SetDamage", "SetOnAttack" },
@@ -141,6 +141,10 @@ local component_methods = {
     -- support_pillar.lua.
     deployhelper = {},
     constructionsite = { "SetConstructionPrefab", "SetOnConstructedFn", "Enable", "Disable", "ForceStopConstruction", "DropAllMaterials" },
+    -- birdcage.lua.
+    occupiable = {},
+    shelf = { "SetOnShelfItem", "SetOnTakeItem", "PutItemOnShelf" },
+    sleeper = { "SetSleepTest", "SetWakeTest", "WakeUp" },
     -- nightlight.lua.
     fueled = { "SetSections", "SetTakeFuelFn", "SetUpdateFn", "SetSectionCallback" },
     -- hotspring.lua.
@@ -154,6 +158,59 @@ local component_methods = {
 -- profiles' recordings keep the nil they were written with.
 local function task_handle(entity)
     return scenario.taskHandles and proxy(entity, "task", {}, recorded_methods(entity, "task", { "Cancel" })) or nil
+end
+
+-- The inst an occupiable holds, as scenario.occupant describes it.
+local occupant, occupied
+local function occupant_inst()
+    if occupant == nil then
+        local state = scenario.occupant
+        next_entity = next_entity + 1
+        local id = next_entity
+        local tags = {}
+        for _, tag in ipairs(state.tags or {}) do tags[tag] = true end
+        local components = {
+            inventoryitem = proxy(id, "components.inventoryitem", {}, recorded_methods(id, "components.inventoryitem", { "OnDropped" })),
+            perishable = proxy(id, "components.perishable", {}, recorded_methods(id, "components.perishable", { "SetPercent" })),
+            sleeper = state.sleeper and {} or nil,
+            sanityaura = state.aura and { GetBaseAura = function() return state.aura end } or nil,
+        }
+        getmetatable(components.perishable).__index = function(_, key)
+            return key == "GetPercent" and function() return state.percent end
+                or recorded_methods(id, "components.perishable", { key })[key]
+        end
+        local values = {
+            prefab = state.prefab, sounds = state.sounds, components = components, _infused_eaten = state.infused,
+            Transform = proxy(id, "Transform", {}, recorded_methods(id, "Transform", { "SetPosition" })),
+        }
+        local methods = recorded_methods(id, "inst", { "Remove", "UpdateBrillianceVisual", "PutOnBrillianceCooldown" })
+        methods.HasTag = function(_, tag) return tags[tag] == true end
+        methods.IsValid = function() return true end
+        methods.IsOnBrillianceCooldown = function() return state.cooldown == true end
+        occupant = proxy(id, "inst", values, methods)
+    end
+    return occupant
+end
+
+-- Callback arguments by name: `self`, the `occupant`, the entity's `lootdropper`, or `item:<prefab>:<foodtype>`.
+local argument_items = {}
+local function callback_argument(inst, value)
+    if value == "self" then return inst end
+    if value == "occupant" then return occupant_inst() end
+    if value == "lootdropper" then
+        local lootdropper = inst.components.lootdropper
+        return { inst = inst, SetLoot = function(_, loot) return lootdropper:SetLoot(loot) end }
+    end
+    local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$")
+    if prefab == nil then return value end
+    if argument_items[value] == nil then
+        next_entity = next_entity + 1
+        argument_items[value] = proxy(next_entity, "inst", {
+            prefab = prefab,
+            components = { edible = foodtype ~= "" and { foodtype = foodtype } or nil },
+        }, {})
+    end
+    return argument_items[value]
 end
 
 local function create_entity()
@@ -274,6 +331,23 @@ local function create_entity()
                     settings[#settings + 1] = { setter, table.pack(...) }
                 end
             end
+        elseif name == "occupiable" then
+            component_calls.GetOccupant = function() return occupied and occupant_inst() or nil end
+            component_calls.IsOccupied = function() return occupied == true end
+            component_calls.Harvest = function()
+                record(entity, target, "call", "Harvest")
+                occupied = false
+                return occupant_inst()
+            end
+        elseif name == "sleeper" then
+            component_calls.IsAsleep = function() return scenario.asleep == true end
+        elseif name == "inventory" then
+            local slot
+            component_calls.GiveItem = function(_, item)
+                record(entity, target, "call", "GiveItem", item)
+                slot = item
+            end
+            component_calls.GetItemInSlot = function() return slot end
         elseif name == "bathbombable" then
             -- components/bathbombable.lua: prefab callbacks read its two state fields.
             local state, onbathbombed = { can_be_bathbombed = true, is_bathbombed = false }, nil
@@ -313,7 +387,10 @@ local function create_entity()
                 next_entity = next_entity + 1
                 local loot = next_entity
                 return proxy(loot, "inst", {
-                    Transform = { GetWorldPosition = function() return 0, 0, 0 end },
+                    Transform = proxy(loot, "Transform", {}, {
+                        GetWorldPosition = function() return 0, 0, 0 end,
+                        SetScale = function(_, ...) record(loot, "Transform", "call", "SetScale", ...) end,
+                    }),
                     Physics = proxy(loot, "Physics", {}, recorded_methods(loot, "Physics", { "Teleport" })),
                 }, {})
             end
@@ -380,7 +457,8 @@ local function create_entity()
             -- SetPlayerAliveMode(inst.components.playerprox.AliveModes.AliveOnly): the enum the constructor passes.
             component_calls.AliveModes = { AliveOnly = "AliveOnly" }
         end
-        if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper" then
+        if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
+            or name == "shelf" or name == "trader" or name == "sleeper" then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)
@@ -409,6 +487,7 @@ local function create_entity()
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
+            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar" },
         DynamicShadow = { "SetSize" },
@@ -438,6 +517,7 @@ local function create_entity()
                 end
                 methods.IsCurrentAnimation = function(_, clip) return current == clip end
                 methods.GetCurrentAnimationFrame = function() return scenario.currentFrame or 0 end
+                methods.GetCurrentAnimationLength = function() return scenario.animationLength end
                 methods.GetBuild = function() return scenario.currentBuild end
             elseif name == "Physics" then
                 -- Obstacle profiles set mass to zero before their callbacks query it.
@@ -512,20 +592,27 @@ return {
     runWorkCallback = function(inst, setter, worker, ...)
         assert(work_callbacks[proxies[inst].entity][setter], setter)(inst, worker, ...)
     end,
-    -- A callback a component setter took, with `self` in the arguments standing for the entity and `lootdropper` for its lootdropper.
+    -- A callback a component setter took, with named arguments (callback_argument).
     runComponentCallback = function(inst, name, setter, ...)
         local args = table.pack(...)
         for i = 1, args.n do
-            if args[i] == "self" then args[i] = inst end
-            if args[i] == "lootdropper" then
-                local lootdropper = inst.components.lootdropper
-                args[i] = { inst = inst, SetLoot = function(_, loot) lootdropper:SetLoot(loot) end }
-            end
+            args[i] = callback_argument(inst, args[i])
         end
         local key = "components." .. name .. "." .. setter .. proxies[inst].entity
         local callback = assert(component_callbacks[key], key)
         return callback, callback(table.unpack(args, 1, args.n))
     end,
+    -- A callback a component field holds, with the same named arguments.
+    runComponentField = function(inst, name, field, ...)
+        local args = table.pack(...)
+        for i = 1, args.n do args[i] = callback_argument(inst, args[i]) end
+        local callback = inst.components[name][field]
+        return callback, callback(table.unpack(args, 1, args.n))
+    end,
+    setOccupied = function(value)
+        occupied = value
+    end,
+    argument = callback_argument,
     observed = function(inst, distance)
         append(proxies[inst].entity, "observer", "call", "IsNear", location(debug.getinfo(3, "Sl")), distance)
     end,

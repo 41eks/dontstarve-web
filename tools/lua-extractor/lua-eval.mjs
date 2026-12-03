@@ -171,6 +171,10 @@ export class LuaEvaluator {
         );
       }
       case 'BinaryExpression': {
+        const domain = this.domains[this.text(node)];
+        if (domain) {
+          return [...domain];
+        }
         const left = next(node.left);
         const right = next(node.right);
         if (node.operator === '..') {

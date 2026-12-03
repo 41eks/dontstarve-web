@@ -18,7 +18,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
         TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return false end }, net_tinybyte = recorder.netVariable, ErodeAway = recorder.globalCall("ErodeAway"),
         ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities) },
-        TheWorld = setmetatable({ ismastersim = scenario.master, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end } }),
+        TheWorld = setmetatable({ ismastersim = scenario.master, components = scenario.worldComponents, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end } }),
         CreateEntity = recorder.createEntity,
         SetSharedLootTable = recorder.setSharedLootTable,
         Asset = function(kind, path, parameter)
@@ -245,7 +245,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 end)
             end
             for _, step in ipairs(scenario.steps or {}) do
-                if step.call then
+                local step_random = math.random if step.random then math.random = function() return step.random end end if step.call then
                     entity[step.call[1]](entity, table.unpack(step.call, 2))
                 elseif step.component then
                     local component = entity.components[step.component[1]]
@@ -270,18 +270,25 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     recorder.recordReturn(entity, "components." .. name, field, callback, callback(entity, viewer))
                 elseif step.run then
                     -- `run`: a component, its setter and the arguments of the callback it took; `random` fixes math.random.
-                    local random = env.math.random
-                    if step.random then env.math.random = function() return step.random end end
                     local callback, value = recorder.runComponentCallback(entity, table.unpack(step.run))
-                    env.math.random = random
                     recorder.recordReturn(entity, "components." .. step.run[1], step.run[2], callback, value)
                 elseif step.observer then
                     -- `observer`: sanityaura.aurafn for an observer `near` the entity or not.
                     local observer = { IsNear = function(_, _, distance) recorder.observed(entity, distance) return step.observer == "near" end }
                     local callback = entity.components.sanityaura.aurafn
                     recorder.recordReturn(entity, "components.sanityaura", "aurafn", callback, callback(entity, observer))
+                elseif step.field then
+                    -- `field`: a component field's callback and its arguments.
+                    local callback, value = recorder.runComponentField(entity, table.unpack(step.field))
+                    recorder.recordReturn(entity, "components." .. step.field[1], step.field[2], callback, value)
+                elseif step.occupied ~= nil then
+                    recorder.setOccupied(step.occupied)
                 elseif step.event then
-                    recorder.sendEvent(entity, step.event[1], entity, step.event[2])
+                    local data = step.event[2]
+                    if type(data) == "table" then
+                        for key, value in pairs(data) do data[key] = recorder.argument(entity, value) end
+                    end
+                    recorder.sendEvent(entity, step.event[1], entity, data)
                 elseif step.save then
                     local data = {}
                     entity.OnSave(entity, data)
@@ -289,6 +296,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 else
                     error("unknown step")
                 end
+                math.random = step_random
             end
             for _, attack in ipairs(scenario.attacks or {}) do
                 local target = attack.valid ~= nil and {

@@ -215,6 +215,7 @@ import { stagehandRegistration, STAGEHAND_ART } from '@dontstarve-web/prefab/sta
 import { STAGEHAND_CONFIG } from '../packages/prefab/src/generated/stagehand.schema';
 import { WOOD_CHAIR_ID } from '@dontstarve-web/prefab/furniture_chairs';
 import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
+import { BIRDCAGE_CONFIG } from '../packages/prefab/src/generated/birdcage.schema';
 import { RABBITHOUSE_ID } from '@dontstarve-web/prefab/rabbithouse';
 import { LUA_EQUIPSLOTS } from '../packages/inventory/src/creatureInventory';
 import { RESEARCH_LAB_IDS } from '@dontstarve-web/prefab/scienceprototyper';
@@ -815,7 +816,10 @@ const storage = componentParser({ keys: ['building', 'container'] });
 const burntBuilding = componentParser({ keys: ['building'], burntStructure: true });
 const burntStorage = componentParser({ keys: ['building', 'container'], burntStructure: true });
 const sculptingTable = componentParser({ keys: ['building', 'sculptingtable'] });
-const birdcage = componentParser({ keys: ['building', 'CAGE_STATE', 'bird_type', 'occupiable', 'inventory'] });
+const birdcage = componentParser({
+  keys: ['building', 'CAGE_STATE', 'bird_type', 'occupiable', 'inventory', 'lunarhailbuildup'],
+  lunarHailWork: BIRDCAGE_CONFIG.lunarHail.totalWork,
+});
 const lightningRod = componentParser({ keys: ['building', 'lightningrod'] });
 const firepit = componentParser({ keys: ['building', 'firepit'] });
 /** nightlight.lua has no OnSave; fueled.lua saves a level other than full. */
