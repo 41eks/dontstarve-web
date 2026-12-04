@@ -29,6 +29,11 @@ EVENTS_BY_PREFAB = {
                                    for material in ('stone', 'straw', 'wood'))),),
     # statueruins.lua and atrium_statue.lua DoFx.
     'statueruins': (('dontstarve', ('common/ghost_spawn',)),),
+    # nightmarelight.lua and nightmarefissure.lua.
+    'nightmarelight': (('dontstarve', tuple(
+        f'cave/nightmare_{event}' for event in (
+            'spawner_close', 'spawner_warning_LP', 'spawner_open_warning', 'spawner_open_LP', 'spawner_open',
+            'fissure_open_warning', 'fissure_open_LP', 'fissure_open'))),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
 }

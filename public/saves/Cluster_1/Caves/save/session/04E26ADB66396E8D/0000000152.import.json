@@ -492,6 +492,9 @@
     "statueglommer",
     "atrium_fence",
     "atrium_gate",
+    "nightmarelight",
+    "fissure",
+    "fissure_lower",
     "atrium_statue",
     "atrium_overgrowth",
     "atrium_rubble",
@@ -770,6 +773,18 @@
     "atrium_gate": {
       "source": 1,
       "imported": 1
+    },
+    "nightmarelight": {
+      "source": 42,
+      "imported": 42
+    },
+    "fissure": {
+      "source": 34,
+      "imported": 34
+    },
+    "fissure_lower": {
+      "source": 26,
+      "imported": 26
     },
     "atrium_statue": {
       "source": 15,
@@ -5600,6 +5615,1230 @@
         -574
       ],
       "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100115",
+      "prefab": "nightmarelight",
+      "sourceIndex": 1,
+      "sourceId": 100115,
+      "sourcePosition": [
+        468,
+        0,
+        -444
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100117",
+      "prefab": "nightmarelight",
+      "sourceIndex": 2,
+      "sourceId": 100117,
+      "sourcePosition": [
+        467.93,
+        0,
+        -436
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100119",
+      "prefab": "nightmarelight",
+      "sourceIndex": 3,
+      "sourceId": 100119,
+      "sourcePosition": [
+        475.93,
+        0,
+        -436.07
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100121",
+      "prefab": "nightmarelight",
+      "sourceIndex": 4,
+      "sourceId": 100121,
+      "sourcePosition": [
+        423.87,
+        0,
+        -560
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100123",
+      "prefab": "nightmarelight",
+      "sourceIndex": 5,
+      "sourceId": 100123,
+      "sourcePosition": [
+        424,
+        0,
+        -552
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100125",
+      "prefab": "nightmarelight",
+      "sourceIndex": 6,
+      "sourceId": 100125,
+      "sourcePosition": [
+        432,
+        0,
+        -551.94
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100127",
+      "prefab": "nightmarelight",
+      "sourceIndex": 7,
+      "sourceId": 100127,
+      "sourcePosition": [
+        431.93,
+        0,
+        -559.94
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100129",
+      "prefab": "nightmarelight",
+      "sourceIndex": 8,
+      "sourceId": 100129,
+      "sourcePosition": [
+        491.87,
+        0,
+        -376
+      ],
+      "sourceNode": "MoreAltars:2:PitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100131",
+      "prefab": "nightmarelight",
+      "sourceIndex": 9,
+      "sourceId": 100131,
+      "sourcePosition": [
+        492,
+        0,
+        -400
+      ],
+      "sourceNode": "Sacred:2:BrokenAltar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100133",
+      "prefab": "nightmarelight",
+      "sourceIndex": 10,
+      "sourceId": 100133,
+      "sourcePosition": [
+        588.12,
+        0,
+        -260
+      ],
+      "sourceNode": "MuddySacred:1:BrokenAltar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100135",
+      "prefab": "nightmarelight",
+      "sourceIndex": 11,
+      "sourceId": 100135,
+      "sourcePosition": [
+        588,
+        0,
+        -284
+      ],
+      "sourceNode": "MuddySacred:1:BrokenAltar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100137",
+      "prefab": "nightmarelight",
+      "sourceIndex": 12,
+      "sourceId": 100137,
+      "sourcePosition": [
+        -308.82,
+        0,
+        435.18
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100139",
+      "prefab": "nightmarelight",
+      "sourceIndex": 13,
+      "sourceId": 100139,
+      "sourcePosition": [
+        -299.25,
+        0,
+        444.87
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100141",
+      "prefab": "nightmarelight",
+      "sourceIndex": 14,
+      "sourceId": 100141,
+      "sourcePosition": [
+        -309,
+        0,
+        444.87
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100143",
+      "prefab": "nightmarelight",
+      "sourceIndex": 15,
+      "sourceId": 100143,
+      "sourcePosition": [
+        -298.94,
+        0,
+        434.93
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100145",
+      "prefab": "nightmarelight",
+      "sourceIndex": 16,
+      "sourceId": 100145,
+      "sourcePosition": [
+        564,
+        0,
+        -247.88
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100147",
+      "prefab": "nightmarelight",
+      "sourceIndex": 17,
+      "sourceId": 100147,
+      "sourcePosition": [
+        556,
+        0,
+        -248
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100149",
+      "prefab": "nightmarelight",
+      "sourceIndex": 18,
+      "sourceId": 100149,
+      "sourcePosition": [
+        555.93,
+        0,
+        -256
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100151",
+      "prefab": "nightmarelight",
+      "sourceIndex": 19,
+      "sourceId": 100151,
+      "sourcePosition": [
+        563.93,
+        0,
+        -255.94
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100153",
+      "prefab": "nightmarelight",
+      "sourceIndex": 20,
+      "sourceId": 100153,
+      "sourcePosition": [
+        420,
+        0,
+        -452.13
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100155",
+      "prefab": "nightmarelight",
+      "sourceIndex": 21,
+      "sourceId": 100155,
+      "sourcePosition": [
+        428,
+        0,
+        -452
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100157",
+      "prefab": "nightmarelight",
+      "sourceIndex": 22,
+      "sourceId": 100157,
+      "sourcePosition": [
+        428.06,
+        0,
+        -444
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100159",
+      "prefab": "nightmarelight",
+      "sourceIndex": 23,
+      "sourceId": 100159,
+      "sourcePosition": [
+        420.06,
+        0,
+        -444.07
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100161",
+      "prefab": "nightmarelight",
+      "sourceIndex": 24,
+      "sourceId": 100161,
+      "sourcePosition": [
+        438.37,
+        0,
+        -629.95
+      ],
+      "sourceNode": "SacredDanger:BG_51:BGSacred"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100163",
+      "prefab": "nightmarelight",
+      "sourceIndex": 25,
+      "sourceId": 100163,
+      "sourcePosition": [
+        433.98,
+        0,
+        -610.01
+      ],
+      "sourceNode": "SacredDanger:BG_51:BGSacred"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100165",
+      "prefab": "nightmarelight",
+      "sourceIndex": 26,
+      "sourceId": 100165,
+      "sourcePosition": [
+        462.87,
+        0,
+        -606.91
+      ],
+      "sourceNode": "SacredDanger:BG_51:BGSacred"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100167",
+      "prefab": "nightmarelight",
+      "sourceIndex": 27,
+      "sourceId": 100167,
+      "sourcePosition": [
+        485.01,
+        0,
+        -546.91
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100169",
+      "prefab": "nightmarelight",
+      "sourceIndex": 28,
+      "sourceId": 100169,
+      "sourcePosition": [
+        470.85,
+        0,
+        -566.39
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100171",
+      "prefab": "nightmarelight",
+      "sourceIndex": 29,
+      "sourceId": 100171,
+      "sourcePosition": [
+        498.82,
+        0,
+        -541.05
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100173",
+      "prefab": "nightmarelight",
+      "sourceIndex": 30,
+      "sourceId": 100173,
+      "sourcePosition": [
+        473.95,
+        0,
+        -545.92
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100175",
+      "prefab": "nightmarelight",
+      "sourceIndex": 31,
+      "sourceId": 100175,
+      "sourcePosition": [
+        485.09,
+        0,
+        -522.33
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100177",
+      "prefab": "nightmarelight",
+      "sourceIndex": 32,
+      "sourceId": 100177,
+      "sourcePosition": [
+        465.75,
+        0,
+        -513.08
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100179",
+      "prefab": "nightmarelight",
+      "sourceIndex": 33,
+      "sourceId": 100179,
+      "sourcePosition": [
+        505.13,
+        0,
+        -542.4
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100181",
+      "prefab": "nightmarelight",
+      "sourceIndex": 34,
+      "sourceId": 100181,
+      "sourcePosition": [
+        518.26,
+        0,
+        -546.49
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100183",
+      "prefab": "nightmarelight",
+      "sourceIndex": 35,
+      "sourceId": 100183,
+      "sourcePosition": [
+        490.17,
+        0,
+        -537.16
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100185",
+      "prefab": "nightmarelight",
+      "sourceIndex": 36,
+      "sourceId": 100185,
+      "sourcePosition": [
+        457.46,
+        0,
+        -478.52
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100187",
+      "prefab": "nightmarelight",
+      "sourceIndex": 37,
+      "sourceId": 100187,
+      "sourcePosition": [
+        -372,
+        0,
+        304
+      ],
+      "sourceNode": "Military:BG_91:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100189",
+      "prefab": "nightmarelight",
+      "sourceIndex": 38,
+      "sourceId": 100189,
+      "sourcePosition": [
+        -388,
+        0,
+        288
+      ],
+      "sourceNode": "Military:BG_91:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100191",
+      "prefab": "nightmarelight",
+      "sourceIndex": 39,
+      "sourceId": 100191,
+      "sourcePosition": [
+        479.87,
+        0,
+        -436
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100193",
+      "prefab": "nightmarelight",
+      "sourceIndex": 40,
+      "sourceId": 100193,
+      "sourcePosition": [
+        480,
+        0,
+        -412
+      ],
+      "sourceNode": "MoreAltars:0:BrokenAltar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100195",
+      "prefab": "nightmarelight",
+      "sourceIndex": 41,
+      "sourceId": 100195,
+      "sourcePosition": [
+        476,
+        0,
+        -444.13
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_nightmarelight_id_100197",
+      "prefab": "nightmarelight",
+      "sourceIndex": 42,
+      "sourceId": 100197,
+      "sourcePosition": [
+        489.55,
+        0,
+        -562.04
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103807",
+      "prefab": "fissure",
+      "sourceIndex": 1,
+      "sourceId": 103807,
+      "sourcePosition": [
+        -37.82,
+        0,
+        -250.22
+      ],
+      "sourceNode": "MudCave:BG_14:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103809",
+      "prefab": "fissure",
+      "sourceIndex": 2,
+      "sourceId": 103809,
+      "sourcePosition": [
+        -153.25,
+        0,
+        -246.31
+      ],
+      "sourceNode": "MudCave:BG_15:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103811",
+      "prefab": "fissure",
+      "sourceIndex": 3,
+      "sourceId": 103811,
+      "sourcePosition": [
+        -22.35,
+        0,
+        -285.75
+      ],
+      "sourceNode": "SpillagmiteCaverns:BG_72:BGSpillagmiteRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103813",
+      "prefab": "fissure",
+      "sourceIndex": 4,
+      "sourceId": 103813,
+      "sourcePosition": [
+        -45.63,
+        0,
+        -353.14
+      ],
+      "sourceNode": "SpillagmiteCaverns:3:ThuleciteDebris"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103815",
+      "prefab": "fissure",
+      "sourceIndex": 5,
+      "sourceId": 103815,
+      "sourcePosition": [
+        -18.58,
+        0,
+        -430.32
+      ],
+      "sourceNode": "SpillagmiteCaverns:BG_75:BGSpillagmiteRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103817",
+      "prefab": "fissure",
+      "sourceIndex": 6,
+      "sourceId": 103817,
+      "sourcePosition": [
+        61.34,
+        0,
+        -390.22
+      ],
+      "sourceNode": "SpillagmiteCaverns:BG_73:BGSpillagmiteRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103819",
+      "prefab": "fissure",
+      "sourceIndex": 7,
+      "sourceId": 103819,
+      "sourcePosition": [
+        -154.08,
+        0,
+        -382.52
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103821",
+      "prefab": "fissure",
+      "sourceIndex": 8,
+      "sourceId": 103821,
+      "sourcePosition": [
+        -126.73,
+        0,
+        -337.43
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103823",
+      "prefab": "fissure",
+      "sourceIndex": 9,
+      "sourceId": 103823,
+      "sourcePosition": [
+        -173.76,
+        0,
+        -365.18
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103825",
+      "prefab": "fissure",
+      "sourceIndex": 10,
+      "sourceId": 103825,
+      "sourcePosition": [
+        -153.41,
+        0,
+        -346.27
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103827",
+      "prefab": "fissure",
+      "sourceIndex": 11,
+      "sourceId": 103827,
+      "sourcePosition": [
+        -133.95,
+        0,
+        -333.53
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103829",
+      "prefab": "fissure",
+      "sourceIndex": 12,
+      "sourceId": 103829,
+      "sourcePosition": [
+        -117.39,
+        0,
+        -370.43
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103831",
+      "prefab": "fissure",
+      "sourceIndex": 13,
+      "sourceId": 103831,
+      "sourcePosition": [
+        -129.7,
+        0,
+        -345.93
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103833",
+      "prefab": "fissure",
+      "sourceIndex": 14,
+      "sourceId": 103833,
+      "sourcePosition": [
+        -134.55,
+        0,
+        -342
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103835",
+      "prefab": "fissure",
+      "sourceIndex": 15,
+      "sourceId": 103835,
+      "sourcePosition": [
+        -553.16,
+        0,
+        -246.12
+      ],
+      "sourceNode": "ToadStoolTask2:1:ToadstoolArenaBGCave"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103837",
+      "prefab": "fissure",
+      "sourceIndex": 16,
+      "sourceId": 103837,
+      "sourcePosition": [
+        22.73,
+        0,
+        170.45
+      ],
+      "sourceNode": "BigBatCave:9:FernyBatCave"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103839",
+      "prefab": "fissure",
+      "sourceIndex": 17,
+      "sourceId": 103839,
+      "sourcePosition": [
+        46.47,
+        0,
+        197.63
+      ],
+      "sourceNode": "BigBatCave:9:FernyBatCave"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103841",
+      "prefab": "fissure",
+      "sourceIndex": 18,
+      "sourceId": 103841,
+      "sourcePosition": [
+        -14.4,
+        0,
+        230.39
+      ],
+      "sourceNode": "BigBatCave:BG_109:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103843",
+      "prefab": "fissure",
+      "sourceIndex": 19,
+      "sourceId": 103843,
+      "sourcePosition": [
+        1.34,
+        0,
+        294.89
+      ],
+      "sourceNode": "BigBatCave:BG_109:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103845",
+      "prefab": "fissure",
+      "sourceIndex": 20,
+      "sourceId": 103845,
+      "sourcePosition": [
+        -29.43,
+        0,
+        418.98
+      ],
+      "sourceNode": "BigBatCave:BG_110:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103847",
+      "prefab": "fissure",
+      "sourceIndex": 21,
+      "sourceId": 103847,
+      "sourcePosition": [
+        38.31,
+        0,
+        425.04
+      ],
+      "sourceNode": "BigBatCave:BG_110:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103849",
+      "prefab": "fissure",
+      "sourceIndex": 22,
+      "sourceId": 103849,
+      "sourcePosition": [
+        -34.85,
+        0,
+        438.95
+      ],
+      "sourceNode": "BigBatCave:BG_110:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103851",
+      "prefab": "fissure",
+      "sourceIndex": 23,
+      "sourceId": 103851,
+      "sourcePosition": [
+        25.23,
+        0,
+        466.76
+      ],
+      "sourceNode": "BigBatCave:BG_110:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103853",
+      "prefab": "fissure",
+      "sourceIndex": 24,
+      "sourceId": 103853,
+      "sourcePosition": [
+        118.07,
+        0,
+        105.9
+      ],
+      "sourceNode": "BigBatCave:7:BatCave"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103855",
+      "prefab": "fissure",
+      "sourceIndex": 25,
+      "sourceId": 103855,
+      "sourcePosition": [
+        49.32,
+        0,
+        -418.14
+      ],
+      "sourceNode": "SpillagmiteCaverns:BG_73:BGSpillagmiteRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103857",
+      "prefab": "fissure",
+      "sourceIndex": 26,
+      "sourceId": 103857,
+      "sourcePosition": [
+        -170.06,
+        0,
+        -270.91
+      ],
+      "sourceNode": "MudCave:BG_15:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103859",
+      "prefab": "fissure",
+      "sourceIndex": 27,
+      "sourceId": 103859,
+      "sourcePosition": [
+        -110.21,
+        0,
+        -361.21
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103861",
+      "prefab": "fissure",
+      "sourceIndex": 28,
+      "sourceId": 103861,
+      "sourcePosition": [
+        -145.2,
+        0,
+        -386.69
+      ],
+      "sourceNode": "SpillagmiteCaverns:6:StalagmitesAndLights"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103863",
+      "prefab": "fissure",
+      "sourceIndex": 29,
+      "sourceId": 103863,
+      "sourcePosition": [
+        -22.37,
+        0,
+        -361.27
+      ],
+      "sourceNode": "SpillagmiteCaverns:2:SpillagmiteForest"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103865",
+      "prefab": "fissure",
+      "sourceIndex": 30,
+      "sourceId": 103865,
+      "sourcePosition": [
+        110.95,
+        0,
+        226.86
+      ],
+      "sourceNode": "BigBatCave:BG_108:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103867",
+      "prefab": "fissure",
+      "sourceIndex": 31,
+      "sourceId": 103867,
+      "sourcePosition": [
+        65.17,
+        0,
+        198.23
+      ],
+      "sourceNode": "BigBatCave:9:FernyBatCave"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103869",
+      "prefab": "fissure",
+      "sourceIndex": 32,
+      "sourceId": 103869,
+      "sourcePosition": [
+        -6.09,
+        0,
+        282.48
+      ],
+      "sourceNode": "BigBatCave:BG_109:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103871",
+      "prefab": "fissure",
+      "sourceIndex": 33,
+      "sourceId": 103871,
+      "sourcePosition": [
+        5.16,
+        0,
+        273.09
+      ],
+      "sourceNode": "BigBatCave:BG_109:BGBatCaveRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_id_103873",
+      "prefab": "fissure",
+      "sourceIndex": 34,
+      "sourceId": 103873,
+      "sourcePosition": [
+        49.59,
+        0,
+        -482.03
+      ],
+      "sourceNode": "SpillagmiteCaverns:BG_73:BGSpillagmiteRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102614",
+      "prefab": "fissure_lower",
+      "sourceIndex": 1,
+      "sourceId": 102614,
+      "sourcePosition": [
+        126.48,
+        0,
+        50.71
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102616",
+      "prefab": "fissure_lower",
+      "sourceIndex": 2,
+      "sourceId": 102616,
+      "sourcePosition": [
+        158.84,
+        0,
+        46.99
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102618",
+      "prefab": "fissure_lower",
+      "sourceIndex": 3,
+      "sourceId": 102618,
+      "sourcePosition": [
+        133.8,
+        0,
+        22.51
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102620",
+      "prefab": "fissure_lower",
+      "sourceIndex": 4,
+      "sourceId": 102620,
+      "sourcePosition": [
+        606.37,
+        0,
+        -209.14
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102622",
+      "prefab": "fissure_lower",
+      "sourceIndex": 5,
+      "sourceId": 102622,
+      "sourcePosition": [
+        149.02,
+        0,
+        -90.37
+      ],
+      "sourceNode": "LichenLand:7:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102624",
+      "prefab": "fissure_lower",
+      "sourceIndex": 6,
+      "sourceId": 102624,
+      "sourcePosition": [
+        177.43,
+        0,
+        -106.78
+      ],
+      "sourceNode": "LichenLand:7:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102626",
+      "prefab": "fissure_lower",
+      "sourceIndex": 7,
+      "sourceId": 102626,
+      "sourcePosition": [
+        61.74,
+        0,
+        -278.05
+      ],
+      "sourceNode": "Residential2:BG_11:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102628",
+      "prefab": "fissure_lower",
+      "sourceIndex": 8,
+      "sourceId": 102628,
+      "sourcePosition": [
+        -146.92,
+        0,
+        78.58
+      ],
+      "sourceNode": "CaveJungle:BG_52:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102630",
+      "prefab": "fissure_lower",
+      "sourceIndex": 9,
+      "sourceId": 102630,
+      "sourcePosition": [
+        -186.14,
+        0,
+        86.71
+      ],
+      "sourceNode": "CaveJungle:BG_52:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102632",
+      "prefab": "fissure_lower",
+      "sourceIndex": 10,
+      "sourceId": 102632,
+      "sourcePosition": [
+        -258.21,
+        0,
+        110.77
+      ],
+      "sourceNode": "CaveJungle:BG_54:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102634",
+      "prefab": "fissure_lower",
+      "sourceIndex": 11,
+      "sourceId": 102634,
+      "sourcePosition": [
+        605.02,
+        0,
+        -234.03
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102636",
+      "prefab": "fissure_lower",
+      "sourceIndex": 12,
+      "sourceId": 102636,
+      "sourcePosition": [
+        613.87,
+        0,
+        -202.91
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102638",
+      "prefab": "fissure_lower",
+      "sourceIndex": 13,
+      "sourceId": 102638,
+      "sourcePosition": [
+        622.91,
+        0,
+        -286.11
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102640",
+      "prefab": "fissure_lower",
+      "sourceIndex": 14,
+      "sourceId": 102640,
+      "sourcePosition": [
+        602.15,
+        0,
+        -222.12
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102642",
+      "prefab": "fissure_lower",
+      "sourceIndex": 15,
+      "sourceId": 102642,
+      "sourcePosition": [
+        601.5,
+        0,
+        -185.3
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102644",
+      "prefab": "fissure_lower",
+      "sourceIndex": 16,
+      "sourceId": 102644,
+      "sourcePosition": [
+        617.27,
+        0,
+        -281.17
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102646",
+      "prefab": "fissure_lower",
+      "sourceIndex": 17,
+      "sourceId": 102646,
+      "sourcePosition": [
+        709.64,
+        0,
+        -270.41
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102648",
+      "prefab": "fissure_lower",
+      "sourceIndex": 18,
+      "sourceId": 102648,
+      "sourcePosition": [
+        693.89,
+        0,
+        -225.97
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102650",
+      "prefab": "fissure_lower",
+      "sourceIndex": 19,
+      "sourceId": 102650,
+      "sourcePosition": [
+        702.81,
+        0,
+        -174.71
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102652",
+      "prefab": "fissure_lower",
+      "sourceIndex": 20,
+      "sourceId": 102652,
+      "sourcePosition": [
+        497.47,
+        0,
+        -242.52
+      ],
+      "sourceNode": "MuddySacred:2:MonkeyMeadow"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102654",
+      "prefab": "fissure_lower",
+      "sourceIndex": 21,
+      "sourceId": 102654,
+      "sourcePosition": [
+        506.47,
+        0,
+        -242.58
+      ],
+      "sourceNode": "MuddySacred:2:MonkeyMeadow"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102656",
+      "prefab": "fissure_lower",
+      "sourceIndex": 22,
+      "sourceId": 102656,
+      "sourcePosition": [
+        189.69,
+        0,
+        -70.53
+      ],
+      "sourceNode": "LichenLand:BG_84:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102658",
+      "prefab": "fissure_lower",
+      "sourceIndex": 23,
+      "sourceId": 102658,
+      "sourcePosition": [
+        49.72,
+        0,
+        -30.73
+      ],
+      "sourceNode": "LichenLand:BG_81:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102660",
+      "prefab": "fissure_lower",
+      "sourceIndex": 24,
+      "sourceId": 102660,
+      "sourcePosition": [
+        165.28,
+        0,
+        30.72
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102662",
+      "prefab": "fissure_lower",
+      "sourceIndex": 25,
+      "sourceId": 102662,
+      "sourcePosition": [
+        209.35,
+        0,
+        -125.28
+      ],
+      "sourceNode": "LichenLand:BG_84:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_fissure_lower_id_102664",
+      "prefab": "fissure_lower",
+      "sourceIndex": 26,
+      "sourceId": 102664,
+      "sourcePosition": [
+        625.19,
+        0,
+        -250.93
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
     },
     {
       "id": "dst_04E26ADB66396E8D_atrium_statue_index_000001",

@@ -535,6 +535,16 @@ ENTITIES = {
                                      into='worldsettingstimer'),
         'entitytracker': entity_tracker(('stalker', 'charlie_hand'), keep=True),
         'ritual_state': fixed(0)}),
+    # nightmarelight.lua and nightmarefissure.lua: the nightmares outside and the spawn/regen tasks are not ported. A temp
+    # fissure (shadowthrallmanager's) is not either, so it fails as an unknown field.
+    'nightmarelight': entity({
+        'childspawner': childspawner(2, fields=HIVE_CHILDREN),
+        'worldsettingstimer': timers({name: partial for name in SPAWN_TIMERS})}),
+    **{prefab: entity({
+        'childspawner': childspawner(1, fields=HIVE_CHILDREN),
+        'worldsettingstimer': timers({name: partial for name in SPAWN_TIMERS}),
+        'workable': work_left(6, maxwork=6, require_maxwork=True, keep='workable')})
+       for prefab in ('fissure', 'fissure_lower')},
     # atrium_statue.lua MakeStatue("atrium_statue", false) has no OnSave; only the _facing variant saves savedrotation.
     'atrium_statue': stateless(),
     # atrium_overgrowth.lua rune_onsave: storyprogress is written once an inspection assigned it.

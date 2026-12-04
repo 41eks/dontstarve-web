@@ -38,6 +38,8 @@ const SCENE_LIFECYCLE_ORDER = [
   PREFAB_DEFINITIONS.ruinsStatueHeads,
   PREFAB_DEFINITIONS.ruinsStatueHeadsNoGem,
   PREFAB_DEFINITIONS.atriumStatues,
+  PREFAB_DEFINITIONS.nightmareLights,
+  PREFAB_DEFINITIONS.fissures,
   PREFAB_DEFINITIONS.atriumOvergrowths,
   PREFAB_DEFINITIONS.atriumRubbles,
   PREFAB_DEFINITIONS.buildings,

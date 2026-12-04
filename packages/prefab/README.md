@@ -411,3 +411,7 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 - `TheWorld:PushEvent("ms_nextnightmarephase")`：进入下一个阶段。
 
 两条命令都只在洞穴有效，可用分号和其他命令连接；阶段锁定时不生效。阶段随 `c_save()` 保存。`atrium_statue` 与四种 `ruins_statue_*` 会跟着换外观：狂暴时播放 `_night` 动画，醒着的雕像在 0～2 秒内切换并带特效，远古雕像另有光照渐变。外观由阶段得出，不存档。可以先用 `c_spawn("ruins_statue_mage")` 或 `c_gonext("atrium_statue")` 找到雕像。
+
+## 梦魇灯和裂缝
+
+`nightmarelight`（`nightmarelight.ts`）、`fissure` 与 `fissure_lower`（`nightmarefissure.ts`）跟随梦魇阶段切换动画、光照和声音。梦魇灯的理智光环为 0／-10／-15／-10（平静／警告／狂暴／黎明）；裂缝只在非平静阶段挡路。三者都可以 `c_spawn("nightmarelight")`、`c_spawn("fissure")`、`c_spawn("fissure_lower")`，不能 `c_give`。`c_save()` 保存 `childspawner.childreninside`，裂缝另存 `workable`（绝望石工作量）。影怪、暗影奴仆战斗（绝望石堆、临时裂缝）和 `fissure_grottowar` 未移植，所以不会刷怪，裂缝也不能挖。

@@ -8,11 +8,12 @@ import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { fade_to, type FadingLight, type FadingLightSettings } from './fadingLight';
 import { watchNightmarePhase } from './nightmarePhase';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
+import { MakeObstaclePhysics } from './standardcomponents';
 import type { WorldFx } from './world_fx';
 
 export const RUINS_STATUE_MAGE_ID = 'ruins_statue_mage' as const;
@@ -41,9 +42,7 @@ export interface RuinsStatueWorld {
 
 /** TUNING.MARBLEPILLAR_MINE */
 const MARBLEPILLAR_MINE = 10;
-const FRAMES = 1 / 30;
-const MAX_LIGHT_ON_FRAME = 15;
-const MAX_LIGHT_OFF_FRAME = 30;
+const LIGHT: FadingLightSettings = { onFrames: 15, offFrames: 30, colour: [1, 1, 1] };
 
 // statueruins.lua SetSharedLootTable('statue_ruins_no_gem', ...).
 SetSharedLootTable('statue_ruins_no_gem', [
@@ -83,7 +82,7 @@ const VARIANTS: Readonly<Record<RuinsStatueId, RuinsStatueVariant>> = {
 export const RUINS_STATUE_IDS = Object.keys(VARIANTS) as RuinsStatueId[];
 
 /** statueruins.lua's inst. Mining to the end (OnWorkFinished) and the small statues' hum are not ported. */
-export class RuinsStatueInstance extends PrefabInstance {
+export class RuinsStatueInstance extends PrefabInstance implements FadingLight {
   declare readonly components: PrefabInstance['components'] & {
     workable: Workable;
     lootdropper: LootDropper;
@@ -96,10 +95,11 @@ export class RuinsStatueInstance extends PrefabInstance {
   _suffix?: string;
   /** inst._phasetask: the delayed ShowPhaseState. */
   _phasetask?: EntityTask;
-  _lightframe = MAX_LIGHT_OFF_FRAME;
+  readonly lightSettings = LIGHT;
+  _lightframe = LIGHT.offFrames;
   _lightradius0 = 0;
   _lightradius1 = 0;
-  _lightmaxframe = MAX_LIGHT_OFF_FRAME;
+  _lightmaxframe = LIGHT.offFrames;
   _lighttask?: EntityTask;
   /** TheWorld.state.nightmarephase, as of the statue's last waking moment. */
   _nightmarephase?: WorldContentSignal<WorldNightmarePhase>;
@@ -115,57 +115,10 @@ export class RuinsStatueInstance extends PrefabInstance {
   }
 }
 
-function OnUpdateLight(inst: RuinsStatueInstance, dframes: number): void {
-  const frame = Math.min(inst._lightframe + dframes, inst._lightmaxframe);
-  inst._lightframe = frame;
-  if (frame >= inst._lightmaxframe) {
-    inst._lighttask?.Cancel();
-    inst._lighttask = undefined;
-  }
-  const k = frame / inst._lightmaxframe;
-  inst.light.set(
-    inst._lightradius1 > 0 || frame < inst._lightmaxframe
-      ? {
-          radius: (inst._lightradius1 * k + inst._lightradius0 * (1 - k)) * WORLD_SCALE,
-          intensity: 0.9,
-          falloff: 0.9,
-          colour: [1, 1, 1],
-        }
-      : null,
-  );
-}
-
-function OnLightDirty(inst: RuinsStatueInstance): void {
-  inst._lighttask ??= inst.DoPeriodicTask(FRAMES, inst => OnUpdateLight(inst, 1));
-  inst._lightmaxframe = inst._lightradius1 > 0 ? MAX_LIGHT_ON_FRAME : MAX_LIGHT_OFF_FRAME;
-  OnUpdateLight(inst, 0);
-}
-
 function DoFx(inst: RuinsStatueInstance): void {
   inst.SoundEmitter.PlaySound('dontstarve/common/ghost_spawn');
   inst.world.fx?.spawn('statue_transition_2', inst.position, [1, 2, 1]);
   inst.world.fx?.spawn('statue_transition', inst.position, [1, 1.5, 1]);
-}
-
-function fade_to(inst: RuinsStatueInstance, rad: number, instant: boolean): void {
-  if (inst._lightradius1 === rad) {
-    return;
-  }
-  const k = inst._lightframe / inst._lightmaxframe,
-    radius = inst._lightradius1 * k + inst._lightradius0 * (1 - k),
-    minradius0 = Math.min(inst._lightradius0, inst._lightradius1),
-    maxradius0 = Math.max(inst._lightradius0, inst._lightradius1);
-  if (radius > rad) {
-    inst._lightradius0 = radius > minradius0 ? maxradius0 : minradius0;
-  } else {
-    inst._lightradius0 = radius < maxradius0 ? minradius0 : maxradius0;
-  }
-  const maxframe = rad > 0 ? MAX_LIGHT_ON_FRAME : MAX_LIGHT_OFF_FRAME;
-  inst._lightradius1 = rad;
-  inst._lightframe = instant
-    ? maxframe
-    : Math.max(0, Math.floor(((radius - inst._lightradius0) / (rad - inst._lightradius0)) * maxframe + 0.5));
-  OnLightDirty(inst);
 }
 
 function ShowWorkState(inst: RuinsStatueInstance, workleft: number): void {

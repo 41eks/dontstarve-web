@@ -343,6 +343,14 @@ export function MakePondPhysics(
   return MakeObstaclePhysics(inst, rad, height);
 }
 
+/** standardcomponents.lua ChangeToObstaclePhysics(inst): the collider keeps its shape. */
+export function ChangeToObstaclePhysics(inst: PhysicsEntity): void {
+  const phys = inst.physics;
+  phys.SetCollisionGroup(COLLISION.OBSTACLES);
+  phys.SetMass(0);
+  phys.SetCollisionMask(COLLISION.ITEMS, COLLISION.CHARACTERS, COLLISION.GIANTS);
+}
+
 /** standardcomponents.lua RemovePhysicsColliders(inst): a static body keeps its radius but stops colliding. */
 export function RemovePhysicsColliders(inst: PhysicsEntity): void {
   const phys = inst.physics;

@@ -252431,6 +252431,1986 @@
           }
         }
       ],
+      "nightmarelight": [
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100126",
+          "transform": {
+            "position": [
+              1452.0,
+              0.0,
+              1272.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100128",
+          "transform": {
+            "position": [
+              1451.79,
+              0.0,
+              1248.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100130",
+          "transform": {
+            "position": [
+              1475.79,
+              0.0,
+              1248.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100132",
+          "transform": {
+            "position": [
+              1319.61,
+              0.0,
+              1620.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100134",
+          "transform": {
+            "position": [
+              1320.0,
+              0.0,
+              1596.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100136",
+          "transform": {
+            "position": [
+              1344.0,
+              0.0,
+              1595.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100138",
+          "transform": {
+            "position": [
+              1343.79,
+              0.0,
+              1619.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100140",
+          "transform": {
+            "position": [
+              1523.61,
+              0.0,
+              1068.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100142",
+          "transform": {
+            "position": [
+              1524.0,
+              0.0,
+              1140.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100144",
+          "transform": {
+            "position": [
+              1812.36,
+              0.0,
+              720.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100146",
+          "transform": {
+            "position": [
+              1812.0,
+              0.0,
+              792.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100148",
+          "transform": {
+            "position": [
+              -878.46,
+              0.0,
+              -1365.54
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100150",
+          "transform": {
+            "position": [
+              -849.75,
+              0.0,
+              -1394.61
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100152",
+          "transform": {
+            "position": [
+              -879.0,
+              0.0,
+              -1394.61
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100154",
+          "transform": {
+            "position": [
+              -848.82,
+              0.0,
+              -1364.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100156",
+          "transform": {
+            "position": [
+              1740.0,
+              0.0,
+              683.64
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100158",
+          "transform": {
+            "position": [
+              1716.0,
+              0.0,
+              684.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100160",
+          "transform": {
+            "position": [
+              1715.79,
+              0.0,
+              708.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100162",
+          "transform": {
+            "position": [
+              1739.79,
+              0.0,
+              707.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100164",
+          "transform": {
+            "position": [
+              1308.0,
+              0.0,
+              1296.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100166",
+          "transform": {
+            "position": [
+              1332.0,
+              0.0,
+              1296.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100168",
+          "transform": {
+            "position": [
+              1332.18,
+              0.0,
+              1272.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100170",
+          "transform": {
+            "position": [
+              1308.18,
+              0.0,
+              1272.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100172",
+          "transform": {
+            "position": [
+              1363.11,
+              0.0,
+              1829.85
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100174",
+          "transform": {
+            "position": [
+              1349.94,
+              0.0,
+              1770.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100176",
+          "transform": {
+            "position": [
+              1436.61,
+              0.0,
+              1760.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100178",
+          "transform": {
+            "position": [
+              1503.03,
+              0.0,
+              1580.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100180",
+          "transform": {
+            "position": [
+              1460.55,
+              0.0,
+              1639.17
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100182",
+          "transform": {
+            "position": [
+              1544.46,
+              0.0,
+              1563.15
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100184",
+          "transform": {
+            "position": [
+              1469.85,
+              0.0,
+              1577.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100186",
+          "transform": {
+            "position": [
+              1503.27,
+              0.0,
+              1506.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100188",
+          "transform": {
+            "position": [
+              1445.25,
+              0.0,
+              1479.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100190",
+          "transform": {
+            "position": [
+              1563.39,
+              0.0,
+              1567.2
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100192",
+          "transform": {
+            "position": [
+              1602.78,
+              0.0,
+              1579.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100194",
+          "transform": {
+            "position": [
+              1518.51,
+              0.0,
+              1551.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100196",
+          "transform": {
+            "position": [
+              1420.38,
+              0.0,
+              1375.56
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100198",
+          "transform": {
+            "position": [
+              -1068.0,
+              0.0,
+              -972.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100200",
+          "transform": {
+            "position": [
+              -1116.0,
+              0.0,
+              -924.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100202",
+          "transform": {
+            "position": [
+              1487.61,
+              0.0,
+              1248.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100204",
+          "transform": {
+            "position": [
+              1488.0,
+              0.0,
+              1176.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100206",
+          "transform": {
+            "position": [
+              1476.0,
+              0.0,
+              1272.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_nightmarelight_id_100208",
+          "transform": {
+            "position": [
+              1516.65,
+              0.0,
+              1626.12
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": []
+            }
+          }
+        }
+      ],
+      "fissure": [
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_103982",
+          "transform": {
+            "position": [
+              -65.46,
+              0.0,
+              690.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_103984",
+          "transform": {
+            "position": [
+              -411.75,
+              0.0,
+              678.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_103986",
+          "transform": {
+            "position": [
+              -19.05,
+              0.0,
+              797.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_103988",
+          "transform": {
+            "position": [
+              -88.89,
+              0.0,
+              999.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_103990",
+          "transform": {
+            "position": [
+              -7.74,
+              0.0,
+              1230.96
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_103992",
+          "transform": {
+            "position": [
+              232.02,
+              0.0,
+              1110.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_103994",
+          "transform": {
+            "position": [
+              -414.24,
+              0.0,
+              1087.56
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_103996",
+          "transform": {
+            "position": [
+              -332.19,
+              0.0,
+              952.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_103998",
+          "transform": {
+            "position": [
+              -473.28,
+              0.0,
+              1035.54
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104000",
+          "transform": {
+            "position": [
+              -412.23,
+              0.0,
+              978.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104002",
+          "transform": {
+            "position": [
+              -353.85,
+              0.0,
+              940.59
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104004",
+          "transform": {
+            "position": [
+              -304.17,
+              0.0,
+              1051.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104006",
+          "transform": {
+            "position": [
+              -341.1,
+              0.0,
+              977.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104008",
+          "transform": {
+            "position": [
+              -355.65,
+              0.0,
+              966.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104034",
+          "transform": {
+            "position": [
+              -40.29,
+              0.0,
+              -1316.94
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104040",
+          "transform": {
+            "position": [
+              123.69,
+              0.0,
+              -1460.28
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104046",
+          "transform": {
+            "position": [
+              -462.18,
+              0.0,
+              752.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104010",
+          "transform": {
+            "position": [
+              -282.63,
+              0.0,
+              1023.63
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104012",
+          "transform": {
+            "position": [
+              -387.6,
+              0.0,
+              1100.07
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104014",
+          "transform": {
+            "position": [
+              -19.11,
+              0.0,
+              1023.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104016",
+          "transform": {
+            "position": [
+              -1611.48,
+              0.0,
+              678.36
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104018",
+          "transform": {
+            "position": [
+              380.85,
+              0.0,
+              -740.58
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104020",
+          "transform": {
+            "position": [
+              243.51,
+              0.0,
+              -654.69
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104022",
+          "transform": {
+            "position": [
+              116.19,
+              0.0,
+              -571.35
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104024",
+          "transform": {
+            "position": [
+              187.41,
+              0.0,
+              -652.89
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104026",
+          "transform": {
+            "position": [
+              4.8,
+              0.0,
+              -751.17
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104028",
+          "transform": {
+            "position": [
+              52.02,
+              0.0,
+              -944.67
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104030",
+          "transform": {
+            "position": [
+              29.73,
+              0.0,
+              -907.44
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104032",
+          "transform": {
+            "position": [
+              63.48,
+              0.0,
+              -879.27
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104036",
+          "transform": {
+            "position": [
+              162.93,
+              0.0,
+              -1335.12
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104038",
+          "transform": {
+            "position": [
+              -56.55,
+              0.0,
+              -1376.85
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104042",
+          "transform": {
+            "position": [
+              402.21,
+              0.0,
+              -377.7
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104044",
+          "transform": {
+            "position": [
+              195.96,
+              0.0,
+              1194.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_id_104048",
+          "transform": {
+            "position": [
+              196.77,
+              0.0,
+              1386.09
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        }
+      ],
+      "fissure_lower": [
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102980",
+          "transform": {
+            "position": [
+              427.44,
+              0.0,
+              -212.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102982",
+          "transform": {
+            "position": [
+              524.52,
+              0.0,
+              -200.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102984",
+          "transform": {
+            "position": [
+              449.4,
+              0.0,
+              -127.53
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102986",
+          "transform": {
+            "position": [
+              1867.11,
+              0.0,
+              567.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102988",
+          "transform": {
+            "position": [
+              495.06,
+              0.0,
+              211.11
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102990",
+          "transform": {
+            "position": [
+              580.29,
+              0.0,
+              260.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102992",
+          "transform": {
+            "position": [
+              233.22,
+              0.0,
+              774.15
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102994",
+          "transform": {
+            "position": [
+              -392.76,
+              0.0,
+              -295.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102996",
+          "transform": {
+            "position": [
+              -510.42,
+              0.0,
+              -320.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_102998",
+          "transform": {
+            "position": [
+              -726.63,
+              0.0,
+              -392.31
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103000",
+          "transform": {
+            "position": [
+              1863.06,
+              0.0,
+              642.09
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 0
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103002",
+          "transform": {
+            "position": [
+              1889.61,
+              0.0,
+              548.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103004",
+          "transform": {
+            "position": [
+              1916.73,
+              0.0,
+              798.33
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103006",
+          "transform": {
+            "position": [
+              1854.45,
+              0.0,
+              606.36
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103008",
+          "transform": {
+            "position": [
+              1852.5,
+              0.0,
+              495.9
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103010",
+          "transform": {
+            "position": [
+              1899.81,
+              0.0,
+              783.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103012",
+          "transform": {
+            "position": [
+              2176.92,
+              0.0,
+              751.23
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103014",
+          "transform": {
+            "position": [
+              2129.67,
+              0.0,
+              617.91
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103016",
+          "transform": {
+            "position": [
+              2156.43,
+              0.0,
+              464.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103018",
+          "transform": {
+            "position": [
+              1540.41,
+              0.0,
+              667.56
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103020",
+          "transform": {
+            "position": [
+              1567.41,
+              0.0,
+              667.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103022",
+          "transform": {
+            "position": [
+              617.07,
+              0.0,
+              151.59
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103024",
+          "transform": {
+            "position": [
+              197.16,
+              0.0,
+              32.19
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103026",
+          "transform": {
+            "position": [
+              543.84,
+              0.0,
+              -152.16
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103028",
+          "transform": {
+            "position": [
+              676.05,
+              0.0,
+              315.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_fissure_lower_id_103030",
+          "transform": {
+            "position": [
+              1923.57,
+              0.0,
+              692.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": []
+            },
+            "workable": {
+              "maxwork": 6,
+              "workleft": 6
+            }
+          }
+        }
+      ],
       "atrium_statue": [
         {
           "id": "dst_04E26ADB66396E8D_atrium_statue_index_000001",

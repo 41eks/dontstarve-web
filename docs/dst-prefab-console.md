@@ -759,3 +759,5 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-04 补充墙（`prefabs/walls.lua`，9 种 `wall_*` 与 `wall_*_item`）：命令不变，建成墙只可 `c_spawn`，`c_give("wall_stone")` 会被拒绝；`c_spawn("wall_*_item")` 仍是生成建成墙的别名。建成墙补上 `repairable`（`testvalidrepairfn`、`onrepaired`）、木墙与草墙的 `burnable`／`propagator`、`hauntable`、`SetDeploySmartRadius(.5)`；物品补上 `repairer`、木／草墙物品的 `fuel` 与燃烧、落地作祟。`c_save()` 的字段不变。`gridnudge`、`nocharring`、`fire_damage_scale` 未移植。
 
 2026-12-04 补充梦魇循环：控制台接受 `TheWorld:PushEvent("ms_setnightmarephase", "wild")` 与 `TheWorld:PushEvent("ms_nextnightmarephase")`，见 `packages/prefab/README.md`。`atrium_statue` 与 `ruins_statue_*` 监听 `nightmarephase`；没有新增 prefab ID，`c_save()` 的字段不变。
+
+2026-12-04 补充 `nightmarelight`、`fissure`、`fissure_lower`：可生成，不能入栏；参数与存档字段见 `packages/prefab/README.md`。

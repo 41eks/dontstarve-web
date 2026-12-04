@@ -65,6 +65,8 @@
     "./atrium_gate": "./src/atrium_gate.ts",
     "./ruins_statue_mage": "./src/ruins_statue_mage.ts",
     "./ruinsrelic": "./src/ruinsrelic.ts",
+    "./nightmarefissure": "./src/nightmarefissure.ts",
+    "./nightmarelight": "./src/nightmarelight.ts",
     "./atrium_statue": "./src/atrium_statue.ts",
     "./atrium_overgrowth": "./src/atrium_overgrowth.ts",
     "./atrium_rubble": "./src/atrium_rubble.ts",

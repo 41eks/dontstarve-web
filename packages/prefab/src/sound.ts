@@ -488,6 +488,58 @@ const sounds = {
   'dontstarve/common/rebirth_amulet_poof': { bank: 'common', streams: [86], loop: false, volume: 0.7943282127380371 },
   // statueruins.lua / atrium_statue.lua DoFx → dontstarve.fev sounddef 908 (ghost_spawn), common file_index 204 + 1.
   'dontstarve/common/ghost_spawn': { bank: 'common', streams: [205], loop: false, volume: 0.3162277638912201 },
+  // nightmarelight.lua / nightmarefissure.lua → dontstarve.fev sounddefs 984–988 and 1052–1054, cave_mem file_index 3–6 + 1.
+  'dontstarve/cave/nightmare_spawner_close': {
+    bank: 'cave_mem',
+    streams: [5],
+    loop: false,
+    volume: 0.25118863582611084,
+  },
+  'dontstarve/cave/nightmare_spawner_warning_LP': {
+    bank: 'cave_mem',
+    streams: [4],
+    loop: true,
+    volume: 0.11220184713602066,
+    pitchOctaves: -0.125,
+  },
+  'dontstarve/cave/nightmare_spawner_open_warning': {
+    bank: 'cave_mem',
+    streams: [7],
+    loop: false,
+    volume: 0.25118863582611084,
+  },
+  'dontstarve/cave/nightmare_spawner_open_LP': {
+    bank: 'cave_mem',
+    streams: [4],
+    loop: true,
+    volume: 0.11220184713602066,
+  },
+  'dontstarve/cave/nightmare_spawner_open': {
+    bank: 'cave_mem',
+    streams: [6],
+    loop: false,
+    volume: 0.25118863582611084,
+  },
+  'dontstarve/cave/nightmare_fissure_open_warning': {
+    bank: 'cave_mem',
+    streams: [7],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: -0.125,
+  },
+  'dontstarve/cave/nightmare_fissure_open_LP': {
+    bank: 'cave_mem',
+    streams: [4],
+    loop: true,
+    volume: 0.11220184713602066,
+  },
+  'dontstarve/cave/nightmare_fissure_open': {
+    bank: 'cave_mem',
+    streams: [6],
+    loop: false,
+    volume: 0.3981071710586548,
+    pitchOctaves: -0.25,
+  },
   // fx.lua die_fx → dontstarve.fev common/deathpoof (sounddef 476, common file_index 186) + 1.
   'dontstarve/common/deathpoof': { bank: 'common', streams: [187], loop: false, volume: 0.25118863582611084 },
   // SGwilsonghost.lua appear/hit (no "girl" tag) → dontstarve.fev ghost/ghost_howl: two simultaneous layers, sounddef 1889

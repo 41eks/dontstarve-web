@@ -35,6 +35,17 @@ import { caveHoleRegistration } from '@dontstarve-web/prefab/cave_hole';
 import { pillarRegistration } from '@dontstarve-web/prefab/pillar';
 import { atriumPillarRegistration } from '@dontstarve-web/prefab/atrium_pillar';
 import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pillar';
+import {
+  FISSURE_ARCHIVES,
+  FISSURE_DREADSTONE_WORK,
+  fissureRegistration,
+  NIGHTMAREFISSURE_MAXCHILDREN,
+} from '@dontstarve-web/prefab/nightmarefissure';
+import {
+  NIGHTMARELIGHT_ARCHIVES,
+  NIGHTMARELIGHT_MAXCHILDREN,
+  nightmareLightRegistration,
+} from '@dontstarve-web/prefab/nightmarelight';
 import { moonFissureRegistration } from '@dontstarve-web/prefab/moon_fissure';
 import {
   watertreePillarRegistration,
@@ -807,6 +818,38 @@ const seastack: PrefabComponentParser = (value, path) => {
   }
   return components;
 };
+/** childspawner:OnSave of nightmarelight.lua and nightmarefissure.lua: the nightmares are not ported, so none is outside. */
+const nightmareChildren = (value: unknown, p: string, maxChildren: number) => {
+  const child = object(value, p, ['childreninside', 'childrenoutside']);
+  array(child.childrenoutside, `${p}.childrenoutside`, 0);
+  return {
+    childreninside: integer(child.childreninside, `${p}.childreninside`, 0, maxChildren),
+    childrenoutside: [],
+  };
+};
+const nightmareLight: PrefabComponentParser = (value, path) => {
+  const { childspawner } = object(value, path, ['childspawner']);
+  return childspawner === undefined
+    ? {}
+    : { childspawner: nightmareChildren(childspawner, `${path}.childspawner`, NIGHTMARELIGHT_MAXCHILDREN) };
+};
+/** nightmarefissure.lua: childspawner, and the dreadstone work workable.savestate writes. */
+const fissure: PrefabComponentParser = (value, path) => {
+  const { childspawner, workable } = object(value, path, ['childspawner', 'workable']);
+  const components: ReturnType<PrefabComponentParser> = {};
+  if (childspawner !== undefined) {
+    components.childspawner = nightmareChildren(childspawner, `${path}.childspawner`, NIGHTMAREFISSURE_MAXCHILDREN);
+  }
+  if (workable !== undefined) {
+    const p = `${path}.workable`;
+    const work = object(workable, p, ['workleft', 'maxwork']);
+    components.workable = {
+      workleft: number(work.workleft, `${p}.workleft`, 0, FISSURE_DREADSTONE_WORK),
+      maxwork: number(work.maxwork, `${p}.maxwork`, FISSURE_DREADSTONE_WORK, FISSURE_DREADSTONE_WORK),
+    };
+  }
+  return components;
+};
 const archiveStatue = componentParser({ keys: ['archiveProp'], archivePropVariants: 4 });
 const archiveRune = componentParser({ keys: ['archiveProp'], archivePropVariants: 3, archiveStoryLines: 5 });
 const farmSoil = componentParser({ keys: ['farmSoil'] });
@@ -1237,6 +1280,12 @@ const WORLD_PREFAB_DEFINITIONS = {
     id => [`ruins_${relicName(id)}.zip`],
     id => Object.keys(relicSkins(id) ?? {}),
   ),
+  nightmareLights: describePrefabs(
+    nightmareLightRegistration.families.nightmareLights,
+    nightmareLight,
+    NIGHTMARELIGHT_ARCHIVES,
+  ),
+  fissures: describePrefabs(fissureRegistration.families.fissures, fissure, FISSURE_ARCHIVES),
   // atrium_statue.lua has no OnSave data.
   atriumStatues: describePrefabs(atriumStatueRegistration.families.atriumStatues, empty, ['atrium_statue.zip']),
   atriumOvergrowths: describePrefabs(

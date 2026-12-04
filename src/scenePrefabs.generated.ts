@@ -103,6 +103,8 @@ import { wasphiveRegistration } from '@dontstarve-web/prefab/wasphive';
 import { oceanVineDecoRegistration } from '@dontstarve-web/prefab/oceanvine_deco';
 import { ruinsStatueRegistration } from '@dontstarve-web/prefab/ruins_statue_mage';
 import { atriumStatueRegistration } from '@dontstarve-web/prefab/atrium_statue';
+import { nightmareLightRegistration } from '@dontstarve-web/prefab/nightmarelight';
+import { fissureRegistration } from '@dontstarve-web/prefab/nightmarefissure';
 import { atriumOvergrowthRegistration } from '@dontstarve-web/prefab/atrium_overgrowth';
 import { atriumRubbleRegistration } from '@dontstarve-web/prefab/atrium_rubble';
 import { archiveCentipedeHuskRegistration } from '@dontstarve-web/prefab/archive_centipede';
@@ -229,6 +231,14 @@ export function registerScenePrefabs(
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fx: services.worldFx,
+  });
+  registerPrefabFamily(target, nightmareLightRegistration, {
+    scheduler: services.worldState.scheduler,
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
+  });
+  registerPrefabFamily(target, fissureRegistration, {
+    scheduler: services.worldState.scheduler,
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
   });
   registerPrefabFamily(target, atriumOvergrowthRegistration);
   registerPrefabFamily(target, atriumRubbleRegistration, { scheduler: services.worldState.scheduler });

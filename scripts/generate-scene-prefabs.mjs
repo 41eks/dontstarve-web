@@ -143,6 +143,16 @@ const steps = [
     'atriumStatueRegistration',
     '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, fx: services.worldFx }',
   ),
+  family(
+    'nightmarelight',
+    'nightmareLightRegistration',
+    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent }',
+  ),
+  family(
+    'nightmarefissure',
+    'fissureRegistration',
+    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent }',
+  ),
   family('atrium_overgrowth', 'atriumOvergrowthRegistration'),
   family('atrium_rubble', 'atriumRubbleRegistration', '{ scheduler: services.worldState.scheduler }'),
   step('buildings', 'registerChessJunk'),

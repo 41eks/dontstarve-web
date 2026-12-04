@@ -213,6 +213,18 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     this.nextSpawn = 0;
     this.startSpawnUpdate();
   }
+  StopSpawning(): void {
+    this.spawning = false;
+    this.spawnTick.stop();
+  }
+  StartRegen(): void {
+    this.regening = true;
+    if (this.childreninside + this.numchildrenoutside < this.maxchildren) {
+      this.regen.stop();
+      this.nextRegen = this.GetTimeToNextRegen();
+      this.startRegen();
+    }
+  }
   StopRegen(): void {
     this.regening = false;
     this.regen.stop();
