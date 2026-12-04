@@ -1,7 +1,7 @@
+export { AnimationPlayback, type PlaybackClip } from './animationPlayback';
 export { parseKtex, type DecodedTexture } from './parseKtex';
 export { disposeAnimationAssets } from './animationAssets';
 export {
-  cropAtlasTexture,
   loadImageAtlas,
   preloadImageArchive,
   parseImageAtlasArchive,
@@ -13,40 +13,31 @@ export {
   type ParsedImageAtlasXml,
 } from './imageAtlas';
 export {
-  createAnimatedSprite,
-  createAnimatedSpriteFactory,
-  type AnimatedSpriteOptions,
-  type AnimatedSpriteFactory,
   type SpriteAnimationController,
   type PercentAnimationController,
   type TransientSpriteAnimationController,
 } from './sprite';
-export { createBeefaloSpriteFactory, type FacingSpriteAnimationController } from './beefaloSprite';
 export {
-  createStaticSprite,
-  type StaticSpriteController,
-  type StaticSpriteOptions,
-  type StaticSpriteOverlay,
-} from './wallSprite';
-export { compareRenderEntries, setSpriteEntityRenderOrder } from './renderOrder';
+  isSpriteEntityRendered,
+  isSpriteEntityVisible,
+  setSpriteEntityRenderOrder,
+  spriteRenderOrderKey,
+  updateSpriteRenderOrders,
+} from './renderOrder';
+export { setOrdinarySpriteKeys } from './scenePainter';
 export {
-  ArchiveSpriteAssets, createArchiveSprite,
-  type ArchiveSprite, type ArchiveSpriteDefinition, type ArchiveSpriteOptions, type ArchiveSpriteBuild,
+  ArchiveSpriteAssets,
+  createArchiveSprite,
+  createSharedArchiveSprite,
+  preloadSharedArchiveSprite,
+  type ArchiveSprite,
+  type ArchiveSpriteDefinition,
+  type ArchiveSpriteOptions,
+  type ArchiveSpriteBuild,
 } from './archiveSprite';
 export {
   basic_init_fn,
-  firepit_init_fn,
-  icebox_init_fn,
-  dragonflychest_init_fn,
-  campfire_init_fn,
-  saltbox_init_fn,
-  nightlight_init_fn,
-  winterometer_init_fn,
-  birdcage_init_fn,
-  pighouse_init_fn,
-  sculptingtable_init_fn,
-  mushroom_light_init_fn,
-  mushroom_light2_init_fn,
+  bookstation_init_fn,
   wall_stone_init_fn,
   wall_ruins_init_fn,
   wall_moonrock_init_fn,
@@ -68,6 +59,11 @@ export {
 } from './rgbaSpriteAtlas';
 
 export {
-  createAtlasImage, getAtlasImage, registerImageAtlases, disposeAtlasImages,
-  type AtlasImageElement, type AtlasImageRegion,
+  createAtlasImage,
+  getAtlasImage,
+  registerImageAtlases,
+  disposeAtlasImages,
+  type AtlasImageElement,
+  type AtlasImageRegion,
 } from './atlasImage';
+export { ResidentSprite, ResidentSpriteController, type ResidentEntity } from './residentSprite';

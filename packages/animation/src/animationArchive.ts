@@ -1,5 +1,6 @@
 import { unzipSync } from 'fflate';
-import { parseKtex, type DecodedTexture } from './parseKtex';
+import { packAlphaMask, type AlphaMask } from './alphaMask';
+import { parseKtex, parseKtexBlocks, type BcType } from './parseKtex';
 import { decodeDyn } from './decodeDyn';
 
 export type Matrix2D = [number, number, number, number, number, number];
@@ -46,9 +47,36 @@ export interface ParsedBuild {
   symbols: Map<number, BuildImage[]>;
 }
 
+/**
+ * One build atlas page, as RGBA or, when loaded for a renderer that samples them (see `atlasFormat.ts`), as the BC
+ * blocks of a DXT1/3/5 page. Either is released once the GPU holds it (see `createAtlasTexture`), and read again from
+ * the archive only when a GPU copy has to be rebuilt; `alpha` (one bit per texel) stays for input picking.
+ */
+export interface BuildAtlas {
+  readonly width: number;
+  readonly height: number;
+  pixels: Uint8Array | undefined;
+  /** BC blocks of a compressed page, flipped like the RGBA; a compressed page never has `pixels`. */
+  blocks?: Uint8Array;
+  readonly bcType?: BcType;
+  /** Picking coverage, one bit per texel (see `alphaMask.ts`). */
+  readonly alpha?: AlphaMask;
+}
+
 export interface BuildPackage {
   build: ParsedBuild;
-  atlases: DecodedTexture[];
+  atlases: BuildAtlas[];
+}
+
+/** The RGBA of an atlas that CPU drawing needs; an atlas already handed to the GPU no longer has it. */
+export function atlasPixels(atlas: BuildAtlas): Uint8Array {
+  if (atlas.bcType) {
+    throw new Error('A compressed atlas has no RGBA; load its build without atlas compression');
+  }
+  if (!atlas.pixels) {
+    throw new Error('Atlas RGBA was released after its GPU upload');
+  }
+  return atlas.pixels;
 }
 
 class BinaryReader {
@@ -113,7 +141,9 @@ export function smallHash(value: string) {
   let hash = 0;
   for (const character of value) {
     let code = character.codePointAt(0) ?? 0;
-    if (code >= 65 && code <= 90) code += 32;
+    if (code >= 65 && code <= 90) {
+      code += 32;
+    }
     hash = (Math.imul(hash, 65599) + code) >>> 0;
   }
   return hash;
@@ -129,7 +159,9 @@ function skipHashTable(reader: BinaryReader) {
 
 function parseAnim(data: Uint8Array, label: string): ParsedAnim {
   const reader = new BinaryReader(data, label);
-  if (reader.ascii(4) !== 'ANIM') throw new Error(`${label}: invalid ANIM signature`);
+  if (reader.ascii(4) !== 'ANIM') {
+    throw new Error(`${label}: invalid ANIM signature`);
+  }
   reader.skip(16);
   const animationCount = reader.u32();
   const animations: Animation[] = [];
@@ -173,7 +205,9 @@ function median(values: number[]) {
 
 function parseBuild(data: Uint8Array, label: string): ParsedBuild {
   const reader = new BinaryReader(data, label);
-  if (reader.ascii(4) !== 'BILD') throw new Error(`${label}: invalid BILD signature`);
+  if (reader.ascii(4) !== 'BILD') {
+    throw new Error(`${label}: invalid BILD signature`);
+  }
   reader.skip(4);
   const symbolCount = reader.u32();
   reader.skip(4);
@@ -187,8 +221,14 @@ function parseBuild(data: Uint8Array, label: string): ParsedBuild {
     const symbolImages: BuildImage[] = [];
     for (let imageIndex = 0, count = reader.u32(); imageIndex < count; imageIndex++) {
       const image: BuildImage = {
-        index: reader.u32(), duration: reader.u32(), x: reader.f32(), y: reader.f32(),
-        width: reader.f32(), height: reader.f32(), vertexIndex: reader.u32(), vertexCount: reader.u32(),
+        index: reader.u32(),
+        duration: reader.u32(),
+        x: reader.f32(),
+        y: reader.f32(),
+        width: reader.f32(),
+        height: reader.f32(),
+        vertexIndex: reader.u32(),
+        vertexCount: reader.u32(),
       };
       symbolImages.push(image);
       images.push(image);
@@ -199,11 +239,12 @@ function parseBuild(data: Uint8Array, label: string): ParsedBuild {
   const vertexCount = reader.u32();
   const vertexBytes = reader.bytes(vertexCount * 24);
   const vertices = new DataView(vertexBytes.buffer, vertexBytes.byteOffset, vertexBytes.byteLength);
-  const vertexFloat = (vertex: number, component: number) =>
-    vertices.getFloat32(vertex * 24 + component * 4, true);
+  const vertexFloat = (vertex: number, component: number) => vertices.getFloat32(vertex * 24 + component * 4, true);
 
   for (const image of images) {
-    if (!image.vertexCount) continue;
+    if (!image.vertexCount) {
+      continue;
+    }
     const samplers: number[] = [];
     const bbxs: number[] = [];
     const bbys: number[] = [];
@@ -240,7 +281,7 @@ function parseBuild(data: Uint8Array, label: string): ParsedBuild {
 
 function findEntry(entries: Record<string, Uint8Array>, wanted: string) {
   const normalized = wanted.toLowerCase();
-  const key = Object.keys(entries).find((entry) => {
+  const key = Object.keys(entries).find(entry => {
     const candidate = entry.replaceAll('\\', '/').toLowerCase();
     return candidate === normalized || candidate.endsWith(`/${normalized}`);
   });
@@ -249,7 +290,9 @@ function findEntry(entries: Record<string, Uint8Array>, wanted: string) {
 
 async function loadEntries(file: string, assetBaseUrl: string) {
   const response = await fetch(`${assetBaseUrl.replace(/\/$/, '')}/${file}`);
-  if (!response.ok) throw new Error(`Unable to load animation asset ${file}: HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`Unable to load animation asset ${file}: HTTP ${response.status}`);
+  }
   return unzipSync(new Uint8Array(await response.arrayBuffer()));
 }
 
@@ -257,21 +300,34 @@ async function buildPackageFromEntries(
   entries: Record<string, Uint8Array>,
   file: string,
   assetBaseUrl: string,
+  compressedAtlases: boolean,
 ): Promise<BuildPackage> {
   const data = findEntry(entries, 'build.bin');
-  if (!data) throw new Error(`${file} does not contain build.bin`);
+  if (!data) {
+    throw new Error(`${file} does not contain build.bin`);
+  }
   const build = parseBuild(data, `${file}:build.bin`);
   let atlasEntries = entries;
-  if (file.startsWith('dynamic/') && build.atlasNames.some((name) => !findEntry(entries, name))) {
+  if (file.startsWith('dynamic/') && build.atlasNames.some(name => !findEntry(entries, name))) {
     const atlasFile = file.replace(/\.zip$/, '.dyn');
     const response = await fetch(`${assetBaseUrl.replace(/\/$/, '')}/${atlasFile}`);
-    if (!response.ok) throw new Error(`Unable to load animation asset ${atlasFile}: HTTP ${response.status}`);
+    if (!response.ok) {
+      throw new Error(`Unable to load animation asset ${atlasFile}: HTTP ${response.status}`);
+    }
     atlasEntries = unzipSync(decodeDyn(new Uint8Array(await response.arrayBuffer())));
   }
-  const atlases = build.atlasNames.map((name) => {
+  const atlases = build.atlasNames.map((name): BuildAtlas => {
     const atlas = findEntry(entries, name) ?? findEntry(atlasEntries, name);
-    if (!atlas) throw new Error(`${file} does not contain ${name}`);
-    return parseKtex(atlas, `${file}:${name}`);
+    if (!atlas) {
+      throw new Error(`${file} does not contain ${name}`);
+    }
+    const compressed = compressedAtlases ? parseKtexBlocks(atlas, `${file}:${name}`) : undefined;
+    if (compressed) {
+      const { width, height, blocks, bcType, alpha } = compressed;
+      return { width, height, pixels: undefined, blocks, bcType, alpha };
+    }
+    const { width, height, pixels } = parseKtex(atlas, `${file}:${name}`);
+    return { width, height, pixels, alpha: packAlphaMask(pixels, width, height, 4, 3) };
   });
   return { build, atlases };
 }
@@ -282,14 +338,20 @@ export interface AnimationArchiveParts {
 }
 
 // Only retain ZIP contents while consumers are parsing them. The caller caches
-// parsed results, so compressed entries need not remain alongside RGBA pixels.
-const pendingEntries = new Map<string, {
-  request: Promise<Record<string, Uint8Array>>;
-  users: number;
-}>();
+// parsed results, so compressed entries need not remain alongside atlas texels.
+const pendingEntries = new Map<
+  string,
+  {
+    request: Promise<Record<string, Uint8Array>>;
+    users: number;
+  }
+>();
 
 export async function readAnimationArchivePart<Kind extends keyof AnimationArchiveParts>(
-  file: string, assetBaseUrl: string, kind: Kind,
+  file: string,
+  assetBaseUrl: string,
+  kind: Kind,
+  compressedAtlases = false,
 ): Promise<AnimationArchiveParts[Kind]> {
   const key = `${assetBaseUrl.replace(/\/$/, '')}/${file}`;
   let pending = pendingEntries.get(key);
@@ -301,11 +363,18 @@ export async function readAnimationArchivePart<Kind extends keyof AnimationArchi
   try {
     const entries = await pending.request;
     if (kind === 'build') {
-      return await buildPackageFromEntries(entries, file, assetBaseUrl) as AnimationArchiveParts[Kind];
+      return (await buildPackageFromEntries(
+        entries,
+        file,
+        assetBaseUrl,
+        compressedAtlases,
+      )) as AnimationArchiveParts[Kind];
     }
     const data = findEntry(entries, 'anim.bin');
     return (data ? parseAnim(data, `${file}:anim.bin`) : undefined) as AnimationArchiveParts[Kind];
   } finally {
-    if (--pending.users === 0) pendingEntries.delete(key);
+    if (--pending.users === 0) {
+      pendingEntries.delete(key);
+    }
   }
 }

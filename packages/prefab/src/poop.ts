@@ -1,93 +1,97 @@
-import { createArchiveSprite, type ArchiveSprite } from '@dontstarve-web/animation/archiveSprite';
+import { createSignal, readonlySignal } from '@dontstarve-web/signals';
+import { SpriteState } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import type * as THREE from 'three';
-import { createGroundItemSprite } from './groundItems';
-import { configureBurnableItemEntity, createBurnableItemVisual } from './burnableItems';
-import { FliesController, FLIES_SOUND } from './flies';
-import { listenInventoryEvents } from './inventoryEvents';
-import { PreloadSounds } from './sound';
-import type { GroundItemFactory, GroundItemVisual, GroundPrefabContext } from './groundPrefab';
+import { PrefabInstance } from './prefabInstance';
+import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
+import { bindBurnableItem } from './burnableItems';
+import { FliesController } from './flies';
+import type { ItemPrefabWorld } from './groundPrefab';
 
-/** poop.lua: ground manure owns a flies child; inventory entry and OnBurn remove that child. */
-export function createPoopGroundFactory(context: GroundPrefabContext): GroundItemFactory {
-  const children = new Map<THREE.Group, { object: THREE.Group; footPosition: THREE.Vector3;
-    cameraDepth: number; sortGroup: number; sortLayer: number }>();
-  const fires = new Set<ArchiveSprite>();
-  const visuals = new Set<GroundItemVisual>();
-  return {
-    itemIds: ['poop'],
-    configureEntity: configureBurnableItemEntity,
-    async create(item) {
-      if (!context.scheduler) throw new Error('Poop requires the ground registry game-time scheduler');
-      const prepared = await Promise.allSettled([
-        createGroundItemSprite(context.assets, 'poop', item.skinId),
-        createArchiveSprite(context.assets, { animationArchive: 'flies.zip', buildArchives: ['flies.zip'],
-          bank: 'flies', animation: 'swarm_pre', loop: false }, { name: 'flies' }),
-        PreloadSounds(FLIES_SOUND),
-      ]);
-      const failure = prepared.find(result => result.status === 'rejected');
-      if (failure) {
-        for (const result of prepared) if (result.status === 'fulfilled') result.value?.dispose();
-        throw failure.reason;
-      }
-      const sprite = (prepared[0] as PromiseFulfilledResult<ArchiveSprite>).value;
-      const flies = (prepared[1] as PromiseFulfilledResult<ArchiveSprite>).value;
-      flies.model.visible = false;
-      let visual: GroundItemVisual;
-      try { visual = await createBurnableItemVisual(context, sprite, fires); }
-      catch (error) { sprite.dispose(); flies.dispose(); throw error; }
-      let entity: ItemEntity | undefined;
-      let controller: FliesController | undefined;
-      let stopIgnite: (() => void) | undefined;
-      let disposed = false;
-      const removeFlies = () => {
-        controller?.dispose(); controller = undefined;
-        children.delete(flies.model); flies.model.removeFromParent();
-        delete sprite.model.userData.flies;
-      };
-      const spawnFlies = () => {
-        if (disposed || controller || !entity || entity.isRemoved || entity.components.inventoryitem.owner) return;
-        sprite.model.add(flies.model);
-        controller = new FliesController(flies, entity.transform.position, context.scheduler!,
-          () => context.firefliesWorld.getPlayerPositions());
-        children.set(flies.model, { object: flies.model, footPosition: entity.transform.position,
-          cameraDepth: 0, sortGroup: sprite.model.id, sortLayer: 2 });
-        sprite.model.userData.flies = flies.model;
-      };
-      const stopInventoryEvents = listenInventoryEvents(sprite.model, {
-        ondropped: spawnFlies,
-        onputininventory: removeFlies,
-        onload: () => { sprite.setAnimation('idle'); spawnFlies(); },
-      });
-      // Fresh prefab appearance uses dump -> idle, as AnimState:PushAnimation in poop.lua.
-      sprite.playOnce('dump', () => { if (!disposed) sprite.setAnimation('idle'); });
-      const result: GroundItemVisual = {
-        ...visual,
-        bindEntity(inst) {
-          entity = inst;
-          visual.bindEntity?.(inst);
-          stopIgnite?.(); stopIgnite = inst.ListenForEvent('onignite', removeFlies);
-        },
-        update(dt) { visual.update?.(dt); controller?.update(dt); },
-        dispose() {
-          if (disposed) return;
-          disposed = true;
-          stopIgnite?.(); stopInventoryEvents(); removeFlies();
-          flies.dispose(); visual.dispose();
-          visuals.delete(result);
-        },
-      };
-      visuals.add(result);
-      return result;
-    },
-    update(dt, quaternion) { for (const fire of fires) { fire.model.quaternion.copy(quaternion); fire.update(dt); } },
-    renderEntities: () => [...children.values(), ...[...fires].map(fire => ({
-      object: fire.model, footPosition: fire.model.position, cameraDepth: 0,
-    }))],
-    dispose() {
-      for (const visual of visuals) visual.dispose();
-      for (const fire of fires) fire.dispose();
-      fires.clear(); children.clear();
-    },
-  };
+export const POOP_ID = 'poop';
+
+/**
+ * poop.lua fn: dump, then idle; the flies child is spawned with the manure and again by OnDropped, and is removed by
+ * OnPickup and OnBurn.
+ */
+export function poopPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
+  return { [POOP_ID]: groundItemPrefab(POOP_ID, world, { configure: inst => bindPoop(inst, world) }) };
+}
+
+/** The manure's flies: one child declared once, shown while the manure has its swarm. */
+export class PoopFlies {
+  private readonly inst: ItemEntity;
+  private readonly world: ItemPrefabWorld;
+  /** The flies entity, which persists for the manure's life; its controller runs while it swarms. */
+  readonly fliesInstance: PrefabInstance<SpriteState>;
+  private controller?: FliesController;
+  private readonly swarming = createSignal(false);
+  /** Whether the flies child exists. */
+  readonly active = readonlySignal(this.swarming);
+
+  constructor(inst: ItemEntity, world: ItemPrefabWorld) {
+    this.inst = inst;
+    this.world = world;
+    // It only plays clips: the manure draws it from the swarm's shared frames, with no display or pickable art.
+    const flies = new PrefabInstance(
+      'flies',
+      new SpriteState({
+        name: 'swarm_pre',
+        billboard: true,
+        plainClips: world.sprites.archive({
+          animationArchive: 'flies.zip',
+          buildArchives: ['flies.zip'],
+          bank: 'flies',
+        }),
+      }),
+      undefined,
+      inst.status,
+    );
+    this.fliesInstance = flies;
+    flies.persists = false;
+    inst.sprite.attachFx('flies', { sprite: flies.sprite, active: this.active, sortLayer: 2 });
+    inst.onRemove(() => {
+      this.Remove();
+      inst.sprite.detachFx('flies');
+      flies.remove();
+    });
+  }
+
+  /** inst:SpawnChild("flies"). */
+  Spawn(): void {
+    if (this.controller || this.inst.isRemoved || this.inst.components.inventoryitem.owner) {
+      return;
+    }
+    this.controller = new FliesController(
+      this.fliesInstance,
+      this.inst.transform.position,
+      this.world.scheduler,
+      this.world.firefliesWorld.getWatchWorldContent,
+    );
+    this.swarming.set(true);
+  }
+
+  /** inst.flies:Remove(). */
+  Remove(): void {
+    this.controller?.dispose();
+    this.controller = undefined;
+    this.swarming.set(false);
+  }
+}
+
+function bindPoop(inst: ItemEntity, world: ItemPrefabWorld): void {
+  bindBurnableItem(inst, world);
+  const flies = inst.component('flies', () => {
+    const flies = new PoopFlies(inst, world);
+    return { flies, dispose: () => flies.Remove() };
+  }).flies;
+  inst.ListenForEvent('ondropped', () => flies.Spawn());
+  inst.ListenForEvent('onputininventory', () => flies.Remove());
+  // burnable:SetOnIgniteFn(OnBurn).
+  inst.ListenForEvent('onignite', () => flies.Remove());
+  inst.sprite.playOnce('dump', () => {
+    if (!inst.isRemoved) {
+      inst.sprite.playOnce('idle');
+    }
+  });
+  flies.Spawn();
 }

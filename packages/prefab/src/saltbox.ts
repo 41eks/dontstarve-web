@@ -1,41 +1,78 @@
+import { LootDropper } from '../../componets/src/lootdropper';
+import { addComponent } from './components';
+import { SpriteState } from '@dontstarve-web/display';
+import { Workable } from '../../componets/src/workable';
 import definitions from './definitions.json' with { type: 'json' };
-import { saltbox_init_fn } from '@dontstarve-web/animation/prefabskin';
-import {
-    AnimatedBuildingPlacement,
-    type AnimatedBuildingBuiltContext,
-    type AnimatedBuildingDefinition,
-    type AnimatedBuildingInteractionChange,
-} from './animatedBuildingPlacement';
-import type { WorldContext } from './worldContext';
+import { buildingPlacer, buildingPrefab, MakeBuildingContainer, MakeBuildingPersist } from './building';
+import { PrefabInstance } from './prefabInstance';
+import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import type { PrefabWorldContext } from './worldContext';
 
 export const SALT_BOX_ID = 'saltbox' as const;
 export type SaltBoxId = typeof SALT_BOX_ID;
-export const SALT_BOX_SKIN_ARCHIVES: Readonly<Record<string, string>> =
-    definitions.animatedBuildings.saltbox.skinArchives;
 
-function onbuilt({ animation, onComplete }: AnimatedBuildingBuiltContext): void {
-    animation.playOnce('place', () => {
-        animation.start('closed');
-        onComplete();
-    });
+const declaration = definitions.animatedBuildings.saltbox;
+
+/** saltbox.lua MakePlacer("saltbox_placer", "saltbox", "saltbox", "closed"). */
+export const SALT_BOX_PLACER = buildingPlacer(declaration, 'saltbox');
+
+function onopen(inst: PrefabInstance): void {
+  inst.sprite.playOnce('open');
 }
 
-export const SALT_BOX_DEFINITION: AnimatedBuildingDefinition = {
-    ...definitions.animatedBuildings.saltbox,
-    hammerWorkLeft: 2, hammerMaterial: 'metal',
-    hammerEffect: { archive: 'structure_collapse_fx.zip', animation: 'collapse_small', name: 'collapse' },
-    hammerDropContentsOnHit: true,
-    skinInit: saltbox_init_fn,
-    onbuilt,
-};
-
-export class SaltBoxPlacement extends AnimatedBuildingPlacement<SaltBoxId> {
-    constructor(
-        world: WorldContext,
-        consumeBufferedBuild: (buildId: SaltBoxId) => boolean,
-        onInteractionChange?: (change: AnimatedBuildingInteractionChange<SaltBoxId>) => void,
-    ) {
-        super(world, { [SALT_BOX_ID]: SALT_BOX_DEFINITION }, consumeBufferedBuild, onInteractionChange);
-    }
+function onclose(inst: PrefabInstance): void {
+  inst.sprite.playOnce('close');
 }
 
+function onworked(inst: PrefabInstance): void {
+  if (inst.hasTag('burnt')) {
+    return;
+  }
+  inst.sprite.playOnce('hit');
+  inst.sprite.pushAnimation('closed', false);
+  inst.components.container?.DropEverything(inst.position);
+  inst.components.container?.Close();
+}
+
+function onhammered(inst: PrefabInstance): void {
+  inst.components.lootdropper!.DropLoot();
+  inst.components.container?.DropEverything(inst.position);
+  inst.worldServices?.fx?.collapse?.('small', inst.position, 'metal');
+  inst.remove();
+}
+
+function onbuilt(inst: PrefabInstance): void {
+  inst.sprite.playOnce('place');
+  inst.sprite.pushAnimation('closed', false);
+}
+
+/** saltbox.lua fn(), as far as it is ported: the container, the hammer workable and onbuilt. */
+export class SaltBoxInstance extends PrefabInstance {
+  constructor(world: PrefabWorldContext) {
+    super(SALT_BOX_ID, new SpriteState({ name: 'closed', held: true, billboard: true }));
+    this.BindWorld(world);
+    MakeBuildingPersist(this);
+    this.addTag('saltbox');
+    this.addTag('structure');
+    const container = MakeBuildingContainer(this, SALT_BOX_ID, world);
+    container.onopenfn = onopen;
+    container.onclosefn = onclose;
+    const workable = addComponent(this, 'workable', Workable);
+    workable.SetWorkAction('HAMMER');
+    workable.SetWorkLeft(2);
+    workable.SetOnWorkCallback(onworked);
+    workable.SetOnFinishCallback(onhammered);
+    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
+    this.ListenForEvent('onbuilt', () => onbuilt(this));
+  }
+}
+
+export function saltBoxPrefabs(world: PrefabWorldContext) {
+  return {
+    [SALT_BOX_ID]: {
+      ...buildingPrefab(declaration, 'saltbox', undefined, () => new SaltBoxInstance(world)),
+      // fn: MiniMapEntity:SetIcon("saltbox.png").
+      minimapIcon: 'saltbox.png',
+    },
+  };
+}

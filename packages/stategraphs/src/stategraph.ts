@@ -1,3 +1,4 @@
+import type { EventData } from '../../componets/src/entityEvents';
 import type { BufferedAction } from './bufferedaction.ts';
 import { ComponentTimer } from '../../componets/src/timer.ts';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
@@ -5,64 +6,133 @@ import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 /** DST constants.lua: one source animation frame is 1/30 second. */
 export const FRAMES = 1 / 30;
 
-export interface TimelineEvent<Context, Name extends string> {
+/**
+ * What a graph declares besides its context and state names: the fields its states keep in statemem, the data
+ * GoToState(name, data) hands each state that takes some, and the buffered actions its ActionHandlers read.
+ */
+export interface StateGraphSpec {
+  readonly mem: object;
+  readonly data: object;
+  readonly action: BufferedAction;
+}
+/** A graph that declares nothing: any statemem field, any state data and any buffered action. */
+export interface DefaultStateGraphSpec {
+  readonly mem: Record<string, unknown>;
+  readonly data: {};
+  readonly action: BufferedAction;
+}
+
+/** The data state `N` is entered with: what the graph declares for it, else whatever GoToState passes. */
+export type StateData<Spec extends StateGraphSpec, N extends string> = N extends keyof Spec['data']
+  ? Spec['data'][N]
+  : unknown;
+/** GoToState's data argument: required for a state the graph declares data for, unless that data may be nil. */
+type StateDataArgs<Spec extends StateGraphSpec, N extends string> = N extends keyof Spec['data']
+  ? undefined extends Spec['data'][N]
+    ? [data?: Spec['data'][N]]
+    : [data: Spec['data'][N]]
+  : [data?: unknown];
+
+export interface TimelineEvent<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
   time: number;
-  fn: (inst: StateGraphInstance<Context, Name>) => void;
+  fn: (inst: StateGraphInstance<Context, Name, Spec>) => void;
 }
 
-export interface StateEvent<Context, Name extends string> {
+export interface StateEvent<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
   name: string;
-  fn: (inst: StateGraphInstance<Context, Name>, data: unknown) => void;
+  /** Method-typed, as each handler reads the data its event's pusher sends. */
+  fn: { call(inst: StateGraphInstance<Context, Name, Spec>, data: unknown): void }['call'];
 }
 
-export interface StateDefinition<Context, Name extends string> {
-  name: Name;
+/**
+ * A state named `N`. `onenter` reads the data the graph declares for `N`; it is method-typed so the graph can keep
+ * its states in one list, while GoToState checks the data each state is entered with.
+ */
+export interface StateDefinition<
+  Context,
+  Name extends string,
+  Spec extends StateGraphSpec = DefaultStateGraphSpec,
+  N extends Name = Name,
+> {
+  name: N;
   tags?: readonly string[];
-  onenter?: (inst: StateGraphInstance<Context, Name>, data: unknown) => void;
-  onupdate?: (inst: StateGraphInstance<Context, Name>, dt: number) => void;
-  timeline?: readonly TimelineEvent<Context, Name>[];
-  ontimeout?: (inst: StateGraphInstance<Context, Name>) => void;
-  events?: readonly StateEvent<Context, Name>[];
-  onexit?: (inst: StateGraphInstance<Context, Name>, nextState: Name) => void;
+  onenter?: { call(inst: StateGraphInstance<Context, Name, Spec>, data: StateData<Spec, N>): void }['call'];
+  onupdate?: (inst: StateGraphInstance<Context, Name, Spec>, dt: number) => void;
+  timeline?: readonly TimelineEvent<Context, Name, Spec>[];
+  ontimeout?: (inst: StateGraphInstance<Context, Name, Spec>) => void;
+  events?: readonly StateEvent<Context, Name, Spec>[];
+  onexit?: (inst: StateGraphInstance<Context, Name, Spec>, nextState: Name) => void;
 }
 
-export function State<Context, Name extends string>(definition: StateDefinition<Context, Name>) {
+/** State({ name, ... }): with `N` inferred from the name, its onenter reads the data the graph declares for it. */
+export function State<
+  Context,
+  Name extends string,
+  Spec extends StateGraphSpec = DefaultStateGraphSpec,
+  N extends Name = Name,
+>(definition: StateDefinition<Context, Name, Spec, N>): StateDefinition<Context, Name, Spec, N> {
   return definition;
 }
 
-export function TimeEvent<Context, Name extends string>(
-  time: number, fn: TimelineEvent<Context, Name>['fn'],
-): TimelineEvent<Context, Name> {
-  if (!Number.isFinite(time) || time < 0) throw new Error('Invalid timeline time');
+export function TimeEvent<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>(
+  time: number,
+  fn: TimelineEvent<Context, Name, Spec>['fn'],
+): TimelineEvent<Context, Name, Spec> {
+  if (!Number.isFinite(time) || time < 0) {
+    throw new Error('Invalid timeline time');
+  }
   return { time, fn };
 }
 
-export function EventHandler<Context, Name extends string>(
-  name: string, fn: StateEvent<Context, Name>['fn'],
-): StateEvent<Context, Name> {
+/** A listenForEvent listener as the stategraph keeps it; method-typed, as each reads its own event's data. */
+type StoredEventListener = { call(data: unknown): void }['call'];
+
+/** EventHandler(name, fn): `data` is what the event's pusher sends (EntityEventData). */
+export function EventHandler<
+  Context,
+  Name extends string,
+  E extends string = string,
+  Spec extends StateGraphSpec = DefaultStateGraphSpec,
+>(
+  name: E,
+  fn: (inst: StateGraphInstance<Context, Name, Spec>, data: EventData<E>) => void,
+): StateEvent<Context, Name, Spec> {
   return { name, fn };
 }
 
-export interface StateActionHandler<Context, Name extends string> {
+/** ActionHandler(action, deststate, condition), over the buffered actions the graph declares it is pushed. */
+export interface StateActionHandler<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
   action: string;
-  deststate: (inst: StateGraphInstance<Context, Name>, action: BufferedAction) => Name | null | undefined;
-  condition?: (inst: StateGraphInstance<Context, Name>) => boolean;
+  deststate: (inst: StateGraphInstance<Context, Name, Spec>, action: Spec['action']) => Name | null | undefined;
+  condition?: (inst: StateGraphInstance<Context, Name, Spec>) => boolean;
 }
 
 /** scripts/stategraph.lua: string destinations are constant destination functions. */
-export function ActionHandler<Context, Name extends string>(
-  action: string, state: Name | StateActionHandler<Context, Name>['deststate'],
-  condition?: StateActionHandler<Context, Name>['condition'],
-): StateActionHandler<Context, Name> {
+export function ActionHandler<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>(
+  action: string,
+  state: Name | StateActionHandler<Context, Name, Spec>['deststate'],
+  condition?: StateActionHandler<Context, Name, Spec>['condition'],
+): StateActionHandler<Context, Name, Spec> {
   return { action, deststate: typeof state === 'string' ? () => state : state, condition };
 }
 
+/** A state as the graph keeps it: GoToState has already checked the data its onenter is handed. */
+type StoredState<Context, Name extends string, Spec extends StateGraphSpec> = Omit<
+  StateDefinition<Context, Name, Spec>,
+  'onenter'
+> & {
+  onenter?: { call(inst: StateGraphInstance<Context, Name, Spec>, data: unknown): void }['call'];
+};
+
 /** State-local timelines and tags, mirroring scripts/stategraph.lua. */
-export class StateGraphInstance<Context, Name extends string> {
-  private readonly states = new Map<Name, StateDefinition<Context, Name>>();
-  private readonly actionHandlers = new Map<string, StateActionHandler<Context, Name>>();
-  private readonly listeners = new Map<string, Set<(data: unknown) => void>>();
-  private current!: StateDefinition<Context, Name>;
+export class StateGraphInstance<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
+  private readonly states = new Map<Name, StoredState<Context, Name, Spec>>();
+  private readonly actionHandlers = new Map<string, StateActionHandler<Context, Name, Spec>>();
+  /** The stategraph's own EventHandlers (stategraph.lua sg.events), beside the current state's. */
+  private readonly listeners = new Map<string, Set<StoredEventListener>>();
+  /** What follows GoToState, which stategraph.lua reports as the inst's "newstate" event rather than to a handler. */
+  private readonly newStateListeners = new Set<(data: { name: Name }) => void>();
+  private current!: StoredState<Context, Name, Spec>;
   private tags = new Set<string>();
   private timelineIndex = 0;
   private timeout: number | null = null;
@@ -74,14 +144,17 @@ export class StateGraphInstance<Context, Name extends string> {
   private readonly timelineTimer?: ComponentTimer;
   private enteredAt = 0;
   private disposed = false;
+  private pausedAt: number | undefined;
   private readonly cancelScheduled = new Set<() => void>();
-  statemem: Record<string, unknown> = {};
+  /** stategraph.lua statemem: reset on every GoToState, holding the fields the graph's states declare. */
+  statemem: Partial<Spec['mem']> = {};
   timeInState = 0;
   readonly context: Context;
 
   constructor(
-    context: Context, states: readonly StateDefinition<Context, Name>[],
-    actionHandlers: readonly StateActionHandler<Context, Name>[] = [],
+    context: Context,
+    states: readonly StateDefinition<Context, Name, Spec>[],
+    actionHandlers: readonly StateActionHandler<Context, Name, Spec>[] = [],
     scheduler?: GameTimeScheduler,
   ) {
     this.context = context;
@@ -95,50 +168,112 @@ export class StateGraphInstance<Context, Name extends string> {
         this.syncSchedulerTime();
         const revision = this.revision;
         this.current.timeline?.[this.timelineIndex++]?.fn(this);
-        if (revision === this.revision) this.armTimeline();
+        if (revision === this.revision) {
+          this.armTimeline();
+        }
       });
     }
     for (const state of states) {
-      if (this.states.has(state.name)) throw new Error(`Duplicate state ${state.name}`);
+      if (this.states.has(state.name)) {
+        throw new Error(`Duplicate state ${state.name}`);
+      }
       this.states.set(state.name, {
-        ...state, timeline: [...state.timeline ?? []].sort((a, b) => a.time - b.time),
+        ...state,
+        timeline: [...(state.timeline ?? [])].sort((a, b) => a.time - b.time),
       });
     }
     for (const handler of actionHandlers) {
-      if (this.actionHandlers.has(handler.action)) throw new Error(`Duplicate action handler ${handler.action}`);
+      if (this.actionHandlers.has(handler.action)) {
+        throw new Error(`Duplicate action handler ${handler.action}`);
+      }
       this.actionHandlers.set(handler.action, handler);
     }
   }
 
-  get stateName(): Name { return this.current.name; }
-  get elapsedTime(): number { return this.clock; }
-  get stateRevision(): number { return this.revision; }
+  get stateName(): Name {
+    return this.current.name;
+  }
+  /** stategraph.lua HandleEvents: a state's own handler takes the event instead of the stategraph's. */
+  handlesEvent(name: string): boolean {
+    return this.current.events?.some(event => event.name === name) ?? false;
+  }
+  /** StateGraphInstance:IsListeningForEvent: the current state or the stategraph has a handler, so inst:PushEvent forwards it. */
+  isListeningForEvent(name: string): boolean {
+    return this.handlesEvent(name) || this.listeners.has(name);
+  }
+  /** GoToState's inst:PushEvent("newstate"), for what follows the stategraph's states; no EventHandler takes it. */
+  onNewState(fn: (data: { name: Name }) => void): () => void {
+    this.newStateListeners.add(fn);
+    return () => {
+      this.newStateListeners.delete(fn);
+    };
+  }
+  get elapsedTime(): number {
+    return this.clock;
+  }
+  get stateRevision(): number {
+    return this.revision;
+  }
   /** Scheduler-backed graphs publish only setup, cancellation and expiry, never per-frame countdowns. */
-  get timeoutSnapshot() { return this.timeoutTimer?.snapshot; }
-  get timelineSnapshot() { return this.timelineTimer?.snapshot; }
-  hasStateTag(tag: string): boolean { return this.tags.has(tag); }
-  addStateTag(tag: string): void { this.tags.add(tag); }
-  removeStateTag(tag: string): void { this.tags.delete(tag); }
-  hasAnyStateTag(...tags: readonly string[]): boolean { return tags.some(tag => this.hasStateTag(tag)); }
+  get timeoutSnapshot() {
+    return this.timeoutTimer?.snapshot;
+  }
+  get timelineSnapshot() {
+    return this.timelineTimer?.snapshot;
+  }
+  hasStateTag(tag: string): boolean {
+    return this.tags.has(tag);
+  }
+  /** StateGraphInstance:HasState: the graph defines a state of this name. */
+  hasState(name: string): boolean {
+    for (const state of this.states.keys()) {
+      if (state === name) {
+        return true;
+      }
+    }
+    return false;
+  }
+  addStateTag(tag: string): void {
+    this.tags.add(tag);
+  }
+  removeStateTag(tag: string): void {
+    this.tags.delete(tag);
+  }
+  hasAnyStateTag(...tags: readonly string[]): boolean {
+    return tags.some(tag => this.hasStateTag(tag));
+  }
 
-  getActionState(action: BufferedAction): Name | null {
+  getActionState(action: Spec['action']): Name | null {
     const handler = this.actionHandlers.get(action.action);
-    if (!handler || (handler.condition && !handler.condition(this))) return null;
+    if (!handler || (handler.condition && !handler.condition(this))) {
+      return null;
+    }
     const destination = handler.deststate(this, action);
     return destination != null && this.states.has(destination) ? destination : null;
   }
 
-  startAction(action: BufferedAction): boolean {
+  startAction(action: Spec['action']): boolean {
     const destination = this.getActionState(action);
-    if (destination === null) return false;
-    this.goToState(destination);
+    if (destination === null) {
+      return false;
+    }
+    // stategraph.lua StartAction: sg:GoToState(state) with no data.
+    this.enterState(destination, undefined);
     return true;
   }
 
-  goToState(name: Name, data?: unknown): void {
-    if (this.disposed) return;
+  goToState<N extends Name>(name: N, ...[data]: StateDataArgs<Spec, N>): void {
+    this.enterState(name, data);
+  }
+
+  private enterState(name: Name, data: unknown): void {
+    if (this.disposed) {
+      return;
+    }
     const state = this.states.get(name);
-    if (!state) throw new Error(`Unknown state ${name}`);
+    if (!state) {
+      throw new Error(`Unknown state ${name}`);
+    }
     this.current?.onexit?.(this, name);
     this.timeoutTimer?.stop();
     this.timelineTimer?.stop();
@@ -146,20 +281,31 @@ export class StateGraphInstance<Context, Name extends string> {
     this.current = state;
     this.revision++;
     this.timeInState = 0;
-    this.enteredAt = this.scheduler?.now ?? this.clock;
+    // A state entered while the graph is stopped starts its time when the graph resumes.
+    this.enteredAt = this.pausedAt ?? this.scheduler?.now ?? this.clock;
     this.timelineIndex = 0;
     this.timeout = null;
     this.tags = new Set(state.tags);
     const revision = this.revision;
     state.onenter?.(this, data);
-    if (revision !== this.revision) return;
+    if (revision !== this.revision) {
+      return;
+    }
     this.armTimeline();
-    this.notify('newstate', { name });
+    for (const listener of [...this.newStateListeners]) {
+      listener({ name });
+    }
   }
 
   private armTimeline(): void {
     const event = this.current.timeline?.[this.timelineIndex];
-    if (event && this.scheduler) this.timelineTimer!.start(Math.max(0, this.enteredAt + event.time - this.scheduler.now));
+    if (!event || !this.scheduler) {
+      return;
+    }
+    this.timelineTimer!.start(Math.max(0, this.enteredAt + event.time - (this.pausedAt ?? this.scheduler.now)));
+    if (this.pausedAt !== undefined) {
+      this.timelineTimer!.pause();
+    }
   }
 
   private syncSchedulerTime(): void {
@@ -168,56 +314,91 @@ export class StateGraphInstance<Context, Name extends string> {
   }
 
   setTimeout(duration: number): void {
-    if (!Number.isFinite(duration) || duration <= 0) throw new Error('Invalid state timeout');
-    if (this.timeoutTimer) this.timeoutTimer.start(duration);
-    else this.timeout = this.timeInState + duration;
+    if (!Number.isFinite(duration) || duration <= 0) {
+      throw new Error('Invalid state timeout');
+    }
+    if (this.timeoutTimer) {
+      this.timeoutTimer.start(duration);
+      if (this.pausedAt !== undefined) {
+        this.timeoutTimer.pause();
+      }
+    } else {
+      this.timeout = this.timeInState + duration;
+    }
   }
 
   /** Engine timers (e.g. animation completion) survive state transitions.
    * They are independent of the state's SetTimeout/ontimeout lifecycle.
    */
   schedule(duration: number, fn: () => void): () => void {
-    if (!Number.isFinite(duration) || duration <= 0) throw new Error('Invalid scheduled duration');
+    if (!Number.isFinite(duration) || duration <= 0) {
+      throw new Error('Invalid scheduled duration');
+    }
     if (this.scheduler) {
       const cancelTask = this.scheduler.schedule(duration, () => {
         this.cancelScheduled.delete(cancel);
         fn();
       });
-      const cancel = () => { cancelTask(); this.cancelScheduled.delete(cancel); };
+      const cancel = () => {
+        cancelTask();
+        this.cancelScheduled.delete(cancel);
+      };
       this.cancelScheduled.add(cancel);
       return cancel;
     }
     const task = { time: this.clock + duration, fn };
     this.scheduled.add(task);
-    return () => { this.scheduled.delete(task); };
+    return () => {
+      this.scheduled.delete(task);
+    };
   }
 
-  listenForEvent(name: string, fn: (data: unknown) => void): () => void {
+  listenForEvent<E extends string>(name: E, fn: (data: EventData<E>) => void): () => void {
+    if (name === 'newstate') {
+      throw new Error('newstate is not a stategraph event; use onNewState');
+    }
     let listeners = this.listeners.get(name);
-    if (!listeners) this.listeners.set(name, listeners = new Set());
+    if (!listeners) {
+      this.listeners.set(name, (listeners = new Set()));
+    }
     listeners.add(fn);
     return () => {
       listeners.delete(fn);
-      if (!listeners.size) this.listeners.delete(name);
+      if (!listeners.size) {
+        this.listeners.delete(name);
+      }
     };
   }
 
   private notify(name: string, data?: unknown): void {
-    for (const listener of [...this.listeners.get(name) ?? []]) listener(data);
+    for (const listener of [...(this.listeners.get(name) ?? [])]) {
+      listener(data);
+    }
   }
 
   pushEvent(name: string, data?: unknown): void {
-    if (this.disposed) return;
+    if (this.disposed) {
+      return;
+    }
     const revision = this.revision;
     this.notify(name, data);
     // A listener can interrupt the state; its old handler must not run afterward.
-    if (revision !== this.revision) return;
-    this.current.events?.find((event) => event.name === name)?.fn(this, data);
+    if (revision !== this.revision) {
+      return;
+    }
+    this.current.events?.find(event => event.name === name)?.fn(this, data);
   }
 
   update(dt: number): void {
-    if (!Number.isFinite(dt) || dt < 0) throw new Error('Invalid stategraph timestep');
-    if (this.disposed) return;
+    if (this.pausedAt !== undefined) {
+      return;
+    }
+    if (!Number.isFinite(dt) || dt < 0) {
+      throw new Error('Invalid stategraph timestep');
+    }
+    if (this.disposed) {
+      return;
+    }
     if (this.scheduler) {
       this.syncSchedulerTime();
       this.current.onupdate?.(this, dt);
@@ -231,7 +412,9 @@ export class StateGraphInstance<Context, Name extends string> {
       const event = this.current.timeline?.[this.timelineIndex];
       let scheduled: { time: number; fn: () => void } | undefined;
       for (const task of this.scheduled) {
-        if (!scheduled || task.time < scheduled.time) scheduled = task;
+        if (!scheduled || task.time < scheduled.time) {
+          scheduled = task;
+        }
       }
       const taskTime = scheduled ? this.timeInState + scheduled.time - this.clock : Infinity;
       const deadline = Math.min(event?.time ?? Infinity, this.timeout ?? Infinity, taskTime);
@@ -257,17 +440,47 @@ export class StateGraphInstance<Context, Name extends string> {
         this.scheduled.delete(scheduled);
         scheduled.fn();
       }
-      if (revision !== this.revision) updateDt = 0;
+      if (revision !== this.revision) {
+        updateDt = 0;
+      }
     }
     throw new Error('Stategraph did not advance time');
   }
 
+  /** The engine suspends stategraph time while an inst is removed from the scene. */
+  pause(): void {
+    if (this.pausedAt !== undefined || this.disposed) {
+      return;
+    }
+    this.pausedAt = this.scheduler?.now ?? this.clock;
+    this.timeoutTimer?.pause();
+    this.timelineTimer?.pause();
+  }
+  resume(): void {
+    if (this.pausedAt === undefined || this.disposed) {
+      return;
+    }
+    if (this.scheduler) {
+      this.enteredAt += this.scheduler.now - this.pausedAt;
+      for (const timer of [this.timeoutTimer, this.timelineTimer]) {
+        if (timer?.snapshot.value.status === 'paused') {
+          timer.start(timer.remainingSeconds!);
+        }
+      }
+    }
+    this.pausedAt = undefined;
+  }
+
   dispose(): void {
-    if (this.disposed) return;
+    if (this.disposed) {
+      return;
+    }
     this.disposed = true;
     this.timeoutTimer?.stop();
     this.timelineTimer?.stop();
-    for (const cancel of this.cancelScheduled) cancel();
+    for (const cancel of this.cancelScheduled) {
+      cancel();
+    }
     this.scheduled.clear();
     this.listeners.clear();
   }

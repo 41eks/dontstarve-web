@@ -1,12 +1,64 @@
 import * as THREE from 'three';
 import { backTasks } from './animate';
-import { player } from './player';
+import { playerInstance } from './player';
+import type { ReadonlyVector3 } from '../packages/animation/src/transformRoot';
+import { WORLD_SCALE } from '../packages/prefab/src/standardcomponents';
 import { renderer } from './universal';
+import { createSignal, readonlySignal } from '@dontstarve-web/signals';
+import { facingFromHeading } from '@dontstarve-web/animation/facing';
+import { initialSave } from './save/initialSave';
+import { DownVecForHeading, RightVecForHeading, type TheCamera } from '../packages/prefab/src/followcamera';
 
 const DEFAULT_HEADING = 45;
-const DEFAULT_DISTANCE = 70;
+
+// camerashake.lua's normalized full-screen offsets, in source order.
+const FULL_SHAKE_DELTAS = [
+  [0, -1],
+  [1, 1],
+  [-1, 0],
+  [1, -1],
+  [0, 1],
+  [-1, -1],
+  [1, 0],
+  [-1, 1],
+].map(([x, y]) => new THREE.Vector2(x, y).normalize());
+const NO_SHAKE_OFFSET = new THREE.Vector2();
+
+/** followcamera.lua SetDefault's distances (DST units) and the pitches lerped across them. */
+interface FollowCameraDefaults {
+  distanceTarget: number;
+  minDist: number;
+  maxDist: number;
+  minDistPitch: number;
+  maxDistPitch: number;
+}
+
+const FOREST_CAMERA: FollowCameraDefaults = {
+  distanceTarget: 30,
+  minDist: 15,
+  maxDist: 50,
+  minDistPitch: 30,
+  maxDistPitch: 60,
+};
+/** SetDefault's TheWorld:HasTag("cave") branch: a closer, flatter camera. */
+const CAVE_CAMERA: FollowCameraDefaults = {
+  distanceTarget: 25,
+  minDist: 15,
+  maxDist: 35,
+  minDistPitch: 25,
+  maxDistPitch: 40,
+};
 const ROTATION_STEP = 45;
 const EPSILON = 0.01;
+const ORIGIN = new THREE.Vector3();
+
+/**
+ * What the camera follows: an entity's logical transform (Transform:GetWorldPosition), not its display object. The
+ * player is not parented, so its position is its world position.
+ */
+export interface FollowCameraTarget {
+  readonly position: ReadonlyVector3;
+}
 
 function normalizeDegrees(angle: number): number {
   return THREE.MathUtils.euclideanModulo(angle, 360);
@@ -27,44 +79,57 @@ function shortestAngleDelta(from: number, to: number): number {
  * separate current/target values. This gives player movement, 45-degree turns,
  * and wheel zoom the same independently smoothed behaviour as the game camera.
  */
-export class FollowCameraController {
+export class FollowCameraController implements TheCamera {
   readonly camera: THREE.PerspectiveCamera;
 
-  private target: THREE.Object3D | null;
+  private target: FollowCameraTarget | null;
   private readonly targetOffset = new THREE.Vector3(0, 1.5, 0);
   private readonly targetPosition = new THREE.Vector3();
   private readonly currentPosition = new THREE.Vector3();
   private readonly cameraDirection = new THREE.Vector3();
   private readonly cameraRight = new THREE.Vector3();
   private readonly cameraUp = new THREE.Vector3();
+  private readonly orientationMatrix = new THREE.Matrix4();
+  private readonly orientation = new THREE.Quaternion();
+  private readonly shakeRight = new THREE.Vector3();
+  private shake?: { elapsed: number; duration: number; speed: number; scale: number };
+  private orientedHeading = Number.NaN;
+  private orientedPitch = Number.NaN;
 
   private heading = DEFAULT_HEADING;
+  /** Eight-faced FACING_* bit of the current heading; written only when the heading crosses a 45-degree sector. */
+  private readonly facingState = createSignal(facingFromHeading(DEFAULT_HEADING));
+  readonly facing = readonlySignal(this.facingState);
+  /** TheCamera:GetHeading(), in degrees; placers rotate against it. */
+  private readonly headingState = createSignal(DEFAULT_HEADING);
+  readonly headingAngle = readonlySignal(this.headingState);
   private headingTarget = DEFAULT_HEADING;
-  private distance = DEFAULT_DISTANCE;
-  private distanceTarget = DEFAULT_DISTANCE;
+  private distance: number;
+  private distanceTarget: number;
   private paused = false;
 
-  readonly minDistance = 15;
-  readonly maxDistance = 70;
-  readonly minDistancePitch = 30;
-  readonly maxDistancePitch = 60;
+  // Distances in DST units, scaled by TILE_SIZE / TILE_SCALE.
+  readonly minDistance: number;
+  readonly maxDistance: number;
+  readonly minDistancePitch: number;
+  readonly maxDistancePitch: number;
   readonly panGain = 4;
   readonly headingGain = 20;
   readonly distanceGain = 1;
-  readonly zoomStep = 4;
+  readonly zoomStep = 4 * WORLD_SCALE;
 
-  constructor(target: THREE.Object3D) {
+  constructor(target: FollowCameraTarget, defaults: FollowCameraDefaults = FOREST_CAMERA) {
     this.target = target;
-    this.camera = new THREE.PerspectiveCamera(
-      35,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      5000,
-    );
+    this.distance = this.distanceTarget = defaults.distanceTarget * WORLD_SCALE;
+    this.minDistance = defaults.minDist * WORLD_SCALE;
+    this.maxDistance = defaults.maxDist * WORLD_SCALE;
+    this.minDistancePitch = defaults.minDistPitch;
+    this.maxDistancePitch = defaults.maxDistPitch;
+    this.camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 5000);
     this.snap();
   }
 
-  setTarget(target: THREE.Object3D | null): void {
+  setTarget(target: FollowCameraTarget | null): void {
     this.target = target;
   }
 
@@ -84,6 +149,16 @@ export class FollowCameraController {
     this.headingTarget = normalizeDegrees(heading);
   }
 
+  /** followcamera.lua GetDownVec: from headingtarget, not the heading still turning toward it. */
+  GetDownVec(out?: THREE.Vector3): THREE.Vector3 {
+    return DownVecForHeading(this.headingTarget, out);
+  }
+
+  /** followcamera.lua GetRightVec, in this scene's right-handed axes. */
+  GetRightVec(out?: THREE.Vector3): THREE.Vector3 {
+    return RightVecForHeading(this.headingTarget, out);
+  }
+
   rotateLeft(): void {
     this.setHeadingTarget(this.headingTarget - ROTATION_STEP);
   }
@@ -97,11 +172,7 @@ export class FollowCameraController {
   }
 
   setDistance(distance: number): void {
-    this.distanceTarget = THREE.MathUtils.clamp(
-      distance,
-      this.minDistance,
-      this.maxDistance,
-    );
+    this.distanceTarget = THREE.MathUtils.clamp(distance, this.minDistance, this.maxDistance);
   }
 
   zoomIn(step = this.zoomStep): void {
@@ -124,8 +195,52 @@ export class FollowCameraController {
     this.apply();
   }
 
+  /** player_common ShakeCamera followed by camerashake.lua's FULL pattern. */
+  shakeFullAt(source: ReadonlyVector3, duration: number, speed: number, scale: number, maxDistance: number): void {
+    if (!this.target) {
+      return;
+    }
+    const distanceFraction = Math.min(1, source.distanceToSquared(this.target.position) / maxDistance ** 2);
+    const height = scale * (1 - distanceFraction) ** 2;
+    const ticks = Math.round(Math.min(duration, 16) * 16);
+    const period = Math.round(Math.min(speed, 1) * 256);
+    const amplitude = Math.round(Math.min(height, 8) * 32);
+    if (ticks > 1 && period > 1 && amplitude > 1) {
+      this.shake = { elapsed: 0, duration: ticks / 16, speed: period / 256, scale: amplitude / 32 };
+    }
+  }
+
+  private updateShake(dt: number): void {
+    const shake = this.shake;
+    if (!shake) {
+      return;
+    }
+    const { duration, speed, scale } = shake;
+    const time = (shake.elapsed += dt);
+    if (time > duration + 2 * speed) {
+      this.shake = undefined;
+      return;
+    }
+    const count = FULL_SHAKE_DELTAS.length;
+    const step = Math.floor(time / speed);
+    const [from, to] =
+      time < speed
+        ? [NO_SHAKE_OFFSET, FULL_SHAKE_DELTAS[0]]
+        : time >= duration + speed
+          ? [FULL_SHAKE_DELTAS[Math.floor(duration / speed) % count], NO_SHAKE_OFFSET]
+          : [FULL_SHAKE_DELTAS[(step - 1) % count], FULL_SHAKE_DELTAS[step % count]];
+    const fraction = time / speed - step;
+    const strength = scale * (1 - time / duration) * WORLD_SCALE;
+    const x = THREE.MathUtils.lerp(from.x, to.x, fraction) * strength;
+    const y = THREE.MathUtils.lerp(from.y, to.y, fraction) * strength;
+    this.currentPosition.addScaledVector(this.GetRightVec(this.shakeRight), x);
+    this.currentPosition.y += y;
+  }
+
   update(dt: number): void {
-    if (this.paused) return;
+    if (this.paused) {
+      return;
+    }
 
     this.updateTargetPosition();
     const panAmount = dt * this.panGain;
@@ -135,23 +250,19 @@ export class FollowCameraController {
       clampedLerp(this.currentPosition.z, this.targetPosition.z, panAmount),
     );
 
+    this.updateShake(dt);
+
     const headingDelta = shortestAngleDelta(this.heading, this.headingTarget);
     if (Math.abs(headingDelta) <= EPSILON) {
       this.heading = this.headingTarget;
     } else {
-      this.heading = normalizeDegrees(
-        this.heading + headingDelta * THREE.MathUtils.clamp(dt * this.headingGain, 0, 1),
-      );
+      this.heading = normalizeDegrees(this.heading + headingDelta * THREE.MathUtils.clamp(dt * this.headingGain, 0, 1));
     }
 
     if (Math.abs(this.distance - this.distanceTarget) <= EPSILON) {
       this.distance = this.distanceTarget;
     } else {
-      this.distance = clampedLerp(
-        this.distance,
-        this.distanceTarget,
-        dt * this.distanceGain,
-      );
+      this.distance = clampedLerp(this.distance, this.distanceTarget, dt * this.distanceGain);
     }
 
     this.apply();
@@ -159,7 +270,8 @@ export class FollowCameraController {
 
   private updateTargetPosition(): void {
     if (this.target) {
-      this.target.getWorldPosition(this.targetPosition);
+      const { x, y, z } = this.target.position;
+      this.targetPosition.set(x, y, z);
     } else {
       this.targetPosition.set(0, 0, 0);
     }
@@ -173,6 +285,8 @@ export class FollowCameraController {
       (this.distance - this.minDistance) / (this.maxDistance - this.minDistance),
     );
     const pitchRadians = THREE.MathUtils.degToRad(pitch);
+    this.headingState.set(this.heading);
+    this.facingState.set(facingFromHeading(this.heading));
     const headingRadians = THREE.MathUtils.degToRad(this.heading);
     const cosPitch = Math.cos(pitchRadians);
 
@@ -182,44 +296,73 @@ export class FollowCameraController {
       -Math.sin(pitchRadians),
       -cosPitch * Math.sin(headingRadians),
     );
-    this.camera.position
-      .copy(this.currentPosition)
-      .addScaledVector(this.cameraDirection, -this.distance);
+    this.camera.position.copy(this.currentPosition).addScaledVector(this.cameraDirection, -this.distance);
 
     const rightRadians = THREE.MathUtils.degToRad(this.heading + 90);
     this.cameraRight.set(Math.cos(rightRadians), 0, Math.sin(rightRadians));
     this.cameraUp.crossVectors(this.cameraDirection, this.cameraRight).normalize();
     this.camera.up.copy(this.cameraUp);
-    this.camera.lookAt(this.currentPosition);
+    // The orientation depends only on heading and pitch. Recomputing it from the
+    // eye/target difference (camera.lookAt) adds position-dependent rounding, which
+    // makes every camera-facing billboard look rotated while the player walks.
+    if (this.heading !== this.orientedHeading || pitch !== this.orientedPitch) {
+      this.orientationMatrix.lookAt(ORIGIN, this.cameraDirection, this.cameraUp);
+      this.orientation.setFromRotationMatrix(this.orientationMatrix);
+      this.orientedHeading = this.heading;
+      this.orientedPitch = pitch;
+    }
+    this.camera.quaternion.copy(this.orientation);
     this.camera.updateMatrixWorld();
   }
 }
 
-export const followCamera = new FollowCameraController(player);
+export const followCamera = new FollowCameraController(
+  playerInstance,
+  initialSave.world.prefab === 'cave' ? CAVE_CAMERA : FOREST_CAMERA,
+);
 export const camera = followCamera.camera;
 
-backTasks.push((dt) => followCamera.update(dt));
+// followcamera.lua keeps updating under SetAutopaused (e.g. the open map), so use the unpaused frame time.
+backTasks.push((dt, unpausedDt = dt) => followCamera.update(unpausedDt));
 
-window.addEventListener('game:camera-turn', (event) => {
-  const direction = (event as CustomEvent<{ direction?: unknown }>).detail?.direction;
-  if (direction === 'left') followCamera.rotateRight();
-  else if (direction === 'right') followCamera.rotateLeft();
+window.addEventListener('game:camera-turn', event => {
+  const direction = event.detail.direction;
+  if (direction === 'left') {
+    followCamera.rotateRight();
+  } else if (direction === 'right') {
+    followCamera.rotateLeft();
+  }
 });
 
-window.addEventListener('keydown', (event) => {
+window.addEventListener('keydown', event => {
   const target = event.target;
-  const isTextInput = target instanceof HTMLInputElement
-    || target instanceof HTMLTextAreaElement
-    || (target instanceof HTMLElement && target.isContentEditable);
-  if (isTextInput || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  const isTextInput =
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    (target instanceof HTMLElement && target.isContentEditable);
+  if (isTextInput || event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
 
-  if (event.code === 'KeyQ') followCamera.rotateRight();
-  else if (event.code === 'KeyE') followCamera.rotateLeft();
+  if (event.code === 'KeyQ') {
+    followCamera.rotateRight();
+  } else if (event.code === 'KeyE') {
+    followCamera.rotateLeft();
+  }
 });
 
-renderer.domElement.addEventListener('wheel', (event) => {
-  if (event.deltaY === 0) return;
-  event.preventDefault();
-  if (event.deltaY < 0) followCamera.zoomIn();
-  else followCamera.zoomOut();
-}, { passive: false });
+renderer.domElement.addEventListener(
+  'wheel',
+  event => {
+    if (event.deltaY === 0) {
+      return;
+    }
+    event.preventDefault();
+    if (event.deltaY < 0) {
+      followCamera.zoomIn();
+    } else {
+      followCamera.zoomOut();
+    }
+  },
+  { passive: false },
+);

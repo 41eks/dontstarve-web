@@ -1,13 +1,17 @@
-import type { ReadonlySignal } from '@dontstarve-web/signals';
-
 export type EquipmentKind = 'hand' | 'body' | 'head';
 
-/** Live component state owned by an inventory entity, shared with every presentation. */
-export interface InventoryItemSignals {
-  readonly count: ReadonlySignal<number>;
-  readonly durabilityPercent: ReadonlySignal<number | undefined>;
-  readonly freshnessPercent: ReadonlySignal<number | undefined>;
-  readonly wet: ReadonlySignal<boolean>;
+/**
+ * widgets/itemtile.lua's view of the inst, beside its sprite json: a pure derivation of inventoryitem (name and
+ * image, from the skin or the sprite), stackable, finiteuses/fueled/armor, perishable and wetness.
+ */
+export interface ItemTileJson {
+  /** Absent until the inventory injects the prefab's default appearance. */
+  readonly name?: string;
+  readonly image?: { readonly icon: string; readonly atlas: string };
+  readonly count: number;
+  readonly durabilityPercent?: number;
+  readonly freshnessPercent?: number;
+  readonly wet: boolean;
 }
 
 export type { HandEquipment, HeadEquipment, BodyEquipment } from '@dontstarve-web/signals';
@@ -27,14 +31,26 @@ export interface InventoryItemSpec {
   maxUses?: number;
   /** Smallest saved durability increment; golden tools consume fractional source uses. */
   useStep?: number;
+  /** finiteuses without an onfinished (wateringcan.lua): the item is kept with no uses left. */
+  keepsDepleted?: true;
   /** Prefab-owned component initialization, applied to each inventory/world inst. */
   configureEntity?: (entity: import('./entity').ItemEntity) => void;
+  /** armor:InitCondition amount; bounds a saved armor condition. */
+  maxArmor?: number;
   /** Full fuel duration in seconds. Missing stack fuel means a fresh item. */
   maxFuel?: number;
   /** perishable:SetPerishTime in seconds. Missing stack freshness means a fresh item. */
   perishTime?: number;
   /** perishable.onperishreplacement prefab. */
   perishReplacement?: string;
+  /** container.lua on the item itself, as a backpack: how many slots its saved `container` has. */
+  containerSlots?: number;
+  /** temperature.lua: the item saves `temperature`, and heatrock.lua its `highTemp` / `lowTemp`. */
+  savesTemperature?: true;
+  /** The creature state the item's prefab saves on its stack: mole.lua's `mole`, lightflier.lua's `lightflier`. */
+  creatureState?: 'mole' | 'lightflier' | 'butterfly';
+  /** inventory.lua on the item: the one item it holds and how many, as the phonograph holds a record. */
+  holds?: { itemId: string; slots: number };
 }
 
 export interface InventorySkinSpec {
@@ -55,12 +71,23 @@ export interface ItemContainerState {
 }
 
 export interface InventoryStack {
+  /** mole.lua health, home delay and carried inventory; transient stategraph states are not saved. */
+  mole?: { health: number; needsHomeElapsed?: number; items: InventoryStack[] };
+  lightflier?: { health: number; age: number; homeId?: string; knownHome?: [number, number, number] };
+  /** temperature.lua and heatrock.lua persistence; presentation range is rebuilt on load. */
+  temperature?: import('../../componets/src/temperature').TemperatureSaveData;
+  highTemp?: number;
+  lowTemp?: number;
+  /** armor.lua OnSave: present only while damaged. */
+  armor?: import('../../componets/src/armor').ArmorSaveData;
   /** Container belongs to this item, including when it is on the ground. */
   container?: ItemContainerState;
   /** Persistent inst identity; absent in old saves and detached UI projections. */
   entityId?: string;
   itemId: string;
   skinId?: string;
+  /** Source-saved ground pose or symbol variant. */
+  variant?: string;
   count: number;
   remainingUses?: number;
   remainingFuel?: number;
@@ -68,6 +95,8 @@ export interface InventoryStack {
   wet?: boolean;
   /** Loaded record: `record` means the base track; other values are record skin IDs. */
   phonographRecord?: string;
+  /** inventory.lua contents, retaining the stored insts and their component state. */
+  inventory?: InventoryStack[];
 }
 
 export type InventoryItems = readonly (InventoryStack | null)[];
@@ -76,6 +105,7 @@ export type InventoryMaterialSummary = Readonly<Record<string, number>>;
 
 export interface InventorySlotDelta {
   entityId?: string;
+  variant?: string;
   slot: SlotAddress;
   itemId: string;
   skinId?: string;
@@ -99,6 +129,9 @@ export interface InventoryRecipeDefinition {
   readonly productSkinId?: string;
   readonly ingredients: Readonly<Record<string, number>>;
   readonly buffered: boolean;
+  /** Recipe's ground clearance and arrival distance in DST units. */
+  readonly minSpacing?: number;
+  readonly buildDistance?: number;
   /** Must be present in accessible slots, but are not consumed. */
   readonly requiredItems?: readonly string[];
 }

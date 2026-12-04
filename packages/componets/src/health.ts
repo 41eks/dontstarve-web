@@ -1,8 +1,19 @@
-import { batch, createMemo, createSignal, readonlySignal, type Memo, type ReadonlySignal, type Signal } from '../../signals/src';
+import type { LuaFn } from './luaFn';
+import {
+  batch,
+  createMemo,
+  createSignal,
+  readonlySignal,
+  type Memo,
+  type ReadonlySignal,
+  type Signal,
+} from '../../signals/src';
+import type { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
 
 export interface HealthSaveData {
   health: number;
   maxhealth: number;
+  penalty?: number;
 }
 
 /** Lua saves may omit maxhealth; setpieces may supply percent instead of health. */
@@ -10,15 +21,21 @@ export interface HealthLoadData {
   health?: number;
   maxhealth?: number;
   percent?: number;
+  penalty?: number;
+  invincible?: boolean;
 }
 
 function finite(value: number, name: string): number {
-  if (!Number.isFinite(value)) throw new RangeError(`${name} must be finite`);
+  if (!Number.isFinite(value)) {
+    throw new RangeError(`${name} must be finite`);
+  }
   return value;
 }
 
 function maximum(value: number): number {
-  if (finite(value, 'maxhealth') <= 0) throw new RangeError('maxhealth must be positive');
+  if (finite(value, 'maxhealth') <= 0) {
+    throw new RangeError('maxhealth must be positive');
+  }
   return value;
 }
 
@@ -29,9 +46,16 @@ function clamp(value: number, maxhealth: number): number {
 export interface HealthInst {
   hasTag?(tag: string): boolean;
   PushEvent?(name: string, data: unknown): void;
+  readonly sg?: { hasStateTag(tag: string): boolean };
+  readonly is_teleporting?: boolean;
 }
 
-export interface HealthAfflicter { hasTag(tag: string): boolean }
+export interface HealthAfflicter {
+  hasTag(tag: string): boolean;
+}
+
+/** tuning.lua MAXIMUM_HEALTH_PENALTY. */
+export const MAXIMUM_HEALTH_PENALTY = 0.75;
 
 /** health.lua state; current and maximum health are signals so presentation can derive from them. */
 export class Health {
@@ -41,30 +65,85 @@ export class Health {
   readonly maximum: ReadonlySignal<number>;
   readonly current: ReadonlySignal<number>;
   readonly percent: Memo<number>;
+  private readonly penaltyState = createSignal(0);
+  readonly maxWithPenalty: Memo<number>;
+  invincible = false;
   /** SetAbsorptionAmountFromPlayer; added to absorb only for player afflicters. */
   playerabsorb = 0;
   absorb = 0;
+  /** Healing action capability; Lua still allows repair and other direct DoDelta calls when false. */
   canheal = true;
   nofadeout = false;
-  ondelta?: (inst: HealthInst, oldPercent: number, newPercent: number, overtime?: boolean, cause?: string, afflicter?: HealthAfflicter, amount?: number) => void;
+  ondelta?: LuaFn<
+    [
+      inst: HealthInst,
+      oldPercent: number,
+      newPercent: number,
+      overtime?: boolean,
+      cause?: string,
+      afflicter?: HealthAfflicter,
+      amount?: number,
+    ]
+  >;
   readonly inst: HealthInst;
+  /** inst:DoPeriodicTask for StartRegen; absent for health that never regenerates. */
+  private readonly scheduler?: GameTimeScheduler;
+  /** health.lua self.regen: the amount, period and periodic task of StartRegen. */
+  regen?: { amount: number; period: number; task?: () => void };
 
-  constructor(maxhealth = 100, inst: HealthInst = {}) {
+  constructor(inst: HealthInst, maxhealth = 100, scheduler?: GameTimeScheduler) {
     this.inst = inst;
+    this.scheduler = scheduler;
     this.maximumState = createSignal(maximum(maxhealth));
-    this.currentState = createSignal(this.maximumState.peek());
+    this.currentState = createSignal(this.maximumState.value);
     this.maximum = readonlySignal(this.maximumState);
     this.current = readonlySignal(this.currentState);
     this.percent = createMemo(() => this.currentState.get() / this.maximumState.get());
+    this.maxWithPenalty = createMemo(() => this.maximumState.get() * (1 - this.penaltyState.get()));
   }
 
-  get maxhealth(): number { return this.maximumState.peek(); }
-  get currenthealth(): number { return this.currentState.peek(); }
+  get maxhealth(): number {
+    return this.maximumState.value;
+  }
+  get currenthealth(): number {
+    return this.currentState.value;
+  }
+  get penalty(): number {
+    return this.penaltyState.value;
+  }
+
+  SetInvincible(value: boolean): void {
+    this.invincible = value;
+    this.inst.PushEvent?.('invincibletoggle', { invincible: value });
+  }
+  IsInvincible(): boolean {
+    return this.invincible || (this.inst.sg?.hasStateTag('temp_invincible') ?? false);
+  }
+  SetPenalty(penalty: number): void {
+    this.penaltyState.set(Math.max(0, Math.min(finite(penalty, 'penalty'), MAXIMUM_HEALTH_PENALTY)));
+  }
+  DeltaPenalty(delta: number): void {
+    this.SetPenalty(this.penalty + finite(delta, 'penalty delta'));
+    this.ForceUpdateHUD(false);
+  }
+  GetMaxWithPenalty(): number {
+    return this.maxhealth * (1 - this.penalty);
+  }
+  GetPercentWithPenalty(): number {
+    return this.currenthealth / this.GetMaxWithPenalty();
+  }
+  ForceUpdateHUD(overtime?: boolean): void {
+    this.DoDelta(0, overtime, undefined, true, undefined, true);
+  }
 
   /** As in Lua, configuring maximum health also fills the health bar. */
   SetMaxHealth(amount: number): void {
     const value = maximum(amount);
-    batch(() => { this.maximumState.set(value); this.currentState.set(value); });
+    batch(() => {
+      this.maximumState.set(value);
+      this.currentState.set(value);
+    });
+    this.ForceUpdateHUD(true);
   }
 
   /** Lua sets the field directly, without clamping, events or ondelta. */
@@ -72,53 +151,136 @@ export class Health {
     this.currentState.set(finite(amount, 'health'));
   }
 
-  SetAbsorptionAmountFromPlayer(amount: number): void { this.playerabsorb = finite(amount, 'playerabsorb'); }
+  SetAbsorptionAmountFromPlayer(amount: number): void {
+    this.playerabsorb = finite(amount, 'playerabsorb');
+  }
 
-  SetVal(value: number): void {
-    const old = this.currentState.peek();
-    this.currentState.set(clamp(finite(value, 'health'), this.maximumState.peek()));
+  SetVal(value: number, cause?: string, afflicter?: HealthAfflicter): void {
+    const old = this.currentState.value;
+    this.currentState.set(clamp(finite(value, 'health'), this.GetMaxWithPenalty()));
     // health.lua pushes "death" when health first reaches zero.
-    if (old > 0 && this.currentState.peek() <= 0) this.inst.PushEvent?.('death', undefined);
+    if (old > 0 && this.currentState.value <= 0) {
+      this.inst.PushEvent?.('death', { cause, afflicter });
+    }
   }
 
   /** Positive amounts heal; negative amounts damage after absorption. Returns the applied delta, as in Lua. */
-  DoDelta(amount: number, overtime?: boolean, cause?: string, _ignoreInvincible?: boolean, afflicter?: HealthAfflicter, ignoreAbsorb = false): number {
+  DoDelta(
+    amount: number,
+    overtime?: boolean,
+    cause?: string,
+    ignoreInvincible = false,
+    afflicter?: HealthAfflicter,
+    ignoreAbsorb = false,
+  ): number {
     finite(amount, 'amount');
+    if (!ignoreInvincible && (this.IsInvincible() || this.inst.is_teleporting)) {
+      return 0;
+    }
     const oldPercent = this.GetPercent();
     if (amount < 0 && !ignoreAbsorb) {
-      const absorb = this.playerabsorb !== 0 && afflicter?.hasTag('player') ? this.playerabsorb + this.absorb : this.absorb;
+      const absorb =
+        this.playerabsorb !== 0 && afflicter?.hasTag('player') ? this.playerabsorb + this.absorb : this.absorb;
       amount *= Math.max(0, Math.min(1, 1 - absorb));
     }
-    this.SetVal(this.currentState.peek() + amount);
-    this.inst.PushEvent?.('healthdelta', { oldpercent: oldPercent, newpercent: this.GetPercent(), overtime, cause, afflicter, amount });
+    this.SetVal(this.currentState.value + amount, cause, afflicter);
+    this.inst.PushEvent?.('healthdelta', {
+      oldpercent: oldPercent,
+      newpercent: this.GetPercent(),
+      overtime,
+      cause,
+      afflicter,
+      amount,
+    });
     this.ondelta?.(this.inst, oldPercent, this.GetPercent(), overtime, cause, afflicter, amount);
     return amount;
   }
 
-  GetPercent(): number { return this.percent.peek(); }
-
-  SetPercent(percent: number): void {
-    this.SetVal(Math.max(0, Math.min(finite(percent, 'percent'), 1)) * this.maximumState.peek());
+  GetPercent(): number {
+    return this.currenthealth / this.maxhealth;
   }
 
-  IsDead(): boolean { return this.currentState.peek() <= 0; }
-  IsHurt(): boolean { return this.currentState.peek() < this.maximumState.peek(); }
+  SetPercent(percent: number, overtime?: boolean, cause?: string): void {
+    this.SetVal(Math.max(0, Math.min(finite(percent, 'percent'), 1)) * this.maximumState.value, cause);
+    this.DoDelta(0, overtime, cause, true, undefined, true);
+  }
+
+  /** health.lua StartRegen: DoDelta(amount, true, "regen") every `period` seconds while not dead. */
+  StartRegen(amount: number, period: number, interruptcurrentregen?: boolean): void {
+    if (!this.scheduler) {
+      throw new Error('Health regen needs a scheduler');
+    }
+    if (interruptcurrentregen !== false) {
+      this.StopRegen();
+    }
+    const regen = (this.regen ??= { amount, period });
+    regen.amount = finite(amount, 'regen amount');
+    regen.period = finite(period, 'regen period');
+    if (regen.task) {
+      return;
+    }
+    const scheduler = this.scheduler;
+    const tick = () => {
+      regen.task = scheduler.schedule(regen.period, tick);
+      if (!this.IsDead()) {
+        this.DoDelta(regen.amount, true, 'regen');
+      }
+    };
+    regen.task = scheduler.schedule(regen.period, tick);
+  }
+
+  StopRegen(): void {
+    this.regen?.task?.();
+    this.regen = undefined;
+  }
+
+  IsDead(): boolean {
+    return this.currentState.value <= 0;
+  }
+  IsHurt(): boolean {
+    return this.currentState.value < this.GetMaxWithPenalty();
+  }
 
   /** Always include the maximum so this component can restore without prefab metadata. */
   OnSave(): HealthSaveData {
-    return { health: this.currentState.peek(), maxhealth: this.maximumState.peek() };
+    return {
+      health: this.currentState.value,
+      maxhealth: this.maximumState.value,
+      ...(this.penalty > 0 ? { penalty: this.penalty } : {}),
+    };
   }
 
-  OnLoad(data: HealthLoadData): void {
+  OnLoad(saved: HealthLoadData | { current: number; maximum: number }): void {
+    // Structure saves store the same health values as current and maximum.
+    const data = 'current' in saved ? { health: saved.current, maxhealth: saved.maximum } : saved;
     // Validate the complete change before applying it to avoid a partial load.
-    const maxhealth = data.maxhealth === undefined ? this.maximumState.peek() : maximum(data.maxhealth);
-    const health = data.health !== undefined ? finite(data.health, 'health')
-      : data.percent !== undefined ? Math.max(0, Math.min(finite(data.percent, 'percent'), 1)) * maxhealth
-      : this.currentState.peek();
-    batch(() => { this.maximumState.set(maxhealth); this.currentState.set(clamp(health, maxhealth)); });
+    const maxhealth = data.maxhealth === undefined ? this.maximumState.value : maximum(data.maxhealth);
+    const penalty =
+      data.penalty === undefined
+        ? this.penalty
+        : Math.max(0, Math.min(finite(data.penalty, 'penalty'), MAXIMUM_HEALTH_PENALTY));
+    const health =
+      data.health !== undefined
+        ? finite(data.health, 'health')
+        : data.percent !== undefined
+          ? Math.max(0, Math.min(finite(data.percent, 'percent'), 1)) * maxhealth
+          : this.currentState.value;
+    batch(() => {
+      this.maximumState.set(maxhealth);
+      this.penaltyState.set(penalty);
+      this.currentState.set(clamp(health, maxhealth * (1 - penalty)));
+      if (data.invincible !== undefined) {
+        this.invincible = data.invincible;
+      }
+    });
   }
 
-  dispose(): void { this.percent.dispose(); this.ondelta = undefined; }
+  dispose(): void {
+    this.StopRegen();
+    this.percent.dispose();
+    this.maxWithPenalty.dispose();
+    this.ondelta = undefined;
+  }
 }
 
 export default Health;

@@ -1,354 +1,430 @@
 // src/main.ts
-
 import './style.css';
-import { INVENTORY_ITEM_SPECS } from './inventoryItems';
-import { isPhonographRecord } from '@dontstarve-web/prefab/records';
 import {
   INVENTORY_RECIPES,
   equipmentSlotAddress,
   mountGameUi,
   SanityVignette,
-  type CraftingStateDetail,
-  type CraftRequestDetail,
-  type ChestCloseDetail,
-  type DebugCommandDetail,
-  type SlotAddress,
-  type SlotItem,
-  type SlotSelectDetail,
-  type SlotTransferRequest,
+  type GameUiEventMap,
   slotTransferController,
 } from '@dontstarve-web/ui';
-import { type PickupDoer, PointerRaycaster } from '@dontstarve-web/stategraphs';
-import type { WilsonAnimationController } from '@dontstarve-web/prefab/player';
-import { FARM_PLOW_ITEM_ID, SEED_ITEM_IDS } from '@dontstarve-web/prefab/farm_plow';
-import { UpdateSoundListener } from '@dontstarve-web/prefab/sound';
+import { PointerRaycaster } from '@dontstarve-web/stategraphs';
+import { PlayerActionFilter } from '@dontstarve-web/stategraphs/actions';
 import { turfMap } from './building';
-import { backTasks, frontTasks, registerFrontTask } from './animate';
+import { TILE_SIZE } from '@dontstarve-web/prefab/tile';
+import { SetAutopaused } from './autopause';
+import { registerFrontTask } from './animate';
 import { input } from './InputManager';
-import { view, actionEvents } from './view';
-import { spellCastMap } from './spellCastMap';
-import { backpackContainerId, inventorySlotAddress, cursorSlotAddress, type InventoryStack } from '@dontstarve-web/inventory';
-import { player } from './player';
-import { OnItemRanOut } from '@dontstarve-web/prefab/player_common';
-import { bindPlayerHandEquipment } from './playerHandEquipment';
-import { bindPlayerHeadEquipment } from './playerHeadEquipment';
-import { bindPlayerBodyEquipment } from './playerBodyEquipment';
-import { cursorUi, renderer } from './universal';
-import { DstLightingRenderer } from './dstLighting';
-import {
-  STORAGE_BUILDING_IDS, buildingContainerId, createBuildingContainer, isStorageBuildingId,
-} from '@dontstarve-web/prefab/containers';
+import { view, actionEvents, screenProjection } from './view';
+import { followCamera } from './camera';
+import { backpackContainerId } from '@dontstarve-web/inventory';
+import { player, playerBody, playerInstance, playerPhysics } from './player';
+import { playBuild } from '@dontstarve-web/prefab/player_common';
+import { createEquipmentViews } from '@dontstarve-web/prefab/equipmentVisual';
+import { getHandEquipmentDefinition } from '@dontstarve-web/prefab/handEquipment';
+import { cursorUi, renderer, scene } from './universal';
+import { SendLightningStrike } from '@dontstarve-web/prefab/lightning';
+import { DstLightingRenderer } from '@dontstarve-web/display';
 import { executeDebugCommand } from './debugCommands';
-import { isPlaceableBuildingId } from './placeableBuilding';
-import {
-  createInventoryStore,
-} from './inventory';
+import { createScreenFade } from './screenFade';
+import { itemWorld } from './prefabWorld';
+import { isManagedBuildingId } from './placeableBuilding';
+import { createInventoryStore } from './inventory';
 import { locomotor, startScene } from './scene';
-import { createDisposalResources } from './registerDisposal';
+import { WortoxPlayer } from '../packages/prefab/src/wortoxPlayer';
+import { createApplicationBindings } from './applicationBindings';
 import { initialSave } from './save/initialSave';
-import { inventoryStateFromSave } from './save/inventoryState';
 import { SAVE_CATALOG } from './save/catalog';
 import { serializeSave } from './save/serialize';
-import { downloadSaveJson } from './save/download';
+import { downloadClusterSave } from './save/download';
 import { inventoryReceiveEffect } from './inventoryReceive';
-import { playerStats, getPlayerStats, setPlayerSanityPercent } from './playerStats';
-import { Sanity } from '../packages/componets/src/sanity';
+import { createInventorySlotItem } from './inventorySlotItem';
+import { playerStats, playerGhostMode, getPlayerStats, setPlayerSanityPercent } from './playerStats';
+import { loadAnimationArchive } from '@dontstarve-web/animation/animationAssets';
+import { createEffect, createRenderEffect, untrack, watchSignal } from '@dontstarve-web/signals';
+import { loadSavedInventory } from './save/inventoryState';
 
-const lighting = await DstLightingRenderer.create(
-  renderer,
-  `${import.meta.env.BASE_URL}dst/data/images/colour_cubes`,
-  {
-    sanityPercent: playerStats.sanity.percent,
-  },
-);
-window.dispatchEvent(new CustomEvent('game:lighting-ready', { detail: lighting }));
-
-UpdateSoundListener(player.position);
-backTasks.push(() => UpdateSoundListener(player.position));
+// Independent startup loads begin together; each is awaited where it is first needed.
+const animRoot = `${import.meta.env.BASE_URL}dst/data/anim`;
+void loadAnimationArchive('vig.zip', animRoot).catch(() => undefined);
+const lightingReady = DstLightingRenderer.create(renderer, `${import.meta.env.BASE_URL}dst/data/images/colour_cubes`, {
+  sanityPercent: playerStats.sanity.percent,
+  lunacyMode: playerStats.sanity.lunacyMode,
+  // player_classified pushes isghostmode into playervision:SetGhostVision.
+  ghostVision: playerGhostMode,
+});
+input.setBlocked(true);
 
 const gameUi = mountGameUi({ assetBaseUrl: `${import.meta.env.BASE_URL}dst/data/ui/` });
-function syncPlayerStats(): void {
-  gameUi.statusHud.setStats(getPlayerStats());
-}
-Object.values(playerStats).forEach(stat => stat.subscribe(syncPlayerStats));
-syncPlayerStats();
-export const inventory = createInventoryStore();
-const cursorAddress = cursorSlotAddress();
+gameUi.inventoryBar.player = playerInstance.prefab;
+gameUi.mapControls.addEventListener('game:map-toggle', event => {
+  gameUi.minimap.setOpen(event.detail.isOpen);
+});
+// MapScreen registers SetAutopaused(true) on open and releases it on destroy; M/Esc close it too.
+let mapAutopaused = false;
+gameUi.minimap.addEventListener('game:map-state', event => {
+  const { isOpen, autopaused } = event.detail;
+  gameUi.mapControls.setMapOpen(isOpen);
+  cursorUi.setWorldCovered(isOpen);
+  input.setBlocked(isOpen);
+  if (autopaused !== mapAutopaused) {
+    SetAutopaused(autopaused);
+    mapAutopaused = autopaused;
+  }
+});
+// StatusDisplays listens to the player's stat delta events; statusHud.dispose() removes the listeners.
+gameUi.statusHud.setOwner(playerInstance);
+export const inventory = createInventoryStore(itemWorld);
+const inventorySlotItem = createInventorySlotItem(inventory);
 export const handEquipment = inventory.handEquipment;
 export const headEquipment = inventory.headEquipment;
 export const bodyEquipment = inventory.bodyEquipment;
-for (const prefab of STORAGE_BUILDING_IDS) {
-  for (const record of initialSave.world.entities[prefab] ?? []) {
-    if (record.components.building?.burnt && !record.components.container) continue;
-    inventory.registerContainer(buildingContainerId(prefab, record.id), createBuildingContainer(prefab, {}));
-  }
-}
-for (const panel of [gameUi.chestPanel, gameUi.cookPotPanel, gameUi.iceBoxPanel]) {
-  panel.addEventListener('game:chest-close', (event) => {
-    const { containerId } = (event as CustomEvent<ChestCloseDetail>).detail;
-    inventory.setStorageAccessible(containerId, false);
-  });
-}
-const playerAnimation = player.userData.animationController as WilsonAnimationController | undefined;
-const pickupDoer: PickupDoer = {
-  components: { inventory },
-  hasTag: tag => tag === 'player' || (player.userData.tags?.includes(tag) ?? false),
-  GetPosition: () => player.position,
-  PushEvent: (name, data) => {
-    // player_common.lua listens for itemranout; SGwilson.lua handles toolbroke.
-    if (name === 'toolbroke') playerAnimation?.stategraph.pushEvent(name, data);
-    else if (name === 'itemranout') OnItemRanOut(inventory, data);
-    player.dispatchEvent({ type: name, data } as never);
-  },
-};
-inventory.bindActor(pickupDoer);
-playerAnimation?.bindInventory(inventory);
-player.userData.components = { ...player.userData.components, inventory };
-const handSlotAddress = equipmentSlotAddress('hand');
+// The player inst is the inventory's owner and every action's doer.
+playerInstance.components.inventory = inventory;
+inventory.bindActor(playerInstance);
+const playerSanity = playerStats.sanity;
 const handPointer = view.mouseActions?.pointer ?? new PointerRaycaster(view);
 const bodySlotAddress = equipmentSlotAddress('body');
 
-function isHandSlot(address: SlotAddress): boolean {
-  return address.containerId === handSlotAddress.containerId
-    && address.slotKey === handSlotAddress.slotKey;
-}
-
-window.addEventListener('contextmenu', (event) => {
+window.addEventListener('contextmenu', event => {
   event.preventDefault();
 });
 
-const handEquipmentBinding = await bindPlayerHandEquipment({
-  handEquipmentExistenceState: inventory.handEquipmentExistenceState,
-  owner: pickupDoer,
-  animation: playerAnimation,
-  soundPosition: player.position,
-  lightParent: player,
-  followSymbol: playerAnimation && ((symbol, x, y) => playerAnimation.followSymbol(symbol, x, y)),
-  dataBaseUrl: `${import.meta.env.BASE_URL}dst/data`,
-  setLanternLight: (ison, fuelPercent) => playerAnimation?.setLanternLight(ison, fuelPercent),
-  setHandAction: action => cursorUi.setHandAction(action, handPointer),
-  lightStaffWorld: {
-    map: spellCastMap,
-    preparePrefab: prefab => (prefab === 'staffcoldlight' ? polarLights : dwarfStars).prepare(),
-    spawnPrefab: (prefab, position) => (prefab === 'staffcoldlight' ? polarLights : dwarfStars).spawnPrepared(position),
-  },
-  greenStaffWorld: { prepareLoot: items => groundItems.prepareLoot(items) },
+// equippable:Equip(owner): each equipped inst draws on its own slot of the player's sprite.
+playerInstance.OpenEquipmentView = createEquipmentViews(playerInstance, playerInstance.equipmentPresentation);
+// The cursor shows the held item's action; the backpack panel follows the worn backpack.
+let shownHandEquipment = inventory.handEquipment.value;
+createRenderEffect(() => {
+  const equipment = inventory.handEquipment.get();
+  if (equipment === shownHandEquipment) {
+    return;
+  }
+  shownHandEquipment = equipment;
+  untrack(() =>
+    cursorUi.setHandAction(
+      (equipment && getHandEquipmentDefinition(equipment.itemId)?.definition.handAction) ?? null,
+      handPointer,
+    ),
+  );
+});
+let shownBodyEquipment = inventory.bodyEquipment.value;
+createRenderEffect(() => {
+  const equipment = inventory.bodyEquipment.get();
+  if (equipment === shownBodyEquipment) {
+    return;
+  }
+  shownBodyEquipment = equipment;
+  untrack(followBackpack);
+});
+function followBackpack(): void {
+  const equipped = inventory.getEntity(bodySlotAddress);
+  const container = equipped?.components.container;
+  const containerId = equipped && container?.type === 'pack' ? backpackContainerId(equipped.id) : undefined;
+  if (gameUi.backpackPanel.slotContainer?.id !== containerId) {
+    gameUi.backpackPanel.close();
+  }
+  if (containerId && equipped && container && !gameUi.backpackPanel.slotContainer) {
+    gameUi.backpackPanel.open({ containerId, slotCount: container.numslots, prefab: equipped.prefab });
+    gameUi.backpackPanel.bindContainer(container.slots, inventorySlotItem);
+  }
+}
+
+// The inventory bar follows inventory.lua's slots as container panels follow their containers.
+gameUi.inventoryBar.bindInventory(inventory, inventorySlotItem);
+// Material counts and buffered builds change with transactions and stack consumption.
+createRenderEffect(() => {
+  inventory.revision.get();
+  gameUi.crafting.setMaterialSummary(inventory.materialSummary());
+  gameUi.crafting.setBufferedRecipes(inventory.buffered());
 });
 
-const headEquipmentBinding = bindPlayerHeadEquipment({
-  headEquipmentExistenceState: inventory.headEquipmentExistenceState,
-  animation: playerAnimation,
+const applicationBindings = createApplicationBindings({
+  gameUi,
+  view,
+  screenProjection,
+  inventory,
+  playerEntity: playerInstance,
+  locomotor,
+  inventorySlotItem,
+  actionEvents,
+  isActionInterrupting: () => input.isActionInterrupting.get(),
+  updateCursor: () => cursorUi.update(),
+  turfMap,
 });
-const bodyEquipmentBinding = bindPlayerBodyEquipment({
-  bodyEquipmentExistenceState: inventory.bodyEquipmentExistenceState,
-  animation: playerAnimation,
-  setBackpackActive(equipped, entityId) {
-    const containerId = equipped && entityId ? backpackContainerId(entityId) : undefined;
-    if (gameUi.backpackPanel.slotContainer?.id !== containerId) gameUi.backpackPanel.close();
-    if (containerId && !gameUi.backpackPanel.slotContainer) {
-      const container = inventory.getEntity(bodySlotAddress)?.components.container;
-      if (!container) return;
-      const state = container.toSignal();
-      gameUi.backpackPanel.open({ containerId, slotCount: state.peek().slotCount, title: '背包' });
-      gameUi.backpackPanel.bindContainer(state, inventorySlotItem);
+const sceneResources = await lightingReady
+  .then(lighting => {
+    window.dispatchEvent(new CustomEvent('game:lighting-ready', { detail: lighting }));
+    return startScene(applicationBindings.onContainerInteraction, inventory);
+  })
+  .catch(error => {
+    applicationBindings.dispose();
+    throw error;
+  });
+const { buildingPlacement, worldFx, registry, prefabs, getSaveState, disposalEvents } = sceneResources;
+let stopVignette: (() => void) | undefined;
+disposalEvents.on('dispose', () => {
+  gameUi.minimap.dispose();
+  stopVignette?.();
+});
+let wortox: WortoxPlayer;
+try {
+  // The scene has registered the item prefabs. Equip restored items as their slots commit.
+  loadSavedInventory(inventory, initialSave, INVENTORY_RECIPES);
+  gameUi.minimap.bind({
+    terrain: turfMap,
+    cellSize: TILE_SIZE,
+    getPlayerPosition: () => player.position,
+    cameraHeading: view.cameraHeading,
+  });
+  const sanityVignette = await SanityVignette.create(playerSanity.insane, animRoot);
+  const stopVignetteUpdate = registerFrontTask(dt => sanityVignette.update(dt));
+  stopVignette = () => {
+    stopVignetteUpdate();
+    sanityVignette.dispose();
+  };
+  document.body.append(sanityVignette.canvas);
+  applicationBindings.bindScene(sceneResources);
+  wortox = await WortoxPlayer.create({
+    world: view,
+    body: playerBody,
+    physics: playerPhysics,
+    fx: worldFx,
+    isPassableAtPoint: position => turfMap.isPassableAtPoint(position),
+    saved: initialSave.players.local.wortox,
+    resetMinimapOffset: () => gameUi.minimap.setView({ x: player.position.x, z: player.position.z }),
+    snapCamera: () => followCamera.snap(),
+  });
+} catch (error) {
+  try {
+    sceneResources.dispose();
+  } finally {
+    applicationBindings.dispose();
+  }
+  throw error;
+}
+const onMapActionRequest = (event: GameUiEventMap['game:map-action-request']) => {
+  const { position } = event.detail;
+  // MapScreen right click: ThePlayer.components.playercontroller:OnMapAction.
+  if (playerInstance.components.playercontroller?.OnMapAction(position)) {
+    event.preventDefault();
+  }
+};
+gameUi.minimap.addEventListener('game:map-action-request', onMapActionRequest);
+disposalEvents.on('dispose', () => {
+  gameUi.minimap.removeEventListener('game:map-action-request', onMapActionRequest);
+  wortox.dispose();
+});
+
+// health.lua pushes "death" when health reaches 0; SGwilson.lua's death state drops everything and plays the clip.
+playerInstance.deathHost = {
+  dropEverything: () => {
+    inventory.DropEverything();
+  },
+  // TheWorld.Map:IsPassableAtPoint: neither open ocean nor the void.
+  isPassableAtPoint: () => turfMap.isPassableAtPoint(player.position),
+};
+// player_common.lua OnSetOwner: PlayerActionFilter at the bottom of the stack (ACTION_FILTER_PRIORITIES.default);
+// the ghost's filter is pushed above it while dead.
+view.mouseActions?.PushActionFilter(PlayerActionFilter, -99);
+// The input's picker is the player's playeractionpicker; inst.HUD is the status and map controls.
+if (view.mouseActions) {
+  playerInstance.components.playeractionpicker = view.mouseActions;
+}
+playerInstance.HUD = {
+  Show: () => {
+    for (const element of [gameUi.statusHud, gameUi.mapControls]) {
+      element.style.visibility = '';
     }
   },
+  Hide: () => {
+    for (const element of [gameUi.statusHud, gameUi.mapControls]) {
+      element.style.visibility = 'hidden';
+    }
+  },
+  // inventory:Hide() / Show() while asleep.
+  controls: {
+    HideCraftingAndInventory: () => {
+      gameUi.inventoryBar.style.visibility = 'hidden';
+    },
+    ShowCraftingAndInventory: () => {
+      gameUi.inventoryBar.style.visibility = '';
+    },
+  },
+};
+playerInstance.SpawnPrefab = (prefab, position) => registry.SpawnPrefab(prefab, position);
+// player_classified's fade and the camera follow the player inst.
+const screenFade = createScreenFade();
+playerInstance.ScreenFade = (isfadein, time) => screenFade.fade(isfadein, time);
+playerInstance.SnapCamera = () => followCamera.snap();
+// A saved ghost resumes as a ghost (OnLoad is_ghost → OnMakePlayerGhost({ loading = true })).
+if (initialSave.players.local.ghost) {
+  playerInstance.PushEvent('makeplayerghost', { loading: true });
+}
+const stopGhostWatch: (() => void)[] = [];
+// A ghost has no inventory: the bar follows the ghost-mode signal, hidden while true and shown again once false.
+const watchedGhostMode = watchSignal(playerGhostMode, stop => stopGhostWatch.push(stop));
+createEffect(() => {
+  gameUi.inventoryBar.style.display = watchedGhostMode.get() ? 'none' : '';
+});
+// A saved living player at zero health resumes the death flow after inventory and death handlers are bound.
+if (playerStats.health.IsDead() && !playerGhostMode.value) {
+  playerInstance.PushEvent('death', { cause: playerInstance.deathcause });
+}
+disposalEvents.on('dispose', () => {
+  stopGhostWatch.splice(0).forEach(stop => stop());
+  playerInstance.deathHost = undefined;
+  playerInstance.SpawnPrefab = undefined;
+  playerInstance.ScreenFade = undefined;
+  playerInstance.SnapCamera = undefined;
+  screenFade.dispose();
+  delete playerInstance.HUD;
+  if (playerInstance.components.playeractionpicker === view.mouseActions) {
+    delete playerInstance.components.playeractionpicker;
+  }
 });
 
-// Restore only after subscribing: committed signal writes drive all equipment.
-handEquipmentBinding.withoutTransitions(() => inventory.replaceState(inventoryStateFromSave(initialSave), INVENTORY_RECIPES));
+let lastSavedSnapshotId = initialSave.snapshot.id;
+let pendingSave = Promise.resolve();
+function saveGame(): Promise<void> {
+  const save = pendingSave.then(() =>
+    gameUi.savingIndicator.whileSaving(async () => {
+      const json = serializeSave(
+        initialSave,
+        {
+          ...getSaveState(),
+          playerWortox: playerInstance.wortox?.OnSave(),
+          inventory: inventory.exportSaved(),
+          playerStats: getPlayerStats(),
+          playerGhost: playerGhostMode.value,
+        },
+        SAVE_CATALOG,
+        lastSavedSnapshotId,
+      );
+      lastSavedSnapshotId = (await downloadClusterSave(json, initialSave.world.prefab)).snapshot.id;
+    }),
+  );
+  pendingSave = save.catch(() => {});
+  return save;
+}
+// Typing a command must not drive the character; closing releases the keyboard again.
+gameUi.debugConsole.addEventListener('game:debug-console-toggle', event => {
+  input.setBlocked(event.detail.isOpen);
+});
+/** ThePlayer.Transform:SetPosition: stop walking, move the foot and body together, and snap the camera. */
+function teleportPlayerTo(x: number, z: number): void {
+  locomotor.stop();
+  playerInstance.setPosition(x, 0, z);
+  playerPhysics.Teleport();
+  playerBody.velocity.set(0, playerBody.velocity.y, 0);
+  playerInstance.tileTracker.sync();
+  playerInstance.SnapCamera?.();
+}
 
-function syncInventorySlot(address: SlotAddress): void {
-  // World containers and backpacks bind their component DTO signals directly.
-  if (address.containerId !== inventorySlotAddress(0).containerId
-    && address.containerId !== handSlotAddress.containerId
-    && address.containerId !== cursorAddress.containerId) return;
-  const inventoryBar = gameUi.inventoryBar;
-  const stack = inventory.getEntity(address)?.snapshot();
-  if (!stack) {
-    inventoryBar.setSlot(address, null);
+/** c_findnext: the next live instance of the prefab, cycling in insertion order and skipping the player. */
+let lastGonext: { prefabId: string; entityId: string } | undefined;
+function findNextEntity(prefabId: string): { x: number; z: number } | undefined {
+  const matches = [...prefabs.instances(prefabId)].filter(instance => instance !== playerInstance);
+  if (!matches.length) {
+    return undefined;
+  }
+  let index = 0;
+  if (lastGonext?.prefabId === prefabId) {
+    const previous = matches.findIndex(instance => String(instance.entityId) === lastGonext!.entityId);
+    if (previous >= 0) {
+      index = (previous + 1) % matches.length;
+    }
+  }
+  const instance = matches[index]!;
+  lastGonext = { prefabId, entityId: String(instance.entityId) };
+  return { x: instance.position.x, z: instance.position.z };
+}
+
+gameUi.debugConsole.addEventListener('game:debug-command', event => {
+  const { command } = event.detail;
+  void executeDebugCommand(
+    command,
+    inventory,
+    prefabId => registry.spawn(prefabId),
+    saveGame,
+    setPlayerSanityPercent,
+    async () => {
+      await SendLightningStrike({ root: scene, fx: worldFx, sim: prefabs }, player.position);
+    },
+    teleportPlayerTo,
+    findNextEntity,
+  )
+    .then(result => {
+      if (result.ok) {
+        console.info(result.message);
+      } else {
+        console.warn(result.message);
+      }
+    })
+    .catch((error: unknown) => {
+      console.error(`Unable to execute debug command: ${command}`, error);
+    });
+});
+
+window.addEventListener('game:slot-transfer-request', event => {
+  const detail = event.detail;
+  if (!Number.isSafeInteger(detail.amount) || detail.amount <= 0) {
     return;
   }
 
-  inventoryBar.setSlot(address, inventorySlotItem(stack));
-}
-
-function inventorySlotItem(stack: Readonly<InventoryStack>, maxStack?: number): SlotItem {
-  const spec = inventory.getStackSpec(stack);
-  return {
-    ...(stack.entityId === undefined ? {} : { entityId: stack.entityId }),
-    id: stack.itemId,
-    ...(stack.skinId === undefined ? {} : { skinId: stack.skinId }),
-    name: spec.name,
-    count: stack.count,
-    ...(stack.entityId === undefined ? {} : { signals: inventory.entities.get(stack.entityId)?.signals }),
-    maxStack: maxStack ?? spec.maxStack,
-    icon: spec.icon,
-    ...(spec.atlas ? { atlas: spec.atlas } : {}),
-    ...(spec.equippable ? { equippable: spec.equippable } : {}),
-  };
-}
-
-function syncCraftingInventory(): void {
-  gameUi.crafting.setMaterialSummary(inventory.materialSummary());
-  gameUi.crafting.setBufferedRecipes(inventory.buffered());
-}
-
-inventory.addresses().forEach(syncInventorySlot);
-syncCraftingInventory();
-inventory.subscribe((changedSlots) => {
-  changedSlots.forEach(syncInventorySlot);
-  syncCraftingInventory();
-});
-
-frontTasks.push(dt => {
-  handEquipmentBinding.update(dt);
-  headEquipmentBinding.update(dt);
-  bodyEquipmentBinding.update(dt);
-});
-
-const disposalResources = createDisposalResources({
-  gameUi, view, inventory, playerAnimation, locomotor, pickupDoer, handEquipmentBinding,
-  inventorySlotItem, actionEvents, isActionInterrupting: input.isActionInterrupting,
-  updateCursor: () => cursorUi.update(), turfMap,
-});
-const sceneResources = await startScene(
-  (buildingId, skinId) => inventory.takeBuffered(buildingId) || inventory.takeItem(buildingId, skinId),
-  ({ buildId, isOpen, model }) => {
-    if (!isStorageBuildingId(buildId)) return;
-    const entityId = String(model.userData.entityId);
-    disposalResources.setContainerOpen(buildId, model, isOpen);
-    const id = buildingContainerId(buildId, entityId);
-    inventory.setStorageAccessible(id, isOpen);
-  },
-  () => playerAnimation?.playPickup(),
-  inventory.entities,
-  inventory,
-);
-const { buildingPlacement, groundItems, dwarfStars, polarLights, farmPlow, registry, getSaveState, disposalEvents } = sceneResources;
-const playerSanity = new Sanity({ ...pickupDoer, sg: playerAnimation?.stategraph }, playerStats.sanity);
-const sanityVignette = await SanityVignette.create(playerSanity.sane, `${import.meta.env.BASE_URL}dst/data/anim`);
-document.body.append(sanityVignette.canvas);
-const stopVignetteUpdate = registerFrontTask(dt => sanityVignette.update(dt));
-const stopSanityUpdate = registerFrontTask(dt => playerSanity.OnUpdate(dt));
-player.userData.components ??= {};
-player.userData.components.sanity = playerSanity;
-disposalEvents.on('dispose', () => {
-  headEquipmentBinding.dispose();
-  stopVignetteUpdate();
-  sanityVignette.dispose();
-  stopSanityUpdate();
-  playerSanity.dispose();
-  if (player.userData.components.sanity === playerSanity) delete player.userData.components.sanity;
-});
-const disposalActions = disposalResources.register(disposalEvents, sceneResources);
-
-let lastSavedSnapshotId = initialSave.snapshot.id;
-gameUi.debugConsole.addEventListener('game:debug-command', (event) => {
-  const { command } = (event as CustomEvent<DebugCommandDetail>).detail;
-  void executeDebugCommand(command, inventory, (prefabId) => registry.spawn(prefabId), () => gameUi.savingIndicator.whileSaving(() => {
-    handEquipmentBinding.flush();
-    const json = serializeSave(initialSave, {
-      ...getSaveState(), inventory: inventory.exportState(), playerStats: getPlayerStats(),
-    }, SAVE_CATALOG, lastSavedSnapshotId);
-    downloadSaveJson(json);
-    lastSavedSnapshotId = (JSON.parse(json) as typeof initialSave).snapshot.id;
-  }), setPlayerSanityPercent).then((result) => {
-    if (result.ok) console.info(result.message);
-    else console.warn(result.message);
-  }).catch((error: unknown) => {
-    console.error(`Unable to execute debug command: ${command}`, error);
-  });
-});
-
-window.addEventListener('game:slot-transfer-request', (event) => {
-  const detail = (event as CustomEvent<SlotTransferRequest>).detail;
-  if (!Number.isSafeInteger(detail.amount) || detail.amount <= 0) return;
-
-  if (isHandSlot(detail.from) || isHandSlot(detail.to)) handEquipmentBinding.flush();
   const transferred = detail.swapWith
     ? inventory.swap(detail.from, detail.to, {
-      from: { entityId: detail.entityId, itemId: detail.itemId, skinId: detail.skinId, count: detail.amount },
-      to: detail.swapWith,
-    })
+        from: { entityId: detail.entityId, itemId: detail.itemId, skinId: detail.skinId, count: detail.amount },
+        to: detail.swapWith,
+      })
     : inventory.transfer(detail.from, detail.to, detail.amount, {
-      itemId: detail.itemId, entityId: detail.entityId, skinId: detail.skinId,
-    });
+        itemId: detail.itemId,
+        entityId: detail.entityId,
+        skinId: detail.skinId,
+      });
   slotTransferController.completeTransfer(detail.operationId, transferred);
 });
 window.addEventListener('game:cursor-return-request', event => {
-  const { origin } = (event as CustomEvent<{ origin?: SlotAddress }>).detail;
+  const { origin } = event.detail;
   inventory.returnCursor(origin);
 });
-view.mouseActions?.register(() => {
-  const entity = inventory.getEntity(cursorAddress);
-  if (!entity || !isPhonographRecord(entity)) return [];
-  return groundItems.phonographTargets.map(target => ({
-    action: { action: 'GIVE' as const, modifier: 'PLACE_ITEM', invobject: {
-      prefab: entity.prefab, hasTag: (tag: string) => entity.hasTag(tag),
-      getDisplayName: () => INVENTORY_ITEM_SPECS[entity.prefab].name,
-    } },
-    button: 'left' as const, model: target.model, available: target.canInsert,
-  }));
-});
-groundItems.setPhonographRecordSource(() => {
-  const entity = inventory.getEntity(cursorAddress);
-  const stack = inventory.get(cursorAddress);
-  if (!entity || !stack || !isPhonographRecord(entity)) return undefined;
-  return { entity, take: () => {
-    if (inventory.getEntity(cursorAddress) !== entity) return false;
-    const current = inventory.get(cursorAddress);
-    if (!isPhonographRecord(entity) || current?.itemId !== stack.itemId || current.skinId !== stack.skinId) return false;
-    if (!inventory.applySlotChanges([{ slot: cursorAddress, entityId: entity.id, itemId: stack.itemId, skinId: stack.skinId, delta: -1 }])) return false;
-    playerAnimation?.playPickup();
-    return true;
-  } };
-});
-window.addEventListener('game:slot-select', (event) => {
-  const { slot } = (event as CustomEvent<SlotSelectDetail>).detail;
-  if (inventory.getEntity(cursorAddress)) {
-    if (disposalActions.useFuel(slot)) event.preventDefault();
-    return;
+window.addEventListener('game:slot-select', () => {
+  if (!inventory.GetActiveItem()) {
+    actionEvents.emit('action:interrupt', { reason: 'slot-select' });
   }
-  actionEvents.emit('action:interrupt', { reason: 'slot-select' });
-  const stack = inventory.get(slot);
-  if (stack && SEED_ITEM_IDS.includes(stack.itemId) && disposalActions.beginFood(slot, stack.itemId)) {
-    event.preventDefault();
-    slotTransferController.showSelection(slot);
-    return;
-  }
-  if (stack?.itemId === FARM_PLOW_ITEM_ID) {
-    event.preventDefault();
-    const entity = inventory.getEntity(slot);
-    if (!entity) return;
-    void farmPlow.begin(() => inventory.extract(slot, 1, entity) ?? undefined).catch((error: unknown) => console.error('Unable to deploy farm plow', error));
-    return;
-  }
-  if (!stack || !isPlaceableBuildingId(stack.itemId)) return;
-  // Placement claims the click so the stack is not picked up for a transfer.
-  event.preventDefault();
-  void buildingPlacement.begin(stack.itemId, stack.skinId).catch((error: unknown) => {
-    console.error(`Unable to start ${stack.itemId} placement`, error);
-  });
 });
-gameUi.crafting.addEventListener('game:craft-request', (event) => {
+gameUi.crafting.addEventListener('game:craft-request', event => {
   actionEvents.emit('action:interrupt', { reason: 'craft' });
-  const { recipeId, skinId } = (event as CustomEvent<CraftRequestDetail>).detail;
+  const { recipeId, skinId } = event.detail;
   const recipe = INVENTORY_RECIPES[recipeId];
-  if (!recipe) return;
+  if (!recipe) {
+    return;
+  }
 
-  inventory.craft(recipe, skinId,
-    inventoryReceiveEffect(gameUi.inventoryBar, view.camera, view.renderer.domElement, player.position));
-  // Buffered builds place as soon as they are crafted. Walls are not buffered:
-  // crafting only fills the inventory, and placing starts from the slot click.
-  if (isPlaceableBuildingId(recipeId) && inventory.isBuffered(recipeId)) {
+  const make = () =>
+    inventory.craft(recipe, skinId, inventoryReceiveEffect(gameUi, screenProjection.GetScreenPos(player.position)));
+  if (!recipe.buffered) {
+    // builder:MakeRecipe: dolongaction makes the product. Deployable items go into inventory.
+    playBuild(playerInstance, make);
+    return;
+  }
+  // builder:BufferBuild buffers a placer's build at once; the placer's BUILD makes it.
+  if ((inventory.isBuffered(recipeId) || make()) && isManagedBuildingId(recipeId)) {
     void buildingPlacement.begin(recipeId, inventory.bufferedSkin(recipeId)).catch((error: unknown) => {
       console.error(`Unable to start ${recipeId} placement`, error);
     });
   }
 });
-gameUi.crafting.addEventListener('game:crafting-state-change', (event) => {
-  const { crafting } = (event as CustomEvent<CraftingStateDetail>).detail;
-  if (crafting) actionEvents.emit('action:interrupt', { reason: 'crafting' });
-  playerAnimation?.setCrafting(crafting);
-});
+
+/** All startup resources and bindings are ready, and the complete scene has rendered. */
+export const gameReady = gameUi.minimap
+  .prepareTerrain()
+  .then(() => sceneResources.start())
+  .then(() => {
+    renderer.domElement.dataset.loaded = 'true';
+    input.setBlocked(false);
+  })
+  .catch(error => {
+    sceneResources.dispose();
+    throw error;
+  });
+await gameReady;

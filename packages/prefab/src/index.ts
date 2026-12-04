@@ -1,95 +1,133 @@
-export { getHandEquipmentDefinition, preloadHandEquipment, type HandEquipmentContext, type HandEquipmentDefinition } from './handEquipment';
+export { getHandEquipmentDefinition, type HandEquipmentContext, type HandEquipmentDefinition } from './handEquipment';
+export type {
+  PrefabManager,
+  DisplayDrivenPrefabManager,
+  FrameUpdatedPrefabManager,
+  DisplayManagerWorld,
+} from './manager';
 export { configureHeatRockEntity, HEATROCK_ID, HEATROCK_FUEL, HEATROCK_IMAGES } from './heatrock';
-export { LavaPondManager, LAVA_POND_ID, LAVA_POND_ROCK_IDS, LAVA_POND_HEAT, LAVA_POND_RADIUS,
-  type LavaPondRecord, type LavaPondSaveState, type LavaPondRockRecord, type LavaPondRockId } from './lava_pond';
 export {
-  createMoonTreeForest,
-  type MoonTreeForest,
-  type MoonTreeForestOptions,
-} from './moontree';
+  lavaPondPrefabs,
+  LavaPondInstance,
+  LavaPondRockInstance,
+  LAVA_POND_ID,
+  LAVA_POND_ROCK_IDS,
+  LAVA_POND_HEAT,
+  LAVA_POND_RADIUS,
+  type LavaPondSaveState,
+  type LavaPondRockId,
+  type LavaPondWorld,
+} from './lava_pond';
+export { moonTreePrefabs, MoonTreeInstance, MoonButterflySaplingInstance } from './moontree';
+export { evergreenPrefabs, EvergreenInstance } from './evergreens';
+export { deciduousPrefabs, DeciduousInstance } from './deciduoustrees';
 export {
-  DRAGONFLY_CHEST_DEFINITION, DRAGONFLY_CHEST_ID, DRAGONFLY_CHEST_SKIN_ARCHIVES,
-  DragonflyChestPlacement, type DragonflyChestId,
+  DRAGONFLY_CHEST_ID,
+  DRAGONFLY_CHEST_PLACER,
+  DragonflyChestInstance,
+  dragonflyChestPrefabs,
+  type DragonflyChestId,
 } from './dragonfly_chest';
 export {
-  CAMPFIRE_DEFINITION, CAMPFIRE_ID, CAMPFIRE_SKIN_ARCHIVES,
-  CampfirePlacement, type CampfireId,
-} from './campfire';
+  DRAGONFLY_FURNACE_ID,
+  DRAGONFLY_FURNACE_PLACER,
+  DragonflyFurnaceInstance,
+  dragonflyFurnacePrefabs,
+  type DragonflyFurnaceId,
+} from './dragonfly_furnace';
 export {
-  SALT_BOX_DEFINITION, SALT_BOX_ID, SALT_BOX_SKIN_ARCHIVES,
-  SaltBoxPlacement, type SaltBoxId,
-} from './saltbox';
+  BOOKSTATION_ID,
+  BOOKSTATION_PLACER,
+  BOOKSTATION_SKIN_ARCHIVES,
+  BookstationInstance,
+  bookstationPrefabs,
+  type BookstationId,
+} from './bookstation';
+export { CAMPFIRE_ID, CAMPFIRE_PLACER, CampfireInstance, campfirePrefabs, type CampfireId } from './campfire';
+export { SALT_BOX_ID, SALT_BOX_PLACER, SaltBoxInstance, saltBoxPrefabs, type SaltBoxId } from './saltbox';
 export {
-  NIGHT_LIGHT_DEFINITION, NIGHT_LIGHT_ID, NIGHT_LIGHT_SKIN_ARCHIVES,
-  NightLightPlacement, type NightLightId,
+  NIGHT_LIGHT_ID,
+  NIGHT_LIGHT_PLACER,
+  NightLightInstance,
+  nightLightPrefabs,
+  type NightLightId,
 } from './nightlight';
-export { WINTEROMETER_DEFINITION, WINTEROMETER_ID, WINTEROMETER_SKIN_ARCHIVES, type WinterometerId } from './winterometer';
-export { BIRDCAGE_DEFINITION, BIRDCAGE_ID, type BirdcageId } from './birdcage';
+export {
+  PIG_HEAD_ID,
+  MERM_HEAD_ID,
+  STICK_HEAD_PLACERS,
+  stickHeadPrefabs,
+  StickHeadInstance,
+  type PigHeadId,
+  type MermHeadId,
+} from './stickheads';
+export {
+  LIGHTNING_ROD_ID,
+  LIGHTNING_ROD_PLACER,
+  LIGHTNING_ROD_SKIN_ARCHIVES,
+  lightningRodPrefabs,
+  LightningRodInstance,
+  type LightningRodId,
+} from './lightning_rod';
+export { SendLightningStrike } from './lightning';
+export {
+  WINTEROMETER_ID,
+  WINTEROMETER_PLACER,
+  WINTEROMETER_SKIN_ARCHIVES,
+  winterometerPrefabs,
+  WinterometerInstance,
+  type WinterometerId,
+} from './winterometer';
+export { BIRDCAGE_ID, BIRDCAGE_PLACER, birdcagePrefabs, BirdcageInstance, type BirdcageId } from './birdcage';
 export { BIRD_IDS, BIRD_PERISH_TIME, configureBirdEntity, isBirdId, type BirdId } from './birds';
+export { PIG_HOUSE_ID, PIG_HOUSE_PLACER, PigHouseInstance, pigHousePrefabs, type PigHouseId } from './pighouse';
 export {
-  PIG_HOUSE_DEFINITION, PIG_HOUSE_ID, PIG_HOUSE_SKIN_ARCHIVES,
-  PigHousePlacement, type PigHouseId,
-} from './pighouse';
-export {
-  MUSHROOM_LIGHT_DEFINITIONS, MUSHROOM_LIGHT_IDS, MUSHROOM_LIGHT_SKIN_ARCHIVES,
-  MushroomLightPlacement, type MushroomLightId,
+  MUSHROOM_LIGHT_IDS,
+  MUSHROOM_LIGHT_PLACERS,
+  MushroomLightInstance,
+  mushroomLightPrefabs,
+  type MushroomLightId,
 } from './mushroom_light';
 export {
-  STORAGE_BUILDING_IDS, isStorageBuildingId, buildingContainerId, buildingContainerDefinition,
-  type StorageBuildingId, type BuildingContainerDefinition,
+  STORAGE_BUILDING_IDS,
+  isStorageBuildingId,
+  buildingContainerId,
+  buildingContainerDefinition,
+  type StorageBuildingId,
+  type BuildingContainerDefinition,
 } from './containers';
-export { ProximityEntities, type ProximityEntity } from './proximityEntities';
 export { isPlayerNearby, PLAYER_PROXIMITY_ENTER_DISTANCE, PLAYER_PROXIMITY_EXIT_DISTANCE } from './playerProximity';
-export { Locomotor, findGroundPath, setupLocomotorInput, type LocomotorOptions, type GroundPathOptions } from './locomotor';
+export { Locomotor, type LocomotorOptions } from './locomotor';
 export {
-  FIRE_PIT_DEFINITION, FIRE_PIT_ID, FIRE_PIT_SKIN_ARCHIVES,
-  FirePitPlacement, type FirePitId,
-} from './firepit';
+  GroundPathSearch,
+  Pathfinder,
+  PathfindingWall,
+  STATUS_CALCULATING,
+  STATUS_FOUNDPATH,
+  STATUS_NOPATH,
+  type FoundPath,
+  type GroundPathOptions,
+  type PathCaps,
+  type PathfinderMap,
+  type SearchStatus,
+} from './pathfinder';
+export { FIRE_PIT_ID, FIRE_PIT_PLACER, FirePitInstance, firePitPrefabs, type FirePitId } from './firepit';
+export { ICE_BOX_ID, ICE_BOX_PLACER, IceBoxInstance, iceBoxPrefabs, type IceBoxId } from './icebox';
+export { COOK_POT_ID, COOK_POT_PLACER, COOK_POT_SKIN_ARCHIVES, cookPotPrefabs, type CookPotId } from './cook_pot';
+export { PIGKING_ID, PigKingInstance, pigKingPrefabs, type PigKingWorld } from './pigking';
 export {
-  ICE_BOX_DEFINITION, ICE_BOX_ID, ICE_BOX_SKIN_ARCHIVES,
-  IceBoxPlacement, type IceBoxId,
-} from './icebox';
-export {
-  COOK_POT_DEFINITION,
-  COOK_POT_ID,
-  COOK_POT_SKIN_ARCHIVES,
-  CookPotPlacement,
-  type CookPotId,
-} from './cook_pot';
-export {
-  createPigKing,
-  type PigKingPrefab,
-  type PigKingPrefabOptions,
-} from './pigking';
-export {
-  createWilsonPlayer,
-  createWilsonPlayerPrefab,
+  MakePlayerCharacter,
   type PlayerBody,
-  type WilsonAnimationController,
-  type WilsonCarryItem,
-  type WilsonFacing,
-  type WilsonPlayerPrefab,
-  type WilsonPlayerPrefabOptions,
-} from './player';
-export {
-  AnimatedBuildingPlacement,
-  type AnimatedBuildingBuiltContext,
-  type AnimatedBuildingDefinition,
-  type AnimatedBuildingEventContext,
-  type AnimatedBuildingInteractionChange,
-} from './animatedBuildingPlacement';
-export {
-  WallPlacement,
-  type WallDefinition,
-  type WallHammerContext,
-} from './wallPlacement';
+  PlayerInstance,
+  type PlayerCarryItem,
+  type PlayerPrefab,
+  type PlayerPrefabOptions,
+} from './player_common';
+export { wortox } from './wortox';
 export {
   TileMap,
   TILE_SIZE,
-  WALL_SCALE,
   WALL_SLOT_SIZE,
-  WALL_TEXTURE_WIDTH,
-  WALL_WIDTH,
   snapToCellCenter,
   snapToTileCenter,
   snapToWallSlotCenter,
@@ -98,99 +136,216 @@ export {
 } from './tile';
 export {
   RESEARCH_LAB_IDS,
-  RESEARCH_LAB_DEFINITIONS,
   RESEARCH_LAB_SKIN_ARCHIVES,
-  ResearchLabPlacement,
+  RESEARCH_LAB_PLACERS,
+  researchLabPrefabs,
   isResearchLabId,
   type ResearchLabId,
 } from './scienceprototyper';
 export {
-  TREASURE_CHEST_DEFINITION,
   TREASURE_CHEST_ID,
-  TREASURE_CHEST_SKIN_ARCHIVES,
-  TreasureChestPlacement,
+  TREASURE_CHEST_PLACER,
+  TreasureChestInstance,
+  treasureChestPrefabs,
   type TreasureChestId,
 } from './treasurechest';
+export { TENT_ID, TENT_PLACER, tentPrefabs, TentInstance } from './tent';
+export { MOONBASE_ID, MOONBASE_PLACER, moonbasePrefabs, MoonbaseInstance } from './moonbase';
+export { MOONDIAL_ID, MOONDIAL_PLACER, moondialPrefabs, MoondialInstance } from './moondial';
 export {
-  TENT_DEFINITION,
-  TENT_ID,
-} from './tent';
-export { MOONBASE_DEFINITION, MOONBASE_ID } from './moonbase';
-export { SCULPTING_TABLE_DEFINITION, SCULPTING_TABLE_ID, SCULPTABLE_MATERIALS, isSculptableMaterial } from './sculptingtable';
-export { WARDROBE_DEFINITION, WARDROBE_ID } from './wardrobe';
-export { loadReskinToolEquipment, ReskinEffects, nextReskin, reskinEffectSound } from './reskin_tool';
-export { resolveReskinToolPlayerSprite, type ReskinToolEquipment } from './reskin_tool';
-export {
-  WALL_DEFINITIONS,
-  WALL_IDS,
-  WallsPlacement,
-  isWallId,
-  type WallId,
-} from './walls';
-export {
-  createTurfGround,
-  type TurfGroundOptions,
-} from './turf';
+  SCULPTING_TABLE_ID,
+  SCULPTING_TABLE_PLACER,
+  sculptingTablePrefabs,
+  SculptingTableInstance,
+  SCULPTABLE_MATERIALS,
+  isSculptableMaterial,
+} from './sculptingtable';
+export { WARDROBE_ID, WARDROBE_PLACER, WardrobeInstance, wardrobePrefabs } from './wardrobe';
+export { BuildingPlacer, type BuildingPlacerSpec } from './buildingPlacer';
+export { buildingPlacer, buildingPrefab, MakeBuildingPersist, type BuildingDeclaration } from './building';
+export { reskinToolVisual, ReskinEffects, nextReskin, reskinEffectSound } from './reskin_tool';
+export { fencePrefabs, fencePlacer, FENCE_ID, FENCE_ITEM_ID, FENCE_IDS, isFenceId, type FenceId } from './fence';
+export { WALL_IDS, WALL_PREFAB_IDS, wallPrefabs, isWallId, type WallId } from './walls';
+export { createTurfGround, type TurfGroundOptions } from './turf';
 export type { PointerContext, WorldContext } from './worldContext';
 export {
-  LANTERN_ID, LANTERN_COLOUR, LANTERN_FUEL, LanternController, LanternLightController, getLanternController,
-  createLanternGroundSprite, createLanternHandLifecycle, loadLanternEquipment, resolveLanternPlayerSprite,
-  type LanternEquipment,
+  LANTERN_ID,
+  LANTERN_COLOUR,
+  LANTERN_FUEL,
+  LanternEntity,
+  lanternPrefabs,
+  createLanternHandLifecycle,
+  lanternVisual,
 } from './lantern';
-export { getPrefabLocalLight, setPrefabLocalLight, type PrefabLocalLight } from './localLight';
-export { LIGHTBULB_ID, LIGHTBULB_LIGHT, createLightbulbGroundSprite } from './lightbulb';
-export { FlowerPlanting, FLOWER_ANIMATIONS, type FlowerAnimation, type FlowerSaveRecord } from './flower';
-export { BUGNET_ID, loadBugNetEquipment, resolveBugNetPlayerSprite, type BugNetEquipment } from './bugnet';
+export { spawnLightEntity, type PrefabLocalLight } from './localLight';
+export { LIGHTBULB_ID, LIGHTBULB_LIGHT, lightbulbPrefabs } from './lightbulb';
 export {
-  ButterflyAssets, ButterflyController, ButterflyCreature,
-  BUTTERFLY_ID, MOONBUTTERFLY_ID, createButterflyGroundSprite,
-  type ButterflyFlower, type ButterflyWorld, type ButterflyState,
+  FlowerInstance,
+  flowerPrefabs,
+  FLOWER_ANIMATIONS,
+  FLOWER_SPAWN_IDS,
+  type FlowerAnimation,
+  type FlowerWorld,
+} from './flower';
+export { BUGNET_ID, bugnetVisual } from './bugnet';
+export {
+  butterflyPrefabs,
+  ButterflyEntity,
+  MakeButterflyCreature,
+  UpdateButterfly,
+  type ButterflyServices,
+  BUTTERFLY_ID,
+  MOONBUTTERFLY_ID,
+  type ButterflyWorld,
+  type ButterflyState,
 } from './butterfly';
 export { listenInventoryEvents, type PrefabInventoryEventMap } from './inventoryEvents';
-export { TORCH_ID, TORCH_FUEL, TORCH_SOUNDS, TorchController, getTorchController, createTorchGroundFactory,
-  type TorchLifecycleOptions } from './torch';
-export { GroundPrefabRegistry } from './groundPrefabRegistry';
-export type { GroundItemDefinition, GroundItemVisual, GroundItemFactory, GroundPrefabContext, GroundPrefabOptions } from './groundPrefab';
-export { YELLOWSTAFF_ID, YELLOWSTAFF_COLOUR, YELLOWSTAFF_CAST_TIME, OPALSTAFF_ID, OPALSTAFF_COLOUR, isLightStaff, loadLightStaffEquipment, loadYellowStaffEquipment, resolveYellowStaffPlayerSprite, StaffCastingLight, getLightStaffController, LIGHT_STAFF_USES, LIGHT_STAFF_SANITY_COST, type LightStaffWorld, type YellowStaffEquipment, type LightStaffId } from './yellowstaff';
-export { GREENSTAFF_USES, GREENSTAFF_COLOUR, GreenStaffController, getGreenStaffController, deconstructionLoot, type GreenStaffWorld, type DeconstructionTarget } from './greenstaff';
-export { DWARF_STAR_ID, DWARF_STAR_DURATION, POLAR_LIGHT_ID, POLAR_LIGHT_DURATION,
-  dwarfStarLight, polarLight, DwarfStarManager, type DwarfStarRecord, type StaffLightId } from './stafflight';
-export { PlaySound, PreloadSounds, DisposeSounds, UpdateSoundListener, inverseSquareAttenuation, SOUND_MAX_DISTANCE,
-  type SoundEventPath, type SoundHandle } from './sound';
-export { FIREFLIES_ID, FIREFLIES_LIGHT, FirefliesAssets, FirefliesController, createFirefliesGroundSprite, type FirefliesWorld } from './fireflies';
+export { TORCH_ID, TORCH_FUEL, TORCH_SOUNDS, IgniteTossed, SetFuelRateMult, torchPrefabs, TorchEntity } from './torch';
+export type { GroundItemDefinition, ItemPrefabWorld } from './groundPrefab';
+export { itemPrefabs, spawnGroundStack, flingLoot } from './itemPrefabs';
 export {
-  BULB_PLANT_ID, BULB_PLANT_PREFABS, BULB_PLANT_VARIANTS, BULB_PLANT_LIGHT_STATES, BULB_PLANT_LIGHT,
-  BulbPlantController, BulbPlantManager, bulbPlantLight, bulbPlantRegrowTime, isBulbPlantPrefab,
-  type BulbPlantPrefabId, type BulbPlantVariant, type BulbPlantLightState, type BulbPlantSaveState, type BulbPlantRecord, type BulbPlantWorld,
+  YELLOWSTAFF_ID,
+  YELLOWSTAFF_COLOUR,
+  YELLOWSTAFF_CAST_TIME,
+  OPALSTAFF_ID,
+  OPALSTAFF_COLOUR,
+  isLightStaff,
+  staffVisual,
+  yellowstaffVisual,
+  configureLightStaffEntity,
+  LIGHT_STAFF_USES,
+  type LightStaffId,
+  GREENSTAFF_USES,
+  GREENSTAFF_COLOUR,
+  configureGreenStaffEntity,
+  deconstructionLoot,
+  type DeconstructionComponents,
+} from './staff';
+export {
+  staffCastingLightPrefabs,
+  StaffCastingLightInstance,
+  STAFF_CASTINGLIGHT_ID,
+  STAFF_CASTINGLIGHT_SMALL_ID,
+  type StaffCastingLightId,
+} from './staff_castinglight';
+export {
+  TRIDENT_ID,
+  TRIDENT_DAMAGE,
+  TRIDENT_USES,
+  TRIDENT_STRUM_SOUND,
+  configureTridentEntity,
+  tridentVisual,
+} from './trident';
+export {
+  DWARF_STAR_ID,
+  DWARF_STAR_DURATION,
+  POLAR_LIGHT_ID,
+  POLAR_LIGHT_DURATION,
+  dwarfStarLight,
+  polarLight,
+  staffLightPrefabs,
+  StaffLightInstance,
+  type StaffLightId,
+  type StaffLightWorld,
+} from './stafflight';
+export {
+  PlaySound,
+  PreloadSounds,
+  DisposeSounds,
+  UpdateSoundListener,
+  inverseSquareAttenuation,
+  SOUND_MAX_DISTANCE,
+  type SoundEventPath,
+  type SoundHandle,
+} from './sound';
+export { FIREFLIES_ID, FIREFLIES_LIGHT, firefliesPrefabs, FirefliesEntity, type FirefliesWorld } from './fireflies';
+export {
+  BULB_PLANT_ID,
+  BULB_PLANT_PREFABS,
+  BULB_PLANT_VARIANTS,
+  BULB_PLANT_LIGHT_STATES,
+  BULB_PLANT_LIGHT,
+  BulbPlantInstance,
+  bulbPlantPrefabs,
+  bulbPlantLight,
+  bulbPlantRegrowTime,
+  isBulbPlantPrefab,
+  type BulbPlantPrefabId,
+  type BulbPlantVariant,
+  type BulbPlantLightState,
+  type BulbPlantSaveState,
+  type BulbPlantWorld,
 } from './bulb_plant';
 
 export {
-  ROCK_PREFABS, RockController, RockManager, isRockPrefab,
-  type RockPrefabId, type RockRecord,
+  ROCK_PREFABS,
+  RockInstance,
+  RockMoonShellInstance,
+  rockPrefabs,
+  isRockPrefab,
+  type RockPrefabId,
 } from './rocks';
+export {
+  CAVEIN_BOULDER_ID,
+  CaveinBoulderInstance,
+  caveinBoulderPrefabs,
+  type CaveinBoulderSave,
+} from './cavein_boulder';
+export { MOONROCKSEED_ID, MoonrockSeedInstance, moonrockseedPrefabs } from './moonrockseed';
 
-export { isAxeTool, loadAxeEquipment, type AxeEquipment, type AxeTool } from './axe';
-export { isPickaxeTool, loadPickaxeEquipment, resolvePickaxePlayerSprite, type PickaxeEquipment, type PickaxeTool } from './pickaxe';
-export { NIGHTSWORD_DAPPERNESS, configureNightswordEntity, loadNightswordEquipment, resolveNightswordPlayerSprite, type NightswordEquipment } from './nightsword';
+export { isAxeTool, axeVisual, type AxeTool } from './axe';
+export { isPickaxeTool, pickaxeVisual, type PickaxeTool } from './pickaxe';
+export { NIGHTSWORD_DAPPERNESS, configureNightswordEntity, nightswordVisual } from './nightsword';
 
 export {
-  GROUND_ITEM_DEFINITIONS, GROUND_ITEM_DISPLAY_SPECS, GROUND_ITEM_SKIN_SPECS,
-  GroundItemAssets, createGroundItemSprite,
-  type GroundItemAssetDefinition, type GroundItemSprite,
+  GROUND_ITEM_DEFINITIONS,
+  GROUND_ITEM_DISPLAY_SPECS,
+  GROUND_ITEM_SKIN_SPECS,
+  GroundItemAssets,
+  groundItemPrefab,
+  type GroundItemAssetDefinition,
 } from './groundItems';
 
 export {
-  HAT_DEFINITIONS, HAT_IDS, HAT_ITEM_SPECS, HAT_SKIN_SPECS, HAT_RECIPES, HAT_CRAFTING_DEFINITIONS,
-  isHatId, HatEquipmentAssets, createHatPlayerVisibility, resolveHatSprites, createHatGroundSprite,
-  type HatDefinition, type HatEquipMode, type HatEquipment, type HatGroundSprite,
+  HAT_DEFINITIONS,
+  HAT_IDS,
+  HAT_ITEM_SPECS,
+  HAT_SKIN_SPECS,
+  HAT_RECIPES,
+  HAT_CRAFTING_DEFINITIONS,
+  isHatId,
+  HatEquipmentAssets,
+  hatVisual,
+  hatPrefabs,
+  type HatDefinition,
+  type HatEquipMode,
 } from './hats';
 
-export {
-  PORTAL_ID, PortalManager,
-  type PortalRecord,
-} from './portal';
+export { PORTAL_ID, PORTAL_FX_ID, PortalInstance, portalPrefabs, type PortalWorld } from './portal';
 
 export { PHONOGRAPH_ID, PHONOGRAPH_PLAY_TIME, PhonographController } from './phonograph';
 export { RECORD_ID, RECORD_SONGS, RECORD_ITEM_SPECS, configureRecordEntity, isPhonographRecord } from './records';
 
-export { BANANAJUICE_ID, MUSHROOM_ITEM_IDS, FOOD_EFFECTS, PERISHABLE_FOODS, getFoodEffects, type FoodEffects } from './food';
+export {
+  BANANAJUICE_ID,
+  MUSHROOM_ITEM_IDS,
+  FOOD_EFFECTS,
+  PERISHABLE_FOODS,
+  getFoodEffects,
+  type FoodEffects,
+} from './food';
+
+export { lightflierFlowerPrefabs, LightFlierFlowerInstance, LIGHTFLIER_FLOWER_ID } from './lightflier_flower';
+export {
+  LightFlier,
+  LightFlierHabitat,
+  LIGHTFLIER_ID,
+  configureLightFlierEntity,
+  MakeLightFlier,
+  UpdateLightFlier,
+  BindLightFlierPhysics,
+} from './lightflier';
+export { mouseTargets, setMouseTargetEnabled } from './mouseTargets';
+export { addComponent, removeComponent, type ComponentName } from './components';
+
+export { Transform, type TransformDirtyHandler } from './transform';

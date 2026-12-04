@@ -1,229 +1,269 @@
-import * as CANNON from 'cannon-es';
-import * as THREE from 'three';
-import { createAnimatedSpriteFactory, type AnimatedSpriteFactory, type SpriteAnimationController } from '@dontstarve-web/animation/sprite';
+import { definePrefabIds } from './prefabRegistration';
+import { Vector3 } from 'three';
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import { SpriteState } from '@dontstarve-web/display';
+import { AnimState } from '../../componets/src/animstate';
+import { animationLengths } from './animationTimings';
+import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { ComponentTimer } from '../../componets/src/timer';
-import { NightmareRockStateGraph, type NightmareRockSound, type NightmareRockStateInst } from '../../stategraphs/src/SGnightmarerock';
-import { actionEntity } from './actionEntity';
-import { newEntityId } from './saveRecord';
-import { PlaySound, PreloadSounds } from './sound';
+import { NightmareRockStateGraph, type NightmareRockStateInst } from '../../stategraphs/src/SGnightmarerock';
+import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import type { WorldFxPrefab } from './world_fx';
+import { COLLISION } from '../../componets/src/physicsState';
+import { Inspectable } from '../../componets/src/inspectable';
+import { addComponent } from './components';
+import type { Pathfinder } from './pathfinder';
 
 export const NIGHTMAREROCK_IDS = ['sanityrock', 'insanityrock'] as const;
-export type NightmareRockId = typeof NIGHTMAREROCK_IDS[number];
-
-export interface NightmareRockRecord {
-  id: string;
-  transform: { position: [number, number, number]; rotationY: number };
-  components: Record<string, never>;
-}
+export type NightmareRockId = (typeof NIGHTMAREROCK_IDS)[number];
 
 /** What nightmarerock.lua reads from AllPlayers. */
 export interface NightmareRockPlayer {
-  readonly position: THREE.Vector3;
-  readonly sanity: { IsSane(): boolean; IsInsane(): boolean };
+  readonly position: ReadonlyVector3;
+  hasTag(tag: string): boolean;
+  readonly components: { readonly sanity?: { IsSane(): boolean; IsInsane(): boolean } };
 }
 
 export interface NightmareRockWorld {
-  scheduler?: GameTimeScheduler;
-  physics: CANNON.World;
+  scheduler: GameTimeScheduler;
+  /** AllPlayers. */
   getPlayers(): readonly NightmareRockPlayer[];
-  fx: { prepare(prefab: WorldFxPrefab): Promise<void>; spawn(prefab: WorldFxPrefab, position: THREE.Vector3): void };
+  /** SpawnPrefab(prefab) placed at `position`, for the sanity_raise / sanity_lower fx. */
+  spawnPrefab(prefab: WorldFxPrefab, position: ReadonlyVector3): PrefabInstance;
+  /** TheWorld.Pathfinder. */
+  pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
 }
+
+/** blocker_sanity's clips, from the source anim.bin. */
+const ANIMATION_LENGTHS = animationLengths('blocker_sanity.zip');
 
 // nightmarerock.lua constants, DST units converted to scene units.
 const COLLISION_SIZE = 1;
 const NEAR_DIST_SQ = (10 * WORLD_SCALE) ** 2;
 const FAR_DIST_SQ = (11 * WORLD_SCALE) ** 2;
-const UPDATE_INTERVAL = .2;
+const UPDATE_INTERVAL = 0.2;
 const FRAMES = 1 / 30;
-const SOUNDS: readonly NightmareRockSound[] = ['dontstarve/sanity/shadowrock_up', 'dontstarve/sanity/shadowrock_down',
-  'dontstarve/sanity/shadowrock_conseal', 'dontstarve/sanity/shadowrock_reveal'];
+/** Used to stagger periodic updates across entities: a file-level local of nightmarerock.lua, advanced by each AddRefreshTask. */
+let UPDATE_OFFSET = 0;
 
 export function isNightmareRockId(value: string): value is NightmareRockId {
-  return (NIGHTMAREROCK_IDS as readonly string[]).includes(value);
+  return NIGHTMAREROCK_IDS.some(known => known === value);
 }
 
-/** nightmarerock.lua: rises while a player of the matching sanity is near, lowers when none is. */
-class NightmareRock implements NightmareRockStateInst {
+/**
+ * nightmarerock.lua's fields on the inst: rises while a player of the matching sanity is near, lowers when none is. The
+ * callbacks are this module's functions, registered by `commonfn`; the AnimState calls SGnightmarerock makes are the
+ * stategraph's adapter below.
+ */
+export class NightmareRockInstance extends PrefabInstance implements NightmareRockStateInst {
   active = false;
   active_queue = false;
   conceal = false;
   conceal_queued = false;
-  readonly model: THREE.Group;
-  readonly body: CANNON.Body;
-  readonly sg: NightmareRockStateGraph;
-  readonly activeonsane: boolean;
-  private readonly controller: SpriteAnimationController;
-  private readonly refreshTimer?: ComponentTimer;
-  private cancelTransition?: () => void;
-  private disposed = false;
-  private readonly world: NightmareRockWorld;
+  activeonsane = false;
+  transition_task?: EntityTask;
+  _refreshtask?: EntityTask;
+  /** inst._ispathfinding: a raised, revealed rock walls off the pathfinder. */
+  _ispathfinding = false;
+  /** inst._pftable: the walls OnIsPathFindingDirty registered. */
+  _pftable?: ReadonlyVector3[];
+  declare sg: NightmareRockStateGraph['sg'];
+  /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
+  animstate!: AnimState;
+  /** TheWorld and AllPlayers, as this rock's callbacks reach them. */
+  world!: NightmareRockWorld;
+  OnActiveStateChanged!: (inst: NightmareRockInstance) => void;
+  OnConcealStateChanged!: (inst: NightmareRockInstance) => void;
+  ConcealForMinigame!: (inst: NightmareRockInstance, conceal: boolean) => void;
 
-  constructor(world: NightmareRockWorld, id: NightmareRockId, model: THREE.Group, staggerOffset: number) {
-    this.world = world; this.model = model;
-    this.controller = model.userData.animationController as SpriteAnimationController;
-    this.activeonsane = id === 'sanityrock';
-    const entity = actionEntity(model, id);
-    for (const tag of ['antlion_sinkhole_blocker', id]) entity.addTag(tag);
-    this.body = MakeObstaclePhysics({ x: model.position.x, y: 0, z: model.position.z }, COLLISION_SIZE);
-    world.physics.addBody(this.body);
-    this.updatePhysics();
-    this.sg = new NightmareRockStateGraph(this, world.scheduler);
-    if (world.scheduler) {
-      // DoPeriodicTask(UPDATE_INTERVAL, refresh, UPDATE_OFFSET)
-      this.refreshTimer = new ComponentTimer(world.scheduler, () => { this.refresh(); this.refreshTimer!.start(UPDATE_INTERVAL); });
-      this.refreshTimer.start(staggerOffset);
-    }
-  }
-
-  // --- NightmareRockStateInst ---------------------------------------------------------------------
-
+  /** SGnightmarerock's AnimState:PlayAnimation: the logical clip's end is the stategraph's animover. */
   playAnimation(name: string): void {
-    this.controller.playOnce(name, () => this.sg.pushEvent('animover'));
+    this.animstate.PlayAnimation(name);
+    this.sprite.playOnce(name);
   }
-  playSound(path: NightmareRockSound): void { PlaySound(path, this.model.position); }
-  spawnFx(prefab: 'sanity_raise' | 'sanity_lower'): void { this.world.fx.spawn(prefab, this.model.position); }
-  Hide(): void { this.model.visible = false; }
-  Show(): void { this.model.visible = true; }
+  declare SoundEmitter: SoundEmitter;
+}
 
-  OnActiveStateChanged(): void {
-    this.active = this.active_queue;
-    this.updatePhysics();
-  }
-
-  OnConcealStateChanged(): void {
-    this.conceal = this.conceal_queued;
-    this.OnActiveStateChanged();
-  }
-
-  /** nightmarerock.lua updatephysics: characters collide only with a raised, revealed rock. The pathfinders read collisionResponse. */
-  private updatePhysics(): void {
-    this.body.collisionResponse = this.active && !this.conceal;
-  }
-
-  /** ConcealForMinigame(inst, conceal) */
-  ConcealForMinigame(conceal: boolean): void {
-    this.conceal_queued = conceal;
-    this.active_queue = false;
-  }
-
-  // --- refresh -------------------------------------------------------------------------------------
-
-  private matchesPlayer(player: NightmareRockPlayer): boolean {
-    return (player.sanity.IsSane() && this.activeonsane) || (player.sanity.IsInsane() && !this.activeonsane);
-  }
-
-  private refresh(): void {
-    if (this.disposed) return;
-    const { x, z } = this.model.position;
-    if (this.conceal || this.conceal_queued) {
-      // nothing to do here
-    } else {
-      // A raised rock lets go only beyond FAR_DIST, a lowered one rises within NEAR_DIST.
-      const limit = this.active ? FAR_DIST_SQ : NEAR_DIST_SQ;
-      this.active_queue = this.world.getPlayers().some(player => this.matchesPlayer(player)
-        && (player.position.x - x) ** 2 + (player.position.z - z) ** 2 < limit);
+/** updatephysics: characters collide only with a raised, revealed rock. */
+function updatephysics(inst: NightmareRockInstance): void {
+  inst.physics.SetCollisionGroup(COLLISION.OBSTACLES);
+  let mask: number = COLLISION.WORLD;
+  if (!inst.conceal) {
+    mask |= COLLISION.ITEMS;
+    if (inst.active) {
+      mask |= COLLISION.CHARACTERS;
     }
-    if ((this.conceal !== this.conceal_queued || this.active_queue !== this.active) && !this.cancelTransition) {
-      const scheduler = this.world.scheduler;
-      if (scheduler) {
-        const cancel = scheduler.schedule(Math.random(), () => { this.cancelTransition = undefined; this.doTransition(); });
-        this.cancelTransition = cancel;
+  }
+  inst.physics.SetCollisionMask(mask);
+}
+
+/** Rounds a scene coordinate to 0.01 DST units, as OnIsPathFindingDirty does. */
+const roundToHundredth = (value: number) => (Math.floor((value / WORLD_SCALE) * 100 + 0.5) / 100) * WORLD_SCALE;
+
+/**
+ * OnIsPathFindingDirty: walls on the (2 * COLLISION_SIZE + 1)² grid of DST units around the rock. Lua's PF_SHARED keeps
+ * a point walled while any rock still claims it, because the engine's walls are not counted; Pathfinder counts AddWall
+ * per path tile, so each rock adds and removes its own. GetCurrentPlatform is always nil because boats are not ported.
+ */
+function OnIsPathFindingDirty(inst: NightmareRockInstance): void {
+  const pathfinder = inst.world.pathfinder;
+  if (inst._ispathfinding) {
+    if (inst._pftable === undefined) {
+      const x = roundToHundredth(inst.position.x),
+        z = roundToHundredth(inst.position.z);
+      inst._pftable = [];
+      for (let dx = -COLLISION_SIZE; dx <= COLLISION_SIZE; dx++) {
+        for (let dz = -COLLISION_SIZE; dz <= COLLISION_SIZE; dz++) {
+          const wall = new Vector3(x + dx * WORLD_SCALE, 0, z + dz * WORLD_SCALE);
+          pathfinder?.AddWall(wall);
+          inst._pftable.push(wall);
+        }
       }
     }
-  }
-
-  private doTransition(): void {
-    if (this.disposed) return;
-    if (this.conceal !== this.conceal_queued) {
-      if (!this.sg.hasStateTag('busy')) {
-        if (this.conceal_queued) this.sg.goToState('conceal', this.active);
-        else this.sg.goToState('reveal');
-      }
-    } else if (this.active !== this.active_queue && !this.conceal_queued) {
-      this.sg.goToState(this.active_queue ? 'raise' : 'lower');
+  } else if (inst._pftable !== undefined) {
+    for (const wall of inst._pftable) {
+      pathfinder?.RemoveWall(wall);
     }
+    inst._pftable = undefined;
   }
+}
 
-  update(dt: number): void {
-    this.controller.update(dt);
-    this.sg.update(dt);
+/** inst._ispathfinding:set(value): its dirty event runs OnIsPathFindingDirty on the master. */
+function setIsPathfinding(inst: NightmareRockInstance, value: boolean): void {
+  if (inst._ispathfinding !== value) {
+    inst._ispathfinding = value;
+    OnIsPathFindingDirty(inst);
   }
+}
 
-  dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
-    this.cancelTransition?.();
-    this.refreshTimer?.stop();
-    this.sg.dispose();
-    this.world.physics.removeBody(this.body);
+function OnActiveStateChanged(inst: NightmareRockInstance): void {
+  inst.active = inst.active_queue;
+  setIsPathfinding(inst, inst.active_queue && !inst.conceal);
+  updatephysics(inst);
+}
+
+/** LaunchAndClearArea on reveal is not ported: only pigking.lua's minigame, itself not ported, conceals the rocks. */
+function OnConcealStateChanged(inst: NightmareRockInstance): void {
+  inst.conceal = inst.conceal_queued;
+  OnActiveStateChanged(inst);
+}
+
+function dotransition(inst: NightmareRockInstance): void {
+  inst.transition_task = undefined;
+  if (inst.conceal !== inst.conceal_queued) {
+    if (!inst.sg.hasStateTag('busy')) {
+      if (inst.conceal_queued) {
+        inst.sg.goToState('conceal', inst.active);
+      } else {
+        inst.sg.goToState('reveal');
+      }
+    }
+  } else if (inst.active !== inst.active_queue && !inst.conceal_queued) {
+    inst.sg.goToState(inst.active_queue ? 'raise' : 'lower');
   }
+}
+
+function matchessanity(inst: NightmareRockInstance, player: NightmareRockPlayer): boolean {
+  const sanity = player.components.sanity;
+  return (
+    !player.hasTag('notarget') &&
+    sanity !== undefined &&
+    ((sanity.IsSane() && inst.activeonsane) || (sanity.IsInsane() && !inst.activeonsane))
+  );
+}
+
+function refresh(inst: NightmareRockInstance): void {
+  if (inst.conceal || inst.conceal_queued) {
+    // nothing to do here
+  } else {
+    // A raised rock lets go only beyond FAR_DIST, a lowered one rises within NEAR_DIST.
+    const limit = inst.active ? FAR_DIST_SQ : NEAR_DIST_SQ;
+    inst.active_queue = inst.world
+      .getPlayers()
+      .some(player => matchessanity(inst, player) && player.position.distanceToSquared(inst.position) < limit);
+  }
+  if (
+    (inst.conceal !== inst.conceal_queued || inst.active_queue !== inst.active) &&
+    inst.transition_task === undefined
+  ) {
+    inst.transition_task = inst.DoTaskInTime(Math.random(), dotransition);
+  }
+}
+
+/** DoPeriodicTask(UPDATE_INTERVAL, refresh, UPDATE_OFFSET), then stagger the next spawned entity. */
+function AddRefreshTask(inst: NightmareRockInstance): void {
+  if (inst._refreshtask) {
+    return;
+  }
+  inst._refreshtask = inst.DoPeriodicTask(UPDATE_INTERVAL, refresh, UPDATE_OFFSET);
+  UPDATE_OFFSET += FRAMES;
+  if (UPDATE_OFFSET > UPDATE_INTERVAL) {
+    UPDATE_OFFSET = 0;
+  }
+}
+
+function ConcealForMinigame(inst: NightmareRockInstance, conceal: boolean): void {
+  inst.conceal_queued = conceal;
+  inst.active_queue = false;
+}
+
+function getstatus(inst: NightmareRockInstance): string {
+  return inst.active ? 'ACTIVE' : 'INACTIVE';
+}
+
+/** onremove, its inst.OnRemoveEntity: _ispathfinding:set_local(false), then OnIsPathFindingDirty. */
+function onremove(inst: NightmareRockInstance): void {
+  inst._ispathfinding = false;
+  OnIsPathFindingDirty(inst);
+}
+
+/**
+ * commonfn(tags). MakeRoseTarget_CreateFuel is not ported: roseinspectable waits for Winona's roseglasses.
+ * MakeObstaclePhysics and updatephysics come from the prefab's `physics`. */
+function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRockInstance {
+  const inst = new NightmareRockInstance(id, new SpriteState({ name: 'idle_inactive', billboard: true }));
+  inst.AddSoundEmitter();
+  inst.world = world;
+  inst.BindScheduler(world.scheduler);
+  inst.animstate = new AnimState(world.scheduler, ANIMATION_LENGTHS, event => inst.sg?.pushEvent(event));
+  inst.onRemove(() => inst.animstate.dispose());
+  inst.addTag('antlion_sinkhole_blocker');
+  inst.addTag(id);
+  inst.activeonsane = id === 'sanityrock';
+  // InitializePathFinding(inst, TheWorld.ismastersim) is ready on the master, so it applies the lowered rock's state now.
+  OnIsPathFindingDirty(inst);
+  inst.onRemove(() => onremove(inst));
+  addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
+  inst.SetStateGraph(inst => new NightmareRockStateGraph(inst, world.scheduler).sg);
+  AddRefreshTask(inst);
+  inst.OnActiveStateChanged = OnActiveStateChanged;
+  inst.OnConcealStateChanged = OnConcealStateChanged;
+  inst.ConcealForMinigame = ConcealForMinigame;
+  return inst;
 }
 
 /** nightmarerock.lua sanityrock / insanityrock: obelisks that rise and lower with the nearby player's sanity. */
-export class NightmareRockManager {
-  private factoryRequest?: Promise<AnimatedSpriteFactory>;
-  private readonly rocks = new Map<THREE.Group, { id: NightmareRockId; rock: NightmareRock }>();
-  private readonly scene: THREE.Scene;
-  private readonly assetBaseUrl: string;
-  private readonly world: NightmareRockWorld;
-  private staggerOffset = 0;
-  private disposed = false;
-
-  constructor(scene: THREE.Scene, assetBaseUrl: string, world: NightmareRockWorld) {
-    this.scene = scene; this.assetBaseUrl = assetBaseUrl; this.world = world;
-  }
-
-  async spawn(id: NightmareRockId, position: THREE.Vector3, saved?: NightmareRockRecord): Promise<THREE.Group> {
-    if (this.disposed) throw new Error('Nightmare rocks have been disposed');
-    if (![position.x, position.y, position.z].every(Number.isFinite)) throw new RangeError('Invalid nightmare rock position');
-    if (!this.factoryRequest) {
-      this.factoryRequest = createAnimatedSpriteFactory(this.assetBaseUrl, 'blocker_sanity.zip');
-      void this.factoryRequest.catch(() => { this.factoryRequest = undefined; });
-    }
-    const [factory] = await Promise.all([this.factoryRequest, PreloadSounds(...SOUNDS),
-      this.world.fx.prepare('sanity_raise'), this.world.fx.prepare('sanity_lower')]);
-    if (this.disposed) throw new Error('Nightmare rocks have been disposed');
-    const model = factory.create({ initialAnimation: 'idle_inactive', initialFrame: 'last', name: id });
-    model.position.set(position.x, 0, position.z);
-    Object.assign(model.userData, { prefab: id, entityId: saved?.id ?? newEntityId() });
-    // UPDATE_OFFSET staggers the periodic refresh of each spawned entity by one frame.
-    const rock = new NightmareRock(this.world, id, model, this.staggerOffset);
-    this.staggerOffset += FRAMES;
-    if (this.staggerOffset > UPDATE_INTERVAL) this.staggerOffset = 0;
-    model.userData.nightmareRock = rock;
-    this.rocks.set(model, { id, rock });
-    this.scene.add(model);
-    return model;
-  }
-
-  update(dt: number, cameraQuaternion: THREE.Quaternion): void {
-    for (const { model, rock } of [...this.rocks].map(([model, { rock }]) => ({ model, rock }))) {
-      model.quaternion.copy(cameraQuaternion);
-      rock.update(dt);
-    }
-  }
-
-  get renderEntities() {
-    return [...this.rocks.keys()].map(model => ({ object: model, footPosition: model.position, cameraDepth: 0 }));
-  }
-
-  /** The rocks' state is derived from the nearby player on load, so only identity and position are saved. */
-  exportRecords(): { prefabId: NightmareRockId; record: NightmareRockRecord }[] {
-    return [...this.rocks].map(([model, { id }]) => ({ prefabId: id, record: {
-      id: String(model.userData.entityId),
-      transform: { position: [model.position.x, 0, model.position.z], rotationY: 0 },
-      components: {},
-    } }));
-  }
-
-  dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
-    for (const [model, { rock }] of this.rocks) { rock.dispose(); model.removeFromParent(); }
-    this.rocks.clear();
-    void this.factoryRequest?.then(factory => factory.dispose(), () => undefined);
-  }
+export function nightmareRockPrefabs(
+  world: NightmareRockWorld,
+): Readonly<Record<NightmareRockId, PrefabEntityDefinition<NightmareRockInstance>>> {
+  const prefab = (id: NightmareRockId): PrefabEntityDefinition<NightmareRockInstance> => ({
+    fn: () => commonfn(world, id),
+    assets: { animationArchive: 'blocker_sanity.zip', buildArchives: ['blocker_sanity.zip'], bank: 'blocker_sanity' },
+    // MakeObstaclePhysics(inst, COLLISION_SIZE), then updatephysics for the lowered rock.
+    physics: {
+      make: (inst, radius) => {
+        MakeObstaclePhysics(inst, radius);
+        updatephysics(inst);
+      },
+      radius: COLLISION_SIZE,
+    },
+    minimapIcon: 'obelisk.png',
+  });
+  return { sanityrock: prefab('sanityrock'), insanityrock: prefab('insanityrock') };
 }
+
+export const nightmareRockRegistration = {
+  create: nightmareRockPrefabs,
+  families: { nightmareRocks: definePrefabIds(NIGHTMAREROCK_IDS, true) },
+};

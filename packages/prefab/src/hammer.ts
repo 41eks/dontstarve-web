@@ -1,39 +1,21 @@
-import { findImage, smallHash, type AnimElement, type ResolvedSprite } from '@dontstarve-web/animation/animationAssets';
-import { GroundItemAssets, GROUND_ITEM_DEFINITIONS } from './groundItems';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { Tool } from '../../componets/src/tool';
+import { AddFiniteUses, AddTool, AddWeapon, WILSON_ATTACK } from './handTool';
+import { handEquipmentVisual, skinArchive, type EquipmentVisualFactory } from './equipmentVisual';
+import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 
-export function configureHammerEntity(entity: ItemEntity): void {
-  entity.components.finiteuses.setMaxUses(75); // TUNING.HAMMER_USES
-  entity.components.tool = entity.component('tool', () => {
-    const tool = new Tool(entity);
-    tool.SetAction('HAMMER');
-    return tool;
-  });
+export const HAMMER_USES = 75; // tuning.lua HAMMER_USES
+const HAMMER_DAMAGE = WILSON_ATTACK * 0.5; // tuning.lua HAMMER_DAMAGE
+
+/** hammer.lua MakeHammer fn. Equippable's onequip / onunequip draw swap_object (`hammerVisual`). */
+export function configureHammerEntity(inst: ItemEntity): void {
+  inst.addTag('hammer'); // SGmole distinguishes the weapon by this source tag.
+  AddWeapon(inst, HAMMER_DAMAGE, true);
+  AddTool(inst, 'HAMMER');
+  AddFiniteUses(inst, HAMMER_USES, 'HAMMER');
 }
 
-type HammerBuild = Awaited<ReturnType<GroundItemAssets['loadBuild']>>;
-export interface HammerEquipment { readonly builds: readonly HammerBuild[] }
-
-export async function loadHammerEquipment(assets: GroundItemAssets, skinId?: string): Promise<HammerEquipment> {
-  const skinArchive = skinId ? GROUND_ITEM_DEFINITIONS.hammer.skinArchives[skinId] : undefined;
-  if (skinId && !skinArchive) throw new Error(`Unknown hammer skin: ${skinId}`);
-  const [base, skin] = await Promise.all([
-    assets.loadBuild('swap_hammer.zip'),
-    skinArchive ? assets.loadBuild(skinArchive) : undefined,
-  ]);
-  return { builds: skin ? [skin, base] : [base] };
-}
-
-/** hammer.lua: swap_object uses swap_hammer; inventory and ground art stay separate. */
-export function resolveHammerPlayerSprite(equipment: HammerEquipment, element: AnimElement): ResolvedSprite[] {
-  const symbol = smallHash('swap_hammer');
-  for (const source of equipment.builds) {
-    const image = findImage(source.build, symbol, element.imageIndex);
-    if (image) return [{ element, image, materials: source.materials }];
-    // hammer_invisible supplies only the ground frame (8). Missing held frames
-    // in an explicitly overridden symbol mean hidden art, not base-tool fallback.
-    if (source.build.symbols.has(symbol)) return [];
-  }
-  return [];
-}
+/** hammer.lua onequip: swap_hammer, or the skin's, named on the owner's AnimState. */
+export const hammerVisual: EquipmentVisualFactory = item => {
+  const skin = skinArchive('hammer', GROUND_ITEM_DEFINITIONS.hammer.skinArchives, item.skinId);
+  return handEquipmentVisual(item, [...(skin ? [skin] : []), 'swap_hammer'], 'swap_hammer');
+};

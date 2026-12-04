@@ -160,13 +160,15 @@ gl_FragColor.rgb *= max(light.rgb,
 
 `vfx_particle.ksh` 把纹理色乘粒子色和透明度，再乘光照贴图采样结果。`postprocess_bloom.ksh` 的合成则是原画面 RGB 加 Bloom 缓冲 RGB。Bloom 的完整提取、模糊和调度流程不由这一个合成 shader 说明。
 
+本项目中 [`torchfire.ts`](../packages/prefab/src/torchfire.ts) 的 `torchFireFx()` 只按纹理路径声明这两个发射器；火把装备时通过持有者的 `followSymbol('swap_object', 0, -110, fx)` 声明到 `swap_object` 跟随节点上。持有者的 `PrefabDisplay` 加载并缓存纹理，加载完成后才创建粒子，每帧推进，跟随节点移除或 display 释放时一并释放。
+
 因此，局部照明、火焰粒子和 Bloom 应作为三个环节处理；光源的半径不会直接控制粒子大小，粒子的加法混合也不能替代照亮地面和角色的光照贴图。
 
 ## 当前项目的实现与估计参数
 
-[`src/dstLocalLighting.ts`](../src/dstLocalLighting.ts) 已实现一张 256×256 的世界 XZ 光照贴图，支持玩家手持火把、手持和地面的提灯，以及地面的荧光果。默认环境是春季夜晚，原始环境 RGB 为零；春季夜晚按原版约定复用黄昏 LUT。
+[`packages/display/src/localLighting.ts`](../packages/display/src/localLighting.ts) 已实现一张 256×256 的世界 XZ 光照贴图，支持玩家手持火把、手持和地面的提灯，以及地面的荧光果。默认环境是春季夜晚，原始环境 RGB 为零；春季夜晚按原版约定复用黄昏 LUT。
 
-灯光开关由 [`src/playerHandEquipment.ts`](../src/playerHandEquipment.ts) 订阅共享手部 signal，调用 torch prefab 的装备生命周期工厂，并由其燃烧 signal 通过应用注入的 `DstLightingRenderer.setTorchOwner(player | null)` 绑定或关闭光源。先注册订阅，再从存档恢复并写入 signal，动画和灯光都由该次写入触发；后续使用成功转移后的装备实体引用。未装备的背包火把和普通丢到地面的火把不亮。角色每帧的世界原点决定贴图中心，照明不依赖手部动画、镜头朝向或屏幕坐标。
+灯光开关由 torch 的 `equippable` onequip／onunequip 负责：库存提交装备时调用 `equippable:Equip(owner)`，torch 点燃并把 torchfire 光源挂到 owner 视图提供的 `lightParent`（`AttachLightTo(owner)`），卸下或熄灭时移除。读档恢复的手持火把同样经由这次提交装备并点燃。未装备的背包火把和普通丢到地面的火把不亮。角色每帧的世界原点决定贴图中心，照明不依赖手部动画、镜头朝向或屏幕坐标。
 
 当前使用以下估计规则，**它们不是已确认的 DST 引擎参数转换**：
 
@@ -184,11 +186,11 @@ gl_FragColor.rgb *= max(light.rgb,
 
 材质在显示颜色空间将自身 RGB 乘光照，再转回线性颜色供透明合成。世界坐标变换包含 instance/batching 矩阵，保证实例化对象不会共享错误的原点。新加载的帽子、建筑、地面物品及树木材质会在渲染前自动接入；已有共享材质只补丁一次。深度预通道的 `colorWrite = false` 材质不改动，保留原有几何分组、材质顺序及深度策略。
 
-[`src/dstLighting.ts`](../src/dstLighting.ts) 的全屏 shader 只执行 LUT 调色，不再重复乘环境色。背景颜色则单独应用环境乘色并在场景渲染后恢复原对象，避免夜晚的天空仍亮。这样环境为零时，局部光源照亮的材质仍能进入调色阶段。
+[`packages/display/src/lightingPipeline.ts`](../packages/display/src/lightingPipeline.ts) 的全屏 shader 只执行 LUT 调色，不再重复乘环境色。背景颜色则单独应用环境乘色并在场景渲染后恢复原对象，避免夜晚的天空仍亮。这样环境为零时，局部光源照亮的材质仍能进入调色阶段。
 
 火把接入的是局部照明；原版火焰/烟雾粒子、Bloom、技能档位、燃料消耗和投掷后持续照明尚未接入该控制器。引擎参数转换、多光源合成和贴图调度的精确规则仍待确认。
 
-浏览器回归测试位于 `packages/ui/tests/dst-lighting.spec.ts`，检查默认春季夜晚、地面衰减、后加入的透明实例受光、光源移动、关闭后恢复夜色，以及切回白天的全局照明。
+浏览器回归测试位于 `tests/browser/dst-lighting.spec.ts`，检查默认春季夜晚、地面衰减、后加入的透明实例受光、光源移动、关闭后恢复夜色，以及切回白天的全局照明。
 
 ### 提灯的手持与地面照明
 
@@ -198,21 +200,24 @@ gl_FragColor.rgb *= max(light.rgb,
 燃料比例为零时关闭，地面关闭状态为 `idle_off`。基础动画和 12 个皮肤 ID 均保持源路径，
 不以背包图标代替地面或手持外观。
 
-`LanternLightController` 将光源描述挂到角色或地面提灯根实体，通过
-`getPrefabLocalLight()` 供应用读取。原版随燃料比例变化的半径 3～5 换算为 9～15
+`lantern.ts` 的 `turnon` 按 `mininglantern.lua` 生成 `inst._light`（`lanternlight` 光源实体，`FX`、
+`persists = false`），父实体为持有者（`owner or inst`）或地面提灯，`fuelupdate` 在其 `instance.light` 上声明光源参数。原版随燃料比例变化的半径 3～5 换算为 9～15
 世界单位，强度为 0.4～0.6，Falloff 固定 0.9；颜色与火把相同。
 本项目额外扩大 50% 的范围倍率仅用于火把，不额外扩大提灯范围。
 
-应用每帧收集场景中的提灯光源，将环境色写入贴图后，为每个光源使用一次加法混合
-绘制，并在 RGBA8 目标中限制到 `[0,1]`。提灯同样暂用 `K0 = log(falloff)`、
+光源是实体声明（`PrefabInstance.light`，对应 `inst.entity:AddLight()` 与 `inst.Light`），
+由 prefab 写入；实体的 `PrefabDisplay` 在实体 active 且光源开启时把它列入 display 层的
+光源列表（`displayLights()`），休眠或移除即退出列表。应用只读取这份列表：每帧将环境色写入贴图后，
+为列表中位于场景内的光源使用一次实例化加法绘制，并在 RGBA8 目标中限制到 `[0,1]`；
+LightWatcher 的 CPU 采样读取同一列表。提灯同样暂用 `K0 = log(falloff)`、
 `K1 = -2` 的估计衰减公式。每盏灯以自己的实体原点为照明中心；多盏地面提灯可以
 同时照明，远离玩家的灯不会因火把贴图范围而被裁掉。移除地面模型后，对应光源自动
 退出收集，不影响剩余灯。贴图仍为固定分辨率，大范围分散光源会降低其空间采样精度。
 
 当前应用按满燃料展示，不消耗燃料；Prefab 提供 `setFuelPercent()` 和 `setLit()`
 接口，但背包和地面存档尚未增加逐件燃料或开关状态。地面保存的提灯在恢复时默认点亮。
-`packages/ui/tests/lantern.spec.ts` 检查手持符号、皮肤别名、地面亮／灭姿态、
-燃料耗尽、多个光源、失败的转移、拾回关闭及存档恢复。
+`packages/prefab/tests/lantern.test.ts` 检查燃料耗尽、装备和入袋时的光源生命周期，以及地面开关与燃料的存档恢复。
+`packages/display/tests/residentGroundItem.test.ts` 检查休眠重建时的提灯显示、光源和燃料状态。
 
 ### 荧光果的地面照明
 
@@ -231,7 +236,7 @@ gl_FragColor.rgb *= max(light.rgb,
 `setLit()`，可以单独控制开关。
 
 源 Lua 还调用 `SetBloomEffectHandle("shaders/anim.ksh")` 并添加腐坏、食物和燃料组件，
-这些尚未移植到当前荧光果实现。`packages/ui/tests/lightbulb.spec.ts` 验证原版地面资源、
+这些尚未移植到当前荧光果实现。`tests/browser/lightbulb.spec.ts` 验证原版地面资源、
 照明范围、开关、失败的转移、拾回熄灭和存档恢复。
 
 ### 唤星者魔杖与矮星
@@ -240,18 +245,18 @@ gl_FragColor.rgb *= max(light.rgb,
 `swap_yellowstaff` 替换玩家 `swap_object`。它的 `createlight()` 在施法位置生成
 `stafflight`，显示名为 Dwarf Star（矮星）。物品本身不提供持续的手持照明。
 
-[`packages/prefab/src/yellowstaff.ts`](../packages/prefab/src/yellowstaff.ts) 提供手持
+[`packages/prefab/src/staff.ts`](../packages/prefab/src/staff.ts) 提供手持
 资源解析和右键地面施法绑定。玩家控制器播放 `player_staff.zip` 的
 `staff_pre → staff`，按 `SGwilson.lua` 的第 53 帧提交召唤；施法期间停止移动，
 卸下或其他动作取消尚未提交的召唤，已经生成的矮星独立存在。
-临时施法光源按 `staff_castinglight.lua` 更新：延迟 0.33 秒，随后 1.9 秒内
-使用 `k = progress^5`，半径 `0.3 + 10k`、强度 `0.8 - 0.6k`、
-Falloff `0.9 - 0.4k`；颜色为 `(223,208,69)/255`，半径乘场景单位比例 3。
+临时施法光源（[`packages/prefab/src/staff_castinglight.ts`](../packages/prefab/src/staff_castinglight.ts)）按 `staff_castinglight.lua` 为每次施法生成一个不存档的 `FX` 实体，留在施法时玩家的位置、不跟随玩家。
+它按游戏时间逐帧更新：延迟 0.33 秒后，在 1.9 秒（57 帧）内使用 `k = (帧数 / 57)^5`，半径 `0.3 + 10k`、强度 `0.8 - 0.6k`、
+Falloff `0.9 - 0.4k`；颜色取法杖的 `fxcolour`，半径乘场景单位比例 3。结束时熄灭，2 帧后移除；第 53 帧前取消施法会立即移除。
 
 [`packages/prefab/src/stafflight.ts`](../packages/prefab/src/stafflight.ts) 使用
 `star_hot.zip` 的 bank/build `star_hot`，播放 `appear → idle_loop → disappear`。
 保留源原点为地面脚点，将矮星作为独立实体参与相机深度排序。
-按源 Lua 的 `s = abs(sin(PI * ageSeconds * 0.05))` 更新照明：
+按源 Lua 的 0.1 秒周期任务和 `s = abs(sin(PI * timeAlive * 0.05))` 更新照明：
 
 | 参数 | 原版值 | 当前场景值 |
 |---|---|---|
@@ -266,12 +271,12 @@ Falloff `0.9 - 0.4k`；颜色为 `(223,208,69)/255`，半径乘场景单位比�
 每颗矮星固定在右键 raycaster 命中的地面点，鼠标移动、角色移动和卸下魔杖
 不改变已经召唤的矮星位置。矮星独立计时 24 分钟，到期播放消失动画，
 1 秒后移除模型及光源。保存记录使用
-`world.entities.stafflight[].components.timer.remainingSeconds`；恢复时由剩余寿命
-推算脉动相位并继续计时，已经进入消失阶段的矮星不再保存。
+`world.entities.stafflight[].components.timer.timers.extinguish.timeleft`；恢复时继续计时，
+脉动相位与 Lua 的 `GetTimeAlive()` 一样从恢复时重新开始，已经进入消失阶段的矮星不再保存。
 
 应用中执行 `c_give("yellowstaff")`，装备到手部后右键地面。当前不消耗耐久和理智，
 矮星的加热、烹饪、引燃、声音、独立施法特效与 Bloom 尚未接入。
-`packages/ui/tests/yellowstaff.spec.ts` 验证基础及 4 个皮肤手持、多方向、施法时序、
+`tests/browser/yellowstaff.spec.ts` 验证基础及 4 个皮肤手持、多方向、施法时序、
 重复点击、取消与卸下、夜间照明、独立寿命和销毁；保存读写测试验证计时记录及范围。
 
 矮星 ID 使用 `saveRecord.ts` 的 `newEntityId()`，兼容没有 `crypto.randomUUID()`
@@ -283,12 +288,24 @@ Falloff `0.9 - 0.4k`；颜色为 `(223,208,69)/255`，半径乘场景单位比�
 原版 `prefabutil.lua` 的 `MakePlacer()` 创建世界实体，并调用
 `AnimState:SetLightOverride(1)`。当前 `BuildCursor` 同样保留预览的世界坐标、
 地面吸附、面向相机和脚点深度排序；预览继续参与世界遮挡。
-`setPrefabLightOverride(model, 1)` 为预览根节点设置最低材质亮度，
-`dstLocalLighting.ts` 将它传给各子网格材质的 `dstLightOverride` uniform，
+预览子树中每个实体在 sprite json 上声明 `lightOverride: 1`（`sprite.setLightOverride(1)`）；
+`localLighting.ts` 绘制时从最近的 display 读取该声明，传给子网格材质的 `dstLightOverride` uniform，
 用 `max(dstLight, vec3(dstLightOverride))` 覆盖光照下限。
 这只改变预览本身，不产生局部光源；季节颜色校正仍作用于世界预览。
 落地或取消时清除覆盖，后续动画帧恢复普通环境光和局部光照。
 预览使用独立的动画/皮肤 atlas 材质，不修改其他世界实体的共享材质。
+
+### 符号光照覆盖
+
+`AnimState:SetSymbolLightOverride(symbol, value)` 由 `AnimState.SetSymbolLightOverride()`
+声明在实体的 AnimState json（`symbolLightOverrides`）中，值为 0 即清除。archive sprite
+解析帧时把该值写到对应符号部件的 `ResolvedSprite.lightOverride`，`SpriteFrameRenderer`
+将其烘焙为合并帧几何的逐顶点 `spriteLightOverride` 属性；跟随实体合入拥有者帧时保留自身的值。
+`localLighting.ts` 对所有接入的材质读取该属性，没有该属性的几何体经
+`defaultAttributeValues` 取 0，最终光照下限为
+`max(dstLight, max(dstLightOverride, vSpriteLightOverride))`。实例批次沿用同名实例属性。
+光照覆盖不再写在材质上：启迪之冠的 `alterguardian_hat_equipped` 只按源码为 `flame_swap`
+声明 0.5，`fx_glow` 与 bloom 近似光晕不设覆盖，由冠冕光源照亮。
 
 鼠标 label 的 DOM、样式与按钮字形由 `packages/ui/src/cursor-label.ts`
 管理，prefab 通过 `WorldContext.createCursorLabel` 注入显示接口。
@@ -301,5 +318,5 @@ label 不经过世界光照贴图或季节 LUT。建造提示优先于手持动�
 归档从 `databundles/fonts.zip` 按原路径、原始字节导入
 `public/dst/data/fonts/controllers.zip`，可执行
 `python3 packages/ui/scripts/import-controller-font.py --check` 校验。
-`packages/ui/tests/cursor-preview.spec.ts` 验证夜间亮度、光照覆盖清除、
+`tests/browser/cursor-preview.spec.ts` 验证夜间亮度、光照覆盖清除、
 世界实体放置/取消、按钮字形、UI 提示优先级及隐藏规则。

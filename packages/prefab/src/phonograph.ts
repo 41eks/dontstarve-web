@@ -1,72 +1,197 @@
+import { LootDropper } from '../../componets/src/lootdropper';
+import { addComponent } from './components';
 import type * as THREE from 'three';
-import { createGroundItemSprite, GROUND_ITEM_DEFINITIONS } from './groundItems';
-import type { GroundItemFactory, GroundPrefabContext, GroundItemDefinition } from './groundPrefab';
-import { createArchiveSprite, type ArchiveSprite } from '@dontstarve-web/animation/archiveSprite';
+import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
+import type { ItemPrefabWorld, GroundItemDefinition } from './groundPrefab';
+import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
 import type { ItemEntity } from '@dontstarve-web/inventory';
+import { spawnWorldItem } from './worldContext';
+import { GetTaskRemaining, type EntityTask } from './prefabInstance';
+import { Inventory } from '../../componets/src/inventory';
+import { Trader } from '../../componets/src/trader';
 import { Workable } from '../../componets/src/workable';
+import { Machine } from '../../componets/src/machine';
 import { listenInventoryEvents } from './inventoryEvents';
-import { PlaySound, PreloadSounds, type SoundHandle } from './sound';
-import { RECORD_ID, RECORD_SONGS } from './records';
+import { PlaySound, type SoundHandle } from './sound';
+import { RECORD_ID, RECORD_SONGS, configureRecordEntity, isPhonographRecord } from './records';
 
 export const PHONOGRAPH_ID = 'phonograph';
 export const PHONOGRAPH_PLAY_TIME = 64;
 const END_SOUND = 'dontstarve/music/gramaphone_end';
 
-/** Ground-only machine: its record survives stopping, inventory transfers and reskins. */
+/**
+ * phonograph.lua: a ground-only `machine` whose turnon plays the loaded record (TryToPlayRecord) and whose turnoff
+ * stops it (StopPlayingRecord). The record survives stopping, inventory transfers and reskins.
+ */
 export class PhonographController {
-  private unboundRecord?: string;
-  private entity?: ItemEntity;
-  get record(): string | undefined { return this.entity ? this.entity.phonographRecord : this.unboundRecord; }
-  set record(record: string | undefined) {
-    if (this.entity) this.entity.phonographRecord = record;
-    else this.unboundRecord = record;
+  private readonly entity: ItemEntity;
+  get record(): string | undefined {
+    const item = this.entity.components.inventory?.GetItems().find(isPhonographRecord);
+    return item ? (item.skinId ?? RECORD_ID) : undefined;
   }
-  remainingSeconds = 0;
+  private scheduler: GameTimeScheduler;
+  private ownsScheduler: boolean;
+  /** play_song's DoTaskInTime(PHONOGRAPH_PLAY_TIME, TurnOffMachine). */
+  private playtask?: EntityTask;
+  get remainingSeconds(): number {
+    return Math.max(0, GetTaskRemaining(this.playtask, this.scheduler.now));
+  }
   private sound?: SoundHandle;
   private disposed = false;
-  private readonly sprite: Pick<ArchiveSprite, 'start' | 'playOnce' | 'setAnimation'>;
-  private readonly position: THREE.Vector3;
-
-  constructor(sprite: Pick<ArchiveSprite, 'start' | 'playOnce' | 'setAnimation'>,
-    position: THREE.Vector3, record?: string) {
-    this.sprite = sprite; this.position = position; this.record = record;
+  private get sprite() {
+    return this.entity.sprite;
   }
+  private get position(): THREE.Vector3 {
+    return this.entity.getPosition();
+  }
+  private readonly stopEvents: () => void;
 
-  get isPlaying(): boolean { return this.remainingSeconds > 0; }
-
-  bindEntity(entity: ItemEntity): void {
+  constructor(entity: ItemEntity, scheduler?: GameTimeScheduler) {
     this.entity = entity;
+    scheduler ??= entity.worldServices?.scheduler ?? entity.components.perishable.scheduler;
+    this.ownsScheduler = scheduler === undefined;
+    this.scheduler = scheduler ?? new GameTimeScheduler();
+    if (entity.worldServices?.scheduler !== this.scheduler) {
+      entity.BindScheduler(this.scheduler);
+    }
+    const machine = addComponent(
+      entity,
+      'machine',
+      Machine,
+      () => entity.components.perishable.scheduler ?? this.scheduler,
+    );
+    machine.SetGroundOnlyMachine(true);
+    machine.enabled = false;
+    machine.turnonfn = () => this.TryToPlayRecord();
+    machine.turnofffn = () => this.stop();
+    this.stopEvents = listenInventoryEvents(entity, {
+      onputininventory: () => this.OnPutInInventory(),
+      ondropped: () => this.OnDropped(),
+    });
   }
 
-  insert(record: string): void {
-    this.stop();
-    this.record = record;
-    this.play(PHONOGRAPH_PLAY_TIME, true);
+  get isPlaying(): boolean {
+    return this.playtask !== undefined;
+  }
+
+  BindScheduler(scheduler: GameTimeScheduler): void {
+    if (scheduler === this.scheduler) {
+      return;
+    }
+    this.entity.BindScheduler(scheduler);
+    if (this.ownsScheduler) {
+      this.scheduler.dispose();
+    }
+    this.scheduler = scheduler;
+    this.ownsScheduler = false;
+  }
+
+  get machine(): Machine | undefined {
+    return this.entity.components.machine;
+  }
+
+  /** OnGetItemFromPlayer turns on the machine after its inventory has received the record. */
+  OnRecordInserted(): void {
+    const machine = this.machine!;
+    this.opening = true;
+    if (!machine.IsOn()) {
+      machine.TurnOn();
+    }
+    this.opening = false;
+  }
+
+  /** DropRecord: turn off, disable and drop the actual inventory contents. */
+  DropRecord(): void {
+    const machine = this.machine;
+    if (!machine) {
+      return;
+    }
+    if (machine.IsOn()) {
+      machine.TurnOff();
+    }
+    machine.enabled = false;
+    this.entity.components.inventory!.DropEverything();
+  }
+
+  /** OnPutInInventory: a pocketed phonograph stops. */
+  OnPutInInventory(): void {
+    if (this.machine?.IsOn()) {
+      this.machine.TurnOff();
+    }
+  }
+  /** OnDroppedFromInventory / OnLoad: a loaded phonograph can be switched again. */
+  OnDropped(): void {
+    if (this.machine && this.record) {
+      this.machine.enabled = true;
+    }
+  }
+
+  /** Resume a saved song: the machine is on, with the rest of its play time. */
+  resume(seconds: number): void {
+    const machine = this.machine;
+    if (!machine || !this.play(seconds)) {
+      return;
+    }
+    machine.enabled = true;
+    machine.isOn = true;
+  }
+
+  private opening = false;
+  /** TryToPlayRecord: without a record, or while held, the machine is disabled instead. */
+  private TryToPlayRecord(): void {
+    const machine = this.machine!;
+    if (!this.record || this.entity?.components.inventoryitem.owner) {
+      machine.enabled = false;
+      return;
+    }
+    machine.enabled = true;
+    this.play(PHONOGRAPH_PLAY_TIME, this.opening);
   }
 
   play(seconds = PHONOGRAPH_PLAY_TIME, open = false): boolean {
-    if (this.disposed || !this.record || !Object.hasOwn(RECORD_SONGS, this.record)
-      || !Number.isFinite(seconds) || seconds <= 0 || seconds > PHONOGRAPH_PLAY_TIME) return false;
+    if (
+      this.disposed ||
+      !this.record ||
+      !Object.hasOwn(RECORD_SONGS, this.record) ||
+      !Number.isFinite(seconds) ||
+      seconds <= 0 ||
+      seconds > PHONOGRAPH_PLAY_TIME
+    ) {
+      return false;
+    }
     this.sound?.stop();
-    this.remainingSeconds = seconds;
+    this.playtask?.Cancel();
+    this.playtask = this.entity.DoTaskInTime(seconds, () => {
+      this.playtask = undefined;
+      if (this.machine) {
+        this.machine.TurnOff();
+      } else {
+        this.stop();
+      }
+    });
     this.sound = PlaySound(RECORD_SONGS[this.record], this.position, PHONOGRAPH_PLAY_TIME - seconds);
-    if (open) this.sprite.playOnce('open', () => { if (this.isPlaying) this.sprite.start('play_loop'); });
-    else this.sprite.start('play_loop');
+    if (open) {
+      this.sprite.playOnce('open', () => {
+        if (this.isPlaying) {
+          this.sprite.start('play_loop');
+        }
+      });
+    } else {
+      this.sprite.start('play_loop');
+    }
     return true;
   }
 
   stop(playEnd = true): void {
-    const wasPlaying = this.isPlaying;
-    this.sound?.stop(); this.sound = undefined;
-    this.remainingSeconds = 0;
-    this.sprite.setAnimation('idle');
-    if (wasPlaying && playEnd) PlaySound(END_SOUND, this.position);
-  }
-
-  update(dt: number): void {
-    if (Number.isFinite(dt) && dt > 0 && this.isPlaying) {
-      if (dt + 1e-8 >= this.remainingSeconds) this.stop();
-      else this.remainingSeconds -= dt;
+    const wasPlaying = this.sound !== undefined;
+    this.sound?.stop();
+    this.sound = undefined;
+    this.playtask?.Cancel();
+    this.playtask = undefined;
+    this.sprite.playOnce('idle');
+    if (wasPlaying && playEnd) {
+      PlaySound(END_SOUND, this.position);
     }
   }
 
@@ -74,66 +199,107 @@ export class PhonographController {
     return { phonographRecord: this.record, playbackRemaining: this.isPlaying ? this.remainingSeconds : undefined };
   }
 
-  dispose(): void { this.stop(false); this.disposed = true; }
+  dispose(): void {
+    if (this.disposed) {
+      return;
+    }
+    this.stop(false);
+    this.disposed = true;
+    this.stopEvents();
+    this.machine?.dispose();
+    if (this.ownsScheduler) {
+      this.scheduler.dispose();
+    }
+  }
 }
 
-export function createPhonographGroundFactory(context: GroundPrefabContext): GroundItemFactory {
-  const effects = new Set<ArchiveSprite>();
-  let disposed = false;
+/** phonograph.lua OnGetItemFromPlayer: the trader has already transferred the incoming inst. */
+function onGetItemFromPlayer(inst: ItemEntity, item: ItemEntity): void {
+  const controller = inst.components.phonograph!;
+  controller.DropRecord();
+  inst.components.inventory!.GiveItem(item);
+  controller.OnRecordInserted();
+}
+
+/** Register the source inventory, accept test and onaccept callback on the logical inst. */
+export function configurePhonographEntity(entity: ItemEntity, scheduler?: GameTimeScheduler): void {
+  for (const tag of ['structure', 'recordplayer', 'furnituredecor', 'groundonlymachine']) {
+    entity.addTag(tag);
+  }
+  if (!entity.components.inventory) {
+    const saved = entity.snapshot();
+    const inventory = addComponent(entity, 'inventory', Inventory, 15, (item, position) => {
+      const drop = entity.worldServices?.dropItem;
+      if (drop) {
+        drop(item, position);
+      } else {
+        entity.components.inventoryitem.slot?.DropItem?.(item, position);
+      }
+    });
+    // Old saves only named the song. New saves retain each stored inst's identity and state.
+    const items =
+      saved.inventory ??
+      (saved.phonographRecord
+        ? [
+            {
+              itemId: RECORD_ID,
+              count: 1,
+              ...(saved.phonographRecord === RECORD_ID ? {} : { skinId: saved.phonographRecord }),
+            },
+          ]
+        : []);
+    inventory.LoadSnapshot(items, state => {
+      const item = spawnWorldItem(entity, state);
+      configureRecordEntity(item);
+      return item;
+    });
+  }
+  const controller = addComponent(entity, 'phonograph', PhonographController, scheduler);
+  // The song's remaining time resumes it; machine:OnLoad would restart it, so the switch is not saved apart.
+  entity.OnSave = (_inst, data) => {
+    delete data.machine;
+    if (controller.isPlaying) {
+      data.phonograph = { remainingSeconds: controller.remainingSeconds };
+    }
+  };
+  if (!entity.components.trader) {
+    const trader = addComponent(entity, 'trader', Trader<ItemEntity>);
+    trader.deleteitemonaccept = false;
+    trader.SetAcceptTest((_inst, item) => isPhonographRecord(item));
+    trader.SetOnAccept((_inst, _giver, item) => onGetItemFromPlayer(entity, item));
+  }
+}
+
+/** phonograph.lua OnHammered, registered on the actual inventory/ground inst. */
+function onhammered(inst: ItemEntity): void {
+  const controller = inst.components.phonograph!;
+  controller.DropRecord();
+  inst.components.lootdropper!.DropLoot();
+  inst.worldServices?.fx?.collapse?.('small', inst.getPosition(), 'wood');
+  inst.remove();
+}
+
+/** phonograph.lua fn: hammered into its loot, and OnSave / OnLoad of a song that was playing. */
+export function phonographPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   return {
-    itemIds: [PHONOGRAPH_ID],
-    update(dt, quaternion) { for (const effect of effects) { effect.model.quaternion.copy(quaternion); effect.update(dt); } },
-    renderEntities: () => [...effects].map(effect => ({ object: effect.model, footPosition: effect.model.position, cameraDepth: 0 })),
-    dispose() { disposed = true; for (const effect of effects) effect.dispose(); effects.clear(); },
-    async create(item) {
-      await Promise.all([context.assets.loadAnimation('structure_collapse_fx.zip'), context.assets.loadBuild('structure_collapse_fx.zip')]);
-      await PreloadSounds(...Object.values(RECORD_SONGS), END_SOUND,
-        'dontstarve/common/destroy_smoke', 'dontstarve/common/destroy_wood');
-      const sprite = await createGroundItemSprite(context.assets, PHONOGRAPH_ID, item.skinId);
-      const controller = new PhonographController(sprite, sprite.model.position, item.phonographRecord);
-      sprite.model.userData.phonograph = controller;
-      const removeEvents = listenInventoryEvents(sprite.model, {
-        onputininventory: () => controller.stop(),
-        // Dropping a loaded machine enables it, but does not turn it on.
-        onload: () => { if (item.playbackRemaining) controller.play(item.playbackRemaining); },
-      });
-      return {
-        model: sprite.model,
-        bindEntity(entity: ItemEntity) {
-          controller.bindEntity(entity);
-          const workable = entity.component('workable', () => {
-            const work = new Workable(entity);
-            work.SetWorkAction('HAMMER');
-            work.SetWorkLeft(1);
-            return work;
-          });
-          entity.components.workable = workable;
-          workable.SetOnFinishCallback(() => {
-            const position = sprite.model.position.clone();
-            const loaded = controller.record;
-            controller.stop();
-            if (loaded) {
-              const skinId = loaded === RECORD_ID ? undefined : loaded;
-              void context.dropLoot?.([{ ...GROUND_ITEM_DEFINITIONS.record, itemId: RECORD_ID, count: 1, skinId }], position)
-                .catch((error: unknown) => console.error('Unable to drop record', error));
-            }
-            PlaySound('dontstarve/common/destroy_smoke', position);
-            PlaySound('dontstarve/common/destroy_wood', position);
-            void createArchiveSprite(context.assets, {
-              animationArchive: 'structure_collapse_fx.zip', buildArchives: ['structure_collapse_fx.zip'],
-              bank: 'collapse', animation: 'collapse_small', loop: false,
-            }).then(effect => {
-              if (disposed) { effect.dispose(); return; }
-              effect.model.position.copy(position); context.scene.add(effect.model); effects.add(effect);
-              effect.playOnce('collapse_small', () => { effect.dispose(); effects.delete(effect); });
-            }).catch((error: unknown) => console.error('Unable to play collapse effect', error));
-            entity.remove();
-          });
-        },
-        getDefinition: () => controller.snapshot(),
-        update(dt: number) { controller.update(dt); sprite.update(dt); },
-        dispose() { removeEvents(); controller.dispose(); sprite.dispose(); },
-      };
-    },
+    [PHONOGRAPH_ID]: groundItemPrefab(PHONOGRAPH_ID, world, {
+      configure: inst => {
+        configurePhonographEntity(inst, world.scheduler);
+        const controller = inst.components.phonograph!;
+        // The item metadata may have made the controller first; the song's DoTaskInTime runs on this world's game time.
+        controller.BindScheduler(world.scheduler);
+        addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+        const workable = inst.components.workable ?? addComponent(inst, 'workable', Workable);
+        workable.SetWorkAction('HAMMER');
+        workable.SetWorkLeft(1);
+        workable.SetOnFinishCallback(onhammered);
+        // OnLoad: a loaded machine can be switched again, and a song that was playing plays on.
+        controller.OnDropped();
+        const saved = inst.saveRecord?.components.phonograph;
+        if (saved?.remainingSeconds && !controller.isPlaying) {
+          controller.resume(saved.remainingSeconds);
+        }
+      },
+    }),
   };
 }

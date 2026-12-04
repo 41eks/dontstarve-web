@@ -1,23 +1,9 @@
 import type * as THREE from 'three';
 
-export interface FarmSoilTarget {
-  id: string;
-  model: THREE.Group;
-  position: THREE.Vector3;
-  isValid(): boolean;
-}
-export interface PreparedSeedPlant {
-  apply(takeSeed: () => boolean): boolean;
-  dispose(): void;
-}
-export interface PreparedFarmTill { apply(): boolean; dispose(): void; }
-
-/** Farm prefabs prepare their art and own atomic changes to soil entities. */
+/** Farm prefabs own atomic changes to soil entities, committed on the action's hit frame. */
 export interface FarmActionWorld {
-  readonly soilTargets: readonly FarmSoilTarget[];
-  canTill(point: Pick<THREE.Vector3, 'x' | 'z'>): boolean;
-  prepareTill(point: THREE.Vector3): Promise<PreparedFarmTill | undefined>;
-  prepareSeedPlant(id: string, seedItemId?: string): Promise<PreparedSeedPlant | undefined>;
+  canTill(point: THREE.Vector3): boolean;
+  till(point: THREE.Vector3): boolean;
 }
 
 export interface TerraformMap {

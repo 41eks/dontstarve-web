@@ -1,21 +1,30 @@
-import { createWilsonPlayerPrefab } from '@dontstarve-web/prefab/player';
-import * as CANNON from 'cannon-es';
+import { wortox } from '@dontstarve-web/prefab/wortox';
 import { initialSave } from './save/initialSave';
-import { playerStats } from './playerStats';
+import { world, worldState } from './physics';
+import { turfMap, worldTopology } from './building';
+import { FindVisualNodeAtPoint } from '@dontstarve-web/prefab/topology';
 
-const playerPrefab = await createWilsonPlayerPrefab(
-  `${import.meta.env.BASE_URL}dst/data/anim`,
-  { sanityPercent: playerStats.sanity.percent },
-);
-playerPrefab.model.position.set(...initialSave.players.local.transform.position);
-playerPrefab.model.userData.saveRecord = initialSave.players.local;
-const playerRadius = (playerPrefab.body.shapes[0] as CANNON.Sphere).radius;
-playerPrefab.body.position.set(
-  playerPrefab.model.position.x,
-  playerPrefab.model.position.y + playerRadius,
-  playerPrefab.model.position.z,
-);
+const playerPrefab = wortox(`${import.meta.env.BASE_URL}dst/data/anim`, world, {
+  stats: { ...initialSave.players.local.stats },
+  scheduler: worldState.scheduler,
+  componentUpdates: worldState.componentUpdates,
+  areaaware: {
+    FindVisualNodeAtPoint: point => FindVisualNodeAtPoint(turfMap, worldTopology, point),
+  },
+});
+await playerPrefab.display.artLoaded();
+playerPrefab.instance.setPosition(...initialSave.players.local.transform.position);
+playerPrefab.instance.tileTracker.sync();
+playerPrefab.physics.Teleport();
 
 export const player = playerPrefab.model;
+export const playerInstance = playerPrefab.instance;
+export const playerDisplay = playerPrefab.display;
+/** inst.Physics of the player; the binding keeps `playerBody`. */
+export const playerPhysics = playerPrefab.physics;
 export const playerBody = playerPrefab.body;
-export const setPlayerNormal = playerPrefab.setNormal;
+/** The application ends the logical entity, then releases its display before the scene's shared resources. */
+export function disposePlayer(): void {
+  playerInstance.remove();
+  playerDisplay.dispose();
+}

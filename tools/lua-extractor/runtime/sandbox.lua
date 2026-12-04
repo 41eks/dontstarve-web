@@ -1,0 +1,335 @@
+return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_requires, extra_stubs, prefab_files)
+    local env = {
+        assert = assert, error = error, ipairs = ipairs, next = next, pairs = pairs,
+        pcall = pcall, select = select, tonumber = tonumber, tostring = tostring, type = type,
+        getmetatable = getmetatable, setmetatable = setmetatable, rawget = rawget, rawset = rawset,
+        math = math, string = string, table = table, unpack = table.unpack,
+        BRANCH = "release",
+        IsConsole = function() return false end,
+        -- game mode properties: the defaults, so the recording takes the normal branches (e.g. transplanting enabled).
+        GetGameModeProperty = function() return false end,
+        -- Record engine-provided action identity symbolically.
+        ACTIONS = {
+            HAMMER = { kind = "symbol", name = "ACTIONS.HAMMER" },
+            CHOP = { kind = "symbol", name = "ACTIONS.CHOP" },
+            DIG = { kind = "symbol", name = "ACTIONS.DIG" },
+            MINE = { kind = "symbol", name = "ACTIONS.MINE" },
+        },
+        TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
+        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return false end }, net_tinybyte = recorder.netVariable, ErodeAway = recorder.globalCall("ErodeAway"),
+        ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities) },
+        TheWorld = setmetatable({ ismastersim = scenario.master, components = scenario.worldComponents, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end } }),
+        CreateEntity = recorder.createEntity,
+        SetSharedLootTable = recorder.setSharedLootTable,
+        Asset = function(kind, path, parameter)
+            return { type = kind, path = path, parameter = parameter }
+        end,
+        Prefab = function(name, fn, assets, dependencies)
+            return { name = name, fn = fn, assets = assets, dependencies = dependencies }
+        end,
+    }
+    local player_distance_sq = math.huge
+    env.IsAnyPlayerInRangeSq = recorder.playerRangeQuery(function() return player_distance_sq end)
+    env._G = env
+    env.math.pow = function(base, exponent) return base ^ exponent end
+    local function load_source(file)
+        return assert(load(read_source(file), "@" .. file, "t", env))
+    end
+    local loaded = {}
+    env.require = function(name)
+        if loaded[name] == nil then
+            loaded[name] = true
+            loaded[name] = load_source(name .. ".lua")() or true
+        end
+        return loaded[name]
+    end
+    -- A profile can stub a source module the prefab file requires at its top level but whose data the recording does not
+    -- need (tentacle_pillar.lua's map/object_layout). The stub source is loaded in the sandbox env and cached as required.
+    for name, source in pairs(extra_stubs or {}) do
+        loaded[name] = assert(load(source, "@stub:" .. name, "t", env))()
+    end
+
+    math.randomseed(scenario.seed)
+    env.require("vector3")
+    recorder.setVector3(env.Vector3)
+    env.TheCamera = { GetRightVec = function() return env.Vector3(1, 0, 0) end }
+    env.require("constants")
+    if scenario.specialEvent then
+        env.WORLD_SPECIAL_EVENT = scenario.specialEvent
+    end
+    env.require("tuning")
+    env.require("standardcomponents")
+    -- A profile's extra source modules (util.lua's shallowcopy, prefabutil.lua's MakePlacer) load after the defaults.
+    for _, name in ipairs(extra_requires or {}) do
+        env.require(name)
+    end
+    -- SpawnPrefab of a prefab the same file or a profile's other prefab file (a skin's fx_prefab) returns runs its fn.
+    local definitions, loaded_files = nil, {}
+    recorder.setPrefabResolver(function(name)
+        for _, file in ipairs({ prefab_file, table.unpack(prefab_files or {}) }) do
+            local found = file == prefab_file and definitions or loaded_files[file] or table.pack(load_source(file)())
+            loaded_files[file] = found
+            for _, prefab in ipairs(found) do if prefab.name == name then return prefab.fn() end end
+        end
+        error("SpawnPrefab of a prefab outside " .. prefab_file .. ": " .. name)
+    end)
+    env.SpawnPrefab = recorder.spawnPrefab
+    definitions = table.pack(load_source(prefab_file)())
+
+    -- skinprefabs.lua's skins of the prefab, in file order. Each skin's init_fn runs on a freshly constructed entity, as
+    -- the engine applies a skin after fn. Only the init_fn's operations are kept, with the children that construction
+    -- spawned (by prefab and entity id), so the main recording is not changed.
+    local function record_skins(prefab)
+        env.CreatePrefabSkin = function(name, info)
+            info.name = name
+            return info
+        end
+        -- prefabskin.lua requires class.lua and prefabs.lua for its Prefab class; the sandbox's Prefab stands in.
+        loaded["class"] = true
+        loaded["prefabs"] = true
+        env.require("prefabskin")
+        local skin_prefabs = table.pack(load_source("prefabs/skinprefabs.lua")())
+        local operations = recorder.operations
+        local skins = {}
+        for i = 1, skin_prefabs.n do
+            local skin = skin_prefabs[i]
+            if skin.base_prefab == prefab.name then
+                local mark = #operations
+                local inst = prefab.fn()
+                local constructed = #operations
+                recorder.initSkin(inst, skin, scenario.equip ~= nil)
+                local spawned, skin_operations = {}, {}
+                for k = mark + 1, constructed do
+                    local operation = operations[k]
+                    if operation.target == "global" and operation.name == "SpawnPrefab" then
+                        spawned[#spawned + 1] = { prefab = operation.args[1], entity = operation.args[2].entity }
+                    end
+                end
+                for k = constructed + 1, #operations do
+                    skin_operations[#skin_operations + 1] = operations[k]
+                end
+                for k = #operations, mark + 1, -1 do
+                    operations[k] = nil
+                end
+                skins[#skins + 1] = {
+                    name = skin.name,
+                    entity = recorder.entityId(inst),
+                    spawned = spawned,
+                    operations = skin_operations,
+                }
+            end
+        end
+        return skins
+    end
+
+    for i = 1, definitions.n do
+        local prefab = definitions[i]
+        if prefab.name == prefab_id then
+            local entity = prefab.fn() recorder.setPrefab(entity, prefab.name)
+            for _, call in ipairs(scenario.instanceCalls or {}) do
+                local name = call[1]
+                entity[name](entity, table.unpack(call, 2))
+            end
+            -- inspectable.getstatus on the recorded entity, then on fresh entities of the same prefab, recording each
+            -- returned status: a getstatus that hands out file-level state (atrium_rubble.lua's _storyprogress) shows
+            -- its sequence.
+            for i = 1, scenario.inspections or 0 do
+                local target = i == 1 and entity or prefab.fn()
+                local getstatus = target.components.inspectable.getstatus
+                recorder.recordReturn(target, "components.inspectable", "getstatus", getstatus, getstatus(target))
+            end
+            if scenario.lunarHailWorkable then
+                recorder.setLunarHailWorkable(true)
+                env.UpdateLunarHailBuildup(entity)
+                recorder.setLunarHailWorkable(false)
+            end
+            for _, delay in ipairs(scenario.runTasks or {}) do
+                recorder.runTask(entity, delay)
+            end
+            for _, work in ipairs(scenario.workCallbacks or {}) do
+                local worker = {
+                    GetPosition = function() return env.Vector3(work.x, 0, 0) end,
+                    HasTag = function(_, tag) return work.tag == tag end,
+                }
+                recorder.runWorkCallback(entity, work.setter, worker)
+            end
+            for _, delay in ipairs(scenario.runWorkTasks or {}) do
+                recorder.runTask(entity, delay)
+            end
+            for _, step in ipairs(scenario.proximitySteps or {}) do
+                player_distance_sq = step.distanceSq
+                if step.event then
+                    recorder.sendEvent(entity, step.event[1], env.TheWorld, step.event[2])
+                else
+                    recorder.runPeriodicTask(entity)
+                end
+                if step.runTask then
+                    recorder.runNextTask(entity)
+                end
+            end
+            local constants
+            if scenario.constants then
+                constants = {}
+                for _, name in ipairs(scenario.constants) do
+                    constants[name] = assert(env[name], name)
+                end
+            end
+            if scenario.equip then
+                if scenario.equip.skin then
+                    env.CreatePrefabSkin = function(name, info)
+                        info.name = name
+                        return info
+                    end
+                    loaded["class"] = true
+                    loaded["prefabs"] = true
+                    env.require("prefabskin")
+                    local skins = table.pack(load_source("prefabs/skinprefabs.lua")())
+                    for index = 1, skins.n do
+                        local skin = skins[index]
+                        if skin.name == scenario.equip.skin and skin.base_prefab == prefab.name then
+                            recorder.initSkin(entity, skin, true)
+                            break
+                        end
+                    end
+                end
+                local owner = env.CreateEntity()
+                owner.entity:AddAnimState()
+                owner.entity:AddSoundEmitter()
+                recorder.runItemCallback(entity, "SetOnEquip", owner)
+                recorder.runItemCallback(entity, "SetOnUnequip", owner)
+            end
+            if scenario.floating then
+                -- Run the real floater constructor and methods, with inert network values.
+                env.TheNet.GetIsMasterSimulation = function() return scenario.master end
+                env.TheNet.IsDedicated = function() return false end
+                env.net_bool = function() return {} end
+                env.net_float = env.net_bool
+                env.Class = function(constructor)
+                    local members = {}
+                    return setmetatable(members, { __call = function(_, ...)
+                        local instance = setmetatable({}, { __index = members })
+                        constructor(instance, ...)
+                        return instance
+                    end })
+                end
+                local effects = table.pack(load_source("prefabs/float_fx.lua")())
+                recorder.setPrefabResolver(function(name)
+                    for i = 1, effects.n do
+                        if effects[i].name == name then
+                            return effects[i].fn()
+                        end
+                    end
+                    error("Unknown floating effect: " .. name)
+                end)
+                local Floater = env.require("components/floater")
+                recorder.runFloater(entity, Floater(entity))
+            end
+            -- Ordered steps for a prefab whose callbacks depend on each other's state. Each step has one of: `call`, an
+            -- instance function and its arguments; `component`, a component method and its arguments; `watch`, a world
+            -- state and its new value; `work`, a workable callback and the work left; `periodic`; `task`, the newest
+            -- one-shot task; `populating`; `returns`, a component field function whose result is
+            -- recorded (`reader` adds a viewer); `event`, a listener and its data; `save`, OnSave's recorded data.
+            if scenario.spawnStubs then
+                recorder.setPrefabResolver(function(name)
+                    for _, stub in ipairs(scenario.spawnStubs) do
+                        if name:find(stub) == 1 then
+                            local spawned = env.CreateEntity()
+                            spawned.entity:AddTransform()
+                            return spawned
+                        end
+                    end
+                    for i = 1, definitions.n do
+                        if definitions[i].name == name then return definitions[i].fn() end
+                    end
+                    error("SpawnPrefab without a stub: " .. name)
+                end)
+            end
+            for _, step in ipairs(scenario.steps or {}) do
+                local step_random = math.random if step.random then math.random = function() return step.random end end if step.call then
+                    entity[step.call[1]](entity, table.unpack(step.call, 2))
+                elseif step.component then
+                    local component = entity.components[step.component[1]]
+                    component[step.component[2]](component, table.unpack(step.component, 3))
+                elseif step.watch then
+                    env.TheWorld.state[step.watch[1]] = step.watch[2]
+                    recorder.runWorldWatcher(entity, step.watch[1], step.watch[2])
+                elseif step.work then
+                    recorder.runWorkCallback(entity, step.work[1], { components = step.locomotor and { locomotor = {} } or {}, GetPosition = function() return env.Vector3(1, 0, 0) end }, step.work[2], step.work[3])
+                elseif step.periodic then
+                    recorder.runPeriodicTask(entity)
+                elseif step.task then
+                    recorder.runNextTask(entity)
+                elseif step.populating ~= nil then
+                    env.POPULATING = step.populating
+                elseif step.returns then
+                    local name, field = step.returns[1], step.returns[2]
+                    local callback = entity.components[name][field]
+                    local viewer = step.reader ~= nil and {
+                        components = { inventory = { EquipHasTag = function() return step.reader end } },
+                    } or nil
+                    recorder.recordReturn(entity, "components." .. name, field, callback, callback(entity, viewer))
+                elseif step.run then
+                    -- `run`: a component, its setter and the arguments of the callback it took; `random` fixes math.random.
+                    local callback, value = recorder.runComponentCallback(entity, table.unpack(step.run))
+                    recorder.recordReturn(entity, "components." .. step.run[1], step.run[2], callback, value)
+                elseif step.observer then
+                    -- `observer`: sanityaura.aurafn for an observer `near` the entity or not.
+                    local observer = { IsNear = function(_, _, distance) recorder.observed(entity, distance) return step.observer == "near" end }
+                    local callback = entity.components.sanityaura.aurafn
+                    recorder.recordReturn(entity, "components.sanityaura", "aurafn", callback, callback(entity, observer))
+                elseif step.field then
+                    -- `field`: a component field's callback and its arguments.
+                    local callback, value = recorder.runComponentField(entity, table.unpack(step.field))
+                    recorder.recordReturn(entity, "components." .. step.field[1], step.field[2], callback, value)
+                elseif step.set then
+                    recorder.setComponentField(entity, table.unpack(step.set))
+                elseif step.occupied ~= nil then
+                    recorder.setOccupied(step.occupied)
+                elseif step.event then
+                    local data = step.event[2]
+                    if type(data) == "table" then
+                        for key, value in pairs(data) do data[key] = recorder.argument(entity, value) end
+                    end
+                    recorder.sendEvent(entity, step.event[1], entity, data)
+                elseif step.save then
+                    local data = {}
+                    entity.OnSave(entity, data)
+                    recorder.recordReturn(entity, "inst", "OnSave", entity.OnSave, data)
+                else
+                    error("unknown step")
+                end
+                math.random = step_random
+            end
+            for _, attack in ipairs(scenario.attacks or {}) do
+                local target = attack.valid ~= nil and {
+                    IsValid = function() return attack.valid end,
+                    HasAnyTag = function(_, tags)
+                        for _, tag in ipairs(tags) do
+                            if attack.tag == tag then return true end
+                        end
+                        return false
+                    end,
+                } or nil
+                recorder.runItemCallback(entity, "SetOnAttack", nil, target)
+            end
+            local tuning
+            if scenario.tuning then
+                tuning = {}
+                for _, name in ipairs(scenario.tuning) do
+                    tuning[name] = assert(env.TUNING[name], name)
+                end
+            end
+            local skins = scenario.skins and record_skins(prefab) or nil
+            return {
+                entity = recorder.entityId(entity),
+                assets = prefab.assets,
+                prefabDependencies = prefab.dependencies,
+                operations = recorder.operations,
+                skins = skins,
+                tuning = tuning,
+                constants = constants,
+            }
+        end
+    end
+    error("prefab not found: " .. prefab_id)
+end

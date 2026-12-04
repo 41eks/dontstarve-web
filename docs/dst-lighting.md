@@ -203,20 +203,28 @@ inst.Light:SetIntensity(intensity)
 
 ## 当前项目中的实现
 
-当前项目在 [`src/dstLighting.ts`](../src/dstLighting.ts) 中实现了对应机制：
+当前项目在 `packages/display` 中实现了对应机制，入口是 [`worldLighting.ts`](../packages/display/src/worldLighting.ts) 的 `DstLightingRenderer`，按职责分为：
+
+- [`ambientLighting.ts`](../packages/display/src/ambientLighting.ts)：`ambientlighting.lua` 的环境色目标与过渡，乘以绑定的天气亮度（`weathertick` 的 `light`）。
+- [`colourCube.ts`](../packages/display/src/colourCube.ts)：`colourcube.lua` 的 cube 选择（季节、时段、鬼魂视觉）、理智强度与畸变、过渡；cube 层、混合进度和理智强度都是 signal／memo，值不变不通知。
+- [`colourCubeAssets.ts`](../packages/display/src/colourCubeAssets.ts)：LUT 的加载、解码与释放。
+- [`lightingPipeline.ts`](../packages/display/src/lightingPipeline.ts)：光照贴图、世界画面、跟随上述信号的 render effect 烘焙 cube（输入变化才烘焙）、调色与畸变 shader、预热与释放。世界直接画到画布：Three.js 只在画布上按 `outputColorSpace`（sRGB）逐片段输出显示色彩，半透明美术（蛛网、粒子、精灵边缘）因此与 DST 一样在显示色彩上混合；画完后用 `copyFramebufferToTexture` 拷进 `FramebufferTexture`，调色与畸变 shader 直接读取这张显示色彩纹理（不再做 OETF）并写回画布。不透明像素与先画进线性离屏目标、再统一编码的旧流程逐位一致，只有混合结果不同。
+- [`localLighting.ts`](../packages/display/src/localLighting.ts)：局部光照贴图，以及纯 CPU 的 `sampleLightLevel()`。
+
+天气亮度由 `Weather.light`（`weather.lua` `CalculateLight`）派生，地表场景用 `bindWeatherLight()` 绑定；洞穴不绑定（`caveweather.lua` 的 `light` 恒为 1）。应用层只负责创建、每帧调用和场景释放。主要机制：
 
 - 使用 DST 原始环境颜色和过渡时间。
 - 使用世界 XZ 光照贴图统一影响地面和 `MeshBasicMaterial` 精灵，包含环境光及估计参数的火把局部光源。
 - 从 `public/dst/data/images/colour_cubes/` 加载原始季节 LUT。
 - 在 shader 中对横向展开的 32×32×32 Colour Cube 做三线性采样。
-- 支持四季、白天、黄昏、夜晚、满月以及降水亮度。
+- 支持四季、白天、黄昏、夜晚、满月以及按湿度进度变暗的天气亮度。
 - 世界按 [`src/tuning.ts`](../src/tuning.ts) 移植的 `tuning.lua` 默认周期自动切换：每段 30 秒，一天 16 段（480 秒），白天 10 段（300 秒）、黄昏 4 段（120 秒）、夜晚 2 段（60 秒）。`cycles` 表示已完成的天数，从 0 开始。
 - 使用存档的 `world.elapsedSeconds` 恢复周期，首次渲染直接使用对应时段的环境色和 LUT；之后时段切换使用 4／6／8 秒过渡。季节取存档的 `world.systems.season.name`，缺省为春季。这里使用 `tuning.lua` 的默认昼夜分配，尚未接入 `components/seasons.lua` 的季节段数调整。
 - `DstLightingRenderer` 在 LUT 加载完成后用 `createEffect` 读取 `packages/signals` 的 `clockstate.get()`、`seasonstate.get()`、`moonphasestate.get()`，自动追踪依赖并在微任务中合并变化；加载期间发生的变化也用于首次渲染。控制器不复制昼夜、季节或月相，`getPhase()`、`getSeason()` 直接读取 signal，只保留颜色、LUT 和计时等渐变数据。进度变化不会重启渐变；`dispose()` 释放 effect 并取消尚未执行的更新。
 - 世界时钟按现有 20 天周期在每次 60 帧结算时更新月相 signal。夜晚且月相为 `full` 时派生 `full_moon` 光照，实际昼夜阶段仍为 `night`，温度与牛的夜间行为保持夜晚规则。读档从 `world.elapsedSeconds` 恢复月相。
 - 将火把装备到手部后照亮角色附近。
 
-由于项目中的 DST 动画精灵多数使用不接受 Three.js 灯光的 `MeshBasicMaterial`，仅添加 `THREE.AmbientLight` 无法让角色和树木受光。当前 [`src/dstLocalLighting.ts`](../src/dstLocalLighting.ts) 先生成环境光与火把合成的世界 XZ 光照贴图，场景材质逐像素采样并在显示颜色空间乘色，随后把场景渲染到离屏纹理并统一执行 Colour Cube 调色。全屏调色阶段不再重复乘环境色，避免夜晚把局部照明压黑。多光源合成及 Lua 到 shader 的参数转换尚未还原，目前采用明确标注的估计规则。
+由于项目中的 DST 动画精灵多数使用不接受 Three.js 灯光的 `MeshBasicMaterial`，仅添加 `THREE.AmbientLight` 无法让角色和树木受光。当前 [`packages/display/src/localLighting.ts`](../packages/display/src/localLighting.ts) 先生成环境光与火把合成的世界 XZ 光照贴图，场景材质逐像素采样并在显示颜色空间乘色，随后把场景渲染到离屏纹理并统一执行 Colour Cube 调色。全屏调色阶段不再重复乘环境色，避免夜晚把局部照明压黑。多光源合成及 Lua 到 shader 的参数转换尚未还原，目前采用明确标注的估计规则。
 
 渲染入口位于：
 
@@ -253,7 +261,7 @@ DST 的整体灯光风格来自三类效果的组合：
 
 `packages/signals` 的 `createSanityState(initialValue, maximum)` 创建理智点数 signal；`src/playerStats.ts` 从存档恢复 `playerStats.sanity`，Wilson 上限为 200，旧存档缺省为 35。写入有限点数自动限制在 `[0, 200]`，`percent` 提供同一状态的只读比例视图。
 
-`DstLightingRenderer.create()` 的 `initialState.sanityPercent` 接受该只读视图。加载 LUT 后，滤镜订阅比例变化并通过 `peek()` 应用最新值，因此加载期间发生的理智变化也能正确初始化。后续变化同步更新分档调色强度、连续扭曲幅度和速度；渲染每帧仅推进时间与昼夜/季节渐变。滤镜不导入全局玩家状态，外部不再直接调用滤镜的理智 setter。
+`DstLightingRenderer.create()` 的 `initialState.sanityPercent` 接受该只读视图。加载 LUT 后，滤镜订阅比例变化并通过 `value` 应用最新值，因此加载期间发生的理智变化也能正确初始化。后续变化同步更新分档调色强度、连续扭曲幅度和速度；渲染每帧仅推进时间与昼夜/季节渐变。滤镜不导入全局玩家状态，外部不再直接调用滤镜的理智 setter。
 
 HUD 独立订阅理智点数，`c_setsanity(percent)` 只写入 signal。保存通过 `getPlayerStats()` 导出包含理智数值的快照，不序列化 signal；重载恢复数值后由滤镜订阅初始化画面。`DstLightingRenderer.dispose()` 取消订阅并释放 LUT、后处理与局部光照资源，`pagehide` 不释放滤镜资源或取消 HUD 订阅。
 
@@ -265,4 +273,4 @@ HUD 独立订阅理智点数，`c_setsanity(percent)` 只写入 signal。保存�
 
 [`src/main.ts`](../src/main.ts) 注入现有 `Sanity.sane` 只读 signal，由展示 effect 切换动画；阈值留在 `sanity` 组件中：Wilson 理智 ≤30/200 进入疯狂，≥35/200 恢复，中间区间保持前一状态。按游戏的 `dt` 推进动画，`dt = 0` 时保持当前帧，对应 `AnimateWhilePaused(false)`；切换到另一段动画从第 0 帧开始。读档后按组件的初始状态选择动画，不保存花纹播放时间。显式场景销毁移除画布、释放 effect 与画布资源，并注销推进任务。
 
-验证命令：`c_setsanity(0.1)` 显示红色花纹，`c_setsanity(0.16)` 保持花纹，`c_setsanity(0.175)` 恢复普通暗角。`c_setsanity(0.1); c_save()` 导出低理智存档，重载后重新显示花纹。`packages/ui/tests/sanity-filter.spec.ts` 验证原版红色像素位于边缘、中心透明、帧推进与停止、恢复和销毁，以及完整游戏的保存／重载；原有扭曲与调色测试继续单独覆盖后处理。
+验证命令：`c_setsanity(0.1)` 显示红色花纹，`c_setsanity(0.16)` 保持花纹，`c_setsanity(0.175)` 恢复普通暗角。`c_setsanity(0.1); c_save()` 导出低理智存档，重载后重新显示花纹。`tests/browser/sanity-filter.spec.ts` 验证原版红色像素位于边缘、中心透明、帧推进与停止、恢复和销毁，以及完整游戏的保存／重载；原有扭曲与调色测试继续单独覆盖后处理。

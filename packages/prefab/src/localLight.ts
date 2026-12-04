@@ -1,38 +1,58 @@
-import * as THREE from 'three';
-import { getLightOverride, setLightOverride } from '@dontstarve-web/animation/lightOverride';
+import { SpriteState, type ArchiveSpriteCommands, type LightJson } from '@dontstarve-web/display';
+import { PrefabInstance } from './prefabInstance';
 
-/** Renderer-independent light description; radius is in this scene's world units. */
-export interface PrefabLocalLight {
-  readonly radius: number;
-  readonly intensity: number;
-  readonly falloff: number;
-  readonly colour: readonly [number, number, number];
+/** inst.Light's settings; radius is in this scene's world units. Entities declare them on `instance.light`. */
+export type PrefabLocalLight = LightJson;
+
+/** Any entity a light can be parented to, whatever its display draws. */
+export type LightParent = PrefabInstance<ArchiveSpriteCommands, object>;
+
+/** A light-only entity and where it is parented. */
+export interface LightEntity {
+  readonly instance: PrefabInstance;
+  readonly parent: LightParent | undefined;
+  /** entity:SetParent(parent.entity); undefined leaves it parented nowhere, so it lights nothing. */
+  setParent(parent: LightParent | undefined): void;
+  /** inst:Remove(). */
+  remove(): void;
 }
 
-const LOCAL_LIGHT_KEY = 'dstPrefabLocalLight';
+let nextId = 0;
 
-/** Minimum material light, matching AnimState:SetLightOverride. No emitted light. */
-export const setPrefabLightOverride = setLightOverride;
-export const getPrefabLightOverride = getLightOverride;
-
-/** The entity origin is the light centre, independently of its billboard art. */
-export function setPrefabLocalLight(owner: THREE.Object3D, light: PrefabLocalLight | null): void {
-  if (light === null) delete owner.userData[LOCAL_LIGHT_KEY];
-  else owner.userData[LOCAL_LIGHT_KEY] = light;
-}
-
-export function getPrefabLocalLight(owner: THREE.Object3D): PrefabLocalLight | undefined {
-  return owner.userData[LOCAL_LIGHT_KEY] as PrefabLocalLight | undefined;
-}
-
-/** SpawnPrefab(light fx) + entity:SetParent(owner.entity). The returned remover is inst:Remove(). */
-export function attachPrefabLight(parent: THREE.Object3D, name: string, light: PrefabLocalLight): () => void {
-  const node = new THREE.Object3D();
-  node.name = name;
-  setPrefabLocalLight(node, light);
-  parent.add(node);
-  return () => {
-    setPrefabLocalLight(node, null);
-    node.removeFromParent();
+/**
+ * SpawnPrefab(light) + entity:SetParent(owner.entity), as torchfire's CreateLight, lanternlight and alterguardianhatlight:
+ * a non-persistent FX entity that declares only its light. It draws nothing of its own, so it has no display; its parent
+ * declares the light in a slot (`LightState.declare`) and the parent's display lists it at the parent's position while
+ * the parent is active.
+ */
+export function spawnLightEntity(prefab: string, parent?: LightParent): LightEntity {
+  const instance = new PrefabInstance(prefab, new SpriteState({ name: '' }));
+  instance.addTag('FX');
+  instance.persists = false;
+  const key = `${prefab}:${nextId++}`;
+  let current: LightParent | undefined;
+  const setParent = (next: LightParent | undefined) => {
+    if (next === current || instance.isRemoved) {
+      return;
+    }
+    current?.light.declare(key, undefined);
+    current = next;
+    current?.light.declare(key, instance.light.json);
+  };
+  setParent(parent);
+  return {
+    instance,
+    get parent() {
+      return current;
+    },
+    setParent,
+    remove: () => {
+      if (instance.isRemoved) {
+        return;
+      }
+      setParent(undefined);
+      instance.light.set(null);
+      instance.remove();
+    },
   };
 }

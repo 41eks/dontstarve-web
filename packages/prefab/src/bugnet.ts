@@ -1,35 +1,23 @@
-import { findImage, smallHash, type AnimElement, type ResolvedSprite } from '@dontstarve-web/animation/animationAssets';
-import { GROUND_ITEM_DEFINITIONS, GroundItemAssets } from './groundItems';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { Tool } from '../../componets/src/tool';
+import { AddFiniteUses, AddTool, AddWeapon, WILSON_ATTACK } from './handTool';
+import { handEquipmentVisual, skinArchive, type EquipmentVisualFactory } from './equipmentVisual';
+import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 
-export function configureBugNetEntity(entity: ItemEntity): void {
-  entity.components.finiteuses.setMaxUses(10); // TUNING.BUGNET_USES
-  entity.components.tool = entity.component('tool', () => {
-    const tool = new Tool(entity);
-    tool.SetAction('NET');
-    return tool;
-  });
+export const BUGNET_USES = 10; // tuning.lua BUGNET_USES
+const BUGNET_DAMAGE = WILSON_ATTACK * 0.125; // tuning.lua BUGNET_DAMAGE
+
+/** bugnet.lua fn. Equippable's onequip / onunequip draw swap_object (`bugnetVisual`). */
+export function configureBugNetEntity(inst: ItemEntity): void {
+  const weapon = AddWeapon(inst, BUGNET_DAMAGE, true);
+  weapon.attackwear = 3;
+  AddTool(inst, 'NET');
+  AddFiniteUses(inst, BUGNET_USES, 'NET');
 }
 
 export const BUGNET_ID = 'bugnet';
-// Leave room for the fleeing creature during pre + swing, including slow frames.
-type NetBuild = Awaited<ReturnType<GroundItemAssets['loadBuild']>>;
-export interface BugNetEquipment { readonly builds: readonly NetBuild[]; }
 
-export async function loadBugNetEquipment(assets: GroundItemAssets, skinId?: string): Promise<BugNetEquipment> {
-  const skinArchive = skinId ? GROUND_ITEM_DEFINITIONS.bugnet.skinArchives[skinId] : undefined;
-  if (skinId && !skinArchive) throw new Error(`Unknown bugnet skin: ${skinId}`);
-  const base = await assets.loadBuild('swap_bugnet.zip');
-  const skin = skinArchive ? await assets.loadBuild(skinArchive) : undefined;
-  return { builds: skin ? [skin, base] : [base] };
-}
-
-/** bugnet.lua replaces the player's swap_object with the swap_bugnet symbol. */
-export function resolveBugNetPlayerSprite(equipment: BugNetEquipment, element: AnimElement): ResolvedSprite[] {
-  for (const source of equipment.builds) {
-    const image = findImage(source.build, smallHash('swap_bugnet'), element.imageIndex);
-    if (image) return [{ element, image, materials: source.materials }];
-  }
-  return [];
-}
+/** bugnet.lua onequip: swap_bugnet, or the skin's, named on the owner's AnimState. */
+export const bugnetVisual: EquipmentVisualFactory = item => {
+  const skin = skinArchive('bugnet', GROUND_ITEM_DEFINITIONS.bugnet.skinArchives, item.skinId);
+  return handEquipmentVisual(item, [...(skin ? [skin] : []), 'swap_bugnet'], 'swap_bugnet');
+};

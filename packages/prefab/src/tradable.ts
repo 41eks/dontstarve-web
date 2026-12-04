@@ -1,8 +1,17 @@
+import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
+import { foods } from '../../componets/src/preparedfoods';
 import { Tradable } from '../../componets/src/tradable';
+import { TRINKET_IDS } from './trinkets';
 
 // tuning.lua GOLD_VALUES.MEAT
 const MEAT = 1;
+
+// tuning.lua GOLD_VALUES.TRINKETS, indexed by trinket number from 1; trinkets.lua pays 3 for the numbers past it.
+const TRINKET_GOLD = [
+  4, 6, 4, 5, 4, 5, 4, 8, 7, 2, 5, 8, 5, 3, 4, 4, 2, 6, 6, 7, 5, 4, 3, 8, 2, 9, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1,
+];
+const TRINKET_DEFAULT_GOLD = 3;
 
 /**
  * Every cataloged item whose Lua adds the tradable component, with its `goldvalue`. meats.lua common()
@@ -10,21 +19,88 @@ const MEAT = 1;
  * sets one. A trader refuses those (the pig king plays `unimpressed`) instead of not offering GIVE.
  */
 export const TRADABLE_GOLD_VALUES: Readonly<Record<string, number>> = {
-  goldnugget: 1, bird_egg: 1, pigskin: MEAT,
-  meat: MEAT, cookedmeat: MEAT, meat_dried: MEAT,
-  smallmeat: MEAT, cookedsmallmeat: MEAT, smallmeat_dried: MEAT,
-  drumstick: MEAT, drumstick_cooked: MEAT,
-  fishmeat_small: MEAT, fishmeat_small_cooked: MEAT, fishmeat_small_dried: MEAT,
-  fishmeat: MEAT, fishmeat_cooked: MEAT, fishmeat_dried: MEAT,
-  batwing: MEAT, batwing_cooked: MEAT, plantmeat: MEAT, plantmeat_cooked: MEAT,
-  batnose: MEAT, batnose_cooked: MEAT, mitegland: MEAT, mitegland_cooked: MEAT,
-  humanmeat_dried: MEAT, monstermeat_dried: MEAT,
-  monstermeat: 0, cookedmonstermeat: 0, humanmeat: 0, humanmeat_cooked: 0, barnacle: 0, barnacle_cooked: 0,
-  rottenegg: 0, acorn: 0, acorn_cooked: 0, heatrock: 0, moon_tree_blossom: 0, petals: 0, petals_evil: 0,
-  butterfly: 0, ash: 0, beefalowool: 0, butterflywings: 0, charcoal: 0, cutgrass: 0, cutstone: 0,
-  deerclops_eyeball: 0, dreadstone: 0, fireflies: 0, flint: 0, honey: 0, honeycomb: 0, rocks: 0, lightbulb: 0,
-  log: 0, moonbutterflywings: 0, moonrocknugget: 0, nitre: 0, record: 0, rope: 0, silk: 0, spidergland: 0,
-  thulecite: 0, thulecite_pieces: 0, twigs: 0,
+  goldnugget: 1,
+  bird_egg: 1,
+  pigskin: MEAT,
+  meat: MEAT,
+  cookedmeat: MEAT,
+  meat_dried: MEAT,
+  smallmeat: MEAT,
+  cookedsmallmeat: MEAT,
+  smallmeat_dried: MEAT,
+  drumstick: MEAT,
+  drumstick_cooked: MEAT,
+  pondfish: MEAT,
+  fishmeat_small: MEAT,
+  fishmeat_small_cooked: MEAT,
+  fishmeat_small_dried: MEAT,
+  fishmeat: MEAT,
+  fishmeat_cooked: MEAT,
+  fishmeat_dried: MEAT,
+  batwing: MEAT,
+  batwing_cooked: MEAT,
+  plantmeat: MEAT,
+  plantmeat_cooked: MEAT,
+  batnose: MEAT,
+  batnose_cooked: MEAT,
+  mitegland: MEAT,
+  mitegland_cooked: MEAT,
+  humanmeat_dried: MEAT,
+  monstermeat_dried: MEAT,
+  monstermeat: 0,
+  cookedmonstermeat: 0,
+  humanmeat: 0,
+  humanmeat_cooked: 0,
+  barnacle: 0,
+  barnacle_cooked: 0,
+  rottenegg: 0,
+  acorn: 0,
+  acorn_cooked: 0,
+  heatrock: 0,
+  moon_tree_blossom: 0,
+  petals: 0,
+  petals_evil: 0,
+  butterfly: 0,
+  ash: 0,
+  beefalowool: 0,
+  butterflywings: 0,
+  charcoal: 0,
+  cutgrass: 0,
+  cutstone: 0,
+  deerclops_eyeball: 0,
+  dreadstone: 0,
+  fireflies: 0,
+  flint: 0,
+  honey: 0,
+  honeycomb: 0,
+  rocks: 0,
+  lightbulb: 0,
+  log: 0,
+  moonbutterflywings: 0,
+  moonrocknugget: 0,
+  moonglass: 0,
+  nitre: 0,
+  record: 0,
+  rope: 0,
+  silk: 0,
+  spidergland: 0,
+  thulecite: 0,
+  thulecite_pieces: 0,
+  twigs: 0,
+  // staff.lua's common fn adds tradable to every staff.
+  yellowstaff: 0,
+  opalstaff: 0,
+  greenstaff: 0,
+  firestaff: 0,
+  telestaff: 0,
+  orangestaff: 0,
+  icestaff: 0,
+  // prefabs/preparedfoods.lua adds tradable without setting goldvalue.
+  ...Object.fromEntries(Object.keys(foods).map(id => [id, 0])),
+  // trinkets.lua MakeTrinket: goldvalue = TUNING.GOLD_VALUES.TRINKETS[num] or 3.
+  ...Object.fromEntries(
+    TRINKET_IDS.map(id => [id, TRINKET_GOLD[Number(id.slice('trinket_'.length)) - 1] ?? TRINKET_DEFAULT_GOLD]),
+  ),
 };
 
 export function hasTradableGoldValue(itemId: string): boolean {
@@ -33,9 +109,9 @@ export function hasTradableGoldValue(itemId: string): boolean {
 
 /** inst:AddComponent("tradable") with the item's goldvalue. */
 export function configureTradableEntity(entity: ItemEntity): void {
-  if (entity.components.tradable) return;
-  const tradable = new Tradable();
-  tradable.goldvalue = TRADABLE_GOLD_VALUES[entity.prefab] ?? 0;
-  entity.components.tradable = tradable;
+  if (entity.components.tradable) {
+    return;
+  }
+  addComponent(entity, 'tradable', Tradable).goldvalue = TRADABLE_GOLD_VALUES[entity.prefab] ?? 0;
   entity.addTag('tradable');
 }

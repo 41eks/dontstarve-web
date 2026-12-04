@@ -1,0 +1,399 @@
+import { InventorySlot } from './slots';
+import type { ItemEntity } from './entity';
+import { batch } from '../../signals/src';
+import type { EquipmentKind, InventoryItemSpec, InventoryStack } from './types';
+import type { Vector3 } from 'three';
+import type { ContainerInst } from '../../componets/src/container';
+import type { CreatureInventorySave, HeldEntityRecord } from '../../prefab/src/saveRecord';
+import type { EquipmentOwner } from '../../signals/src/equipment';
+
+/** inventory.lua's EQUIPSLOTS names, which OnSave keys equip by, for each equippable's equipslot. */
+export const LUA_EQUIPSLOTS: Readonly<Record<EquipmentKind, 'hands' | 'body' | 'head'>> = {
+  hand: 'hands',
+  body: 'body',
+  head: 'head',
+};
+
+/** The inventory SwapEquipment trades with: another creature's, or the player's. */
+export interface EquipmentInventory {
+  GetEquippedItem(eslot: EquipmentKind): ItemEntity | null;
+  /** inventory:Unequip(eslot): the item leaves the slot and is no longer held. */
+  Unequip(eslot: EquipmentKind): ItemEntity | null;
+  Equip(item: ItemEntity): boolean;
+  GiveItem(item: ItemEntity): boolean;
+}
+
+/** The creature whose inventory this is: its items' owner. */
+export interface CreatureInventoryInst {
+  readonly id: string;
+  hasTag(tag: string): boolean;
+  getPosition(): Vector3;
+  PushEvent(name: string, data?: unknown): void;
+  /** SpawnSaveRecord of an item, in the creature's world, for OnLoad. */
+  readonly worldServices?: { readonly restoreItem?: (record: HeldEntityRecord) => ItemEntity };
+  /** The creature as an equipped inst's callbacks see it: a slot of its AnimState for the item's art. */
+  OpenEquipmentView?: EquipmentOwner['OpenEquipmentView'];
+}
+
+/** inventory.lua's creature inventory, backed by authoritative inventory slots. */
+export class CreatureInventory {
+  private readonly slots: InventorySlot[];
+  private readonly inst: CreatureInventoryInst;
+  private readonly drop: (item: ItemEntity, position: Vector3) => void;
+  /** SpawnPrefab for onperishreplacement; without it a perished item stays in its slot. */
+  private readonly spawn?: (state: InventoryStack) => ItemEntity;
+  /** inventory.lua opencontainers: every inventory has it, so a creature that opens a container is tracked as the player is. */
+  readonly opencontainers = new Set<ContainerInst>();
+  /** inventory.lua equipslots: what Equip put on the creature, by equipslot. */
+  private readonly equipslots = new Map<EquipmentKind, ItemEntity>();
+  /** inventory.lua isloading: true while OnLoad equips the saved items. */
+  isloading = false;
+  constructor(
+    inst: CreatureInventoryInst,
+    maxslots: number,
+    drop: (item: ItemEntity, position: Vector3) => void,
+    itemSpecs: Readonly<Record<string, Pick<InventoryItemSpec, 'maxStack'>>> = {},
+    spawn?: (state: InventoryStack) => ItemEntity,
+  ) {
+    this.inst = inst;
+    this.drop = drop;
+    this.spawn = spawn;
+    this.slots = Array.from({ length: maxslots }, () => new InventorySlot(itemSpecs));
+  }
+  /** inventory.lua ApplyDamage: no creature that wears armor is ported, so nothing absorbs. */
+  ApplyDamage(damage: number): number {
+    return damage;
+  }
+  /** inventory.lua GetEquippedItem: `self.equipslots[eslot]`. */
+  GetEquippedItem(eslot: EquipmentKind): ItemEntity | null {
+    return this.equipslots.get(eslot) ?? null;
+  }
+  /**
+   * inventory.lua Equip: the item leaves the ground, the item it replaces goes into the inventory (dropped when it cannot),
+   * then equippable:Equip(inst) and `equip`. The heavy-lifting rule drops a heavy body item for a hand item and puts away
+   * the hand item for a heavy one. An item another holder still has, or a stack of more than one, is not equipped: what
+   * equips here (a trade, a swap, a load) holds one item that nothing owns.
+   */
+  Equip(item: ItemEntity): boolean {
+    const equippable = item.components.equippable;
+    if (
+      !equippable ||
+      item.isRemoved ||
+      equippable.IsRestricted() ||
+      item.components.inventoryitem.owner ||
+      item.components.stackable.count !== 1
+    ) {
+      return false;
+    }
+    const eslot = equippable.equipslot;
+    const olditem = this.equipslots.get(eslot);
+    if (eslot === 'hand') {
+      const heavyitem = this.GetEquippedItem('body');
+      if (heavyitem?.hasTag('heavy')) {
+        this.DropItem(heavyitem);
+      }
+    } else if (eslot === 'body' && item.hasTag('heavy')) {
+      const handitem = this.GetEquippedItem('hand');
+      if (handitem) {
+        if (handitem.components.inventoryitem.cangoincontainer) {
+          this.Unequip('hand');
+          this.GiveItem(handitem);
+        } else {
+          this.DropItem(handitem);
+        }
+      }
+    }
+    if (olditem === item) {
+      return false;
+    }
+    if (olditem) {
+      this.Unequip(eslot);
+      if (!olditem.components.inventoryitem.cangoincontainer) {
+        this.drop(olditem, this.inst.getPosition().clone());
+      } else {
+        this.GiveItem(olditem);
+      }
+    }
+    item.flush();
+    item.components.inventoryitem.OnPutInInventory(this.inst);
+    this.PutInEquipSlot(eslot, item);
+    equippable.Equip(this.inst);
+    this.inst.PushEvent('equip', { item, eslot });
+    return true;
+  }
+  /** The creature holds the equipped inst; inst:Remove() of it frees the slot. */
+  private PutInEquipSlot(eslot: EquipmentKind, item: ItemEntity): void {
+    this.equipslots.set(eslot, item);
+    item.components.inventoryitem.SetOwner(this.inst, {
+      address: { containerId: `creature:${this.inst.id}:equip`, slotKey: eslot },
+      changed: () => undefined,
+      remove: () => {
+        if (this.equipslots.get(eslot) !== item) {
+          return false;
+        }
+        this.Unequip(eslot);
+        item.destroy();
+        return true;
+      },
+      replace: () => false,
+    });
+  }
+  /** inventory.lua Unequip: equippable:Unequip(inst), the slot empties and `unequip` is pushed, also for an empty slot. */
+  Unequip(eslot: EquipmentKind): ItemEntity | null {
+    const item = this.equipslots.get(eslot) ?? null;
+    if (item) {
+      item.components.equippable?.Unequip(this.inst);
+      this.equipslots.delete(eslot);
+      item.components.inventoryitem.owner = null;
+    }
+    this.inst.PushEvent('unequip', { item, eslot });
+    return item;
+  }
+  /**
+   * inventory.lua SwapEquipment(other, eslot): each side's item in the slot is unequipped, then equipped by the other
+   * side (given to it when the other cannot wear it, as IsRestricted decides).
+   */
+  SwapEquipment(
+    other: { readonly components?: { readonly inventory?: EquipmentInventory } } | undefined,
+    eslot: EquipmentKind,
+  ): boolean {
+    const otherInventory = other?.components?.inventory;
+    if (!otherInventory) {
+      return false;
+    }
+    const mine = this.Unequip(eslot);
+    const theirs = otherInventory.Unequip(eslot);
+    if (mine) {
+      if (mine.components.equippable && !mine.components.equippable.IsRestricted()) {
+        otherInventory.Equip(mine);
+      } else {
+        otherInventory.GiveItem(mine);
+      }
+    }
+    if (theirs) {
+      if (theirs.components.equippable && !theirs.components.equippable.IsRestricted()) {
+        this.Equip(theirs);
+      } else {
+        this.GiveItem(theirs);
+      }
+    }
+    return true;
+  }
+  IsFull(): boolean {
+    return this.slots.every(slot => slot.getEntity() !== null);
+  }
+  GetItems(): ItemEntity[] {
+    return this.slots.flatMap(slot => slot.getEntity() ?? []);
+  }
+  /** inventory.lua GetItemInSlot: slots count from 1. */
+  GetItemInSlot(slot: number): ItemEntity | undefined {
+    return this.slots[slot - 1]?.getEntity() ?? undefined;
+  }
+  GiveItem(item: ItemEntity): boolean {
+    if (item.isRemoved || item.components.inventoryitem.owner) {
+      return false;
+    }
+    item.flush();
+    const stackLimit = this.slots[0]?.maxStack(item.prefab) ?? 1;
+    if (stackLimit > 1) {
+      for (const slot of this.slots) {
+        const current = slot.getEntity();
+        if (
+          !current ||
+          current.prefab !== item.prefab ||
+          current.skinId !== item.skinId ||
+          current.components.stackable.count >= stackLimit
+        ) {
+          continue;
+        }
+        current.flush();
+        const previous = current.components.stackable.count,
+          received = Math.min(stackLimit - previous, item.components.stackable.count);
+        const a = current.snapshot().freshnessPercent,
+          b = item.snapshot().freshnessPercent;
+        const consumed = received === item.components.stackable.count;
+        batch(() => {
+          if (a !== undefined && b !== undefined) {
+            current.setFreshnessPercent((a * previous + b * received) / (previous + received));
+          }
+          if (item.GetIsWet()) {
+            current.setWet(true);
+          }
+          current.components.stackable.count += received;
+          if (consumed) {
+            item.destroy();
+          } else {
+            item.components.stackable.count -= received;
+          }
+        });
+        if (consumed) {
+          return true;
+        }
+      }
+    }
+    const index = this.slots.findIndex(slot => slot.getEntity() === null);
+    if (index < 0) {
+      this.drop(item, this.inst.getPosition().clone());
+      return true;
+    }
+    item.flush();
+    this.PutInSlot(index, item);
+    return true;
+  }
+  private PutInSlot(index: number, item: ItemEntity): void {
+    const slot = this.slots[index];
+    // The creature itself is the item's owner; the slot is its inventory's.
+    item.components.inventoryitem.SetOwner(this.inst, {
+      address: { containerId: `creature:${this.inst.id}`, slotKey: String(index) },
+      changed: () => undefined,
+      remove: () => {
+        if (slot.getEntity() !== item) {
+          return false;
+        }
+        slot.setEntity(null);
+        item.components.inventoryitem.owner = null;
+        item.destroy();
+        return true;
+      },
+      replace: prefab => {
+        if (!this.spawn || slot.getEntity() !== item) {
+          return false;
+        }
+        const replacement = this.spawn({ itemId: prefab, count: item.components.stackable.count });
+        this.RemoveItem(item);
+        item.destroy();
+        this.PutInSlot(index, replacement);
+        return true;
+      },
+    });
+    slot.setEntity(item);
+    item.PushEvent('onputininventory', this.inst);
+  }
+  /** inventory.lua RemoveItem with wholestack: the item leaves its slot and stays valid. */
+  RemoveItem(item: ItemEntity): void {
+    const slot = this.slots.find(slot => slot.getEntity() === item);
+    if (!slot) {
+      return;
+    }
+    slot.setEntity(null);
+    item.components.inventoryitem.owner = null;
+  }
+  /** inventory.lua DropItem; an item already removed from its slot, as a failed shelf take leaves it, still drops. */
+  DropItem(item: ItemEntity): void {
+    item.flush();
+    const eslot = [...this.equipslots].find(([, equipped]) => equipped === item)?.[0];
+    if (eslot) {
+      this.Unequip(eslot);
+    }
+    this.RemoveItem(item);
+    this.drop(item, this.inst.getPosition().clone());
+  }
+  TransferInventory(receiver: { components: { inventory?: CreatureInventory } }): void {
+    const target = receiver.components.inventory;
+    if (!target) {
+      return;
+    }
+    for (const item of this.GetItems()) {
+      item.flush();
+      this.RemoveItem(item);
+      if (!target.GiveItem(item)) {
+        this.drop(item, this.inst.getPosition().clone());
+      }
+    }
+  }
+  /** inventory.lua DropEverything(ondeath, keepequip): the item slots, then (unless keepequip) the equipped items. */
+  DropEverything(_ondeath?: boolean, keepequip?: boolean): void {
+    const position = this.inst.getPosition().clone();
+    for (const item of this.GetItems()) {
+      item.flush();
+      this.RemoveItem(item);
+      this.drop(item, position);
+    }
+    if (!keepequip) {
+      for (const item of [...this.equipslots.values()]) {
+        this.DropItem(item);
+      }
+    }
+  }
+  /** The items' runtime stacks, as a held creature or machine carries its contents in its own stack. */
+  GetSnapshot(): InventoryStack[] {
+    return this.GetItems().map(item => {
+      item.flush();
+      return item.snapshot();
+    });
+  }
+  /** SpawnPrefab of each runtime stack a snapshot carried, given back to this inventory. */
+  LoadSnapshot(items: readonly InventoryStack[], spawn: (state: InventoryStack) => ItemEntity): void {
+    for (const state of items) {
+      this.GiveItem(spawn(state));
+    }
+  }
+  /**
+   * inventory.lua OnSave: each persisting item's GetSaveRecord under its one-based slot, and each equipped one under its
+   * EQUIPSLOTS name. An inventory that holds nothing saves nothing.
+   */
+  OnSave(): CreatureInventorySave | undefined {
+    const items: CreatureInventorySave['items'] = {};
+    this.slots.forEach((slot, index) => {
+      const item = slot.getEntity();
+      if (item && item.persists) {
+        items[String(index + 1)] = item.GetSaveRecord();
+      }
+    });
+    const equip: NonNullable<CreatureInventorySave['equip']> = {};
+    for (const [eslot, item] of this.equipslots) {
+      if (item.persists) {
+        item.flush();
+        equip[LUA_EQUIPSLOTS[eslot]] = item.GetSaveRecord();
+      }
+    }
+    if (Object.keys(equip).length) {
+      return { items, equip };
+    }
+    return Object.keys(items).length ? { items } : undefined;
+  }
+  /** inventory.lua OnLoad: SpawnSaveRecord of each item, then GiveItem(inst, slot); then each equipped one is Equip'd. */
+  OnLoad(data: Partial<CreatureInventorySave> | undefined): void {
+    const restore = this.inst.worldServices?.restoreItem;
+    const entries = Object.entries(data?.items ?? {});
+    const equipped = Object.entries(data?.equip ?? {});
+    if (!entries.length && !equipped.length) {
+      return;
+    }
+    if (!restore) {
+      throw new Error(`${this.inst.id} has no world to load its inventory in`);
+    }
+    this.isloading = true;
+    try {
+      for (const [slot, record] of entries) {
+        const index = Number(slot) - 1;
+        if (!Number.isSafeInteger(index) || !this.slots[index] || this.slots[index].getEntity()) {
+          throw new RangeError(`Invalid or occupied inventory slot ${slot} for ${record.prefab}`);
+        }
+        this.PutInSlot(index, restore(record));
+      }
+      for (const [equipslot, record] of equipped) {
+        const item = restore(record);
+        if (LUA_EQUIPSLOTS[item.components.equippable?.equipslot ?? 'hand'] !== equipslot || !this.Equip(item)) {
+          throw new RangeError(`${record.prefab} cannot be equipped in ${equipslot}`);
+        }
+      }
+    } finally {
+      this.isloading = false;
+    }
+  }
+  dispose(): void {
+    for (const [eslot, item] of [...this.equipslots]) {
+      this.Unequip(eslot);
+      item.destroy();
+    }
+    for (const slot of this.slots) {
+      const item = slot.getEntity();
+      slot.setEntity(null);
+      if (item) {
+        item.components.inventoryitem.owner = null;
+        item.destroy();
+      }
+    }
+  }
+}

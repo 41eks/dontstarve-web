@@ -1,7 +1,8 @@
+import { addComponent } from './components';
 import type { ItemEntity, InventoryItemSpec } from '@dontstarve-web/inventory';
-import { createGroundItemSprite, GROUND_ITEM_DISPLAY_SPECS } from './groundItems';
-import type { GroundItemFactory, GroundPrefabContext } from './groundPrefab';
+import { GROUND_ITEM_DISPLAY_SPECS } from './groundItems';
 import type { SoundEventPath } from './sound';
+import { Tradable } from '../../componets/src/tradable';
 
 export const RECORD_ID = 'record';
 
@@ -15,6 +16,7 @@ export const RECORD_SONGS: Readonly<Record<string, SoundEventPath>> = {
 };
 
 export function configureRecordEntity(entity: ItemEntity): void {
+  addComponent(entity, 'tradable', Tradable);
   entity.addTag('cattoy');
   entity.addTag('phonograph_record');
 }
@@ -27,11 +29,3 @@ export function isPhonographRecord(entity: Pick<ItemEntity, 'hasTag'>): boolean 
 export const RECORD_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> = {
   [RECORD_ID]: { ...GROUND_ITEM_DISPLAY_SPECS[RECORD_ID], maxStack: 1, configureEntity: configureRecordEntity },
 };
-
-export function createRecordGroundFactory(context: GroundPrefabContext): GroundItemFactory {
-  return {
-    itemIds: [RECORD_ID],
-    configureEntity: configureRecordEntity,
-    create: item => createGroundItemSprite(context.assets, RECORD_ID, item.skinId),
-  };
-}

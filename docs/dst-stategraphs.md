@@ -15,7 +15,7 @@
 | `terraform` | `shovel_pre → shovel_loop` 共用状态时钟，第 25 帧提交、移除 `busy` 并播放挖地声；队列完成后在 `idle` 播放 `shovel_pst` |
 | `dig_start` / `dig` | `shovel_pre → shovel_loop`；loop 第 15 帧移除 `predig`、播放挖掘声并提交；收尾动画留在 `idle` |
 | `bugnet_start` / `bugnet` | `bugnet_pre → bugnet`；第 10 帧提交、移除 `prenet` 并播放默认挖掘声 |
-| `eat` | 保留现有 `playEat()` 的单段视觉接口；完整 Lua 吃食状态尚未移植，库存食用走 `quickeat` |
+| `eat` | `EAT` 的 MEAT／`sloweat` 分支：停止移动，`eat_pre → eat`；第 6 帧吃食声、第 28 帧提交、第 30 帧移除 `busy`，第 70 帧或退出时停止 `eating` 声音；队列结束进入待机。喂食、灵魂、重物与 `queue_post_eat_state` 分支未移植 |
 | `quickeat` | 根据饮品选择 `quick_drink_pre → quick_drink` 或 `quick_eat_pre → quick_eat`；第 10 帧声音、第 12 帧提交并移除 `busy` |
 | `doshortaction` | `pickup → pickup_pst`；第 6 帧移除 `busy` 并提交，第 10 帧状态超时进入 `idle, true`；退出仅清理该状态自己的缓冲动作 |
 | `dolongaction` | `HARVEST` 的普通未骑乘分支：`build_pre → build_loop`，第 4 帧移除 `busy`，1 秒超时停止制作声、播放 `build_pst` 并提交；队列结束进入待机，退出清理自己尚未提交的动作及声音 |
@@ -32,7 +32,7 @@
 
 `StateGraphInstance` 支持进入参数、每次更新末尾的 `onupdate(inst, dt)`、状态时间线、状态超时和 `onexit(inst, nextState)`。`statemem` 在旧状态退出后、新状态进入前重置。同一时刻先处理超时，再处理时间线；状态切换会丢弃旧状态尚未执行的时间线、超时和更新回调。执行回调发生状态切换后，剩余时间交给新状态。
 
-动画完成由独立的引擎计时任务触发 `animover` / `animqueueover`，不占用状态的 `setTimeout()`。动画时钟不随状态切换清零；替换动画会取消旧任务，保留动画队列则保留其进度。事件处理器保留源 `AnimDone()` 检查，避免提前发送完成事件跳过动画。
+`packages/animation` 的 `AnimationPlayback` 拥有逻辑动画队列，通过注入的游戏时间任务调度发出 `animover` / `animqueueover`，SG 订阅这些事件，不再持有动画完成任务或推进队列。循环每轮发出 `animover`，有限队列结束发出 `animqueueover`；事件回调替换播放时丢弃旧队列，停止或移除会取消待完成事件。完成事件不占用状态的 `setTimeout()`，不依赖 visual 驻留。实际 sprite 由 animation 自行累计播放时间，display 订阅 sprite 信号应用 clip、播放速率和相机相对朝向，不回读 SG 时钟或逐帧回写 frame。逻辑动画时钟不随状态切换清零；替换动画会取消旧任务，保留动画队列则保留其进度。事件处理器保留源 `AnimDone()` 检查，避免提前发送完成事件跳过动画。
 
 `applicationStates` 单独列出浏览器现有的 `walk`、`run`、`jump`、`build`、半速 `pickup`。它们保留浏览器的简化实现；其中 `run` 与源状态同名，但尚未移植 Lua 的 `run_start/run/run_stop` 生命周期。浏览器输入仍记录动作期间请求的移动/制作状态，普通动作完成后恢复请求，保留收尾动画时在收尾结束后恢复。
 
@@ -55,18 +55,19 @@
 | `DIG` | 有 `predig` 时拒绝，否则根据 `digging` 选择 `dig` / `dig_start` |
 | `NET` | 无 `NET_tool` 的对象走 `doshortaction`；有该标签时按 `prenet/netting` 选择动作循环或前摇 |
 | `CASTSPELL` | 工具有 `veryquickcast` 时进入 `veryquickcastspell`，普通法杖进入 `castspell`；未实现的特殊工具分支拒绝 |
-| `EAT` | 检查源 `busy` 条件；当前已验证的库存食物仍进入 `quickeat` |
+| `EAT` | 检查源 `busy` 条件；`quickeat` 标签进 `quickeat`，`sloweat` 或 `edible.foodtype == MEAT` 且非 `fooddrink` 进 `eat`，其余进 `quickeat` |
+| `PLANTSOIL` | 普通角色进入 `dolongaction`，超时后执行 `farmplantable:Plant`；Quagmire 专属角色分支尚未移植 |
 | `PLANT` / `TERRAFORM` / `TILL` | 源 Lua 本身使用固定目标：`doshortaction` / `terraform` / `till_start` |
 | `READ` | `book`；`simplebook` 的 `cookbook_open` 与 `aspiring_bookworm` 的 `book_peruse` 尚未移植 |
 | `LIGHT` | `catchonfire`；装备的 `lighter` 与目标 `canlight` 标签在右键提供动作，提交时复核装备、目标及距离，再调用目标 `burnable:Ignite` |
 
 不再提供自定义 `RESKIN` 动作或基于 `isOneShot/crafting/isJumping` 的 `canStartAction()` 白名单。工作动作在源前摇标签移除后，可由新的显式请求直接回到动作循环；按住输入自动重复仍依赖尚未移植的控制器分支。
 
-普通法杖由 `SpellCastActionController` 从共享 `PlayerActionPicker` 的标签候选构造 `CASTSPELL`。真实 `ItemEntity` 作为 `invobject`，动作有效性核对原实体仍被持有且 `spellcaster.CanCast` 通过；执行时调用实体组件的 `CastSpell`，原始落点随动作保持。`castspell.onenter` 停止移动并禁用世界控制，声音与光色来自实际 `invobject.castsound/fxcolour`。第 13 帧播声，第 53 帧在 `PerformBufferedAction` 前释放光效取消所有权，避免最后一次耐久引起的卸装清掉已提交光效；第 69 帧恢复控制，退出状态也恢复控制。`isActionActive(bufferedAction)` 按动作引用核对归属，旧控制器不能取消替换动作。
+普通法杖的 `CASTSPELL` 由 `PlayerActionPicker` 按 `componentactions.lua` 的 EQUIPPED / POINT `spellcaster` 条目选择，`PlayerController` 构造 `BufferedAction`：真实 `ItemEntity` 作为 `invobject`，动作有效性核对原实体仍在手上；执行时 `actionfns.ts` 的 `CASTSPELL.fn` 先 `spellcaster.CanCast` 再 `CastSpell`，原始落点随动作保持。`castspell.onenter` 停止移动并禁用世界控制，声音与光色来自实际 `invobject.castsound/fxcolour`。第 13 帧播声，第 53 帧在 `PerformBufferedAction` 前释放光效取消所有权，避免最后一次耐久引起的卸装清掉已提交光效；第 69 帧恢复控制，退出状态也恢复控制。走近时由 locomotor 保存动作，到达时把同一个 `BufferedAction` 交给状态图。换下手持物时，只取消引用该物品的动作。
 
-库存书本由 `ReadActionController` 构造 `READ`：`invobject` 投影书本的 `def`、`swap_build`、`swap_prefix` 与皮肤 build，执行时调用玩家 `reader` 组件的 `Read`，再由 `book` 组件扣耐久与理智。`book` 进入时停止移动并生成 `book_fx`，动画结束后带着 `book_fx` 进入 `book2`；`book2` 覆盖书本符号、生成 `def.fx_under_prefab` 跟随 `swap_book_fx_under`，按 `layer_sound.frame` 安排命名层音效。第 19 帧翻页，第 50 帧分离 `book_fx`、播放 `castsound`、移除 `busy` 并 `PerformBufferedAction()`（返回值为假时 `book_fx` 收到 `fail_fx`），第 51 帧合书，第 52 帧再次移除 `busy`。退出时恢复 `player_actions_uniqueitem` 符号、移除未分离的特效，取消未到期的层音效或把正在播放的层音效降为一半音量。`performBufferedAction()` 现在返回执行结果，供该分支判断失败。
+点击库存书本时，应用层按 `inventory.lua` `UseItemFromInvTile` 调用 `PlayerController.GetInventoryItemAction()`：`PlayerActionPicker.GetInventoryActions()` 收集 `componentactions.lua` 的 `INVENTORY` 动作（`book` 对带 `reader` 标签的执行者给出 `READ`，`instrument` 给出 `PLAY`），`DoAction()` 把没有 target／pos 的动作直接缓冲到状态图。`invobject` 是书本实例本身，`def`、`swap_build`、`swap_prefix` 与 `GetSkinBuild()` 由 `configureBookEntity` 写在实例上；命中帧由共享的 `ACTIONS.READ.fn` 调用执行者 `reader` 组件的 `Read`（世界服务在组件构造时注入），再由 `book` 组件扣耐久与理智。`book` 进入时停止移动并生成 `book_fx`，动画结束后带着 `book_fx` 进入 `book2`；`book2` 覆盖书本符号、生成 `def.fx_under_prefab` 跟随 `swap_book_fx_under`，按 `layer_sound.frame` 安排命名层音效。第 19 帧翻页，第 50 帧分离 `book_fx`、播放 `castsound`、移除 `busy` 并 `PerformBufferedAction()`（返回值为假时 `book_fx` 收到 `fail_fx`），第 51 帧合书，第 52 帧再次移除 `busy`。退出时恢复 `player_actions_uniqueitem` 符号、移除未分离的特效，取消未到期的层音效或把正在播放的层音效降为一半音量。`performBufferedAction()` 现在返回执行结果，供该分支判断失败。
 
-帐篷睡觉使用 `SLEEPIN` → `tent`（无 `invobject` 的分支；带 `invobject` 的床卷 `bedroll` 未移植）。`SleepActionController` 提供场景左键候选（空闲且有耐久的 `sleepingbag`），走到 `SLEEPIN_REACH` 内后推入缓冲动作；`tent` 进入时停止移动，宿主 `sleep.failReason()` 检查白天、烧毁和饥饿（`IsNearDanger` 未移植），失败则清除动作回到 `idle` 并由 `sleep.announce()` 输出文字；通过后播放 `pickup`、`SetSleeperSleepState`（禁用控制器、收起物品栏）并设置 6 帧超时。超时再校验 `canCommit()`（帐篷空闲、非白天、未烧毁），失败时播放 `pickup_pst` 回到 `idle`；成功则执行缓冲动作（`bag.DoSleep(doer)`）、隐藏角色、加 `sleeping` 标签并移除 `busy`。`locomote` 事件在有床且带 `sleeping` 时调用 `bag.DoWakeUp()`，浏览器的 WASD 与点击地面把输入转成该事件；`sleepingbaguser:DoWakeUp()` 进入 `wakeup`（`busy`/`waking`，播放 `wakeup`，动画结束回 `idle`，退出恢复控制器与物品栏）。`tent` 的 `onexit` 在“睡着时被打断”时以 `nostatechange` 唤醒床，不再进入 `wakeup`。
+帐篷睡觉使用 `SLEEPIN` → `tent`（无 `invobject` 的分支；带 `invobject` 的床卷 `bedroll` 未移植）。`PlayerController` 按 `componentactions.lua` 的 `SCENE.sleepingbag` 提供候选（玩家、非失眠、床上无人），`actionfns.ts` 的 `SLEEPIN.validfn` 再要求床空闲、未烧毁且有耐久；`locomotor:PushAction` 走到到达距离内后推入缓冲动作；`tent` 进入时停止移动，按源 failreason 依次检查 `siestahut` 与白天是否相符、目标 `burnable:IsBurning()` 和 `hunger.current < CALORIES_MED`（洞穴与 `IsNearDanger` 未移植），失败则清除动作回到 `idle` 并 `sleep.say(ANNOUNCE_*)`（玩家 prefab 以 Wortox 台词输出）；通过后播放 `pickup`、`SetSleeperSleepState`（禁用控制器、`HUD.controls:HideCraftingAndInventory()`）并设置 6 帧超时。超时按源重新校验目标（有 `sleepingbag`、带 `tent`、无 `hassleeper`、昼夜相符、未燃烧），失败时播放 `pickup_pst` 回到 `idle`；成功则执行缓冲动作（`bag.DoSleep(doer.components.sleepingbaguser)`）、隐藏角色、加 `sleeping` 标签并移除 `busy`。`sleep` 宿主由玩家 prefab 实现：`sleepingbaguser` 在 `player_common.ts` 的 `MakePlayerCharacter` 中随实例创建（`player_common.lua` master_postinit），`sleep.sleepingbag` 即其 `bed`，实例移除时按 `OnDespawn` 以 `nostatechange` 唤醒床；`OnSleepIn`／`OnWakeUp` 的手持与鼠标物品暂存未移植。`locomote` 事件在有床且带 `sleeping` 时调用 `bag.DoWakeUp()`，浏览器的 WASD 与点击地面把输入转成该事件；`sleepingbaguser:DoWakeUp()` 进入 `wakeup`（`busy`/`waking`，播放 `wakeup`，动画结束回 `idle`，退出恢复控制器与物品栏）。`tent` 的 `onexit` 在“睡着时被打断”时以 `nostatechange` 唤醒床，不再进入 `wakeup`。
 
 ## 尚未移植的源分支
 
@@ -78,7 +79,7 @@
 - `book` / `book2` 的 `spellbook`、`aoetargeting`、`repeatcast`、`shadowmagic`、骑乘分支及 `ReturnActiveActionItem`。
 - `doshortaction` 的静默、海狸和按住动作分支；`castspell` 的完整 `staffcastfx` 网格、骑乘和额外目标特效；表情的额外特效、声音、镜头和装备回调；`item_in` 的跟随特效清理。
 
-验证使用 `pnpm --filter @dontstarve-web/stategraphs test`，覆盖代表性的提交、取消、跨状态动画保留和运行器回调顺序；实际动画/装备接线由 `packages/animation/tests` 的玩家与动作测试覆盖。
+验证使用 `pnpm test packages/stategraphs/tests`，覆盖动作选取、提交、取消、跨状态动画保留和运行器回调顺序。应用接线见 `tests/integration`。
 
 `HARVEST` 当前只接入 `SCENE.stewer` 的完成标签与普通 `dolongaction` 分支，不包含骑乘、`quagmire_fasthands` 的 `domediumaction`、高处动作、动作进度条或连续按住采收。锅组件负责配方产物和复位；应用只提供库存接收与预先准备的地面掉落服务。
 

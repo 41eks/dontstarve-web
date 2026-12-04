@@ -1,5 +1,11 @@
 :host {
-  --inventory-slot-layout-size: min(57.05px, calc(5.1493vw - 2.581px));
+  --hud-unit: min(100vw / 1280, 100vh / 720, 1.25px);
+
+  /*
+   * The inventory bar's on-screen slot (W = 68 at Inv's 0.6 under the proportional HUD scale) before the panels'
+   * 0.75 scale.
+   */
+  --inventory-slot-layout-size: calc(68 * 0.6 / 0.75 * var(--hud-unit));
 
   display: contents;
 }
@@ -14,21 +20,30 @@
 }
 
 .chest-panel {
+  --container-scale: 0.675;
+  --storage-slot-size: calc(var(--inventory-slot-layout-size) * 0.75 / var(--container-scale));
+
   position: fixed;
   z-index: 55;
-  top: var(--chest-panel-anchor-y, 50%);
-  left: var(--chest-panel-anchor-x, 50%);
+  left: calc(
+    var(--container-hud-anchor-x, 50%) + var(--container-hud-x, 0) * var(--container-hud-unit, var(--hud-unit))
+  );
+  top: calc(50% - var(--container-hud-y, 200) * var(--container-hud-unit, var(--hud-unit)));
   width: max-content;
   padding: 7px;
   border: 4px solid #21180f;
   border-radius: 8px;
   background: linear-gradient(145deg, #795b38, #40301f 72%);
-  box-shadow: 0 12px 36px rgb(0 0 0 / 58%), inset 0 0 0 2px #aa8151;
+  box-shadow:
+    0 12px 36px rgb(0 0 0 / 58%),
+    inset 0 0 0 2px #aa8151;
   color: #f4dfb6;
   filter: drop-shadow(2px 4px 2px rgb(0 0 0 / 45%));
   pointer-events: auto;
-  transform: translate(-50%, calc(-100% - 10px)) scale(0.75);
-  transform-origin: bottom center;
+  /* widget.pos places the animation origin, which may differ from the centre of its canvas. */
+  transform-origin: var(--chest-art-origin-x, 50%) var(--chest-art-origin-y, 50%);
+  transform: translate(calc(-1 * var(--chest-art-origin-x, 50%)), calc(-1 * var(--chest-art-origin-y, 50%)))
+    scale(var(--container-scale));
   user-select: none;
   -webkit-user-select: none;
 }
@@ -37,20 +52,11 @@
   display: none;
 }
 
-.chest-panel header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 5px;
-}
-
-.chest-panel h2 {
-  margin: 0;
-  color: inherit;
-  font: 700 16px/1.2 system-ui, sans-serif;
-}
-
 .chest-panel__close {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--inventory-slot-layout-size) * 0.25);
+  right: calc(var(--inventory-slot-layout-size) * 0.4);
   width: 24px;
   height: 24px;
   padding: 0;
@@ -59,7 +65,9 @@
   background: #9a7447;
   color: #24190f;
   cursor: pointer;
-  font: 700 18px/20px system-ui, sans-serif;
+  font:
+    700 18px/20px system-ui,
+    sans-serif;
 }
 
 .chest-panel__slots {
@@ -69,9 +77,10 @@
 }
 
 .animated-chest-panel {
-  transform: translate(-50%, calc(-100% - 10px)) scale(0.675);
-  width: calc(var(--chest-art-width, 5.75) * var(--inventory-slot-layout-size));
-  height: calc(var(--chest-art-height, 5.4) * var(--inventory-slot-layout-size));
+  --container-layout-unit: calc(var(--inventory-slot-layout-size) / 64);
+
+  width: calc(var(--chest-art-width, 368) * var(--container-layout-unit));
+  height: calc(var(--chest-art-height, 345.6) * var(--container-layout-unit));
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -87,81 +96,78 @@
   pointer-events: none;
 }
 
-.animated-chest-panel header {
-  position: absolute;
-  z-index: 2;
-  top: calc(var(--inventory-slot-layout-size) * 0.25);
-  right: calc(var(--inventory-slot-layout-size) * 0.4);
-  margin: 0;
-}
-
-.animated-chest-panel h2 {
-  display: none;
-}
-
 .animated-chest-panel .chest-panel__slots {
   position: absolute;
-  left: var(--chest-art-origin-x, 50%);
-  top: var(--chest-art-origin-y, 50%);
-  /* Keep slots at inventory-bar size within the panel's 90% scale. */
-  grid-template-columns: repeat(var(--storage-columns, 3), calc(var(--inventory-slot-layout-size) / 0.9));
-  gap: 0;
+  left: calc(var(--chest-art-origin-x, 50%) + var(--storage-offset-x, 0) * var(--container-layout-unit));
+  top: calc(var(--chest-art-origin-y, 50%) + var(--storage-offset-y, 0) * var(--container-layout-unit));
+  grid-template-columns: repeat(var(--storage-columns, 3), var(--storage-slot-size));
+  column-gap: var(--storage-column-gap, 0);
+  row-gap: var(--storage-row-gap, 0);
   transform: translate(-50%, -50%);
 }
 
-.animated-chest-panel.is-opening .chest-panel__slots,
-.animated-chest-panel.is-opening header,
-.animated-chest-panel.is-closing header {
+.animated-chest-panel.is-loading {
+  visibility: hidden;
+}
+
+.animated-chest-panel.is-opening:not(.backpack-panel) .chest-panel__slots,
+.animated-chest-panel.is-opening .chest-panel__close,
+.animated-chest-panel.is-closing .chest-panel__close {
   visibility: hidden;
 }
 
 .cook-pot-panel {
-  transform: translateY(-50%) scale(0.75);
-  transform-origin: left center;
+  --container-hud-x: 200;
+  --container-hud-y: 0;
+  --container-scale: 0.75;
 }
 
-.cook-pot-panel .chest-panel__slots {
-  grid-template-columns: var(--inventory-slot-layout-size);
+.cook-pot-panel:not(.has-slot-grid) .chest-panel__slots {
   row-gap: calc(var(--inventory-slot-layout-size) / 8);
 }
 
 .cook-pot-panel__cook {
+  --container-button-unit: calc(var(--inventory-slot-layout-size) / 64);
+
   position: absolute;
   left: var(--chest-art-origin-x, 50%);
-  top: calc(var(--chest-art-origin-y, 50%) + 145 / 64 * var(--inventory-slot-layout-size));
-  transform: translateX(-50%);
-  padding: 5px 16px;
+  top: calc(var(--chest-art-origin-y, 50%) + var(--container-button-y) * var(--container-button-unit));
+  width: max-content;
+  transform: translate(-50%, -50%);
+  padding: calc(6 * var(--container-button-unit)) calc(19 * var(--container-button-unit));
   border: 2px solid #251a10;
   border-radius: 5px;
   background: #9a7447;
   color: #f4dfb6;
-  font: 700 18px/1.2 system-ui, sans-serif;
+  font:
+    700 calc(21 * var(--container-button-unit)) / 1.2 system-ui,
+    sans-serif;
   cursor: pointer;
 }
 
-.cook-pot-panel__cook:disabled { opacity: 0.5; cursor: default; }
+.cook-pot-panel__cook:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .cook-pot-panel.is-opening .cook-pot-panel__cook,
-.cook-pot-panel.is-closing .cook-pot-panel__cook { visibility: hidden; }
+.cook-pot-panel.is-closing .cook-pot-panel__cook {
+  visibility: hidden;
+}
 
 .backpack-panel {
-  top: 50%;
-  left: auto;
-  right: 8px;
-  transform: translateY(-50%) scale(0.75);
-  transform-origin: right center;
+  /* controls.lua: widget.pos is in containerroot_side's units at the default HUD size (5). */
+  --default-hud-scale: 0.925;
+  --container-hud-scale: var(--default-hud-scale);
+  --container-hud-anchor-x: 100%;
+  --container-hud-unit: calc(var(--hud-unit) * var(--container-hud-scale));
+  /* ContainerWidget:SetScale(.6) applies around widget.pos to the art and slot positions. */
+  --container-scale: calc(var(--container-hud-scale) * 0.6);
+  --container-layout-unit: var(--hud-unit);
 }
 
-.backpack-panel .chest-panel__slots {
-  /* containers.lua: centres (-162, 114), (-87, 114), with 75px steps.
-     Source art uses 64px slots; compensate separately for panel scaling. */
-  left: calc(var(--chest-art-origin-x) - 124.5 / 64 * var(--inventory-slot-layout-size));
-  top: calc(var(--chest-art-origin-y) - 1.5 / 64 * var(--inventory-slot-layout-size));
-  grid-template-columns: repeat(2, var(--inventory-slot-layout-size));
-  gap: calc(11 / 64 * var(--inventory-slot-layout-size));
-}
-
-@media (max-width: 700px) {
-  :host {
-    --inventory-slot-layout-size: calc(5.1493vw - 1.018px);
+@supports (transform: scale(calc(1px / 1px))) {
+  .backpack-panel {
+    /* frontend.lua GetHUDScale also increases the scale on sufficiently large viewports. */
+    --container-hud-scale: calc(var(--default-hud-scale) * max(1, min(100vw / 1920px, 100vh / 1200px)));
   }
 }

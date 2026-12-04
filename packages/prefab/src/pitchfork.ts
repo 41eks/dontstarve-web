@@ -1,18 +1,16 @@
-import { findImage, smallHash, type AnimElement, type ResolvedSprite } from '@dontstarve-web/animation/animationAssets';
-import { GroundItemAssets, GROUND_ITEM_DEFINITIONS } from './groundItems';
+import { addComponent } from './components';
+import { handEquipmentVisual, skinArchive, type EquipmentVisualFactory } from './equipmentVisual';
+import { GROUND_ITEM_DEFINITIONS } from './groundItems';
+import { PlaySound } from './sound';
+import type { ItemEntity } from '@dontstarve-web/inventory';
+import { Terraformer } from '../../componets/src/terraformer';
+import { AddWeapon, GOLDENTOOLFACTOR, WILSON_ATTACK } from './handTool';
 
-type PitchforkBuild = Awaited<ReturnType<GroundItemAssets['loadBuild']>>;
+const PITCHFORK_DAMAGE = WILSON_ATTACK * 0.5; // tuning.lua PITCHFORK_DAMAGE
 
 export type PitchforkTool = 'pitchfork' | 'goldenpitchfork';
 export function isPitchforkTool(value: string): value is PitchforkTool {
   return value === 'pitchfork' || value === 'goldenpitchfork';
-}
-
-export interface PitchforkEquipment {
-  readonly tool: PitchforkTool;
-  /** Held symbol swapped over the player's `swap_object`, e.g. `swap_pitchfork`. */
-  readonly symbol: string;
-  readonly builds: readonly PitchforkBuild[];
 }
 
 const PITCHFORK_SWAP: Readonly<Record<PitchforkTool, { archive: string; symbol: string }>> = {
@@ -21,28 +19,32 @@ const PITCHFORK_SWAP: Readonly<Record<PitchforkTool, { archive: string; symbol: 
 };
 
 /** pitchfork.lua: held swap symbols are distinct from each tool's ground idle. */
-export async function loadPitchforkEquipment(
-  assets: GroundItemAssets,
-  tool: PitchforkTool,
-  skinId?: string,
-): Promise<PitchforkEquipment> {
-  const swap = PITCHFORK_SWAP[tool];
-  const skinArchive = skinId ? GROUND_ITEM_DEFINITIONS[tool].skinArchives[skinId] : undefined;
-  if (skinId && !skinArchive) throw new Error(`Unknown ${tool} skin: ${skinId}`);
-  const [base, skin] = await Promise.all([
-    assets.loadBuild(swap.archive),
-    skinArchive ? assets.loadBuild(skinArchive) : undefined,
-  ]);
-  return { tool, symbol: swap.symbol, builds: skin ? [skin, base] : [base] };
-}
+export const pitchforkVisual: EquipmentVisualFactory = item => {
+  const tool = item.prefab as PitchforkTool,
+    swap = PITCHFORK_SWAP[tool];
+  const skin = skinArchive(tool, GROUND_ITEM_DEFINITIONS[tool].skinArchives, item.skinId);
+  const visual = handEquipmentVisual(item, [...(skin ? [skin] : []), swap.archive], swap.symbol, [], false);
+  return {
+    ...visual,
+    onequip(owner) {
+      visual.onequip(owner);
+      if (item.prefab === 'goldenpitchfork') {
+        PlaySound('dontstarve/wilson/equip_item_gold');
+      }
+    },
+  };
+};
 
-export function resolvePitchforkPlayerSprite(equipment: PitchforkEquipment, element: AnimElement): ResolvedSprite[] {
-  const symbol = smallHash(equipment.symbol);
-  for (const source of equipment.builds) {
-    const image = findImage(source.build, symbol, element.imageIndex);
-    if (image) return [{ element, image, materials: source.materials }];
-    // Missing held frames in an explicitly overridden symbol mean hidden art.
-    if (source.build.symbols.has(symbol)) return [];
+/**
+ * pitchfork.lua common_fn, with golden's attackwear. Its finiteuses (PITCHFORK_USES, TERRAFORM consumption) is not
+ * ported: BufferedAction:Do's OnUsedAsItem does not wear the invobject for TERRAFORM yet.
+ */
+export function configurePitchforkEntity(inst: ItemEntity): void {
+  inst.addTag('sharp');
+  const weapon = AddWeapon(inst, PITCHFORK_DAMAGE, false);
+  const terraformer = addComponent(inst, 'terraformer', Terraformer);
+  terraformer.map = inst.worldServices?.map;
+  if (inst.prefab === 'goldenpitchfork') {
+    weapon.attackwear = 1 / GOLDENTOOLFACTOR;
   }
-  return [];
 }

@@ -1,185 +1,183 @@
-import * as THREE from 'three';
-import { loadAnim, loadBuild, loadSpriteSkinArchive, smallHash } from '@dontstarve-web/animation/animationAssets';
+import { definePrefabIds } from './prefabRegistration';
+import { addComponent, removeComponent } from './components';
+import { SpriteState } from '@dontstarve-web/display';
+import { createEffect, watchSignal, type GameTimeScheduler, type ReadonlySignal } from '@dontstarve-web/signals';
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import { AnimState } from '../../componets/src/animstate';
+import { Inspectable } from '../../componets/src/dragonflySignatures';
+import { Hauntable, HAUNT_INSTANT_REZ } from '../../componets/src/hauntable';
 import {
-  createSpriteFactory,
-  type AnimatedSpriteFactory,
-  type SpriteAnimationController,
-  SpriteController,
-} from '@dontstarve-web/animation/sprite';
-import { newEntityId } from './saveRecord';
-import { PlaySound, PreloadSounds, type SoundHandle } from './sound';
+  createMultiplayerPortalStateGraph,
+  type MultiplayerPortalSound,
+  type MultiplayerPortalStateInst,
+} from '../../stategraphs/src/SGmultiplayerportal';
+import { animationLengths } from './animationTimings';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import type { RezSource } from './player_common_extensions';
+import type { SoundEventPath } from './sound';
+import type { SoundEmitter } from './soundEmitter';
+import { TILE_SIZE } from './tile';
 
 export const PORTAL_ID = 'multiplayer_portal_moonrock' as const;
+export const PORTAL_FX_ID = 'multiplayer_portal_moonrock_fx' as const;
 
-const ANIM_ARCHIVE = 'portal_moonrock.zip';
-const BUILD_ARCHIVE = 'portal_moonrock.zip';
-const STONE_BUILD_ARCHIVE = 'portal_stone.zip';
+/** assets_moonrock / assets_fx: the portal_moonrock bank and build, with symbols from portal_stone. */
+const ASSETS = {
+  animationArchive: 'portal_moonrock.zip',
+  buildArchives: ['portal_moonrock.zip', 'portal_stone.zip'],
+  bank: 'portal_moonrock_dst',
+};
 
-// Symbols overridden from the portal_stone build (moonrock_common_postinit).
-const STONE_SYMBOLS = ['light', 'portalbg', 'spiralfx1'] as const;
+/** The portal_moonrock_dst clips SGmultiplayerportal plays, from the source anim.bin. */
+const PORTAL_ANIMATION_LENGTHS = animationLengths('portal_moonrock.zip');
 
-const JACOB_SOUND = 'dontstarve/common/together/spawn_vines/spawnportal_jacob' as const;
+/** multiplayer_portal.lua MOONROCK_SOUNDS; the keys it leaves nil are absent. */
+const MOONROCK_SOUNDS: Partial<Record<MultiplayerPortalSound, SoundEventPath>> = {
+  jacob: 'dontstarve/common/together/spawn_vines/spawnportal_jacob',
+  spawning_loop: 'dontstarve/common/together/spawn_vines/spawnportal_spawning',
+  shake: 'dontstarve/common/together/spawn_vines/spawnportal_shake',
+  open: 'dontstarve/common/together/spawn_vines/spawnportal_open',
+};
 
-// SGmultiplayerportal: Jacob at idle entry and frame 30. The source idle_loop
-// has 60 frames at 30fps, so every two-second animation cycle plays it twice.
-const JACOB_FRAME = 30;
-
-export interface PortalRecord {
-  id: string;
-  transform: { position: [number, number, number]; rotationY: number };
-  components: Record<string, never>;
+export interface PortalWorld {
+  scheduler: GameTimeScheduler;
+  /** GetPortalRez, which ms_onportalrez announces as it changes. */
+  portalRez?: ReadonlySignal<boolean>;
+  /** SpawnPrefab for the moonrock fx child. */
+  spawnPrefab(prefab: typeof PORTAL_FX_ID, position: ReadonlyVector3): PrefabInstance;
 }
 
-interface PortalEntity {
-  model: THREE.Group;
-  fxModel: THREE.Group;
-  jacobSound?: SoundHandle;
-}
+/**
+ * multiplayer_portal.lua MakePortal("multiplayer_portal_moonrock", ...) with moonrock_common_postinit and
+ * moonrock_master_postinit, outside a cave. The moontrader component, its reroll save data and moonportalkey proximity
+ * task, ms_newplayercharacterspawned and the construction portal are not ported.
+ */
+export class PortalInstance extends PrefabInstance implements MultiplayerPortalStateInst, RezSource {
+  readonly fx: PrefabInstance;
+  declare sg: ReturnType<typeof createMultiplayerPortalStateGraph>;
+  declare SoundEmitter: SoundEmitter;
+  /** inst.sounds = MOONROCK_SOUNDS (moonrock_master_postinit). */
+  readonly sounds = MOONROCK_SOUNDS;
+  /** inst.AnimState's playback: a clip ends after its source length in game time, whether or not its art is drawn. */
+  readonly animstate: AnimState;
 
-/** Sound events follow the sprite's actual playback, including its delta clamp. */
-class PortalController extends SpriteController {
-  onJacobFrame?: () => void;
+  constructor(world: PortalWorld, position: ReadonlyVector3) {
+    super(PORTAL_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
+    this.setPosition(position.x, 0, position.z);
+    this.AddSoundEmitter();
+    this.addTag('multiplayer_portal');
+    this.addTag('antlion_sinkhole_blocker');
+    this.deploySmartRadius = 2.5 * (TILE_SIZE / 4);
 
-  override update(dt: number): void {
-    const previousFrame = Math.floor(this.elapsed * this.animation.frameRate);
-    super.update(dt);
-    if (this.animationName !== 'idle_loop' || !this.loop) return;
-    const currentFrame = Math.floor(this.elapsed * this.animation.frameRate);
-    for (let frame = previousFrame + 1; frame <= currentFrame; frame++) {
-      const index = frame % this.animation.frames.length;
-      if (index === 0 || index === JACOB_FRAME) this.onJacobFrame?.();
+    // moonrock_common_postinit, outside a cave.
+    for (const symbol of ['light', 'portalbg', 'spiralfx1']) {
+      this.sprite.setSymbolOverride(symbol, 'portal_stone.zip', symbol);
     }
-  }
-}
+    this.sprite.setLightOverride(0.04);
+    for (const layer of ['eye', 'eyefx', 'FX_rays']) {
+      this.sprite.hideLayer(layer);
+    }
+    this.addTag('moonportal');
+    this.addTag('moontrader');
+    // inst.fx = SpawnPrefab("multiplayer_portal_moonrock_fx"); fx.entity:SetParent(inst.entity).
+    this.fx = world.spawnPrefab(PORTAL_FX_ID, position);
+    this.fx.entityParent = this;
 
-/** Hides the 'portal' layer (DST AnimState:Hide("portal") on the FX entity). */
-class PortalFxController extends SpriteController {
-  protected override isLayerVisible(layerHash: number): boolean {
-    return layerHash !== smallHash('portal');
-  }
-}
-
-export class PortalManager {
-  private mainFactory?: Promise<AnimatedSpriteFactory>;
-  private fxFactory?: Promise<AnimatedSpriteFactory>;
-  private readonly portals = new Set<PortalEntity>();
-  private readonly scene: THREE.Scene;
-  private readonly assetBaseUrl: string;
-  private disposed = false;
-
-  constructor(scene: THREE.Scene, assetBaseUrl: string) {
-    this.scene = scene;
-    this.assetBaseUrl = assetBaseUrl;
-  }
-
-  async spawn(position: THREE.Vector3, saved?: PortalRecord): Promise<THREE.Group> {
-    if (this.disposed) throw new Error('Portal manager has been disposed');
-    if (![position.x, position.y, position.z].every(Number.isFinite)) throw new RangeError('Invalid portal position');
-
-    const [mainFactory, fxFactory] = await Promise.all([
-      this.getMainFactory(),
-      this.getFxFactory(),
-      PreloadSounds(JACOB_SOUND),
-    ]);
-    if (this.disposed) throw new Error('Portal manager has been disposed');
-
-    const entityId = saved?.id ?? newEntityId();
-
-    // Main portal sprite with symbol overrides from portal_stone.
-    const model = mainFactory.create({
-      initialAnimation: 'idle_loop',
-      name: PORTAL_ID,
-      skinSymbols: [...STONE_SYMBOLS],
-    });
-    model.position.set(position.x, 0, position.z);
-    Object.assign(model.userData, { prefab: PORTAL_ID, entityId });
-
-    // FX child: same animations, hides 'portal' layer, overrides FX_ray1 from portal_stone.
-    const fxModel = fxFactory.create({
-      initialAnimation: 'idle_loop',
-      name: `${PORTAL_ID}_fx`,
-      skinSymbols: ['FX_ray1'],
-    });
-    fxModel.position.copy(model.position);
-    this.scene.add(fxModel);
-
-    const entity: PortalEntity = { model, fxModel };
-    const playJacob = () => {
-      entity.jacobSound?.stop();
-      entity.jacobSound = PlaySound(JACOB_SOUND, model.position);
-    };
-    (model.userData.animationController as PortalController).onJacobFrame = playJacob;
-    playJacob(); // Initial idle entry, after assets and sounds are ready.
-    this.portals.add(entity);
-    this.scene.add(model);
-    return model;
-  }
-
-  update(dt: number, cameraQuaternion: THREE.Quaternion): void {
-    for (const entity of this.portals) {
-      const { model, fxModel } = entity;
-      model.quaternion.copy(cameraQuaternion);
-      fxModel.quaternion.copy(cameraQuaternion);
-      fxModel.position.copy(model.position);
-
-      if (Number.isFinite(dt) && dt > 0) {
-        const controller = model.userData.animationController as SpriteAnimationController;
-        controller.update(dt);
-        const fxController = fxModel.userData.animationController as SpriteAnimationController;
-        fxController.update(dt);
+    this.animstate = new AnimState(world.scheduler, PORTAL_ANIMATION_LENGTHS, event => {
+      if (!this.isRemoved) {
+        this.sg.pushEvent(event);
       }
+    });
+    this.SetStateGraph(inst => createMultiplayerPortalStateGraph(inst, world.scheduler));
+    this.addTag('inspectable');
+    addComponent(this, 'inspectable', Inspectable);
+
+    // OnGetPortalRez(inst, GetPortalRez()) and its ms_onportalrez listener.
+    const cleanups: (() => void)[] = [];
+    if (world.portalRez) {
+      const portalRez = watchSignal(world.portalRez, stop => cleanups.push(stop));
+      cleanups.push(createEffect(() => OnGetPortalRez(this, world.scheduler, portalRez.get())));
     }
+    cleanups.push(this.ListenForEvent('rez_player', () => OnRezPlayer(this)));
+
+    // The stategraph and the clip it waits for sleep with the entity.
+    const status = watchSignal(this.status, stop => cleanups.push(stop));
+    cleanups.push(
+      createEffect(() => {
+        const value = status.get();
+        if (value === 'asleep') {
+          this.sg.pause();
+          this.animstate.pause();
+        } else if (value === 'active') {
+          this.animstate.resume();
+          this.sg.resume();
+        }
+      }),
+    );
+    this.onRemove(() => {
+      this.animstate.dispose();
+      cleanups.splice(0).forEach(stop => stop());
+    });
   }
 
-  get renderEntities() {
-    return [...this.portals].map(({ model }) => ({
-      object: model, footPosition: model.position, cameraDepth: 0,
-    }));
+  /** inst:IsValid(). */
+  override isValid(): boolean {
+    return !this.isRemoved;
   }
 
-  exportRecords(): PortalRecord[] {
-    return [...this.portals].map(({ model }) => ({
-      id: String(model.userData.entityId),
-      transform: { position: [model.position.x, 0, model.position.z], rotationY: 0 },
-      components: {} as Record<string, never>,
-    }));
-  }
-
-  dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
-    for (const entity of this.portals) {
-      (entity.model.userData.animationController as PortalController).onJacobFrame = undefined;
-      entity.jacobSound?.stop();
-      entity.model.removeFromParent();
-      entity.fxModel.removeFromParent();
-    }
-    this.portals.clear();
-    void this.mainFactory?.then((f) => f.dispose(), () => undefined);
-    void this.fxFactory?.then((f) => f.dispose(), () => undefined);
-  }
-
-  private getMainFactory(): Promise<AnimatedSpriteFactory> {
-    if (!this.mainFactory) {
-      this.mainFactory = Promise.all([
-        loadBuild(BUILD_ARCHIVE, this.assetBaseUrl),
-        loadAnim(ANIM_ARCHIVE, this.assetBaseUrl),
-        loadSpriteSkinArchive(STONE_BUILD_ARCHIVE, this.assetBaseUrl),
-      ]).then(([build, anim, skin]) => createSpriteFactory(build, anim, PortalController, skin));
-      void this.mainFactory.catch(() => { this.mainFactory = undefined; });
-    }
-    return this.mainFactory;
-  }
-
-  private getFxFactory(): Promise<AnimatedSpriteFactory> {
-    if (!this.fxFactory) {
-      this.fxFactory = Promise.all([
-        loadBuild(BUILD_ARCHIVE, this.assetBaseUrl),
-        loadAnim(ANIM_ARCHIVE, this.assetBaseUrl),
-        loadSpriteSkinArchive(STONE_BUILD_ARCHIVE, this.assetBaseUrl),
-      ]).then(([build, anim, skin]) => createSpriteFactory(build, anim, PortalFxController, skin));
-      void this.fxFactory.catch(() => { this.fxFactory = undefined; });
-    }
-    return this.fxFactory;
+  /** SGmultiplayerportal's PlayAnimation: inst.AnimState and inst.fx.AnimState; the logical clip's end is the animover. */
+  playAnimation(name: string): void {
+    this.animstate.PlayAnimation(name);
+    this.sprite.playOnce(name);
+    this.fx.sprite.playOnce(name);
   }
 }
+
+function OnRezPlayer(inst: PortalInstance): void {
+  if (!inst.sg.hasStateTag('construction')) {
+    inst.sg.goToState('spawn_pre');
+  }
+}
+
+function OnGetPortalRez(inst: PortalInstance, scheduler: GameTimeScheduler, portalrez: boolean): void {
+  if (portalrez) {
+    if (inst.components.hauntable) {
+      return;
+    }
+    addComponent(inst, 'hauntable', Hauntable, scheduler).SetHauntValue(HAUNT_INSTANT_REZ);
+    inst.addTag('resurrector');
+  } else if (inst.components.hauntable) {
+    removeComponent(inst, 'hauntable');
+    inst.removeTag('resurrector');
+  }
+}
+
+/** moonrockfxfn: the non-networked half drawn over the portal, never saved. */
+function createPortalFx(position: ReadonlyVector3): PrefabInstance {
+  const inst = new PrefabInstance(PORTAL_FX_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
+  inst.setPosition(position.x, 0, position.z);
+  inst.sprite.hideLayer('portal');
+  inst.sprite.setSymbolOverride('FX_ray1', 'portal_stone.zip', 'FX_ray1');
+  inst.sprite.setLightOverride(0.2);
+  inst.addTag('FX');
+  inst.persists = false;
+  return inst;
+}
+
+/** The moonrock Prefab multiplayer_portal.lua returns, and its fx. */
+export function portalPrefabs(
+  world: PortalWorld,
+): Readonly<
+  Record<typeof PORTAL_ID, PrefabEntityDefinition<PortalInstance>> &
+    Record<typeof PORTAL_FX_ID, PrefabEntityDefinition<PrefabInstance>>
+> {
+  return {
+    [PORTAL_ID]: { fn: position => new PortalInstance(world, position), assets: ASSETS, minimapIcon: 'portal_dst.png' },
+    [PORTAL_FX_ID]: { fn: createPortalFx, assets: ASSETS, targetable: false },
+  };
+}
+
+export const portalRegistration = {
+  create: portalPrefabs,
+  families: { portals: definePrefabIds([PORTAL_ID], true) },
+};

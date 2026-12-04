@@ -1,152 +1,389 @@
-import * as THREE from 'three';
-import {
-  findImage, smallHash, SpriteFrameRenderer, type Animation, type ResolvedSprite,
-} from '@dontstarve-web/animation/animationAssets';
-import { registerSpriteRenderGroup } from '@dontstarve-web/animation/renderOrder';
-import { GroundItemAssets, GROUND_ITEM_DEFINITIONS } from './groundItems';
-import { listenInventoryEvents } from './inventoryEvents';
-import type { GroundItemFactory, GroundPrefabContext } from './groundPrefab';
+import { SpriteState } from '@dontstarve-web/display';
+import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
+import { createRenderEffect, untrack } from '@dontstarve-web/signals';
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import { BernieBigBrain, BernieBrain, type BerniePlayer } from '../../brains/src/berniebrain';
+import { AnimState } from '../../componets/src/animstate';
+import { Inspectable } from '../../componets/src/inspectable';
+import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { Health } from '../../componets/src/health';
+import { Timer } from '../../componets/src/timer';
+import { createBernieStateGraph, type BernieStateInst } from '../../stategraphs/src/SGbernie';
+import { FRAMES } from '../../stategraphs/src/stategraph';
+import { animationTiming } from './animationTimings';
+import { addComponent } from './components';
+import { GROUND_ITEM_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
+import type { ItemPrefabWorld } from './groundPrefab';
+import { definePrefabIds } from './prefabRegistration';
+import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
+import type { EntityPersistData } from './saveRecord';
+import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
+
+export type { BerniePlayer } from '../../brains/src/berniebrain';
 
 export const BERNIE_ITEM_ID = 'bernie_inactive';
-export const BERNIE_BIG_SANITY_PERCENT = 30 / 200;
-export type BernieGroundForm = 'bernie_active' | 'bernie_big';
-type BernieAnimationForm = BernieGroundForm | typeof BERNIE_ITEM_ID;
+export const BERNIE_ACTIVE_ID = 'bernie_active';
+export const BERNIE_BIG_ID = 'bernie_big';
+export type BernieCreatureId = typeof BERNIE_ACTIVE_ID | typeof BERNIE_BIG_ID;
 
+/** AllPlayers and SpawnPrefab, supplied by the shared world manager. */
 export interface BernieWorld {
-  getSanityPercent(): number;
+  readonly scheduler: GameTimeScheduler;
+  getPlayers(): readonly BerniePlayer[];
+  spawnPrefab(prefab: BernieCreatureId, position: ReadonlyVector3, skinId?: string): PrefabInstance | undefined;
+  spawnInactive(position: ReadonlyVector3, skinId?: string): ItemEntity | undefined;
 }
 
-/** The application deliberately allows Wilson to activate Bernie too. */
-export function bernieGroundForm(sanityPercent: number): BernieGroundForm {
-  return sanityPercent < BERNIE_BIG_SANITY_PERCENT ? 'bernie_big' : 'bernie_active';
+const FORMS = {
+  [BERNIE_ACTIVE_ID]: {
+    bank: 'bernie',
+    archive: 'bernie.zip',
+    suffix: '_active',
+    health: 1000,
+    mass: 50,
+    radius: 0.25,
+    scale: 1,
+    tags: ['smallcreature', 'companion', 'soulless'],
+    clips: ['idle_loop', 'idle_loop_nodir', 'activate', 'deactivate'],
+  },
+  [BERNIE_BIG_ID]: {
+    bank: 'bernie_big',
+    archive: 'bernie_big.zip',
+    suffix: '_big',
+    health: 2000,
+    mass: 500,
+    radius: 0.65,
+    scale: 0.7,
+    tags: ['largecreature', 'companion', 'soulless', 'crazy', 'bigbernie'],
+    clips: ['idle_loop', 'idle_loop_nodir', 'activate', 'deactivate', 'deactivate_pst'],
+  },
+} as const;
+
+const CREATURE_IDS = [BERNIE_ACTIVE_ID, BERNIE_BIG_ID] as const;
+const REANIMATE_RANGE_SQ = (16 * WORLD_SCALE) ** 2;
+const TRANSFORM_COOLDOWN = 'transform_cd';
+
+/** bernie_common.lua isleadercrazy, for characters without Willow's Bernie skill modifiers. */
+function isleadercrazy(leader: BerniePlayer): boolean {
+  return leader.components.sanity?.IsCrazy() === true;
 }
 
-/** Preload both banks so a sanity change never removes or asynchronously swaps an entity. */
-export async function createBernieGroundSprite(assets: GroundItemAssets, world: BernieWorld, skinId?: string) {
-  const definition = GROUND_ITEM_DEFINITIONS[BERNIE_ITEM_ID];
-  const skinArchive = skinId === undefined ? undefined : definition.skinArchives[skinId];
-  if (skinId !== undefined && !skinArchive) throw new Error(`Unknown Bernie skin: ${skinId}`);
-  const [small, big, base, skin] = await Promise.all([
-    assets.loadAnimation('bernie.zip'), assets.loadAnimation('bernie_big.zip'),
-    assets.loadBuild('bernie_build.zip'), skinArchive ? assets.loadBuild(skinArchive) : undefined,
-  ]);
-  const findClip = (parsed: typeof small, bank: string, name = 'idle_loop'): Animation => {
-    const clip = parsed.animations.find(({ name: clipName, bankHash }) => clipName === name && bankHash === smallHash(bank));
-    if (!clip?.frames.length) throw new Error(`Missing Bernie animation ${bank}:${name}`);
-    return clip;
-  };
-  const animations = new Map<string, Animation>();
-  for (const [form, parsed, bank] of [
-    ['bernie_active', small, 'bernie'], ['bernie_big', big, 'bernie_big'],
-  ] as const) {
-    for (const name of ['idle_loop', 'idle_loop_nodir', 'activate']) {
-      animations.set(`${form}:${name}`, findClip(parsed, bank, name));
-    }
+function formSkin(skinId: string | undefined, from: string, to: string): string | undefined {
+  if (skinId === undefined) {
+    return undefined;
   }
-  for (const name of ['deactivate', 'deactivate_pst']) {
-    animations.set(`bernie_big:${name}`, findClip(big, 'bernie_big', name));
+  const base = skinId.replace('_shadow_build', '').replace('_lunar_build', '');
+  return (from && base.endsWith(from) ? base.slice(0, -from.length) : base) + to;
+}
+
+/** All three Lua transformations carry the old heading to the replacement. */
+function replaceBernie(inst: PrefabInstance, replacement: PrefabInstance): void {
+  replacement.setRotation(inst.transform.rotation);
+  inst.remove();
+}
+
+class BernieItem extends ItemEntity {
+  bernieWorld?: BernieWorld;
+  _activatetask?: EntityTask;
+}
+registerItemEntityClass(BERNIE_ITEM_ID, (...args) => new BernieItem(...args));
+
+/** bernie_inactive.lua tryreanimate: only a nearby, visible crazy player can wake a ground item. */
+function tryreanimate(inst: BernieItem): void {
+  const world = inst.bernieWorld;
+  const canReanimate = world
+    ?.getPlayers()
+    .some(
+      player =>
+        isleadercrazy(player) &&
+        player.IsVisible() &&
+        player.position.distanceToSquared(inst.position) < REANIMATE_RANGE_SQ,
+    );
+  if (!world || !canReanimate) {
+    return;
   }
-  animations.set(`${BERNIE_ITEM_ID}:inactive`, findClip(small, 'bernie', 'inactive'));
-  const model = new THREE.Group();
-  const visual = new THREE.Group();
-  visual.scale.set(0.02, -0.02, 0.02);
-  model.add(visual);
-  registerSpriteRenderGroup(model, visual);
-  Object.assign(model.userData, { billboard: true, itemId: BERNIE_ITEM_ID, skinId });
-  const renderer = new SpriteFrameRenderer(visual);
-  let form: BernieAnimationForm;
-  let clip: Animation;
-  let inInventory = false;
-  let elapsed = 0;
-  let previousFrame = -1;
-  const play = (next: BernieAnimationForm, name: string, time = 0) => {
-    const animation = animations.get(`${next}:${name}`);
-    if (!animation) throw new Error(`Missing Bernie animation ${next}:${name}`);
-    form = next;
-    clip = animation;
-    elapsed = time;
-    previousFrame = -1;
-    // bernie_big.lua keeps scale 0.7 throughout activate/deactivate, including
-    // the small pose in deactivate_pst. The growth is baked into the source art.
-    const scale = 0.02 * (form === 'bernie_big' ? 0.7 : 1);
-    visual.scale.set(scale, -scale, scale);
-    model.name = `GroundItem:${form}`;
-    Object.assign(model.userData, { prefab: form, animation: name });
-  };
-  const draw = () => {
-    const rawFrame = Math.floor(elapsed * clip.frameRate);
-    const frame = clip.name === 'idle_loop' ? rawFrame % clip.frames.length
-      : Math.min(rawFrame, clip.frames.length - 1);
-    if (frame === previousFrame) return;
-    const sprites = [...clip.frames[frame].elements]
-      .filter((element) => element.imageHash !== smallHash('bounding'))
-      .sort((a, b) => b.z - a.z).map((element) => {
-        for (const source of skin ? [skin, base] : [base]) {
-          const image = findImage(source.build, element.imageHash, element.imageIndex);
-          if (image) return { element, image, materials: source.materials };
+  const active = world.spawnPrefab(
+    BERNIE_ACTIVE_ID,
+    inst.position,
+    formSkin(inst.skinId, '', FORMS.bernie_active.suffix),
+  );
+  if (active) {
+    replaceBernie(inst, active);
+  }
+}
+
+function activate(inst: BernieItem): void {
+  if (!inst.IsAsleep() && !inst.inlimbo) {
+    inst._activatetask ??= inst.DoPeriodicTask(1, tryreanimate);
+  }
+}
+
+function deactivate(inst: BernieItem): void {
+  inst._activatetask?.Cancel();
+  inst._activatetask = undefined;
+}
+
+/** bernie_inactive.lua topocket, toground, OnEntitySleep and OnEntityWake. */
+export function bernieItemPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
+  const bernieWorld = world.bernieWorld;
+  return {
+    [BERNIE_ITEM_ID]: groundItemPrefab(BERNIE_ITEM_ID, world, {
+      configure: inst => {
+        if (!(inst instanceof BernieItem) || !bernieWorld) {
+          return;
         }
-        // The shared bank also contains allegiance FX placeholders (blob_body,
-        // etc.). DST leaves these undrawn when the selected build has no art.
-        return undefined;
-      }).filter((sprite): sprite is ResolvedSprite => sprite !== undefined);
-    renderer.show(sprites);
-    previousFrame = frame;
-  };
-  const update = (dt: number) => {
-    if (inInventory) return;
-    const desired = bernieGroundForm(world.getSanityPercent());
-    // Finish busy states before responding to another sanity change, as the
-    // Lua brains do. Re-read sanity on each update rather than queuing stale forms.
-    if (clip.name === 'idle_loop' && desired !== form) {
-      if (desired === 'bernie_big') play('bernie_big', 'activate');
-      else play('bernie_big', 'deactivate');
-    }
-    elapsed += Math.max(0, Math.min(dt, 0.1));
-    while (clip.name !== 'idle_loop') {
-      const duration = clip.name === 'idle_loop_nodir' ? 0.5 : clip.frames.length / clip.frameRate;
-      if (elapsed + 1e-8 < duration) break;
-      const remaining = Math.max(0, elapsed - duration);
-      switch (clip.name) {
-        case 'deactivate': play('bernie_big', 'deactivate_pst', remaining); break;
-        // SGberniebig goes inactive after the whole queue; the small prefab
-        // reanimates through SGbernie's activate before returning to idle.
-        case 'deactivate_pst': play('bernie_active', 'activate', remaining); break;
-        case 'activate': play(form, 'idle_loop_nodir', remaining); break;
-        // Both stategraphs switch facing at 0.5s and preserve animation time.
-        case 'idle_loop_nodir': play(form, 'idle_loop', elapsed); break;
-        default: throw new Error(`Unexpected Bernie animation ${clip.name}`);
-      }
-    }
-    draw();
-  };
-  try { play(bernieGroundForm(world.getSanityPercent()), 'idle_loop'); draw(); } catch (error) {
-    visual.traverse((object) => { if (object instanceof THREE.Mesh) object.geometry.dispose(); });
-    throw error;
-  }
-  const onGround = () => {
-    inInventory = false;
-    play(bernieGroundForm(world.getSanityPercent()), 'idle_loop');
-    draw();
-  };
-  const removeInventoryEvents = listenInventoryEvents(model, {
-    ondropped: onGround,
-    onload: onGround,
-    onputininventory: () => { inInventory = true; play(BERNIE_ITEM_ID, 'inactive'); draw(); },
-  });
-  return {
-    model, update,
-    dispose() {
-      removeInventoryEvents();
-      inInventory = true;
-      model.removeFromParent();
-      visual.traverse((object) => { if (object instanceof THREE.Mesh) object.geometry.dispose(); });
-    },
+        inst.bernieWorld = bernieWorld;
+        if (!inst.worldServices?.scheduler) {
+          inst.BindScheduler(bernieWorld.scheduler);
+        }
+        inst.OnEntitySleep = deactivate;
+        inst.OnEntityWake = activate;
+        inst.ListenForEvent('onputininventory', deactivate);
+        inst.ListenForEvent('ondropped', activate);
+      },
+    }),
   };
 }
 
-export function createBernieGroundFactory(context: GroundPrefabContext): GroundItemFactory {
+export class BernieInstance extends PrefabInstance implements BernieStateInst {
+  declare readonly prefab: BernieCreatureId;
+  declare readonly components: PrefabInstance['components'] & {
+    health: Health;
+    timer: Timer;
+    inspectable: Inspectable;
+  };
+  declare sg: ReturnType<typeof createBernieStateGraph>;
+  declare animstate: AnimState;
+  declare GoInactive: () => ItemEntity | undefined;
+
+  bernieleader?: BerniePlayer;
+  should_shrink?: boolean;
+  brainTask?: EntityTask;
+  readonly bernieWorld: BernieWorld;
+
+  constructor(prefab: BernieCreatureId, world: BernieWorld) {
+    super(prefab, new SpriteState({ name: 'idle_loop', billboard: true }));
+    this.bernieWorld = world;
+  }
+
+  // The stategraph reads game-time playback; the sprite independently presents the declared clip.
+  playAnimation(name: string, loop = false): void {
+    this.animstate.PlayAnimation(name, loop);
+  }
+  pushAnimation(name: string, loop = false): void {
+    this.animstate.PushAnimation(name, loop);
+  }
+  isCurrentAnimation(name: string): boolean {
+    return this.animstate.animation.value.name === name;
+  }
+  getCurrentAnimationLength(): number {
+    return this.animstate.length;
+  }
+  setAnimationTime(seconds: number): void {
+    const clip = animationTiming(FORMS[this.prefab].archive, this.animstate.animation.value.name);
+    this.animstate.SetTime(seconds);
+    this.sprite.setFrame(Math.floor(seconds * clip.frameRate) % clip.frames);
+  }
+  setInvincible(invincible: boolean): void {
+    this.components.health.SetInvincible(invincible);
+  }
+
+  getTime(): number {
+    return this.bernieWorld.scheduler.now;
+  }
+  random(): number {
+    return Math.random();
+  }
+  getPlayers(): readonly BerniePlayer[] {
+    return this.bernieWorld.getPlayers();
+  }
+  isleadercrazy(leader: BerniePlayer): boolean {
+    return isleadercrazy(leader);
+  }
+}
+
+class ActiveBernie extends BernieInstance {
+  declare GoBig: (leader: BerniePlayer) => BernieInstance | undefined;
+}
+
+class BigBernie extends BernieInstance {
+  declare onLeaderChanged: (leader: BerniePlayer) => void;
+}
+
+function bindAnimation(inst: BernieInstance): void {
+  const { archive, clips } = FORMS[inst.prefab];
+  const lengths = new Map(
+    clips.map(name => {
+      const { frames, frameRate } = animationTiming(archive, name);
+      return [name, frames / frameRate];
+    }),
+  );
+  const animstate = new AnimState(inst.bernieWorld.scheduler, lengths, event => inst.sg?.pushEvent(event));
+  inst.animstate = animstate;
+  let presented = animstate.animation.value;
+  const stop = createRenderEffect(() => {
+    const animation = animstate.animation.get();
+    if (animation !== presented) {
+      presented = animation;
+      untrack(() => inst.AnimState.PlayAnimation(animation.name, animation.loop));
+    }
+  });
+  inst.onRemove(() => {
+    stop();
+    animstate.dispose();
+  });
+}
+
+function tickBrain(inst: BernieInstance): void {
+  inst.brainTask = undefined;
+  const brain = inst.brain;
+  if (!brain || inst.isRemoved || inst.IsAsleep()) {
+    return;
+  }
+  brain.tick(inst.bernieWorld.scheduler.now);
+  if (!inst.isRemoved && !inst.IsAsleep() && inst.brain === brain) {
+    inst.brainTask = inst.DoTaskInTime(Math.max(brain.GetSleepTime() ?? 1, FRAMES), tickBrain);
+  }
+}
+
+function onCreatureWake(inst: BernieInstance): void {
+  // EntityWake enables the brain after the prefab callback.
+  inst.brainTask ??= inst.DoTaskInTime(0, tickBrain);
+}
+
+function onCreatureSleep(inst: BernieInstance): void {
+  inst.brainTask?.Cancel();
+  inst.brainTask = undefined;
+  releaseLeader(inst);
+}
+
+function goinactive(inst: BernieInstance): ItemEntity | undefined {
+  const skin = formSkin(inst.skinId, FORMS[inst.prefab].suffix, '');
+  const inactive = inst.bernieWorld.spawnInactive(inst.position, skin);
+  if (inactive) {
+    replaceBernie(inst, inactive);
+  }
+  return inactive;
+}
+
+/** A newly grown Bernie reserves its slot before the big brain's first leader search. */
+function gobig(inst: BernieInstance, leader: BerniePlayer): BernieInstance | undefined {
+  if (leader.bigbernies) {
+    return undefined;
+  }
+  const skin = formSkin(inst.skinId, FORMS.bernie_active.suffix, FORMS.bernie_big.suffix);
+  const big = inst.bernieWorld.spawnPrefab(BERNIE_BIG_ID, inst.position, skin);
+  if (!(big instanceof BigBernie)) {
+    return undefined;
+  }
+  (leader.bigbernies ??= new Set()).add(big);
+  big.components.health.SetPercent(inst.components.health.GetPercent());
+  big.onLeaderChanged(leader);
+  replaceBernie(inst, big);
+  return big;
+}
+
+function releaseLeader(inst: BernieInstance): void {
+  const leader = inst.bernieleader;
+  if (leader?.bigbernies?.delete(inst) && leader.bigbernies.size === 0) {
+    leader.bigbernies = undefined;
+  }
+  inst.bernieleader = undefined;
+}
+
+function onLeaderChanged(inst: BernieInstance, leader: BerniePlayer): void {
+  if (inst.bernieleader !== leader) {
+    releaseLeader(inst);
+    inst.bernieleader = leader;
+  }
+}
+
+/** Keep the project's existing health record. Health.OnLoad restores it before the prefab load callback. */
+function onsave(inst: BernieInstance, data: EntityPersistData): void {
+  const { currenthealth, maxhealth } = inst.components.health;
+  data.health = { current: currenthealth, maximum: maxhealth };
+}
+
+function onloadBig(inst: BernieInstance): void {
+  inst.sg.goToState('idle');
+}
+
+function configureCreature(inst: BernieInstance): void {
+  const form = FORMS[inst.prefab];
+  const world = inst.bernieWorld;
+  inst.BindScheduler(world.scheduler);
+  for (const tag of form.tags) {
+    inst.addTag(tag);
+  }
+  inst.setScale(form.scale);
+  addComponent(inst, 'health', Health, form.health).nofadeout = true;
+  addComponent(inst, 'inspectable', Inspectable);
+  addComponent(inst, 'timer', Timer, world.scheduler, [TRANSFORM_COOLDOWN]);
+  bindAnimation(inst);
+  inst.GoInactive = goinactive.bind(undefined, inst);
+  inst.OnSave = onsave;
+  inst.OnEntitySleep = onCreatureSleep;
+  inst.OnEntityWake = onCreatureWake;
+  inst.onRemove(() => inst.brain?.Stop());
+}
+
+function activefn(world: BernieWorld): BernieInstance {
+  const inst = new ActiveBernie(BERNIE_ACTIVE_ID, world);
+  configureCreature(inst);
+  inst.GoBig = gobig.bind(undefined, inst);
+  inst.SetStateGraph(entity => createBernieStateGraph(entity, false, world.scheduler));
+  inst.SetBrain(entity => new BernieBrain(entity, WORLD_SCALE));
+  return inst;
+}
+
+function bigfn(world: BernieWorld): BernieInstance {
+  const inst = new BigBernie(BERNIE_BIG_ID, world);
+  configureCreature(inst);
+  inst.onLeaderChanged = onLeaderChanged.bind(undefined, inst);
+  inst.OnLoad = onloadBig;
+  inst.OnRemoveEntity = releaseLeader;
+  inst.SetStateGraph(entity => createBernieStateGraph(entity, true, world.scheduler));
+  inst.SetBrain(entity => new BernieBigBrain(entity, WORLD_SCALE));
+  return inst;
+}
+
+function formSkins(prefab: BernieCreatureId): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(GROUND_ITEM_DEFINITIONS[BERNIE_ITEM_ID].skinArchives).map(([skin, archive]) => [
+      skin + FORMS[prefab].suffix,
+      archive,
+    ]),
+  );
+}
+
+export function bernieFormSkins(prefab: BernieCreatureId): readonly string[] {
+  return Object.keys(formSkins(prefab));
+}
+
+function creatureDefinition(
+  prefab: BernieCreatureId,
+  fn: () => BernieInstance,
+): PrefabEntityDefinition<BernieInstance> {
+  const { archive, bank, mass, radius } = FORMS[prefab];
   return {
-    itemIds: [BERNIE_ITEM_ID],
-    create: (item) => createBernieGroundSprite(context.assets, context.bernieWorld, item.skinId),
+    fn,
+    assets: { animationArchive: archive, buildArchives: ['bernie_build.zip'], bank },
+    skins: formSkins(prefab),
+    physics: { make: (inst, radius) => MakeCharacterPhysics(inst, mass, radius), radius },
+    minimapIcon: 'bernie.png',
   };
 }
+
+export function berniePrefabs(
+  world: BernieWorld,
+): Readonly<Record<BernieCreatureId, PrefabEntityDefinition<BernieInstance>>> {
+  return {
+    [BERNIE_ACTIVE_ID]: creatureDefinition(BERNIE_ACTIVE_ID, () => activefn(world)),
+    [BERNIE_BIG_ID]: creatureDefinition(BERNIE_BIG_ID, () => bigfn(world)),
+  };
+}
+
+export const bernieRegistration = {
+  create: berniePrefabs,
+  families: { bernies: definePrefabIds(CREATURE_IDS, true) },
+};

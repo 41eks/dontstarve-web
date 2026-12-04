@@ -1,0 +1,98 @@
+{
+  "firepit": [
+    "firepit_fanged",
+    "firepit_fangedp",
+    "firepit_firebird",
+    "firepit_hole",
+    "firepit_hole_alt",
+    "firepit_kiln",
+    "firepit_kiln_alt",
+    "firepit_lava",
+    "firepit_stonehenge",
+    "firepit_victorian"
+  ],
+  "icebox": [
+    "icebox_coffin",
+    "icebox_crystal",
+    "icebox_kitchen",
+    "icebox_porcelain",
+    "icebox_victorian"
+  ],
+  "cookpot": [
+    "cookpot_candy",
+    "cookpot_cauldron",
+    "cookpot_cauldronp",
+    "cookpot_clay",
+    "cookpot_kitchen",
+    "cookpot_planet",
+    "cookpot_survival",
+    "cookpot_tureen"
+  ],
+  "dragonflyfurnace": [
+    "dragonflyfurnace_adventure",
+    "dragonflyfurnace_antique",
+    "dragonflyfurnace_crystal"
+  ],
+  "bookstation": [
+    "bookstation_house"
+  ],
+  "campfire": [
+    "campfire_cabin"
+  ],
+  "saltbox": [
+    "saltbox_kitchen",
+    "saltbox_nautical",
+    "saltbox_shaker",
+    "saltbox_victorian"
+  ],
+  "nightlight": [
+    "nightmare_torch_relic"
+  ],
+  "rabbithouse": [
+    "rabbithouse_carrat",
+    "rabbithouse_hallowed",
+    "rabbithouse_yule"
+  ],
+  "mushroom_light": [
+    "mushroom_light_an",
+    "mushroom_light_cawnival",
+    "mushroom_light_hallowed",
+    "mushroom_light_tiffany"
+  ],
+  "sculptingtable": [
+    "sculptingtable_gothic",
+    "sculptingtable_swamp"
+  ],
+  "sewing_mannequin": [
+    "sewing_mannequin_an"
+  ],
+  "wood_chair": [
+    "wood_chair_cawnival",
+    "wood_chair_fantasy",
+    "wood_chair_hallowed",
+    "wood_chair_handmade",
+    "wood_chair_rose",
+    "wood_chair_western"
+  ],
+  "lightning_rod": [
+    "lightning_rod_adventure",
+    "lightning_rod_gothic",
+    "lightning_rod_nautical",
+    "lightning_rod_retro",
+    "lightning_rod_robot"
+  ],
+  "winterometer": [
+    "winterometer_circus",
+    "winterometer_mystical"
+  ],
+  "birdcage": [
+    "birdcage_adventure",
+    "birdcage_circus",
+    "birdcage_curly",
+    "birdcage_gothic",
+    "birdcage_gothicp",
+    "birdcage_ornamental",
+    "birdcage_pirate",
+    "birdcage_romantic"
+  ]
+}

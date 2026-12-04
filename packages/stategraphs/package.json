@@ -6,29 +6,33 @@
   "exports": {
     ".": "./src/index.ts",
     "./SGwilson": "./src/SGwilson.ts",
-    "./hammer": "./src/hammer.ts",
-    "./pickaxe": "./src/pickaxe.ts",
-    "./bugnet": "./src/bugnet.ts",
-    "./shovel": "./src/shovel.ts",
-    "./pitchfork": "./src/pitchfork.ts",
-    "./farm_hoe": "./src/farm_hoe.ts",
-    "./food": "./src/food.ts",
+    "./terraform": "./src/terraform.ts",
+    "./till": "./src/till.ts",
+    "./eat": "./src/eat.ts",
+    "./cook": "./src/cook.ts",
     "./pick": "./src/pick.ts",
     "./reskin_tool": "./src/reskin_tool.ts",
-    "./spellcaster": "./src/spellcaster.ts",
+    "./castspell": "./src/castspell.ts",
     "./pointerRaycaster": "./src/pointerRaycaster.ts",
     "./farmActions": "./src/farmActions.ts",
     "./actionContext": "./src/actionContext.ts",
     "./actionEvents": "./src/actionEvents.ts",
-    "./occupiable": "./src/occupiable.ts"
+    "./playercontroller": "./src/playercontroller.ts",
+    "./actionfns": "./src/actionfns.ts",
+    "./actions": "./src/actions.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dontstarve-web/animation": "workspace:*",
+    "@dontstarve-web/display": "workspace:*"
   },
   "devDependencies": {
     "typescript": "~6.0.2",
-    "@types/three": "^0.184.1"
+    "@types/three": "^0.184.1",
+    "vitest": "^5.0.1"
   },
   "peerDependencies": {
     "three": "^0.184.0"

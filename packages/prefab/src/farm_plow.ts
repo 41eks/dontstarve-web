@@ -1,600 +1,611 @@
-import type { ItemEntity, InventoryStack } from '@dontstarve-web/inventory';
-import type { FarmSoilTarget, PreparedSeedPlant, PreparedFarmTill, FarmActionWorld } from '@dontstarve-web/stategraphs/farmActions';
-import { bindActionCancellation } from '@dontstarve-web/stategraphs/actionEvents';
+import { definePrefabIds } from './prefabRegistration';
+import type { EntityEventData } from '../../componets/src/entityEvents';
 import * as THREE from 'three';
-import { ArchiveSpriteAssets, createArchiveSprite, type ArchiveSprite, type ArchiveSpriteDefinition } from '@dontstarve-web/animation/archiveSprite';
-import { BuildCursor } from './buildCursor';
-import { PointerRaycaster } from '@dontstarve-web/stategraphs/pointerRaycaster';
-import { newEntityId } from './saveRecord';
-import { snapToTileCenter, TILE_SIZE } from './tile';
-import { TurfMap, WORLD_TILES } from './turfMap';
-import { PlaySound, PreloadSounds, type SoundHandle } from './sound';
-import type { HammerTarget } from '@dontstarve-web/stategraphs/hammer';
-import type { ShovelTarget } from '@dontstarve-web/stategraphs/shovel';
-import type { WorldContext } from './worldContext';
-import { setPrefabLightOverride } from './localLight';
-import { FARM_PLANT_ART, VEGGIE_SEED_IDS } from './veggies';
-import { actionEntity } from './actionEntity';
+import type { ItemEntity } from '@dontstarve-web/inventory';
+import { SpriteState } from '@dontstarve-web/display';
+import type { ReadonlySignal, HandEquipment } from '@dontstarve-web/signals';
 import { Workable } from '../../componets/src/workable';
-import { performToolWork } from '../../stategraphs/src/componentactions';
+import { Deployable } from '../../componets/src/deployable';
+import { Timer } from '../../componets/src/timer';
+import { LootDropper } from '../../componets/src/lootdropper';
+import { Inspectable } from '../../componets/src/dragonflySignatures';
+import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import type { FarmPlantWorld } from '../../componets/src/farmplantable';
+import { addComponent } from './components';
+import { PrefabInstance, type EntityTask, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
+import type { EntityPersistData } from './saveRecord';
+import { PlaySound } from './sound';
+import { MakeObstaclePhysics } from './standardcomponents';
+import { snapToTileCenter, TILE_SIZE } from './tile';
+import { CanMouseThroughWithoutActions } from './mouseThrough';
+import { FARM_PLANT_ART } from './veggies';
+import type { WorldContext } from './worldContext';
 
 export const FARM_PLOW_ITEM_ID = 'farm_plow_item';
 export const FARM_PLOW_ID = 'farm_plow';
 export const PLANTED_SEED_ID = 'farm_plant_randomseed';
-/** farmplantable.plant: raw seeds sow randomseed; veggies.lua fn_seeds sows farm_plant_<name>. */
-const SEED_PLANTS: Readonly<Record<string, string>> = {
-  seeds: PLANTED_SEED_ID, ...Object.fromEntries(VEGGIE_SEED_IDS.map((id) => [id, `farm_plant_${id.slice(0, -'_seeds'.length)}`])),
-};
-export const SEED_ITEM_IDS: readonly string[] = Object.keys(SEED_PLANTS);
-interface PlantedSeedArt { animationArchive: string; buildArchives: string[]; bank: string; pre: string; idle: string }
+interface PlantedSeedArt {
+  animationArchive: string;
+  buildArchives: string[];
+  bank: string;
+  pre: string;
+  idle: string;
+}
 /** farm_plants.lua: randomseed plays sow → sow_idle; stage "seed" plays grow_seed → crop_seed over farm_soil's soil01. */
 const PLANTED_SEED_ART: Readonly<Record<string, PlantedSeedArt>> = {
-  [PLANTED_SEED_ID]: { animationArchive: 'farm_soil.zip', buildArchives: ['farm_soil.zip'], bank: 'farm_soil', pre: 'sow', idle: 'sow_idle' },
-  ...Object.fromEntries(Object.entries(FARM_PLANT_ART).map(([id, { bank, build }]) => [id, {
-    animationArchive: `${bank}.zip`, buildArchives: [`${build}.zip`, 'farm_soil.zip'], bank, pre: 'grow_seed', idle: 'crop_seed',
-  }])),
+  [PLANTED_SEED_ID]: {
+    animationArchive: 'farm_soil.zip',
+    buildArchives: ['farm_soil.zip'],
+    bank: 'farm_soil',
+    pre: 'sow',
+    idle: 'sow_idle',
+  },
+  ...Object.fromEntries(
+    Object.entries(FARM_PLANT_ART).map(([id, { bank, build }]) => [
+      id,
+      {
+        animationArchive: `${bank}.zip`,
+        buildArchives: [`${build}.zip`, 'farm_soil.zip'],
+        bank,
+        pre: 'grow_seed',
+        idle: 'crop_seed',
+      },
+    ]),
+  ),
 };
 export const PLANTED_SEED_IDS = Object.keys(PLANTED_SEED_ART);
+/** tuning.lua FARM_PLOW_USES. */
 export const FARM_PLOW_USES = 4;
+/** tuning.lua FARM_PLOW_DRILLING_DURATION: seg_time * 0.5. */
 export const FARM_PLOW_DRILLING_DURATION = 15;
 export const FARM_DECOR_IDS = ['farm_soil', 'farm_soil_debris'] as const;
-type FarmDecorId = typeof FARM_DECOR_IDS[number];
+export type FarmDecorId = (typeof FARM_DECOR_IDS)[number];
+/** The plow's record: its drilling timer, its deploy_item_save_record, and whether it is folding up. */
 export interface FarmPlowSaveState {
   phase: 'drill_pre' | 'drill_loop' | 'collapse';
   remainingSeconds: number;
   /** Lua deploy_item_save_record, captured after finiteuses:Use(1); null on depletion/debug spawn. */
-  deployItem: InventoryStack | null;
+  deployItem: import('./saveRecord').HeldEntityRecord | null;
 }
-export interface FarmSoilSaveState { broken: boolean; plowId?: string }
-export interface FarmDebrisSaveState { animation: 'f1' | 'f2' | 'f3' | 'f4' }
-export interface FarmPlowBlocker { position: Pick<THREE.Vector3, 'x' | 'z'>; tags?: readonly string[] }
-interface Plow extends FarmPlowSaveState {
-  id: string; sprite: ArchiveSprite; loopSound?: SoundHandle;
-  dirtTasks: { quad: number; remaining: number }[];
-  finished?: boolean;
-  returning?: boolean;
+/** farm_soil.lua OnSave: broken, and the plow it was dug by. */
+export interface FarmSoilSaveState {
+  broken: boolean;
+  plowId?: string;
 }
-interface Decor {
-  id: string; prefabId: FarmDecorId; sprite: ArchiveSprite;
-  broken: boolean; plowId?: string; animation: FarmDebrisSaveState['animation'];
+/** farm_soil_debris.lua onsave: anim. */
+const FARM_DEBRIS_ANIMATIONS = ['f1', 'f2', 'f3', 'f4'] as const;
+export interface FarmDebrisSaveState {
+  animation: (typeof FARM_DEBRIS_ANIMATIONS)[number];
 }
-const SCALE = TILE_SIZE / 4;
-const TILL_SPACING = 1.25 * SCALE;
-const TILL_IGNORE_BLOCKERS = new Set(['NOBLOCK', 'player', 'FX', 'INLIMBO', 'DECOR',
-  'walkableplatform', 'walkableperipheral', 'isdead', 'soil', 'merm']);
-const IGNORE_BLOCKERS = new Set(['NOBLOCK', 'locomotor', 'NOCLICK', 'FX', 'DECOR', 'player']);
+
+/** In scene units: map.lua's distances are in Lua units, a quarter tile each. */
+export const FARM_SCALE = TILE_SIZE / 4;
+/** tuning.lua FARM_TILL_SPACING. */
+export const FARM_TILL_SPACING = 1.25 * FARM_SCALE;
 const soilOverride = { soil01: { archive: 'farm_soil.zip', symbol: 'soil01' } };
-const DEBRIS_LOOT = [['twigs', 40], ['rocks', 25], ['flint', 20], ['nitre', 10], ['goldnugget', 5]] as const;
+/** farm_soil_debris.lua chance_loot. */
+const DEBRIS_LOOT = [
+  ['twigs', 40],
+  ['rocks', 25],
+  ['flint', 20],
+  ['nitre', 10],
+  ['goldnugget', 5],
+] as const;
+/** tuning.lua FARM_SOIL_DEBRIS_LOOT_CHANCE. */
+const DEBRIS_LOOT_CHANCE = 0.25;
 
-function spriteDefinition(archive: string, bank: string, animation: string): ArchiveSpriteDefinition {
-  const plow = archive === 'farm_plow.zip' || archive === 'farm_soil_debris.zip';
-  return { animationArchive: archive, buildArchives: plow ? [archive, 'farm_soil.zip'] : [archive],
-    bank, animation, loop: false, ...(plow ? { symbolOverrides: soilOverride } : {}) };
+/** TheWorld.Map's soil functions the farm prefabs call. */
+export interface FarmSoilMap {
+  /** map.lua CanTillSoilAtPoint(x, y, z, ignore_tile_type). */
+  CanTillSoilAtPoint(point: THREE.Vector3, ignoreTileType?: boolean): boolean;
+  /** map.lua CollapseSoilAtPoint. */
+  CollapseSoilAtPoint(point: THREE.Vector3): void;
+  /** terraformer:Terraform with turf FARMING_SOIL and plow = true. */
+  Terraform(point: THREE.Vector3): boolean;
+}
+export interface FarmWorld extends Partial<Pick<FarmPlantWorld, 'worldEvents'>> {
+  scheduler: GameTimeScheduler;
+  map: FarmSoilMap;
+  /** SpawnPrefab for the farm prefabs one another spawns. */
+  spawnPrefab(prefab: string, position: THREE.Vector3): PrefabInstance;
+  /** SpawnSaveRecord(deploy_item_save_record) at the position. */
+  spawnSaveRecord(position: THREE.Vector3, item: import('./saveRecord').HeldEntityRecord): void;
+  /** lootdropper:SpawnLootPrefab. */
+  spawnLoot?(itemId: string, position: THREE.Vector3): void;
+  fx?: WorldContext['fx'];
+  handEquipment?: ReadonlySignal<HandEquipment | null>;
+  random?: () => number;
 }
 
-/** farm_plow.lua's deployment, timer, terraform and fold-up lifecycle. */
-export class FarmPlowPlacement implements FarmActionWorld {
-  private readonly stopActionEvents: () => void;
-  private readonly assets: ArchiveSpriteAssets;
-  private readonly pointer: PointerRaycaster;
-  private readonly cursor: BuildCursor;
-  private readonly plows = new Map<string, Plow>();
-  private readonly decor = new Map<string, Decor>();
-  private readonly plantedSeeds = new Map<string, ArchiveSprite>();
-  private debrisLoot?: (itemId: string, position: THREE.Vector3) => Promise<void>;
-  private readonly effects = new Set<ArchiveSprite>();
-  private readonly pendingTiles = new Set<string>();
-  private preview?: ArchiveSprite;
-  private previewOutline?: ArchiveSprite;
-  private previewMaterials: THREE.Material[] = [];
-  private takeItem?: () => ItemEntity | undefined;
-  private previewVersion = 0;
-  private prepareRequest?: Promise<void>;
-  private disposed = false;
-  private readonly removeDigListener: () => void;
-  private readonly world: WorldContext;
-  private readonly turf: TurfMap;
-  private readonly returnItem: (position: THREE.Vector3, item: InventoryStack) => Promise<void>;
-  private readonly blockers: () => readonly FarmPlowBlocker[];
-  private readonly random: () => number;
-
-  constructor(world: WorldContext, turf: TurfMap, assetBaseUrl: string,
-    returnItem: (position: THREE.Vector3, item: InventoryStack) => Promise<void>,
-    blockers: () => readonly FarmPlowBlocker[] = () => [], random = Math.random) {
-    this.world = world; this.turf = turf; this.returnItem = returnItem; this.blockers = blockers; this.random = random;
-    this.stopActionEvents = bindActionCancellation(world, this, 'deploy', () => this.cancel());
-    this.assets = new ArchiveSpriteAssets(`${assetBaseUrl.replace(/\/$/, '')}/anim`, 'farm');
-    this.pointer = new PointerRaycaster(world);
-    this.cursor = new BuildCursor(world, this.pointer);
-    this.removeDigListener = turf.onDig((point) => {
-      for (const soil of [...this.decor.values()]) {
-        if (soil.prefabId === 'farm_soil' && this.tileKey(soil.sprite.model.position) === this.tileKey(point)) this.removeSoil(soil);
-      }
-    });
-    world.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown, true);
-    window.addEventListener('keydown', this.handleKeyDown);
+/** farm_plow main_fn's deploy_item_save_record and startup_task; folding is this port's fold-up before the item returns. */
+export class FarmPlowInstance extends PrefabInstance {
+  declare readonly components: PrefabInstance['components'] & { workable: Workable; timer: Timer };
+  deploy_item_save_record: import('./saveRecord').HeldEntityRecord | null = null;
+  startup_task?: EntityTask;
+  folding = false;
+  readonly world: FarmWorld;
+  constructor(world: FarmWorld) {
+    super(FARM_PLOW_ID, new SpriteState({ name: 'idle_place', billboard: true }));
+    this.world = world;
   }
+}
 
-  async prepare(): Promise<void> {
-    if (this.disposed) throw new Error('Farm plow has been disposed');
-    if (!this.prepareRequest) {
-      this.prepareRequest = Promise.all([
-        ...['farm_plow.zip', 'farm_soil.zip', 'farm_soil_debris.zip', 'smoke_puff_small.zip', 'structure_collapse_fx.zip', 'gridplacer.zip']
-          .flatMap((archive) => [this.assets.loadAnimation(archive), this.assets.loadBuild(archive)]),
-        PreloadSounds('farming/common/farm/plow/drill_pre', 'farming/common/farm/plow/LP',
-          'farming/common/farm/plow/collapse', 'farming/common/farm/plow/dirt_puff', 'dontstarve/common/destroy_smoke',
-          'dontstarve/common/plant'),
-      ]).then(() => undefined);
-      void this.prepareRequest.catch(() => { this.prepareRequest = undefined; });
+/** The plow a soil is dug by: any entity of the load, as OnLoadPostPass finds it by GUID. */
+type SoilPlow = NonNullable<ReturnType<NewEnts>>;
+
+/** farm_soil.lua: the plow SetPlowing listens to. */
+export class FarmSoilInstance extends PrefabInstance {
+  _plow?: SoilPlow;
+  /** _onremoveplow and _onfinishplowing, as their RemoveEventCallback. */
+  _plowListeners: (() => void)[] = [];
+}
+
+export class FarmDebrisInstance extends PrefabInstance {
+  declare readonly components: PrefabInstance['components'] & { workable: Workable; lootdropper: LootDropper };
+  animname: FarmDebrisSaveState['animation'];
+  readonly world: FarmWorld;
+  constructor(world: FarmWorld) {
+    super('farm_soil_debris', new SpriteState({ name: 'f1', billboard: true }));
+    this.world = world;
+    this.animname = FARM_DEBRIS_ANIMATIONS[Math.floor((world.random ?? Math.random)() * FARM_DEBRIS_ANIMATIONS.length)];
+  }
+}
+
+const random = (world: FarmWorld) => (world.random ?? Math.random)();
+const dirtPuff = (world: FarmWorld, position: THREE.Vector3) => world.fx?.spawn('dirt_puff', position);
+
+// farm_plow.lua
+
+function onhammered(inst: FarmPlowInstance): void {
+  const position = inst.position.clone();
+  inst.world.fx?.collapse?.('small', position);
+  if (inst.deploy_item_save_record) {
+    inst.world.spawnSaveRecord(position, structuredClone(inst.deploy_item_save_record));
+  }
+  inst.remove();
+}
+
+/**
+ * Finished. The source spawns the saved item at once and the item plays the fold-up; here the plow plays `collapse`
+ * itself and spawns the item when the clip ends, as the packed item has no animated ground display.
+ */
+function Finished(inst: FarmPlowInstance): void {
+  inst.SoundEmitter!.KillSound('loop');
+  if (inst.deploy_item_save_record !== null) {
+    Fold(inst);
+    inst.SoundEmitter!.PlaySound('farming/common/farm/plow/collapse');
+    dirtPuff(inst.world, inst.position.clone());
+    inst.SoundEmitter!.PlaySound('farming/common/farm/plow/dirt_puff');
+    inst.PushEvent('finishplowing');
+  } else {
+    inst.world.fx?.collapse?.('small', inst.position.clone());
+    inst.PushEvent('finishplowing');
+    inst.remove();
+  }
+}
+
+/** The fold-up: no hammering, `collapse`, then item_foldup_finished returns the saved item in the plow's place. */
+function Fold(inst: FarmPlowInstance): void {
+  inst.folding = true;
+  inst.components.workable.SetWorkable(false);
+  inst.sprite.playOnce('collapse', () => {
+    if (inst.isRemoved || !inst.deploy_item_save_record) {
+      return;
     }
-    await this.prepareRequest;
-  }
+    inst.world.spawnSaveRecord(inst.position.clone(), structuredClone(inst.deploy_item_save_record));
+    inst.remove();
+  });
+}
 
-  async begin(takeItem: () => ItemEntity | undefined): Promise<void> {
-    if (this.disposed) throw new Error('Farm plow has been disposed');
-    this.cancel();
-    this.world.actionEvents?.emit('action:begin', { owner: this, action: 'DEPLOY' });
-    const version = this.previewVersion;
-    this.takeItem = takeItem;
-    this.cursor.show('鼠标右键：布署', 'right');
-    try {
-      await this.prepare();
-      const preview = await this.create('farm_plow.zip', 'farm_plow', 'idle_place', 'FarmPlowPlacer');
-      const outline = await this.create('gridplacer.zip', 'gridplacer', 'anim', 'FarmPlowTileOutline');
-      if (version !== this.previewVersion || this.disposed) { preview.dispose(); outline.dispose(); return; }
-      for (const root of [preview.model, outline.model]) root.traverse((object) => {
-        if (!(object instanceof THREE.Mesh)) return;
-        const clone = (material: THREE.Material) => {
-          const copy = material.clone(); copy.opacity = 0.65; this.previewMaterials.push(copy); return copy;
-        };
-        object.material = Array.isArray(object.material) ? object.material.map(clone) : clone(object.material);
-      });
-      this.preview = preview;
-      this.previewOutline = outline;
-      outline.model.rotation.x = -Math.PI / 2;
-      outline.model.userData.billboard = false;
-      setPrefabLightOverride(outline.model, 1);
-      this.world.scene.add(preview.model, outline.model);
-      this.cursor.setPreview(preview.model, 0, (point) => this.center(point));
-      this.cursor.update();
-    } catch (error) { if (version === this.previewVersion) this.cancel(); throw error; }
-  }
-
-  cancel(): void {
-    this.previewVersion++;
-    this.takeItem = undefined;
-    this.cursor.hide();
-    this.preview?.dispose(); this.preview = undefined;
-    this.previewOutline?.dispose(); this.previewOutline = undefined;
-    for (const material of this.previewMaterials) material.dispose();
-    this.previewMaterials = [];
-  }
-
-  canDeploy(point: Pick<THREE.Vector3, 'x' | 'z'>): boolean {
-    const center = this.center(point), key = this.tileKey(center);
-    if (!this.turf.canPlow(point) || this.turf.getTileAtWorld(center) === WORLD_TILES.INVALID
-      || this.pendingTiles.has(key) || [...this.plows.values()].some((plow) => this.tileKey(plow.sprite.model.position) === key)) return false;
-    return !this.blockers().some(({ position, tags }) => !tags?.some((tag) => IGNORE_BLOCKERS.has(tag)) && this.tileKey(position) === key)
-      && ![...this.decor.values()].some((item) => !item.broken && this.tileKey(item.sprite.model.position) === key);
-  }
-
-  async deploy(point: THREE.Vector3, takeItem: () => ItemEntity | undefined): Promise<boolean> {
-    if (!this.canDeploy(point)) return false;
-    const center = this.center(point), key = this.tileKey(center);
-    const version = this.previewVersion;
-    this.pendingTiles.add(key);
-    let sprite: ArchiveSprite | undefined;
-    try {
-      await this.prepare();
-      sprite = await this.create('farm_plow.zip', 'farm_plow', 'idle_place', FARM_PLOW_ID);
-      if (this.disposed || version !== this.previewVersion || !this.turf.canPlow(center)) { sprite.dispose(); return false; }
-      // Recheck external blockers after asset loading, before spending the item.
-      if (this.blockers().some(({ position, tags }) => !tags?.some((tag) => IGNORE_BLOCKERS.has(tag)) && this.tileKey(position) === key)) {
-        sprite.dispose(); return false;
-      }
-      const item = takeItem();
-      if (!item) { sprite.dispose(); return false; }
-      if (item.prefab !== FARM_PLOW_ITEM_ID || item.isRemoved || item.components.inventoryitem.owner
-        || item.components.stackable.count !== 1) throw new Error('Deployment requires one detached farm_plow_item');
-      item.components.finiteuses.setMaxUses(FARM_PLOW_USES);
-      if (!item.components.finiteuses.use(1)) { sprite.dispose(); return false; }
-      const deployItem = item.isRemoved ? null : item.snapshot();
-      if (!item.isRemoved) item.remove();
-      this.addPlow(sprite, newEntityId(), center, { phase: 'drill_pre', remainingSeconds: FARM_PLOW_DRILLING_DURATION, deployItem });
-      this.cancel();
-      return true;
-    } catch (error) { sprite?.dispose(); throw error; }
-    finally { this.pendingTiles.delete(key); }
-  }
-
-  async spawn(point: THREE.Vector3, saved?: { id: string; state: FarmPlowSaveState }): Promise<THREE.Group> {
-    await this.prepare();
-    const sprite = await this.create('farm_plow.zip', 'farm_plow', 'idle_place', FARM_PLOW_ID);
-    if (this.disposed) { sprite.dispose(); throw new Error('Farm plow has been disposed'); }
-    this.addPlow(sprite, saved?.id ?? newEntityId(), this.center(point), saved?.state
-      ?? { phase: 'drill_pre', remainingSeconds: FARM_PLOW_DRILLING_DURATION, deployItem: null });
-    return sprite.model;
-  }
-
-  private addPlow(sprite: ArchiveSprite, id: string, position: THREE.Vector3, state: FarmPlowSaveState): void {
-    const plow: Plow = { ...state, deployItem: state.deployItem ? { ...state.deployItem } : null, id, sprite, dirtTasks: [] };
-    sprite.model.position.copy(position);
-    Object.assign(sprite.model.userData, { entityId: id, prefab: FARM_PLOW_ID, tags: ['scarytoprey'] });
-    this.plows.set(id, plow); this.world.scene.add(sprite.model);
-    const entity = actionEntity(sprite.model, FARM_PLOW_ID);
-    const workable = new Workable(entity);
-    entity.components.workable = workable;
-    workable.SetWorkAction('HAMMER');
-    workable.SetWorkLeft(1);
-    workable.SetWorkable(state.phase !== 'collapse');
-    workable.SetOnFinishCallback(() => {
-      if (this.plows.get(plow.id) !== plow || plow.phase === 'collapse') return;
-      plow.finished = false;
-      const position = plow.sprite.model.position.clone();
-      this.collapseEffect(position);
-      for (const soil of [...this.decor.values()]) if (soil.plowId === plow.id) this.removeSoil(soil);
-      if (plow.deployItem !== null) void this.returnSavedItem(plow);
-      else this.removePlow(plow);
-    });
-    if (state.phase === 'drill_loop') this.startDrilling(plow);
-    else if (state.phase === 'collapse') this.fold(plow);
-    else {
-      sprite.playOnce('drill_pre', () => this.startDrilling(plow));
-      PlaySound('farming/common/farm/plow/drill_pre', position);
+function OnTerraform(inst: FarmPlowInstance): void {
+  const { world } = inst,
+    center = tileCenter(inst.position);
+  const extents = TILE_SIZE * 0.9,
+    spawned: THREE.Vector3[] = [];
+  // math.random(FARM_PLOW_DRILLING_DEBRIS_MIN, FARM_PLOW_DRILLING_DEBRIS_MAX).
+  const count = 2 + Math.floor(random(world) * 3);
+  for (let i = 0; i < count; i++) {
+    const position = new THREE.Vector3(
+      center.x + random(world) * extents - extents / 2,
+      0,
+      center.z + random(world) * extents - extents / 2,
+    );
+    if (spawned.some(previous => previous.distanceToSquared(position) < FARM_SCALE ** 2)) {
+      continue;
     }
+    spawned.push(position);
+    world.map.CollapseSoilAtPoint(position);
+    world.spawnPrefab('farm_soil_debris', position);
   }
-
-  private startDrilling(plow: Plow): void {
-    if (!this.plows.has(plow.id) || plow.phase === 'collapse') return;
-    plow.phase = 'drill_loop'; plow.sprite.start('drill_loop');
-    plow.loopSound = PlaySound('farming/common/farm/plow/LP', plow.sprite.model.position);
-    plow.dirtTasks = [{ quad: 1, remaining: this.random() * 0.2 }, { quad: 2, remaining: 0.2 + this.random() * 0.3 },
-      { quad: 3, remaining: 1 + this.random() * 0.5 }, { quad: 4, remaining: 0.5 + this.random() * 0.3 }];
+  for (const [dx, dz] of [
+    [1, 1],
+    [-1, 1],
+    [1, -1],
+    [-1, -1],
+  ]) {
+    dirtPuff(
+      world,
+      new THREE.Vector3(
+        center.x + dx * (random(world) + 1) * FARM_SCALE,
+        0,
+        center.z + dz * (random(world) + 1) * FARM_SCALE,
+      ),
+    );
   }
+  Finished(inst);
+}
 
-  update(dt: number, cameraQuaternion: THREE.Quaternion): void {
-    if (this.disposed) return;
-    const step = Math.max(0, Math.min(dt, 0.1));
-    this.cursor.update();
-    if (this.previewOutline) {
-      this.previewOutline.model.visible = this.preview?.model.visible ?? false;
-      if (this.preview) this.previewOutline.model.position.copy(this.preview.model.position).setY(0.05);
-    }
-    if (this.preview?.model.visible) {
-      const valid = this.canDeploy(this.preview.model.position);
-      for (const material of this.previewMaterials) if (material instanceof THREE.MeshBasicMaterial) material.color.set(valid ? 0xffffff : 0xff5555);
-    }
-    for (const plow of [...this.plows.values()]) {
-      const drilling = plow.phase === 'drill_loop';
-      plow.sprite.model.quaternion.copy(cameraQuaternion); plow.sprite.update(step);
-      if (!drilling || plow.phase !== 'drill_loop') continue;
-      plow.remainingSeconds = Math.max(0, plow.remainingSeconds - step);
-      for (const task of plow.dirtTasks) {
-        task.remaining -= step;
-        if (task.remaining > 0) continue;
-        this.dirt(plow, task.quad);
-        const t = 1 - plow.remainingSeconds / FARM_PLOW_DRILLING_DURATION;
-        task.remaining += 1.5 + (0.2 - 1.5) * t + this.random() * 0.3;
-      }
-      if (plow.remainingSeconds < 1e-8) this.finish(plow);
-    }
-    for (const item of [...this.decor.values()]) {
-      if (item.plowId && !this.plows.has(item.plowId)) { this.removeSoil(item); continue; }
-      item.sprite.model.quaternion.copy(cameraQuaternion); item.sprite.update(step);
-    }
-    for (const effect of this.effects) { effect.model.quaternion.copy(cameraQuaternion); effect.update(step); }
-    for (const sprite of this.plantedSeeds.values()) { sprite.model.quaternion.copy(cameraQuaternion); sprite.update(step); }
+function dirt_anim(inst: FarmPlowInstance, quad: number, timer: number): void {
+  // The source plow is removed at Finished, which ends these tasks; this one stays to fold up.
+  if (inst.folding) {
+    return;
   }
-
-  get soilTargets(): readonly FarmSoilTarget[] {
-    return [...this.decor.values()].filter((soil) => this.isPlantableSoil(soil)).map((soil) => ({
-      id: soil.id, model: soil.sprite.model, position: soil.sprite.model.position,
-      isValid: () => this.isPlantableSoil(soil),
-    }));
+  const { world } = inst;
+  let x = 1 - random(world) ** 2,
+    z = 1 - random(world) ** 2;
+  x *= 2;
+  z *= 2;
+  if (quad === 1) {
+    x = -x;
+    z = -z;
+  } else if (quad === 2) {
+    z = -z;
+  } else if (quad === 3) {
+    x = -x;
   }
-
-  setDebrisLootHandler(handler: (itemId: string, position: THREE.Vector3) => Promise<void>): void {
-    this.debrisLoot = handler;
-  }
-
-  /** farm_soil_debris.lua: one successful DIG removes only that debris entity. */
-  get digTargets(): readonly ShovelTarget[] {
-    return [...this.decor.values()].filter(({ prefabId }) => prefabId === 'farm_soil_debris').map((item) => {
-      const position = item.sprite.model.position;
-      const isValid = () => !this.disposed && this.decor.get(item.id) === item
-        && this.turf.getTileAtWorld(position) === WORLD_TILES.FARMING_SOIL;
-      return { id: item.id, model: item.sprite.model, position, isValid, dig: () => {
-        if (!isValid()) return false;
-        const origin = position.clone();
-        this.decor.delete(item.id); item.sprite.dispose(); this.puff(origin);
-        // Base FARM_SOIL_DEBRIS_LOOT_CHANCE, without porting unrelated luck skills.
-        if (this.random() < 0.25 && this.debrisLoot) {
-          let roll = this.random() * 100;
-          const loot = DEBRIS_LOOT.find(([, weight]) => { roll -= weight; return roll < 0; })?.[0] ?? 'goldnugget';
-          void this.debrisLoot(loot, origin).catch((error: unknown) => {
-            if (!this.disposed) console.error('Unable to drop farm debris loot', error);
-          });
-        }
-        return true;
-      } };
-    });
-  }
-
-  /** map.lua: soil can be retilled; debris and planted crops still block the point. */
-  canTill(point: Pick<THREE.Vector3, 'x' | 'z'>): boolean {
-    if (this.disposed || this.turf.getTileAtWorld(point) !== WORLD_TILES.FARMING_SOIL) return false;
-    const distanceSq = (position: Pick<THREE.Vector3, 'x' | 'z'>) => (position.x - point.x) ** 2 + (position.z - point.z) ** 2;
-    const plantSpacing = 0.5 * SCALE + TILL_SPACING / 2; // plant SetDeploySmartRadius(0.5).
-    return ![...this.plows.values()].some(({ sprite }) => distanceSq(sprite.model.position) < TILL_SPACING ** 2)
-      && ![...this.decor.values()].some(({ prefabId, sprite }) => prefabId === 'farm_soil_debris'
-        && distanceSq(sprite.model.position) < TILL_SPACING ** 2)
-      && ![...this.plantedSeeds.values()].some(({ model }) => distanceSq(model.position) < plantSpacing ** 2)
-      && !this.blockers().some(({ position, tags }) => !tags?.some((tag) => TILL_IGNORE_BLOCKERS.has(tag))
-        && distanceSq(position) < (tags?.includes('farm_plant') ? plantSpacing : TILL_SPACING) ** 2);
-  }
-
-  /** Prepare before TILL's hit frame, then synchronously replace nearby soil. */
-  async prepareTill(point: THREE.Vector3): Promise<PreparedFarmTill | undefined> {
-    const position = point.clone().setY(0);
-    if (!this.canTill(position)) return undefined;
-    await this.prepare();
-    const sprite = await this.create('farm_soil.zip', 'farm_soil', 'till_idle', 'farm_soil');
-    let used = false;
-    return {
-      apply: () => {
-        if (used || !this.canTill(position)) return false;
-        used = true;
-        this.collapseSoil(position);
-        this.addDecor(sprite, { id: newEntityId(), prefabId: 'farm_soil', sprite, broken: false, animation: 'f1' });
-        sprite.model.position.copy(position);
-        sprite.playOnce('till_rise', () => sprite.playOnce('till_idle'));
-        return true;
-      },
-      dispose: () => { if (!used) { used = true; sprite.dispose(); } },
-    };
-  }
-
-  private isPlantableSoil(soil: Decor): boolean {
-    return !this.disposed && this.decor.get(soil.id) === soil && soil.prefabId === 'farm_soil'
-      && !soil.broken && !soil.plowId && this.turf.getTileAtWorld(soil.sprite.model.position) === WORLD_TILES.FARMING_SOIL;
-  }
-
-  /** Prepare art before the player's PLANT timeline; commit the seed and hole together. */
-  async prepareSeedPlant(id: string, seedItemId = 'seeds'): Promise<PreparedSeedPlant | undefined> {
-    const soil = this.decor.get(id), plantId = Object.hasOwn(SEED_PLANTS, seedItemId) ? SEED_PLANTS[seedItemId] : undefined;
-    if (!soil || !plantId || !this.isPlantableSoil(soil)) return undefined;
-    await this.prepare();
-    const art = PLANTED_SEED_ART[plantId];
-    const sprite = await this.createPlant(plantId, art.idle);
-    let used = false;
-    return {
-      apply: (takeSeed) => {
-        if (used || !this.isPlantableSoil(soil) || !takeSeed()) return false;
-        used = true;
-        const position = soil.sprite.model.position.clone();
-        this.decor.delete(soil.id); soil.sprite.dispose();
-        this.addPlantedSeed(sprite, newEntityId(), position, plantId);
-        sprite.playOnce(art.pre, () => sprite.start(art.idle));
-        PlaySound('dontstarve/common/plant', position);
-        return true;
-      },
-      dispose: () => { if (!used) { used = true; sprite.dispose(); } },
-    };
-  }
-
-  async spawnPlantedSeed(position: THREE.Vector3, id = newEntityId(), plantId = PLANTED_SEED_ID): Promise<THREE.Group> {
-    if (!Object.hasOwn(PLANTED_SEED_ART, plantId)) throw new Error(`Unknown planted seed ${plantId}`);
-    await this.prepare();
-    const art = PLANTED_SEED_ART[plantId];
-    const sprite = await this.createPlant(plantId, art.idle);
-    if (this.disposed) { sprite.dispose(); throw new Error('Farm plow has been disposed'); }
-    this.addPlantedSeed(sprite, id, position, plantId);
-    sprite.start(art.idle);
-    return sprite.model;
-  }
-
-  private addPlantedSeed(sprite: ArchiveSprite, id: string, position: THREE.Vector3, plantId: string): void {
-    sprite.model.position.copy(position).setY(0);
-    Object.assign(sprite.model.userData, { entityId: id, prefab: plantId, tags: ['plantedsoil', 'farm_plant', 'planted_seed'] });
-    this.plantedSeeds.set(id, sprite); this.world.scene.add(sprite.model);
-  }
-
-  exportPlantedSeedRecords() {
-    return [...this.plantedSeeds].map(([id, sprite]) => ({ prefabId: sprite.model.userData.prefab as string, record: {
-      id, transform: { position: sprite.model.position.toArray(), rotationY: 0 }, components: {},
-    } }));
-  }
-
-  private dirt(plow: Plow, quad: number): void {
-    let x = (1 - this.random() ** 2) * 2, z = (1 - this.random() ** 2) * 2;
-    if (quad === 1 || quad === 3) x = -x;
-    if (quad === 1 || quad === 2) z = -z;
-    if (x * x + z * z <= 0.75 ** 2) return;
-    const position = plow.sprite.model.position.clone().add(new THREE.Vector3(x * SCALE, 0, z * SCALE));
-    if (!this.turf.canPlant(position) || this.blockers().some((blocker) =>
-      !blocker.tags?.some((tag) => IGNORE_BLOCKERS.has(tag)) && Math.hypot(blocker.position.x - position.x, blocker.position.z - position.z) < SCALE)) return;
-    this.collapseSoil(position);
-    void this.spawnDecor('farm_soil', position, { broken: false, plowId: plow.id }, plow)
-      .catch((error: unknown) => { if (!this.disposed) console.error('Unable to create plowed soil', error); });
-  }
-
-  private finish(plow: Plow): void {
-    const center = plow.sprite.model.position;
-    if (this.turf.plow(center)) {
-      const positions: THREE.Vector3[] = [];
-      const count = 2 + Math.floor(this.random() * 3);
-      for (let i = 0; i < count; i++) {
-        const position = center.clone().add(new THREE.Vector3((this.random() - 0.5) * TILE_SIZE * 0.9, 0, (this.random() - 0.5) * TILE_SIZE * 0.9));
-        if (positions.some((previous) => previous.distanceToSquared(position) < SCALE ** 2)) continue;
-        positions.push(position); this.collapseSoil(position);
-        void this.spawnDecor('farm_soil_debris', position).catch((error: unknown) => { if (!this.disposed) console.error('Unable to create farm debris', error); });
-      }
-      for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-        this.puff(center.clone().add(new THREE.Vector3(dx * (1 + this.random()) * SCALE, 0, dz * (1 + this.random()) * SCALE)));
-      }
-    }
-    plow.finished = true;
-    for (const soil of this.decor.values()) if (soil.plowId === plow.id) soil.plowId = undefined;
-    plow.loopSound?.stop(); plow.loopSound = undefined;
-    if (plow.deployItem !== null) this.fold(plow);
-    else { this.collapseEffect(center); this.removePlow(plow); }
-  }
-
-  private fold(plow: Plow): void {
-    actionEntity(plow.sprite.model, FARM_PLOW_ID).components.workable?.SetWorkable(false);
-    plow.phase = 'collapse'; plow.remainingSeconds = 0;
-    plow.loopSound?.stop(); plow.loopSound = undefined;
-    this.puff(plow.sprite.model.position);
-    PlaySound('farming/common/farm/plow/collapse', plow.sprite.model.position);
-    PlaySound('farming/common/farm/plow/dirt_puff', plow.sprite.model.position);
-    plow.sprite.playOnce('collapse', () => {
-      void this.returnSavedItem(plow);
-    });
-  }
-
-  private async returnSavedItem(plow: Plow): Promise<void> {
-    if (!plow.deployItem || plow.returning || this.plows.get(plow.id) !== plow) return;
-    plow.returning = true;
-    plow.phase = 'collapse'; plow.remainingSeconds = 0;
-    plow.loopSound?.stop(); plow.loopSound = undefined;
-    try {
-      await this.returnItem(plow.sprite.model.position.clone(), { ...plow.deployItem });
-      if (this.plows.get(plow.id) === plow) this.removePlow(plow);
-    } catch (error) {
-      plow.returning = false;
-      if (!this.disposed) console.error('Unable to return farm plow item', error);
-    }
-  }
-
-  get hammerTargets(): readonly HammerTarget[] {
-    return [...this.plows.values()].filter((plow) => plow.phase !== 'collapse').map((plow) => ({
-      id: plow.id, entity: actionEntity(plow.sprite.model, FARM_PLOW_ID), model: plow.sprite.model, position: plow.sprite.model.position,
-      isValid: () => !this.disposed && this.plows.get(plow.id) === plow && plow.phase !== 'collapse',
-      playHit: () => {
-        if (this.plows.get(plow.id) !== plow || plow.phase === 'collapse') return;
-        performToolWork('HAMMER', actionEntity(plow.sprite.model, FARM_PLOW_ID), {});
-      },
-    }));
-  }
-
-  async spawnDecor(prefabId: FarmDecorId, position: THREE.Vector3,
-    saved?: FarmSoilSaveState | FarmDebrisSaveState, owner?: Plow, id = newEntityId()): Promise<THREE.Group> {
-    await this.prepare();
-    const animation = saved && 'animation' in saved ? saved.animation : `f${1 + Math.floor(this.random() * 4)}` as FarmDebrisSaveState['animation'];
-    const broken = saved && 'broken' in saved ? saved.broken : false;
-    const clip = prefabId === 'farm_soil' ? broken ? 'collapse_idle' : 'till_idle' : animation;
-    const sprite = await this.create(`${prefabId}.zip`, prefabId, clip, prefabId);
-    if (this.disposed || owner?.finished === false) { sprite.dispose(); return sprite.model; }
-    sprite.model.position.copy(position).setY(0);
-    const item: Decor = { id, prefabId, sprite, broken, animation,
-      ...(saved && 'plowId' in saved && owner?.finished !== true ? { plowId: saved.plowId } : {}) };
-    this.addDecor(sprite, item);
-    if (!saved || owner) sprite.playOnce(prefabId === 'farm_soil' ? 'till_rise' : `${animation}_pre`, () => sprite.playOnce(clip));
-    return sprite.model;
-  }
-
-  private addDecor(sprite: ArchiveSprite, item: Decor): void {
-    Object.assign(sprite.model.userData, { entityId: item.id, prefab: item.prefabId,
-      tags: [item.prefabId === 'farm_soil' ? 'soil' : 'farm_debris'] });
-    this.decor.set(item.id, item); this.world.scene.add(sprite.model);
-  }
-
-  private collapseSoil(position: THREE.Vector3): void {
-    for (const soil of [...this.decor.values()]) {
-      if (soil.prefabId !== 'farm_soil') continue;
-      const distance = soil.sprite.model.position.distanceTo(position);
-      if (distance < SCALE * 1.25 * 0.5) this.removeSoil(soil);
-      else if (distance < SCALE * 1.25 && !soil.broken) {
-        soil.broken = true;
-        soil.sprite.playOnce('collapse', () => soil.sprite.playOnce('collapse_idle'));
+  if (x * x + z * z > 0.75 * 0.75) {
+    const position = inst.position.clone().add(new THREE.Vector3(x * FARM_SCALE, 0, z * FARM_SCALE));
+    if (world.map.CanTillSoilAtPoint(position, true)) {
+      world.map.CollapseSoilAtPoint(position);
+      const soil = world.spawnPrefab('farm_soil', position);
+      if (soil instanceof FarmSoilInstance) {
+        SetPlowing(soil, inst);
       }
     }
   }
+  const t = Math.min(1, timer / FARM_PLOW_DRILLING_DURATION);
+  // Lerp(FARM_PLOW_DRILLING_DIRT_DELAY_BASE_START, _END, t) + math.random() * FARM_PLOW_DRILLING_DIRT_DELAY_VAR.
+  const delay = 1.5 + (0.2 - 1.5) * t + random(world) * 0.3;
+  inst.DoTaskInTime(delay, plow => dirt_anim(plow, quad, timer + delay));
+}
 
-  private removeSoil(soil: Decor): void {
-    this.decor.delete(soil.id); this.effects.add(soil.sprite);
-    soil.sprite.playOnce(soil.broken ? 'collapse_remove' : 'till_remove', () => {
-      this.effects.delete(soil.sprite); soil.sprite.dispose();
-    });
+function DoDrilling(inst: FarmPlowInstance): void {
+  inst.sprite.start('drill_loop');
+  inst.SoundEmitter!.PlaySound('farming/common/farm/plow/LP', 'loop');
+  const { timer } = inst.components;
+  let fxTime = 0;
+  if (!timer.TimerExists('drilling')) {
+    timer.StartTimer('drilling', FARM_PLOW_DRILLING_DURATION);
+  } else {
+    fxTime = FARM_PLOW_DRILLING_DURATION - timer.GetTimeLeft('drilling')!;
   }
+  const r = () => random(inst.world);
+  inst.DoTaskInTime(r() * 0.2, plow => dirt_anim(plow, 1, fxTime));
+  inst.DoTaskInTime(0.2 + r() * 0.3, plow => dirt_anim(plow, 2, fxTime));
+  inst.DoTaskInTime(1 + r() * 0.5, plow => dirt_anim(plow, 3, fxTime));
+  inst.DoTaskInTime(0.5 + r() * 0.3, plow => dirt_anim(plow, 4, fxTime));
+}
 
-  private puff(position: THREE.Vector3): void { this.effect('smoke_puff_small.zip', 'small_puff', 'puff', position); }
-  private collapseEffect(position: THREE.Vector3): void {
-    this.effect('structure_collapse_fx.zip', 'collapse', 'collapse_small', position);
-    PlaySound('dontstarve/common/destroy_smoke', position);
+function timerdone(inst: FarmPlowInstance, data: EntityEventData['timerdone']): void {
+  if (data.name !== 'drilling') {
+    return;
   }
-  private effect(archive: string, bank: string, animation: string, position: THREE.Vector3): void {
-    const origin = position.clone();
-    void this.create(archive, bank, animation, animation).then((sprite) => {
-      if (this.disposed) { sprite.dispose(); return; }
-      sprite.model.position.copy(origin); this.world.scene.add(sprite.model); this.effects.add(sprite);
-      sprite.playOnce(animation, () => { this.effects.delete(sprite); sprite.dispose(); });
-    }).catch((error: unknown) => { if (!this.disposed) console.error('Unable to create farm plow effect', error); });
+  if (inst.world.map.Terraform(inst.position.clone())) {
+    OnTerraform(inst);
+  } else {
+    Finished(inst);
   }
-  private removePlow(plow: Plow): void {
-    plow.sprite.model.userData.removed = true;
-    actionEntity(plow.sprite.model, FARM_PLOW_ID).components.workable?.dispose();
-    plow.loopSound?.stop(); this.plows.delete(plow.id); plow.sprite.dispose();
-  }
-  private async create(archive: string, bank: string, animation: string, name: string): Promise<ArchiveSprite> {
-    const sprite = await createArchiveSprite(this.assets, spriteDefinition(archive, bank, animation), { name });
-    sprite.model.userData.animationController = sprite;
-    // Placer and temporary FX are returned for rendering too. They must never
-    // count as tile occupants; persistent plows/decor replace these tags on add.
-    sprite.model.userData.tags = ['FX', 'NOCLICK'];
-    return sprite;
-  }
-  private async createPlant(plantId: string, animation: string): Promise<ArchiveSprite> {
-    const { animationArchive, buildArchives, bank } = PLANTED_SEED_ART[plantId];
-    const sprite = await createArchiveSprite(this.assets, { animationArchive, buildArchives, bank, animation, loop: false,
-      symbolOverrides: soilOverride }, { name: plantId });
-    sprite.model.userData.animationController = sprite;
-    sprite.model.userData.tags = ['FX', 'NOCLICK'];
-    return sprite;
-  }
-  private center(point: Pick<THREE.Vector3, 'x' | 'z'>): THREE.Vector3 {
-    const center = snapToTileCenter(point); return new THREE.Vector3(center.x, 0, center.z);
-  }
-  private tileKey(point: Pick<THREE.Vector3, 'x' | 'z'>): string { return `${Math.floor(point.x / TILE_SIZE)},${Math.floor(point.z / TILE_SIZE)}`; }
+}
 
-  exportRecords() {
-    return [...this.plows.values()].map(({ id, sprite, phase, remainingSeconds, deployItem }) => ({
-      id, transform: { position: sprite.model.position.toArray(), rotationY: 0 },
-      components: { farmPlow: { phase, remainingSeconds, deployItem: deployItem ? { ...deployItem } : null } },
-    }));
-  }
-  exportDecorRecords() {
-    return [...this.decor.values()].map(({ id, prefabId, sprite, animation, broken, plowId }) => ({ prefabId, record: {
-      id, transform: { position: sprite.model.position.toArray(), rotationY: 0 },
-      components: prefabId === 'farm_soil' ? { farmSoil: { broken, ...(plowId ? { plowId } : {}) } } : { farmDebris: { animation } },
-    } }));
-  }
-  get renderEntities() {
-    const sprites = [...this.plows.values()].map((plow) => plow.sprite)
-      .concat([...this.decor.values()].map((item) => item.sprite), [...this.plantedSeeds.values()], [...this.effects], this.preview?.model.visible ? [this.preview] : [],
-        this.previewOutline?.model.visible ? [this.previewOutline] : []);
-    return sprites.map(({ model: object }) => ({ object, footPosition: object.position.clone().setY(0), cameraDepth: 0 }));
-  }
-  dispose(): void {
-    this.stopActionEvents();
-    if (this.disposed) return;
-    this.disposed = true; this.cancel(); this.pointer.dispose(); this.removeDigListener();
-    this.world.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown, true);
-    window.removeEventListener('keydown', this.handleKeyDown);
-    for (const plow of this.plows.values()) this.removePlow(plow);
-    for (const item of this.decor.values()) item.sprite.dispose();
-    for (const effect of this.effects) effect.dispose();
-    for (const sprite of this.plantedSeeds.values()) sprite.dispose();
-    this.decor.clear(); this.plantedSeeds.clear(); this.effects.clear(); this.assets.dispose();
-  }
-  private readonly handlePointerDown = (event: PointerEvent): void => {
-    if (!this.takeItem || event.defaultPrevented) return;
-    if (event.button === 0) { event.preventDefault(); this.cancel(); return; }
-    if (event.button !== 2) return;
-    event.preventDefault(); event.stopImmediatePropagation(); this.pointer.trackPointer(event);
-    const point = this.pointer.groundPoint();
-    if (!point || !this.preview) return;
-    void this.deploy(point, this.takeItem).catch((error: unknown) => console.error('Unable to deploy farm plow', error));
+function StartUp(inst: FarmPlowInstance): void {
+  // ListenForEvent("animover", DoDrilling): the display reports the end of drill_pre.
+  inst.sprite.playOnce('drill_pre', () => {
+    if (!inst.isRemoved && !inst.folding) {
+      DoDrilling(inst);
+    }
+  });
+  inst.SoundEmitter!.PlaySound('farming/common/farm/plow/drill_pre');
+  inst.startup_task = undefined;
+}
+
+function plowOnSave(plow: FarmPlowInstance, data: EntityPersistData): void {
+  const { timer } = plow.components;
+  const drilling = timer.TimerExists('drilling');
+  data.farmPlow = {
+    phase: plow.folding ? 'collapse' : drilling ? 'drill_loop' : 'drill_pre',
+    remainingSeconds: plow.folding ? 0 : drilling ? timer.GetTimeLeft('drilling')! : FARM_PLOW_DRILLING_DURATION,
+    deployItem: plow.deploy_item_save_record ? structuredClone(plow.deploy_item_save_record) : null,
   };
-  private readonly handleKeyDown = (event: KeyboardEvent): void => { if (event.code === 'Escape') this.cancel(); };
+  // The drilling timer is saved in farmPlow, the record existing saves hold.
+  delete data.timer;
 }
+
+/**
+ * farm_plow.lua OnLoadPostPass: deploy_item, then a running drilling timer resumes DoDrilling in place of StartUp. The
+ * timer is this port's farmPlow record, restarted here rather than by the timer component's OnLoad.
+ */
+function OnLoadPostPass(plow: FarmPlowInstance, _newents: NewEnts, data: EntityPersistData): void {
+  const saved = data.farmPlow;
+  if (!saved) {
+    return;
+  }
+  plow.deploy_item_save_record = saved.deployItem ? structuredClone(saved.deployItem) : null;
+  if (saved.phase === 'drill_pre') {
+    return;
+  }
+  plow.startup_task?.Cancel();
+  plow.startup_task = undefined;
+  if (saved.phase === 'collapse') {
+    Fold(plow);
+    return;
+  }
+  plow.components.timer.StartTimer('drilling', saved.remainingSeconds, false, FARM_PLOW_DRILLING_DURATION);
+  DoDrilling(plow);
+}
+
+function main_fn(world: FarmWorld): FarmPlowInstance {
+  const inst = new FarmPlowInstance(world);
+  // startup_task is scheduled here, before the manager would bind the world's scheduler.
+  inst.BindScheduler(world.scheduler);
+  inst.AddSoundEmitter();
+  // SetDeploySmartRadius(1): matches the art; the item snaps to tiles with CUSTOM spacing.
+  inst.deploySmartRadius = 1 * FARM_SCALE;
+  inst.addTag('scarytoprey');
+  addComponent(inst, 'inspectable', Inspectable);
+  const workable = addComponent(inst, 'workable', Workable);
+  workable.SetWorkAction('HAMMER');
+  workable.SetWorkLeft(1);
+  workable.SetOnFinishCallback(onhammered);
+  addComponent(inst, 'timer', Timer, world.scheduler);
+  // MakeMediumBurnable / MakeLargePropagator are not ported for the plow.
+  inst.startup_task = inst.DoTaskInTime(0, StartUp);
+  inst.ListenForEvent('timerdone', timerdone);
+  inst.OnSave = plowOnSave;
+  inst.OnLoadPostPass = OnLoadPostPass;
+  return inst;
+}
+
+// farm_soil.lua
+
+function OnBreak(inst: FarmSoilInstance): void {
+  if (!inst.hasTag('soil') || inst.hasTag('NOBLOCK')) {
+    return;
+  }
+  inst.addTag('NOCLICK');
+  inst.addTag('NOBLOCK');
+  inst.sprite.playOnce('collapse');
+  inst.sprite.pushAnimation('collapse_idle', false);
+}
+
+function CancelPlowing(inst: FarmSoilInstance): void {
+  for (const stop of inst._plowListeners) {
+    stop();
+  }
+  inst._plowListeners = [];
+  inst._plow = undefined;
+}
+
+function OnCollapse(inst: FarmSoilInstance): void {
+  CancelPlowing(inst);
+  if (!inst.hasTag('soil')) {
+    return;
+  }
+  inst.removeTag('soil');
+  inst.persists = false;
+  // ListenForEvent("animover", inst.Remove).
+  const remove = () => inst.remove();
+  if (inst.hasTag('NOBLOCK')) {
+    inst.sprite.playOnce('collapse_remove', remove);
+  } else {
+    inst.addTag('NOCLICK');
+    inst.addTag('NOBLOCK');
+    inst.sprite.playOnce('till_remove', remove);
+  }
+}
+
+export function SetPlowing(inst: FarmSoilInstance, plow: SoilPlow): void {
+  CancelPlowing(inst);
+  inst._plow = plow;
+  inst._plowListeners = [
+    inst.ListenForEvent('onremove', () => OnCollapse(inst), plow),
+    inst.ListenForEvent(
+      'finishplowing',
+      () => {
+        CancelPlowing(inst);
+        if (!inst.hasTag('NOBLOCK')) {
+          inst.removeTag('NOCLICK');
+        }
+      },
+      plow,
+    ),
+  ];
+  inst.addTag('NOCLICK');
+}
+
+function soilOnSave(soil: FarmSoilInstance, data: EntityPersistData): void {
+  data.farmSoil = { broken: soil.hasTag('NOBLOCK'), ...(soil._plow ? { plowId: String(soil._plow.entityId) } : {}) };
+}
+
+function soilOnLoad(soil: FarmSoilInstance, data: EntityPersistData): void {
+  if (data.farmSoil?.broken) {
+    OnBreak(soil);
+    soil.sprite.playOnce('collapse_idle');
+  } else {
+    soil.sprite.playOnce('till_idle');
+  }
+}
+
+/** farm_soil.lua OnLoadPostPass: every entity of the load exists, so the plow is found whichever was restored first. */
+function soilOnLoadPostPass(soil: FarmSoilInstance, newents: NewEnts, data: EntityPersistData): void {
+  const plowId = data.farmSoil?.plowId;
+  if (plowId !== undefined) {
+    const plow = newents(plowId);
+    if (plow !== undefined) {
+      SetPlowing(soil, plow);
+    } else {
+      OnCollapse(soil);
+    }
+  }
+}
+
+function soil_fn(world: FarmWorld): FarmSoilInstance {
+  const inst = new FarmSoilInstance('farm_soil', new SpriteState({ name: 'till_rise', billboard: true }));
+  inst.sprite.playOnce('till_rise');
+  inst.sprite.pushAnimation('till_idle', false);
+  inst.addTag('soil');
+  // SetDeploySmartRadius(0.5): seeds use CUSTOM spacing.
+  inst.deploySmartRadius = 0.5 * FARM_SCALE;
+  // farmplantable:Plant's SpawnPrefab("farm_plant_*") replaces this soil.
+  inst.BindWorld({
+    scheduler: world.scheduler,
+    worldEvents: world.worldEvents as never,
+    spawnFarmPlant: (prefab: string, position: THREE.Vector3) => {
+      const plant = world.spawnPrefab(prefab, position);
+      PlaySound('dontstarve/common/plant', position);
+      return plant;
+    },
+  });
+  inst.ListenForEvent('breaksoil', () => OnBreak(inst));
+  inst.ListenForEvent('collapsesoil', () => OnCollapse(inst));
+  inst.OnSave = soilOnSave;
+  inst.OnLoad = soilOnLoad;
+  inst.OnLoadPostPass = soilOnLoadPostPass;
+  return inst;
+}
+
+// farm_soil_debris.lua
+
+function onfinishcallback(inst: FarmDebrisInstance): void {
+  const position = inst.position.clone();
+  dirtPuff(inst.world, position);
+  inst.remove();
+  // FARM_SOIL_DEBRIS_LOOT_CHANCE without the luck formulas, then weighted_random_choice(chance_loot).
+  if (random(inst.world) < DEBRIS_LOOT_CHANCE) {
+    let roll = random(inst.world) * 100;
+    const loot =
+      DEBRIS_LOOT.find(([, weight]) => {
+        roll -= weight;
+        return roll < 0;
+      })?.[0] ?? 'goldnugget';
+    inst.components.lootdropper.SpawnLootPrefab(loot, position);
+  }
+}
+
+function debris_fn(world: FarmWorld): FarmDebrisInstance {
+  const inst = new FarmDebrisInstance(world);
+  inst.addTag('farm_debris');
+  inst.addTag('farm_plant_killjoy');
+  // OnSpawnIn: <anim>_pre, then <anim>.
+  inst.sprite.playOnce(`${inst.animname}_pre`);
+  inst.sprite.pushAnimation(inst.animname, false);
+  addComponent(inst, 'inspectable', Inspectable);
+  const workable = addComponent(inst, 'workable', Workable);
+  workable.SetWorkAction('DIG');
+  workable.SetWorkLeft(1);
+  workable.SetOnFinishCallback(onfinishcallback);
+  addComponent(inst, 'lootdropper', LootDropper, (prefab, position) => {
+    world.spawnLoot?.(prefab, new THREE.Vector3(position.x, 0, position.z));
+    return undefined;
+  });
+  inst.OnSave = (_inst, data) => {
+    data.farmDebris = { animation: inst.animname };
+  };
+  inst.OnLoad = (_inst, data) => {
+    if (!data.farmDebris) {
+      return;
+    }
+    inst.animname = data.farmDebris.animation;
+    inst.sprite.playOnce(inst.animname);
+  };
+  return inst;
+}
+
+// farm_plants.lua, as far as a sown seed's appearance.
+
+function seed_fn(prefab: string): PrefabInstance {
+  const { pre, idle } = PLANTED_SEED_ART[prefab];
+  const inst = new PrefabInstance(prefab, new SpriteState({ name: idle, billboard: true }));
+  for (const tag of ['plantedsoil', 'farm_plant', 'planted_seed']) {
+    inst.addTag(tag);
+  }
+  // SetDeploySmartRadius(0.5).
+  inst.deploySmartRadius = 0.5 * FARM_SCALE;
+  inst.sprite.playOnce(pre);
+  inst.sprite.pushAnimation(idle, true);
+  // A loaded seed only loops its idle.
+  inst.OnLoad = () => inst.sprite.start(idle);
+  return inst;
+}
+
+function tileCenter(point: Pick<THREE.Vector3, 'x' | 'z'>): THREE.Vector3 {
+  const center = snapToTileCenter(point);
+  return new THREE.Vector3(center.x, 0, center.z);
+}
+
+/** The farm_plow_item_placer's art: farm_plow's idle_place with its soil symbol. */
+export const FARM_PLOW_PLACER_ART = {
+  animationArchive: 'farm_plow.zip',
+  buildArchives: ['farm_plow.zip', 'farm_soil.zip'],
+  bank: 'farm_plow',
+  symbolOverrides: soilOverride,
+  animation: 'idle_place',
+};
+
+/** farm_plow.lua item_fn: tile_deploy with the deploy string, deployable(CUSTOM) on can_plow_tile, item_ondeploy. */
+export function configureFarmPlowItemEntity(entity: ItemEntity): void {
+  if (entity.prefab !== FARM_PLOW_ITEM_ID || entity.components.deployable) {
+    return;
+  }
+  for (const tag of ['usedeploystring', 'tile_deploy', 'deployable']) {
+    entity.addTag(tag);
+  }
+  addComponent(entity, 'deployable', Deployable, (point, _deployer, map) => map.deployPlow(point, entity), {
+    mode: 'CUSTOM',
+    spacing: 2 * FARM_SCALE,
+    usegridplacer: false,
+    candeploy: (point, map) => map.canDeployPlow(point, entity),
+  });
+}
+
+/** farm_plow, farm_soil, farm_soil_debris and the sown seeds. */
+export function farmPrefabs(world: FarmWorld): Readonly<Record<string, PrefabEntityDefinition<PrefabInstance>>> {
+  const soil = (archive: string, bank: string) => ({
+    animationArchive: archive,
+    buildArchives: [archive, 'farm_soil.zip'],
+    bank,
+    symbolOverrides: soilOverride,
+  });
+  return {
+    [FARM_PLOW_ID]: {
+      fn: () => main_fn(world),
+      assets: soil('farm_plow.zip', 'farm_plow'),
+      physics: { make: MakeObstaclePhysics, radius: 0.5 },
+      onSpawned: plow => {
+        plow.CanMouseThrough = CanMouseThroughWithoutActions;
+      },
+    } satisfies PrefabEntityDefinition<FarmPlowInstance>,
+    farm_soil: {
+      fn: () => soil_fn(world),
+      assets: { animationArchive: 'farm_soil.zip', buildArchives: ['farm_soil.zip'], bank: 'farm_soil' },
+    },
+    farm_soil_debris: { fn: () => debris_fn(world), assets: soil('farm_soil_debris.zip', 'farm_soil_debris') },
+    ...Object.fromEntries(
+      Object.entries(PLANTED_SEED_ART).map(([prefab, { animationArchive, buildArchives, bank }]) => [
+        prefab,
+        {
+          fn: () => seed_fn(prefab),
+          assets: { animationArchive, buildArchives, bank, symbolOverrides: soilOverride },
+        },
+      ]),
+    ),
+  };
+}
+
+export const farmRegistration = {
+  create: farmPrefabs,
+  families: {
+    farmPlow: definePrefabIds([FARM_PLOW_ID], true),
+    farmDecor: definePrefabIds(FARM_DECOR_IDS, true),
+    plantedSeeds: definePrefabIds(PLANTED_SEED_IDS, true),
+  },
+};

@@ -1,184 +1,252 @@
+import { definePrefabIds } from '@dontstarve-web/prefab/prefabRegistration';
+import { FENCE_ITEM_ID } from '@dontstarve-web/prefab/fenceSkins';
+import type { PlayerPlacement } from '@dontstarve-web/stategraphs';
+import { COOK_POT_ID, COOK_POT_PLACER, cookPotPrefabs } from '@dontstarve-web/prefab/cook_pot';
+import { performCookAction } from '@dontstarve-web/stategraphs/cook';
+import { RESEARCH_LAB_PLACERS, researchLabPrefabs } from '@dontstarve-web/prefab/scienceprototyper';
+import { TREASURE_CHEST_ID, TREASURE_CHEST_PLACER, treasureChestPrefabs } from '@dontstarve-web/prefab/treasurechest';
+import { WALL_IDS, wallPrefabs, type WallId } from '@dontstarve-web/prefab/walls';
+import { wallWorldPrefab, wallWorldSkin } from '@dontstarve-web/prefab/wallSkins';
 import {
-    COOK_POT_DEFINITION,
-    COOK_POT_ID,
-    type CookPotId,
-} from '@dontstarve-web/prefab/cook_pot';
-import {
-    AnimatedBuildingPlacement,
-    type AnimatedBuildingInteractionChange,
-} from '@dontstarve-web/prefab/animatedBuildingPlacement';
-import {
-    RESEARCH_LAB_DEFINITIONS,
-    RESEARCH_LAB_IDS,
-    type ResearchLabId,
-} from '@dontstarve-web/prefab/scienceprototyper';
-import {
-    TREASURE_CHEST_DEFINITION,
-    TREASURE_CHEST_ID,
-    type TreasureChestId,
-} from '@dontstarve-web/prefab/treasurechest';
-import {
-    WallsPlacement,
-    WALL_IDS,
-    isWallId,
-    type WallId,
-} from '@dontstarve-web/prefab/walls';
+  FENCE_ID,
+  FENCE_IDS,
+  fencePrefabs,
+  fenceWorldSkin,
+  isFenceId,
+  type FenceId,
+} from '@dontstarve-web/prefab/fence';
+import { snapWallPoint } from '@dontstarve-web/prefab/tile';
 import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
-import type { PlacementSaveRecord } from '@dontstarve-web/prefab/saveRecord';
-import { TENT_DEFINITION, TENT_ID } from '@dontstarve-web/prefab/tent';
-import { MOONBASE_DEFINITION, MOONBASE_ID } from '@dontstarve-web/prefab/moonbase';
-import { SCULPTING_TABLE_DEFINITION, SCULPTING_TABLE_ID, type SculptingTableId } from '@dontstarve-web/prefab/sculptingtable';
-import { WARDROBE_DEFINITION, WARDROBE_ID } from '@dontstarve-web/prefab/wardrobe';
-import { FIRE_PIT_DEFINITION, FIRE_PIT_ID, type FirePitId } from '@dontstarve-web/prefab/firepit';
-import { ICE_BOX_DEFINITION, ICE_BOX_ID, type IceBoxId } from '@dontstarve-web/prefab/icebox';
-import { DRAGONFLY_CHEST_DEFINITION, DRAGONFLY_CHEST_ID, type DragonflyChestId } from '@dontstarve-web/prefab/dragonfly_chest';
-import { CAMPFIRE_DEFINITION, CAMPFIRE_ID, type CampfireId } from '@dontstarve-web/prefab/campfire';
-import { SALT_BOX_DEFINITION, SALT_BOX_ID, type SaltBoxId } from '@dontstarve-web/prefab/saltbox';
-import { NIGHT_LIGHT_DEFINITION, NIGHT_LIGHT_ID, type NightLightId } from '@dontstarve-web/prefab/nightlight';
-import { PIG_HOUSE_DEFINITION, PIG_HOUSE_ID, type PigHouseId } from '@dontstarve-web/prefab/pighouse';
-import { BIRDCAGE_DEFINITION, BIRDCAGE_ID, type BirdcageId } from '@dontstarve-web/prefab/birdcage';
-import { WINTEROMETER_DEFINITION, WINTEROMETER_ID, type WinterometerId } from '@dontstarve-web/prefab/winterometer';
-import { MUSHROOM_LIGHT_DEFINITIONS, MUSHROOM_LIGHT_IDS, type MushroomLightId } from '@dontstarve-web/prefab/mushroom_light';
+import type { EntitySaveRecord } from '@dontstarve-web/prefab/saveRecord';
+import { TENT_ID, TENT_PLACER, tentPrefabs } from '@dontstarve-web/prefab/tent';
+import { PANDORAS_CHEST_ID, PANDORAS_CHEST_PLACER, pandorasChestPrefabs } from '@dontstarve-web/prefab/pandoraschest';
+import { MOONBASE_ID, MOONBASE_PLACER, moonbasePrefabs } from '@dontstarve-web/prefab/moonbase';
+import {
+  SCULPTING_TABLE_ID,
+  SCULPTING_TABLE_PLACER,
+  sculptingTablePrefabs,
+} from '@dontstarve-web/prefab/sculptingtable';
+import { WARDROBE_ID, WARDROBE_PLACER, wardrobePrefabs } from '@dontstarve-web/prefab/wardrobe';
+import { BuildingPlacer } from '@dontstarve-web/prefab/buildingPlacer';
+import { prefabInstance, type PrefabEntityManager, type PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
+import type { Group, Object3D } from 'three';
+import type { ReadonlyVector3 } from '../packages/prefab/src/transform';
+import { FIRE_PIT_ID, FIRE_PIT_PLACER, firePitPrefabs } from '@dontstarve-web/prefab/firepit';
+import { ICE_BOX_ID, ICE_BOX_PLACER, iceBoxPrefabs } from '@dontstarve-web/prefab/icebox';
+import {
+  DRAGONFLY_CHEST_ID,
+  DRAGONFLY_CHEST_PLACER,
+  dragonflyChestPrefabs,
+} from '@dontstarve-web/prefab/dragonfly_chest';
+import {
+  DRAGONFLY_FURNACE_ID,
+  DRAGONFLY_FURNACE_PLACER,
+  dragonflyFurnacePrefabs,
+} from '@dontstarve-web/prefab/dragonfly_furnace';
+import type { ContainerButtonAction } from '@dontstarve-web/prefab/containers';
+import { BOOKSTATION_ID, BOOKSTATION_PLACER, bookstationPrefabs } from '@dontstarve-web/prefab/bookstation';
+import { CAMPFIRE_ID, CAMPFIRE_PLACER, campfirePrefabs } from '@dontstarve-web/prefab/campfire';
+import { SALT_BOX_ID, SALT_BOX_PLACER, saltBoxPrefabs } from '@dontstarve-web/prefab/saltbox';
+import { NIGHT_LIGHT_ID, NIGHT_LIGHT_PLACER, nightLightPrefabs } from '@dontstarve-web/prefab/nightlight';
+import { PIG_HOUSE_ID, PIG_HOUSE_PLACER, pigHousePrefabs } from '@dontstarve-web/prefab/pighouse';
+import { RABBITHOUSE_ID, RABBITHOUSE_PLACER, rabbitHousePrefabs } from '@dontstarve-web/prefab/rabbithouse';
+import { BIRDCAGE_ID, BIRDCAGE_PLACER, birdcagePrefabs } from '@dontstarve-web/prefab/birdcage';
+import { MOONDIAL_ID, MOONDIAL_PLACER, moondialPrefabs } from '@dontstarve-web/prefab/moondial';
+import { WOOD_CHAIR_ID, WOOD_CHAIR_PLACER, woodChairPrefabs } from '@dontstarve-web/prefab/furniture_chairs';
+import {
+  SEWING_MANNEQUIN_ID,
+  SEWING_MANNEQUIN_PLACER,
+  sewingMannequinPrefabs,
+} from '@dontstarve-web/prefab/sewing_mannequin';
+import { STICK_HEAD_PLACERS, stickHeadPrefabs } from '@dontstarve-web/prefab/stickheads';
+import { WINTEROMETER_ID, WINTEROMETER_PLACER, winterometerPrefabs } from '@dontstarve-web/prefab/winterometer';
+import { LIGHTNING_ROD_ID, LIGHTNING_ROD_PLACER, lightningRodPrefabs } from '@dontstarve-web/prefab/lightning_rod';
+import { MUSHROOM_LIGHT_PLACERS, mushroomLightPrefabs } from '@dontstarve-web/prefab/mushroom_light';
 
 export { TREASURE_CHEST_ID } from '@dontstarve-web/prefab/treasurechest';
 
 export { TENT_ID } from '@dontstarve-web/prefab/tent';
 
-export type AnimatedBuildingId = CookPotId | FirePitId | IceBoxId | ResearchLabId | TreasureChestId | typeof TENT_ID
-    | DragonflyChestId | CampfireId | SaltBoxId | NightLightId | PigHouseId | MushroomLightId | WinterometerId | BirdcageId | SculptingTableId | typeof MOONBASE_ID | typeof WARDROBE_ID;
-export type PlaceableBuildingId = AnimatedBuildingId | WallId;
-export type PlaceableBuildingInteractionChange = AnimatedBuildingInteractionChange<AnimatedBuildingId>;
+/** Buildings declared on the shared PrefabEntityManager; the rest move here as they migrate. */
+const MANAGED_BUILDING_PLACERS = {
+  [WARDROBE_ID]: WARDROBE_PLACER,
+  [CAMPFIRE_ID]: CAMPFIRE_PLACER,
+  [NIGHT_LIGHT_ID]: NIGHT_LIGHT_PLACER,
+  [PIG_HOUSE_ID]: PIG_HOUSE_PLACER,
+  [RABBITHOUSE_ID]: RABBITHOUSE_PLACER,
+  [TREASURE_CHEST_ID]: TREASURE_CHEST_PLACER,
+  [PANDORAS_CHEST_ID]: PANDORAS_CHEST_PLACER,
+  [ICE_BOX_ID]: ICE_BOX_PLACER,
+  [DRAGONFLY_CHEST_ID]: DRAGONFLY_CHEST_PLACER,
+  [DRAGONFLY_FURNACE_ID]: DRAGONFLY_FURNACE_PLACER,
+  [SALT_BOX_ID]: SALT_BOX_PLACER,
+  ...MUSHROOM_LIGHT_PLACERS,
+  [FIRE_PIT_ID]: FIRE_PIT_PLACER,
+  [TENT_ID]: TENT_PLACER,
+  [MOONBASE_ID]: MOONBASE_PLACER,
+  [MOONDIAL_ID]: MOONDIAL_PLACER,
+  [WOOD_CHAIR_ID]: WOOD_CHAIR_PLACER,
+  [SEWING_MANNEQUIN_ID]: SEWING_MANNEQUIN_PLACER,
+  [SCULPTING_TABLE_ID]: SCULPTING_TABLE_PLACER,
+  [WINTEROMETER_ID]: WINTEROMETER_PLACER,
+  [LIGHTNING_ROD_ID]: LIGHTNING_ROD_PLACER,
+  ...STICK_HEAD_PLACERS,
+  [BIRDCAGE_ID]: BIRDCAGE_PLACER,
+  ...RESEARCH_LAB_PLACERS,
+  [COOK_POT_ID]: COOK_POT_PLACER,
+  [BOOKSTATION_ID]: BOOKSTATION_PLACER,
+} as const;
+export type ManagedBuildingId = keyof typeof MANAGED_BUILDING_PLACERS;
+export const isManagedBuildingId = (value: string): value is ManagedBuildingId =>
+  Object.hasOwn(MANAGED_BUILDING_PLACERS, value);
+export type PlaceableBuildingId = ManagedBuildingId | WallId | FenceId;
+/** A building container's onopen / onclose, for the storage panel that follows it. */
+export interface PlaceableBuildingInteractionChange {
+  buildId: ManagedBuildingId;
+  isOpen: boolean;
+  model: Group;
+}
 
-const ANIMATED_BUILDING_IDS: readonly AnimatedBuildingId[] = [
-    COOK_POT_ID,
-    FIRE_PIT_ID,
-    ICE_BOX_ID,
-    ...RESEARCH_LAB_IDS,
-    TREASURE_CHEST_ID,
-    TENT_ID,
-    MOONBASE_ID,
-    WARDROBE_ID,
-    DRAGONFLY_CHEST_ID,
-    CAMPFIRE_ID,
-    SALT_BOX_ID,
-    NIGHT_LIGHT_ID,
-    PIG_HOUSE_ID,
-    SCULPTING_TABLE_ID,
-    WINTEROMETER_ID,
-    BIRDCAGE_ID,
-    ...MUSHROOM_LIGHT_IDS,
+export const PLACEABLE_BUILDING_IDS: readonly PlaceableBuildingId[] = [
+  ...(Object.keys(MANAGED_BUILDING_PLACERS) as ManagedBuildingId[]),
+  ...WALL_IDS,
+  ...FENCE_IDS,
 ];
 
-const ANIMATED_BUILDING_DEFINITIONS = {
-    [COOK_POT_ID]: COOK_POT_DEFINITION,
-    [FIRE_PIT_ID]: FIRE_PIT_DEFINITION,
-    [ICE_BOX_ID]: ICE_BOX_DEFINITION,
-    ...RESEARCH_LAB_DEFINITIONS,
-    [TREASURE_CHEST_ID]: TREASURE_CHEST_DEFINITION,
-    [TENT_ID]: TENT_DEFINITION,
-    [MOONBASE_ID]: MOONBASE_DEFINITION,
-    [WARDROBE_ID]: WARDROBE_DEFINITION,
-    [DRAGONFLY_CHEST_ID]: DRAGONFLY_CHEST_DEFINITION,
-    [CAMPFIRE_ID]: CAMPFIRE_DEFINITION,
-    [SALT_BOX_ID]: SALT_BOX_DEFINITION,
-    [NIGHT_LIGHT_ID]: NIGHT_LIGHT_DEFINITION,
-    [PIG_HOUSE_ID]: PIG_HOUSE_DEFINITION,
-    [SCULPTING_TABLE_ID]: SCULPTING_TABLE_DEFINITION,
-    [WINTEROMETER_ID]: WINTEROMETER_DEFINITION,
-    [BIRDCAGE_ID]: BIRDCAGE_DEFINITION,
-    ...MUSHROOM_LIGHT_DEFINITIONS,
-} as const;
-
-export const PLACEABLE_BUILDING_IDS: readonly PlaceableBuildingId[] = [...ANIMATED_BUILDING_IDS, ...WALL_IDS];
+// fence_item is registered with the ground items; only fence is placed by c_spawn.
+export const BUILDING_PREFAB_IDS = definePrefabIds(
+  PLACEABLE_BUILDING_IDS.filter(id => !id.endsWith('_item')),
+  PLACEABLE_BUILDING_IDS.filter(id => id !== FENCE_ITEM_ID),
+);
 
 export function isPlaceableBuildingId(value: string): value is PlaceableBuildingId {
-    return PLACEABLE_BUILDING_IDS.some((buildingId) => buildingId === value);
+  return PLACEABLE_BUILDING_IDS.some(buildingId => buildingId === value);
 }
 
 /**
- * Places every buildable prefab. Animated buildings consume a buffered build,
- * walls consume one wall item and therefore place from the inventory.
+ * Registers structures on the shared PrefabEntityManager and previews placeable recipes.
  */
-export class PlaceableBuildingPlacement {
-    private readonly animated: AnimatedBuildingPlacement<AnimatedBuildingId>;
-    private readonly walls: WallsPlacement;
+export class PlaceableBuildingPlacement implements PlayerPlacement {
+  private readonly managed: BuildingPlacer<ManagedBuildingId>;
+  private readonly prefabs: Pick<
+    PrefabEntityManager<string, PrefabInstance>,
+    'spawn' | 'restore' | 'register' | 'track'
+  >;
 
-    constructor(
-        world: WorldContext,
-        consumeBufferedBuild: (buildId: PlaceableBuildingId, skinId?: string) => boolean,
-        onInteractionChange?: (change: PlaceableBuildingInteractionChange) => void,
-    ) {
-        this.animated = new AnimatedBuildingPlacement<AnimatedBuildingId>(
-            world,
-            ANIMATED_BUILDING_DEFINITIONS,
-            consumeBufferedBuild,
-            onInteractionChange,
-        );
-        this.walls = new WallsPlacement(world, consumeBufferedBuild);
+  constructor(
+    world: WorldContext,
+    canBuildAtPoint: (recipe: ManagedBuildingId, point: ReadonlyVector3, skin?: string) => boolean,
+    onInteractionChange: ((change: PlaceableBuildingInteractionChange) => void) | undefined,
+    prefabs: Pick<PrefabEntityManager<string, PrefabInstance>, 'spawn' | 'restore' | 'register' | 'track'>,
+  ) {
+    this.prefabs = prefabs;
+    const { scene: _scene, ...rest } = world;
+    const services = { ...rest, onContainerInteraction: onInteractionChange as WorldContext['onContainerInteraction'] };
+    prefabs.register({
+      ...wardrobePrefabs(),
+      ...campfirePrefabs(),
+      ...nightLightPrefabs(services),
+      ...pigHousePrefabs(services),
+      ...rabbitHousePrefabs(services),
+      ...treasureChestPrefabs(services),
+      ...pandorasChestPrefabs(services),
+      ...iceBoxPrefabs(services),
+      ...dragonflyChestPrefabs(services),
+      ...dragonflyFurnacePrefabs(services),
+      ...saltBoxPrefabs(services),
+      ...mushroomLightPrefabs(services),
+      ...firePitPrefabs(services),
+      ...tentPrefabs(services),
+      ...moonbasePrefabs(services),
+      ...moondialPrefabs(services),
+      ...woodChairPrefabs(services),
+      ...sewingMannequinPrefabs(services),
+      ...sculptingTablePrefabs(services),
+      ...winterometerPrefabs(services),
+      ...lightningRodPrefabs(services),
+      ...stickHeadPrefabs(services),
+      ...birdcagePrefabs(services),
+      ...researchLabPrefabs(services),
+      ...cookPotPrefabs(services),
+      ...bookstationPrefabs(services),
+      ...fencePrefabs(services),
+    });
+    const walls = wallPrefabs(services);
+    prefabs.register(walls.prefabs);
+    this.managed = new BuildingPlacer(world, buildId => MANAGED_BUILDING_PLACERS[buildId], canBuildAtPoint, prefabs);
+  }
+
+  /** Every build draws its placer at once; its display draws the preview once the art has loaded. */
+  async begin(buildId: ManagedBuildingId, skinId?: string): Promise<void> {
+    return this.managed.begin(buildId, skinId);
+  }
+
+  /** c_spawn: SpawnPrefab ahead of the player; fences (at rotation 0) and walls stand on the wall slot there. */
+  async spawn(buildId: PlaceableBuildingId, skinId?: string): Promise<void> {
+    if (isManagedBuildingId(buildId)) {
+      this.prefabs.spawn(buildId, this.managed.groundInFrontOfPlayer(), undefined, skinId);
+      return;
     }
-
-    begin(buildId: PlaceableBuildingId, skinId?: string): Promise<void> {
-        if (isWallId(buildId)) {
-            this.animated.cancel();
-            return this.walls.begin(buildId, skinId);
-        }
-        this.walls.cancel();
-        return this.animated.begin(buildId, skinId);
+    if (isFenceId(buildId)) {
+      this.prefabs.spawn(
+        FENCE_ID,
+        snapWallPoint(this.managed.groundInFrontOfPlayer()),
+        undefined,
+        fenceWorldSkin(buildId, skinId),
+      );
+      return;
     }
+    this.prefabs.spawn(
+      wallWorldPrefab(buildId),
+      snapWallPoint(this.managed.groundInFrontOfPlayer()),
+      undefined,
+      wallWorldSkin(buildId, skinId),
+    );
+  }
 
-    spawn(buildId: PlaceableBuildingId, skinId?: string): Promise<void> {
-        return isWallId(buildId)
-            ? this.walls.spawn(buildId, skinId)
-            : this.animated.spawn(buildId, skinId);
+  /** The saved world prefabs; a fence or wall item in the save is an ordinary item and is not restored here. */
+  spawnFromSave(buildId: PlaceableBuildingId, record: EntitySaveRecord) {
+    return this.prefabs.restore(buildId, record).transform.model;
+  }
+
+  /** Every placed prefab is saved by the shared PrefabEntityManager. */
+  exportRecords(): readonly never[] {
+    return [];
+  }
+
+  /**
+   * The container widget's button: BufferedAction(doer, inst, ACTIONS.COOK / ACTIONS.INCINERATE):Do() on the entity
+   * whose container is open.
+   */
+  performContainerAction(model: Object3D, action: ContainerButtonAction, doer: object): boolean {
+    const inst = prefabInstance(model);
+    if (inst === undefined || inst.isRemoved || !model.visible) {
+      return false;
     }
+    return action === 'COOK' ? performCookAction(inst, doer) : (inst.components.incinerator?.Incinerate(doer) ?? false);
+  }
 
-    spawnFromSave(buildId: PlaceableBuildingId, record: PlacementSaveRecord) {
-        return isWallId(buildId)
-            ? this.walls.spawnFromSave(buildId, record)
-            : this.animated.spawnFromSave(buildId, record);
-    }
+  dispose(): void {
+    this.managed.dispose();
+  }
 
-    exportRecords() {
-        return [...this.animated.exportRecords(), ...this.walls.exportRecords()];
-    }
+  get active(): boolean {
+    return this.managed.active;
+  }
 
-    performContainerAction(model: import('three').Object3D, action: 'COOK', doer: object): boolean {
-        return this.animated.performContainerAction(model, action, doer);
-    }
+  getPlacement(...args: Parameters<PlayerPlacement['getPlacement']>): ReturnType<PlayerPlacement['getPlacement']> {
+    return this.managed.getPlacement(...args);
+  }
 
-    dispose(): void {
-        this.animated.dispose();
-        this.walls.dispose();
-    }
+  cancel(): void {
+    this.managed.cancel();
+  }
 
-    cancel(): void {
-        this.animated.cancel();
-        this.walls.cancel();
-    }
+  get renderEntities() {
+    return this.managed.renderEntities;
+  }
 
-    get renderEntities() {
-        return [...this.animated.renderEntities, ...this.walls.renderEntities];
-    }
-
-    get hammerTargets() {
-        return [...this.animated.hammerTargets, ...this.walls.hammerTargets];
-    }
-
-    /** Placed insts with combat and live health; walls are the only ported structures with combat. */
-    get combatTargets() {
-        return this.walls.combatTargets;
-    }
-
-    get spellTargets() { return this.animated.spellTargets; }
-
-    get giveTargets() { return this.animated.giveTargets; }
-
-    get reskinTargets() {
-        return [...this.animated.reskinTargets, ...this.walls.reskinTargets];
-    }
-
-    update(dt: number): void {
-        this.animated.update(dt);
-        this.walls.update(dt);
-    }
+  update(dt: number): void {
+    this.managed.update(dt);
+  }
 }
