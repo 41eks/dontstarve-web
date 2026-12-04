@@ -32,6 +32,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { clearPersistData } from './saveRecord';
 import { MakeFlyingGiantCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 import { Transform } from './transform';
+import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 
 export const DRAGONFLY_ID = 'dragonfly' as const;
 export interface DragonflySaveState {
@@ -49,6 +50,7 @@ export interface DragonflySaveState {
 export interface DragonflyWorld {
   scheduler: GameTimeScheduler;
   getWatchWorldContent: GetWatchWorldContent;
+  spawnGroundItem?: SpawnGroundItem;
 }
 
 /** A dragonfly never saved: fn's component defaults. */
@@ -64,17 +66,18 @@ const NEW_DRAGONFLY: DragonflySaveState = {
  * fight are outside this saved-display port, so the records of components without behaviour here are kept as loaded.
  */
 export class DragonflyInstance extends PrefabInstance {
+  declare readonly world: DragonflyWorld;
   declare readonly components: PrefabInstance['components'] & {
     health: Health;
     knownlocations: KnownLocations;
     timer: Timer;
     locomotor?: LocoMotor;
     freezable?: Freezable;
-    damagetracker?: DamageTracker;
+    damagetracker?: DamageTracker<DragonflyInstance>;
     explosiveresist?: ExplosiveResist;
     groundpounder?: GroundPounder;
     grouptargeter?: GroupTargeter;
-    healthtrigger?: HealthTrigger;
+    healthtrigger?: HealthTrigger<DragonflyInstance>;
     moisture?: Moisture;
     rampingspawner?: RampingSpawner;
     stuckdetection?: StuckDetection;
@@ -105,6 +108,7 @@ export class DragonflyInstance extends PrefabInstance {
 
   constructor(world: DragonflyWorld, position: ReadonlyVector3) {
     super(DRAGONFLY_ID, new SpriteState({ name: 'idle', billboard: true }), new Transform());
+    this.world = world;
     this.setPosition(position.x, 0, position.z);
     this.setScale(1.3);
     for (const tag of [
@@ -148,16 +152,22 @@ export class DragonflyInstance extends PrefabInstance {
       world.scheduler,
       world.getWatchWorldContent,
     ).decayrate = 0;
-    addComponent(this, 'damagetracker', DamageTracker);
-    addComponent(this, 'explosiveresist', ExplosiveResist);
+    const damagetracker = addComponent(this, 'damagetracker', DamageTracker<DragonflyInstance>);
+    damagetracker.damage_threshold_fn = DoBreakOff;
+    const explosiveresist = addComponent(this, 'explosiveresist', ExplosiveResist, world.scheduler);
     addComponent(this, 'groundpounder', GroundPounder);
     addComponent(this, 'grouptargeter', GroupTargeter);
-    addComponent(this, 'healthtrigger', HealthTrigger);
+    const healthtrigger = addComponent(this, 'healthtrigger', HealthTrigger<DragonflyInstance>);
+    healthtrigger.AddTrigger(0.8, OnHealthTrigger);
+    healthtrigger.AddTrigger(0.5, OnHealthTrigger);
+    healthtrigger.AddTrigger(0.2, OnHealthTrigger);
     addComponent(this, 'inspectable', Inspectable);
     addComponent(this, 'moisture', Moisture);
     addComponent(this, 'rampingspawner', RampingSpawner);
-    addComponent(this, 'stuckdetection', StuckDetection);
-    addComponent(this, 'stunnable', Stunnable);
+    addComponent(this, 'stuckdetection', StuckDetection, world.scheduler, WORLD_SCALE).SetTimeToStuck(2);
+    const stunnable = addComponent(this, 'stunnable', Stunnable, world.scheduler);
+    stunnable.stun_threshold = 1250;
+    stunnable.stun_resist = 250;
     // SetStateGraph("SGdragonfly") and SetBrain(brain): constructor signatures only.
     new DragonflyStateGraph(this);
     new DragonflyBrain(this);
@@ -165,14 +175,16 @@ export class DragonflyInstance extends PrefabInstance {
     // This project's record nests every component record under data.dragonfly; the components' own top-level
     // records are folded into it.
     this.OnSave = (_inst, data) => {
-      const { timer: _timer, knownlocations: _locations, ...saved } = this.saved;
+      const { timer: _timer, knownlocations: _locations, explosiveresist: _resistance, ...saved } = this.saved;
       const locations = knownlocations.OnSave(),
         cooldown = timer.OnSave()?.timers.groundpound_cd;
+      const resistance = explosiveresist.OnSave();
       clearPersistData(data);
       data.dragonfly = {
         ...structuredClone(saved),
         health: { ...this.saved.health, health: health.currenthealth },
         ...(locations ? { knownlocations: locations } : {}),
+        ...(resistance ? { explosiveresist: resistance } : {}),
         ...(cooldown ? { timer: { timers: { groundpound_cd: cooldown } } } : {}),
       };
     };
@@ -184,8 +196,21 @@ export class DragonflyInstance extends PrefabInstance {
       health.OnLoad(this.saved.health);
       knownlocations.OnLoad(this.saved.knownlocations);
       timer.OnLoad(this.saved.timer);
+      explosiveresist.OnLoad(this.saved.explosiveresist);
     };
   }
+}
+
+/** dragonfly.lua DoBreakOff: drop a scale when the active tracking period reaches its threshold. */
+function DoBreakOff(inst: DragonflyInstance): void {
+  const spawnGroundItem = inst.world.spawnGroundItem;
+  if (spawnGroundItem) {
+    groundLootSpawner({ spawnGroundItem })('dragon_scales', inst.getPosition());
+  }
+}
+
+function OnHealthTrigger(inst: DragonflyInstance): void {
+  inst.PushEvent('transform', { transformstate: 'normal' });
 }
 
 /** The Prefab dragonfly.lua returns. */

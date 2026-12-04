@@ -708,16 +708,22 @@ const hive =
 /**
  * spiderden.lua has no OnSave: health:OnSave is kept as the record's `{ current, maximum }`, and growable,
  * childspawner and upgradeable save their own records. The spiders outside are not ported, so none is kept outside.
- * The shaveable and bedazzlement components are signature-only, so their saved fields are not written.
+ * shaveable saves its prize count.
  */
 const spiderDen: PrefabComponentParser = (value, path) => {
-  const { health, childspawner, growable, upgradeable } = object(value, path, [
+  const { health, childspawner, growable, upgradeable, shaveable } = object(value, path, [
+    'shaveable',
     'health',
     'childspawner',
     'growable',
     'upgradeable',
   ]);
   const components: ReturnType<PrefabComponentParser> = {};
+  if (shaveable !== undefined) {
+    const p = `${path}.shaveable`;
+    const prize = object(shaveable, p, ['prize_count']);
+    components.shaveable = { prize_count: integer(prize.prize_count, `${p}.prize_count`) };
+  }
   let stage: number | undefined;
   if (growable !== undefined) {
     const p = `${path}.growable`;
@@ -1208,7 +1214,13 @@ const WORLD_PREFAB_DEFINITIONS = {
             if (item.name !== 'stalker' && item.name !== 'charlie_hand') {
               fail(`${field}.name`, 'unsupported target');
             }
-            return { name: item.name, GUID: number(item.GUID, `${field}.GUID`, 0, Number.MAX_SAFE_INTEGER) };
+            return {
+              name: item.name,
+              GUID:
+                typeof item.GUID === 'string'
+                  ? string(item.GUID, `${field}.GUID`)
+                  : integer(item.GUID, `${field}.GUID`),
+            };
           }),
         };
       }
@@ -1376,9 +1388,29 @@ const WORLD_PREFAB_DEFINITIONS = {
     componentParser({ keys: ['rock_type'] }),
     (_prefab, records) => moonglassRockArchives(records),
   ),
-  caveHoles: describePrefabs(caveHoleRegistration.families.caveHoles, componentParser({ keys: ['allowspawn'] }), [
-    'cave_hole.zip',
-  ]),
+  caveHoles: describePrefabs(
+    caveHoleRegistration.families.caveHoles,
+    (value, path, prefab) => {
+      const data = object(value, path, ['allowspawn', 'objectspawner']);
+      const components = componentParser({ keys: ['allowspawn'] })(
+        data.allowspawn === undefined ? {} : { allowspawn: data.allowspawn },
+        path,
+        prefab,
+      );
+      if (data.objectspawner !== undefined) {
+        const p = `${path}.objectspawner`;
+        const saved = object(data.objectspawner, p, ['objects']);
+        components.objectspawner = {
+          objects: array(saved.objects, `${p}.objects`).map((id, index) => {
+            const field = `${p}.objects.${index}`;
+            return typeof id === 'string' ? string(id, field) : integer(id, field);
+          }),
+        };
+      }
+      return components;
+    },
+    ['cave_hole.zip'],
+  ),
   pillarRuins: describePrefabs(pillarRegistration.families.pillarRuins, empty, ['pillar_ruins.zip']),
   cavePillars: describePrefabs(pillarRegistration.families.cavePillars, empty, prefab => [`${prefab}.zip`]),
   atriumPillars: describePrefabs(atriumPillarRegistration.families.atriumPillars, empty, ['pillar_atrium.zip']),

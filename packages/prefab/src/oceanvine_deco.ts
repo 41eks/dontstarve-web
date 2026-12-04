@@ -1,3 +1,4 @@
+import { WORLD_SCALE } from './tile';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import { DistanceFade } from '../../componets/src/watertreePillarSignatures';
@@ -28,7 +29,7 @@ function onload(inst: OceanVineDecoInstance, data: EntityPersistData): void {
   inst.AnimState.PlayAnimation(`idle_${inst.animnum}`, true);
 }
 
-/** oceanvine_deco.lua commonfn. distancefade is a constructor signature, so Setup(15, 25) is not called. */
+/** oceanvine_deco.lua commonfn. distancefade:Setup(15, 25). */
 function commonfn(): OceanVineDecoInstance {
   // SetBank("vine_rainforest_border"), SetBuild("waterforest_vines").
   const animnum = OCEANVINE_DECO_ANIMNUMS[Math.floor(Math.random() * OCEANVINE_DECO_ANIMNUMS.length)]!;
@@ -40,7 +41,7 @@ function commonfn(): OceanVineDecoInstance {
   inst.addTag('NOBLOCK');
   inst.addTag('NOCLICK');
   inst.addTag('flying');
-  addComponent(inst, 'distancefade', DistanceFade);
+  addComponent(inst, 'distancefade', DistanceFade).Setup(15 * WORLD_SCALE, 25 * WORLD_SCALE);
   inst.OnSave = onsave;
   inst.OnLoad = onload;
   return inst;
@@ -58,6 +59,7 @@ export function oceanVineDecoPrefabs(): Readonly<
         buildArchives: ['waterforest_vines.zip'],
         bank: 'vine_rainforest_border',
       },
+      assetOptions: { opacity: 1 },
       // Not instanced: an instance batch draws precomposed frames, and the six 72-frame idle_N loops of this large art
       // composed into about 5.7 GB of atlas pages for the 66 vines of an imported world, which ran the GPU process out
       // of memory while loading. Ordinary sprites draw the parts straight from the shared build atlas.

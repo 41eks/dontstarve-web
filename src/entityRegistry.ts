@@ -1,3 +1,4 @@
+import type { CameraDepth } from '../packages/componets/src/distancefade';
 import type { ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
 import type * as THREE from 'three';
 import type { ResidentEntity } from '@dontstarve-web/animation/residentSprite';
@@ -291,16 +292,16 @@ export class EntityRegistry {
     display.onDispose(() => this.displays.delete(display));
   }
 
-  update(dt: number, cameraQuaternion: THREE.Quaternion): void {
+  update(dt: number, cameraQuaternion: THREE.Quaternion, camera?: CameraDepth): void {
     if (this.disposed) {
       return;
     }
     for (const registration of this.registrations) {
       registration.update?.(dt, cameraQuaternion);
     }
-    this.prefabDisplays?.update(dt);
+    this.prefabDisplays?.update(dt, camera);
     for (const display of this.displays) {
-      display.update(dt);
+      display.update(dt, camera);
     }
   }
 

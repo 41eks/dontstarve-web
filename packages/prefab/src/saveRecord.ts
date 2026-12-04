@@ -135,6 +135,8 @@ export interface EntityPersistData {
   saplingTimer?: import('../../componets/src/timer').NamedTimerSave;
   /** cave_hole.lua OnSave: data.allowspawn. */
   allowspawn?: boolean;
+  objectspawner?: import('../../componets/src/objectspawner').ObjectSpawnerSave;
+  shaveable?: import('../../componets/src/shaveable').ShaveableSave;
   /** archive_pillar.lua OnSave: data.broken (a boolean); vault_pillar.lua OnSave: data.broken (1). */
   broken?: boolean | 1;
   /** vault_pillar.lua OnSave: data.capped. */

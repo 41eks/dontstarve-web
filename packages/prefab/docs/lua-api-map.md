@@ -149,7 +149,8 @@
 | Lua | TS | 示例 | 差异 |
 | --- | --- | --- | --- |
 | `MakeObstaclePhysics(inst, r, h)` 等 | 定义的 `physics: { make: MakeObstaclePhysics, radius, height }` | `monkeypillar.ts` | 实现在 `standardcomponents.ts`，Lua 在函数内加 `blocker`，TS 除 `MakeHeavyObstaclePhysics` 外要另外 `addTag` |
-| `MakeWaterObstaclePhysics(inst, r, h, restitution)` | 定义的 `physics: { make: MakeWaterObstaclePhysics, radius, height }`，`fn` 中在 Lua 调用处 `addTag('blocker')` 并 `addComponent(inst, 'waterphysics', WaterPhysics)` | `watertree_pillar.ts` | 碰撞掩码另含 `OBSTACLES`；`WaterPhysics` 只有构造签名，`restitution` 未设置 |
+| `MakeWaterObstaclePhysics(inst, r, h, restitution)` | 定义的 `physics: { make: MakeWaterObstaclePhysics, radius, height }`，`fn` 中在 Lua 调用处 `addTag('blocker')` 并设置 `addComponent(inst, 'waterphysics', WaterPhysics).restitution` | `watertree_pillar.ts` | 碰撞掩码含 `OBSTACLES`；船的碰撞逻辑尚未移植 |
+| `distancefade:Setup(range, fadedist)`、`colourtweener:StartTween(colour, time, fn)` | 组件通过 `SpriteState` 声明淡出或渐变，display 采样相机深度或渐变时间 | `oceanvine_deco.ts`、`atrium_gate.ts` | 渐变完成回调由游戏调度器执行 |
 | `AnimState:SetRayTestOnBB(true)`（运行中） | 写 `inst.rayTestOnBB`，鼠标查询取实例声明 | `livingtree.ts` | 固定值也可由 `PrefabEntityDefinition.rayTestOnBB` 声明 |
 | `ShakeAllCameras(CAMERASHAKE.FULL, duration, speed, scale, inst, radius)` | 由 prefab 调注入的镜头服务，应用层 `FollowCameraController.shakeFullAt` 计算本地玩家距离衰减和偏移 | `livingtree.ts` | 仅移植当前使用的 FULL 模式 |
 | `inst.Physics:SetCylinder` 等 | `inst.physics` 同名方法 | `atrium_pillar.ts` | `SetCylinder` 实际是 capsule 近似 |

@@ -206,6 +206,7 @@ export function registerScenePrefabs(
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     groundCreep: services.groundCreep,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerPrefabFamily(target, dropperwebRegistration, {
     scheduler: services.worldState.scheduler,

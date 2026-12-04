@@ -283,13 +283,18 @@ export async function startScene(
       worldState.camerarotation.set(cameraWorldQuaternion.clone());
     }
   };
+  const cameraDepth = { position: new THREE.Vector3(), down: new THREE.Vector3() };
   const updateEntities = (dt: number) => {
     groundDisplay.update(dt);
     scheduler.advanceTo(clockUpdater.elapsedSeconds);
     worldState.componentUpdates.update(dt);
     publishCameraRotation();
     prefabDisplay(player)!.update(dt);
-    registry.update(dt, cameraWorldQuaternion);
+    camera.getWorldPosition(cameraDepth.position);
+    cameraDepth.down.set(0, 0, 1).applyQuaternion(cameraWorldQuaternion);
+    cameraDepth.down.y = 0;
+    cameraDepth.down.normalize();
+    registry.update(dt, cameraWorldQuaternion, cameraDepth);
     updateCharacterRenderOrder(registry);
   };
   middleTasks.push(updateBeforePhysics);

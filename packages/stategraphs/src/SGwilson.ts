@@ -551,9 +551,13 @@ const states: WilsonState[] = [
     onenter: inst => {
       inst.context.entity.locomotor?.stop();
       const action = inst.context.getBufferedAction();
-      const shavee = action?.target,
-        shaver = action?.invobject?.components.shaver;
-      const verdict = shaver && shavee ? shavee.components.beard?.ShouldTryToShave(undefined) : undefined;
+      const doer = action?.doer,
+        implement = action?.invobject,
+        shavee = action?.target?.components;
+      const verdict =
+        implement?.components.shaver && doer
+          ? (shavee?.beard?.ShouldTryToShave(undefined) ?? shavee?.shaveable?.CanShave(doer, implement))
+          : undefined;
       if (!verdict?.ok) {
         inst.context.failBufferedAction(verdict?.reason);
         inst.goToState('idle');

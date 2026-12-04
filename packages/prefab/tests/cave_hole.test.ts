@@ -9,6 +9,9 @@ import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { CAVE_HOLE_ID, caveHolePrefabs, CaveHoleInstance } from '../src/cave_hole';
 import { bindPhysics } from '../../componets/src/physicsBinding';
 import { PhysicsState } from '../../componets/src/physicsState';
+import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import type { SpawnGroundItem } from '../src/groundPrefab';
+import { ItemEntity } from '../../inventory/src/entity';
 import { staticObstacleTest } from '../src/locomotor';
 import { IsGroundTargetBlocked } from '../src/mapEntities';
 import { MakeCharacterPhysics } from '../src/standardcomponents';
@@ -33,14 +36,21 @@ const record = {
   components: { allowspawn: false },
 };
 
-function setup(physics?: CANNON.World) {
+function setup(physics?: CANNON.World, spawnGroundItem?: SpawnGroundItem) {
   const scene = new THREE.Scene(),
     awake = createSignal(true),
     cameraFacing = createSignal(facingFromHeading(90));
   const tickingarea = () => createMemo(() => awake.get());
   const displays = new PrefabDisplayGroup(scene);
-  const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
-  prefabs.register(caveHolePrefabs({ cameraFacing, spawnPrefab: (id, position) => prefabs.spawn(id, position) }));
+  const scheduler = new GameTimeScheduler();
+  const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
+    tickingarea,
+    physics,
+    scheduler,
+  });
+  prefabs.register(
+    caveHolePrefabs({ cameraFacing, spawnGroundItem, spawnPrefab: (id, position) => prefabs.spawn(id, position) }),
+  );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   registry.registerPrefabs(PREFAB_DEFINITIONS.caveHoles);
@@ -52,6 +62,7 @@ function setup(physics?: CANNON.World) {
     cameraFacing,
     prefabs,
     registry,
+    scheduler,
     inventory,
     instances,
     hole: () => instances().find(inst => inst.prefab === CAVE_HOLE_ID) as CaveHoleInstance,
@@ -72,6 +83,7 @@ function setup(physics?: CANNON.World) {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
+      scheduler.dispose();
     },
   };
 }
@@ -285,3 +297,44 @@ it(
   },
   CLUSTER_SAVE_ZIP_TIMEOUT,
 );
+
+it('spawns loot once and reconnects a saved cave hole to that same item', () => {
+  const items: ItemEntity[] = [];
+  const createItem = (prefab: string): ItemEntity => {
+    const item = new ItemEntity({ itemId: prefab, count: 1 }, undefined, createItem);
+    items.push(item);
+    return item;
+  };
+  const first = setup(undefined, ({ itemId }, position) => {
+    const item = createItem(itemId);
+    item.setPosition(position.x, position.y, position.z);
+    return item;
+  });
+  const second = setup(undefined, ({ itemId }) => createItem(itemId));
+  try {
+    const hole = first.prefabs.spawnAs(CaveHoleInstance, CAVE_HOLE_ID, new THREE.Vector3(3, 0, 6));
+    first.scheduler.advance(0);
+    expect(items).toHaveLength(1);
+    expect(items[0]?.hasTag('outofreach')).toBe(true);
+
+    const records = deserializeSave(first.save(), SAVE_CATALOG).world.entities.cave_hole;
+    const saved = records?.[0];
+    expect(saved?.components).toEqual({
+      allowspawn: false,
+      objectspawner: { objects: [items[0]?.entityId] },
+    });
+    const restored = second.prefabs.spawnAs(CaveHoleInstance, CAVE_HOLE_ID, hole.getPosition(), saved);
+    restored.LoadPostPass(id => items.find(item => item.entityId === id), saved!.components);
+    second.scheduler.advance(0);
+    expect(restored.components.objectspawner.objects).toEqual(items);
+    items[0]?.PushEvent('onpickup');
+    expect(restored.components.objectspawner.objects).toEqual([]);
+    expect(restored.GetPersistData()).toEqual({ allowspawn: false });
+  } finally {
+    first.dispose();
+    second.dispose();
+    for (const item of items) {
+      item.remove();
+    }
+  }
+});

@@ -71,6 +71,7 @@ export interface PrefabComponents extends ActionComponents {
     | import('../../inventory/src/entity').FiniteUsesComponent;
   knownlocations?: import('../../componets/src/knownlocations').KnownLocations;
   lootdropper?: import('../../componets/src/lootdropper').LootDropper;
+  explosiveresist?: import('../../componets/src/explosiveresist').ExplosiveResist;
   growable?: import('../../componets/src/growable').Growable;
   pickable?: import('./components/pickable').Pickable;
   timer?: import('../../componets/src/timer').Timer;
@@ -83,7 +84,7 @@ export interface PrefabComponents extends ActionComponents {
   playerprox?: import('../../componets/src/playerprox').PlayerProx;
   leader?: import('../../componets/src/statueglommerSignatures').Leader;
   pointofinterest?: import('../../componets/src/statueglommerSignatures').PointOfInterest;
-  objectspawner?: import('../../componets/src/objectspawner').ObjectSpawner;
+  objectspawner?: import('../../componets/src/objectspawner').ObjectSpawner<object, PrefabInstance>;
   heavyobstaclephysics?: import('../../componets/src/heavyobstaclephysics').HeavyObstaclePhysics;
   submersible?: import('../../componets/src/submersible').Submersible;
   symbolswapdata?: import('../../componets/src/symbolswapdata').SymbolSwapData;

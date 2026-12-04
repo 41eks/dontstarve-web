@@ -17,11 +17,6 @@ export interface AtriumGateTimerSave {
 export interface WorldSettingsTimerSave {
   timers: Partial<Record<AtriumGateTimerName, AtriumGateTimerSave>>;
 }
-/** entitytracker.lua OnSave. */
-export interface EntityTrackerSave {
-  entities: { name: string; GUID: number }[];
-}
-
 export class CharlieCutscene {
   private saved?: CharlieCutsceneSave;
   constructor(_inst: object) {}
@@ -51,18 +46,5 @@ export class WorldSettingsTimer {
   }
 }
 
-export class EntityTracker {
-  /** The saved names and GUIDs; LoadPostPass's entities are not tracked. */
-  saved?: EntityTrackerSave;
-  constructor(_inst: object) {}
-  OnSave(): EntityTrackerSave | undefined {
-    return this.saved && structuredClone(this.saved);
-  }
-  OnLoad(data: EntityTrackerSave): void {
-    this.saved = structuredClone(data);
-  }
-}
-
-export class ColourTweener {
-  constructor(_inst: object) {}
-}
+export { EntityTracker, type EntityTrackerSave } from './entitytracker';
+export { ColourTweener } from './colourtweener';

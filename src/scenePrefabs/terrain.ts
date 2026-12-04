@@ -76,12 +76,19 @@ export function registerMoonglassRocks(
 
 export function registerCaveHoles(
   target: ScenePrefabTarget,
-  { worldState, view }: ScenePrefabInputs<'worldState' | 'view'>,
+  {
+    worldState,
+    view,
+    groundItems,
+    worldEvents,
+  }: ScenePrefabInputs<'worldState' | 'view' | 'groundItems' | 'worldEvents'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, caveHoleRegistration, {
     getWatchWorldContent: worldState.getWatchWorldContent,
     cameraFacing: view.cameraFacing,
+    spawnGroundItem: groundItems.spawnGroundItem,
+    worldEvents,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
 }

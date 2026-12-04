@@ -75,7 +75,7 @@ export class ChesspieceInstance extends PrefabInstance {
     addComponent(this, 'equippable', Equippable, 'body');
     addComponent(this, 'heavyobstaclephysics', HeavyObstaclePhysics);
     addComponent(this, 'submersible', Submersible);
-    addComponent(this, 'symbolswapdata', SymbolSwapData);
+    addComponent(this, 'symbolswapdata', SymbolSwapData).SetData('swap_chesspiece_malbatross_marble', 'swap_body');
     this.BindWorld({ fx: world.fx });
   }
 

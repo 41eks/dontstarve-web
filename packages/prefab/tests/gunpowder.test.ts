@@ -171,6 +171,7 @@ it('works at most 20 inventory items, pushes explosion to survivors and throws a
       addTag() {},
       removeTag() {},
       getPosition: () => new THREE.Vector3(),
+      getPhysicsRadius: () => 0,
       PushEvent() {},
       remove() {
         removed = true;

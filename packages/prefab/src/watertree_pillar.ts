@@ -1,3 +1,4 @@
+import { WORLD_SCALE } from './tile';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
@@ -115,13 +116,13 @@ function fn(world: WatertreePillarWorld, sprites: SpriteResources): WatertreePil
   const inst = new WatertreePillarInstance(WATERTREE_PILLAR_ID, new SpriteState({ name: 'idle', billboard: true }));
   // MakeWaterObstaclePhysics(inst, 4, 2, 0.75): the tag and component here, the body from the definition's physics.
   inst.addTag('blocker');
-  addComponent(inst, 'waterphysics', WaterPhysics);
+  addComponent(inst, 'waterphysics', WaterPhysics).restitution = 0.75;
   inst.addTag('cocoon_home');
   inst.addTag('shadecanopy');
   inst.addTag('ignorewalkableplatforms');
   inst.AnimState.AddOverrideBuild('oceantree_pillar_build2');
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  addComponent(inst, 'distancefade', DistanceFade);
+  addComponent(inst, 'distancefade', DistanceFade).Setup(15 * WORLD_SCALE, 25 * WORLD_SCALE);
   addComponent(inst, 'canopyshadows', CanopyShadows);
   inst.num_oceantreenuts = START_NUM_OCEANTREENUTS;
   inst._cocoons_to_regrow = 0;
@@ -162,6 +163,7 @@ export function watertreePillarPrefabs(
         buildArchives: ['oceantree_pillar_build1.zip'],
         bank: 'oceantree_pillar',
       },
+      assetOptions: { opacity: 1 },
       // Not instanced: the canopy's idle frame (SetAABB(60, 20)) is larger than the 4096 px instanced sprite atlas.
       physics: { make: MakeWaterObstaclePhysics, radius: 4, height: 2 },
       minimapIcon: 'oceantree_pillar.png',

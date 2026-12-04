@@ -4,7 +4,7 @@ import { Fishable } from '../../componets/src/fishable';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { Oasis } from '../../componets/src/oasislakeSignatures';
+import { Oasis } from '../../componets/src/oasis';
 import { WaterSource } from '../../componets/src/watersource';
 import { PointOfInterest } from '../../componets/src/statueglommerSignatures';
 import { addComponent } from './components';
@@ -101,7 +101,7 @@ function fn(world: OasislakeWorld): OasislakeInstance {
 
   addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(HAUNT_TINY);
 
-  addComponent(inst, 'oasis', Oasis);
+  addComponent(inst, 'oasis', Oasis).radius = UNIT; // TUNING.SANDSTORM_OASIS_RADIUS = 1.
   addComponent(inst, 'watersource', WaterSource<OasislakeInstance>);
 
   inst.isdamp = false;

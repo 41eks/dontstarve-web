@@ -116,7 +116,7 @@ const steps = [
   family(
     'spiderden',
     'spiderdenRegistration',
-    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, groundCreep: services.groundCreep }',
+    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, groundCreep: services.groundCreep, spawnGroundItem: services.groundItems.spawnGroundItem }',
   ),
   family(
     'dropperweb',
