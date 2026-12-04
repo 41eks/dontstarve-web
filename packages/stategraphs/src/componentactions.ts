@@ -52,6 +52,7 @@ export interface ComponentActionEntity extends WorkInst {
     bathbombable?: import('../../componets/src/bathbombable').BathBombable;
     bathbomb?: import('../../componets/src/bathbomb').BathBomb;
     fertilizer?: import('../../componets/src/fertilizer').Fertilizer;
+    shaveable?: import('../../componets/src/shaveable').Shaveable;
     shaver?: import('../../componets/src/shaver').Shaver;
     occupier?: object;
     heater?: import('../../componets/src/heater').Heater;

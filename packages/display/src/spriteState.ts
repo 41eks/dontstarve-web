@@ -1,3 +1,5 @@
+import type { ColourTween, MultColour } from '../../componets/src/colourtweener';
+import type { DistanceFadeSource } from '../../componets/src/distancefade';
 import {
   createMemo,
   createSignal,
@@ -221,6 +223,8 @@ export interface SpriteDeclaration {
   readonly mirrored?: boolean;
   readonly colour?: readonly number[];
   readonly opacity?: number;
+  readonly colourTween?: ColourTween;
+  readonly distanceFade?: DistanceFadeSource;
   /** AnimState:SetLightOverride: minimum material light, without emitting light. */
   readonly lightOverride?: number;
   /** Held out of the world, such as an item in a pack. */
@@ -726,6 +730,24 @@ export class SpriteState
   setOpacity(opacity: number): void {
     this.write({ opacity });
   }
+
+  getMultColour(): MultColour {
+    const { colour, opacity } = this.state;
+    return [colour?.[0] ?? 1, colour?.[1] ?? 1, colour?.[2] ?? 1, opacity ?? 1];
+  }
+
+  setMultColour([r, g, b, opacity]: MultColour): void {
+    this.write({ colour: [r, g, b], opacity });
+  }
+
+  setColourTween(colourTween: ColourTween | undefined): void {
+    this.write({ colourTween });
+  }
+
+  setDistanceFade(distanceFade: DistanceFadeSource | undefined): void {
+    this.write({ distanceFade });
+  }
+
   setLightOverride(lightOverride: number | null): void {
     this.write({ lightOverride: lightOverride ?? undefined });
   }

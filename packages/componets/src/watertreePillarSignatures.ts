@@ -1,12 +1,7 @@
 /** Constructor signatures for watertree_pillar.lua's components outside this task's display/save scope. */
 /** waterphysics.lua, from MakeWaterObstaclePhysics; its restitution is not set. */
-export class WaterPhysics {
-  constructor(_inst: object) {}
-}
-/** distancefade.lua; Setup(15, 25) is not called. */
-export class DistanceFade {
-  constructor(_inst: object) {}
-}
+export { WaterPhysics } from './waterphysics';
+export { DistanceFade } from './distancefade';
 /** canopyshadows.lua; its range is not set. */
 export class CanopyShadows {
   constructor(_inst: object) {}

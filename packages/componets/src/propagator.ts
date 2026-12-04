@@ -132,7 +132,7 @@ export class Propagator {
     }
     const scheduled = this.updateTimer.snapshot.value.status === 'scheduled';
     const spreading = this.spreading.value;
-    if (spreading || this.currentheat.value > 0) {
+    if (spreading || this.currentheat.value !== 0) {
       // propagator.lua starts its periodic task after .5 + random() * .67 seconds.
       if (!scheduled) {
         this.updateTimer.start(spreading ? 0.5 : 0.5 + Math.random() * 0.67);
@@ -157,6 +157,17 @@ export class Propagator {
       this.inst.components.burnable?.StartWildfire();
     }
   }
+  /** propagator.lua StopSpreading(reset, heatpct): a reset clears the heat and accepts heat again. */
+  StopSpreading(reset = false, heatpct?: number): void {
+    this.spreading.set(false);
+    if (!reset) {
+      return;
+    }
+    // easing.outCubic(math.random(), 0, 1, 1)
+    this.currentheat.set(heatpct === undefined ? 0 : heatpct * ((Math.random() - 1) ** 3 + 1) * this.flashpoint);
+    this.pauseheating = false;
+    this.reschedule();
+  }
   NearbyHeat(radius: number): number {
     return this.nearby(radius * this.unitsPerMeter).reduce(
       (sum, inst) => sum + (inst.components.propagator?.currentheat.value ?? 0),
@@ -179,7 +190,8 @@ export class Propagator {
     this.heatThisUpdate = 0;
     this.maxHeatThisUpdate = (this.flashpoint / (1 + 3 * (1 - (1 - Math.random()) ** 3))) * 0.5;
     const ch = this.currentheat.value;
-    this.currentheat.set(Math.max(0, ch - 0.5 * this.decayrate));
+    const decay = 0.5 * this.decayrate;
+    this.currentheat.set(ch > 0 ? Math.max(0, ch - decay) : Math.min(0, ch + decay));
     const spreading = this.spreading.value;
     if (spreading) {
       const position = this.inst.getPosition();
@@ -193,7 +205,7 @@ export class Propagator {
         nrp?.AddHeat(this.heatoutput * Math.max(0.1, 1 - distanceSquared / range ** 2) * 0.5);
       }
     }
-    if (spreading || this.currentheat.value > 0) {
+    if (spreading || this.currentheat.value !== 0) {
       this.updateTimer.start(0.5);
     }
   }

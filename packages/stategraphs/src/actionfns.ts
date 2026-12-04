@@ -213,15 +213,18 @@ export const ACTION_FNS = {
       return !!repairable && !!material?.components.repairer && repairable.Repair(act.doer, material);
     },
   },
-  // The shaveable branch is not ported.
   SHAVE: {
     fn: act => {
-      // act.target or else act.doer: the player has no beard component, so shaving oneself is not ported.
-      const beard = act.target?.components.beard;
-      if (!act.invobject?.components.shaver || !beard) {
+      const implement = act.invobject,
+        doer = act.doer,
+        shavee = act.target?.components ?? (doer instanceof PrefabInstance ? doer.components : undefined);
+      if (!implement?.components.shaver || !doer || !shavee) {
         return false;
       }
-      return beard.Shave(act.doer).ok;
+      if (shavee.beard) {
+        return shavee.beard.Shave(doer).ok;
+      }
+      return shavee.shaveable?.Shave(doer, implement).ok ?? false;
     },
   },
   // Only the occupier branch is ported; container stores go through the container panels.

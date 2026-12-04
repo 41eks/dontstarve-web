@@ -156,7 +156,7 @@ export class AtriumGateInstance extends PrefabInstance {
     addComponent(this, 'inspectable', Inspectable);
     addComponent(this, 'worldsettingstimer', WorldSettingsTimer);
     addComponent(this, 'entitytracker', EntityTracker);
-    addComponent(this, 'colourtweener', ColourTweener);
+    addComponent(this, 'colourtweener', ColourTweener, world.scheduler);
 
     this.OnSave = (_inst, data) => {
       const own: AtriumGateSaveState = {
@@ -260,7 +260,7 @@ function OnLoadPostPass(inst: AtriumGateInstance): void {
     inst.world.worldEvents?.emit('atriumpowered', true);
     const delayed = worldsettingstimer.ActiveTimerExists('destabilizedelay');
     // OnTrackStalker, whose stalker is not ported: its saved tracking stands for it; then OnQueueDestabilize(inst, true).
-    if (entitytracker.saved?.entities.some(({ name }) => name === 'stalker') || delayed) {
+    if (entitytracker.HasReference('stalker') || delayed) {
       inst.addTag('intense');
       ShowFx(inst, 'idle');
       inst.sprite.start('idle_fight');
@@ -381,7 +381,7 @@ export function atriumGatePrefabs(
         buildArchives: ['atrium_gate.zip', 'atrium_gate_build.zip'],
         bank: 'atrium_gate',
       },
-      assetOptions: INSTANCED,
+      assetOptions: { ...INSTANCED, colour: [1, 1, 1], opacity: 1 },
       physics: { make: MakeObstaclePhysics, radius: 1 },
     },
     // LAYER_BACKGROUND ground art: instance batches draw foot-ordered upright billboards, so it stays out of them.

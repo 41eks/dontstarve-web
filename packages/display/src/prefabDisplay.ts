@@ -1,3 +1,5 @@
+import { sampleColourTween } from '../../componets/src/colourtweener';
+import type { CameraDepth } from '../../componets/src/distancefade';
 import * as THREE from 'three';
 import { NO_OCEAN_SHADING } from '@dontstarve-web/animation/oceanShading';
 import {
@@ -183,6 +185,7 @@ export class PrefabDisplay {
   private readonly alignedRoot = new THREE.Quaternion();
   private readonly cameraDirection = new THREE.Vector3();
   private asleep = false;
+  private lastOpacity?: number;
   private home: THREE.Object3D | undefined;
   // The owner may add the model to the scene after its tile was already found inactive.
   private readonly onAdded = () => {
@@ -202,6 +205,7 @@ export class PrefabDisplay {
     mirrored?: boolean;
     colour?: readonly number[];
     opacity?: number;
+    distanceFade?: SpriteJson['distanceFade'];
     paused?: boolean;
     playbackRate?: number;
     erosion?: number;
@@ -567,11 +571,24 @@ export class PrefabDisplay {
   }
 
   /** Advance a display's animation; a billboard faces the camera when the world's camera rotation changes. */
-  update(dt: number): void {
+  update(dt: number, camera?: CameraDepth): void {
     if (this.disposed || this.isRemoved || this.asleep) {
       return;
     }
     this.state.update(dt);
+    const { colourTween, distanceFade, opacity } = this.json.value;
+    if (colourTween || (distanceFade && camera)) {
+      const colour = colourTween && sampleColourTween(colourTween);
+      if (colour) {
+        this.engine.setColour(colour);
+      }
+      const nextOpacity =
+        (colour ? colour[3] : (opacity ?? 1)) * (camera ? (distanceFade?.GetOpacity(camera, dt) ?? 1) : 1);
+      if (this.lastOpacity !== nextOpacity) {
+        this.engine.setOpacity(nextOpacity);
+        this.lastOpacity = nextOpacity;
+      }
+    }
   }
 
   /** Whether the shared batches drew this display's last frame. */
@@ -841,11 +858,11 @@ export class PrefabDisplay {
         controller.setColour(json.colour);
       }
     }
-    if (json.opacity !== applied.opacity) {
+    if (json.opacity !== applied.opacity || json.distanceFade !== applied.distanceFade) {
       applied.opacity = json.opacity;
-      if (json.opacity !== undefined) {
-        controller.setOpacity(json.opacity);
-      }
+      applied.distanceFade = json.distanceFade;
+      this.lastOpacity = json.opacity ?? 1;
+      controller.setOpacity(this.lastOpacity);
     }
     if (json.tint !== applied.tint) {
       applied.tint = json.tint;
@@ -926,6 +943,7 @@ export class PrefabDisplay {
       return;
     }
     const fresh = this.dressedVersion !== controller.art.value;
+    this.lastOpacity = undefined;
     this.dressedVersion = controller.art.value;
     const skin = json.appearance.get('skin');
     if (skin?.kind === 'skin') {

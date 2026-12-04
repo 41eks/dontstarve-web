@@ -16,6 +16,12 @@ import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
+import { createBufferedAction } from '../../stategraphs/src/actionfns';
+import { ItemEntity } from '../../inventory/src/entity';
+import { Shaver } from '../../componets/src/shaver';
+import { addComponent } from '../src/components';
+import type { SpawnGroundItem } from '../src/groundPrefab';
+import { actionDoer } from '../../../tests/fixtures/actionDoer';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -31,11 +37,12 @@ const importedRecord = (id: string, position: [number, number, number]): EntityS
     health: { current: 1000, maximum: 1000 },
     childspawner: { childreninside: 9, childrenoutside: [], emergencychildreninside: 8 },
     upgradeable: { numupgrades: 0, stage: 3 },
+    shaveable: { prize_count: 1 },
   },
 });
 const clip = (inst: PrefabInstance) => inst.sprite.sprite.value.clip;
 const queue = (inst: PrefabInstance) => inst.sprite.sprite.value.queue;
-function setup(playerPosition = new THREE.Vector3()) {
+function setup(playerPosition = new THREE.Vector3(), spawnGroundItem?: SpawnGroundItem) {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -55,7 +62,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     scheduler,
     () => [{ position: playerPosition }],
   );
-  const definitions = spiderdenPrefabs({ scheduler, groundCreep });
+  const definitions = spiderdenPrefabs({ scheduler, groundCreep, spawnGroundItem });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.spiderDens);
@@ -118,6 +125,7 @@ it('loads a saved stage 3 den with the clip, tags, bank and components spiderden
       'canlight',
       'freezable',
       'inspectable',
+      'bearded',
       'tent',
     ]);
     // growable:SetStage(3) → SetLarge → SetStage plays grow_medium_to_large once and pushes cocoon_large's loop;
@@ -315,5 +323,41 @@ it('spreads web creep by stage once a load settles, and lets it recede when the 
     expect(creepCells()).toBe(5);
   } finally {
     dispose();
+  }
+});
+
+it('revalidates SHAVE, gives the prize and saves a downgraded den', async () => {
+  const made: ItemEntity[] = [];
+  const inventory = createPickupInventory();
+  const doer = actionDoer({ inventory });
+  const spawn = (itemId: string): ItemEntity => {
+    const item = new ItemEntity({ itemId, count: 1 }, undefined, spawn);
+    made.push(item);
+    return item;
+  };
+  const razor = spawn('razor');
+  addComponent(razor, 'shaver', Shaver);
+  const { spiderden, dispose, scheduler } = setup(new THREE.Vector3(), definition => spawn(definition.itemId));
+  try {
+    const den = spiderden(importedRecord('shaved-den', [0, 0, 0]));
+    scheduler.advance(0);
+    expect(den.components.sleepingbag).toBeDefined();
+    const shave = () => createBufferedAction('SHAVE', { target: den, invobject: razor, doer }).do();
+    expect(shave()).toBe(false);
+    expect(den.components.growable.GetStage()).toBe(3);
+    doer.addTag('spiderwhisperer');
+    expect(shave()).toBe(true);
+    expect(made.map(item => item.prefab)).toEqual(['razor', 'silk']);
+    expect(made[1]?.components.inventoryitem.owner).toBe(doer);
+    expect(den.components.sleepingbag).toBeUndefined();
+    expect(den.GetPersistData()).toMatchObject({ growable: { stage: 2 }, shaveable: { prize_count: 1 } });
+    await prefabDisplay(den.transform.model)!.artLoaded();
+  } finally {
+    dispose();
+    doer.remove();
+    inventory.dispose();
+    for (const item of made) {
+      item.remove();
+    }
   }
 });

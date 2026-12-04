@@ -1,3 +1,4 @@
+import { WORLD_SCALE } from './tile';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
@@ -109,13 +110,13 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
   const inst = new OceanTreePillarInstance(OCEANTREE_PILLAR_ID, new SpriteState({ name: 'idle', billboard: true }));
   // MakeWaterObstaclePhysics(inst, 1.5, 2, 0.75): the tag and component here, the body from the definition's physics.
   inst.addTag('blocker');
-  addComponent(inst, 'waterphysics', WaterPhysics);
+  addComponent(inst, 'waterphysics', WaterPhysics).restitution = 0.75;
   inst.addTag('shadecanopysmall');
   inst.addTag('event_trigger');
   inst.addTag('ignorewalkableplatforms');
   inst.AnimState.AddOverrideBuild('oceantree_pillar_small_build2');
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  addComponent(inst, 'distancefade', DistanceFade);
+  addComponent(inst, 'distancefade', DistanceFade).Setup(15 * WORLD_SCALE, 25 * WORLD_SCALE);
   addComponent(inst, 'canopyshadows', CanopyShadows);
 
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLoot([
@@ -229,6 +230,7 @@ export function oceanTreePillarPrefabs(world: OceanTreePillarWorld): Readonly<{
     [OCEANTREE_PILLAR_ID]: {
       fn: (position, sprites) => fn(world, position, sprites),
       assets: ASSETS,
+      assetOptions: { opacity: 1 },
       physics: { make: MakeWaterObstaclePhysics, radius: 1.5, height: 2 },
       minimapIcon: 'oceantree_pillar_small.png',
     },

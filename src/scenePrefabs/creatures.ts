@@ -181,10 +181,14 @@ export function registerBeeQueenHives(target: ScenePrefabTarget, { worldState }:
   });
 }
 
-export function registerDragonflies(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
+export function registerDragonflies(
+  target: ScenePrefabTarget,
+  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
+) {
   registerPrefabFamily(target, dragonflyRegistration, {
     scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
+    spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 

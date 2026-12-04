@@ -84,7 +84,16 @@ function onhammered(inst: RuinsRelicInstance | ItemEntity): void {
   inst.remove();
 }
 
-/** The replica decor's inventory path shares the same constructor-only dependencies. */
+/** ruinsrelic.lua item.OnPutOnFurniture and OnTakeOffFurniture. */
+function OnPutOnFurniture(inst: RuinsRelicInstance | ItemEntity): void {
+  inst.components.workable?.SetWorkable(false);
+}
+
+function OnTakeOffFurniture(inst: RuinsRelicInstance | ItemEntity): void {
+  inst.components.workable?.SetWorkable(true);
+}
+
+/** The replica decor's inventory path. */
 export function configureRuinsRelicItem(inst: ItemEntity): void {
   if (!isRelicItem(inst.prefab)) {
     return;
@@ -97,7 +106,9 @@ export function configureRuinsRelicItem(inst: ItemEntity): void {
     return;
   }
   inst.addTag('furnituredecor');
-  addComponent(inst, 'furnituredecor', FurnitureDecor);
+  const decor = addComponent(inst, 'furnituredecor', FurnitureDecor<ItemEntity>);
+  decor.onputonfurniture = OnPutOnFurniture;
+  decor.ontakeofffurniture = OnTakeOffFurniture;
   // The item's MakeInventoryFloatable comes from the ground item catalog with its world (bindItemWorld).
   addComponent(inst, 'inventoryitemmoisture', InventoryItemMoisture);
   addComponent(inst, 'inspectable', Inspectable).SetNameOverride('relic');
@@ -152,7 +163,9 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
       addComponent(this, 'inventoryitem', InventoryItem);
       // MakeInventoryFloatable(inst, "small", FLOATER_VERT_OFFSET, 0.95).
       MakeInventoryFloatable(this, 'small', this.name === 'vase' || this.name === 'bowl' ? 0.3 : 0.1, 0.95);
-      addComponent(this, 'furnituredecor', FurnitureDecor);
+      const decor = addComponent(this, 'furnituredecor', FurnitureDecor<RuinsRelicInstance>);
+      decor.onputonfurniture = OnPutOnFurniture;
+      decor.ontakeofffurniture = OnTakeOffFurniture;
       addComponent(this, 'inventoryitemmoisture', InventoryItemMoisture);
     } else {
       this.deploySmartRadius = this.name === 'chair' ? 1 : 1.6;

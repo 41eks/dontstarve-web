@@ -2,6 +2,8 @@ import type { LuaFn } from './luaFn';
 import type { Vector3 } from 'three';
 import type { Burnable } from './burnable';
 import type { Workable, WorkInst, Worker } from './workable';
+import type { Combat, CombatActor } from './combat';
+import type { ExplosiveResist } from './explosiveresist';
 
 /** tuning.lua EXPLOSIVE_MAX_WORKABLE_INVENTORYITEMS: workable inventory items one explosion may work. */
 export const EXPLOSIVE_MAX_WORKABLE_INVENTORYITEMS = 20;
@@ -14,11 +16,14 @@ export interface ExplosiveTarget extends WorkInst {
     inventoryitem?: unknown;
     stackable?: { readonly count: number };
     fueled?: unknown;
+    combat?: Combat;
+    explosiveresist?: ExplosiveResist;
   };
 }
 
 /** The explosive inst, which is also the worker of what it works. */
 export type ExplosiveInst = ExplosiveTarget &
+  CombatActor &
   Worker & {
     readonly components: NonNullable<Worker['components']>;
     remove(): boolean;
@@ -26,13 +31,14 @@ export type ExplosiveInst = ExplosiveTarget &
 export type ExplosiveOnExplodeFn = LuaFn<[inst: ExplosiveInst]>;
 
 /**
- * The work, ignition and `explosion` event branches of components/explosive.lua. Damage to
- * combat targets, dock damage and the camera flash need systems this project does not have yet.
+ * The work, ignition, combat damage and `explosion` event branches of components/explosive.lua.
+ * The world owns dock damage and the camera flash.
  */
 export class Explosive {
   /** Lua units; `unitsPerMeter` converts them to world units. */
   explosiverange = 3;
   buildingdamage = 10;
+  explosivedamage = 200;
   lightonexplode = true;
   private onexplodefn?: ExplosiveOnExplodeFn;
   readonly inst: ExplosiveInst;
@@ -97,6 +103,12 @@ export class Explosive {
         !target.hasTag('burnt')
       ) {
         burnable.Ignite();
+      }
+      const { combat, explosiveresist } = target.components;
+      if (combat?.CanBeAttacked()) {
+        const damage = this.explosivedamage * stacksize * (1 - (explosiveresist?.GetResistance() ?? 0));
+        explosiveresist?.OnExplosiveDamage(damage);
+        combat.GetAttacked(this.inst, damage);
       }
       target.PushEvent?.('explosion', { explosive: this.inst });
     }

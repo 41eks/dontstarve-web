@@ -11,6 +11,7 @@ import type { FarmTillerMap } from '../../componets/src/farmtiller';
 export interface WorldEvents {
   atriumpowered: boolean;
   spawnAsh: THREE.Vector3;
+  resetruins: undefined;
   ms_sendlightningstrike: THREE.Vector3;
   ms_deltamoisture: number;
   itemplanted: { doer: unknown; pos: THREE.Vector3 };

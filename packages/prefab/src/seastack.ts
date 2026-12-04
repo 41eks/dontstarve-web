@@ -96,7 +96,7 @@ function fn(world: SeastackWorld): SeastackInstance {
   inst.physicsRadiusOverride = 2.35;
   // MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75): the tag and signature component here, the body from the definition.
   inst.addTag('blocker');
-  addComponent(inst, 'waterphysics', WaterPhysics);
+  addComponent(inst, 'waterphysics', WaterPhysics).restitution = 0.75;
 
   inst.addTag('ignorewalkableplatforms');
   inst.addTag('seastack');

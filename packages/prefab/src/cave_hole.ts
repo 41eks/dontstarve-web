@@ -8,6 +8,9 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { ObjectSpawner } from '../../componets/src/objectspawner';
 import { COLLISION } from '../../componets/src/physicsState';
 import { PlayerProx } from '../../componets/src/playerprox';
+import { GROUND_ITEM_DEFINITIONS } from './groundItems';
+import type { SpawnGroundItem } from './groundPrefab';
+import type { WorldEventEmitter } from './worldContext';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { setMouseTargetEnabled } from './mouseTargets';
 import { TILE_SIZE } from './tile';
@@ -26,6 +29,8 @@ export interface CaveHoleWorld {
   getWatchWorldContent?: GetWatchWorldContent;
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing?: ReadonlySignal<number>;
+  spawnGroundItem?: SpawnGroundItem;
+  worldEvents?: WorldEventEmitter;
   /** SpawnPrefab for the surface child, whose display loads its art. */
   spawnPrefab(prefab: typeof CAVE_HOLE_SURFACE_ID, position: ReadonlyVector3): PrefabInstance;
 }
@@ -77,9 +82,12 @@ function declareGroundArt(inst: PrefabInstance, world: CaveHoleWorld, hiddenLaye
   inst.sprite.setMeshOrder(meshOrder);
 }
 
-/** cave_hole.lua fn. Its loot spawning, player flicking and resetruins are callbacks this port leaves out. */
+/** cave_hole.lua fn. Player flicking is outside the current port. */
 export class CaveHoleInstance extends PrefabInstance {
-  /** OnSave / OnLoad; tryspawn is what would clear it. */
+  declare readonly components: PrefabInstance['components'] & {
+    objectspawner: ObjectSpawner<CaveHoleInstance, PrefabInstance>;
+  };
+  /** OnSave / OnLoad. */
   allowspawn = true;
 
   constructor(world: CaveHoleWorld, position: ReadonlyVector3) {
@@ -99,9 +107,19 @@ export class CaveHoleInstance extends PrefabInstance {
     const surface = world.spawnPrefab(CAVE_HOLE_SURFACE_ID, position);
     surface.entityParent = this;
 
+    const objectspawner = addComponent(
+      this,
+      'objectspawner',
+      ObjectSpawner<CaveHoleInstance, PrefabInstance>,
+      (prefab, skinId) =>
+        world.spawnGroundItem?.(
+          { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1, skinId },
+          this.getPosition(),
+        ),
+    );
+    objectspawner.onnewobjectfn = SetObjectInHole;
     const playerprox = addComponent(this, 'playerprox', PlayerProx, world.getWatchWorldContent);
     playerprox.SetDist(OUTER_RADIUS * WORLD_SCALE, OUTER_RADIUS * WORLD_SCALE);
-    addComponent(this, 'objectspawner', ObjectSpawner);
 
     this.OnSave = (_inst, data) => {
       data.allowspawn = this.allowspawn;
@@ -112,6 +130,60 @@ export class CaveHoleInstance extends PrefabInstance {
       }
     };
   }
+}
+
+/** cave_hole.lua's weighted loot table, ordered for the draw. */
+const LOOT = [
+  ['greengem', 0.1],
+  ['yellowgem', 0.4],
+  ['orangegem', 0.4],
+  ['purplegem', 0.4],
+  ['thulecite', 1],
+  ['thulecite_pieces', 1],
+  ['nightmare_timepiece', 0.1],
+] as const;
+const TOTAL_WEIGHT = LOOT.reduce((total, [_, weight]) => total + weight, 0);
+
+function SetObjectInHole(inst: CaveHoleInstance, object: PrefabInstance): void {
+  object.physics.SetActive(false);
+  object.addTag('outofreach');
+  const stopRemove = inst.ListenForEvent('onremove', () => inst.components.objectspawner.ReleaseObject(object), object);
+  const stopPickup = inst.ListenForEvent(
+    'onpickup',
+    () => {
+      object.physics.SetActive(true);
+      object.removeTag('outofreach');
+      inst.components.objectspawner.ReleaseObject(object);
+      stopRemove();
+      stopPickup();
+    },
+    object,
+  );
+}
+
+function tryspawn(inst: CaveHoleInstance): void {
+  if (inst.allowspawn && inst.components.objectspawner.objects.length === 0) {
+    let draw = Math.random() * TOTAL_WEIGHT;
+    for (const [prefab, weight] of LOOT) {
+      draw -= weight;
+      if (draw > 0) {
+        continue;
+      }
+      const item = inst.components.objectspawner.SpawnObject(prefab);
+      if (item?.components.stackable) {
+        if (prefab === 'thulecite') {
+          item.components.stackable.count = 1 + Math.floor(Math.random() * 3);
+        } else if (prefab === 'thulecite_pieces') {
+          item.components.stackable.count = 5 + Math.floor(Math.random() * 3);
+        }
+      }
+      if (!item) {
+        return;
+      }
+      break;
+    }
+  }
+  inst.allowspawn = false;
 }
 
 function createSurfaceAnim(world: CaveHoleWorld): PrefabInstance {
@@ -137,7 +209,20 @@ export function caveHolePrefabs(
       physics: { make: makeHolePhysics, radius: OUTER_RADIUS, height: 6 },
       minimapIcon: 'cave_hole.png',
       // Nothing here has a scene action, and a hit on the hole would hide the ground point that BLINK needs (GetRightClickActions).
-      onSpawned: inst => setMouseTargetEnabled(inst.transform.model, false),
+      onSpawned: inst => {
+        setMouseTargetEnabled(inst.transform.model, false);
+        if (world.spawnGroundItem) {
+          inst.DoTaskInTime(0, tryspawn);
+          if (world.worldEvents) {
+            inst.onRemove(
+              world.worldEvents.on('resetruins', () => {
+                inst.allowspawn = true;
+                inst.DoTaskInTime(Math.random() * 0.75, tryspawn);
+              }),
+            );
+          }
+        }
+      },
     },
     [CAVE_HOLE_SURFACE_ID]: { fn: () => createSurfaceAnim(world), assets: ASSETS, targetable: false },
   };

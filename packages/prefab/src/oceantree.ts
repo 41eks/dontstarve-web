@@ -214,7 +214,7 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   inst.physicsRadiusOverride = 2.35;
   // MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75): the tag and component here, the body from the definition's physics.
   inst.addTag('blocker');
-  addComponent(inst, 'waterphysics', WaterPhysics);
+  addComponent(inst, 'waterphysics', WaterPhysics).restitution = 0.75;
   inst.addTag('ignorewalkableplatforms');
   inst.addTag('shelter');
   inst.addTag('plant');

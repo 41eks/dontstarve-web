@@ -14,12 +14,14 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
-import { Shaveable } from '../../componets/src/shaveable';
+import { Shaveable, type ShaverInst } from '../../componets/src/shaveable';
 import { SleepingBag } from '../../componets/src/sleepingbag';
 import { UPGRADETYPES, Upgradeable } from '../../componets/src/upgradeable';
 import { WorldSettingsTimer } from '../../componets/src/atriumGateSignatures';
 import { Workable } from '../../componets/src/workable';
-import { addComponent } from './components';
+import { addComponent, removeComponent } from './components';
+import { GROUND_ITEM_DEFINITIONS } from './groundItems';
+import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { POPULATING, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { type EntityPersistData, structureHealth } from './saveRecord';
 import { MakeMediumFreezableCharacter, MakeObstaclePhysics } from './standardcomponents';
@@ -61,6 +63,7 @@ export interface SpiderdenWorld {
   getWatchWorldContent?: GetWatchWorldContent;
   /** TheWorld.GroundCreep, which the den's GroundCreepEntity feeds. */
   groundCreep?: GroundCreep;
+  spawnGroundItem?: SpawnGroundItem;
 }
 
 /** ANIM_DATA's per stage table, as spiderden.lua names the clips. */
@@ -133,7 +136,7 @@ export class SpiderdenInstance extends PrefabInstance {
     inspectable: Inspectable;
     workable: Workable<SpiderdenInstance>;
     hauntable: Hauntable;
-    shaveable: Shaveable;
+    shaveable: Shaveable<SpiderdenInstance>;
     bedazzlement: Bedazzlement;
     sleepingbag?: SleepingBag;
   };
@@ -141,6 +144,8 @@ export class SpiderdenInstance extends PrefabInstance {
   anims!: SpiderdenAnims;
   /** The season the den spawned in, for SpringCombatMod / SpringGrowthMod; there is no season watch. */
   springSeason = false;
+  /** Suppress growth animation while OnShaved switches the stage. */
+  shaving = false;
   /** spiderden.lua's scrapbook fields; no scrapbook is rendered. */
   scrapbook_anim = 'cocoon_large';
   /** inst.entity:AddGroundCreepEntity(), when the world has a GroundCreep. */
@@ -209,9 +214,42 @@ function SetStage(inst: SpiderdenInstance, stage: number, skip_anim = false): vo
   }
 }
 
+function CanShave(inst: SpiderdenInstance, shaver: ShaverInst): { ok: boolean } {
+  const { health, burnable, freezable } = inst.components;
+  return {
+    ok: shaver.hasTag('spiderwhisperer') && !health.IsDead() && !burnable.IsBurning() && !freezable.IsFrozen(),
+  };
+}
+
+function OnKilled(inst: SpiderdenInstance): void {
+  inst.AnimState.PlayAnimation('cocoon_dead');
+  inst.physics.ClearCollisionMask();
+  inst.components.growable.StopGrowing();
+  inst.components.lootdropper.DropLoot();
+  inst.persists = false;
+}
+
+function OnShaved(inst: SpiderdenInstance): void {
+  const { growable, health, upgradeable } = inst.components;
+  const stage = growable.GetStage();
+  if (stage === 1) {
+    health.DoDelta(-health.currenthealth, undefined, undefined, false, undefined, true);
+    return;
+  }
+  removeComponent(inst, 'sleepingbag');
+  const downgraded = stage - 1;
+  inst.shaving = true;
+  growable.SetStage(downgraded);
+  inst.shaving = false;
+  SetStage(inst, downgraded, true);
+  upgradeable.numupgrades = 0;
+  inst.AnimState.PlayAnimation(downgraded === 2 ? 'shave_large_to_medium' : 'shave_medium_to_small');
+  inst.AnimState.PushAnimation(inst.anims.idle, true);
+}
+
 function SetSmall(inst: SpiderdenInstance): void {
   inst.anims = ANIM_DATA.SMALL;
-  SetStage(inst, 1);
+  SetStage(inst, 1, inst.shaving);
   inst.components.lootdropper.SetLoot(LOOT_DATA.SMALL);
 
   inst.components.burnable?.SetFXLevel(3);
@@ -222,7 +260,7 @@ function SetSmall(inst: SpiderdenInstance): void {
 
 function SetMedium(inst: SpiderdenInstance): void {
   inst.anims = ANIM_DATA.MEDIUM;
-  SetStage(inst, 2);
+  SetStage(inst, 2, inst.shaving);
   inst.components.lootdropper.SetLoot(LOOT_DATA.MEDIUM);
 
   inst.components.burnable?.SetFXLevel(3);
@@ -325,7 +363,12 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
   childspawner.emergencychildrenperplayer = 1;
   childspawner.canemergencyspawn = true; // TUNING.SPIDERDEN_ENABLED
 
-  addComponent(inst, 'lootdropper', LootDropper, () => undefined);
+  addComponent(
+    inst,
+    'lootdropper',
+    LootDropper,
+    world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
+  );
 
   // MakeMediumBurnable(inst), without its fx and callbacks.
   const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
@@ -365,12 +408,18 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
 
   addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetCooldown(HAUNT_COOLDOWN_MEDIUM);
 
-  addComponent(inst, 'shaveable', Shaveable);
+  const shaveable = addComponent(inst, 'shaveable', Shaveable<SpiderdenInstance>, (prefab, position, fling) =>
+    world.spawnGroundItem?.({ ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 }, position, { fling }),
+  );
+  shaveable.SetPrize('silk', 1);
+  shaveable.can_shave_test = CanShave;
+  shaveable.on_shaved = OnShaved;
 
   addComponent(inst, 'bedazzlement', Bedazzlement);
 
   inst.DoTaskInTime(0, addSleepingBagIfLarge);
 
+  inst.ListenForEvent('death', OnKilled);
   inst.OnSave = saveSpiderdenHealth;
   inst.OnLoad = loadSpiderdenHealth;
   return inst;

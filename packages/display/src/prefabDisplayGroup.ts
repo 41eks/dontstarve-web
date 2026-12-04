@@ -1,3 +1,4 @@
+import type { CameraDepth } from '../../componets/src/distancefade';
 import { retainEntityRootUpdates, type ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type * as THREE from 'three';
 import { createEffect, createRenderEffect } from '@dontstarve-web/signals';
@@ -137,9 +138,9 @@ export class PrefabDisplayGroup {
     return this.sortEntries;
   }
 
-  update(dt: number): void {
+  update(dt: number, camera?: CameraDepth): void {
     for (const display of this.awake.keys()) {
-      display.update(dt);
+      display.update(dt, camera);
       if (display.isRemoved) {
         display.dispose();
       }
