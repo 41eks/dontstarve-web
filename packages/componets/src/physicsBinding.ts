@@ -57,7 +57,7 @@ function shapeBody(body: CANNON.Body, { capsule, mass, triangleMesh }: PhysicsJs
   }
   const radius = groundRadius(capsule) * WORLD_SCALE;
   const length = capsule.height * WORLD_SCALE;
-  body.addShape(new CANNON.Cylinder(radius, radius, length, 24));
+  body.addShape(new CANNON.Cylinder(radius, radius, length, 8));
   body.addShape(new CANNON.Sphere(radius), new CANNON.Vec3(0, -length / 2, 0));
   body.addShape(new CANNON.Sphere(radius), new CANNON.Vec3(0, length / 2, 0));
 }
