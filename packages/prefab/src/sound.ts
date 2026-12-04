@@ -1023,6 +1023,14 @@ const sounds = {
   },
   // evergreens.lua GrowOld → dontstarve.fev sounddef 127 → forest file_index 6.
   'dontstarve/forest/treeWilt': { bank: 'forest', streams: [7], loop: false, volume: 0.2818382978439331 },
+  // smoke_plant.lua → dontstarve_DLC001.fev sounddef 2 → amb_stream file_index 98 (+ 1); fade-in 0.5 s is not played.
+  'dontstarve_DLC001/summer/smolder': {
+    bank: 'amb_stream',
+    streams: [99],
+    loop: true,
+    playMode: 'randomNoRepeat',
+    volume: 0.117489755153656,
+  },
   // fx.lua leaf FX → dontstarve_DLC001.fev sounddef 39 → amb_stream file_index 88–97.
   'dontstarve_DLC001/fall/leaf_rustle': {
     bank: 'amb_stream',

@@ -370,6 +370,8 @@ def main():
     assets.update(['anim/swap_fishingrod.zip', 'anim/player_actions_fishing.zip', 'anim/fish01.zip'])
     # burnable structure FX from fire.lua; LIGHT uses player_actions_item.zip.
     assets.add('anim/fire.zip')
+    # smoke_plant.lua: the smoke of a smoldering burnable.
+    assets.add('anim/smoke_plants.zip')
     # pitchfork.lua: idle ground bank/build and separate held swap symbols.
     for item in ['pitchfork', 'goldenpitchfork']:
         add(item, item, item, 'idle', 'pitchfork')

@@ -9,6 +9,7 @@ import {
   untrack,
 } from '@dontstarve-web/signals';
 import { PrefabInstance } from './prefabInstance';
+import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
 import { SpriteState } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
@@ -185,6 +186,8 @@ export function bindBurnableItem(
     inst.onRemove(world.componentUpdates.register(controller));
   }
   const fireSource = world.sprites.archive(FIRE_ART, FIRE_ART_OPTIONS);
+  const smokeSource = world.sprites.archive(SMOKE_PLANT_ART, FIRE_ART_OPTIONS);
+  controller.burnable.SetSmokeSpawner(() => spawnSmokePlant(smokeSource, inst));
   let fire: PrefabInstance | undefined;
   // Burnable:SpawnFX: fire.lua's fx entity, tags FX and HASHEATER. It only plays its level's clip, so the item draws it
   // from the fire's shared frames, with no display of its own.

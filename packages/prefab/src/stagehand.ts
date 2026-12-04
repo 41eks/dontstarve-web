@@ -231,6 +231,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   burnable.SetBurnTime(CONFIG.burnable.burnTime);
   burnable.AddBurnFX(CONFIG.burnable.fxPrefab, CONFIG.burnable.offset, CONFIG.burnable.followSymbol);
   burnable.SetFXSpawner(data => fire.spawnCampfire(inst, data));
+  burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
 
   const workable = addComponent(inst, 'workable', Workable<StagehandInstance>);
   workable.SetWorkAction(CONFIG.workable.action);
