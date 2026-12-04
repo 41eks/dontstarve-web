@@ -1506,11 +1506,11 @@ const sounds = {
     volume: 0.3162277638912201,
   },
   // SGwilson.lua play_flute → dontstarve.fev wilson/flute_LP → sounddef 88 → wilson ReedFlute_1..7 (file_index 80–86).
-  // Sounddef 88 plays the notes in playlist order, with a 340–400 ms spawn interval and at most 5 at once.
+  // Sounddef 88 chooses a different note on each spawn, every 340–400 ms, with at most 5 at once.
   'dontstarve/wilson/flute_LP': {
     bank: 'wilson',
     streams: [81, 82, 83, 84, 85, 86, 87],
-    playMode: 'sequential',
+    playMode: 'randomNoRepeat',
     loop: false,
     volume: 0.3162277638912201,
     fadeOut: 0.4,
@@ -1688,7 +1688,7 @@ interface SoundSpawn {
 interface SoundLayer {
   readonly bank: string;
   readonly streams: readonly number[];
-  readonly playMode?: 'sequential';
+  readonly playMode?: 'randomNoRepeat';
   readonly spawn?: SoundSpawn;
 }
 
@@ -1753,16 +1753,20 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
   const audio = getContext();
   const layers = soundLayers(path);
   const filesByLayer = layers.map(soundFiles);
-  const nextIndex = layers.map(() => 0);
+  const previousIndices = layers.map(() => -1);
   function selectFile(layerIndex: number): string {
     const files = filesByLayer[layerIndex];
-    if (layers[layerIndex].playMode === 'sequential') {
-      const index = nextIndex[layerIndex];
-      // FMOD Sequential holds the final playlist entry once the sequence is exhausted.
-      nextIndex[layerIndex] = Math.min(index + 1, files.length - 1);
-      return files[index];
+    if (files.length === 1) {
+      return files[0];
     }
-    return files.length === 1 ? files[0] : files[Math.floor(Math.random() * files.length)];
+    const previous = layers[layerIndex].playMode === 'randomNoRepeat' ? previousIndices[layerIndex] : -1;
+    const choices = previous < 0 ? files.length : files.length - 1;
+    let index = Math.floor(Math.random() * choices);
+    if (previous >= 0 && index >= previous) {
+      index++;
+    }
+    previousIndices[layerIndex] = index;
+    return files[index];
   }
   const filenames = layers.map((_, index) => selectFile(index));
   const sources = new Set<AudioBufferSourceNode>();

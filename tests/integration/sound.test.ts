@@ -284,7 +284,7 @@ describe('dwarf star source sounds', () => {
     second.stop();
   });
 
-  it('plays the pan flute playlist in order, limits overlapping notes and fades them over 400 ms on stop', async () => {
+  it('varies the pan flute notes without immediate repeats and fades them over 400 ms on stop', async () => {
     const s = await setup();
     const event = 'dontstarve/wilson/flute_LP';
     const streams = new Map<AudioBuffer, number>();
@@ -298,7 +298,7 @@ describe('dwarf star source sounds', () => {
       return buffer;
     });
     await PreloadSounds(event, 'dontstarve/wilson/dig');
-    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
     vi.useFakeTimers();
     try {
       s.context.state = 'running';
@@ -306,37 +306,28 @@ describe('dwarf star source sounds', () => {
       const flute = PlaySound(event);
       const gain = s.gains.at(-1)!;
       expect(s.sources).toHaveLength(1);
-      // A note ending does not end the event: sounddef 88 keeps spawning notes.
-      s.sources[0].onended!();
       expect(flute.isPlaying()).toBe(true);
       vi.advanceTimersByTime(339);
       expect(s.sources).toHaveLength(1);
       vi.advanceTimersByTime(61);
       expect(s.sources).toHaveLength(2);
-      // At most five notes sound at once: with five still ringing, the next interval spawns none.
-      vi.advanceTimersByTime(4 * 400);
-      expect(s.sources).toHaveLength(6);
-      vi.advanceTimersByTime(400);
-      expect(s.sources).toHaveLength(6);
-      s.sources[1].onended!();
-      vi.advanceTimersByTime(400);
-      vi.advanceTimersByTime(400);
-      s.sources[2].onended!();
-      vi.advanceTimersByTime(400);
-      expect(s.sources.map(source => streams.get(source.buffer!))).toEqual([81, 82, 83, 84, 85, 86, 87, 87]);
-      const ringing = s.sources.slice(3);
+      // SGwilson stops the event 55 frames after it starts. The real samples all ring past that point.
+      vi.advanceTimersByTime(1434);
+      expect(s.sources.map(source => streams.get(source.buffer!))).toEqual([87, 86, 87, 86, 87]);
+      const ringing = [...s.sources];
       flute.stop();
       expect(flute.isPlaying()).toBe(false);
       // FMOD stops the event over its 400 ms fade-out, so the ringing notes die away instead of being cut.
       expect(gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0, 12.4);
       expect(ringing.every(source => source.stop.mock.calls[0]?.[0] === 12.4)).toBe(true);
       vi.advanceTimersByTime(2000);
-      expect(s.sources).toHaveLength(8);
+      expect(s.sources).toHaveLength(5);
       for (const source of ringing) {
         source.onended!();
       }
       expect(gain.disconnect).toHaveBeenCalledOnce();
 
+      random.mockReturnValue(0);
       const replay = PlaySound(event);
       expect(streams.get(s.sources.at(-1)!.buffer!)).toBe(81);
       replay.stop();

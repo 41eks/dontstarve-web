@@ -9,10 +9,11 @@ Usage: fev-events.py <file.fev> <event-path|substring>... [--substring] [--prope
 """
 import json, struct, sys
 
-# FMOD Designer sound definition play modes, stored as a little-endian u32.
+# FEV sounddef modes verified by playing the same definition with the original FMOD runtime.
+# Leave unverified values numeric; the order of the modes in Designer is not their binary encoding.
 PLAY_MODES = {
-    0: 'sequential', 1: 'random', 2: 'randomNoRepeat', 3: 'sequentialEventRestart',
-    4: 'shuffle', 5: 'programmerSelected', 6: 'shuffleGlobal', 7: 'sequentialGlobal',
+    0: 'randomNoRepeat',
+    1: 'random',
 }
 
 class R:
