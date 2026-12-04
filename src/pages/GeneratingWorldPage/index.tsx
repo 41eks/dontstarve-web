@@ -1,119 +1,140 @@
-import { useEffect, useRef, useState } from 'react';
-import { assetUrl } from '../../assetUrl';
-import AtlasSprite from '../MainScreenPage/AtlasSprite';
-import type { StageWorkerRequest, StageWorkerResponse } from './stage.worker';
-import styles from './style.module.css';
+import { useEffect, useRef, useState } from "react"
+import { assetUrl } from "../../assetUrl"
+import AtlasSprite from "../MainScreenPage/AtlasSprite"
+import { loadGeneratingWorldAsset, loadKleiAnimationAsset, type KleiAnimationAsset } from "./kleiAnimation"
+import { createGeneratingWorldThreeStage, type GeneratingWorldThreeStage } from "./threeStage"
+import styles from "./style.module.css"
 
-const BACKGROUND_ROOT = assetUrl('dst/data/images');
-const PORTAL_TINT: [number, number, number] = [245 / 255, 232 / 255, 204 / 255];
-const CAVE_TINT: [number, number, number] = [184 / 255, 87 / 255, 198 / 255];
+const WORLDGEN_PURPLE: [number, number, number] = [202 / 255, 48 / 255, 209 / 255]
 
 type GeneratingWorldPageProps = {
-  isCave?: boolean;
-  loadError?: string;
-};
+  onReady?: () => void
+}
 
-export default function GeneratingWorldPage({ isCave = false, loadError }: GeneratingWorldPageProps) {
-  const canvasHostRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+export default function GeneratingWorldPage({ onReady }: GeneratingWorldPageProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const threeStageRef = useRef<GeneratingWorldThreeStage>()
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const worldRef = useRef<KleiAnimationAsset>()
+  const handsRef = useRef<KleiAnimationAsset>()
+  const frameRef = useRef(0)
+  const handsFrameRef = useRef<[number, number]>([0, 0])
+  const readyRef = useRef(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+  const [stageSize, setStageSize] = useState({ width: window.innerWidth, height: window.innerHeight })
 
   useEffect(() => {
-    document.title = '世界生成中';
-    const stage = stageRef.current;
-    const host = canvasHostRef.current;
-    if (!stage || !host) {
-      return;
-    }
-    // transferControlToOffscreen is one-shot per canvas, so create it per effect run.
-    const canvas = document.createElement('canvas');
-    canvas.className = styles.animationCanvas;
-    host.appendChild(canvas);
-    const offscreen = canvas.transferControlToOffscreen();
-    const worker = new Worker(new URL('./stage.worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }: MessageEvent<StageWorkerResponse>) => {
-      if (data.type === 'ready') {
-        setLoading(false);
-      } else {
-        setError(data.message);
-        setLoading(false);
-      }
-    };
-    worker.postMessage(
-      {
-        type: 'init',
-        canvas: offscreen,
-        assetBaseUrl: new URL(assetUrl('dst/data/anim'), document.baseURI).href,
-        isCave,
-        width: Math.max(1, stage.clientWidth),
-        height: Math.max(1, stage.clientHeight),
-        pixelRatio: window.devicePixelRatio || 1,
-      } satisfies StageWorkerRequest,
-      [offscreen],
-    );
+    document.title = "世界生成中"
+    Promise.all([
+      loadGeneratingWorldAsset(),
+      loadKleiAnimationAsset(assetUrl("creepy-hands")),
+    ]).then(([world, hands]) => {
+      worldRef.current = world
+      handsRef.current = hands
+      handsFrameRef.current = [0, Math.floor(hands.animation.frames.length / 2)]
+      setLoading(false)
+    }).catch(reason => {
+      setError(reason instanceof Error ? reason.message : String(reason))
+      setLoading(false)
+      onReady?.()
+    })
+  }, [onReady])
+
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
     const observer = new ResizeObserver(([entry]) => {
-      worker.postMessage({
-        type: 'resize',
+      setStageSize({
         width: Math.max(1, entry.contentRect.width),
         height: Math.max(1, entry.contentRect.height),
-      } satisfies StageWorkerRequest);
-    });
-    observer.observe(stage);
-    return () => {
-      observer.disconnect();
-      worker.terminate();
-      canvas.remove();
-    };
-  }, [isCave]);
+      })
+    })
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || loading) {
-      return;
+    const canvas = canvasRef.current
+    const world = worldRef.current
+    const hands = handsRef.current
+    if (loading || !canvas || !world || !hands) return
+    const stage = createGeneratingWorldThreeStage(canvas, world, hands)
+    stage.resize(stageSize.width, stageSize.height)
+    threeStageRef.current = stage
+    if (!readyRef.current) {
+      readyRef.current = true
+      onReady?.()
     }
-    audio.volume = 0.72;
-    void audio.play().catch(() => undefined);
-    return () => audio.pause();
-  }, [loading]);
+    return () => {
+      stage.dispose()
+      if (threeStageRef.current === stage) threeStageRef.current = undefined
+    }
+  }, [loading, onReady])
+
+  useEffect(() => {
+    threeStageRef.current?.resize(stageSize.width, stageSize.height)
+  }, [stageSize])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio || loading) return
+    audio.volume = 0.72
+    void audio.play().catch(() => undefined)
+    return () => audio.pause()
+  }, [loading])
+
+  useEffect(() => {
+    let request = 0
+    let previous = performance.now()
+    let worldAccumulator = 0
+    let handsAccumulator = 0
+    const tick = (time: number) => {
+      const world = worldRef.current
+      const hands = handsRef.current
+      const stage = threeStageRef.current
+      const elapsed = Math.min(100, time - previous)
+      if (world && hands && stage) {
+        worldAccumulator += elapsed * world.animation.framerate / 1000
+        handsAccumulator += elapsed * hands.animation.framerate / 1000
+        if (worldAccumulator >= 1) {
+          const advanced = Math.floor(worldAccumulator)
+          worldAccumulator -= advanced
+          frameRef.current = (frameRef.current + advanced) % world.animation.frames.length
+        }
+        if (handsAccumulator >= 1) {
+          const advanced = Math.floor(handsAccumulator)
+          handsAccumulator -= advanced
+          handsFrameRef.current = handsFrameRef.current.map(frame => (
+            (frame + advanced) % hands.animation.frames.length
+          )) as [number, number]
+        }
+        stage.render(frameRef.current, handsFrameRef.current, true)
+      }
+      previous = time
+      request = requestAnimationFrame(tick)
+    }
+    request = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(request)
+  }, [loading])
 
   return (
-    <main
-      className={styles.page}
-      data-world={isCave ? 'cave' : 'forest'}
-      aria-label="世界生成中"
-      aria-busy={!loadError}
-    >
-      <audio ref={audioRef} src={assetUrl('audio/worldgen.wav')} preload="auto" loop />
+    <main className={styles.page} aria-label="世界生成中">
+      <audio ref={audioRef} src={assetUrl("audio/worldgen.wav")} preload="auto" loop />
       <div className={styles.stage} ref={stageRef}>
         <AtlasSprite
-          assetRoot={BACKGROUND_ROOT}
-          atlas="bg_spiral"
-          sprite="bg_spiral.tex"
+          assetRoot={assetUrl("hamlet-assets/ui")}
+          atlas="ui"
+          sprite="bg_plain.tex"
           className={styles.stageBackground}
-          tint={isCave ? CAVE_TINT : PORTAL_TINT}
+          tint={WORLDGEN_PURPLE}
+          alt="世界生成界面的紫色纹理背景"
         />
-        <AtlasSprite
-          assetRoot={BACKGROUND_ROOT}
-          atlas="bg_vignette"
-          sprite="vignette.tex"
-          className={styles.stageBackground}
-        />
-        <div className={styles.canvasHost} ref={canvasHostRef} />
-        {loading && !loadError && (
-          <div className={styles.loader}>
-            <i />
-            <span>世界正在生成</span>
-          </div>
-        )}
-        {(loadError || error) && (
-          <div className={styles.error}>
-            <b>{loadError ? '游戏载入失败' : '资源载入失败'}</b>
-            <span>{loadError || error}</span>
-          </div>
-        )}
+        <canvas className={styles.animationCanvas} ref={canvasRef} />
+        {loading && <div className={styles.loader}><i /><span>世界正在生成</span></div>}
+        {error && <div className={styles.error}><b>资源载入失败</b><span>{error}</span></div>}
       </div>
     </main>
-  );
+  )
 }

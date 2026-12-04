@@ -1,338 +1,104 @@
-import { addComponent } from './components';
-import type { FollowerFx } from '@dontstarve-web/display';
-import type { ItemEntity, ItemRuntimeComponent } from '@dontstarve-web/inventory';
-import type { EquipmentOwner } from '@dontstarve-web/signals';
-import type { ActionDescription } from '@dontstarve-web/stategraphs';
 import type * as THREE from 'three';
+import type { ItemEntity } from '@dontstarve-web/inventory';
+import type { EquipmentLifecycle } from '@dontstarve-web/signals';
+import type { ActionDescription } from '@dontstarve-web/stategraphs';
+import type { WilsonCarryItem } from './player';
+import { configureTorchEntity, createTorchHandLifecycle, TORCH_SOUNDS } from './torch';
+import { configureLanternEntity, createLanternHandLifecycle, LANTERN_FUEL } from './lantern';
+import { PreloadSounds } from './sound';
+import { getLightStaffController, type LightStaffWorld } from './yellowstaff';
+import { configureBugNetEntity } from './bugnet';
+import { configureHammerEntity } from './hammer';
+import { configureReskinToolEntity } from './reskin_tool';
+import { getGreenStaffController, GREENSTAFF_USES, type GreenStaffWorld } from './greenstaff';
+import { configureShovelEntity, SHOVEL_USES } from './shovel';
+import { configurePickaxeEntity, getPickaxeLifecycle, PICKAXE_USES } from './pickaxe';
+import { AXE_USES, configureAxeEntity, getAxeLifecycle } from './axe';
+import { configureNightswordEntity } from './nightsword';
 import { Weapon } from '../../componets/src/weapon';
-import { AXE_USES, configureAxeEntity, axeVisual } from './axe';
-import { BUGNET_USES, configureBugNetEntity, bugnetVisual } from './bugnet';
-import { configureFishingRodEntity, FISHINGROD_USES, fishingRodVisual } from './fishingrod';
-import { Equippable } from '../../componets/src/equippable';
-import {
-  wornOwner,
-  type EquipmentAnimState,
-  type EquipmentSprite,
-  type EquipmentVisual,
-  type EquipmentVisualFactory,
-  type HeldEquipFunctions,
-} from './equipmentVisual';
-import { configureGlasscutterEntity, GLASSCUTTER_CONFIG, glasscutterVisual } from './glasscutter';
-import { configureFarmHoeEntity, farmHoeVisual } from './farm_hoe';
-import { configureHammerEntity, HAMMER_USES, hammerVisual } from './hammer';
-import { configureLanternEntity, createLanternHandLifecycle, LANTERN_FUEL, lanternVisual } from './lantern';
-import { configureMultitoolAxePickaxeEntity, multitoolAxePickaxeVisual } from './multitool_axe_pickaxe';
-import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
-import { configureNightswordEntity, nightswordVisual } from './nightsword';
-import { configurePickaxeEntity, PICKAXE_USES, pickaxeVisual } from './pickaxe';
-import { GOLDENTOOLFACTOR, WILSON_ATTACK } from './handTool';
-import { configurePitchforkEntity, pitchforkVisual } from './pitchfork';
-import type { PlayerCarryItem } from './player_common';
-import type { PrefabInstance } from './prefabInstance';
-import { configureReskinToolEntity, reskinToolVisual } from './reskin_tool';
-import { configureShovelEntity, shovelVisual, SHOVEL_USES } from './shovel';
-import { configureTorchEntity, createTorchHandLifecycle, onattack as torchOnAttack, torchVisual } from './torch';
-import { configureTridentEntity, tridentVisual, TRIDENT_DAMAGE, TRIDENT_USES } from './trident';
-import { configureWateringCanEntity, wateringcanVisual, WATERINGCAN_USES } from './wateringcan';
-import {
-  configureIceStaffEntity,
-  iceStaffVisual,
-  ICESTAFF_TAGS,
-  ICESTAFF_USES,
-  configureOrangeStaffEntity,
-  orangeStaffVisual,
-  ORANGESTAFF_USES,
-  CANE_SPEED_MULT,
-  configureTeleStaffEntity,
-  FIRESTAFF_TAGS,
-  FIRESTAFF_USES,
-  fireStaffVisual,
-  configureFireStaffEntity,
-  configureGreenStaffEntity,
-  configureLightStaffEntity,
-  GREENSTAFF_USES,
-  TELESTAFF_USES,
-  teleStaffVisual,
-  yellowstaffVisual,
-} from './staff';
 
-/** Golden tools' saved uses move in 1 / GOLDENTOOLFACTOR steps. */
-const GOLDEN_USE_STEP = 1 / GOLDENTOOLFACTOR;
+// tuning.lua: wilson_attack = 34; GOLDENTOOLFACTOR = 4 lowers golden tools' attackwear.
+const WILSON_ATTACK = 34;
+const GOLDEN_ATTACKWEAR = 1 / 4;
 
-/** The owner's presentation services used while an item is equipped. */
 export interface HandEquipmentContext {
-  soundPosition?: import('../../animation/src/transformRoot').ReadonlyVector3;
+  soundPosition?: THREE.Vector3;
   /** The holder; torchfire's light fx is parented to it while burning. */
-  lightParent?: PrefabInstance;
+  lightParent: THREE.Object3D;
   /** The holder's FollowSymbol, for fx that follow swap_object; absent when there is no animated holder. */
-  followSymbol?(
-    symbol: string,
-    offsetX: number,
-    offsetY: number,
-    fx?: FollowerFx,
-  ): { node: THREE.Object3D; remove(): void };
-  /** The holder's sprite: the held item declares its art in a slot of its own there. */
-  sprite?: EquipmentSprite;
+  followSymbol?(symbol: string, offsetX: number, offsetY: number): { node: THREE.Object3D; remove(): void };
+  /** Directory containing `fx/*.tex`, i.e. `${BASE_URL}dst/data`. */
+  dataBaseUrl?: string;
+  /** The holder's lantern light and LANTERN_OVERLAY follow machine.ison and fuel percent. */
+  setLanternLight?(ison: boolean, fuelPercent: number): void;
+  lightStaffWorld?: LightStaffWorld;
+  greenStaffWorld?: GreenStaffWorld;
 }
 export interface HandEquipmentDefinition {
-  /** Item spec metadata the inventory and save validation read before an inst exists; the prefab's fn sets the component. */
   readonly maxUses?: number;
   readonly useStep?: number;
-  /** The item stays when its uses run out (a finiteuses without onfinished). */
-  readonly keepsDepleted?: true;
   readonly maxFuel?: number;
-  /** The prefab's weapon component: SetDamage and attackwear, for a prefab whose configureEntity does not add it. */
-  readonly weapon?: { readonly damage: number; readonly attackwear?: number; readonly onattack?: Weapon['onattack'] };
-  /** equippable.walkspeedmult. */
-  readonly walkspeedmult?: number;
+  /** The prefab's weapon component: SetDamage and attackwear. */
+  readonly weapon?: { readonly damage: number; readonly attackwear?: number };
   /** Source tags read by SGwilson's attack branches ("light", "nopunch"). */
   readonly tags?: readonly string[];
   configureEntity?(entity: ItemEntity): void;
   readonly handAction?: ActionDescription;
-  readonly visual: EquipmentVisualFactory;
-  /** `context.AnimState` is the item's own slot on the holder, the owner.AnimState its equip functions write. */
-  createLifecycle?(
-    entity: ItemEntity,
-    context: HandEquipmentContext & { AnimState?: EquipmentAnimState['AnimState'] },
-  ): HeldEquipFunctions | undefined;
+  preload?(): Promise<void>;
+  createLifecycle?(entity: ItemEntity, context: HandEquipmentContext): EquipmentLifecycle | undefined;
 }
 
 /** Source hand prefabs declare their presentation and equip lifecycle together. */
-const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
-  torch: {
-    visual: torchVisual,
-    weapon: { damage: WILSON_ATTACK * 0.5, onattack: torchOnAttack },
-    configureEntity: configureTorchEntity,
-    createLifecycle: createTorchHandLifecycle,
-  },
-  lantern: {
-    visual: lanternVisual,
-    tags: ['light'],
-    maxFuel: LANTERN_FUEL,
-    configureEntity: configureLanternEntity,
-    createLifecycle: createLanternHandLifecycle,
-  },
-  yellowstaff: { visual: yellowstaffVisual, tags: ['nopunch'], configureEntity: configureLightStaffEntity },
-  opalstaff: { visual: yellowstaffVisual, tags: ['nopunch'], configureEntity: configureLightStaffEntity },
-  // staff.lua green(): its spellcaster is configured at spawn and reads TheWorld's loot spawn at the cast.
-  greenstaff: {
-    visual: yellowstaffVisual,
-    tags: ['nopunch'],
-    maxUses: GREENSTAFF_USES,
-    configureEntity: configureGreenStaffEntity,
-  },
-  // staff.lua red(): its weapon (damage 0, the projectile only lights) is configured at spawn; ranged lighter tags.
-  firestaff: {
-    visual: fireStaffVisual,
-    maxUses: FIRESTAFF_USES,
-    tags: FIRESTAFF_TAGS,
-    configureEntity: configureFireStaffEntity,
-  },
-  // staff.lua purple(): its spellcaster is configured at spawn, as casting from the inventory needs it unequipped too.
-  telestaff: {
-    visual: teleStaffVisual,
-    tags: ['nopunch'],
-    maxUses: TELESTAFF_USES,
-    configureEntity: configureTeleStaffEntity,
-  },
-  // staff.lua blue_common("blue", 1): its weapon (damage 0, a projectile that adds coldness) is configured at spawn.
-  icestaff: {
-    visual: iceStaffVisual,
-    maxUses: ICESTAFF_USES,
-    tags: ICESTAFF_TAGS,
-    configureEntity: configureIceStaffEntity,
-  },
-  // staff.lua orange(): a cane (CANE_DAMAGE, CANE_SPEED_MULT) that blinks to the point it is cast at.
-  orangestaff: {
-    visual: orangeStaffVisual,
-    maxUses: ORANGESTAFF_USES,
-    walkspeedmult: CANE_SPEED_MULT,
-    configureEntity: configureOrangeStaffEntity,
-  },
-  // trident.lua: TRIDENT.DAMAGE over ground (OCEAN_DAMAGE applies only while the wielder stands on a boat or the sea).
-  trident: {
-    visual: tridentVisual,
-    maxUses: TRIDENT_USES,
-    tags: ['pointy', 'sharp'],
-    weapon: { damage: TRIDENT_DAMAGE },
-    configureEntity: configureTridentEntity,
-  },
-  // Hand tools: configureEntity is the source prefab's fn (tags, weapon, tool, finiteuses).
-  bugnet: { visual: bugnetVisual, maxUses: BUGNET_USES, configureEntity: configureBugNetEntity },
-  fishingrod: {
-    visual: fishingRodVisual,
-    maxUses: FISHINGROD_USES,
-    configureEntity: configureFishingRodEntity,
-  },
-  hammer: { visual: hammerVisual, maxUses: HAMMER_USES, configureEntity: configureHammerEntity },
+const definitions: Record<WilsonCarryItem, HandEquipmentDefinition> = {
+  torch: { weapon: { damage: WILSON_ATTACK * .5 }, configureEntity: configureTorchEntity, preload: () => PreloadSounds(...TORCH_SOUNDS), createLifecycle: createTorchHandLifecycle },
+  lantern: { tags: ['light'], maxFuel: LANTERN_FUEL, configureEntity: configureLanternEntity, createLifecycle: createLanternHandLifecycle },
+  yellowstaff: { tags: ['nopunch'], createLifecycle: (entity, context) => context.lightStaffWorld ? getLightStaffController(entity, context.lightStaffWorld) : undefined },
+  opalstaff: { tags: ['nopunch'], createLifecycle: (entity, context) => context.lightStaffWorld ? getLightStaffController(entity, context.lightStaffWorld) : undefined },
+  greenstaff: { tags: ['nopunch'], maxUses: GREENSTAFF_USES, createLifecycle: (entity, context) => context.greenStaffWorld ? getGreenStaffController(entity, context.greenStaffWorld) : undefined },
+  bugnet: { maxUses: 10, weapon: { damage: WILSON_ATTACK * .125, attackwear: 3 }, configureEntity: configureBugNetEntity },
+  hammer: { maxUses: 75, weapon: { damage: WILSON_ATTACK * .5 }, configureEntity: configureHammerEntity },
   // nightsword.lua: NIGHTSWORD_DAMAGE = wilson_attack * 2, NIGHTSWORD_USES = 100.
-  nightsword: {
-    visual: nightswordVisual,
-    maxUses: 100,
-    tags: ['shadow', 'sharp'],
-    weapon: { damage: WILSON_ATTACK * 2 },
-    configureEntity: configureNightswordEntity,
-  },
-  glasscutter: {
-    visual: glasscutterVisual,
-    maxUses: GLASSCUTTER_CONFIG.weapon.uses,
-    useStep: GLASSCUTTER_CONFIG.weapon.shadowWear,
-    configureEntity: configureGlasscutterEntity,
-  },
-  multitool_axe_pickaxe: {
-    visual: multitoolAxePickaxeVisual,
-    maxUses: MULTITOOL_AXE_PICKAXE_CONFIG.uses,
-    configureEntity: configureMultitoolAxePickaxeEntity,
-  },
-  // wateringcan.lua: its uses are water, kept when they run out; its weapon is configured at spawn.
-  wateringcan: {
-    visual: wateringcanVisual,
-    maxUses: WATERINGCAN_USES,
-    keepsDepleted: true,
-    configureEntity: configureWateringCanEntity,
-  },
-  reskin_tool: {
-    visual: reskinToolVisual,
-    tags: ['nopunch'],
-    configureEntity: configureReskinToolEntity,
-  },
-  pickaxe: { visual: pickaxeVisual, maxUses: PICKAXE_USES, configureEntity: configurePickaxeEntity },
-  goldenpickaxe: {
-    visual: pickaxeVisual,
-    maxUses: PICKAXE_USES,
-    useStep: GOLDEN_USE_STEP,
-    configureEntity: configurePickaxeEntity,
-  },
-  axe: { visual: axeVisual, maxUses: AXE_USES, configureEntity: configureAxeEntity },
-  goldenaxe: { visual: axeVisual, maxUses: AXE_USES, useStep: GOLDEN_USE_STEP, configureEntity: configureAxeEntity },
-  moonglassaxe: { visual: axeVisual, maxUses: AXE_USES, configureEntity: configureAxeEntity },
-  pitchfork: {
-    visual: pitchforkVisual,
-    configureEntity: configurePitchforkEntity,
-  },
-  goldenpitchfork: {
-    visual: pitchforkVisual,
-    configureEntity: configurePitchforkEntity,
-  },
-  farm_hoe: {
-    visual: farmHoeVisual,
-    configureEntity: configureFarmHoeEntity,
-  },
-  golden_farm_hoe: {
-    visual: farmHoeVisual,
-    configureEntity: configureFarmHoeEntity,
-  },
-  shovel: { visual: shovelVisual, maxUses: SHOVEL_USES, configureEntity: configureShovelEntity },
-  goldenshovel: {
-    visual: shovelVisual,
-    maxUses: SHOVEL_USES,
-    useStep: GOLDEN_USE_STEP,
-    configureEntity: configureShovelEntity,
-  },
+  nightsword: { maxUses: 100, tags: ['shadow', 'sharp'], weapon: { damage: WILSON_ATTACK * 2 }, configureEntity: configureNightswordEntity },
+  reskin_tool: { tags: ['nopunch'], configureEntity: configureReskinToolEntity },
+  pickaxe: { maxUses: PICKAXE_USES, weapon: { damage: WILSON_ATTACK * .8 }, configureEntity: configurePickaxeEntity, createLifecycle: getPickaxeLifecycle },
+  goldenpickaxe: { maxUses: PICKAXE_USES, useStep: .25, weapon: { damage: WILSON_ATTACK * .8, attackwear: GOLDEN_ATTACKWEAR }, configureEntity: configurePickaxeEntity, createLifecycle: getPickaxeLifecycle },
+  // axe.lua: TUNING.AXE_DAMAGE = wilson_attack * .8; golden attackwear = 1 / GOLDENTOOLFACTOR.
+  axe: { maxUses: AXE_USES, weapon: { damage: WILSON_ATTACK * .8 }, configureEntity: configureAxeEntity, createLifecycle: getAxeLifecycle },
+  goldenaxe: { maxUses: AXE_USES, useStep: .25, weapon: { damage: WILSON_ATTACK * .8, attackwear: GOLDEN_ATTACKWEAR }, configureEntity: configureAxeEntity, createLifecycle: getAxeLifecycle },
+  // tuning.lua MOONGLASSAXE: DAMAGE = wilson_attack, ATTACKWEAR = 2.
+  moonglassaxe: { maxUses: AXE_USES, weapon: { damage: WILSON_ATTACK, attackwear: 2 }, configureEntity: configureAxeEntity, createLifecycle: getAxeLifecycle },
+  pitchfork: { weapon: { damage: WILSON_ATTACK * .5 } },
+  goldenpitchfork: { weapon: { damage: WILSON_ATTACK * .5, attackwear: GOLDEN_ATTACKWEAR } },
+  farm_hoe: { weapon: { damage: WILSON_ATTACK * .5 } },
+  golden_farm_hoe: { weapon: { damage: WILSON_ATTACK * .5, attackwear: GOLDEN_ATTACKWEAR } },
+  shovel: { maxUses: SHOVEL_USES, weapon: { damage: WILSON_ATTACK * .5 }, configureEntity: configureShovelEntity },
+  goldenshovel: { maxUses: SHOVEL_USES, useStep: .25, weapon: { damage: WILSON_ATTACK * .5, attackwear: GOLDEN_ATTACKWEAR },
+    configureEntity: configureShovelEntity },
 };
-const isCarryItem = (itemId: string): itemId is PlayerCarryItem => Object.hasOwn(definitions, itemId);
 
-function onequip(inst: ItemEntity, owner: EquipmentOwner): void {
-  inst.getComponent<HeldEquipment>('handequipment')?.onequip(owner);
-}
-
-function onunequip(inst: ItemEntity): void {
-  inst.getComponent<HeldEquipment>('handequipment')?.onunequip();
-}
-
-/** Prefab configuration for a hand inst: its own configureEntity, source tags, weapon and equippable onequip/onunequip. */
+/** Prefab configuration for a hand inst: its own configureEntity, source tags and weapon component. */
 export function configureEquipmentEntity(entity: ItemEntity): void {
   const entry = getHandEquipmentDefinition(entity.prefab);
-  if (!entry) {
-    return;
-  }
+  if (!entry) return;
   const { definition } = entry;
   definition.configureEntity?.(entity);
-  if (!entity.getComponent('handequipment')) {
-    entity.component('handequipment', () => new HeldEquipment(entity, definition));
-    const equippable = addComponent(entity, 'equippable', Equippable<ItemEntity>, 'hand');
-    if (definition.walkspeedmult !== undefined) {
-      equippable.walkspeedmult = definition.walkspeedmult;
-    }
-    equippable.SetOnEquip(onequip);
-    equippable.SetOnUnequip(onunequip);
-  }
-  for (const tag of definition.tags ?? []) {
-    entity.addTag(tag);
-  }
+  for (const tag of definition.tags ?? []) entity.addTag(tag);
   if (definition.weapon && !entity.components.weapon) {
     // weapon.lua adds the "weapon" tag; weapon:OnAttack wears finiteuses only when the inst has them.
-    const weapon = addComponent(entity, 'weapon', Weapon, () =>
-      definition.maxUses === undefined ? undefined : entity.components.finiteuses,
-    );
+    const weapon = new Weapon(entity, () => definition.maxUses === undefined ? undefined : entity.components.finiteuses);
     weapon.SetDamage(definition.weapon.damage);
-    if (definition.weapon.attackwear !== undefined) {
-      weapon.attackwear = definition.weapon.attackwear;
-    }
-    if (definition.weapon.onattack) {
-      weapon.SetOnAttack(definition.weapon.onattack);
-    }
+    if (definition.weapon.attackwear !== undefined) weapon.attackwear = definition.weapon.attackwear;
+    entity.components.weapon = weapon;
     entity.addTag('weapon');
   }
 }
 
-export function getHandEquipmentDefinition(
-  itemId: string,
-): { carryItem: PlayerCarryItem; definition: HandEquipmentDefinition } | undefined {
-  if (!isCarryItem(itemId)) {
-    return undefined;
-  }
-  return { carryItem: itemId, definition: definitions[itemId] };
+export function getHandEquipmentDefinition(itemId: string): { carryItem: WilsonCarryItem; definition: HandEquipmentDefinition } | undefined {
+  if (!Object.hasOwn(definitions, itemId)) return undefined;
+  const carryItem = itemId as WilsonCarryItem;
+  return { carryItem, definition: definitions[carryItem] };
 }
 
-/**
- * A hand prefab's onequip/onunequip: the held art on the owner's AnimState (the inst's own slot), then the prefab's
- * equip functions with TheWorld's services and the owner's presentation. They last for one equip.
- */
-class HeldEquipment implements ItemRuntimeComponent {
-  private readonly inst: ItemEntity;
-  private readonly definition: HandEquipmentDefinition;
-  private visual?: EquipmentVisual;
-  private domain?: HeldEquipFunctions;
-  constructor(inst: ItemEntity, definition: HandEquipmentDefinition) {
-    this.inst = inst;
-    this.definition = definition;
-  }
-
-  onequip(owner: EquipmentOwner): void {
-    this.onunequip();
-    const worn = wornOwner(owner),
-      presentation = worn?.presentation;
-    if (worn) {
-      this.visual = this.definition.visual({ id: this.inst.id, prefab: this.inst.prefab, skinId: this.inst.skinId });
-      this.visual.onequip(worn);
-    }
-    this.domain = this.definition.createLifecycle?.(this.inst, {
-      ...(presentation
-        ? {
-            lightParent: presentation.lightParent,
-            followSymbol: presentation.followSymbol,
-            soundPosition: presentation.soundPosition,
-            sprite: presentation.sprite,
-          }
-        : {}),
-      AnimState: worn?.AnimState,
-    });
-    this.domain?.onequip(owner);
-  }
-
-  onunequip(): void {
-    this.domain?.onunequip();
-    this.domain = undefined;
-    this.visual?.onunequip();
-    this.visual = undefined;
-  }
-
-  /** Settles the held item's consumption before a save or transfer reads it. */
-  flush(): void {
-    this.domain?.flush?.();
-  }
-  dispose(): void {
-    this.onunequip();
-  }
+export async function preloadHandEquipment(): Promise<void> {
+  await Promise.all(Object.values(definitions).map(definition => definition.preload?.()));
 }

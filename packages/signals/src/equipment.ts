@@ -1,4 +1,3 @@
-import type { Vector3 } from 'three';
 import { createSignal, type Signal } from './signal';
 
 export type EquipmentSlot = 'HANDS' | 'HEAD' | 'BODY';
@@ -22,49 +21,17 @@ export type HandEquipment = Equipment<'HANDS'>;
 export type HeadEquipment = Equipment<'HEAD'>;
 export type BodyEquipment = Equipment<'BODY'>;
 
-/** owner.components.sanity as equipment reads it; the mode is the wearer's, not the item's. */
-export interface EquipmentSanity {
-  IsInsanityMode(): boolean;
-  GetPercent(): number;
-}
-
 /** The equipping actor's event sink (inventoryitem.owner:PushEvent); released on unequip. */
 export interface EquipmentOwner {
-  ListenForEvent?(name: string, listener: (inst: unknown, data: unknown) => void): () => void;
   PushEvent(name: string, data?: unknown): void;
-  /** owner.sg: HasStateTag(tag), GoToState(name) and currentstate.name. */
-  readonly sg?: { hasStateTag(tag: string): boolean; goToState(name: string): void; readonly stateName?: string };
-  /** owner.Transform:GetWorldPosition(), as the ground-plane foot point. */
-  getPosition?(): Vector3;
-  /** owner.SoundEmitter */
-  readonly SoundEmitter?: { PlaySound(path: string): unknown };
-  /** owner.components: the stats equipment reads and changes. */
-  readonly components?: {
-    readonly health?: { IsHurt(): boolean; DoDelta(amount: number, overtime?: boolean, cause?: string): number };
-    readonly hunger?: { readonly current: number; DoDelta(delta: number): void };
-    readonly sanity?: EquipmentSanity;
-    /** inventory:GetEquippedItem(eslot): the worn inst, with the components equipment callbacks reach. */
-    readonly inventory?: { GetEquippedItem(kind: 'hand' | 'body' | 'head'): EquippedItem | null };
-  };
-  /**
-   * The owner as one inst's equip callbacks see it. Its `AnimState` is that inst's own slot over the owner's sprite;
-   * equippable:Equip opens the view and equippable:Unequip closes it after onunequip.
-   */
-  OpenEquipmentView?(inst: object): EquipmentOwnerView;
 }
 
-export interface EquipmentOwnerView extends EquipmentOwner {
-  /** Keeps the inst's slot drawn after the view closes, until the returned function runs. */
-  Retain(): () => void;
-  close(): void;
-}
-
-/** An equipped inst as another equipment callback sees it through the owner's inventory. */
-export interface EquippedItem {
-  readonly components: {
-    readonly armor?: { SetAbsorption(absorbPercent: number): void };
-    readonly useableitem?: { StopUsingItem(): void };
-  };
+/** Unequip releases the injected owner; removal goes through the item entity and its inventory owner. */
+export interface EquipmentLifecycle {
+  onequip(owner?: EquipmentOwner): void;
+  onunequip(): void;
+  onFrame?(dt: number): void;
+  flush?(): void;
 }
 
 /**
@@ -75,12 +42,8 @@ export interface EquippedItem {
  */
 export function createEquipmentExistenceState<S extends EquipmentSlot>(slot: S): Signal<Equipment<S> | null> {
   const state = createSignal<Equipment<S> | null>(null);
-  // Validates writes; reads go to the inner signal.
   return {
-    get: () => state.get(),
-    get value() {
-      return state.value;
-    },
+    ...state,
     set(value) {
       if (value !== null && value?.EQUIPSLOTS !== slot) {
         throw new TypeError(`Equipment must declare EQUIPSLOTS = "${slot}"`);

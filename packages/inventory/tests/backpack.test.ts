@@ -1,93 +1,68 @@
-import { onSignalChange } from '../../signals/tests/signalChanges';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Container } from '../../componets/src/container';
-import { backpackSlotAddress, equipmentSlotAddress, inventorySlotAddress } from '../src';
-import { addFueled } from './fueled';
-import { bodySlot, inventorySlot, storageSlot, testInventoryStore, testItem } from './testItems';
+import { ItemEntity, InventoryStore, InventorySlot, BodySlot, StorageSlot, backpackSlotAddress, equipmentSlotAddress, inventorySlotAddress } from '../src';
 
 const specs = {
   backpack: { name: '背包', icon: 'backpack.tex', maxStack: 1, equippable: 'body' as const, canGoInContainer: false },
   log: { name: '木头', icon: 'log.tex', maxStack: 20 },
-  torch: { name: '火把', icon: 'torch.tex', maxStack: 1, maxFuel: 75, configureEntity: addFueled(75) },
+  torch: { name: '火把', icon: 'torch.tex', maxStack: 1, maxFuel: 75 },
 };
-const body = equipmentSlotAddress('body'),
-  a = inventorySlotAddress(0),
-  b = inventorySlotAddress(1),
-  item = inventorySlotAddress(2);
+const body = equipmentSlotAddress('body'), a = inventorySlotAddress(0), b = inventorySlotAddress(1), item = inventorySlotAddress(2);
 function store() {
-  return testInventoryStore(
-    [
-      { address: a, slot: inventorySlot(null, specs) },
-      { address: b, slot: inventorySlot(null, specs) },
-      { address: item, slot: inventorySlot(null, specs) },
-      { address: body, slot: bodySlot() },
-      { address: { containerId: 'chest:1', slotKey: '0' }, slot: storageSlot() },
-    ],
-    specs,
-    {
-      backpack_babybeef: {
-        itemId: 'backpack',
-        name: '小牛背包',
-        icon: 'backpack_babybeef.tex',
-        atlas: 'images/inventoryimages.xml',
-      },
-    },
-  );
+  return new InventoryStore([
+    { address: a, slot: new InventorySlot(null, specs) },
+    { address: b, slot: new InventorySlot(null, specs) },
+    { address: item, slot: new InventorySlot(null, specs) },
+    { address: body, slot: new BodySlot() },
+    { address: { containerId: 'chest:1', slotKey: '0' }, slot: new StorageSlot() },
+  ], specs, { backpack_babybeef: { itemId: 'backpack', name: '小牛背包', icon: 'backpack_babybeef.tex', atlas: 'images/inventoryimages.xml' } });
 }
 
 describe('entity-owned backpack containers', () => {
-  it("publishes slot insts after transfers, while in-place stack and fuel changes stay on the inst's tile", () => {
+  it('publishes one container DTO after transfers, including in-place stack and fuel changes', () => {
     const inventory = store();
     inventory.add('backpack', 1);
     const bag = inventory.getEntity(a)!;
     inventory.transfer(a, body, 1);
-    const container = bag.components.container!,
-      slots = container.slots;
-    const first = backpackSlotAddress(bag.id, 0),
-      last = backpackSlotAddress(bag.id, 7);
+    const container = bag.components.container!, signal = container.toSignal();
+    const first = backpackSlotAddress(bag.id, 0), last = backpackSlotAddress(bag.id, 7);
     inventory.add('log', 3);
     expect(inventory.transfer(a, first, 3)).toBe(true);
-    const log = slots[0].entity.value!;
+    const logId = signal.peek().slots[0]!.entityId;
     const observed: unknown[] = [];
-    const stops = [slots[0], slots[7]].map(slot =>
-      onSignalChange(slot.entity, item => {
-        observed.push(item);
-        // A transaction commits every slot before any subscriber runs.
-        expect(slots[0].entity.value?.components.stackable.count ?? 0).toBe(inventory.get(first)?.count ?? 0);
-        expect(slots[7].entity.value?.components.stackable.count ?? 0).toBe(inventory.get(last)?.count ?? 0);
-      }),
-    );
-    // Splitting keeps the source inst in place: only the receiving slot changes.
+    const stop = signal.subscribe(dto => {
+      observed.push(dto);
+      expect(dto.slots[0]?.count ?? 0).toBe(inventory.get(first)?.count ?? 0);
+      expect(dto.slots[7]?.count ?? 0).toBe(inventory.get(last)?.count ?? 0);
+    });
     expect(inventory.transfer(first, last, 1)).toBe(true);
     expect(observed).toHaveLength(1);
-    expect(slots[0].entity.value).toBe(log);
-    expect(log.tile.value.count).toBe(2);
-    expect(slots[7].entity.value!.tile.value.count).toBe(1);
+    expect(signal.peek().slots[0]).toMatchObject({ entityId: logId, count: 2 });
+    expect(signal.peek().slots[7]!.count).toBe(1);
     expect(inventory.transfer(first, last, 99)).toBe(false);
     expect(observed).toHaveLength(1);
     expect(inventory.transfer(last, a, 1)).toBe(true);
-    expect(slots[7].entity.value).toBeNull();
+    expect(signal.peek().slots[7]).toBeNull();
     expect(inventory.add('torch', 1, undefined, undefined, undefined, undefined, 12)).toBe(true);
     expect(inventory.transfer(b, last, 1)).toBe(true);
-    const torch = slots[7].entity.value!,
-      tile = vi.fn();
+    const torchId = signal.peek().slots[7]!.entityId;
     const beforeFuel = observed.length;
-    const stopTile = onSignalChange(torch.tile, tile);
     expect(inventory.setRemainingFuel(last, 8)).toBe(true);
-    expect(observed).toHaveLength(beforeFuel);
-    expect(tile).toHaveBeenCalledOnce();
-    stopTile();
-    stops.forEach(stop => stop());
+    expect(observed).toHaveLength(beforeFuel + 1);
+    expect(signal.peek().slots[7]).toMatchObject({ entityId: torchId, remainingFuel: 8 });
+    const beforeStop = observed.length;
+    stop();
+    inventory.setRemainingFuel(last, 7);
+    expect(observed).toHaveLength(beforeStop);
+    expect(signal.peek().slots[7]!.remainingFuel).toBe(7);
     inventory.dispose();
   });
 
   it('switches independent contents and preserves entities across dropping, pickup, reskinning and restore', () => {
     const inventory = store();
     expect(inventory.add('backpack', 2)).toBe(true);
-    const first = inventory.getEntity(a)!,
-      second = inventory.getEntity(b)!;
-    const firstSlot = backpackSlotAddress(first.id, 7),
-      secondSlot = backpackSlotAddress(second.id, 0);
+    const first = inventory.getEntity(a)!, second = inventory.getEntity(b)!;
+    const firstSlot = backpackSlotAddress(first.id, 7), secondSlot = backpackSlotAddress(second.id, 0);
     expect(first.components.container).toBeInstanceOf(Container);
     expect(first.components.container!.IsOpen()).toBe(false);
     expect(inventory.transfer(a, body, 1)).toBe(true);
@@ -107,7 +82,7 @@ describe('entity-owned backpack containers', () => {
     const dropped = inventory.extract(body, 1, second)!;
     expect(dropped).toBe(second);
     expect(dropped.components.container!.IsOpen()).toBe(false);
-    dropped.transform.setPosition(2, 0, 3);
+    dropped.transform.position.set(2, 0, 3);
     dropped.apply({ ...dropped.snapshot(), skinId: 'backpack_babybeef' });
     expect(dropped.components.container!.slots[0].getEntity()).toBe(log);
     expect(inventory.materialSummary().log).toBe(0);
@@ -115,8 +90,8 @@ describe('entity-owned backpack containers', () => {
     const groundState = dropped.snapshot();
     expect(groundState.container!.slots[0].item.entityId).toBe(log.id);
     const groundReload = store();
-    const loadedBag = testItem(groundState);
-    loadedBag.transform.setPosition(2, 0, 3);
+    const loadedBag = new ItemEntity(groundState);
+    loadedBag.transform.position.set(2, 0, 3);
     expect(groundReload.receive(loadedBag)).toBe(true);
     expect(groundReload.transfer(a, body, 1)).toBe(true);
     expect(groundReload.getEntity(secondSlot)!.id).toBe(log.id);
@@ -139,15 +114,11 @@ describe('entity-owned backpack containers', () => {
     expect(restored.getEntity(secondSlot)!.id).toBe(log.id);
     expect(restored.transfer(body, a, 1)).toBe(true);
     expect(restored.transfer(b, body, 1)).toBe(true);
-    expect(
-      restored.craft({ recipeId: 'test', productId: 'log', productCount: 2, ingredients: { log: 1 }, buffered: false }),
-    ).toBe(true);
+    expect(restored.craft({ recipeId: 'test', productId: 'log', productCount: 1, ingredients: { log: 1 }, buffered: false })).toBe(true);
     expect(restored.getEntity(firstSlot)!.id).toBe(torch.id);
     expect(restored.getEntity(secondSlot)!.id).toBe(log.id);
-    // GiveItem fills an existing stack in the equipped backpack before using an empty inventory slot.
-    expect(restored.get(secondSlot)!.count).toBe(4);
-    inventory.dispose();
-    restored.dispose();
+    expect(restored.get(secondSlot)!.count).toBe(2);
+    inventory.dispose(); restored.dispose();
   });
 
   it('rejects inaccessible transfers, nested backpacks and invalid restores without changing contents', () => {

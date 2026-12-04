@@ -4,33 +4,35 @@ export { ActionHandler, EventHandler, FRAMES, State, StateGraphInstance, TimeEve
 export type { StateActionHandler, StateDefinition, StateEvent, TimelineEvent } from './stategraph.ts';
 export { WilsonStateGraph, WILSON_ACTION_TIMES } from './SGwilson.ts';
 export type {
-  WilsonAction,
-  WilsonAnimationClip,
-  WilsonAnimationKey,
-  WilsonMovementState,
-  WilsonOneShotState,
-  WilsonStateName,
-  WilsonFx,
-  WilsonCombat,
-  WilsonSleepAnnounce,
-  WilsonDeathHost,
-  WilsonFishingHost,
+  WilsonAction, WilsonAnimationClip, WilsonAnimationKey, WilsonMovementState,
+  WilsonOneShotState, WilsonStateGraphHost, WilsonStateName, WilsonFx, WilsonCombat, WilsonSleepHost,
 } from './SGwilson.ts';
 
-export type { ActionWorldContext, ActionLocomotor, CursorLabel } from './actionContext.ts';
+export type { ActionWorldContext, ActionAnimationController, ActionLocomotor, CursorLabel } from './actionContext.ts';
 export { bindActionCancellation } from './actionEvents.ts';
 export type { PlayerActionEvents, PlayerActionKind, ActionInterruptReason } from './actionEvents.ts';
+export * from './attack.ts';
+export * from './hammer.ts';
+export * from './pickaxe.ts';
+export * from './bugnet.ts';
+export * from './shovel.ts';
+export * from './pitchfork.ts';
+export * from './farm_hoe.ts';
+export * from './food.ts';
+export * from './read.ts';
+export * from './play.ts';
 export * from './pick.ts';
-export * from './rummage.ts';
+export * from './itemuse.ts';
+export * from './harvest.ts';
+export * from './sleep.ts';
+export * from './occupiable.ts';
+export * from './lighter.ts';
 export * from './pickup.ts';
 export * from './reskin_tool.ts';
-export * from './castspell.ts';
+export * from './spellcaster.ts';
 export * from './pointerRaycaster.ts';
 export * from './farmActions.ts';
 export { ACTIONS, getActionPriority, getActionString } from './actions.ts';
 export type { ActionDescription, MouseActionId } from './actions.ts';
 export { PlayerActionPicker } from './playeractionpicker.ts';
-export type { MouseActionCandidate, MouseActions, MouseControlPointer } from './playeractionpicker.ts';
-export * from './playercontroller.ts';
-export { createBufferedAction, ACTION_FNS } from './actionfns.ts';
-export type { PlayerActionId } from './actionfns.ts';
+export type { MouseActionCandidate, MouseActions } from './playeractionpicker.ts';

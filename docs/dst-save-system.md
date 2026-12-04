@@ -17,11 +17,7 @@
 
 ## 总体结论
 
-Wortox 的 `players.local.wortox` 可选保存 `{ freehops, soulhopcost }`，对应 `wortox.lua` 的 OnSave/OnLoad；旧存档省略时从零初始化。首跳后的 5 秒结束任务是临时任务，Lua 不保存它，因此重载只恢复计数、不重建该任务；下一次跳跃仍可结算回声。传送特效不入档，玩家变换保存已发生的实际传送落点，不续播中途动画。
-
-项目默认从 `public/saves/Cluster_1/session.json` 读取全部转换快照，按每个 Session 的最大编号找到其最新快照，再选择唯一未迁移的玩家所在世界及其 `session.playerFile` 指向的独立玩家文件；当前选中 Master `0000000148`。Prefab 定义位于 `packages/prefab/src/definitions.json`。在游戏调试控制台输入 `c_save()`，会将当前内存中的世界和玩家状态校验后，分别新增 ZIP 内当前分片的世界 Snapshot、Session 玩家文件，更新索引和 `Master.json` 或 `Caves.json` 便捷副本。`public/saves/Cluster_1/` 中其余文件按原始字节保留，整个目录打包下载为 `Cluster_1.zip`。将 ZIP 解压到 `public/saves/` 覆盖 `Cluster_1/` 后刷新页面即可加载；浏览器下载不会直接修改项目文件。目录内容通过 Vite glob 枚举，新增文件随开发服务更新或重新构建纳入导出；任一文件读取失败则停止下载。连续保存依次执行，只有成功下载才推进快照编号。
-
-可以通过 `?save=Cluster_1/Caves.json` 选择集群洞穴，或用 `?save=initial-world.json` 选择其他 JSON。`?saveData=` 以 base64url 编码的 UTF-8 JSON 直接携带存档，不读取任何文件，优先于 `?save=`，解码后同样经 `deserializeSave` 校验（`src/save/initialSave.ts` 的 `decodeSaveData`）；浏览器测试通过 `tests/browser/inline-save.ts` 的 `minimalSave()` / `savePageUrl()` 使用它。导入的地表与洞穴均使用 `world.map.defaultTileId: 1`（`IMPASSABLE`），`map.tiles` 未列出的格子均为虚空；旧地表存档省略该字段时仍使用落叶林背景。`c_save()` 保留所加载地图的类型和默认地皮；即使从旧地表 JSON 启动，最新状态也写入 ZIP 的 `Master.json`，重新加载时选择该分片。原版完整地图的转换步骤与范围见 [地表与洞穴地图导入](dst-static-layouts.md#从完整存档导入地表与洞穴地图)。
+项目当前从 `public/saves/initial-world.json` 反序列化初始世界，Prefab 定义位于 `packages/prefab/src/definitions.json`。在游戏调试控制台输入 `c_save()`，会将当前内存中的世界和玩家状态导出并下载为 `initial-world.json`，格式与启动文件一致。将下载的文件替换到 `public/saves/initial-world.json` 后刷新页面即可加载；浏览器下载不会直接修改项目文件。
 
 手动导出保存所有月树逻辑记录（包括距离玩家超过 120 单位、模型已卸载的月树）、已放置建筑和墙、箱子状态及物品、地面掉落物、玩家位置、背包、装备、待放置建造缓存和累计运行时间。摆放预览、相机朝向、动画帧与引擎对象不写入 JSON。打开或关闭箱子的动画按目标状态保存；Snapshot 编号递增，`parentId` 指向上一次成功下载的编号。自动保存与存档列表管理仍属于后续设计。
 
@@ -666,7 +662,9 @@ three-roaming-save-v1.json
             "rotationY": 0
           },
           "components": {
-            "building": {}
+            "building": {
+              "state": "idle"
+            }
           }
         }
       ],
@@ -677,17 +675,22 @@ three-roaming-save-v1.json
             "position": [25, 0, -12.25],
             "rotationY": 0
           },
-          "skinname": "treasurechest_ancient",
           "components": {
-            "building": {},
+            "building": {
+              "skinId": "treasurechest_ancient",
+              "state": "closed"
+            },
             "container": {
-              "items": {
-                "1": {
-                  "id": "e_01J8Y2N6PMAZE47YDCA3KT2F0B",
-                  "prefab": "log",
-                  "components": { "stackable": { "stack": 8 } }
+              "slotCount": 9,
+              "slots": [
+                {
+                  "slotKey": "0",
+                  "item": {
+                    "itemId": "log",
+                    "count": 8
+                  }
                 }
-              }
+              ]
             }
           }
         }
@@ -707,14 +710,19 @@ three-roaming-save-v1.json
           }
         }
       ],
-      "log": [
+      "ground_item": [
         {
           "id": "e_01J8Y2QE5N0T16QPFAN4FK2G8X",
           "transform": {
             "position": [3.25, 0, 6.75],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "stack": {
+              "itemId": "twigs",
+              "count": 1
+            }
+          }
         }
       ]
     }
@@ -733,15 +741,39 @@ three-roaming-save-v1.json
         "sanity": 200
       },
       "inventory": {
-        "items": {
-          "1": { "id": "e_01J8Y2R1", "prefab": "cutgrass", "components": { "stackable": { "stack": 3 } } },
-          "2": { "id": "e_01J8Y2R2", "prefab": "twigs", "components": { "stackable": { "stack": 17 } } }
+        "containers": {
+          "player:inventory": {
+            "slotCount": 15,
+            "slots": [
+              {
+                "slotKey": "0",
+                "item": {
+                  "itemId": "cutgrass",
+                  "count": 3
+                }
+              },
+              {
+                "slotKey": "1",
+                "item": {
+                  "itemId": "twigs",
+                  "count": 17
+                }
+              }
+            ]
+          },
+          "player:equipment": {
+            "slotCount": 3,
+            "slots": [
+              {
+                "slotKey": "hand",
+                "item": {
+                  "itemId": "torch",
+                  "count": 1
+                }
+              }
+            ]
+          }
         },
-        "equip": {
-          "hands": { "id": "e_01J8Y2R3", "prefab": "torch", "components": { "fueled": { "fuel": 52.5 } } }
-        }
-      },
-      "builder": {
         "bufferedBuilds": [
           {
             "recipeId": "treasurechest",
@@ -774,11 +806,13 @@ three-roaming-save-v1.json
 
 #### 地图与月树实体
 
-地图保存地皮与初始数据集信息；月树从当前选定存档的 `world.entities.moon_tree` 逐条恢复。`moonTreePrefabs()` 与其他 prefab 声明一样在实体注册阶段注册到 `PrefabEntityManager`，实例持有所属世界服务；不再预建森林、接收随机生成参数或以坐标数组创建集合后再绑定世界。历史生成器的元数据继续兼容读取，实际树木的位置与数量以实体记录为准。
+当前地面是固定平面，没有 DST 式可修改地皮，因此 `map` 保存生成器或初始数据集的身份和参数。当前应用从 `public/saves/initial-world.json` 的 `world.entities.moon_tree` 读取 500 个预先随机生成的固定坐标，通过 `createMoonTreeForest()` 的 `positions` 选项创建通用实体记录；坐标位于 1000 × 1000 的区域内，并保留出生点空地。每次进入页面直接恢复存档中的实体记录，不在运行时重新随机生成。
 
-`ResidentEntity` 保留每棵月树的运行时 `id`、持久化 `saveId`、脚点 `position` 和稳定的 `model` 根节点。`bindWorld()` 注入世界的 `tickingarea`，`watchTileActivity()` 更新活动集合并调用 `ResidentSprite.setActive()`；inactive 只释放 visual，保留交互投影、Workable、生长／腐烂计时器和小地图实体。返回时重建共享 archive sprite 并恢复当前 clip、积雪和外观，不重建整棵树（见 [tile 生命周期](tile-lifecycle.md)）。未绑定世界时 visual 保持未加载；绑定后未提供活动查询或查询返回 `undefined` 时保持 active。
+`ProximityEntities` 保留全部实体的 `id` 和地面接触点 `position`，按玩家与月树在 XZ 平面上的距离管理模型：距离小于或等于 `10 * TILE_SIZE` 时创建模型，超出时移除模型并释放其几何体。项目的 `TILE_SIZE = 12`，因此加载半径为 120 个世界单位。只有范围内的月树更新动画和 Billboard 朝向，并与玩家、猪王一起按脚点的相机空间深度排序。
 
-月树通过 `preloadSharedArchiveSprite()` 复用共享资源，循环待机进入实例批次，其他动画复用共享帧。存档通过月树 manager 的 `exportRecords()` 导出全部逻辑实体，保存身份、脚点和源组件状态，包括树桩／烧焦状态、尺寸、生长和腐烂计时器；不只保存活动集合。运行时 `id` 不写入存档，持久化 ID 通过 `saveId` 恢复和导出。visual 是否驻留、动画帧与相机朝向属于派生状态；`map.generator.options.moonTreeCount` 仅描述初次生成参数，不能代替实际实体记录。
+月树使用通用动画精灵，通过 `createAnimatedSpriteFactory()` 共享一次加载的动画资源、材质和贴图；每个已加载实体拥有独立模型、几何体和动画控制器。存档应遍历 `MoonTreeForest.entities` 中的全部逻辑记录，而不能只保存 `activeEntities` 或场景中当前存在的模型。距离卸载只释放渲染对象，不删除世界实体。
+
+第一版每棵月树保存稳定的存档 ID、脚点位置和逻辑旋转，当前没有额外持久化组件时使用空的 `components`。`ProximityEntity.id` 按位置数组下标生成，只适用于本次运行；持久化 ID 由 `saveId` 从 JSON 恢复并在导出时保留。加载范围、是否已加载、模型引用、动画帧和相机朝向属于运行时派生状态，按当前 Prefab 定义与恢复后的玩家位置重新计算。`map.generator.options.moonTreeCount` 仅描述初次生成参数，不能代替实际实体记录。
 
 若以后加入可修改地皮，可采用与 DST 类似的编码对象：
 
@@ -805,7 +839,7 @@ three-roaming-save-v1.json
 `world.entities` 按 Prefab ID 分组，避免每条记录重复 `prefab`。记录只包含可持久化逻辑：
 
 - `id`：Session 内永不复用的实体 ID。
-- `transform`：地面接触点位置和必要的逻辑旋转。`rotationY` 以弧度保存，可以是任意有限值；`PrefabEntityManager` 按根节点的旋转导出和恢复。
+- `transform`：地面接触点位置和必要的逻辑旋转。
 - `components`：该 Prefab 已注册的持久化组件数据。
 
 当前项目需要的 Prefab 映射为：
@@ -814,20 +848,19 @@ three-roaming-save-v1.json
 |---|---|---|
 | 研究站、炼金引擎、箱子、帐篷 | 各自的建造 ID | `building`，以及将来的 `container` 等 |
 | 墙 | `wall_stone`、`wall_stone_2`、`wall_wood`、`wall_hay`、`wall_ruins`、`wall_ruins_2`、`wall_moonrock`、`wall_dreadstone`、`wall_scrap` | `health` 等逻辑状态 |
-| 栅栏 | `fence`（`fence_item` 只是地面/库存物品，不是世界实体） | `fence.rot`（`CalcRotationEnum`，0 省略），皮肤在记录的 `skinname`；燃烧中的栅栏 `persists = false`，不写入存档 |
-| 地面物品 | 各自的物品 prefab ID（如 `log`、`torch`、`fireflies`） | `stack`；火把、提灯、留声机另有 `torch`、`lantern`、`phonograph` |
+| 地面物品 | `ground_item` | `stack` |
 | 蝴蝶种出的花 | `flower` | `flower.animation`（`f1`–`f10` 或 `rose`）和 `flower.planted` |
 | 单头、双头和三头灯草 | `flower_cave`、`flower_cave_double`、`flower_cave_triple` | `bulbPlant.variant`、`lightState` 和当前亮起/充能计时器的 `remainingSeconds` |
 | 每棵月树 | `moon_tree` | 当前无额外组件；保存所有实体的 ID 和 Transform，包括未加载模型的月树 |
 | Wilson | 不进入世界实体表 | `players.local` |
 
-墙的画面朝向只由相机 heading 决定，不能保存 `frontImageIndex`、`sideImageIndex` 或当前选中的图片。墙逻辑旋转保持 `0`；加载后的墙随 `WorldContext.cameraFacing`（相机 heading 的 8 向 facing 掩码 signal）选择正面或斜面。
+墙的画面朝向只由相机 heading 决定，不能保存 `frontImageIndex`、`sideImageIndex` 或当前选中的图片。墙逻辑旋转保持 `0`；加载后的每帧继续通过 `isDiagonalHeading()` 选择正面或斜面。
 
 右键物品栏中的 `butterfly` 进入种植，再右键地面确认，消耗原槽位的一只蝴蝶；Esc 取消时不扣除物品。花使用 `anim/flowers.zip` 的原始 bank/build，种植时按 `flower.lua` 随机选择外观并保存，读档时保留外观、ID 和源动画的地面原点。种植预览不进入实体存档，也不带 `flower` 标签；只有种下的花会成为蝴蝶授粉和归巢的目标。
 
 将 `bugnet` 装备到手部后，左键点击活蝴蝶会追赶并播放 `player_actions_bugnet.zip` 的 `bugnet_pre`、`bugnet`，在主动画第 10 帧检查 4 单位范围并捕捉。成功后蝴蝶进入背包、地面实体从存档中移除；背包满或目标已离开时保留蝴蝶。活蝴蝶需要捕虫网，其他地面物品继续左键拾取。捕虫网的地面外观使用 `bugnet.zip` 的 `idle` 和 `swap_bugnet.zip` 的 build，装备时替换玩家的 `swap_object`；装备、掉落和皮肤沿用物品存档。
 
-`fireflies` 使用 `anim/fireflies.zip` 的 `swarm_pre`、`swarm_loop`、`swarm_pst` 和原版淡入淡出速率。夜间玩家远离时发光，玩家进入 3 单位范围时淡出，离开到 5 单位时重新淡入；昼夜切换延迟 2–3 秒检查，掉落时短暂亮起。光源采用源半径 1（场景中为 3）、强度 0.5、falloff 1、颜色 `(180,195,150)/255`。萤火虫通过捕虫网进入背包，堆叠掉落会拆成独立虫群；存档使用 `world.entities.fireflies[]` 记录的 `stack`，恢复后按当前昼夜和玩家距离决定光照，不保存动画或瞬时淡入淡出。可用 `c_spawn("fireflies")` 在玩家脚下生成虫群，或 `c_give("fireflies")` 获取后 Shift 右键释放。
+`fireflies` 使用 `anim/fireflies.zip` 的 `swarm_pre`、`swarm_loop`、`swarm_pst` 和原版淡入淡出速率。夜间玩家远离时发光，玩家进入 3 单位范围时淡出，离开到 5 单位时重新淡入；昼夜切换延迟 2–3 秒检查，掉落时短暂亮起。光源采用源半径 1（场景中为 3）、强度 0.5、falloff 1、颜色 `(180,195,150)/255`。萤火虫通过捕虫网进入背包，堆叠掉落会拆成独立虫群；存档使用 `ground_item.stack.itemId = "fireflies"`，恢复后按当前昼夜和玩家距离决定光照，不保存动画或瞬时淡入淡出。可用 `c_spawn("fireflies")` 在玩家脚下生成虫群，或 `c_give("fireflies")` 获取后 Shift 右键释放。
 
 用 `c_spawn("flower_cave")`、`c_spawn("flower_cave_double")`、`c_spawn("flower_cave_triple")` 在玩家脚下生成灯草光源。动画来自对应的 `anim/bulb_plant_*.zip`；单头灯草按源码随机选择 single/springy，双头和三头使用各自的 bank/build。光照曲线取自 `flower_cave.lua`，与 `lightflier_flower.lua` 共用：4–8 秒亮起时先扩大到 1.33 倍半径再稳定，熄灭时半径和强度降到 0。源半径分别为 3、4.5、4.5（场景中为 9、13.5、13.5），强度 0.8、falloff 0.5、颜色 `(237,237,209)/255`。普通灯草亮起计时为 90 秒加过渡时间和 0–10 秒随机量，充能为 110 秒加过渡时间。
 
@@ -835,9 +868,9 @@ three-roaming-save-v1.json
 
 左键采摘成熟灯草后，荧光果（`lightbulb`）进入背包，单头/双头/三头分别产出 1/2/3 个；背包空间不足时保留成熟灯草。成功采摘播放 `picking`、`picked` 和玩家拾取动画，立即关闭灯草光源并清除亮起/充能计时。原版基础再生时间分别为 1440/2160/2880 秒，再生后播放 `grow`、`idle` 并重新充能。已采摘灯草的 `bulbPlant` 额外保存 `picked: true` 和 `regrowSeconds`，读档恢复空株外观与剩余再生时间。
 
-`building` 只保存 prefab 的 `OnSave` 写入的 `burnt`，皮肤在记录的 `skinname`。源 `OnSave` 不保存打开状态，容器读档后总是关闭。旧存档中的 `building.state` 仍可读取，但会被忽略，加载时也不重放一次性动画。
+`building.state` 只允许稳定状态，例如 `idle`、`closed`、`open`。`placing`、`opening`、`closing` 等过渡态在保存时归一化到明确的稳定状态，加载时不重放一次性动画。
 
-`c_save()` 保留皮肤和槽位内容，当前场景中容器的开关状态不受影响。
+`c_save()` 将所有 `treasurechest` 的 `building.state` 统一保存为 `closed`，保留皮肤和槽位内容。此归一化仅作用于输出存档，当前场景中的开关状态保持不变；初始存档中的箱子也使用 `closed`。
 
 #### 实体引用与父子关系
 
@@ -853,33 +886,28 @@ three-roaming-save-v1.json
 
 工作中的 `farm_plow` 使用 `components.farmPlow = { phase, remainingSeconds, deployItem }`。`deployItem` 是部署时通过 finiteuses 扣减后保存的完整物品快照，保留 `entityId`、prefab、数量和所有已支持的组件字段；耗尽或直接调试生成的工作实体为 `null`。返还时从快照重建物品，恢复原身份。嵌套快照的身份也参与全局重复 ID 校验。旧 `returnUses` 字段只在读取时迁移为 `{ itemId: "farm_plow_item", count: 1, remainingUses }`，不再写入新存档。
 
-容器中的物品按 `container.lua` 的 `OnSave` 作为 `container.items` 嵌套保存：键是一起始的槽位号，值是物品的 `GetSaveRecord`（见下文“物品记录”），不同时出现在 `world.entities` 中；被持有的物品处于 limbo，世界存档循环跳过它们。运行时库存槽持有 `ItemEntity` 引用，拾取或丢弃只改变归属与场景表现，不销毁并重建物品实体。物品记录用 `id` 保存稳定身份，地面记录使用同一身份作为 `id`；读取器拒绝重复物品身份以及与世界实体冲突的身份。只有拆堆、制造和读取存档创建新运行时实体，整件移动与换肤保持引用；合堆消耗完全合入的实体。控制器、owner 回调和模型不序列化，读档按组件快照重建。这继承了 DST “有父实体的对象不再作为顶层实体保存”的规则。
+容器中的物品作为 `container.slots[].item` 嵌套保存，不同时出现在 `world.entities.ground_item` 中。运行时库存槽持有 `ItemEntity` 引用，拾取或丢弃只改变归属与场景表现，不销毁并重建物品实体。库存快照用可选 `entityId` 保存稳定身份，地面记录使用同一身份作为 `id`；读取器兼容缺少该字段的旧存档，拒绝重复物品身份以及与世界实体冲突的身份。只有拆堆、制造和读取存档创建新运行时实体，整件移动与换肤保持引用；合堆消耗完全合入的实体。控制器、owner 回调和模型不序列化，读档按组件快照重建。这继承了 DST “有父实体的对象不再作为顶层实体保存”的规则。
 
 ### 玩家与物品栏
 
 玩家记录独立于 `world.entities`，但通过 `shardId` 与本次世界快照关联。当前位置取玩家地面接触点，即 `player.position`，不保存 Cannon 刚体中心的高度偏移。
 
-玩家的 `inventory` 是 `inventory.lua` `OnSave` 的形状（`InventoryStore.exportSaved()` 写出，`loadSaved()` 读回）：
+物品栏使用项目已有的稳定地址：
 
-- `items`：普通物品栏，键是一起始的槽位号 `"1"` 到 `"15"`（运行时地址 `player:inventory` 的 `slotKey` 为号码减一）。
-- `equip`：装备栏，键是 `EQUIPSLOTS` 名 `"hands" | "body" | "head"`（运行时装备类型 `hand` / `body` / `head`）。
-- `activeitem`：鼠标槽上的物品；鼠标位置及归还来源地址不保存，重载后 Esc 尝试放回普通物品栏。
-- 背包的内容在背包自己的记录里：`components.container.items`，与箱子相同；运行时容器 ID 为 `item:backpack:<entityId>`。
+- 普通背包：`containerId = "player:inventory"`，`slotKey = "0"` 到 `"14"`。
+- 装备栏：`containerId = "player:equipment"`，`slotKey = "hand" | "body" | "head"`。
+- 鼠标槽：`containerId = "player:cursor"`，`slotKey = "0"`，`slotCount = 1`。保存完整物品快照，读档恢复鼠标持有；旧存档缺少该容器时按空槽加载。鼠标位置及归还来源地址不保存，重载后 Esc 尝试放回普通物品栏。
+- 背包实体容器：运行时 `containerId = "item:backpack:<entityId>"`，`slotKey = "0"` 到 `"7"`；存档随物品嵌套在 `item.container` 或地面 `components.stack.container`，每个背包独立保存，不再导出玩家级 `player:backpack`。旧共享容器仅在归属明确时迁移。
 
-只写有物品的槽。`builder.bufferedBuilds` 是 `InventoryStore` 的已缓存建造，也保存。
+JSON 按容器分组，只写非空槽，空槽由 `slotCount` 和缺失的 `slotKey` 推导。每个 `item` 保存权威字段 `entityId`、`itemId`、`skinId`、`count` 以及已支持的燃料、使用次数、唱片和嵌套容器状态；名称、图标、Atlas、最大堆叠数和装备类型都从当前 `INVENTORY_ITEM_SPECS` / `INVENTORY_SKIN_SPECS` 重建，避免元数据在存档中过期。
 
-#### 物品记录
+`bufferedBuilds` 是 `InventoryStore` 的权威状态，也必须保存。读取时需要校验：
 
-被容器、物品栏、鸟笼、月台、犁地机等持有的物品都保存为 `EntityScript:GetSaveRecord` 的形状（`HeldEntityRecord`）：`{ id, prefab, skinname?, components }`，没有位置。`components` 是 `GetPersistData`：各组件 `OnSave` 的记录按组件名保存，与 Lua 一致——`stackable: { stack }`（只在多于一个时写）、`finiteuses: { uses }`、`fueled: { fuel }`（满燃料时省略）、`perishable: { time, paused? }`（剩余秒数）、`armor: { condition }`、`temperature: { current }`、`inventoryitemmoisture: { moisture?, wet? }`、`container` / `inventory: { items }`、`health`、`knownlocations`，以及 prefab 自己 `OnSave` 的字段（`heatrock.lua` 的 `highTemp` / `lowTemp`、`mole.lua` 的 `needs_home_time`、提灯 `machine` 开关）。地面物品是同样的数据，放在 `world.entities[prefab]` 的记录里，皮肤是记录上的 `skinname`。
-
-本项目的扩展字段：`groundVariant`（静态地面美术的显示分支，由导入器从 `anim`、`glassname`、`variation` 等源字段推出）、`torch: { lit }`、留声机的 `phonograph: { remainingSeconds }`（续播剩余时间；它不另存 `machine`，否则读档会从头播放）。所有实体的皮肤都按 `EntityScript:GetSaveRecord` 写在记录的 `skinname` 上（读档时先应用，再执行 `SetPersistData`），组件数据里不存皮肤；非物品记录的 `skinname` 须是该 prefab 定义声明的皮肤之一。
-
-名称、图标、Atlas、最大堆叠数和装备类型都从当前 `INVENTORY_ITEM_SPECS` / `INVENTORY_SKIN_SPECS` 重建。读取时按物品规格校验（`src/save/deserialize.ts` 的 `item()`）：
-
-- `prefab` 和 `recipeId` 当前存在，`skinname` 属于该物品。
-- 物品只带规格具有的组件记录：`stackable.stack` 在 `2..maxStack`，`finiteuses` 需要 `maxUses`，`fueled` 需要 `maxFuel`，`perishable` 需要 `perishTime`，`temperature` / `highTemp` / `lowTemp` 需要 `savesTemperature`，`container` 需要 `containerSlots`，`inventory` 需要 `holds` 或鼹鼠，`health` / `knownlocations` 需要 `creatureState`。
-- 装备物品可被目标 `EQUIPSLOTS` 槽接受；不能进容器的物品（`canGoInContainer === false`，背包）不进箱子或背包。
-- 槽位号在容器、物品栏的范围内。
+- `itemId` 和 `recipeId` 当前存在。
+- `count` 是正的安全整数，且不超过当前 `maxStack`。
+- `skinId` 属于对应物品或配方。
+- 装备物品可被目标 `hand`、`body` 或 `head` 槽接受。
+- 槽地址没有重复，普通背包索引在 `0..14` 内。
 
 不兼容的物品不能静默删除。加载器应拒绝该 Snapshot，并给出包含玩家 ID、容器和槽位的错误；以后如需支持被移除的 Mod 物品，应另行设计可恢复的 `orphanedItems` 机制。
 
@@ -937,7 +965,7 @@ three-roaming-save-v1.json
 7. 第一遍恢复所有世界实体的逻辑记录和玩家，并建立 `savedEntityId -> runtimeEntity` 映射；月树的映射目标是始终存在的逻辑记录，模型按距离另行创建。
 8. 恢复各组件的本地状态和嵌套容器。
 9. 第二遍解析跨实体引用，再执行组件的 `afterLoad`。
-10. 从保存位置同步已创建的 Three.js 对象和 Cannon Body，重建衍生渲染状态；月树依据恢复后的玩家 tile 活动状态加载 resident visual，再更新活动实体的动画、Billboard 朝向与脚点深度排序；根节点和组件始终保留。
+10. 从保存位置同步已创建的 Three.js 对象和 Cannon Body，重建衍生渲染状态；月树依据恢复后的玩家位置调用 `updateNearby()`，仅创建 10 格半径内的模型，再更新动画、Billboard 朝向与脚点深度排序。
 11. 所有步骤成功后一次性替换当前世界；失败则销毁离屏世界并继续运行旧世界。
 
 加载不能通过调用“放置建筑”“丢弃物品”“装备火把”等玩家操作接口来实现，因为这些接口会消费物品、播放动画并产生副作用。每种持久化 Prefab 应提供无副作用的 `spawnFromSave(record)` 或等价恢复入口。
@@ -995,7 +1023,7 @@ interface SaveParticipant<T> {
 建议的最小改造顺序为：
 
 1. 为 `InventoryStore` 增加纯数据 `exportState()` 和原子 `replaceState()`，覆盖槽位与 `bufferedBuilds`。
-2. 物品作为 `PrefabEntityManager` 上的 prefab，按各自 prefab ID 导出和恢复，稳定实体 ID 与库存快照共用。
+2. 为 `GroundItemManager` 增加稳定实体 ID、`exportRecords()` 和无扣减背包副作用的 `restoreRecords()`。
 3. 为 `AnimatedBuildingPlacement` 与 `WallPlacement` 增加实体 ID、稳定状态导出和 `spawnFromSave()`。
 4. 为月树增加稳定持久化 ID、完整逻辑记录导出和记录恢复入口；保存全部 `entities`，恢复后按玩家位置重建 `activeEntities`，不重新随机生成坐标。
 5. 建立 Prefab 持久化注册表，由注册表负责校验、创建、保存和迁移组件。
@@ -1010,11 +1038,11 @@ interface SaveParticipant<T> {
 - 世界实体按 Prefab 分组，组件只保存权威逻辑状态。
 - 玩家不作为普通世界实体；背包和装备使用已有稳定槽地址。
 - 容器物品嵌套保存，避免同一物品同时存在于地面和容器。
-- 月树作为通用实体写入 `world.entities.moon_tree`；全部逻辑记录持久化，模型仅在所在 tile 处于 tickingarea 内时加载。
+- 月树作为通用实体写入 `world.entities.moon_tree`；全部逻辑记录持久化，模型仅在玩家 10 格（120 个世界单位）半径内加载。
 - 渲染、物理和动画的派生状态在加载后重建。
 - 每个 Snapshot 自包含、不可变，并通过事务更新活动指针。
 - 所有旧存档先迁移再校验，所有实体引用用两遍加载恢复。
 
 这套格式先覆盖当前单人浏览器游戏，同时给未来的容器、生命值、地形修改、多人玩家和多 Shard 留出扩展位置，而不需要把运行时引擎对象泄漏进存档协议。
 
-烹饪锅可选的 `components.stewer` 保存 `stewer.lua` 的 `OnSave`：烹饪中为 `{ product: "beefalofeed", remainingtime }`，完成为 `{ product, done: true }`，并可带 `ingredient_prefabs`／`chef_id`；两种状态都要求锅关闭且材料容器为空。收获后的锅只留 `ingredient_prefabs`，读档时忽略。旧的 `{ phase, remainingSeconds }` 只在读取时迁移，不再写入。读档恢复 `cooking_loop` 或带原版食物符号的 `idle_full`，保留实体身份、位置和锅皮肤。旧存档没有此组件时仍恢复空锅及已有材料。
+烹饪锅可选的 `components.stewer` 保存 `{ product: "beefalofeed", phase: "cooking" | "done", remainingSeconds }`。烹饪时剩余时间在 `(0, 9.999]`，完成后为 `0`；两种状态都要求锅关闭且材料容器为空。读档恢复 `cooking_loop` 或带原版食物符号的 `idle_full`，保留实体身份、位置和锅皮肤。旧存档没有此组件时仍恢复空锅及已有材料。

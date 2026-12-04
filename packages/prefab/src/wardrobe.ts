@@ -1,29 +1,7 @@
-import { SpriteState } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
-import { buildingPlacer, buildingPrefab, MakeBuildingPersist } from './building';
-import { PrefabInstance } from './prefabInstance';
+import type { AnimatedBuildingDefinition } from './animatedBuildingPlacement';
 
 export const WARDROBE_ID = 'wardrobe' as const;
 
-const declaration = definitions.animatedBuildings.wardrobe;
-
-/** wardrobe.lua MakePlacer("wardrobe_placer", "wardrobe", "wardrobe", "closed"). */
-export const WARDROBE_PLACER = buildingPlacer(declaration, 'wardrobe');
-
-/** wardrobe.lua fn(), as far as it is ported: bank/build wardrobe, PlayAnimation("closed") and the obstacle. Appearance only. */
-export class WardrobeInstance extends PrefabInstance {
-  constructor() {
-    super(WARDROBE_ID, new SpriteState({ name: declaration.idleAnimation, held: true, billboard: true }));
-    MakeBuildingPersist(this);
-  }
-}
-
-/** The Prefab table wardrobe.lua returns; the placer is the build flow's. */
-export function wardrobePrefabs() {
-  return {
-    [WARDROBE_ID]: {
-      ...buildingPrefab(declaration, 'wardrobe', 0.75, () => new WardrobeInstance()),
-      minimapIcon: 'wardrobe.png',
-    },
-  };
-}
+// wardrobe.lua: bank/build wardrobe, initially closed. Appearance only.
+export const WARDROBE_DEFINITION: AnimatedBuildingDefinition = definitions.animatedBuildings.wardrobe;

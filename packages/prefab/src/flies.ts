@@ -1,43 +1,32 @@
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { ArchiveSpriteCommands } from '@dontstarve-web/display';
-import type { EntityTask, PrefabInstance } from './prefabInstance';
+import type { Vector3 } from 'three';
+import type { ArchiveSprite } from '@dontstarve-web/animation/archiveSprite';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { ComponentTimer } from '../../componets/src/timer';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { PlaySound, type SoundHandle } from './sound';
 import { WORLD_SCALE } from './standardcomponents';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 
 export const FLIES_SOUND = 'dontstarve/common/flies';
 
-/**
- * flies.lua: a NOCLICK/DECOR child with independent proximity, animation and looping audio. It only plays clips, so its
- * owner draws it from the swarm's shared frames, with no display or pickable art of its own.
- */
+/** flies.lua: a NOCLICK/DECOR child with independent proximity, animation and looping audio. */
 export class FliesController {
   readonly playerprox: PlayerProx;
-  private readonly init: EntityTask;
-  private readonly sprite: ArchiveSpriteCommands;
-  private readonly position: ReadonlyVector3;
+  private readonly init: ComponentTimer;
+  private readonly sprite: ArchiveSprite;
+  private readonly position: Vector3;
   private sound?: SoundHandle;
   private asleep = false;
   private disposed = false;
   private animationRevision = 0;
 
-  constructor(
-    instance: PrefabInstance<ArchiveSpriteCommands>,
-    position: ReadonlyVector3,
-    scheduler: GameTimeScheduler,
-    getWatchWorldContent?: GetWatchWorldContent,
-  ) {
-    const sprite = (this.sprite = instance.sprite);
-    this.position = position;
-    for (const tag of ['NOCLICK', 'DECOR']) {
-      instance.addTag(tag);
-    }
-    this.playerprox = new PlayerProx(
-      { isValid: () => !this.disposed, getPosition: () => position },
-      getWatchWorldContent,
-    );
+  constructor(sprite: ArchiveSprite, position: Vector3, scheduler: GameTimeScheduler,
+    players: () => readonly Vector3[]) {
+    this.sprite = sprite; this.position = position;
+    sprite.model.visible = true;
+    Object.assign(sprite.model.userData, { prefab: 'flies', tags: ['NOCLICK', 'DECOR'], fliesController: this });
+    // The decorative child must not enlarge the parent's pickup target.
+    sprite.model.traverse(object => { object.raycast = () => {}; });
+    this.playerprox = new PlayerProx({ isValid: () => !this.disposed, getPosition: () => position }, scheduler, players);
     this.playerprox.SetDist(2 * WORLD_SCALE, 3 * WORLD_SCALE);
     this.playerprox.SetOnPlayerNear(() => {
       this.stopSound();
@@ -45,28 +34,23 @@ export class FliesController {
       sprite.playOnce('swarm_pst');
     });
     this.playerprox.SetOnPlayerFar(() => {
-      if (!this.asleep) {
-        this.startSound();
-      }
+      if (!this.asleep) this.startSound();
       this.swarm();
     });
     this.swarm();
-    // DoTaskInTime(0, OnInit)
-    instance.BindScheduler(scheduler);
-    this.init = instance.DoTaskInTime(0, () => {
+    this.init = new ComponentTimer(scheduler, () => {
       this.playerprox.ForceUpdate();
-      if (!this.asleep && !this.playerprox.IsPlayerClose()) {
-        this.startSound();
-      }
+      if (!this.asleep && !this.playerprox.IsPlayerClose()) this.startSound();
     });
+    this.init.start(0);
   }
+
+  get initTimerState() { return this.init.snapshot; }
 
   private swarm(): void {
     const revision = ++this.animationRevision;
     this.sprite.playOnce('swarm_pre', () => {
-      if (!this.disposed && revision === this.animationRevision) {
-        this.sprite.start('swarm_loop');
-      }
+      if (!this.disposed && revision === this.animationRevision) this.sprite.start('swarm_loop');
     });
   }
   private startSound(): void {
@@ -74,36 +58,26 @@ export class FliesController {
     this.stopSound();
     this.sound = PlaySound(FLIES_SOUND, this.position);
   }
-  private stopSound(): void {
-    this.sound?.stop();
-    this.sound = undefined;
-  }
+  private stopSound(): void { this.sound?.stop(); this.sound = undefined; }
   OnEntityWake(): void {
-    if (this.disposed) {
-      return;
-    }
+    if (this.disposed) return;
     this.asleep = false;
     this.playerprox.OnEntityWake();
-    if (!this.playerprox.IsPlayerClose() && !this.sound) {
-      this.startSound();
-    }
+    if (!this.playerprox.IsPlayerClose() && !this.sound) this.startSound();
   }
   OnEntitySleep(): void {
-    if (this.disposed) {
-      return;
-    }
+    if (this.disposed) return;
     this.asleep = true;
     this.playerprox.OnEntitySleep();
     this.stopSound();
   }
+  update(dt: number): void { if (!this.disposed && !this.asleep) this.sprite.update(dt); }
   dispose(): void {
-    if (this.disposed) {
-      return;
-    }
+    if (this.disposed) return;
     this.disposed = true;
     this.animationRevision++;
-    this.init.Cancel();
-    this.playerprox.dispose();
-    this.stopSound();
+    this.init.stop(); this.playerprox.dispose(); this.stopSound();
+    // The owning prefab retains the prepared sprite until its visual is disposed.
+    this.sprite.model.visible = false;
   }
 }

@@ -1,1 +1,1 @@
-export type { PlayerBody } from '@dontstarve-web/prefab/player_common';
+export type { PlayerBody } from '@dontstarve-web/prefab/player';

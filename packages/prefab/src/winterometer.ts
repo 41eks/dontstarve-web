@@ -1,131 +1,98 @@
-import { LootDropper } from '../../componets/src/lootdropper';
-import { addComponent } from './components';
-import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
-import { SpriteState } from '@dontstarve-web/display';
-import { PrefabInstance, type EntityTask } from './prefabInstance';
-import type { ReadonlyVector3 } from './transform';
+import type * as THREE from 'three';
 import definitions from './definitions.json' with { type: 'json' };
+import { winterometer_init_fn } from '@dontstarve-web/animation/prefabskin';
+import type { PercentAnimationController } from '@dontstarve-web/animation/sprite';
+import { ComponentTimer } from '../../componets/src/timer';
 import { OVERHEAT_TEMP } from '../../componets/src/temperatureoverrider';
-import { buildingPlacer, buildingPrefab, MakeBuildingPersist, type BuildingDeclaration } from './building';
-import { PlaySound } from './sound';
-import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt } from './standardcomponents';
-import { BurnableBinding } from './treeFire';
-import type { PrefabWorldContext } from './worldContext';
+import {
+    type AnimatedBuildingBuiltContext,
+    type AnimatedBuildingDefinition,
+    type AnimatedBuildingEventContext,
+} from './animatedBuildingPlacement';
+import { actionEntity } from './actionEntity';
+import { PlaySound, PreloadSounds } from './sound';
 
 export const WINTEROMETER_ID = 'winterometer' as const;
 export type WinterometerId = typeof WINTEROMETER_ID;
-const declaration: BuildingDeclaration = definitions.animatedBuildings.winterometer;
-export const WINTEROMETER_SKIN_ARCHIVES: Readonly<Record<string, string>> = declaration.skinArchives!;
-
-/** winterometer.lua MakePlacer("winterometer_placer", "winter_meter", "winter_meter", "idle"). */
-export const WINTEROMETER_PLACER = buildingPlacer(declaration, 'winter_meter');
+export const WINTEROMETER_SKIN_ARCHIVES: Readonly<Record<string, string>> =
+    definitions.animatedBuildings.winterometer.skinArchives;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
-/** DoCheckTemp: the meter reads GetLocalTemperature(inst), clamped to [0, OVERHEAT_TEMP]. */
-function DoCheckTemp(inst: WinterometerInstance): void {
-  const world = inst.worldServices;
-  if (inst.hasTag('burnt') || !world?.getLocalTemperature) {
-    return;
-  }
-  const temperature = world.getLocalTemperature(inst.position.x, inst.position.z);
-  inst.sprite.setPercent('meter', 1 - clamp(temperature, 0, OVERHEAT_TEMP) / OVERHEAT_TEMP);
-}
-
-function StartCheckTemp(inst: WinterometerInstance): void {
-  if (!inst.task && !inst.hasTag('burnt')) {
-    inst.task = inst.DoPeriodicTask(1, DoCheckTemp, 0);
-  }
-}
-
-/** onhit, onbuilt and makeburnt's inst.task:Cancel(). */
-function StopCheckTemp(inst: WinterometerInstance): void {
-  inst.task?.Cancel();
-  inst.task = undefined;
-}
-
-function onbuilt(inst: WinterometerInstance): void {
-  StopCheckTemp(inst);
-  // The global animover handler restarts the check task.
-  inst.sprite.playOnce('place', () => StartCheckTemp(inst));
-  PlaySound('dontstarve/common/winter_meter_craft', inst.position);
-}
-
-function onhit(inst: WinterometerInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  StopCheckTemp(inst);
-  inst.sprite.playOnce('hit', () => StartCheckTemp(inst));
-}
-
-function onhammered(inst: PrefabInstance): void {
-  if (inst.components.burnable?.IsBurning()) {
-    inst.components.burnable.Extinguish();
-  }
-  inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
-  inst.remove();
-}
-
-/** winterometer.lua fn(), as far as it is ported: the temperature check, the hammer workable and MakeSmallBurnable. */
-export class WinterometerInstance extends PrefabInstance {
-  task?: EntityTask;
-
-  constructor(world: PrefabWorldContext, position: ReadonlyVector3) {
-    super(WINTEROMETER_ID, new SpriteState({ name: declaration.idleAnimation ?? 'idle', billboard: true }));
-    const { fire, scheduler } = world;
-    if (!fire || !scheduler) {
-      throw new Error("A winterometer needs the world's fire effects and scheduler");
+/** winterometer.lua's DoPeriodicTask(1, DoCheckTemp, 0), owned as a restartable game-time timer. */
+class WinterometerCheck {
+    private readonly timer?: ComponentTimer;
+    private readonly context: AnimatedBuildingEventContext;
+    constructor(context: AnimatedBuildingEventContext) {
+        this.context = context;
+        const scheduler = context.world?.scheduler;
+        if (scheduler) {
+            this.timer = new ComponentTimer(scheduler, () => {
+                this.check();
+                this.timer!.start(1);
+            });
+        }
+        // Lua's burntup listener cancels the task; later starts are refused by the burnt tag.
+        context.model.addEventListener('burntup' as never, () => this.cancel());
     }
-    this.BindWorld(world);
-    // The first reading in fn is taken where the meter stands.
-    this.setPosition(position.x, 0, position.z);
-    MakeBuildingPersist(this);
-    const { OnSave: saveBuilding } = this;
-    this.OnSave = (inst, data) => {
-      saveBuilding!(inst, data);
-      onsaveBurnt(inst, data);
-    };
-    this.OnLoad = onloadBurnt;
-    this.addTag('structure');
-    const workable = addComponent(this, 'workable', Workable);
-    workable.SetWorkAction('HAMMER');
-    workable.SetWorkLeft(4);
-    workable.SetOnWorkCallback(onhit);
-    workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
-    this.ListenForEvent('burntup', StopCheckTemp);
-    this.ListenForEvent('onbuilt', () => onbuilt(this));
-    // MakeSmallBurnable(inst, nil, nil, true): SMALL_BURNTIME, fire level 2, small propagator, burnt structure.
-    const burn = new BurnableBinding(
-      this,
-      {
-        burnTime: 10,
-        fxLevel: 2,
-        propagator: 'small',
-        onExtinguish: () => {
-          PlaySound('dontstarve/common/fireOut', this.position);
-        },
-        onBurnt: () => {
-          DefaultBurntStructureFn(this);
-          burn.dispose();
-        },
-      },
-      { fire, scheduler },
-    );
-    this.onRemove(() => burn.dispose());
-    DoCheckTemp(this);
-    StartCheckTemp(this);
-  }
+
+    private get burnt(): boolean { return actionEntity(this.context.model, WINTEROMETER_ID).hasTag('burnt'); }
+
+    /** DoCheckTemp: the meter reads GetLocalTemperature(inst), clamped to [0, OVERHEAT_TEMP]. */
+    check(): void {
+        const { model, world } = this.context;
+        if (this.burnt || model.userData.removed || !world?.getLocalTemperature) return;
+        const temperature = world.getLocalTemperature(model.position.x, model.position.z);
+        // Reskinning replaces the animation controller, so read the current one from the entity.
+        (model.userData.animationController as PercentAnimationController)
+            .setPercent('meter', 1 - clamp(temperature, 0, OVERHEAT_TEMP) / OVERHEAT_TEMP);
+    }
+
+    /** StartCheckTemp: arms at most one task; delay 0 makes the first reading on the next tick. */
+    start(): void {
+        if (this.burnt || this.context.model.userData.removed || !this.timer) return;
+        if (this.timer.snapshot.peek().status === 'scheduled') return;
+        this.timer.start(0);
+    }
+
+    cancel(): void { this.timer?.stop(); }
 }
 
-export function winterometerPrefabs(world: PrefabWorldContext) {
-  return {
-    [WINTEROMETER_ID]: {
-      ...buildingPrefab(declaration, 'winter_meter', 0.4, position => new WinterometerInstance(world, position)),
-      minimapIcon: 'winterometer.png',
-    },
-  };
+const checkOf = (model: THREE.Object3D): WinterometerCheck => model.userData.winterometer;
+
+function oninit(context: AnimatedBuildingEventContext): void {
+    const check = new WinterometerCheck(context);
+    context.model.userData.winterometer = check;
+    check.check();
+    check.start();
 }
+
+function onbuilt(context: AnimatedBuildingBuiltContext): void {
+    const { model, animation, onComplete } = context;
+    checkOf(model).cancel();
+    animation.playOnce('place', () => {
+        checkOf(model).start();
+        onComplete();
+    });
+    PlaySound('dontstarve/common/winter_meter_craft', model.position);
+}
+
+function onhit({ model, animation }: AnimatedBuildingEventContext): void {
+    checkOf(model).cancel();
+    // The global animover handler restarts the check once the hit clip finishes.
+    animation.playOnce('hit', () => checkOf(model).start());
+}
+
+export const WINTEROMETER_DEFINITION: AnimatedBuildingDefinition = {
+    ...definitions.animatedBuildings.winterometer,
+    hammerWorkLeft: 4, hammerMaterial: 'wood',
+    hammerEffect: { archive: 'structure_collapse_fx.zip', animation: 'collapse_small', name: 'collapse_small' },
+    burnable: { burnTime: 10, fxLevel: 2, propagator: 'small' },
+    skinInit: winterometer_init_fn,
+    prepare: () => PreloadSounds('dontstarve/common/winter_meter_craft'),
+    oninit,
+    onbuilt,
+    onhit,
+    onreskin: ({ model }) => checkOf(model).check(),
+    ondispose: ({ model }) => checkOf(model).cancel(),
+};

@@ -1,52 +1,26 @@
-import type { PrefabDisplay, SpriteResources, SpriteState } from '@dontstarve-web/display';
-import { createArchiveEntity, type EntityTask, type PrefabInstance } from './prefabInstance';
+import * as THREE from 'three';
+import type { AnimatedSpriteFactory, SpriteController } from '@dontstarve-web/animation/sprite';
+import { ComponentTimer } from '../../componets/src/timer';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { AnimState } from '../../componets/src/animstate';
-import { animationLengths } from './animationTimings';
-import { PlaySound, type SoundHandle } from './sound';
+import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
+import { setPrefabLocalLight, setPrefabLightOverride } from './localLight';
 import { polarLight } from './stafflight';
-import { SPRITE_SCALE } from '@dontstarve-web/animation/units';
-import { createSignal, readonlySignal } from '@dontstarve-web/signals';
+import type { BuildingRenderEffect } from './animatedBuildingPlacement';
 
-interface Fx {
-  readonly key: string;
-  instance: PrefabInstance;
-  display: PrefabDisplay;
-  animation: SpriteState;
-  /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
-  animstate: AnimState;
-  /** The FX's own DoTaskInTime(..., inst.Remove). */
-  removaltask?: EntityTask;
+export interface MoonbaseFxResources {
+  beamFactory: AnimatedSpriteFactory;
+  coldFactory: AnimatedSpriteFactory;
+  durations: Readonly<Record<string, number>>;
+}
+interface Fx extends BuildingRenderEffect {
+  animation: SpriteController;
+  factory: AnimatedSpriteFactory;
+  removal: ComponentTimer;
   createdAt: number;
 }
 const PATH = 'dontstarve/common/together/moonbase/';
-/** stafflight.lua's DoPeriodicTask(.1, pulse_light). */
-const PULSE_PERIOD = 0.1;
-const SHOWN = readonlySignal(createSignal(true));
-/** The lunar_fx and star_cold clips, from the source anim.bin. */
-const BEAM_LENGTHS = animationLengths('moonbase_fx.zip'),
-  COLD_LENGTHS = animationLengths('star_cold.zip');
-const COLD_IDLES = ['idle_loop', 'idle_loop2', 'idle_loop3'];
-let nextId = 0;
-/** positronbeam.lua SetBank("lunar_fx"), SetBuild("moonbase_fx"). */
-const beamSource = (sprites: SpriteResources) =>
-  sprites.archive({ animationArchive: 'moonbase_fx.zip', buildArchives: ['moonbase_fx.zip'], bank: 'lunar_fx' });
-/** stafflight.lua SetBank/SetBuild("star_cold"), its shadow layer hidden, at the staff light's scale. */
-const coldSource = (sprites: SpriteResources) =>
-  sprites.archive(
-    {
-      animationArchive: 'star_cold.zip',
-      buildArchives: ['star_cold.zip'],
-      bank: 'star_cold',
-      hiddenLayers: ['shadow'],
-    },
-    { scale: SPRITE_SCALE * 0.92 },
-  );
 
-/**
- * positronbeam.lua and stafflight.lua's nonpersistent, parented staffcoldlightfx branch. Each effect is an entity drawn
- * at the moonbase's foot point, declared on the moonbase's sprite in the SetFinalOffset order the sources give it.
- */
+/** positronbeam.lua and stafflight.lua's nonpersistent, parented staffcoldlightfx branch. */
 export class MoonbaseEffects {
   private readonly effects = new Set<Fx>();
   private front?: Fx;
@@ -56,223 +30,112 @@ export class MoonbaseEffects {
   private beamSound?: SoundHandle;
   private coldSound?: SoundHandle;
   private readonly oneShots = new Set<SoundHandle>();
-  private lightstarttask?: EntityTask;
-  private lightstoptask?: EntityTask;
-  private readonly owner: PrefabInstance;
+  private readonly lightStart: ComponentTimer;
+  private readonly lightStop: ComponentTimer;
+  private readonly model: THREE.Group;
+  private readonly scene: THREE.Scene;
   private readonly scheduler: GameTimeScheduler;
-  /** The world's shared sources: moonbase_fx for the beam and pulse, star_cold for the staff's cold light. */
-  private readonly sprites: SpriteResources;
-  constructor(owner: PrefabInstance, scheduler: GameTimeScheduler, sprites: SpriteResources) {
-    this.owner = owner;
-    this.scheduler = scheduler;
-    this.sprites = sprites;
-    if (!owner.worldServices?.scheduler) {
-      owner.BindScheduler(scheduler);
-    }
+  private readonly resources: MoonbaseFxResources;
+  constructor(model: THREE.Group, scene: THREE.Scene, scheduler: GameTimeScheduler, resources: MoonbaseFxResources) {
+    this.model = model; this.scene = scene; this.scheduler = scheduler; this.resources = resources;
+    this.lightStart = new ComponentTimer(scheduler, () => setPrefabLocalLight(model,
+      { radius: 6, intensity: .75, falloff: .75, colour: [128 / 255, 128 / 255, 1] }));
+    this.lightStop = new ComponentTimer(scheduler, () => setPrefabLocalLight(model, null));
   }
+  private foot(): THREE.Vector3 { return this.model.userData.getGroundPosition?.() ?? this.model.position.clone(); }
   private create(prefab: string, clip: string, sortLayer: number, cold = false): Fx {
-    const source = cold ? coldSource(this.sprites) : beamSource(this.sprites);
-    const { instance, display } = createArchiveEntity(
-      prefab,
-      source,
-      { name: clip, billboard: true },
-      prefab,
-      entity => {
-        entity.persists = false;
-        entity.addTag(cold ? 'HASHEATER' : 'FX');
-        entity.sprite.setLightOverride(1);
-      },
-      this.owner.status,
-    );
-    instance.BindScheduler(this.scheduler);
-    const animstate = new AnimState(this.scheduler, cold ? COLD_LENGTHS : BEAM_LENGTHS, event =>
-      instance.PushEvent(event),
-    );
-    instance.onRemove(() => animstate.dispose());
-    const fx: Fx = {
-      key: `${prefab}:${nextId++}`,
-      instance,
-      display,
-      animation: instance.sprite,
-      animstate,
-      createdAt: this.scheduler.now,
-    };
-    this.effects.add(fx);
-    this.owner.sprite.attachFx(fx.key, { sprite: instance.sprite, display, active: SHOWN, sortLayer });
+    const factory = cold ? this.resources.coldFactory : this.resources.beamFactory;
+    const object = factory.create({ initialAnimation: clip, name: prefab, scale: cold ? .02 * .92 : .02,
+      ...(cold ? { hiddenLayers: ['shadow'] } : {}) });
+    object.position.copy(this.foot()); object.quaternion.copy(this.model.quaternion);
+    Object.assign(object.userData, { prefab, persists: false, tags: cold ? ['HASHEATER'] : ['FX'] });
+    setPrefabLightOverride(object, 1);
+    let fx!: Fx;
+    const removal = new ComponentTimer(this.scheduler, () => this.remove(fx));
+    fx = { object, footPosition: object.position, sortLayer, factory, removal,
+      animation: object.userData.animationController, createdAt: this.scheduler.now };
+    this.effects.add(fx); this.scene.add(object);
     return fx;
   }
   private remove(fx: Fx): void {
-    if (!this.effects.delete(fx)) {
-      return;
-    }
-    this.owner.sprite.detachFx(fx.key);
-    fx.instance.remove();
-    fx.display.dispose();
+    if (!this.effects.delete(fx)) return;
+    fx.removal.stop(); fx.factory.disposeSprite(fx.object);
   }
-  /** AnimState:PlayAnimation(name, loop) on the effect's logical clip and its drawn one. */
-  private play(fx: Fx, name: string, loop = false): void {
-    fx.animstate.PlayAnimation(name, loop);
-    if (loop) {
-      fx.animation.start(name);
-    } else {
-      fx.animation.playOnce(name);
-    }
-  }
-  /** AnimState:PushAnimation(name, loop). */
-  private push(fx: Fx, name: string, loop: boolean): void {
-    fx.animstate.PushAnimation(name, loop);
-    fx.animation.pushAnimation(name, loop);
-  }
-  private removeAfter(fx: Fx, time: number): void {
-    fx.removaltask?.Cancel();
-    fx.removaltask = fx.instance.DoTaskInTime(time, () => this.remove(fx));
-  }
-  private startLight(): void {
-    this.cancelLight();
-    this.lightstarttask = this.owner.DoTaskInTime(3 / 30, owner =>
-      owner.light.set({ radius: 6, intensity: 0.75, falloff: 0.75, colour: [128 / 255, 128 / 255, 1] }),
-    );
-  }
-  private stopLight(): void {
-    this.cancelLight();
-    this.lightstoptask = this.owner.DoTaskInTime(9 / 30, owner => owner.light.set(null));
-  }
-  private cancelLight(): void {
-    this.lightstarttask?.Cancel();
-    this.lightstarttask = undefined;
-    this.lightstoptask?.Cancel();
-    this.lightstoptask = undefined;
-  }
-  private sound(event: 'beam_level_up' | 'beam_stop' | 'beam_stop_fail'): void {
-    for (const sound of this.oneShots) {
-      if (!sound.isPlaying()) {
-        this.oneShots.delete(sound);
-      }
-    }
-    this.oneShots.add(PlaySound(`${PATH}${event}` as const, this.owner.position));
+  private sound(event: string): void {
+    for (const sound of this.oneShots) if (!sound.isPlaying()) this.oneShots.delete(sound);
+    this.oneShots.add(PlaySound(`${PATH}${event}` as SoundEventPath, this.model.position));
   }
   start(level: 1 | 2 | 3, restored = false): void {
-    if (this.front && this.back) {
-      this.setLevel(level, false);
-      return;
-    }
+    if (this.front && this.back) { this.setLevel(level, false); return; }
     this.back = this.create('positronbeam_back', 'lunar_back_pre', 0);
     this.front = this.create('positronbeam_front', 'lunar_front_pre', 2);
-    for (const [fx, layer] of [
-      [this.back, 'back'],
-      [this.front, 'front'],
-    ] as const) {
-      // PlayAnimation("lunar_"..layer.."_pre"), PushAnimation("lunar_"..layer.."_loop", true).
-      if (restored) {
-        this.play(fx, `lunar_${layer}_loop`, true);
-      } else {
-        this.play(fx, `lunar_${layer}_pre`);
-        this.push(fx, `lunar_${layer}_loop`, true);
-      }
+    for (const [fx, layer] of [[this.back, 'back'], [this.front, 'front']] as const) {
+      if (restored) fx.animation.start(`lunar_${layer}_loop`);
+      else fx.animation.playOnce(`lunar_${layer}_pre`, () => fx.animation.start(`lunar_${layer}_loop`));
     }
     this.pulse = this.create('positronpulse', 'lunar_2_loop', 3);
-    this.play(this.pulse, 'lunar_2_loop', true);
-    this.pulse.animation.setVisible(false);
-    this.beamSound = PlaySound(`${PATH}beam`, this.owner.position);
-    if (!restored) {
-      this.sound('beam_level_up');
-    }
+    this.pulse.animation.start('lunar_2_loop'); this.pulse.object.visible = false;
+    this.beamSound = PlaySound(`${PATH}beam`, this.model.position);
+    if (!restored) this.sound('beam_level_up');
     this.setLevel(level, false);
-    this.startLight();
+    this.lightStop.stop(); this.lightStart.start(3 / 30);
   }
   setLevel(level: 1 | 2 | 3, playSound = true): void {
-    if (!this.pulse) {
-      return;
-    }
-    this.pulse.animation.setVisible(level > 1);
+    if (!this.pulse) return;
+    this.pulse.object.visible = level > 1;
     if (level > 1) {
-      if (this.pulse.animstate.animation.value.name !== `lunar_${level}_loop`) {
-        this.play(this.pulse, `lunar_${level}_loop`, true);
-      }
-      if (playSound) {
-        this.sound('beam_level_up');
-      }
+      if (this.pulse.animation.currentAnimation !== `lunar_${level}_loop`) this.pulse.animation.start(`lunar_${level}_loop`);
+      if (playSound) this.sound('beam_level_up');
     }
-    this.beamSound?.setParameter?.('intensity', level === 1 ? 0 : level === 2 ? 0.6 : 0.9);
+    this.beamSound?.setParameter?.('intensity', level === 1 ? 0 : level === 2 ? .6 : .9);
   }
   finish(): void {
-    if (!this.pulse) {
-      return;
-    }
-    const pulse = this.pulse;
-    this.pulse = undefined;
-    this.beamSound?.stop();
-    this.beamSound = undefined;
-    this.sound('beam_stop');
-    pulse.animation.setVisible(true);
-    this.play(pulse, 'lunar_full_pst');
-    // DoTaskInTime(AnimState:GetCurrentAnimationLength() + 2 * FRAMES, inst.Remove)
-    this.removeAfter(pulse, pulse.animstate.length + 2 / 30);
+    if (!this.pulse) return;
+    const pulse = this.pulse; this.pulse = undefined;
+    this.beamSound?.stop(); this.beamSound = undefined;
+    this.sound('beam_stop'); pulse.object.visible = true;
+    pulse.animation.playOnce('lunar_full_pst');
+    pulse.removal.start(this.resources.durations.lunar_full_pst + 2 / 30);
   }
   stop(): void {
-    if (this.pulse) {
-      this.remove(this.pulse);
-      this.pulse = undefined;
-    }
-    this.beamSound?.stop();
-    this.beamSound = undefined;
+    if (this.pulse) { this.remove(this.pulse); this.pulse = undefined; }
+    this.beamSound?.stop(); this.beamSound = undefined;
     if (this.front || this.back) {
-      for (const [fx, layer] of [
-        [this.front, 'front'],
-        [this.back, 'back'],
-      ] as const) {
-        if (fx) {
-          if (layer === 'front') {
-            this.sound('beam_stop_fail');
-          }
-          // PlayAnimation("lunar_"..layer.."_pst"), ListenForEvent("animover", inst.Remove) and
-          // DoTaskInTime(GetCurrentAnimationLength() + FRAMES, inst.Remove).
-          this.play(fx, `lunar_${layer}_pst`);
-          fx.instance.ListenForEvent('animover', () => this.remove(fx));
-          this.removeAfter(fx, fx.animstate.length + 1 / 30);
-        }
+      for (const [fx, layer] of [[this.front, 'front'], [this.back, 'back']] as const) if (fx) {
+        if (layer === 'front') this.sound('beam_stop_fail');
+        fx.animation.playOnce(`lunar_${layer}_pst`);
+        fx.removal.start(this.resources.durations[`lunar_${layer}_pst`] + 1 / 30);
       }
-      this.front = undefined;
-      this.back = undefined;
-      this.stopLight();
-    } else {
-      this.lightstarttask?.Cancel();
+      this.front = undefined; this.back = undefined;
+      this.lightStop.start(9 / 30);
     }
+    this.lightStart.stop();
   }
   showCold(): void {
-    if (this.cold) {
-      return;
-    }
-    const cold = (this.cold = this.create('staffcoldlightfx', 'appear', 1, true));
-    // PlayAnimation("appear"), then ListenForEvent("animover", PlayRandomStarIdle).
-    this.play(cold, 'appear');
-    cold.instance.ListenForEvent('animover', () =>
-      this.play(cold, COLD_IDLES[Math.floor(Math.random() * COLD_IDLES.length)]),
-    );
-    // DoPeriodicTask(.1, pulse_light): the light is first enabled by the first pulse, a period after spawning.
-    cold.instance.DoPeriodicTask(PULSE_PERIOD, inst => inst.light.set(polarLight(this.scheduler.now - cold.createdAt)));
-    this.coldSound = PlaySound('dontstarve/common/staff_coldlight_LP', this.owner.position);
+    if (this.cold) return;
+    const cold = this.cold = this.create('staffcoldlightfx', 'idle_loop', 1, true);
+    const idle = () => { if (this.cold === cold) cold.animation.playOnce(['idle_loop', 'idle_loop2', 'idle_loop3'][Math.floor(Math.random() * 3)], idle); };
+    cold.animation.playOnce('idle_loop', idle);
+    this.coldSound = PlaySound('dontstarve/common/staff_coldlight_LP', this.model.position);
   }
   hideCold(): void {
-    if (this.cold) {
-      this.remove(this.cold);
-      this.cold = undefined;
-    }
-    this.coldSound?.stop();
-    this.coldSound = undefined;
+    if (this.cold) { this.remove(this.cold); this.cold = undefined; }
+    this.coldSound?.stop(); this.coldSound = undefined;
   }
-  dispose(): void {
-    this.cancelLight();
-    this.beamSound?.stop();
-    this.coldSound?.stop();
-    for (const sound of this.oneShots) {
-      sound.stop();
-    }
-    this.oneShots.clear();
+  update(dt: number): void {
+    const foot = this.foot();
     for (const fx of this.effects) {
-      this.remove(fx);
+      fx.object.position.copy(foot); fx.object.quaternion.copy(this.model.quaternion); fx.animation.update(dt);
     }
+    if (this.cold) setPrefabLocalLight(this.cold.object, polarLight(this.scheduler.now - this.cold.createdAt));
+  }
+  get renderEntities(): readonly BuildingRenderEffect[] { return [...this.effects]; }
+  dispose(): void {
+    this.lightStart.stop(); this.lightStop.stop();
+    this.beamSound?.stop(); this.coldSound?.stop();
+    for (const sound of this.oneShots) sound.stop(); this.oneShots.clear();
+    for (const fx of this.effects) this.remove(fx);
     this.front = this.back = this.pulse = this.cold = undefined;
-    this.owner.light.set(null);
+    setPrefabLocalLight(this.model, null);
   }
 }

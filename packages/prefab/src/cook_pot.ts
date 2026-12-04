@@ -1,266 +1,194 @@
-import { LootDropper } from '../../componets/src/lootdropper';
-import { Workable } from '../../componets/src/workable';
-import { addComponent } from './components';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
-import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
-import { buildingPlacer, buildingPrefab, MakeBuildingContainer, SaveBuilding } from './building';
+import {
+    AnimatedBuildingPlacement,
+    type AnimatedBuildingBuiltContext,
+    type AnimatedBuildingDefinition,
+    type AnimatedBuildingInteractionChange,
+} from './animatedBuildingPlacement';
+import type { WorldContext } from './worldContext';
+import type { AnimatedBuildingEventContext } from './animatedBuildingPlacement';
 import type * as THREE from 'three';
-import { PrefabInstance, prefabInstance } from './prefabInstance';
-import { PlaySound } from './sound';
-import { Stewer } from '../../componets/src/stewer';
-import { BASE_COOK_TIME, GetRecipe } from '../../componets/src/cooking';
-import type { EntityPersistData } from './saveRecord';
-import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt } from './standardcomponents';
-import { BurnableBinding } from './treeFire';
-import type { PrefabWorldContext } from './worldContext';
+import { PlaySound, PreloadSounds, type SoundHandle } from './sound';
+
+import { Stewer, type StewerSaveData } from '../../componets/src/stewer';
+import { BASE_COOK_TIME, GetRecipe, recipes } from '../../componets/src/cooking';
+import { createMaterials, loadBuild, smallHash, type BuildPackage } from '../../animation/src/animationAssets';
+import { SpriteController } from '../../animation/src/sprite';
+import { createBuildingContainer } from './containers';
 
 export const BEEFALO_FEED_COOK_TIME = BASE_COOK_TIME * GetRecipe('cookpot', 'beefalofeed')!.cooktime;
+export interface CookPotSaveState {
+    product: string;
+    phase: 'cooking' | 'done';
+    remainingSeconds: number;
+    ingredient_prefabs?: readonly string[];
+    chef_id?: string;
+}
+
+const foodBuilds = new Map<string, BuildPackage>();
+async function prepareFoodBuilds(): Promise<void> {
+    const builds = new Set(Object.values(recipes.cookpot).map(recipe => recipe.overridebuild ?? 'cook_pot_food'));
+    await Promise.all([...builds].map(async build => {
+        foodBuilds.set(build, await loadBuild(`${build}.zip`, `${import.meta.env.BASE_URL}dst/data/anim`));
+    }));
+}
+
+function initializeFoodArt(model: THREE.Group): void {
+    model.userData.cookFoodMaterials = new Map();
+}
+
+/** cookpot.lua:SetProductSymbol uses each recipe's build, symbol and potlevel. */
+function showProduct(model: THREE.Group): void {
+    const stewer = model.userData.components.stewer as Stewer;
+    if (!stewer.product) return;
+    const recipe = stewer.GetRecipeForProduct();
+    const buildName = recipe?.overridebuild ?? 'cook_pot_food';
+    const build = foodBuilds.get(buildName)!;
+    let materials = model.userData.cookFoodMaterials.get(buildName);
+    if (!materials) {
+        materials = createMaterials(build);
+        model.userData.cookFoodMaterials.set(buildName, materials);
+        model.userData.ownedSpriteMaterials.push(...materials);
+    }
+    const level = recipe?.potlevel ?? 'mid';
+    (model.userData.animationController as SpriteController).setSymbolOverrides(new Map([
+        [smallHash('swap_cooked'), { build: build.build, materials, symbolHash: smallHash(recipe?.overridesymbolname ?? stewer.product) }],
+    ]), ['high', 'mid', 'low'].filter(candidate => candidate !== level).map(candidate => `swap_${candidate}`));
+}
+
+export function cookPotState(model: THREE.Group): CookPotSaveState | undefined {
+    const stewer = model.userData.components?.stewer as Stewer | undefined;
+    if (!stewer?.product) return undefined;
+    const saved = stewer.OnSave();
+    return {
+        product: stewer.product, phase: stewer.IsDone() ? 'done' : 'cooking', remainingSeconds: stewer.GetTimeToCook(),
+        ...(saved.ingredient_prefabs === undefined ? {} : { ingredient_prefabs: saved.ingredient_prefabs }),
+        ...(saved.chef_id === undefined ? {} : { chef_id: saved.chef_id }),
+    };
+}
+
+function continueCooking(model: THREE.Group): void {
+    model.userData.animationController.start('cooking_loop');
+    (model.userData.stewerSound as SoundHandle | undefined)?.stop();
+    model.userData.stewerSound = PlaySound('dontstarve/common/cookingpot_rattle', model.position);
+}
+
+function initializePot({ model }: AnimatedBuildingEventContext): void {
+    initializeFoodArt(model);
+    model.userData.tags ??= [];
+    const components = model.userData.components;
+    // actionEntity.removeTag replaces userData.tags, so always go through the model.
+    const stewer = new Stewer({ prefab: 'cookpot', components,
+        getPosition: () => model.userData.getGroundPosition(),
+        addTag: tag => { if (!model.userData.tags.includes(tag)) model.userData.tags.push(tag); },
+        removeTag: tag => { model.userData.tags = model.userData.tags.filter((value: string) => value !== tag); },
+        }, (prefab, count = 1) => model.userData.dropLoot([{ itemId: prefab, count }]));
+    components.stewer = stewer;
+    stewer.onstartcooking = () => continueCooking(model);
+    stewer.oncontinuecooking = () => continueCooking(model);
+    stewer.ondonecooking = () => {
+        showProduct(model);
+        (model.userData.stewerSound as SoundHandle | undefined)?.stop();
+        delete model.userData.stewerSound;
+        PlaySound('dontstarve/common/cookingpot_finish', model.position);
+        model.userData.animationController.playOnce('cooking_pst', () => model.userData.animationController.start('idle_full'));
+    };
+    stewer.oncontinuedone = () => { showProduct(model); model.userData.animationController.start('idle_full'); };
+    stewer.onharvest = () => {
+        model.userData.animationController.start('idle_empty');
+        PlaySound('dontstarve/common/cookingpot_close', model.position);
+    };
+    // Compatibility projection only; the component is the sole authoritative state.
+    Object.defineProperty(model.userData, 'stewer', { configurable: true, get: () => cookPotState(model) });
+}
 
 /** DST uses cookpot as the prefab ID and cook_pot as its animation bank/build. */
 export const COOK_POT_ID = 'cookpot' as const;
 export type CookPotId = typeof COOK_POT_ID;
 
-const declaration = definitions.animatedBuildings.cookpot;
+export const COOK_POT_SKIN_ARCHIVES: Readonly<Record<string, string>> =
+    definitions.animatedBuildings.cookpot.skinArchives;
 
-export const COOK_POT_SKIN_ARCHIVES: Readonly<Record<string, string>> = declaration.skinArchives;
-
-/** cookpot.lua MakePlacer("cookpot_placer", "cook_pot", "cook_pot", "idle_empty"). */
-export const COOK_POT_PLACER = buildingPlacer(declaration, 'cook_pot');
-
-/** What the stewer holds, for views and tests: the phase it is in and the seconds left to cook. */
-export interface CookPotState {
-  product: string;
-  phase: 'cooking' | 'done';
-  remainingSeconds: number;
+function onbuilt({ animation, onComplete }: AnimatedBuildingBuiltContext): void {
+    animation.playOnce('place', () => {
+        animation.start('idle_empty');
+        onComplete();
+    });
 }
 
-export function cookPotState(model: THREE.Object3D): CookPotState | undefined {
-  const stewer = prefabInstance(model)?.components.stewer;
-  if (!stewer?.product) {
-    return undefined;
-  }
-  return {
-    product: stewer.product,
-    phase: stewer.IsDone() ? 'done' : 'cooking',
-    remainingSeconds: stewer.GetTimeToCook(),
-  };
-}
-
-function onhammered(inst: PrefabInstance): void {
-  if (inst.components.burnable?.IsBurning()) {
-    inst.components.burnable.Extinguish();
-  }
-  const stewer = inst.components.stewer;
-  if (!inst.hasTag('burnt') && stewer?.product !== undefined && stewer.IsDone()) {
-    stewer.Harvest();
-  }
-  inst.components.container?.DropEverything(inst.position);
-  inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'metal');
-  inst.remove();
-}
-
-function onhit(inst: PrefabInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  const stewer = inst.components.stewer!;
-  if (stewer.IsCooking()) {
-    inst.AnimState.PlayAnimation('hit_cooking');
-    inst.AnimState.PushAnimation('cooking_loop', true);
-    PlaySound('dontstarve/common/cookingpot_close', inst.position);
-  } else if (stewer.IsDone()) {
-    inst.AnimState.PlayAnimation('hit_full');
-    inst.AnimState.PushAnimation('idle_full', false);
-  } else {
-    const container = inst.components.container;
-    if (container?.IsOpen()) {
-      container.Close();
-    } else {
-      PlaySound('dontstarve/common/cookingpot_close', inst.position);
-    }
-    inst.AnimState.PlayAnimation('hit_empty');
-    inst.AnimState.PushAnimation('idle_empty', false);
-  }
-}
-
-/** startcookfn; the pot's Light is not ported. */
-function startcookfn(inst: PrefabInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  inst.AnimState.PlayAnimation('cooking_loop', true);
-  inst.SoundEmitter!.KillSound('snd');
-  inst.SoundEmitter!.PlaySound('dontstarve/common/cookingpot_rattle', 'snd');
-}
-
-/** onopen; cookingpot_open and the "snd" cookingpot loop have no sound mapping yet. */
-function onopen(inst: PrefabInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  inst.AnimState.PlayAnimation('cooking_pre_loop');
-  inst.SoundEmitter!.KillSound('snd');
-}
-
-function onclose(inst: PrefabInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  if (!inst.components.stewer!.IsCooking()) {
-    inst.AnimState.PlayAnimation('idle_empty');
-    inst.SoundEmitter!.KillSound('snd');
-  }
-  PlaySound('dontstarve/common/cookingpot_close', inst.position);
-}
-
-function SetProductSymbol(inst: PrefabInstance, product: string): void {
-  const recipe = GetRecipe(inst.prefab, product);
-  const potlevel = recipe?.potlevel;
-  const build = recipe?.overridebuild ?? 'cook_pot_food';
-  const overridesymbol = recipe?.overridesymbolname ?? product;
-  const level = potlevel === 'high' || potlevel === 'low' ? potlevel : 'mid';
-  for (const candidate of ['high', 'mid', 'low']) {
-    if (candidate === level) {
-      inst.AnimState.Show(`swap_${candidate}`);
-    } else {
-      inst.AnimState.Hide(`swap_${candidate}`);
-    }
-  }
-  inst.AnimState.OverrideSymbol('swap_cooked', build, overridesymbol);
-}
-
-function ShowProduct(inst: PrefabInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  const product = inst.components.stewer!.product;
-  if (product !== undefined) {
-    SetProductSymbol(inst, product);
-  }
-}
-
-function donecookfn(inst: PrefabInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  inst.AnimState.PlayAnimation('cooking_pst');
-  inst.AnimState.PushAnimation('idle_full', false);
-  ShowProduct(inst);
-  inst.SoundEmitter!.KillSound('snd');
-  PlaySound('dontstarve/common/cookingpot_finish', inst.position);
-}
-
-function continuedonefn(inst: PrefabInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  inst.AnimState.PlayAnimation('idle_full');
-  ShowProduct(inst);
-}
-
-function continuecookfn(inst: PrefabInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  inst.AnimState.PlayAnimation('cooking_loop', true);
-  inst.SoundEmitter!.KillSound('snd');
-  inst.SoundEmitter!.PlaySound('dontstarve/common/cookingpot_rattle', 'snd');
-}
-
-function harvestfn(inst: PrefabInstance): void {
-  if (inst.hasTag('burnt')) {
-    return;
-  }
-  inst.AnimState.PlayAnimation('idle_empty');
-  PlaySound('dontstarve/common/cookingpot_close', inst.position);
-}
-
-/** onbuilt; cook_pot_craft has no sound mapping yet. */
-function onbuilt(inst: PrefabInstance): void {
-  inst.AnimState.PlayAnimation('place');
-  inst.AnimState.PushAnimation('idle_empty', false);
-}
-
-/** onsave/onload, with the skin the building save shape keeps beside data.burnt. */
-function onsave(inst: PrefabInstance, data: EntityPersistData): void {
-  SaveBuilding(inst, data);
-  onsaveBurnt(inst, data);
-}
-
-function onload(inst: PrefabInstance, data: EntityPersistData): void {
-  onloadBurnt(inst, data);
-}
-
-/**
- * cookpot.lua MakeCookPot("cookpot", cookpot_common, cookpot_common_master), as far as it is ported: no Light, spoiling,
- * inspectable status, hauntable, snow cover or OnLoadPostPass additems.
- */
-function fn(world: PrefabWorldContext, sprites: SpriteResources): PrefabInstance {
-  const { fire, scheduler } = world;
-  if (!fire || !scheduler) {
-    throw new Error("A cookpot needs the world's fire effects and scheduler");
-  }
-  const inst = new PrefabInstance(COOK_POT_ID, new SpriteState({ name: 'idle_empty', held: true, billboard: true }));
-  inst.BindWorld(world);
-  inst.AddSoundEmitter();
-  // inst.AnimState: the display dresses every drawn sprite and reskin with the product symbol and pot level.
-  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  inst.addTag('structure');
-
-  inst.OnSave = onsave;
-  inst.OnLoad = onload;
-  // The stewer reads its container as it is added, so the container comes first here.
-  const container = MakeBuildingContainer(inst, COOK_POT_ID, world);
-  container.onopenfn = onopen;
-  container.onclosefn = onclose;
-
-  const stewer = addComponent(inst, 'stewer', Stewer, scheduler, (prefab, count = 1) =>
-    world.dropLoot?.([{ itemId: prefab, count }], inst.position),
-  );
-  stewer.onstartcooking = startcookfn;
-  stewer.oncontinuecooking = continuecookfn;
-  stewer.oncontinuedone = continuedonefn;
-  stewer.ondonecooking = donecookfn;
-  stewer.onharvest = harvestfn;
-
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
-  const workable = addComponent(inst, 'workable', Workable);
-  workable.SetWorkAction('HAMMER');
-  workable.SetWorkLeft(4);
-  workable.SetOnFinishCallback(onhammered);
-  workable.SetOnWorkCallback(onhit);
-
-  inst.ListenForEvent('onbuilt', () => onbuilt(inst));
-
-  // MakeMediumBurnable(inst, nil, nil, true) and MakeSmallPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      burnTime: 20,
-      fxLevel: 3,
-      propagator: 'small',
-      onExtinguish: () => {
-        PlaySound('dontstarve/common/fireOut', inst.position);
-      },
-      onBurnt: () => {
-        DefaultBurntStructureFn(inst);
-        burn.dispose();
-      },
+export const COOK_POT_DEFINITION: AnimatedBuildingDefinition = {
+    ...definitions.animatedBuildings.cookpot,
+    hammerWorkLeft: 4, hammerMaterial: 'metal',
+    burnable: { burnTime: 20, fxLevel: 3, propagator: 'small' },
+    hammerEffect: { archive: 'structure_collapse_fx.zip', animation: 'collapse_small', name: 'collapse' },
+    interaction: { ...definitions.animatedBuildings.cookpot.interaction, closeImmediately: true },
+    onbuilt,
+    prepare: async () => { await Promise.all([prepareFoodBuilds(), PreloadSounds('dontstarve/common/cookingpot_rattle', 'dontstarve/common/cookingpot_close', 'dontstarve/common/cookingpot_finish')]); },
+    oninit: initializePot,
+    onhit: ({ model, animation }) => {
+        const stewer = model.userData.components.stewer as Stewer;
+        if (stewer.IsCooking()) {
+            animation.playOnce('hit_cooking', () => animation.start('cooking_loop'));
+            PlaySound('dontstarve/common/cookingpot_close', model.position);
+        } else if (stewer.IsDone()) animation.playOnce('hit_full', () => animation.start('idle_full'));
+        else {
+            const container = model.userData.components.container;
+            if (container.IsOpen()) container.Close();
+            else PlaySound('dontstarve/common/cookingpot_close', model.position);
+            animation.playOnce('hit_empty', () => animation.start('idle_empty'));
+        }
     },
-    { fire, scheduler },
-  );
-  inst.onRemove(() => burn.dispose());
-  return inst;
-}
-
-export function cookPotPrefabs(world: PrefabWorldContext) {
-  return {
-    [COOK_POT_ID]: {
-      ...buildingPrefab(declaration, 'cook_pot', 0.5, (_position, sprites) => fn(world, sprites)),
-      // cookpot_common: MiniMapEntity:SetIcon("cookpot.png").
-      minimapIcon: 'cookpot.png',
+    onhammered: ({ model, position, dropLoot, spawnEffect, remove }) => {
+        const stewer = model.userData.components.stewer as Stewer;
+        if (stewer.IsDone()) stewer.Harvest({ giveItem: (itemId, count) => { dropLoot([{ itemId, count }]); return true; } });
+        model.userData.components.container.DropEverything(position);
+        dropLoot([{ itemId: 'cutstone', count: 2 }, { itemId: 'charcoal', count: 3 }, { itemId: 'twigs', count: 3 }]);
+        spawnEffect();
+        PlaySound('dontstarve/common/destroy_smoke', position); PlaySound('dontstarve/common/destroy_metal', position);
+        remove();
     },
-  };
+    createContainer: inst => createBuildingContainer('cookpot', inst),
+    canInteract: ({ model }) => model.userData.components?.container?.canbeopened !== false,
+    onclose: ({ model, animation }) => {
+        if (!(model.userData.components.stewer as Stewer).IsCooking()) animation.start('idle_empty');
+        PlaySound('dontstarve/common/cookingpot_close', model.position);
+    },
+    onrestore: ({ model }, components) => {
+        const state = components.stewer;
+        if (state) (model.userData.components.stewer as Stewer).OnLoad({
+            product: state.product, done: state.phase === 'done',
+            ...(state.phase === 'cooking' ? { remainingtime: state.remainingSeconds } : {}),
+            ingredient_prefabs: state.ingredient_prefabs, chef_id: state.chef_id,
+        } satisfies StewerSaveData);
+    },
+    onreskin: ({ model }) => {
+        initializeFoodArt(model);
+        const stewer = model.userData.components.stewer as Stewer;
+        if (!stewer) return;
+        if (stewer.IsCooking()) model.userData.animationController.start('cooking_loop');
+        else if (stewer.IsDone()) { showProduct(model); model.userData.animationController.start('idle_full'); }
+    },
+    exportComponents: ({ model }) => {
+        const state = cookPotState(model);
+        return state ? { stewer: state } : {};
+    },
+    onupdate: ({ model }, dt) => (model.userData.components.stewer as Stewer | undefined)?.LongUpdate(dt),
+    ondispose: ({ model }) => {
+        (model.userData.stewerSound as SoundHandle | undefined)?.stop();
+        (model.userData.components.stewer as Stewer | undefined)?.OnRemoveFromEntity();
+    },
+};
+
+const COOK_POT_DEFINITIONS: Readonly<Record<CookPotId, AnimatedBuildingDefinition>> = {
+    [COOK_POT_ID]: COOK_POT_DEFINITION,
+};
+
+export class CookPotPlacement extends AnimatedBuildingPlacement<CookPotId> {
+    constructor(
+        world: WorldContext,
+        consumeBufferedBuild: (buildId: CookPotId) => boolean,
+        onInteractionChange?: (change: AnimatedBuildingInteractionChange<CookPotId>) => void,
+    ) {
+        super(world, COOK_POT_DEFINITIONS, consumeBufferedBuild, onInteractionChange);
+    }
 }

@@ -7,16 +7,10 @@ export type BeardTest = (inst: BeardInst, shaver: unknown) => BeardVerdict;
 
 export interface BeardInst {
   PushEvent(name: string, data?: unknown): void;
-  addTag(tag: string): void;
-  removeTag(tag: string): void;
   getPosition(): { x: number; y: number; z: number };
 }
 
-export interface BeardSave {
-  growth: number;
-  growthaccumulator: number;
-  bits: number;
-}
+export interface BeardSave { growth: number; growthaccumulator: number; bits: number }
 
 /** Where the beard's prize bits go: the host spawns and launches them (beard.lua SpawnPrefab + SetVel). */
 export interface BeardHost {
@@ -35,7 +29,7 @@ export interface BeardHost {
  * the beard sack inventory (UpdateBeardInventory), the respawn reset and sanity gain on self-shaving.
  *
  * Bits and growth days are private signals with read-only views; `hairy` is a pure memo of them.
- * Domain logic reads the signals' `value`, so it sees the value written inside an open batch.
+ * Domain logic reads the signals with `peek()`, so it sees the value written inside an open batch.
  * Growth is one discrete timer to the next day boundary on the shared scheduler (a private signal snapshot,
  * unchanged while waiting); each expiry calls OnDayComplete and arms the next boundary, so a long
  * frame or a load catches up one day at a time. It replaces beard.lua's WatchWorldState("cycles").
@@ -64,33 +58,25 @@ export class Beard {
 
   constructor(inst: BeardInst, host: BeardHost) {
     this.inst = inst;
-    inst.addTag('bearded');
     this.host = host;
     this.dayTimer = new ComponentTimer(host.scheduler, () => this.onDayBoundary());
     this.dayTimerState = this.dayTimer.snapshot;
     this.EnableGrowth(true);
   }
 
-  /** Direct assignment of `bits` / `daysgrowth` by the owning prefab (beefalo.lua, SGBeefalo.lua). */
-  SetBits(bits: number): void {
-    this.bitsState.set(bits);
-  }
-  SetDaysGrowth(days: number): void {
-    this.daysgrowthState.set(days);
-  }
+  /** beard.lua's constructor adds the "bearded" tag, whatever the bit count. */
+  HasTag(tag: string): boolean | undefined { return tag === 'bearded' && !this.disposed ? true : undefined; }
 
-  AddCallback(day: number, cb: (inst: BeardInst) => void): void {
-    this.callbacks.set(day, cb);
-  }
+  /** Direct assignment of `bits` / `daysgrowth` by the owning prefab (beefalo.lua, SGBeefalo.lua). */
+  SetBits(bits: number): void { this.bitsState.set(bits); }
+  SetDaysGrowth(days: number): void { this.daysgrowthState.set(days); }
+
+  AddCallback(day: number, cb: (inst: BeardInst) => void): void { this.callbacks.set(day, cb); }
 
   EnableGrowth(enable: boolean): void {
     if (enable && !this.disposed) {
-      if (this.dayTimer.snapshot.value.status !== 'scheduled') {
-        this.armDayTimer();
-      }
-    } else if (!enable) {
-      this.dayTimer.stop();
-    }
+      if (this.dayTimer.snapshot.peek().status !== 'scheduled') this.armDayTimer();
+    } else if (!enable) this.dayTimer.stop();
   }
 
   private armDayTimer(): void {
@@ -99,63 +85,43 @@ export class Beard {
 
   /** The timer expired at the day boundary: grow, then wait for the next one. */
   private onDayBoundary(): void {
-    if (this.disposed) {
-      return;
-    }
+    if (this.disposed) return;
     this.OnDayComplete();
-    if (!this.disposed) {
-      this.armDayTimer();
-    }
+    if (!this.disposed) this.armDayTimer();
   }
 
-  private DoCallbacksForDay(): void {
-    this.callbacks.get(this.daysgrowthState.value)?.(this.inst);
-  }
+  private DoCallbacksForDay(): void { this.callbacks.get(this.daysgrowthState.peek())?.(this.inst); }
 
   OnDayComplete(): void {
-    if (this.pause) {
-      return;
-    }
-    this.daysgrowthState.set(this.daysgrowthState.value + 1);
+    if (this.pause) return;
+    this.daysgrowthState.set(this.daysgrowthState.peek() + 1);
     this.DoCallbacksForDay();
   }
 
   ShouldTryToShave(doer: unknown): BeardVerdict {
-    if (this.bitsState.value === 0) {
-      return { ok: false, reason: 'NOBITS' };
-    }
+    if (this.bitsState.peek() === 0) return { ok: false, reason: 'NOBITS' };
     return this.canshavetest?.(this.inst, doer) ?? { ok: true };
   }
 
   Shave(doer: unknown): BeardVerdict {
     const verdict = this.ShouldTryToShave(doer);
-    if (!verdict.ok) {
-      return verdict;
-    }
-    const oldbits = this.bitsState.value;
+    if (!verdict.ok) return verdict;
+    const oldbits = this.bitsState.peek();
     let currentflag = true;
     let daysback = 0;
-    for (let k = this.daysgrowthState.value; k >= 0; k--) {
+    for (let k = this.daysgrowthState.peek(); k >= 0; k--) {
       const cb = this.callbacks.get(k);
       if (cb) {
         // skip past current level
-        if (currentflag) {
-          currentflag = false;
-        } else {
-          cb(this.inst);
-          break;
-        }
+        if (currentflag) currentflag = false;
+        else { cb(this.inst); break; }
       }
       daysback++;
     }
-    this.daysgrowthState.set(this.daysgrowthState.value - daysback);
-    if (this.daysgrowthState.value <= 0) {
-      this.Reset();
-    }
-    const dropbits = oldbits - this.bitsState.value;
-    if (this.prize !== undefined && dropbits > 0) {
-      this.host.spawnPrize(this.prize, dropbits, this.inst.getPosition());
-    }
+    this.daysgrowthState.set(this.daysgrowthState.peek() - daysback);
+    if (this.daysgrowthState.peek() <= 0) this.Reset();
+    const dropbits = oldbits - this.bitsState.peek();
+    if (this.prize !== undefined && dropbits > 0) this.host.spawnPrize(this.prize, dropbits, this.inst.getPosition());
     this.inst.PushEvent('shaved');
     return { ok: true };
   }
@@ -170,34 +136,16 @@ export class Beard {
   }
 
   OnSave(): BeardSave {
-    return {
-      growth: this.daysgrowthState.value,
-      growthaccumulator: this.accumulatorState.value,
-      bits: this.bitsState.value,
-    };
+    return { growth: this.daysgrowthState.peek(), growthaccumulator: this.accumulatorState.peek(), bits: this.bitsState.peek() };
   }
 
   OnLoad(data: Partial<BeardSave>): void {
     batch(() => {
-      if (data.bits !== undefined) {
-        this.bitsState.set(data.bits);
-      }
-      if (data.growth !== undefined) {
-        this.daysgrowthState.set(data.growth);
-      }
-      if (data.growthaccumulator !== undefined) {
-        this.accumulatorState.set(data.growthaccumulator);
-      }
+      if (data.bits !== undefined) this.bitsState.set(data.bits);
+      if (data.growth !== undefined) this.daysgrowthState.set(data.growth);
+      if (data.growthaccumulator !== undefined) this.accumulatorState.set(data.growthaccumulator);
     });
-    for (let k = 0; k <= this.daysgrowthState.value; k++) {
-      this.callbacks.get(k)?.(this.inst);
-    }
-  }
-
-  /** Beard:OnRemoveFromEntity: growth stops and the "bearded" tag goes. */
-  OnRemoveFromEntity(): void {
-    this.inst.removeTag('bearded');
-    this.dispose();
+    for (let k = 0; k <= this.daysgrowthState.peek(); k++) this.callbacks.get(k)?.(this.inst);
   }
 
   dispose(): void {

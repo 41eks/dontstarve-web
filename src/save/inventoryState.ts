@@ -1,19 +1,40 @@
-import type { InventoryRecipeDefinition, InventoryStore } from '@dontstarve-web/inventory';
+import {
+  inventorySlotAddress, equipmentSlotAddress,
+  cursorSlotAddress,
+  type EquipmentKind, type InventoryState,
+} from '@dontstarve-web/inventory';
 import type { SaveDocument } from './types';
+import { STORAGE_BUILDING_IDS, buildingContainerId } from '@dontstarve-web/prefab/containers';
 
-/** The saved player's inventory.lua OnLoad and builder buffered builds, loaded into the player's store. */
-export function loadSavedInventory(
-  store: InventoryStore,
-  save: SaveDocument,
-  recipes: Readonly<Record<string, InventoryRecipeDefinition>>,
-): void {
-  store.loadSaved(save.players.local.inventory, save.players.local.builder.bufferedBuilds, recipes);
+export function chestContainerId(entityId: string): string {
+  return `world:treasurechest:${entityId}`;
 }
 
-/** A loaded save's player inventory as serializeSave takes it back, for a save written without a live store. */
-export function savedInventoryOf(save: SaveDocument): ReturnType<InventoryStore['exportSaved']> {
-  return {
-    inventory: structuredClone(save.players.local.inventory),
-    bufferedBuilds: structuredClone(save.players.local.builder.bufferedBuilds),
-  };
+export function cookPotContainerId(entityId: string): string {
+  return `world:cookpot:${entityId}`;
+}
+
+export function iceBoxContainerId(entityId: string): string {
+  return `world:icebox:${entityId}`;
+}
+
+export function inventoryStateFromSave(save: SaveDocument): InventoryState {
+  const slots: InventoryState['slots'][number][] = [];
+  for (const [id, container] of Object.entries(save.players.local.inventory.containers)) {
+    for (const { slotKey, item } of container.slots) {
+      const address = id === 'player:inventory'
+        ? inventorySlotAddress(Number(slotKey))
+        : id === 'player:cursor' ? cursorSlotAddress() : equipmentSlotAddress(slotKey as EquipmentKind);
+      slots.push({ address, item: { ...item } });
+    }
+  }
+  for (const prefab of STORAGE_BUILDING_IDS) {
+    for (const record of save.world.entities[prefab] ?? []) {
+      for (const { slotKey, item } of record.components.container?.slots ?? []) {
+        const containerId = buildingContainerId(prefab, record.id);
+        slots.push({ address: { containerId, slotKey }, item: { ...item } });
+      }
+    }
+  }
+  return { slots, bufferedBuilds: save.players.local.inventory.bufferedBuilds.map((build) => ({ ...build })) };
 }

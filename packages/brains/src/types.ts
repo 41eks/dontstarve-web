@@ -12,8 +12,6 @@ export interface BrainEntity extends LocoMotorTarget {
 
 /** Component surface read by the ported brains and behaviours. */
 export interface BrainComponents {
-  pickable?: { readonly canBePicked: boolean };
-  bait?: import('../../componets/src/bait').Bait;
   locomotor?: LocoMotor;
   pollinator?: Pollinator<BrainEntity>;
   knownlocations?: KnownLocations;
@@ -21,23 +19,14 @@ export interface BrainComponents {
   hauntable?: { panic?: boolean };
   combat?: { DropTarget(): void };
   skilltreeupdater?: { IsActivated(skill: string): boolean };
-  /** spawner.lua and childspawner.lua, which ACTIONS.GOHOME and the brains' FindHome call on a home. */
-  spawner?: { GoHome(child: BrainInst): boolean };
-  childspawner?: { GoHome(child: BrainInst): boolean; TakeOwnership(child: BrainInst): void };
 }
 
 /** simutil.lua queries (TheSim:FindEntities, TheWorld.Map) used by the ported brains. */
 export interface BrainWorld {
   readonly isDay: boolean;
   /** simutil.lua FindEntity: nearest visible entity other than `from` that passes the filters. */
-  findEntity(
-    from: BrainEntity,
-    radius: number,
-    fn?: (guy: BrainEntity, from: BrainEntity) => boolean,
-    mustTags?: readonly string[],
-    cantTags?: readonly string[],
-    oneOfTags?: readonly string[],
-  ): BrainEntity | undefined;
+  findEntity(from: BrainEntity, radius: number, fn?: (guy: BrainEntity, from: BrainEntity) => boolean,
+    mustTags?: readonly string[], cantTags?: readonly string[], oneOfTags?: readonly string[]): BrainEntity | undefined;
   /** simutil.lua GetClosestInstWithTag. */
   getClosestInstWithTag(tags: readonly string[], from: BrainEntity, radius: number): BrainEntity | undefined;
   /** Map:IsAboveGroundAtPoint: the world has no ocean/void here. */
@@ -51,15 +40,12 @@ export interface BrainInst extends BrainEntity {
   getTime(): number;
   /** math.random() */
   random(): number;
-  GetAngleToPoint(x: number, y: number, z: number): number;
-  IsNear(other: BrainEntity, distance: number): boolean;
-  ListenForEvent(name: string, fn: (inst: unknown, data: unknown) => void): void;
+  getAngleToPoint(x: number, y: number, z: number): number;
+  isNear(other: BrainEntity, distance: number): boolean;
+  ListenForEvent(name: string, fn: (data?: unknown) => void): void;
   RemoveEventCallback(name: string, fn: (data?: unknown) => void): void;
-  PushEvent(name: string, data?: unknown): void;
   /** AvoidElectricFence: set by electric fields, read by BrainCommon. */
   panic_electric_field?: unknown;
   _has_electric_fence_panic_trigger?: boolean;
   brain?: { ForceUpdate(): void };
-  /** inst.force_onwenthome_message: ACTIONS.GOHOME pushes onwenthome on the doer first. */
-  readonly force_onwenthome_message?: boolean;
 }

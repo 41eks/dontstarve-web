@@ -9,9 +9,7 @@ export function cursorSlotAddress(): SlotAddress {
   return { containerId: PLAYER_CURSOR_CONTAINER_ID, slotKey: '0' };
 }
 export function backpackContainerId(entityId: string): string {
-  if (!entityId) {
-    throw new TypeError('Backpack entity ID must not be empty');
-  }
+  if (!entityId) throw new TypeError('Backpack entity ID must not be empty');
   return `item:backpack:${entityId}`;
 }
 
@@ -35,8 +33,8 @@ export function equipmentSlotAddress(kind: EquipmentKind): SlotAddress {
   return { containerId: PLAYER_EQUIPMENT_CONTAINER_ID, slotKey: kind };
 }
 
-export function backpackSlotAddress(entityId: string, index: number, slotCount = BACKPACK_SLOT_COUNT): SlotAddress {
-  if (!Number.isInteger(index) || index < 0 || index >= slotCount) {
+export function backpackSlotAddress(entityId: string, index: number): SlotAddress {
+  if (!Number.isInteger(index) || index < 0 || index >= BACKPACK_SLOT_COUNT) {
     throw new RangeError(`Invalid backpack slot index: ${index}`);
   }
   return { containerId: backpackContainerId(entityId), slotKey: String(index) };

@@ -1,111 +1,111 @@
-import { SendLightningStrike } from '@dontstarve-web/prefab/lightning';
-import { prefabDisplay, prewarmCachedBuilds, SpriteResources } from '@dontstarve-web/display';
-import type { InventoryStore } from '@dontstarve-web/inventory';
+import type { ItemEntityRegistry, InventoryStore } from '@dontstarve-web/inventory';
 import * as CANNON from 'cannon-es';
-import { world, worldState } from './physics';
 import CannonDebugger from 'cannon-es-debugger';
 import * as THREE from 'three';
-import { setOrdinarySpriteKeys, updateSpriteRenderOrders } from '@dontstarve-web/animation';
+import { compareRenderEntries, setSpriteEntityRenderOrder } from '@dontstarve-web/animation';
 import { EventEmitter } from '@dontstarve-web/signals';
 
 import { animate, backTasks, middleTasks } from './animate';
-import { prewarmThroughContextLoss } from '@dontstarve-web/animation/prewarmScene';
 import { createAnimationUpdater } from './animation';
-import { ground, groundDisplay, turfMap, pathfinder } from './building';
-import { camera, followCamera } from './camera';
-import { registerScenePrefabs } from './scenePrefabs.generated';
-import { createScenePrefabRegistry } from './scenePrefabs/registry';
-import { bindDugTurf, createGroundItems, type ScenePrefabServices } from './scenePrefabs/services';
-import { createShardLink, registerRopeBridges } from './scenePrefabs/terrain';
-import { PREFAB_BASE_URL, prefabDisplays, prefabs } from './prefabWorld';
-import { FireFxHost } from '@dontstarve-web/prefab/treeFire';
-import { worldFxSpawner } from '@dontstarve-web/prefab/world_fx';
-import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
-import { createGroundCreep, groundCreepDeclaration } from './groundCreep';
-import { WORLD_SCALE } from '../packages/prefab/src/standardcomponents';
-import type { WorldEvents } from '@dontstarve-web/prefab/worldContext';
-import { playerStats } from './playerStats';
-import type { EntityRegistry } from './entityRegistry';
-import { player, playerBody, playerInstance, disposePlayer } from './player';
-import { GetSpeedMultiplier } from '@dontstarve-web/prefab/player_common';
-import { isManagedBuildingId, type PlaceableBuildingInteractionChange } from './placeableBuilding';
+import { ground, turfGround, turfMap } from './building';
+import { camera } from './camera';
+import { createSceneEntities } from './sceneEntities';
+import type { EntityRegistry, EntityRenderEntry } from './entityRegistry';
+import { player, playerBody, setPlayerNormal } from './player';
+import {
+  type PlaceableBuildingInteractionChange,
+  type PlaceableBuildingId,
+} from './placeableBuilding';
 import { dstLighting, scene } from './universal';
 import { updateMovement } from './updatePlayerMovement';
 import { view } from './view';
-import { input } from './InputManager';
 import { bindActionCancellation } from '@dontstarve-web/stategraphs';
-import { initialSave, shardSaveSearch } from './save/initialSave';
+import { initialSave } from './save/initialSave';
 import type { RuntimeSaveState } from './save/serialize';
-import { createWorldClockUpdater } from './worldState';
-import { Locomotor } from '@dontstarve-web/prefab/locomotor';
-import { AddSlipperyFeet, RemoveSlipperyFeet } from '@dontstarve-web/prefab/player_common';
-import { bindPlayerBuilder } from '@dontstarve-web/prefab/player_common';
-import { removeComponent } from '../packages/prefab/src/components';
-import { disposeTextureAssets } from '@dontstarve-web/animation/textureLoader';
-import { preloadAnimationArchives } from '@dontstarve-web/animation/preloadArchives';
-import { savedPrefabArchives } from './prefabDefinitions';
-import { GetTileAreaAtPoint } from '../packages/componets/src/tileManager';
-import { DisposeSounds, PlaySound, PrewarmSounds } from '@dontstarve-web/prefab/sound';
-import { GROUND_ITEM_DEFINITIONS, GroundItemAssets } from '@dontstarve-web/prefab/groundItems';
-import { INVENTORY_RECIPES } from '@dontstarve-web/ui';
-import { CanDeployRecipeAtPoint } from '../packages/prefab/src/mapEntities';
+import { createWorldState, createWorldClockUpdater } from './worldState';
+import { GameTimeScheduler } from '@dontstarve-web/prefab/gameTimeScheduler';
+import type { PerishWorld } from '../packages/componets/src/perishable';
+import { Locomotor, findGroundPath, setupLocomotorInput } from '@dontstarve-web/prefab/locomotor';
+import type { DisposalEvents } from './registerDisposal';
 
-export { world, worldState };
-export type DisposalEvents = { dispose: void };
+export const world = new CANNON.World({
+  gravity: new CANNON.Vec3(0, -9.82, 0),
+});
 
-groundDisplay.bindOceanClock(worldState.clock);
+export const worldState = createWorldState(initialSave.world);
 
-scene.background = new THREE.Color(initialSave.world.prefab === 'cave' ? 0x000000 : 0xbfd1e5);
-scene.add(ground, groundDisplay.root, player);
-
-function disposeTerrain(): void {
-  groundDisplay.dispose();
-  turfMap.dispose();
-  ground.removeFromParent();
-  ground.geometry.dispose();
-  ground.material.dispose();
-}
+const groundMaterial = new CANNON.Material('ground');
+const groundBody = new CANNON.Body({
+  mass: 0,
+  shape: new CANNON.Plane(),
+  material: groundMaterial,
+});
+groundBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+world.addBody(groundBody);
+world.addBody(playerBody);
+scene.background = new THREE.Color(0xbfd1e5);
+scene.add(ground, turfGround, player);
 
 const playerRadius = (playerBody.shapes[0] as CANNON.Sphere).radius;
 export const locomotor = new Locomotor(playerBody, {
-  footprintRadius: playerRadius,
-  isPassable: (x, z) => turfMap.isPassableAtPoint({ x, z }),
-  pathfinder,
-  // player_common_extensions.lua.
-  pathcaps: { player: true, ignorecreep: true },
+  findPath(start, target) {
+    const mapEdge = initialSave.world.map.generator.options.size / 2 - playerRadius;
+    const obstacles = world.bodies.filter((body) => body.type === CANNON.Body.STATIC
+      && body.collisionResponse
+      && (body.collisionFilterMask & playerBody.collisionFilterGroup) !== 0
+      && body.shapes.some((shape) => shape instanceof CANNON.Box || shape instanceof CANNON.Sphere))
+      .map((body) => {
+        body.updateAABB();
+        return {
+          minX: body.aabb.lowerBound.x - playerRadius, maxX: body.aabb.upperBound.x + playerRadius,
+          minZ: body.aabb.lowerBound.z - playerRadius, maxZ: body.aabb.upperBound.z + playerRadius,
+        };
+      });
+    return findGroundPath(start, target, {
+      cellSize: Math.max(1, playerRadius / 2),
+      isWalkable: (point) => Math.abs(point.x) <= mapEdge && Math.abs(point.z) <= mapEdge
+        && !obstacles.some((box) => point.x >= box.minX && point.x <= box.maxX
+          && point.z >= box.minZ && point.z <= box.maxZ),
+    });
+  },
 });
-const updatePlayerMovement = updateMovement(followCamera, player, playerBody, locomotor);
-const updateAnimation = createAnimationUpdater(player);
+const updatePlayerMovement = updateMovement(camera, player, playerBody, locomotor);
+const updateAnimation = createAnimationUpdater(player, camera);
 const cameraWorldQuaternion = new THREE.Quaternion();
-const playerRenderEntries = [{ object: player, footPosition: player.position }];
-/** The ordinary billboards' keys written this frame, which the scene's batches are drawn around. */
-const ordinaryKeys: number[] = [];
+const playerFootPosition = new THREE.Vector3();
+const cameraSpaceFootPosition = new THREE.Vector3();
 
-// Every shown entity writes its own key each frame, so one spawned, moved or given an effect (fire) orders itself
-// even while the player and camera stand still.
 function updateCharacterRenderOrder(registry: EntityRegistry) {
-  ordinaryKeys.length = 0;
-  updateSpriteRenderOrders(playerRenderEntries, camera.matrixWorldInverse, ordinaryKeys);
-  updateSpriteRenderOrders(registry.renderEntities, camera.matrixWorldInverse, ordinaryKeys);
-  setOrdinarySpriteKeys(scene, ordinaryKeys);
+  playerFootPosition.copy(player.position);
+  const renderEntries: EntityRenderEntry[] = [
+    { object: player, footPosition: playerFootPosition, cameraDepth: 0 },
+    ...registry.renderEntities,
+  ];
+  for (const entry of renderEntries) {
+    entry.cameraDepth = cameraSpaceFootPosition
+      .copy(entry.footPosition)
+      .applyMatrix4(camera.matrixWorldInverse)
+      .z;
+  }
+
+  // Visible camera-space z values are negative. Sorting ascending therefore
+  // draws the farther entity first, then the nearer entity over it.
+  renderEntries.sort(compareRenderEntries);
+  renderEntries.forEach((entry, index) => {
+    setSpriteEntityRenderOrder(entry.object, index);
+  });
 }
 
-/** The player's run speed, times locomotor:GetSpeedMultiplier (equipped items' walkspeedmult). */
 function getVelocity(): number {
-  return 16 * GetSpeedMultiplier(playerInstance);
+  return 16;
 }
 
 middleTasks.push((dt: number) => {
-  pathfinder.update();
   updatePlayerMovement(getVelocity(), dt);
 });
 middleTasks.push(updateAnimation);
 
-// The debugger adds a mesh per body shape (thousands in the Caves); opt in with ?physicsDebug.
-if (
-  !window.location.hostname.endsWith('github.io') &&
-  new URLSearchParams(window.location.search).has('physicsDebug')
-) {
+if (!window.location.hostname.endsWith('github.io')) {
   const cannonDebugger = CannonDebugger(scene, world, {
     color: 0x00ff00,
   });
@@ -113,182 +113,41 @@ if (
 }
 
 export async function startScene(
-  onBuildingInteraction: ((change: PlaceableBuildingInteractionChange) => void) | undefined,
-  inventory: InventoryStore,
+  consumeBufferedBuild: (buildingId: PlaceableBuildingId, skinId?: string) => boolean,
+  onBuildingInteraction?: (change: PlaceableBuildingInteractionChange) => void,
+  onFlowerPlanted?: () => void,
+  itemEntities?: ItemEntityRegistry,
+  inventory?: InventoryStore,
 ) {
-  playerInstance.locomotor = locomotor;
-  const clockUpdater = createWorldClockUpdater(
-    worldState,
-    initialSave.world.elapsedSeconds,
-    () => [player.position],
-    playerInstance.physics.moved,
-  );
-  const scheduler = worldState.scheduler;
-  const registry = createScenePrefabRegistry(prefabs, () => player.position, prefabDisplays);
-  const target = { prefabs, registry };
-  const groundItems = createGroundItems(inventory);
-  // The adapter only spawns on demand. Buildings can receive it before world_fx registers.
-  const worldFx = worldFxSpawner(prefabs);
-  const prefabDisposers: (() => void)[] = [];
-  const sharedPrefabDisposers = [() => prefabDisplays.dispose()];
-  let ropeBridges: ReturnType<typeof registerRopeBridges> | undefined;
-  let stopDugTurf: (() => void) | undefined;
-  const releaseResources = () => {
-    const errors: unknown[] = [];
-    for (const release of [
-      stopDugTurf,
-      () => clockUpdater.dispose(),
-      ...prefabDisposers,
-      () => ropeBridges?.dispose(),
-      () => registry.dispose(),
-      ...sharedPrefabDisposers,
-      disposePlayer,
-      () => world.dispose(),
-      disposeTerrain,
-      () => worldState.dispose(),
-      DisposeSounds,
-      () => dstLighting.dispose(),
-      disposeTextureAssets,
-    ]) {
-      try {
-        release?.();
-      } catch (error) {
-        errors.push(error);
-      }
-    }
-    if (errors.length) {
-      throw new AggregateError(errors, 'Unable to dispose the scene');
-    }
+  const blockDisabledController = (event: PointerEvent) => {
+    if (player.userData.controllerEnabled !== false) return;
+    event.preventDefault(); event.stopImmediatePropagation();
   };
-
-  let scenePrefabs: ReturnType<typeof registerScenePrefabs>;
+  view.renderer.domElement.addEventListener('pointerdown', blockDisabledController, true);
+  player.userData.locomotor = locomotor;
+  const clockUpdater = createWorldClockUpdater(worldState, initialSave.world.elapsedSeconds);
+  const scheduler = new GameTimeScheduler(clockUpdater.elapsedSeconds);
+  const entities = createSceneEntities(world, worldState, consumeBufferedBuild,
+    onBuildingInteraction, onFlowerPlanted, itemEntities, inventory, scheduler);
+  const { registry } = entities;
   try {
-    const prefabFire = FireFxHost.create(PREFAB_BASE_URL, worldState.componentUpdates);
-    sharedPrefabDisposers.push(() => prefabFire.dispose());
-    const itemSprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
-    sharedPrefabDisposers.push(() => itemSprites.dispose());
-    inventory.entities.bindPerishWorld({ perishClock: worldState.perishClock, scheduler });
-    inventory.entities.bindTemperatureWorld({
-      componentUpdates: worldState.componentUpdates,
-      temperature: worldState.temperature,
-      clock: worldState.clock,
-      unitScale: WORLD_SCALE,
-      findHeaters: (position, radius, ignoredTags) =>
-        prefabs.FindEntities(position, radius, ['HASHEATER'], ignoredTags),
-    });
-    const dynamicMusic = new DynamicMusic(scheduler, path => PlaySound(path));
-    sharedPrefabDisposers.push(() => dynamicMusic.dispose());
-    const worldEvents = new EventEmitter<WorldEvents>();
-    // world.lua AddGroundCreep: TheWorld.GroundCreep, fed by the GroundCreepEntity sources; AllPlayers wake its chunks.
-    const groundCreep = createGroundCreep(turfMap, scheduler, () => [playerInstance]);
-    groundDisplay.declareCreep(groundCreepDeclaration(groundCreep, turfMap));
-    // The player's locomotor reads TheWorld.GroundCreep in UpdateGroundSpeedMultiplier.
-    const unbindPlayerCreep = locomotor.BindGroundCreep(groundCreep, playerInstance);
-    sharedPrefabDisposers.push(() => {
-      unbindPlayerCreep();
-      groundDisplay.declareCreep(undefined);
-      groundCreep.dispose();
-    });
-    prefabDisposers.push(
-      worldEvents.on('ms_sendlightningstrike', position => {
-        SendLightningStrike({ root: scene, fx: worldFx, sim: prefabs }, position);
-      }),
-      worldEvents.on('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
-    );
-    const services: ScenePrefabServices = {
-      world,
-      worldState,
-      inventory,
-      worldEvents,
-      worldFx,
-      prefabFire,
-      itemSprites,
-      prefabBaseUrl: PREFAB_BASE_URL,
-      dynamicMusic,
-      groundCreep,
-      groundItems,
-      onBuildingInteraction,
-      shardLink: createShardLink(shard => {
-        window.location.search = shardSaveSearch(window.location.search, shard);
-      }),
-      isCave: initialSave.world.prefab === 'cave',
-      topology: initialSave.world.map.topology,
-      mapHalfSize: initialSave.world.map.generator.options.size / 2,
-      camera,
-      followCamera,
-      groundDisplay,
-      pathfinder,
-      turfMap,
-      view,
-      player,
-      playerInstance,
-      playerStats,
-      scene,
-      dstLighting,
-    };
-    scenePrefabs = registerScenePrefabs(target, services, dispose => {
-      prefabDisposers.unshift(dispose);
-    });
-    if (services.isCave) {
-      ropeBridges = registerRopeBridges(target, services);
-    } else {
-      // weather.lua's weathertick light dims ambientlighting.lua's colour; caveweather.lua's light is always 1.
-      prefabDisposers.unshift(dstLighting.bindWeatherLight(worldState.weather.light));
-    }
-    stopDugTurf = bindDugTurf(turfMap, groundItems);
-    // The player is made outside SpawnPrefab but is in Ents for TheSim queries.
-    prefabs.track(playerInstance);
-    // Warm the shared archive cache for the player's starting area while the save restores.
-    const inStartupArea = GetTileAreaAtPoint(player.position);
-    const position = new THREE.Vector3();
-    void preloadAnimationArchives(
-      savedPrefabArchives(registry.prefabDefinitions, initialSave.world.entities, record =>
-        inStartupArea(position.fromArray(record.transform.position)),
-      ),
-      `${import.meta.env.BASE_URL}dst/data/anim`,
-    );
     await registry.restoreAll(initialSave.world.entities);
-    // groundcreep.lua OnPlayerActivated: the sources the load restored fill their creep on the next update.
-    services.groundCreep.FastForward();
   } catch (error) {
-    if (playerInstance.locomotor === locomotor) {
-      delete playerInstance.locomotor;
-    }
-    try {
-      releaseResources();
-    } catch (releaseError) {
-      throw new AggregateError([error, releaseError], 'Scene setup and cleanup failed');
-    }
+    view.renderer.domElement.removeEventListener('pointerdown', blockDisabledController, true);
+    entities.dispose();
+    scheduler.dispose();
+    worldState.dispose();
+    dstLighting.dispose();
     throw error;
   }
-  const builder = bindPlayerBuilder(player, {
-    placement: {
-      recipe: id => (isManagedBuildingId(id) ? INVENTORY_RECIPES[id] : undefined),
-      CanDeployRecipeAtPoint: (point, recipe) => CanDeployRecipeAtPoint(prefabs, turfMap, point, recipe.minSpacing),
-      SpawnPrefab: (prefab, point, skin) => registry.SpawnPrefab(prefab, point, skin),
-    },
-    findEntities: (position, radius, mustTags, cantTags) => prefabs.FindEntities(position, radius, mustTags, cantTags),
-    entitiesChanged: prefabs.entitiesChanged,
-    getWatchWorldContent: worldState.getWatchWorldContent,
-  });
-  // player_common.lua AddComponent("slipperyfeet"); CommonPlayerDeath removes it and CommonActualRez adds it back.
-  AddSlipperyFeet(playerInstance);
-  const updateSlipperyFeet = (dt: number) => playerInstance.slipperyfeet?.update(dt);
-  backTasks.push(updateSlipperyFeet);
   const updateBeforePhysics = (dt: number) => registry.beforePhysics(dt);
-  // Billboard displays turn to the world's camera rotation themselves.
-  const publishCameraRotation = () => {
-    camera.getWorldQuaternion(cameraWorldQuaternion);
-    if (!worldState.camerarotation.value.equals(cameraWorldQuaternion)) {
-      worldState.camerarotation.set(cameraWorldQuaternion.clone());
-    }
-  };
+  const perishWorld: PerishWorld = { temperature: () => worldState.worldtemperature.temperature.peek() };
   const updateEntities = (dt: number) => {
-    groundDisplay.update(dt);
     scheduler.advanceTo(clockUpdater.elapsedSeconds);
-    worldState.componentUpdates.update(dt);
-    publishCameraRotation();
-    prefabDisplay(player)!.update(dt);
+    // Inventory, container and ground insts share one registry; each settles its own 60-frame batch.
+    for (const entity of itemEntities?.values() ?? []) entity.components.perishable.onFrame(dt, perishWorld);
+    camera.getWorldQuaternion(cameraWorldQuaternion);
+    setPlayerNormal(cameraWorldQuaternion);
     registry.update(dt, cameraWorldQuaternion);
     updateCharacterRenderOrder(registry);
   };
@@ -299,138 +158,39 @@ export async function startScene(
     clockUpdater.flush();
     scheduler.advanceTo(clockUpdater.elapsedSeconds);
     return {
-      entities: registry.exportRecords(),
-      elapsedSeconds: clockUpdater.elapsedSeconds,
-      tiles: turfMap.exportTiles(),
+      entities: registry.exportRecords(), elapsedSeconds: clockUpdater.elapsedSeconds, tiles: turfMap.exportTiles(),
       worldtemperature: worldState.worldtemperature.OnSave(),
       weather: worldState.weather.OnSave(),
-      nightmareclock: worldState.nightmareclock?.OnSave(),
-      moon: { mooomphasecycle: worldState.moonPhaseCycle() },
       // Physics may place the foot a fraction below the ground while settling.
-      playerTransform: {
-        position: [player.position.x, Math.max(0, player.position.y), player.position.z],
-        rotationY: 0,
-      },
+      playerTransform: { position: [player.position.x, Math.max(0, player.position.y), player.position.z], rotationY: 0 },
     };
   };
-  const stopMovementEvents = bindActionCancellation(
-    view,
-    locomotor,
-    () => locomotor.stop(),
-    reason => reason === 'emote',
-  );
-  let animation: ReturnType<typeof animate> | undefined;
-  let startPromise: Promise<void> | undefined;
-  let disposed = false;
-  let preparing = false;
-  const preparation = new AbortController();
-  const start = (): Promise<void> => {
-    if (startPromise) {
-      return startPromise;
-    }
-    startPromise = (async () => {
-      if (disposed) {
-        throw new Error('Cannot start a disposed scene');
-      }
-      const { width, height } = view.renderer.domElement.getBoundingClientRect();
-      camera.aspect = width / Math.max(1, height);
-      camera.updateProjectionMatrix();
-      publishCameraRotation();
-      updateCharacterRenderOrder(registry);
-      preparing = true;
-      try {
-        // Retain resources until every preparation settles, including on failure or disposal.
-        const results = await Promise.allSettled([
-          prewarmThroughContextLoss(
-            view.renderer,
-            () => dstLighting.prewarm(scene, camera, preparation.signal),
-            preparation.signal,
-          ),
-          PrewarmSounds(),
-          prewarmCachedBuilds(playerInstance.equipmentAssets, [
-            'pan_flute.zip',
-            ...Object.values(GROUND_ITEM_DEFINITIONS.panflute.skinArchives),
-          ]),
-        ]);
-        for (const result of results) {
-          if (result.status === 'rejected') {
-            throw result.reason;
-          }
-        }
-      } finally {
-        preparing = false;
-      }
-      if (disposed) {
-        throw new Error('Scene disposed while preparing');
-      }
-      animation = animate(world, camera, () => view.mouseActions?.pointer.updateHover(!input.isBlocked()));
-      await animation.ready;
-    })();
-    return startPromise;
-  };
+  const removeLocomotorInput = setupLocomotorInput(view, locomotor);
+  const stopMovementEvents = bindActionCancellation(view, locomotor, 'movement', () => locomotor.stop());
+  const stopAnimation = animate(world, camera);
   const disposalEvents = new EventEmitter<DisposalEvents>();
   const dispose = () => {
-    if (disposed) {
-      return;
-    }
-    disposed = true;
-    preparation.abort();
-    if (playerInstance.locomotor === locomotor) {
-      delete playerInstance.locomotor;
-    }
-    animation?.stop();
-    if (playerInstance.components.builder === builder) {
-      removeComponent(playerInstance, 'builder');
-    }
-    RemoveSlipperyFeet(playerInstance);
-    const slipTask = backTasks.indexOf(updateSlipperyFeet);
-    if (slipTask >= 0) {
-      backTasks.splice(slipTask, 1);
-    }
+    view.renderer.domElement.removeEventListener('pointerdown', blockDisabledController, true);
+    if (player.userData.locomotor === locomotor) delete player.userData.locomotor;
+    stopAnimation();
     clockUpdater.flush();
     scheduler.advanceTo(clockUpdater.elapsedSeconds);
     locomotor.stop();
+    removeLocomotorInput();
     stopMovementEvents();
-    try {
-      disposalEvents.emit('dispose', undefined);
-    } finally {
-      for (const [tasks, task] of [
-        [middleTasks, updateBeforePhysics],
-        [backTasks, updateEntities],
-        [backTasks, clockUpdater.update],
-      ] as const) {
-        const index = tasks.indexOf(task);
-        if (index >= 0) {
-          tasks.splice(index, 1);
-        }
-      }
-      // compileAsync still polls its materials: retain them until the in-flight
-      // batch settles, while aborting all subsequent uploads and scene startup.
-      if (preparing) {
-        void startPromise?.catch(() => undefined).then(releaseResources);
-      } else {
-        releaseResources();
-      }
+    disposalEvents.emit('dispose', undefined);
+    for (const [tasks, task] of [[middleTasks, updateBeforePhysics], [backTasks, updateEntities], [backTasks, clockUpdater.update]] as const) {
+      const index = tasks.indexOf(task);
+      if (index >= 0) tasks.splice(index, 1);
     }
+    entities.dispose();
+    scheduler.dispose();
+    worldState.dispose();
+    dstLighting.dispose();
   };
-  return {
-    ...scenePrefabs,
-    registry,
-    prefabs,
-    groundItems,
-    worldFx,
-    byEntityId: registry.byEntityId,
-    scheduler,
-    weather: worldState.weather,
-    getWatchWorldContent: worldState.getWatchWorldContent,
-    moon: { SetMoonPhase: worldState.SetMoonPhase },
-    getSaveState,
-    disposalEvents,
-    start,
-    dispose,
-  };
+  return { ...entities, byEntityId: registry.byEntityId, scheduler, weather: worldState.weather, getSaveState, disposalEvents, dispose };
 }
 
-export function scene_add(model: THREE.Object3D) {
-  scene.add(model);
+export function scene_add(model:THREE.Object3D){
+  scene.add(model)
 }

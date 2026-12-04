@@ -74,10 +74,6 @@ done
 
 `rocks.lua:OnWork` 完成时生成 `rock_break_fx`，其 `PlayRockBreak` 播放 `dontstarve/wilson/rock_break`。核对 `dontstarve.fev` 的事件 → sound definition 84（`use_pick_rock Copy_108`）→ `sfx/objects/Stone_break.wav`，bank 为 `wilson`，零基 `file_index` 为 24，对应提取索引 25。已检查安装 CLI 的 `-h` 和 `-m -s 25`，以 `-i -s 25` 导出 `public/dst/data/sound/wilson.fsb-25.wav`，与源目录已有 `wilson.fsb#25.wav` 字节一致；统一 `sound.ts` 预加载，完成开采时播放。
 
-### 陶轮制作站循环声
-
-`sculptingtable.lua:onturnon` 的 `dontstarve/common/together/sculpting_table/proximity_LP` 对应 `dontstarve.fev` sounddef 1373，样本 `sfx/together/sculpting_table/sculpting_table_idle.wav`，bank `sfx`、零基 `file_index` 910，提取索引 911。核对 CLI `-h` 和 `-m -s 911`（`sculpting_table_idle`，4 秒）后，用 `-i` 导出 `public/dst/data/sound/sfx.fsb-911.wav`，与源目录已有 `sfx.fsb#911.wav` 字节一致。事件音量 0.09527961909770966、音高 −1/6 octave；统一 `sound.ts` 播放循环，在最后一个制作使用者离开或实体移除时停止。
-
 ### 月亮石魔杖 / 陶轮材料放置声
 
 `prefabs/moonbase.lua:346,366` 在 `OnStaffGiven` / `OnStaffTaken` 播放 `dontstarve/common/together/moonbase/moonstaff_place`；`prefabs/sculptingtable.lua:25,90,110` 在 `AddSketch` / `onitemtaken` / `giveitem` 复用此事件。陶轮 `onload` 调用 `giveitem`，因此恢复已有材料也播放声音；换肤只恢复符号覆盖，不播放。
@@ -120,17 +116,7 @@ done
 
 ### 建筑燃烧声
 
-`prefabs/gunpowder.lua` 的引信声 `dontstarve/common/blackpowder_fuse_LP` 与 `explode_small.lua` 的爆炸声 `dontstarve/common/blackpowder_explo` 以 `fev-events.py` 解析 `sound/dontstarve.fev`：前者 sounddef 614 → `sfx/objects/blackpowder_fuse_LP.wav`，bank `common`、零基 file_index 146（`-s 147`），循环；后者 sounddef 615 在 `blackpowder_explo_1..3.wav` 中等权选一（file_index 143–145，`-s 144..146`），一次性。四份样本用 `-m -s` 核对流名后以 `-i` 导出为 `common.fsb-144..147.wav`，与源目录已有的 `common.fsb#<index>.wav` 字节一致。引信声由火药各自创建音源，熄灭、爆炸或移除时停止；爆炸声由 `WorldFx` 的 `explode_small` 在生成时播放。
-
-`prefabs/fence.lua` 的 `ondeploywall` 播放 `dontstarve/common/place_structure_wood`：`dontstarve.fev` sounddef 472 → `sfx/objects/place_structure_wood.wav`，bank `common`、零基 file_index 232（`-s 233`），一次性。该流此前已作为月亮基地放置声的一层以 `-i` 导出为 `common.fsb-233.wav`，与源目录已有的 `common.fsb#233.wav` 字节一致；`sound.ts` 为栅栏单独映射该事件，放置成功时播放。
-
 建筑燃烧声来自 `prefabs/fire.lua` 的 `dontstarve/common/campfire`，不是火把的拿出声。`dontstarve.fev` 对应三个同时播放的 sound definition：1762 使用 common 的零基索引 148–151，1765 使用 152–155，1766 使用 157–160；分别以 `vgmstream -i -s 149..152 / 153..156 / 158..161` 导出。实际提取使用单个数值索引，输出 `sound/common.fsb-<index>.wav`；所有 12 份 WAV 均与资源目录现有解码 WAV 字节一致。三个循环层由 `packages/prefab/src/sound.ts` 统一映射，建筑各自创建音源，熄灭、烧毁及移除时停止。熄火声复用上面的 `fireOut` 映射。
-
-### 月亮洞穴瀑布声和月亮烟雾
-
-`grottowaterfallsoundcontroller.lua` 播放 `grotto/common/waterfall_LP`（`grotto.fev`，事件路径省略工程名即 `common/waterfall_LP`）。`fev-events.py` 显示两个同时循环的层：sounddef 41 的 `waterfall_grotto_DST_LP-004.wav`（`grotto_sfx` file_index 556，`-s 557`）和 sounddef 99 在 `waterfall_condensed_LP_DST-001..012.wav` 中等权选一（file_index 544–555，`-s 545..556`）。13 份样本用 `-m -s` 核对流名后以 `-i` 导出为 `grotto_sfx.fsb-545..557.wav`，与源目录已有的 `grotto_sfx.fsb#<index>.wav` 字节一致；`sound.ts` 映射为循环事件，`GrottoPoolManager` 为最近 3 个池各建一个音源。
-
-`fx.lua` 的 `halloween_moonpuff` 使用 `dontstarve/common/fireAddFuel`：`dontstarve.fev` sounddef 63 → `Fire_addFuelFlare.wav`，bank `common`、file_index 66（`-s 67`），该流此前已导出为 `common.fsb-67.wav`，直接复用。
 
 ### 从 sfx.fsb 提取 `dontstarve/HUD/craft_up`
 
@@ -470,35 +456,3 @@ FEV 引用分别为 `sfx/wilson/attack_whoosh_weapon_1.wav` 至 `_4.wav`、
 `poop.lua` 生成、丢弃或读档恢复时拥有 `flies` 子实体；`flies.lua:onfar` 与 `OnWake` 播放 `dontstarve/common/flies`，`onnear`、`OnSleep` 和移除停止具名 `flies` 声音。核对源 `dontstarve.fev`：sound definition 56 → `sfx/objects/Flies_soothed_DST_-001.wav` 至 `_007.wav` → bank `common`，零基 file_index 74～80，提取索引 75～81。
 
 安装 CLI 的 `-h` 已核对，`-m -s 75 -S 81` 显示七个 44100 Hz 单声道样本，长度约 0.785～0.797 秒。以 `-i -s <index> -o public/dst/data/sound/common.fsb-<index>.wav` 导出，七份均与已有源 `common.fsb#<index>.wav` 字节一致。事件映射在统一 `sound.ts`，创建前预加载，浏览器每份苍蝇独立选择一个样本循环，靠近、拾取、燃烧和实体移除停止并断开对应音源。
-
-### 月晷音效
-
-`SGmoondial.lua` 使用四个事件，`dontstarve.fev` 解析如下（bank 均为 `together`，`-s` = file_index + 1）：`fill` sounddef 2361（`moondial_fill_2_1..4`，file_index 1324–1327）、`full_LP` sounddef 2362/2363（同一 `moondial_full_LP.wav`，file_index 1328，循环，作为单层映射）、`water_movement` sounddef 2367（`moondial_water_movement_1..5`，file_index 1337–1341）、`craft` sounddef 2366（`moondial_place.wav`，file_index 1336）。11 份样本用 `-m -s` 核对流名后以 `-i` 导出为 `together.fsb-1325..1329/1337..1342.wav`，与源目录已有的 `together.fsb#<index>.wav` 字节一致。`hit` 事件（sounddef 2364）在状态图里没有被播放，未导出。
-
-### 月亮裂隙裂开声
-
-`prefabs/moon_fissure.lua` 的 `delayed_transition` 播放 `turnoftides/common/together/moon_fissure/crack_open`。`turnoftides.fev` 解析为 sounddef 54：`crack_open_moon_fissure_DST-001..006.wav`，bank `turnoftides`，零基 file_index 690–695（`-s` 691–696），一次性。用 `-m -s` 核对流名后以 `-i` 导出 `public/dst/data/sound/turnoftides.fsb-691..696.wav`，六份均与源目录已有的 `turnoftides.fsb#<index>.wav` 字节一致。映射在 `sound.ts`，月相过渡时播放一次。
-
-### 鼹鼠
-
-`SGmole.lua` → `dontstarve_DLC001.fev` 的 `creatures/mole/*`：death sounddef 12 → mole 1；emerge/retract 14/15 → 2–4；emerge_voice 18 → 5–7；hurt 13 → 8–10；jump 68 → 11；pickup 70 → 12–13；sniff/sleep 16/69 → 14–25；move 17 → 26。这里的数字已经把零基 file_index 加 1。用安装 CLI 的 `-h` 和逐流 `-m -s` 验证，再用 `-i` 导出 `sound/mole.fsb-<index>.wav`，全部 26 个流均与源目录既有解码 WAV 字节一致。统一在 `sound.ts` 预加载，鼹鼠各自持有 move/sniff/sleep 音源，拾取、回巢、移除时停止并断开连接。
-
-鼹鼠 `sleep` / `sniff` 的底层样本相同，但 FEV 事件 pitch 分别为 −0.25 / 0 八度，可用 `fev-events.py <dontstarve_DLC001.fev> creatures/mole/sleep creatures/mole/sniff --properties` 核对。sleep/sniff 的事件音量均为 0.0707945749（约 −23 dB），其余鼹鼠事件同样按 `--properties` 核对音量／音调。浏览器用 `playbackRate = 2 ** pitchOctaves` 保留原版睡眠降调，两个短事件均不循环原始 WAV，按状态图的离散时间线再次触发。[FMOD 的八度与线性倍率换算](https://qa.fmod.com/t/fmod-ex-to-fmod-studio-pitch-values/18220)。
-
-### 科技站启用循环声
-
-`scienceprototyper.lua` / `magicprototyper.lua` 的 `onturnon` 播放 `researchmachine_lvl1..4_idle_LP`，`onturnoff` 停止 `idlesound`。用 `fev-events.py` 核对 `dontstarve.fev`：sounddefs 244、245、619、944 分别映射到 `common` 的零基索引 247、248、250、212，即提取索引 248、249、251、213。CLI `-h` 与逐流 `-m -s` 已核对，流名依次为 `researchmachine_lvl1_idle_LP`、`researchmachine_lvl2_idle_LP`、`researchmachine_lvl3_idle`、`magichat_LP`；四份均以 `-i` 导出为 `sound/common.fsb-<index>.wav`，与源目录已有 WAV 字节一致。前三个 FEV 事件音量为 0.1584893167；第四个为 0.1、音调 −0.25 八度。统一 `sound.ts` 预加载和播放，每站独立循环，停用、烧毁或移除停止；换肤保留音源。
-
-
-### Wortox 灵魂跳跃
-
-`SGwilson.lua` 的 `portal_jumpin` 第 1 帧播放 `creatures/together/toad_stool/infection_post`（音量 .7）与 `characters/wortox/soul/spawn`（音量 .5），`portal_jumpout` 第 1 帧播放 `characters/wortox/soul/hop_out`、第 7 帧播放 `movement/bodyfall_dirt`。项目名前缀均为 `dontstarve/`。FEV 核对结果：
-
-| 事件 | sounddef | bank | 零基 file_index → 一基提取索引 |
-| --- | --- | --- | --- |
-| infection_post | 2210 | together | 1487–1491 → 1488–1492 |
-| soul/spawn（两层同时播放） | 2886 / 2722 | wortox / common | 117 / 66 → 118 / 67 |
-| soul/hop_out | 2885 | wortox | 69–92 → 70–93 |
-| bodyfall_dirt | 516 | wilson | 1 → 2 |
-
-检查安装 CLI 的 `-h` 后，用 `-m -s` 核对每个流，`-i -s` 导出不延长的 WAV；每份可用的已有源 WAV（`<bank>.fsb#<index>.wav`）均按字节比较。`packages/prefab/scripts/import-wortox-soulhop.py` 从 FEV 解析这些事件，按源目录镜像 `anim/wortox_portal.zip`，并导出／检查 32 份 WAV。映射、预加载和播放统一在 `packages/prefab/src/sound.ts`，不循环。

@@ -3,10 +3,10 @@ import type { BrainInst } from '../types';
 
 /** behaviours/panic.lua: run in a fresh random direction every .25–.5 seconds. */
 export class Panic extends BehaviourNode {
-  private readonly inst: Pick<BrainInst, 'components'>;
+  private readonly inst: BrainInst;
   private waittime = 0;
 
-  constructor(inst: Pick<BrainInst, 'components'>) {
+  constructor(inst: BrainInst) {
     super('Panic');
     this.inst = inst;
   }
@@ -16,15 +16,13 @@ export class Panic extends BehaviourNode {
       this.PickNewDirection();
       this.status = RUNNING;
     } else {
-      if (this.now > this.waittime) {
-        this.PickNewDirection();
-      }
+      if (this.now > this.waittime) this.PickNewDirection();
       this.Sleep(this.waittime - this.now);
     }
   }
 
   PickNewDirection(): void {
     this.inst.components.locomotor!.RunInDirection(this.context.random() * 360);
-    this.waittime = this.now + 0.25 + this.context.random() * 0.25;
+    this.waittime = this.now + .25 + this.context.random() * .25;
   }
 }

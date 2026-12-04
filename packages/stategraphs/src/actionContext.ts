@@ -1,10 +1,10 @@
 import type * as THREE from 'three';
-import type { WilsonAction } from './SGwilson.ts';
-import type { PlayerAction } from './actionfns.ts';
+import type { WilsonStateGraph } from './SGwilson.ts';
 import type { PointerRaycaster } from './pointerRaycaster.ts';
 import type { PlayerActionPicker } from './playeractionpicker.ts';
 import type { EventEmitter } from '../../signals/src/EventEmitter.ts';
 import type { PlayerActionEvents } from './actionEvents.ts';
+import type { BufferedActionObject } from './bufferedaction.ts';
 
 /** Services supplied by the application and prefab implementations to actions. */
 export interface CursorLabel {
@@ -32,9 +32,47 @@ export interface ActionLocomotor {
   stop(): void;
 }
 
-export interface PlayerLocomotor extends ActionLocomotor {
-  readonly bufferedAction: PlayerAction<WilsonAction> | undefined;
-  PushAction(action: PlayerAction<WilsonAction>, submit: (action: PlayerAction<WilsonAction>) => boolean): boolean;
-  RunInDirection(direction: THREE.Vector3): void;
-  StopRunningInDirection(): void;
+export interface ActionAnimationController {
+  readonly stategraph: WilsonStateGraph;
+  readonly isReskinning: boolean;
+  playReskin(onCast: () => void): boolean;
+  cancelReskin(): void;
+  readonly isCasting: boolean;
+  readonly isNetting: boolean;
+  readonly isMining: boolean;
+  playMine(onHit: () => void | boolean): boolean;
+  cancelMine(): void;
+  readonly isChopping: boolean;
+  playChop(onHit: () => void | boolean): boolean;
+  cancelChop(): void;
+  readonly isHammering: boolean;
+  playHammer(onHit: () => void): boolean;
+  cancelHammer(): void;
+  readonly isDigging: boolean;
+  playDig(onDig: () => void): boolean;
+  cancelDig(): void;
+  playShovelDig(onDig: () => boolean): boolean;
+  cancelShovelDig(): void;
+  readonly isShoveling: boolean;
+  readonly isTilling: boolean;
+  playTill(onTill: () => boolean): boolean;
+  cancelTill(): void;
+  cancelEmote(): void;
+  playBugNet(onCatch: () => void): boolean;
+  playQuickEat(onEat: () => boolean, foodDrink?: boolean): boolean;
+  playPlant(onPlant: () => boolean): boolean;
+  cancelFoodAction(): void;
+  readonly isReading: boolean;
+  /** Load the READ state's art, FX and sounds for this book before buffering the action. */
+  prepareRead(book: BufferedActionObject): Promise<void>;
+  playRead(book: BufferedActionObject, onRead: () => boolean): boolean;
+  cancelRead(): void;
+  readonly isPlayingInstrument: boolean;
+  prepareFlute(skinArchive?: string): Promise<void>;
+  playFlute(instrument: BufferedActionObject, onPlay: () => boolean): boolean;
+  cancelPlay(): void;
+  setFacing(facing: 'up' | 'down' | 'side', mirrored?: boolean): void;
+  readonly isAttacking: boolean;
+  playAttack(onHit: () => boolean, target: BufferedActionObject, invobject?: BufferedActionObject): boolean;
+  cancelAttack(): void;
 }

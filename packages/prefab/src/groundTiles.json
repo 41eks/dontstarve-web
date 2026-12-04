@@ -1,1318 +1,380 @@
 {
-  "OCEAN_COASTAL_SHORE": {
-    "oceanColours": {
-      "primary": [
-        220,
-        240,
-        255,
-        60
-      ],
-      "day": [
-        21,
-        96,
-        110,
-        140
-      ],
-      "dusk": [
-        0,
-        0,
-        0,
-        50
-      ]
-    },
-    "tileId": 202,
-    "plantable": false,
-    "name": "cave",
-    "atlas": "levels/tiles/cave.xml",
-    "texture": "levels/tiles/cave.tex",
-    "noise": "levels/textures/ocean_noise.tex",
-    "renderOrder": 0,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_water_shallow.tex"
-    }
-  },
-  "OCEAN_BRINEPOOL_SHORE": {
-    "oceanColours": {
-      "primary": [
-        255,
-        255,
-        255,
-        25
-      ],
-      "day": [
-        255,
-        0,
-        0,
-        255
-      ],
-      "dusk": [
-        255,
-        0,
-        0,
-        255
-      ]
-    },
-    "tileId": 206,
-    "plantable": false,
-    "name": "cave",
-    "atlas": "levels/tiles/cave.xml",
-    "texture": "levels/tiles/cave.tex",
-    "noise": "levels/textures/ocean_noise.tex",
-    "renderOrder": 1,
-    "cannotBeDug": false,
-    "minimapColour": [
-      255,
-      0,
-      0,
-      255
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_water_coral.tex"
-    }
-  },
-  "OCEAN_COASTAL": {
-    "oceanColours": {
-      "primary": [
-        220,
-        255,
-        255,
-        28
-      ],
-      "day": [
-        25,
-        123,
-        167,
-        100
-      ],
-      "dusk": [
-        10,
-        120,
-        125,
-        120
-      ]
-    },
-    "tileId": 201,
-    "plantable": false,
-    "name": "cave",
-    "atlas": "levels/tiles/cave.xml",
-    "texture": "levels/tiles/cave.tex",
-    "noise": "levels/textures/ocean_noise.tex",
-    "renderOrder": 2,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/ocean_noise.tex"
-    }
-  },
-  "OCEAN_WATERLOG": {
-    "oceanColours": {
-      "primary": [
-        220,
-        255,
-        255,
-        28
-      ],
-      "day": [
-        25,
-        123,
-        167,
-        100
-      ],
-      "dusk": [
-        10,
-        120,
-        125,
-        120
-      ]
-    },
-    "tileId": 208,
-    "plantable": false,
-    "name": "cave",
-    "atlas": "levels/tiles/cave.xml",
-    "texture": "levels/tiles/cave.tex",
-    "noise": "levels/textures/ocean_noise.tex",
-    "renderOrder": 3,
-    "cannotBeDug": false,
-    "minimapColour": [
-      40,
-      87,
-      93,
-      51
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/ocean_noise.tex"
-    }
-  },
-  "OCEAN_BRINEPOOL": {
-    "oceanColours": {
-      "primary": [
-        5,
-        185,
-        220,
-        60
-      ],
-      "day": [
-        5,
-        20,
-        45,
-        200
-      ],
-      "dusk": [
-        5,
-        15,
-        20,
-        200
-      ]
-    },
-    "tileId": 205,
-    "plantable": false,
-    "name": "cave",
-    "atlas": "levels/tiles/cave.xml",
-    "texture": "levels/tiles/cave.tex",
-    "noise": "levels/textures/ocean_noise.tex",
-    "renderOrder": 4,
-    "cannotBeDug": false,
-    "minimapColour": [
-      40,
-      87,
-      93,
-      51
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/ocean_noise.tex"
-    }
-  },
-  "OCEAN_SWELL": {
-    "oceanColours": {
-      "primary": [
-        150,
-        255,
-        255,
-        18
-      ],
-      "day": [
-        0,
-        45,
-        80,
-        220
-      ],
-      "dusk": [
-        9,
-        52,
-        57,
-        150
-      ]
-    },
-    "tileId": 203,
-    "plantable": false,
-    "name": "cave",
-    "atlas": "levels/tiles/cave.xml",
-    "texture": "levels/tiles/cave.tex",
-    "noise": "levels/textures/ocean_noise.tex",
-    "renderOrder": 5,
-    "cannotBeDug": false,
-    "minimapColour": [
-      14,
-      34,
-      61,
-      204
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/ocean_noise.tex"
-    }
-  },
-  "OCEAN_ROUGH": {
-    "oceanColours": {
-      "primary": [
-        10,
-        200,
-        220,
-        30
-      ],
-      "day": [
-        1,
-        20,
-        45,
-        230
-      ],
-      "dusk": [
-        5,
-        20,
-        25,
-        230
-      ]
-    },
-    "tileId": 204,
-    "plantable": false,
-    "name": "cave",
-    "atlas": "levels/tiles/cave.xml",
-    "texture": "levels/tiles/cave.tex",
-    "noise": "levels/textures/ocean_noise.tex",
-    "renderOrder": 6,
-    "cannotBeDug": false,
-    "minimapColour": [
-      19,
-      20,
-      40,
-      230
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/ocean_noise.tex"
-    }
-  },
-  "OCEAN_HAZARDOUS": {
-    "oceanColours": {
-      "primary": [
-        255,
-        255,
-        255,
-        25
-      ],
-      "day": [
-        0,
-        8,
-        18,
-        51
-      ],
-      "dusk": [
-        0,
-        0,
-        0,
-        150
-      ]
-    },
-    "tileId": 207,
-    "plantable": false,
-    "name": "cave",
-    "atlas": "levels/tiles/cave.xml",
-    "texture": "levels/tiles/cave.tex",
-    "noise": "levels/textures/ocean_noise.tex",
-    "renderOrder": 7,
-    "cannotBeDug": false,
-    "minimapColour": [
-      8,
-      8,
-      14,
-      51
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/ocean_noise.tex"
-    }
-  },
   "ROAD": {
     "tileId": 2,
-    "plantable": false,
     "name": "cobblestone",
     "atlas": "levels/tiles/cobblestone.xml",
     "texture": "levels/tiles/cobblestone.tex",
     "noise": "images/square.tex",
     "renderOrder": 13,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_cobblestone_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "COTL_BRICK": {
-    "tileId": 256,
-    "plantable": false,
+    "tileId": 2,
     "name": "blocky",
     "atlas": "levels/tiles/blocky.xml",
     "texture": "levels/tiles/blocky.tex",
     "noise": "levels/textures/ground_noise_cotl_brick.tex",
     "renderOrder": 14,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/ground_noise_cotl_brick_mini.tex"
-    }
+    "cannotBeDug": false
   },
   "PEBBLEBEACH": {
     "tileId": 42,
-    "plantable": true,
     "name": "rocky",
     "atlas": "levels/tiles/rocky.xml",
     "texture": "levels/tiles/rocky.tex",
     "noise": "levels/textures/noise_pebblebeach.tex",
     "renderOrder": 15,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_pebblebeach.tex"
-    }
+    "cannotBeDug": false
   },
   "MONKEY_GROUND": {
-    "tileId": 257,
-    "plantable": true,
+    "tileId": 3,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/ground_noise_monkeyisland.tex",
     "renderOrder": 16,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_pebblebeach.tex"
-    }
+    "cannotBeDug": false
   },
   "SHELLBEACH": {
     "tileId": 44,
-    "plantable": true,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/ground_noise_shellbeach.tex",
     "renderOrder": 17,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_shellbeach_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "MARSH": {
     "tileId": 8,
-    "plantable": true,
     "name": "marsh",
     "atlas": "levels/tiles/marsh.xml",
     "texture": "levels/tiles/marsh.tex",
     "noise": "levels/textures/Ground_noise_marsh.tex",
     "renderOrder": 18,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_marsh_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "ROCKY": {
     "tileId": 3,
-    "plantable": false,
     "name": "rocky",
     "atlas": "levels/tiles/rocky.xml",
     "texture": "levels/tiles/rocky.tex",
     "noise": "levels/textures/noise_rocky.tex",
     "renderOrder": 21,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_rocky_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "SAVANNA": {
     "tileId": 5,
-    "plantable": true,
     "name": "yellowgrass",
     "atlas": "levels/tiles/yellowgrass.xml",
     "texture": "levels/tiles/yellowgrass.tex",
     "noise": "levels/textures/Ground_noise_grass_detail.tex",
     "renderOrder": 22,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_grass2_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "FOREST": {
     "tileId": 7,
-    "plantable": true,
     "name": "forest",
     "atlas": "levels/tiles/forest.xml",
     "texture": "levels/tiles/forest.tex",
     "noise": "levels/textures/Ground_noise.tex",
     "renderOrder": 23,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_forest_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "GRASS": {
     "tileId": 6,
-    "plantable": true,
     "name": "grass",
     "atlas": "levels/tiles/grass.xml",
     "texture": "levels/tiles/grass.tex",
     "noise": "levels/textures/Ground_noise.tex",
     "renderOrder": 24,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_grass_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "DIRT": {
     "tileId": 4,
-    "plantable": true,
     "name": "dirt",
     "atlas": "levels/tiles/dirt.xml",
     "texture": "levels/tiles/dirt.tex",
     "noise": "levels/textures/Ground_noise_dirt.tex",
     "renderOrder": 25,
-    "cannotBeDug": true,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_dirt_noise.tex"
-    }
+    "cannotBeDug": true
   },
   "DECIDUOUS": {
     "tileId": 30,
-    "plantable": true,
     "name": "deciduous",
     "atlas": "levels/tiles/deciduous.xml",
     "texture": "levels/tiles/deciduous.tex",
     "noise": "levels/textures/Ground_noise_deciduous.tex",
     "renderOrder": 26,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_deciduous_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "DESERT_DIRT": {
     "tileId": 31,
-    "plantable": true,
     "name": "desert_dirt",
     "atlas": "levels/tiles/desert_dirt.xml",
     "texture": "levels/tiles/desert_dirt.tex",
     "noise": "levels/textures/Ground_noise_dirt.tex",
     "renderOrder": 27,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_desert_dirt_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "CAVE": {
     "tileId": 13,
-    "plantable": true,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_cave.tex",
     "renderOrder": 28,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_cave_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "FUNGUS": {
     "tileId": 14,
-    "plantable": true,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_fungus.tex",
     "renderOrder": 29,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_fungus_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "FUNGUSRED": {
     "tileId": 24,
-    "plantable": true,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_fungus_red.tex",
     "renderOrder": 30,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_fungus_red_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "FUNGUSGREEN": {
     "tileId": 25,
-    "plantable": true,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_fungus_green.tex",
     "renderOrder": 31,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_fungus_green_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "FUNGUSMOON": {
     "tileId": 46,
-    "plantable": true,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/Ground_noise_moon_fungus.tex",
     "renderOrder": 32,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/Ground_noise_moon_fungus_mini.tex"
-    }
+    "cannotBeDug": false
   },
   "SINKHOLE": {
     "tileId": 15,
-    "plantable": true,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_sinkhole.tex",
     "renderOrder": 33,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_sinkhole_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "UNDERROCK": {
     "tileId": 16,
-    "plantable": false,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_rock.tex",
     "renderOrder": 34,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_rock_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "VENT": {
-    "tileId": 260,
-    "plantable": false,
+    "tileId": 6,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/ground_noise_fumarole.tex",
     "renderOrder": 35,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/ground_noise_fumarole_mini.tex"
-    }
+    "cannotBeDug": false
   },
   "MUD": {
     "tileId": 17,
-    "plantable": true,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_mud.tex",
     "renderOrder": 36,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_mud_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "ARCHIVE": {
     "tileId": 45,
-    "plantable": false,
     "name": "blocky",
     "atlas": "levels/tiles/blocky.xml",
     "texture": "levels/tiles/blocky.tex",
     "noise": "levels/textures/Ground_noise_archive.tex",
     "renderOrder": 37,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/Ground_noise_archive_mini.tex"
-    }
-  },
-  "VAULT": {
-    "tileId": 261,
-    "plantable": false,
-    "name": "blocky",
-    "atlas": "levels/tiles/blocky.xml",
-    "texture": "levels/tiles/blocky.tex",
-    "noise": "levels/textures/Ground_noise_vault.tex",
-    "renderOrder": 38,
-    "cannotBeDug": true,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/Ground_noise_vault_clean_mini.tex"
-    }
+    "cannotBeDug": false
   },
   "VAULT_CLEAN": {
-    "tileId": 262,
-    "plantable": false,
+    "tileId": 8,
     "name": "blocky",
     "atlas": "levels/tiles/blocky.xml",
     "texture": "levels/tiles/blocky.tex",
     "noise": "levels/textures/Ground_noise_vault_clean.tex",
     "renderOrder": 39,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/Ground_noise_vault_clean_mini.tex"
-    }
+    "cannotBeDug": false
   },
   "BRICK_GLOW": {
     "tileId": 19,
-    "plantable": false,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_ruinsbrick.tex",
     "renderOrder": 40,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_ruinsbrick_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "BRICK": {
     "tileId": 18,
-    "plantable": false,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_ruinsbrickglow.tex",
     "renderOrder": 41,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_ruinsbrick_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "TILES_GLOW": {
     "tileId": 21,
-    "plantable": false,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_ruinstile.tex",
     "renderOrder": 42,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_ruinstile_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "TILES": {
     "tileId": 20,
-    "plantable": false,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_ruinstileglow.tex",
     "renderOrder": 43,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_ruinstile_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "TRIM_GLOW": {
     "tileId": 23,
-    "plantable": false,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_ruinstrim.tex",
     "renderOrder": 44,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_ruinstile_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "TRIM": {
     "tileId": 22,
-    "plantable": false,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/noise_ruinstrimglow.tex",
     "renderOrder": 45,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_ruinstrim_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "METEOR": {
     "tileId": 43,
-    "plantable": true,
     "name": "meteor",
     "atlas": "levels/tiles/meteor.xml",
     "texture": "levels/tiles/meteor.tex",
     "noise": "levels/textures/noise_meteor.tex",
     "renderOrder": 46,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_meteor.tex"
-    }
-  },
-  "MONKEY_DOCK": {
-    "tileId": 263,
-    "plantable": false,
-    "name": "cave",
-    "atlas": "levels/tiles/cave.xml",
-    "texture": "levels/tiles/cave.tex",
-    "noise": "levels/textures/ground_noise_dock.tex",
-    "renderOrder": 47,
-    "cannotBeDug": true,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_dock_noise.tex"
-    }
-  },
-  "OCEAN_ICE": {
-    "tileId": 264,
-    "plantable": false,
-    "name": "ocean_ice",
-    "atlas": "levels/tiles/ocean_ice.xml",
-    "texture": "levels/tiles/ocean_ice.tex",
-    "noise": "levels/textures/noise_oceanice.tex",
-    "renderOrder": 48,
-    "cannotBeDug": true,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_oceanice_noise.tex"
-    }
-  },
-  "ROPE_BRIDGE": {
-    "tileId": 266,
-    "plantable": false,
-    "name": "blocky",
-    "atlas": "levels/tiles/blocky.xml",
-    "texture": "levels/tiles/blocky.tex",
-    "noise": "levels/textures/noise_woodfloor.tex",
-    "renderOrder": 50,
-    "cannotBeDug": true,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_woodfloor_noise.tex"
-    },
-    "invisible": true
+    "cannotBeDug": false
   },
   "SCALE": {
     "tileId": 32,
-    "plantable": false,
     "name": "cave",
     "atlas": "levels/tiles/cave.xml",
     "texture": "levels/tiles/cave.tex",
     "noise": "levels/textures/Ground_noise_dragonfly.tex",
     "renderOrder": 52,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_dragonfly_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "WOODFLOOR": {
     "tileId": 10,
-    "plantable": false,
     "name": "blocky",
     "atlas": "levels/tiles/blocky.xml",
     "texture": "levels/tiles/blocky.tex",
     "noise": "levels/textures/noise_woodfloor.tex",
     "renderOrder": 53,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_woodfloor_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "COTL_GOLD": {
-    "tileId": 268,
-    "plantable": false,
+    "tileId": 14,
     "name": "blocky",
     "atlas": "levels/tiles/blocky.xml",
     "texture": "levels/tiles/blocky.tex",
     "noise": "levels/textures/ground_noise_cotl_gold.tex",
     "renderOrder": 54,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/ground_noise_cotl_gold_mini.tex"
-    }
+    "cannotBeDug": false
   },
   "CHECKER": {
     "tileId": 12,
-    "plantable": false,
     "name": "blocky",
     "atlas": "levels/tiles/blocky.xml",
     "texture": "levels/tiles/blocky.tex",
     "noise": "levels/textures/noise_checker.tex",
     "renderOrder": 55,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_checker_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "MOSAIC_GREY": {
-    "tileId": 269,
-    "plantable": false,
+    "tileId": 15,
     "name": "blocky",
     "atlas": "levels/tiles/blocky.xml",
     "texture": "levels/tiles/blocky.tex",
     "noise": "levels/textures/noise_mosaictiles_grey.tex",
     "renderOrder": 56,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_mosaictiles_grey_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "MOSAIC_RED": {
-    "tileId": 270,
-    "plantable": false,
+    "tileId": 16,
     "name": "blocky",
     "atlas": "levels/tiles/blocky.xml",
     "texture": "levels/tiles/blocky.tex",
     "noise": "levels/textures/noise_mosaictiles_red.tex",
     "renderOrder": 57,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_mosaictiles_red_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "MOSAIC_BLUE": {
-    "tileId": 271,
-    "plantable": false,
+    "tileId": 17,
     "name": "blocky",
     "atlas": "levels/tiles/blocky.xml",
     "texture": "levels/tiles/blocky.tex",
     "noise": "levels/textures/noise_mosaictiles_blue.tex",
     "renderOrder": 58,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_mosaictiles_blue_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "CARPET2": {
-    "tileId": 272,
-    "plantable": false,
+    "tileId": 18,
     "name": "carpet",
     "atlas": "levels/tiles/carpet.xml",
     "texture": "levels/tiles/carpet.tex",
     "noise": "levels/textures/noise_carpet2.tex",
     "renderOrder": 59,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_carpet2_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "CARPET": {
     "tileId": 11,
-    "plantable": false,
     "name": "carpet",
     "atlas": "levels/tiles/carpet.xml",
     "texture": "levels/tiles/carpet.tex",
     "noise": "levels/textures/noise_carpet.tex",
     "renderOrder": 60,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_carpet_noise.tex"
-    }
+    "cannotBeDug": false
   },
   "BEARD_RUG": {
-    "tileId": 273,
-    "plantable": false,
+    "tileId": 19,
     "name": "carpet",
     "atlas": "levels/tiles/carpet.xml",
     "texture": "levels/tiles/carpet.tex",
     "noise": "levels/textures/Ground_beard_hair.tex",
     "renderOrder": 62,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/mini_beard_hair.tex"
-    }
+    "cannotBeDug": false
   },
   "FARMING_SOIL": {
     "tileId": 47,
-    "plantable": true,
     "name": "farmsoil",
     "atlas": "levels/tiles/farmsoil.xml",
     "texture": "levels/tiles/farmsoil.tex",
     "noise": "levels/textures/quagmire_soil_noise.tex",
     "renderOrder": 63,
-    "cannotBeDug": false,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/quagmire_soil_mini.tex"
-    }
-  },
-  "RIFT_MOON": {
-    "tileId": 274,
-    "plantable": false,
-    "name": "meteor",
-    "atlas": "levels/tiles/meteor.xml",
-    "texture": "levels/tiles/meteor.tex",
-    "noise": "levels/textures/ground_noise_lunarrift.tex",
-    "renderOrder": 66,
-    "cannotBeDug": true,
-    "minimapColour": [
-      23,
-      51,
-      62,
-      102
-    ],
-    "minimap": {
-      "atlas": "levels/tiles/map_edge.xml",
-      "texture": "levels/tiles/map_edge.tex",
-      "noise": "levels/textures/Ground_noise_lunarrift_mini.tex"
-    }
+    "cannotBeDug": false
   }
 }

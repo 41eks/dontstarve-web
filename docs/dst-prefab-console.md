@@ -1,92 +1,10 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
-2026-12-01 补充 `evergreen_sparse`。原版 `prefabs/evergreens.lua` 用 `tree(name, "sparse", stage)` 注册四个世界 ID。`c_spawn("evergreen_sparse")` 随机选 1～3 阶段，`evergreen_sparse_short`、`evergreen_sparse_normal`、`evergreen_sparse_tall` 指定阶段，`SetPrefabName` 将四者统一为 `evergreen_sparse` 入档。没有 `inventoryitem`，`c_give("evergreen_sparse")` 会拒绝。`c_save()` 保存位置、阶段、树桩／烧毁状态、腐朽计时和月雹积层。最新源档地表导入 402/402，洞穴 0/0。
-
-2026-12-01 补充 `pinecone_sapling`。原版 `prefabs/planted_tree.lua:183` 用 `sapling_fn` 注册世界实体，支持 `c_spawn("pinecone_sapling")`，构造函数没有 `inventoryitem`，所以 `c_give("pinecone_sapling")` 会拒绝。松果可用 `c_give("pinecone", count)` 入栏，在光标槽右键部署成幼苗。`c_save()` 保留幼苗的位置、ID 和 `timer.grow` 的剩余时间、初始时长、暂停状态。最新源档地表导入 1/1，洞穴 0/0。
-
-2026-12-01 补齐普通锅料理。`prefabs/preparedfoods.lua` 遍历 `preparedfoods` 调用 `MakePreparedFood`，为每条声明注册带 `inventoryitem` 的 prefab。项目从同一份料理声明注册 68 个 `c_spawn` ID，并支持 `c_give("bonestew", 2)` 等入栏命令。有保质期的料理在 `c_save()` 中保存新鲜度，读档继续计时。
-
-2026-12-01 补充 `rabbithouse`。原版 `prefabs/rabbithouse.lua` 通过 `Prefab("rabbithouse", fn, assets, prefabs)` 注册兔屋，并注册 `MakePlacer("rabbithouse_placer", …)`；`fn` 没有 `inventoryitem`，原版可 `c_spawn("rabbithouse")`，`c_give` 时 `inventory:GiveItem` 拒绝它。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("rabbithouse")` 拒绝。`rabbithouse_yule_glow_fx`（`prefabs/rabbithouse_yule_glow_fx.lua`）是 `rabbithouse_yule` 皮肤的 `init_fn` 生成的 `persists = false` 子实体，随皮肤出现，不单独暴露 `c_spawn`，也不入档。存档字段：`OnSave` 的 `burnt`（存为 `building.burnt`）；`skinname` 限 `rabbithouse_carrat`、`rabbithouse_hallowed`、`rabbithouse_yule`。`spawner:OnSave` 的 `child`／`childid`（兔人）在导入时校验后丢弃（`bunnyman` 未移植）。`Cluster_65` 洞穴快照 `0000000154` 有 52 个，全部导入；地表快照没有。
-
-2026-12-01 补充 `wateringcan`。原版 `prefabs/wateringcan.lua` 用 `MakeWateringCan` 注册 `Prefab("wateringcan", fn, assets, prefabs)`，同一文件还注册了 `premiumwateringcan`，后者未移植。构造函数添加 `inventoryitem` 和手部 `equippable`，`finiteuses:SetUses(0)` 让新壶为空。项目支持 `c_spawn("wateringcan")` 在玩家脚点生成空壶，`c_give("wateringcan", count)` 给出独立空壶，默认一个。`c_save()` 保存 ID、位置、皮肤和 `finiteuses.uses`；原版 `SetDoesNotStartFull` 让空壶也写入 0，读档后仍为空壶。
-
-2026-12-01 补充 `multitool_axe_pickaxe`。原版 `prefabs/axe_pickaxe.lua` 通过 `Prefab("multitool_axe_pickaxe", fn, assets)` 注册多用斧镐，构造函数添加 `inventoryitem` 和手部 `equippable`。项目支持 `c_spawn("multitool_axe_pickaxe")` 在玩家脚点生成和 `c_give("multitool_axe_pickaxe", count)` 给出独立工具，省略数量时给一把。`c_save()` 保留位置、ID、皮肤及剩余耐久。
-
-2026-12-01 补充 `glasscutter`。原版 `prefabs/glasscutter.lua` 通过 `Prefab("glasscutter", fn, assets)` 注册，`fn` 添加 `inventoryitem` 和手部 `equippable`。项目的 `c_spawn("glasscutter")` 在玩家脚点放下一把，`c_give("glasscutter", count)` 给予指定数量的独立玻璃刀，默认一把。`c_save()` 保存实例 ID、位置（地面形态）、剩余耐久和皮肤。源档最新地表和洞穴分别导入 10 把和 4 把。
-
-2026-11-30 补充 `sewing_mannequin`：`prefabs/sewing_mannequin.lua` 注册 `Prefab("sewing_mannequin", fn, assets, prefabs)` 与 `MakePlacer("sewing_mannequin_placer", …)`；`fn` 没有 `inventoryitem`，原版可 `c_spawn("sewing_mannequin")`，`c_give` 时 `inventory:GiveItem` 拒绝它。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("sewing_mannequin")` 拒绝（`debugCommands.ts` 现按配方的 `placer` 拒绝所有世界建筑）。存档字段：`OnSave` 的 `burnt`（存为 `building.burnt`）、`savedrotation` 的 `rotation`，以及 `inventory:OnSave` 的已装备物品（`inventory.equip`，按 `EQUIPSLOTS` 名；`maxslots` 为 0，`items` 总为空）；`skinname` 限 `sewing_mannequin_an`。`Cluster_65` 地表快照 `0000000333` 有 2 个，均导入：一个戴 `mask_dollhat`（其 `costume_doll_body` 项目没有，记入 `containerItems.skipped`），一个戴 `skeletonhat`、朝向 -77.5°；洞穴快照没有。
-
-2026-11-29 补充 `krampus_sack`。`prefabs/krampus_sack.lua` 注册物品 prefab，装备在身体槽，`containers.lua` 的循环为 14 个槽。重导入 `Cluster_65` 恢复了 11 个玩家快照的已装备背包和包内物品，以及洞穴快照 `0000000149` 中的 1 个地面背包。
-
-2026-11-28 补充 `rock_avocado_bush` 读档导入：`prefabs/rock_avocado_bush.lua` 的 `rock_avocado_bush` 此前已接入 `c_spawn`（见 2026-10-14），本次接入源存档导入：`on_save` 的 `burning`（燃烧时写 `true`）和组件的 `growable`（`stage` 1～4、`time`、`sleeptime`）、`pickable`（`picked`、`cycles_left`／`max_cycles`）、`witherable`（`withered`、`restore_cycles` 等）随存档保存；`lunarhailbuildup`（`SetLunarHailBuildupAmountSmall`，未移植）校验后丢弃。`Cluster_65` 最新地表快照 `0000000333` 有 36 条（全部导入，含 17 条枯萎、若干已采／贫瘠），洞穴没有。另把 bank／build、clip、四阶段再生时长等运行数据改为从生成的 schema 读取。同日补 `rock_avocado_fruit_sprout_sapling`（芽部署后的幼苗，`prefabs/rock_avocado_fruit.lua`）：`timer.grow`（`5 * day_time = 1500` 秒）→ `saplingTimer` 随存档导入，计时器已触发、空记录的重载后重新起满计时器；`Cluster_65` 洞穴快照各有 1 株（空记录）。
-
-2026-11-27 补充 `tentacle_pillar`：`prefabs/tentacle_pillar.lua` 以 `Prefab("tentacle_pillar", fn, assets, prefabs)`、`Prefab("tentacle_pillar_atrium", atrium_fn, assets, prefabs)` 注册两个 ID；`fn` 没有 `inventoryitem`，原版可 `c_spawn("tentacle_pillar")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("tentacle_pillar")` 拒绝。`fn` 使用 `anim/tentacle_pillar.zip` 的 bank `tentaclepillar`、build `tentacle_pillar`，`idle` 循环。存档字段：`OnSave` 的 `overtaken`（`inst.overtaken` 为真时写 `overtaken = true`）和 `health:OnSave` 的当前血量（源只有 `health`，项目 `Health` 总写 `health`／`maxhealth`）；`teleporter:OnSave` 的 `{ target, items }` 校验后丢弃（配对未移植）。`Cluster_65` 洞穴快照 `0000000145` 有 10 根（全部 750 血，`teleporter.target` 已配对），导入 10 根；地表快照没有。同文件的 `tentacle_pillar_atrium`，以及触手柱臂 `tentacle_pillar_arm`（`tentacle_arm.lua`）、触手柱孔 `tentacle_pillar_hole`（`tentacle_pillar_hole.lua`）未移植。
-
-2026-11-23 补充 `wood_chair`：`prefabs/furniture_chairs.lua` 的 `AddChair(ret, "wood_chair", "wood_chair", "wood_chair_chair", 4, true, .875, true, "WOOD_CHAIR", nil)` 注册 `Prefab("wood_chair", fn, assets, _prefabs)`、`Prefab("wood_chair_back", backfn, assets)` 和 `MakePlacer("wood_chair_placer", …)`；`kitdata` 为 nil，所以没有 `wood_chair_item`。`fn` 没有 `inventoryitem`，原版可 `c_spawn("wood_chair")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("wood_chair")` 拒绝；`wood_chair_back` 是 `persists = false` 的 FX 子实体，随椅子生成，不单独暴露 `c_spawn`，也不入档。存档字段：`OnSave` 的 `burnt`（存为 `building.burnt`）和 `savedrotation:OnSave` 的 `rotation`（非 0 时写入，读档由 `LoadPostPass` 恢复四向朝向）；`skinname` 限 `skinprefabs.lua` 的 6 个 `wood_chair_*` 皮肤。`Cluster_65` 地表快照 `0000000315` 有 1 把（`savedrotation.rotation = -74.999984741211`，无皮肤），导入 1 把；洞穴快照没有。同文件的 `wood_stool`、`stone_chair`、`stone_stool`、`hermit_chair_rocking`、`yoth_chair_rocking`（及其 `_item`）未移植。
-
-2026-11-20 补充 `seastack`：`prefabs/seastack.lua` 以 `Prefab("seastack", fn, assets, prefabs)`、`Prefab("seastack_spawner_swell", spawnerfn, …)`、`Prefab("seastack_spawner_rough", spawnerfn, …)` 注册三个 ID；`fn` 没有 `inventoryitem`，原版 `c_spawn("seastack")` 可生成，不能放入物品栏，两个 `seastack_spawner_*` 只是带 `CLASSIFIED` 标签、无组件的生成器，项目不移植。项目只接入 `seastack` 的 `c_spawn`、`c_save()` 与读档，没有 `c_give`。`fn` 使用 `anim/water_rock_01.zip` 的 bank `water_rock01`、build `water_rock_01`；`UpdateArt` 按 `stackid`（1～5）和 `workable.workleft`（>6 `_full`，否则 `_low`；`_med` 只在上层设置 `has_medium_state` 时使用，源中没有设置）声明不循环 clip。`tinted` 为真时显示 `paint_A`／`paint_B` 之一并使用小地图 `seastack_painted.png`。存档字段：源 prefab 的 `stackid`、`tinted`，加组件的 `workable`（`savestate = true`，`maxwork -1`、`workleft 9`）和 `upgradeable`（`WATERPLANT`，`stage 1`、`numupgrades 0`）；项目的 Workable 不写 `maxwork = -1`。`Cluster_65` 地表快照 `0000000315` 有 825 个（19 个 `tinted`，`stackid` 1～5 均有，全部 `workleft 9`），导入 825 个；洞穴没有。未接入：撞船 `on_collide`、采完的 `OnWork` 掉落与 `rock_break_fx`、水草升级 `OnUpgraded`（`waterplant_baby`／`waterplant_destroy`）、`TestForPowderMonkeyTint`、`MakeInventoryFloatable` 的浮力配置和落地更新、投掷速度、作祟回调、声音。
-
-2026-11-20 补充 `spiderden`：`prefabs/spiderden.lua` 以 `Prefab("spiderden", MakeSpiderDenFn(1), assets, prefabs)`、`Prefab("spiderden_2", MakeSpiderDenFn(2), …)`、`Prefab("spiderden_3", MakeSpiderDenFn(3), …)` 注册三个 ID，`MakeSpiderDenFn` 的 `fn` 没有 `inventoryitem`，原版三个 ID 都可 `c_spawn`，都不能放入物品栏。`fn` 调用 `inst:SetPrefabName("spiderden")`，所以三个等级都以 `spiderden` 入档，等级在 `growable.stage`（1～3）。项目只注册 `spiderden` 并接入 `c_save()` 与读档，`c_spawn("spiderden")` 生成阶段 1；`spiderden_2`／`spiderden_3` 不注册，也没有 `c_give`。存档字段来自组件：`health: { current, maximum }`（源 `health:OnSave` 只有当前血量）、`growable`（`stage`、`time`、`sleeptime`）、`childspawner`（`childreninside`、`emergencychildreninside`；外出的蜘蛛不移植）、`upgradeable`（`numupgrades`、`stage`）和 `shaveable.prize_count`（`shaveable` 只有构造签名，字段不写回）。`worldsettingstimer` 的 `ChildSpawner_SpawnPeriod`／`ChildSpawner_RegenPeriod` 计时器由源保存但不移植，`bedazzlement` 的 `bedazzled` 状态也不移植。`Cluster_65` 地表快照 `0000000315` 有 22 个 `spiderden`（全部阶段 3、1000 血、巢内 9 只、应急 8 只），洞穴会话最新快照有 17 个，全部导入。
-
-2026-11-28 补充 `dropperweb`：`prefabs/dropperweb.lua` 以 `Prefab("dropperweb", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn`，不能放入物品栏。项目接入 `c_spawn("dropperweb")`、`c_save()` 与读档，没有 `c_give`。它没有 AnimState，只有小地图图标和半径 5 的 `GroundCreepEntity`。没有 `OnSave`：存档为 `health: { current, maximum }`（默认上限 100）和 `childspawner` 的 `childreninside`、`emergencychildreninside`；`worldsettingstimer` 校验后丢弃。`Cluster_65` 洞穴快照 `0000000154` 有 131 个，全部导入；地表没有。
-
-2026-11-19 补充 `beehive`、`wasphive`：`prefabs/beehive.lua`、`prefabs/wasphive.lua` 分别注册 `Prefab("beehive", fn, assets, prefabs)`、`Prefab("wasphive", fn, assets, prefabs)`，`fn` 都没有 `inventoryitem`，原版可 `c_spawn`，不能放入物品栏。项目接入两个世界实体的 `c_spawn`、`c_save()` 与读档。两个文件都没有 `OnSave`／`OnLoad`：存档只有 `health:OnSave` 的当前血量（记为 `health.current`／`maximum`）和 `childspawner:OnSave` 的 `childreninside`、`emergencychildreninside`；外出的蜜蜂／杀人蜂未移植，存档不保留它们。`c_spawn` 的巢是满的（5 只蜜蜂、8 只应急蜜蜂）。`Cluster_65` 地表快照 `0000000315` 有 53 个 `beehive`、25 个 `wasphive`，全部导入；洞穴快照没有。
-2026-11-19 补充 `oasislake`：`prefabs/oasislake.lua` 注册 `Prefab("oasislake", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("oasislake")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档：`OnSave` 只在 `regrowth` 为假时写 `regrowth = false`，存为 `oasislake.regrowth`；`OnLoad` 对没有该字段的记录置 `regrowth = true`；`fishable:OnSave` 的 `fish` 随组件存档（`maxfish` 设为 15 而 `fishleft` 仍是构造时的 10，所以新湖总写 `fish = 10`）。`c_spawn` 的湖不走 `OnLoad`，保存时写 `regrowth = false`。`Cluster_65` 地表快照 `0000000315` 有 1 个（无存档数据），导入 1 个；洞穴快照没有。
-2026-11-19 补充 `support_pillar`：`prefabs/support_pillar.lua` 以 `MakePillar("support_pillar", "support_pillar", "support_pillar")` 注册 `Prefab(name, fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("support_pillar")`，不能放入物品栏（建造用的是 `support_pillar_scaffold`，未移植）。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`OnSave` 的 `reinforced` 存为 `supportPillar.reinforced`，`constructionsite` 的 `materials.rocks` 随组件存档；`regen` 只由未移植的 `support_pillar_dreadstone` 写入。`c_spawn` 的新柱子没有石料，播 `idle_4`，不写任何存档字段。同文件的 `support_pillar_dreadstone`、两个脚手架和放置器未移植。`Cluster_65` 洞穴快照 `0000000145` 有 4 根（石料都是 40，`reinforced` 为 5～9），导入 4 根；地表快照没有。
-
-2026-11-20 补充 `shadow_forge`：`prefabs/shadow_forge.lua` 注册 `Prefab("shadow_forge", fn, assets, prefabs)`，同文件的 `shadow_forge_kit`（`MakeDeployableKitItem`）与 `shadow_forge_kit_placer` 不移植。只可 `c_spawn("shadow_forge")`，`c_give` 拒绝；`c_save()` 只保存 ID 与位置（源没有 `OnSave`，`workable` 不设 `savestate`）。原版 `onhit` 播放的 `hit_close` 在 `shadow_forge` bank 中不存在（bank 里是 `hit_closed`）。
-
-`livingtree` 由 `prefabs/livingtree.lua:219` 注册。项目支持 `c_spawn("livingtree")`，在玩家脚点生成，无额外参数。`c_give("livingtree")` 会被拒绝。`c_save()` 保留 ID、变换、树桩和烧焦标志，以及树干上的月雹积层。燃烧中的树读回时走烧焦分支。
-
-`stagehand` 由 `prefabs/stagehand.lua:133` 注册，构造函数只有世界组件。项目支持 `c_spawn("stagehand")`，在玩家脚点生成，无额外参数。`c_give("stagehand")` 会被拒绝。`c_save()` 保留实体 ID、位置、朝向、已有皮肤和可选的 `lunarhailbuildup`。读回时从 `SGstagehand` 的躲藏状态起步，锤击计数由状态图重新初始化。
-
-2026-11-18 补充 `mast_malbatross`：`prefabs/mast.lua` 以 `Prefab("mast_malbatross", malbatrossfn, malbatross_assets, malbatross_prefabs)` 注册，`malbatrossfn` 没有 `inventoryitem`，原版可 `c_spawn("mast_malbatross")`，不能放入物品栏（物品是 `mast_malbatross_item`，未移植）。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`onsave` 的 `rotation`、`is_sail_raised`（及 `burnt`）、`upgradeable` 的 `numupgrades`／`stage` 和皮肤随存档保存；灯和避雷针升级的字段未移植。`Cluster_62` 新的地表快照 `0000000302` 有 2 根，但该快照含导入脚本尚不支持的 `ROPE_BRIDGE` 地皮，默认存档 `Cluster_1` 仍由旧快照 `0000000148` 生成，暂时没有桅杆。
-
-2026-11-18 补充 `reeds`：`prefabs/reeds.lua` 以 `MakeReeds("reeds", "reeds", "reeds.png")` 注册 `Prefab("reeds", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("reeds")`，不能放入物品栏（物品是 `cutreeds`）。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档；`reeds.lua` 没有自己的 `OnSave`，存档只有 `pickable`（`picked`、`regrowSeconds` 等）。`Cluster_62` 最新地表快照有 58 株（1 株已采），导入 58 株；洞穴快照没有。
-
-2026-11-18 补充 `atrium_overgrowth`：`prefabs/atrium_overgrowth.lua` 注册 `Prefab("atrium_overgrowth", function() return fn("atrium_overgrowth") end, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("atrium_overgrowth")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，存档字段 `atriumOvergrowth` 保存 `storyprogress`（1～5，检查时才分配；`getstatus`／`descriptionfn` 未移植，所以 `c_spawn` 的实体不写该字段）；同文件已弃用的 `atrium_idol` 未移植。`Cluster_62` 最新洞穴快照有 4 个，导入 4 个；地表快照没有。
-
-2026-11-27 补充 `atrium_rubble`：`prefabs/atrium_rubble.lua` 注册 `Prefab("atrium_rubble", fn, assets)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("atrium_rubble")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，存档字段 `atriumRubble` 保存 `animid`（1～2，`fn` 按 `math.random(2)` 选 `idle1`／`idle2`，总是写入）和 `storyprogress`（1～5，`getstatus` 首次检查时分配）。`Cluster_65` 最新洞穴快照有 25 个，导入 25 个；地表快照没有。
-
-2026-11-18 补充 `oceantree_pillar_leaves`：`prefabs/oceantree_pillar.lua` 以 `Prefab("oceantree_pillar_leaves", leaves_fn, assets)` 注册，`AddNetwork`、没有 `inventoryitem`，原版可 `c_spawn`，不能放入物品栏；`persists = false`，`c_save()` 不保存。项目接入 `c_spawn`（`leaf_fall_ground` 播一次），`c_save()` 不写入。源码中只有未移植的 `chop_down_tree` → `Dropleafitems` 生成它；`animover` 后移除、在水面改播 `leaf_fall_water` 的回调未移植，因此 `c_spawn` 的落叶停在最后一帧、不会自行消失。`Cluster_62` 快照中没有。
-
-2026-11-17 补充 `oceantree_pillar_ripples`、`oceantree_pillar_roots`：`prefabs/oceantree_pillar.lua` 以 `Prefab("oceantree_pillar_ripples", ripples_fn, assets)`、`Prefab("oceantree_pillar_roots", roots_fn, assets)` 注册，二者都 `AddNetwork`、没有 `inventoryitem`，原版可 `c_spawn`，不能放入物品栏；`persists = false`，`c_save()` 不保存。项目接入两者的 `c_spawn`（单独生成一个不入档的特效），`c_save()` 不写入，读档时由 `oceantree_pillar` 的 `fn` 重新生成并用 `entityParent` 挂到柱子上。`Cluster_62` 快照中没有这两个 prefab。
-
-2026-11-17 补充 `oceantree_pillar`：`prefabs/oceantree_pillar.lua` 注册 `Prefab("oceantree_pillar", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("oceantree_pillar")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，存档字段 `oceantreePillar` 保存 `droppedvines`；同文件的 `oceantree_pillar_ripples`、`oceantree_pillar_roots`、`oceantree_pillar_leaves` 已移植（见上两条）。`Cluster_62` 最新地表快照有 1 个，导入 1 个；洞穴快照没有。
-
-2026-11-16 补充 `oceanvine_deco`：`prefabs/oceanvine_deco.lua` 注册 `Prefab("oceanvine_deco", commonfn, assets, prefabs)`，`commonfn` 没有 `inventoryitem`，原版可 `c_spawn("oceanvine_deco")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，存档保留 `animnum`（1～6）。`Cluster_62` 最新地表快照有 66 根，导入 66 根；洞穴快照没有。
-
-2026-11-16 补充 `oceanvine`：`prefabs/oceanvine.lua` 注册 `Prefab("oceanvine", commonfn, assets, prefabs)`，`commonfn` 没有 `inventoryitem`，原版可 `c_spawn("oceanvine")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，存档只有 `pickable`（`picked`、`regrowSeconds`）；同文件的 `oceanvine_patch` 未移植。`Cluster_62` 最新地表快照有 45 根，导入 45 根；洞穴快照没有。
-
-2026-11-16 补充 `oceantree`：`prefabs/oceantree.lua` 的 `tree("oceantree", 0)` 注册 `Prefab("oceantree", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("oceantree")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，存档保留 `growable`（阶段 1～3、剩余时间、休眠时间）和 `oceantree` 字段（`no_grow`、`buds`、`buds_used`、`supertall_growth_progress`）。同文件的 `oceantree_short`／`_normal`／`_tall`／`_burnt`／`_stump`（`SetPrefabName` 后都以 `oceantree` 入档）、`oceantree_ripples_*`、`oceantree_roots_*`、`oceantree_falling` 未移植。`Cluster_62` 最新地表快照有 48 棵，导入 48 棵；洞穴快照没有。
-
-2026-11-16 补充 `watertree_pillar`：`prefabs/watertree_pillar.lua` 注册 `Prefab("watertree_pillar", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("watertree_pillar")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，存档字段 `watertreePillar` 保存 `num_oceantreenuts`、`last_ram_time`、`cocoons_to_regrow`、`childspawner.childreninside` 和 `timer`；同文件的 `watertree_pillar_ripples`、`watertree_pillar_roots` 是不入档的子实体，未移植。`Cluster_62` 最新地表快照有 9 个，导入 9 个；洞穴快照没有。
-
-2026-11-15 补充 `moon_fissure`：`prefabs/moon_fissure.lua` 注册 `Prefab("moon_fissure", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("moon_fissure")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，没有 OnSave 和组件存档字段；同文件的 `moon_fissure_plugged` 未移植。`Cluster_62` 最新地表快照有 70 个，导入 70 个；洞穴快照没有。
-
-2026-11-21 补充 `moon_fissure_fx`：`prefabs/moon_fissure.lua` 的 `Prefab("moon_fissure_fx", fx_fn, assets)`，`persists = false`、标签 `DECOR`／`NOCLICK` 的发光子实体，原版可 `c_spawn("moon_fissure_fx")`。项目接入 `c_spawn`：随 `moon_fissure` 生成并 `entityParent` 挂到裂隙上，`UpdateState` 按月亮盈亏切换 `low`／`med`／`high`／`full`／`backing` 图层；不入档，没有 `c_give`。
-
-2026-11-05 补充其余石柱：`prefabs/pillar.lua` 的 `pillar_cave`、`pillar_cave_flintless`、`pillar_cave_rock`、`pillar_algae`，`atrium_pillar.lua` 的 `pillar_atrium`，`archive_pillar.lua` 的 `archive_pillar`，`vault_pillar.lua` 的 `vault_pillar`，`monkeypillar.lua` 的 `monkeypillar` 都没有 `inventoryitem`，原版可 `c_spawn`，不能放入物品栏。项目接入这些世界实体的 `c_spawn`、`c_save()` 与读档；`archive_pillar` 保留 `broken`，`vault_pillar` 保留 `capped`／`broken`，`monkeypillar` 保留 `pillar_id`。
-
-2026-11-05 补充 `pillar_ruins`：`prefabs/pillar.lua` 注册 `Prefab("pillar_ruins", makefn("pillar_ruins", true), ...)`，`makefn` 没有 `inventoryitem`，原版可 `c_spawn("pillar_ruins")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，没有组件字段；`Cluster_62` 最新洞穴快照有 36 个，导入 36 个。
-
-2026-11-04 补充 `cave_hole`：`prefabs/cave_hole.lua` 注册 `Prefab("cave_hole", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("cave_hole")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`allowspawn` 随存档保留；`cave_hole_surface` 是不入档的子实体，不能 `c_spawn`。`Cluster_62` 最新洞穴快照有 15 个，导入 15 个。
-
-2026-11-04 补充 `moonglass_rock`：`prefabs/rocks.lua` 注册 `Prefab("moonglass_rock", rock_moon_glass, ...)`，`baserock_fn` 没有 `inventoryitem`，原版可 `c_spawn("moonglass_rock")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`rock_type` 随存档保留；`Cluster_62` 最新地表快照有 17 个，导入 17 个。
-
-2026-10-28 补充 `dragonfly_spawner`：`prefabs/dragonfly_spawner.lua` 注册无美术、无库存组件的世界实体，可用 `c_spawn("dragonfly_spawner")`，不能 `c_give` 入栏。`Cluster_62` 最新地表快照有 1 个生成器，保存 `childreninside=1`、`queued_spawn=true`；现导入并在活动区唤醒后按 `components/childspawner.lua` 的排队分支生成 `dragonfly`。`c_save()` 保留生成器、子代引用和再生计时器；代表性单测覆盖休眠唤醒、保存重载及子代移除后的再生。
-
-2026-10-27 补充 `dragonfly`：`prefabs/dragonfly.lua` 注册 `Prefab("dragonfly", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("dragonfly")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档；浏览器测试从 `?saveData=` 装入一只龙蝇，再生成一只、导出 ZIP 并重载，核对 ID、位置和组件字段。当前 `Cluster_62` 最新快照只在 `dragonfly_spawner.childspawner.childreninside` 记录待生成子代，没有独立 `dragonfly` 实体，导入保持 0→0。
-
-2026-10-27 补充 `beequeenhivegrown`：`prefabs/beequeenhive.lua` 的 `Prefab("beequeenhivegrown", fn, assets, prefabs)` 注册世界实体，`fn` 没有 `inventoryitem`。原版 `c_spawn("beequeenhivegrown")` 可生成；`c_give` 会先生成实体，但不能放入物品栏。项目接入 `c_spawn`、`c_save()` 及读档，保存 `workable` 和可选的 `hiveregen` 计时器；`beequeenhivegrown.test.ts` 在 vitest 中验证 `c_spawn`、`c_save()` 导出与重载后的 ID、位置、工作量和计时器。未接入同文件的 `beequeenhive` 基座与蜂后生成路径。
-
-2026-10-25 源存档散落物品美术：`groundItems.json.staticItems` 的 63 个条目按各自 `source` 指向的 prefab Lua 核对 bank/build/clip，原版均为 inventoryitem 路径；雕塑头另外有 heavy。项目此次复用原有地面物品路径增加 `c_spawn("ID")` 展示，完整 ID 列表见 [README 调试说明](../README.md)，不为这些新美术增加库存／拾取／装备／使用交互。现有帽子等库存支持保持原路径。源 `bullkelp_beachedroot` 的拾取回调会替换成 kelp 和 bullkelp_root，本次不移植该回调；扑克牌不移植 flipdeck、playingcard 组件和库存 OverrideImage。实体按各自 prefab ID 的 components.stack 保存数量、源皮肤及白名单外观变体；`groundItemArt.test.ts` 验证 c_spawn、c_save ZIP 导出及重载，`import-ground-items.py --check` 验证全部 bank/clip 引用及源资源字节。
-
 核对日期：2026-10-07。依据本地 DST Lua 源码，整理原版命令的适用条件与 prefab ID；没有运行 DST 引擎验证。
 
 源码根目录：`/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts/`。下文 `prefabs/*.lua`、`components/*.lua` 等路径均相对于该目录，行号对应本次读取的源码版本。
 
-清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 235 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 82 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`book_moon`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
+清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 235 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 82 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
 
 ## 分类汇总
 
@@ -96,7 +14,7 @@
 | 工具、玩家帽子 | 可生成 | 可入栏 | `torch`、`hammer`、`lantern`、`reskin_tool`、`footballhat` |
 | 有 inventoryitem 的生物 | 可生成 | 可入栏；角色与状态影响后续操作 | `rabbit`、`crow`、`bee`、`butterfly`、`fireflies`、`spider` |
 | 建筑、植物、地形实体 | 可生成 | 无 inventoryitem 的实例不能入栏 | `icebox`、`treasurechest`、`grass`、`sapling`、`pond` |
-| 无 inventoryitem 的生物 | 可生成 | 不能入栏 | `beefalo`、`lightninggoat`、`pigman`、`hound`、`deerclops`、`dragonfly` |
+| 无 inventoryitem 的生物 | 可生成 | 不能入栏 | `beefalo`、`pigman`、`hound`、`deerclops`、`dragonfly` |
 | 部署物品与建成实体 | 两种形态分别生成 | 只有物品形态可入栏 | `wall_stone_item` / `wall_stone`、`farm_plow_item` / `farm_plow` |
 | 特殊持有或转换 | 可生成 | 需看容器限制与拾取回调 | `backpack`、`bernie_active` |
 | 皮肤注册项 | DebugSpawn 排除 is_skin 项 | 同样不能通过 DebugSpawn 生成 | 使用基础 prefab 的换肤流程 |
@@ -124,7 +42,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | prefab ID | c_spawn | c_give | inventoryitem 源码 |
 | --- | --- | --- | --- |
 | `cutgrass` | 可生成 | 可入栏 | `prefabs/cutgrass.lua:33` |
-| `dug_grass` | 可生成 | 可入栏 | `prefabs/plantables.lua` 的共享草簇构造分支；可栽种回 `grass` |
+| `dug_grass` | 可生成 | 可入栏 | `prefabs/plantables.lua` 的共享草簇构造分支 |
 | `dug_sapling` | 可生成 | 可入栏 | `prefabs/plantables.lua:88`（`make_plantable` 共享构造） |
 | `dug_sapling_moon` | 可生成 | 可入栏 | `prefabs/plantables.lua:88`（`make_plantable` 共享构造） |
 | `twigs` | 可生成 | 可入栏 | `prefabs/twigs.lua:41` |
@@ -134,16 +52,8 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `rope` | 可生成 | 可入栏 | `prefabs/rope.lua:61` |
 | `cutstone` | 可生成 | 可入栏 | `prefabs/cutstone.lua:33` |
 | `marble` | 可生成 | 可入栏 | `prefabs/inv_marble.lua:36` |
-| `foliage`、`beardhair`、`scrapbook_page` | 可生成 | 可入栏 | `prefabs/foliage.lua`、`beardhair.lua`、`scrapbook_page.lua`：仅接入地面美术、库存图标和堆叠 40；干燥、雪人装饰、图鉴教学、燃烧等交互未实现 |
-| `cutlichen` | 可生成 | 可入栏 | `prefabs/cutlichen.lua`：仅接入地面美术（`algae.zip`）、库存图标和堆叠 40；食用、腐烂和交易未实现 |
-| `cookingrecipecard`、`blueprint` | 可生成 | 可入栏 | `prefabs/cookingrecipecard.lua`、`blueprint.lua`：仅接入地面美术和图标（`blueprint_rare` 作为稀有变体资源），不堆叠；随机配方、命名、教学与燃烧未实现 |
-| `trinket_1`～`trinket_46` | 可生成 | 可入栏 | `prefabs/trinkets.lua` 按 `NUM_TRINKETS = 46` 注册的实际 ID：`trinkets.zip` 的编号剪辑与 `inventoryimages.xml` 图标，堆叠 40；可交易、诱饵、弹药、海钓配件等交互未实现 |
 | `moon_tree_blossom` | 可生成 | 可入栏 | `prefabs/moontree_blossom.lua` 的 `inventoryitem` 分支 |
 | `moonbutterflywings` | 可生成 | 可入栏 | `prefabs/moonbutterflywings.lua` 的 `inventoryitem` 分支 |
-| `mole` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/mole.lua` 的 `inventoryitem`、`MakeFeedableSmallLivestock`；地下不可拾取，锤击击晕后可拾取 |
-| `molehill` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/molehill.lua`：单子代 `spawner`、50 槽 inventory、1 次 DIG |
-| `lightflier` | 可生成 | 可入栏，地面需虫网捕获 | `prefabs/lightflier.lua`：`inventoryitem`、`workable NET`、`MakeFeedableSmallLivestock`；堆叠 40，饥饿产生荧光果 |
-| `lightflier_flower` | 可生成 | 无 inventoryitem | `prefabs/lightflier_flower.lua`：nil-product `pickable`、`childspawner`；采摘释放光虫，回巢恢复花 |
 | `moonbutterfly` | 可生成 | 可入栏 | `prefabs/moonbutterfly.lua:163`（`canbepickedup = false`，需捕虫网） |
 | `dreadstone` | 可生成 | 可入栏 | `prefabs/dreadstone.lua:36` |
 | `wagpunk_bits` | 可生成 | 可入栏 | `prefabs/wagpunk_bits.lua:34` |
@@ -157,17 +67,12 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `houndstooth` | 可生成 | 可入栏 | `prefabs/houndstooth.lua:45` |
 | `nitre` | 可生成 | 可入栏 | `prefabs/nitre.lua:49` |
 | `livinglog` | 可生成 | 可入栏 | `prefabs/livinglog.lua:63` |
-| `papyrus` | 可生成 | 可入栏 | `prefabs/papyrus.lua:46` |
-| `featherpencil` | 可生成 | 可入栏 | `prefabs/featherpencil.lua:34` |
 | `nightmarefuel` | 可生成 | 可入栏 | `prefabs/nightmarefuel.lua:93` |
-| `nightmare_timepiece` | 可生成 | 可入栏 | `prefabs/nightmare_timepiece.lua:115` |
-| `petals` | 可生成 | 可入栏 | `prefabs/petals.lua:99`：inventoryitem、PERISH_FAST（6 游戏日），腐败为同数量 spoiled_food；当前项目接入库存／地面 perish 与存读档 |
-| `cactus_flower` | 可生成 | 可入栏 | `prefabs/cactus.lua:118`：inventoryitem、edible（HEALING_MEDSMALL / CALORIES_SMALL / SANITY_TINY，VEGGIE）、PERISH_SUPERFAST（3 游戏日）腐败为 spoiled_food、STACK_SIZE_SMALLITEM；当前项目接入库存／地面 perish、食用与存读档 |
+| `petals` | 可生成 | 可入栏 | `prefabs/petals.lua:99` |
 | `petals_evil` | 可生成 | 可入栏 | `prefabs/petals_evil.lua:56` |
 | `ash` | 可生成 | 可入栏 | `prefabs/ash.lua:75` |
 | `beefalowool` | 可生成 | 可入栏 | `prefabs/beefalowool.lua:32` |
 | `boneshard` | 可生成 | 可入栏 | `prefabs/boneshard.lua:30` |
-| `butter` | 可生成 | 可入栏 | `prefabs/butter.lua`：inventoryitem、edible、PERISH_SUPERSLOW，腐败为 spoiled_food |
 | `butterflywings` | 可生成 | 可入栏 | `prefabs/butterflywings.lua:45` |
 | `honey` | 可生成 | 可入栏 | `prefabs/honey.lua:50` |
 | `honeycomb` | 可生成 | 可入栏 | `prefabs/honeycomb.lua:37` |
@@ -212,9 +117,6 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `pinecone` | 可生成 | 可入栏 | `prefabs/pinecone.lua:108` |
 | `acorn_cooked` | 可生成 | 可入栏 | `prefabs/acorn.lua:121` |
 | `poop` | 可生成 | 可入栏 | `prefabs/poop.lua:89` |
-| `gunpowder` | 可生成 | 可入栏 | `prefabs/gunpowder.lua:85` |
-| `fence_item` | 可生成 | 可入栏 | `prefabs/fence.lua:939` |
-| `fence` | 可生成 | 不可入栏 | `prefabs/fence.lua:938` |
 | `spoiled_food` | 可生成 | 可入栏 | `prefabs/spoiledfood.lua:126` |
 | `redgem` | 可生成 | 可入栏 | `prefabs/gem.lua:74` |
 | `bluegem` | 可生成 | 可入栏 | `prefabs/gem.lua:74` |
@@ -227,13 +129,9 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `feather_robin_winter` | 可生成 | 可入栏 | `prefabs/feathers.lua:47` |
 | `feather_canary` | 可生成 | 可入栏 | `prefabs/feathers.lua:47` |
 | `torch` | 可生成 | 可入栏 | `prefabs/torch.lua:445` |
-| `backpack` | 可生成；项目支持 `c_spawn("backpack")` | 特殊持有，不能进普通格 | `prefabs/backpack.lua:268`；地面地图图标为 `backpack.png`，拾取／装备后隐藏；`c_save()` 与读档保留身份、位置和容器状态 |
-| `krampus_sack` | 可生成；项目支持 `c_spawn("krampus_sack")` | 源 `cangoincontainer = false`，是身体装备；项目支持 `c_give("krampus_sack", count)` | `prefabs/krampus_sack.lua:68`、`containers.lua:1061`。容器由 2 列 × 7 行组成，内含物品按 `container.items` 的一基格号保存，皮肤按 `skinname` 保存 |
-| `amulet` | 可生成；`c_spawn("amulet")` | 可入栏（`c_give("amulet")`），装备于身体槽 | `prefabs/amulet.lua` 的红色护符；地面 `amulets/redamulet`，穿戴 `torso_amulets` 的 `redamulet`（皮肤 `amulet_red_heart` / `occulteye` / `relic` / `rose`）；幽灵作祟后经 `respawnfromghost` 进入 `amulet_rebirth`，护符被消耗 |
-| `armorsnurtleshell` | 可生成；`c_spawn("armorsnurtleshell")` | 可入栏（`c_give("armorsnurtleshell")`），装备于身体槽 | `prefabs/armor_snurtleshell.lua`；地面与穿戴均为 `armor_slurtleshell` build（`swap_body_tall`），缩壳动画在 `player_slurtle_armor.zip`；穿上后右键物品槽触发 `USEITEM`，播放 `shell_enter` → `shell_idle`，`blocked` 事件播放 `shell_hit` |
+| `backpack` | 可生成 | 特殊持有，不能进普通格 | `prefabs/backpack.lua:268` |
 | `bernie_inactive` | 可生成 | 可入栏 | `prefabs/bernie_inactive.lua:272` |
 | `farm_plow_item` | 可生成 | 可入栏 | `prefabs/farm_plow.lua:309` |
-| `dock_kit` | 可生成 | 可入栏（`stackable`，上限 `STACK_SIZE_MEDITEM = 20`） | `prefabs/dock_kit.lua`；`deployable` 为 `DEPLOYMODE.CUSTOM`，只能铺在与永久陆地或码头相邻的 `OCEAN_COASTAL` 格上，部署后该格变为 `MONKEY_DOCK` |
 | `lantern` | 可生成 | 可入栏 | `prefabs/mininglantern.lua:259` |
 | `heatrock` | 可生成 | 可入栏 | `prefabs/heatrock.lua:232` 的 `inventoryitem`；无 `stackable` 或 `equippable`。本项目暂固定初始第 3 档，温度分支未实现 |
 | `phonograph` | 可生成 | 可入栏 | `prefabs/phonograph.lua:190` |
@@ -245,15 +143,10 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `moonrocknugget` | 可生成 | 可入栏 | `prefabs/moonrocknugget.lua:57`；原版 `repairer` 的 moonrock 材质与 2 点修复值 |
 | `opalstaff` | 可生成 | 可入栏 | `prefabs/staff.lua:770` |
 | `greenstaff` | 可生成 | 可入栏 | `prefabs/staff.lua:770`、`:953`；配方目标施法与 5 次耐久 |
-| `orangestaff` | 可生成 | 可入栏 | `prefabs/staff.lua:976`（`orange()`）；`blinkstaff` 点地瞬移、移速 ×1.25、20 次耐久 |
-| `icestaff` | 可生成 | 可入栏 | `prefabs/staff.lua:846`（`blue_common("blue", 1)`）；冰冻投射物 `ice_projectile`、扑灭、20 次耐久 |
-| `telestaff` | 可生成 | 可入栏 | `prefabs/staff.lua:887`（`purple()`）；物品栏自施法、装备后右键自己与生物目标随机传送，5 次耐久 |
-| `trident` | 可生成 | 可入栏 | `prefabs/trident.lua`；200 次耐久，仅可对水面点施法（`spellcaster.canuseonpoint_water`），经 `SGwilson.lua` 的 `play_strum`；`c_save()` 保留耐久与皮肤 `trident_merm` |
 | `opalpreciousgem` | 可生成 | 可入栏 | `prefabs/gem.lua:74`、`:96`；`buildgem("opal", true)` |
 | `reskin_tool` | 可生成 | 可入栏 | `prefabs/reskin_tool.lua:386` |
 | `book_silviculture` | 可生成 | 可入栏 | `prefabs/books.lua:1031`（`MakeBook` 共享构造）；`componentactions.lua:2525` 仅向带 `reader` 标签的玩家提供 READ |
 | `book_rain` | 可生成 | 可入栏 | `prefabs/books.lua:809`（`MakeBook` 共享构造）；`componentactions.lua:2525` 仅向带 `reader` 标签的玩家提供 READ；成功阅读由 `components/book.lua:OnRead` 生成 `fx.lua:3052` 的 `fx_book_rain` |
-| `book_moon` | 可生成 | 可入栏 | `prefabs/books.lua:845`（`MakeBook` 共享构造）；`componentactions.lua:2525` 仅向带 `reader` 标签的玩家提供 READ；成功阅读由 `components/book.lua:OnRead` 生成 `fx.lua:2926` 的 `fx_book_moon` |
 | `hammer` | 可生成 | 可入栏 | `prefabs/hammer.lua:86` |
 | `bugnet` | 可生成 | 可入栏 | `prefabs/bugnet.lua:74` |
 | `razor` | 可生成 | 可入栏 | `prefabs/razor.lua:30`、`:32` 的 `inventoryitem` 与 `shaver`；无 `stackable`、`equippable` 或 `finiteuses`，由鼠标举着对睡着的牛使用 |
@@ -506,42 +399,34 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `mask_princesshat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `yoth_knighthat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 
-## 世界实体
+## 世界实体：58 个 ID
 
 下列实例的构造没有添加 inventoryitem。共用文件可能为其他实体添加该组件，例如 treasurechest.lua 的 sunkenchest 分支；不能按整个文件是否出现 inventoryitem 来分类。
 
 | prefab ID | c_spawn | c_give | Lua 来源 |
 | --- | --- | --- | --- |
-| `planted_flower` | 可生成 | 不能入栏 | `prefabs/flower.lua:plantedflowerfn`：将 prefab 设为 flower，planted=true；由 butterfly.lua:OnDeploy 生成 |
 | `firepit` | 可生成 | 不能入栏 | `prefabs/firepit.lua` |
 | `coldfirepit` | 可生成 | 不能入栏 | `prefabs/coldfirepit.lua` |
 | `campfire` | 可生成 | 不能入栏 | `prefabs/campfire.lua` |
 | `coldfire` | 可生成 | 不能入栏 | `prefabs/coldfire.lua` |
 | `icebox` | 可生成 | 不能入栏 | `prefabs/icebox.lua` |
 | `saltbox` | 可生成 | 不能入栏 | `prefabs/saltbox.lua` |
-| `dragonflyfurnace` | 可生成 | 不能入栏 | `prefabs/dragonfurnace.lua`（`fn`）；`saladfurnace` 未移植 |
-| `bookstation` | 可生成 | 不能入栏 | `prefabs/bookstation.lua` |
 | `tent` | 可生成 | 不能入栏 | `prefabs/tent.lua` |
 | `siestahut` | 可生成 | 不能入栏 | `prefabs/tent.lua` |
 | `wardrobe` | 可生成 | 不能入栏 | `prefabs/wardrobe.lua` |
 | `pighouse` | 可生成 | 不能入栏 | `prefabs/pighouse.lua` |
-| `rabbithouse` | 可生成 | 不能入栏 | `prefabs/rabbithouse.lua` |
 | `sculptingtable` | 可生成 | 不能入栏 | `prefabs/sculptingtable.lua` |
 | `winterometer` | 可生成 | 不能入栏 | `prefabs/winterometer.lua` |
-| `lightning_rod` | 可生成 | 不能入栏 | `prefabs/lightningrod.lua` |
-| `birdcage` | 可生成 | 不能入栏 | `prefabs/birdcage.lua`：理智光环取笼中鸟的 `GetBaseAura`；中毒鸟（`birdpoisoned`）和变异鸟未移植 |
+| `birdcage` | 可生成 | 不能入栏 | `prefabs/birdcage.lua` |
 | `moonbase` | 可生成 | 不能入栏 | `prefabs/moonbase.lua` |
-| `moondial` | 可生成 | 不能入栏 | `prefabs/moondial.lua` |
-| `wood_chair` | 可生成 | 不能入栏 | `prefabs/furniture_chairs.lua` |
-| `sewing_mannequin` | 可生成 | 不能入栏 | `prefabs/sewing_mannequin.lua` |
-| `nightlight` | 可生成 | 不能入栏 | `prefabs/nightlight.lua`：噩梦燃料 fueled（4 段）、`nightlight_flame`、按火光半径的 sanityaura、作祟熄灭；项目存档 `fueled.fuel`（满燃料时省略）；`nightlightmanager` 未移植 |
+| `nightlight` | 可生成 | 不能入栏 | `prefabs/nightlight.lua` |
 | `mushroom_light` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua` |
 | `mushroom_light2` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua` |
 | `treasurechest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `pandoraschest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `minotaurchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `terrariumchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
-| `beefalo` | 可生成 | 不能入栏 | `prefabs/beefalo.lua`：移植野生成年牦牛；驯养（含 PUDGY 的理智光环）、骑乘、战斗、死亡未移植 |
+| `beefalo` | 可生成 | 不能入栏 | `prefabs/beefalo.lua` |
 | `pigman` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
 | `pigguard` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
 | `moonpig` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
@@ -556,52 +441,19 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `toadstool` | 可生成 | 不能入栏 | `prefabs/toadstool.lua` |
 | `toadstool_dark` | 可生成 | 不能入栏 | `prefabs/toadstool.lua` |
 | `glommer` | 可生成 | 不能入栏 | `prefabs/glommer.lua` |
-| `statueglommer` | 可生成 | 不能入栏 | `prefabs/statueglommer.lua` |
-| `atrium_fence` | 可生成，`c_spawn("atrium_fence")` | 不能入栏，`c_give` 会拒绝 | `prefabs/atrium_fence.lua`，`c_save()` 保留 ID、位置和 `fenceid` |
-| `atrium_gate` | 可生成 | 不能入栏 | `prefabs/atrium_gate.lua` |
-| `atrium_statue` | 可生成 | 不能入栏 | `prefabs/atrium_statue.lua` |
-| `atrium_overgrowth` | 可生成 | 不能入栏 | `prefabs/atrium_overgrowth.lua` |
-| `atrium_rubble` | 可生成 | 不能入栏 | `prefabs/atrium_rubble.lua` |
-| `nightmaregrowth` | 可生成 | 不能入栏 | `prefabs/nightmaregrowth.lua`：sanityaura、碑文 inspectable、下一帧的 SpawnCrack（摧毁周边可工作物）；项目存档 `nightmareGrowth` 的 `crackRotation` 与 `storyprogress`；生成器与 retrofit prefab 未移植 |
-| `ruins_statue_mage` | 可生成 | 不能入栏 | `prefabs/statueruins.lua` |
-| `ruins_statue_mage_nogem` | 可生成 | 不能入栏 | `prefabs/statueruins.lua` |
-| `ruins_statue_head` | 可生成 | 不能入栏 | `prefabs/statueruins.lua` |
-| `ruins_statue_head_nogem` | 可生成 | 不能入栏 | `prefabs/statueruins.lua` |
-| `lichen` | 可生成 | 不能入栏 | `prefabs/lichen.lua` |
-| `reeds` | 可生成 | 不能入栏 | `prefabs/reeds.lua` |
-| `mast_malbatross` | 可生成 | 不能入栏 | `prefabs/mast.lua` |
-| `support_pillar` | 可生成 | 不能入栏 | `prefabs/support_pillar.lua`：敲打减加固层和石料、垮塌、锤毁掉落、寻路墙已接入；地震、施工、脚手架未移植 |
-| `shadow_forge` | 可生成 | 不能入栏 | `prefabs/shadow_forge.lua` |
-| `oasislake` | 可生成 | 不能入栏 | `prefabs/oasislake.lua` |
-| `beehive` | 可生成 | 不能入栏 | `prefabs/beehive.lua` |
-| `wasphive` | 可生成 | 不能入栏 | `prefabs/wasphive.lua` |
-| `chessjunk1`、`chessjunk2`、`chessjunk3` | 可生成 | 不能入栏 | `prefabs/chessjunk.lua` |
-| `chesspiece_malbatross_marble` | 可生成 | 不能入栏 | `prefabs/chesspieces.lua`（存档组名 `chesspiece_malbatross`；其他材质和其他雕像未接入） |
-| `archive_centipede_husk` | 可生成 | 不能入栏 | `prefabs/archive_centipede.lua`（仅残骸；活体 `archive_centipede` 未接入） |
 | `chester` | 可生成 | 不能入栏 | `prefabs/chester.lua` |
 | `hutch` | 可生成 | 不能入栏 | `prefabs/hutch.lua` |
 | `wormhole` | 可生成 | 不能入栏 | `prefabs/wormhole.lua` |
-| `flower` | 可生成 | 不能入栏 | `prefabs/flower.lua:plainfn`：随机 f1–f10／1% rose，无 planted 标记；已接入调试生成及保存恢复 |
-| `evergreen`、`evergreen_short`、`evergreen_normal`、`evergreen_tall` | 可生成 | 不能入栏 | `prefabs/evergreens.lua` normal build：保存名统一为 `evergreen`，四阶段生长，`CHOP` 砍伐、`DIG` 铲树桩；`c_save()` 保留站立树的 `lunarhailbuildup`（按阶段 2／3／4 限定 `workleft`，树桩和烧毁树移除）；松果为单独库存物品 |
-| `deciduoustree`、`deciduoustree_short`、`deciduoustree_normal`、`deciduoustree_tall` | 可生成 | 不能入栏 | `prefabs/deciduoustrees.lua` normal build：统一保存为 `deciduoustree`，三阶段循环生长，`CHOP` 砍伐、`DIG` 铲树桩；季节树叶与 `acorn` 掉落沿用正常树分支，无 `inventoryitem` |
-| `moon_tree`、`moon_tree_short`、`moon_tree_normal`、`moon_tree_tall` | 可生成 | 不能入栏 | `prefabs/moontree.lua`：世界实体，支持三阶段循环生长；各构造的保存名统一为 `moon_tree` |
-| `moonbutterfly_sapling` | 可生成 | 不能入栏 | `prefabs/planted_tree.lua`：`baby_moon_tree`，`timer` 到期生成 `moon_tree_short`；`moonbutterfly.lua:OnDeploy` 种下此实体并消耗一只月蛾 |
-| `flower_rose` | 可生成 | 不能入栏 | `prefabs/flower.lua:rosefn`：强制 rose、注册 DoRoseBounceAnim，运行时及保存名为 flower；已接入调试生成及保存恢复 |
+| `flower` | 可生成 | 不能入栏 | `prefabs/flower.lua` |
+| `flower_rose` | 可生成 | 不能入栏 | `prefabs/flower.lua` |
 | `flower_cave` | 可生成 | 不能入栏 | `prefabs/flower_cave.lua` |
 | `flower_cave_double` | 可生成 | 不能入栏 | `prefabs/flower_cave.lua` |
 | `flower_cave_triple` | 可生成 | 不能入栏 | `prefabs/flower_cave.lua` |
 | `grass` | 可生成 | 不能入栏 | `prefabs/grass.lua` |
-| `berrybush` | 可生成 | 不能入栏 | `prefabs/berrybush.lua` normal 分支：`PICK` 浆果、动态再生、冬季暂停、`DIG` 铲取与施肥移植；支持三款原版皮肤 |
-| `monkeytail` | 可生成 | 不能入栏 | `prefabs/monkeytail.lua`：`PICK` 芦苇、冬季暂停再生、`DIG` 挖取；移植后施肥恢复 5–7 次采摘额度 |
 | `sapling` | 可生成 | 不能入栏 | `prefabs/sapling.lua` |
 | `sapling_moon` | 可生成 | 不能入栏 | `prefabs/sapling.lua` |
-| `sanityrock`、`insanityrock` | 可生成 | 不能入栏 | `prefabs/nightmarerock.lua`：无 inventoryitem；项目已接入 `SGnightmarerock`（`raise` / `lower` / `conceal` / `reveal`）、障碍物与寻路墙随激活开关、inspectable 状态，以及 `sanity_raise` / `sanity_lower` 特效；静态布局 `default_pigking` 在猪王周围放置各 4 块，可由 `c_save()` 保存位置与实体 ID |
+| `sanityrock`、`insanityrock` | 可生成 | 不能入栏 | `prefabs/nightmarerock.lua`：无 inventoryitem；项目已接入 `SGnightmarerock`（`raise` / `lower` / `conceal` / `reveal`）、障碍物随激活开关，以及 `sanity_raise` / `sanity_lower` 特效；静态布局 `default_pigking` 在猪王周围放置各 4 块，可由 `c_save()` 保存位置与实体 ID |
 | `pond` | 可生成 | 不能入栏 | `prefabs/pond.lua` |
-| `marsh_plant` | 可生成 | 不能入栏 | `prefabs/marsh_plant.lua`：无 inventoryitem；项目已接入可燃、传播、检查和作祟（`MakeHauntableIgnite` 的点燃在源码中已注释） |
-| `pigking` | 可生成 | 不能入栏 | `prefabs/pigking.lua`：`trader`（tradable 的 `goldvalue` 换金块）、`SGpigking`（idle / cointoss / happy / unimpressed / sleep / wake）、`WatchWorldState("isnight")`、障碍物与地图图标；小游戏、作祟与 YOTP 外观未接入。`c_spawn` 不放置 `default_pigking` 布局；`c_save()` 保存身份与位置 |
-| `tumbleweed` | 可生成 | 不能入栏 | `prefabs/tumbleweed.lua`、`components/blowinwind.lua`、`components/worldwind.lua`：风向驱动滚动、`PICK` 触发 `startlongaction` 停止／重启、3 件加权战利品与 `break` 特效；未接入燃烧、音效和作祟，无 prefab 的战利品不掉落 |
-| `hotspring` | 可生成 | 不能入栏 | `prefabs/hotspring.lua`：heater（`HOTSPRING_HEAT` PASSIVE 45 / ACTIVE 90）、投入沐浴球后点亮的光源与 `bathbombable`；项目已接入这三条分支，以及蒸汽、水源、音效、月圆结晶、`MINE` 开采（6 次）、采空后随月相注满，和 `OnSave` 的四种状态与 `workleft` 存档；`bathingpool` 只有半径配置，泡澡（SOAKIN）未接入 |
-| `bathbomb` | 可生成 | 可 `c_give` | `prefabs/bathbomb.lua`：`bathbomb`、`fuel`（`MED_FUEL`）、可燃、堆叠 20、无 perishable；`BATHBOMB` 动作经 `bathbomb` 与 `bathbombable` 标签匹配，库存图标 `bathbomb.tex`（`inventoryimages1.xml`） |
 | `lava_pond` | 可生成 | 不能入栏 | `prefabs/lava_pond.lua`：有 heater，无 inventoryitem；项目已接入供热接口、外观、障碍和布局存档 |
 | `lava_pond_rock`、`lava_pond_rock2`～`lava_pond_rock7` | 可生成 | 不能入栏 | `prefabs/lava_pond.lua:makerock` 的 7 个实际 ID；无 inventoryitem，独立生成时可持久化，池的子焦岩不独立持久化 |
 | `pond_mos` | 可生成 | 不能入栏 | `prefabs/pond.lua` |
@@ -610,28 +462,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `rock2` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |
 | `rock_flintless` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |
 | `rock_flintless_med` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |
-| `cave_hole` | 可生成 | 不能入栏 | `prefabs/cave_hole.lua` |
-| `pillar_ruins` | 可生成 | 不能入栏 | `prefabs/pillar.lua` |
-| `pillar_cave` | 可生成 | 不能入栏 | `prefabs/pillar.lua` |
-| `pillar_cave_flintless` | 可生成 | 不能入栏 | `prefabs/pillar.lua` |
-| `pillar_cave_rock` | 可生成 | 不能入栏 | `prefabs/pillar.lua` |
-| `pillar_algae` | 可生成 | 不能入栏 | `prefabs/pillar.lua` |
-| `pillar_atrium` | 可生成 | 不能入栏 | `prefabs/atrium_pillar.lua` |
-| `archive_pillar` | 可生成 | 不能入栏 | `prefabs/archive_pillar.lua` |
-| `moon_fissure` | 可生成 | 不能入栏 | `prefabs/moon_fissure.lua` |
-| `moon_fissure_fx` | 可生成 | 不能入栏 | `prefabs/moon_fissure.lua` |
-| `watertree_pillar` | 可生成 | 不能入栏 | `prefabs/watertree_pillar.lua` |
-| `oceantree` | 可生成 | 不能入栏 | `prefabs/oceantree.lua` |
-| `oceantree_pillar` | 可生成 | 不能入栏 | `prefabs/oceantree_pillar.lua` |
-| `oceantree_pillar_ripples` | 可生成（不入档） | 不能入栏 | `prefabs/oceantree_pillar.lua` |
-| `oceantree_pillar_roots` | 可生成（不入档） | 不能入栏 | `prefabs/oceantree_pillar.lua` |
-| `oceantree_pillar_leaves` | 可生成（不入档） | 不能入栏 | `prefabs/oceantree_pillar.lua` |
-| `oceanvine` | 可生成 | 不能入栏 | `prefabs/oceanvine.lua` |
-| `oceanvine_deco` | 可生成 | 不能入栏 | `prefabs/oceanvine_deco.lua` |
-| `vault_pillar` | 可生成 | 不能入栏 | `prefabs/vault_pillar.lua` |
-| `monkeypillar` | 可生成 | 不能入栏 | `prefabs/monkeypillar.lua` |
 | `rock_flintless_low` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |
-| `moonglass_rock` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |
 | `farm_plow` | 可生成 | 不能入栏 | `prefabs/farm_plow.lua` |
 | `farm_soil` | 可生成 | 不能入栏 | `prefabs/farm_soil.lua` |
 | `farm_soil_debris` | 可生成 | 不能入栏 | `prefabs/farm_soil_debris.lua` |
@@ -666,14 +497,12 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 | prefab / 场景 | 静态源码结论 | 源码位置 |
 | --- | --- | --- |
 | `wall_stone` 与 `wall_stone_item` 等墙 | 建成墙只能生成；墙物品可生成、可入栏。原版 c_spawn("wall_stone_item") 生成墙物品。 | `prefabs/walls.lua:218`（物品组件）、`:377`、`:378`（两个注册项） |
-| `berrybush` 与 `dug_berrybush` | 前者是世界植物，仅可生成；后者由 plantables.lua 添加 inventoryitem，两种命令均可用。健康植株可铲取移植，缺肥／枯萎时铲取只掉两根树枝；普通浆果丛的三款源皮肤在两种形态间映射。 | `prefabs/berrybush.lua:dig_up_common`、`prefabs/plantables.lua:121` |
-| `monkeytail` 与 `dug_monkeytail` | 前者是世界植物，仅可生成；后者由 plantables.lua 添加 inventoryitem，两种命令均可用，可栽种回猴尾草。 | `prefabs/monkeytail.lua:156`、`prefabs/plantables.lua:93`、`:174` |
 | `farm_plow` 与 `farm_plow_item` | 前者是部署后的工作机器，不能入栏；后者是打包物品，支持两种命令。 | `prefabs/farm_plow.lua:309`、`:362`、`:363` |
 | `bernie_inactive`、`bernie_active`、`bernie_big` | inactive 可生成与入栏；active 的 OnPickup 转换为 inactive 并交给玩家；big 没有 inventoryitem。 | `prefabs/bernie_inactive.lua:272`、`prefabs/bernie_active.lua:22`、`:75`、`:158`、`prefabs/bernie_big.lua` |
 | `backpack` | 有 inventoryitem，但 cangoincontainer=false；不能放普通格，GiveItem 可能放鼠标持有位置，取决于库存状态。 | `prefabs/backpack.lua:268`、`:269`；`components/inventory.lua:1177` |
 | `phonograph` 与 `record` | 留声机虽然外观类似建筑，实际有 inventoryitem；两者均支持生成与入栏。record 的源文件名是 records.lua。 | `prefabs/phonograph.lua:190`；`prefabs/records.lua:98`、`:114` |
 | `lantern` | 提灯实际 prefab ID 是 lantern，源文件名是 mininglantern.lua。 | `prefabs/mininglantern.lua:259`、`:302` |
-| `shadow_thrall_parasitehat` | NPC 专用实体，有共用帽子组件不等于可作为普通玩家帽子导入；保留项目排除规则。 | `prefabs/hats.lua:5786`；[item-art](../packages/prefab/docs/item-art.md) |
+| `shadow_thrall_parasitehat` | NPC 专用实体，有共用帽子组件不等于可作为普通玩家帽子导入；保留项目排除规则。 | `prefabs/hats.lua:5786`；[AGENTS.md](../AGENTS.md) |
 
 ## 原版 Lua 与当前项目
 
@@ -681,77 +510,11 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 
 | 项目范围 | 当前依据 / 差异 |
 | --- | --- |
-| c_spawn 支持的 ID | [src/prefabDefinitions.ts](../src/prefabDefinitions.ts) 的 debugSpawnIds；各 prefab 的命令说明见 [prefab README](../packages/prefab/README.md)。 |
+| c_spawn 支持的 ID | [src/prefabDefinitions.ts](../src/prefabDefinitions.ts) 的 debugSpawnIds；[README 调试命令](../README.md#调试命令debugcommand) 列出支持对象。 |
 | c_give 支持的 ID | [src/inventoryItems.ts](../src/inventoryItems.ts) 的 INVENTORY_ITEM_SPECS；命令通过物品定义校验，并由库存系统添加。 |
 | 参数 | 项目支持 c_spawn("prefab_id") 和 c_give("item_id", count)，不支持原版的 dontselect，也未接入 c_spawn 的数量参数。 |
 | 墙物品的 c_spawn | 项目 wall_*_item 别名生成建成墙，与原版生成墙物品不同。 |
 | 背包入栏 | 项目将背包作为普通库存物品，每个占一格；原版的 cangoincontainer=false 不适用于当前项目库存模型。 |
 | torch 等普通物品 | 原版两种命令都可用；项目的 torch 已支持 c_give 与 c_spawn，其他普通物品的 c_spawn 仍需单独出现在 debugSpawnIds 中。 |
 
-此表记录源码调查及对应的项目实现说明；当前命令支持范围以注册表和 [prefab README](../packages/prefab/README.md) 为准。
-
-2026-10-14 补充石果灌木：`prefabs/rock_avocado_bush.lua` 注册世界实体 `rock_avocado_bush`（无 inventoryitem，只支持 `c_spawn`）；`prefabs/plantables.lua` 的 `name = "rock_avocado_bush"` 经共享构造注册 `dug_rock_avocado_bush`，带 inventoryitem 与 stackable，可 `c_spawn` / `c_give`；`prefabs/rock_avocado_fruit.lua` 注册硬壳 `rock_avocado_fruit`，库存实际图名为 `rock_avocado_fruit_rockhard`，同样支持两种命令。支持灌木采摘、四阶段生长、移植与施肥，以及硬壳果实的库存／地面形态。
-
-2026-10-14 补充火药：`prefabs/gunpowder.lua` 注册 `gunpowder`，带 inventoryitem 与 stackable，可 `c_spawn` / `c_give`；`explode_small` 是其爆炸特效 prefab，无 inventoryitem，不作为独立命令目标。火药 `MakeSmallBurnable(3 + math.random() * 3)` 且 `SetOnBurntFn(nil)`，烧尽由 `burnable.lua:DoneBurning` 调用 `explosive:OnBurnt()`，范围 3 DST 单位内对 `workable` 执行 `WorkedBy(10 * 叠数)`（背包物品最多处理 20 件，按各自叠数放大）、点燃无 `fueled` 的 `burnable` 并推送 `explosion`；硬壳石果因此被整堆开采，超出上限而幸存的石果由 `OnExplosion_rock_avocado_fruit_full` 的 `LaunchAt` 弹开。战斗伤害、码头伤害、`explosiveresist` 和屏幕闪动尚未实现。
-
-2026-10-14 补充木栅栏：`prefabs/fence.lua` 注册世界实体 `fence`（无 inventoryitem，只支持 `c_spawn`）和部署物 `fence_item`（`stackable` `STACK_SIZE_MEDITEM`、`inventoryitem`、`deployable` `DEPLOYMODE.WALL`，可 `c_spawn` / `c_give`）。与项目的 `wall_*_item` 别名不同，`c_spawn("fence_item")` 生成地面物品而不是建成栅栏，建成栅栏用 `c_spawn("fence")`。同文件还有 `fence_gate`、`fence_gate_item`、`quagmire_park_gate` 和 `fence_junk`，`fence_electric*` 与 `fence_rotator` 在其他文件，均不在当前范围内。
-
-2026-10-14 补充开壳与石果芽：同一 `prefabs/rock_avocado_fruit.lua` 注册 `rock_avocado_fruit_ripe`、`rock_avocado_fruit_ripe_cooked`、`rock_avocado_fruit_sprout`，均带 inventoryitem 与 stackable，可 `c_spawn` / `c_give`；世界幼苗 `rock_avocado_fruit_sprout_sapling` 没有 inventoryitem，只可 `c_spawn`。硬壳果实的 `workable` 为 `MINE`，普通命中开 1 个，按单果 65% 熟果 / 1% 芽 / 34% 石头抽签；芽部署后生成世界幼苗，`timer.grow` 为 `5 * day_time = 1500` 秒，`seed_growth` 结束生成原生 `rock_avocado_bush`。`timer` 保存正在等待的计时器，破土动画与烧毁进度无自定义存档。命令、剩余石果数量、产物、工具耐久、幼苗身份／位置与剩余生长时间均纳入保存／恢复验证。
-
-2026-10-16 补充 `marblebean`、`marblebean_sapling`、`marbleshrub`：`prefabs/marblebean.lua` 的种子带 inventoryitem、stackable（`STACK_SIZE_SMALLITEM`）和 `deployable`（PLANT），可 `c_spawn` / `c_give`；`prefabs/planted_tree.lua` 的 `marblebean_sapling` 与 `prefabs/marbleshrub.lua` 的 `marbleshrub`、`marbleshrub_short`、`marbleshrub_normal`、`marbleshrub_tall` 没有 inventoryitem，只可 `c_spawn`（后三者只改变起始阶段，实例 prefab 仍是 `marbleshrub`）。树苗 `workable` 为 `DIG`（铲子），灌木为 `MINE`（镐）。命令、树苗剩余生长时间、灌木阶段 / 剩余时间 / 外形 / 明度和开采掉落均纳入保存 / 恢复验证。
-
-2026-10-16 补充 `pighead`：`prefabs/stickheads.lua` 的 `pighead` / `mermhead` 同一构造函数，没有 inventoryitem，只可 `c_spawn`（本项目目前只移植 `pighead`）。`workable` 为 `HAMMER`（3 次），`MakeSmallBurnable(inst, nil, nil, true)` 可点燃，`DeconstructRecipe("pighead", 4 猪皮 + 4 树枝)` 作为 `lootdropper` 的配方掉落。命令、烧毁标记与位置纳入保存 / 恢复验证。
-
-2026-10-16 补充 `mermhead` 与 `pondfish`：`mermhead` 与 `pighead` 同属 `prefabs/stickheads.lua`，只可 `c_spawn`；`DeconstructRecipe("mermhead", 1 pondfish + 4 spoiled_food + 4 twigs)` 提供锤子掉落。`prefabs/pondfish.lua` 的 `pondfish` 带 inventoryitem（无 stackable），可 `c_spawn` / `c_give`。
-
-2026-10-16 补充 `fishingrod` 与池塘钓鱼：`prefabs/fishingrod.lua` 的 `fishingrod` 带 inventoryitem、equippable、finiteuses（`FISHINGROD_USES` = 9）、weapon 和 `fishingrod` 组件，可 `c_spawn` / `c_give`，有 `fishingrod_block`、`fishingrod_curl`、`fishingrod_sword` 三个皮肤。`prefabs/pond.lua` 的 `pond` 挂 `fishable`（`FISH_RESPAWN_TIME` = 160 秒），`pond_mos` / `pond_cave` 不在当前范围。`fishable` 保存 `{ fish = fishleft }`（仅当少于 10 条），`fishingrod` 本身不保存状态，读档后不在钓鱼状态。`SGwilson.lua` 的 `fishing_pre`、`fishing`、`fishing_nibble`、`fishing_strain`、`catchfish`、`loserod`、`fishing_pst` 与 `fishingcancel` 事件已移植；`REEL` 是即时动作，由控制器直接调用鱼竿组件。命令、鱼数、鱼竿耐久与皮肤纳入保存 / 恢复验证。
-
-2026-10-17 补充 `prefabs/archive_props.lua` 的静态部分：该文件注册 13 个世界 prefab，均无 inventoryitem，只可 `c_spawn`，没有 `c_give`。当前移植 `archive_moon_statue`、`archive_rune_statue`、`archive_portal`、`archive_switch_base`、`archive_switch_pad`、`archive_ambient_sfx`、`rubble1`、`rubble2`。月亮雕像（`statuefn`）带 `workable`（`MINE`，`TUNING.MARBLEPILLAR_MINE` = 10 次）和 `archive_statues` 掉落表（`thulecite` 与 `moonrocknugget` 必掉，另有 5% 再掉一个 `moonrocknugget`），完成时生成 `collapse_small`（`rock` 材质：`destroy_smoke` 加 `wilson/rock_break`）并移除；`workable` 不保存进度（`savestate = false`），存档只写 `anim`（`math.random(4)`）。符文雕像（`runefn`）无 `workable`，`anim` 为 `math.random(3)`，`inspectable.getstatus` 首次检查时按模块级 `_storyprogress` 分配 `LINE_1`～`LINE_5` 并保存 `storyprogress`，读档后计数取已有最大值。传送门与开关底座／踏板用 `ANIM_ORIENTATION.OnGround` 与 `LAYER_BACKGROUND`，传送门另挂 `DECOR | NOCLICK` 的 `archive_portal_base` 阴影子实体并 `SetEightFaced`。`archive_switch_pad` 是 `persists = false`，`rubble1` / `rubble2` 是下一帧自我移除的世界生成物件，`c_spawn` 生成的空实体在下一游戏帧移除，`c_save()` 不导出。2026-11-06：这些 prefab 已从 `ArchivePropsManager` 迁到 `archivePropsPrefabs` 并由全局 `PrefabEntityManager` 注册，传送门阴影改为不入档子实体 `archive_portal_shadow`。未移植：`archive_security_desk`、`archive_security_pulse`（及 `_sfx`）、`archive_security_waypoint`、`archive_switch`，以及它们依赖的 `archivemanager`、`childspawner`、`follower`、`grottowarmanager` 和 `archive_securitypulsebrain`；因此传送门的 `POWEROFF` 检查文本、`ms_register_vault_lobby_exit_target` 事件、开关底座朝向最近 `archive_switch` 的旋转、`arhivepoweron/off` 响应、环境声以及 `MakeHauntableWork` 都未接入，`inspectable` 目前只在符文雕像实例上以 `getstatus` / `descriptionfn` 暴露源逻辑（项目尚无 Examine 动作）。命令、月亮雕像开采掉落、符文故事进度、传送门与底座位置纳入保存／恢复验证。
-
-2026-10-17 补充死亡流程的骷髅与幽灵（`stategraphs/SGwilson.lua` death 的 `animover`、`prefabs/skeleton.lua`、`prefabs/player_common_extensions.lua` 的 `SpawnDeathProduct` / `CommonPlayerDeath` / `OnMakePlayerGhost`、`stategraphs/SGwilsonghost.lua`）。`skeleton_player` 只可 `c_spawn`，没有 `c_give`；移植其带 `playerskeleton` 标签、`MakeSmallObstaclePhysics(.25)`、`workable`（`HAMMER`，`TUNING.SKELETON_WORK` = 3 次）、`skeleton_player` 掉落表（两个 `boneshard`，必掉）、完成时 `collapse_small`（`rock` 材质）并移除的部分；`anim` 为 `math.random(1, 6)`（`idle1`～`idle6`），存档写 `anim`、`char`、`playername`、`userid`、`pkname`、`cause`（`SetSkeletonDescription` 把死因转小写，被玩家击杀时不存）。2026-10-17 追加 `skeleton`、`skeleton_notplayer`、`skeleton_notplayer_1`、`skeleton_notplayer_2`：同样可 `c_spawn`、无 `c_give`，`anim` 取 `common_fn` 的 `animnum_min..animnum_max`（`skeleton` 1～6，`skeleton_notplayer` 7～8，`_1` 固定 7，`_2` 固定 8），掉落表 `skeleton`（两个 `boneshard` 必掉，`scrapbook_page` 10%），存档只写 `anim`。未移植：`Decay` / `skeletonspawntime` 的 `age`、`playeravatardata`、`shallow_grave` 与 `ms_skeletonspawn`。生命降到 0 时 `death` 状态在 `animover` 向玩家推送 `makeplayerghost { skeleton = IsPassableAtPoint }`（`turfMap` 非海洋、非 `INVALID`），`OnMakePlayerGhost` 生成骷髅与 `die_fx`（`fx.lua`：`die` 构建、`small`，`dontstarve/common/deathpoof`，棕色 `tint`），换用 `ghost` bank 与 `ghost_waxwell_build`，进入 `SGwilsonghost`（`appear` → `idle`，`run` 沿用 `idle` 循环，`hit` 由 `attacked` 触发，`ghost_howl` 两层并发），加 `playerghost` 标签、`GHOST_LIGHT_OVERRIDE` = .5 与 `(180, 195, 225)/255`、强度 .6、半径 .5、衰减 .6 的光源，`MakeGhostPhysics`（只与地面碰撞，穿过障碍），并按 `CommonPlayerDeath` 移除 `slipperyfeet`、设无敌且不可治疗、理智 50%、饥饿 2/3，生命设为 `RESURRECT_HEALTH` = 50，`player_classified:SetGhostMode` 对应 `playerGhostMode`（驱动 `ghost_cc` 色彩立方体）。存档在 `players.local.ghost` 写 `is_ghost`，读档按 `loading` 恢复：不生成骷髅和 `die_fx`、跳过 `appear`、保留已保存的数值。幽灵无任何 action handler，不能跳跃、合成、表情和使用物品；`haunt`、`dissipate`、`talk`、`remoteresurrect`、`migrate`、`rewindtime` 状态、复活、死亡公告和 `playercorpse` 分支未接入。素材 `skeletons.zip`、`die.zip`、`ghost_waxwell_build.zip`、`player_ghost_withhat.zip` 与 `common.fsb-187.wav`、`ghost.fsb-12..19.wav` 已按 FEV（`common/deathpoof` sounddef 476、`ghost/ghost_howl` sounddef 1889 / 1891）核对。命令、骷髅敲碎掉落、保存／恢复与死亡转幽灵纳入验证（`packages/prefab/tests/skeleton.test.ts`、`tests/browser/player_ghost.spec.ts`）。
-
-
-2026-10-17 补充 `cave_entrance`、`cave_entrance_open`：`prefabs/cave_entrance.lua` 的两个世界实体没有 inventoryitem，只可 `c_spawn`。封闭入口使用 `anim/cave_entrance.zip`（`idle_closed` / `med` / `low`），`workable` 为 `MINE`（`TUNING.ROCKS_MINE` = 6），完成后播放 `rock_break` 音效，掉落 `rocks`×2、`flint`×3，并在同一位置生成 `cave_entrance_open`（`no_access` 循环、`LAYER_BACKGROUND`、小地图 `cave_open.png`）。`cave_entrance_open` 带 `worldmigrator`（`packages/componets/src/worldmigrator.ts`，目的地 `Caves`，`migration_available` 切到 `open`、`migration_unavailable` 切到 `no_access`、`migration_full` 切到 `over_capacity`，`migrator` 标签随 ACTIVE），左键 `MIGRATE`（`packages/stategraphs/src/migrate.ts`，SGwilson `migrate` 状态）经场景注入的 `shard.migratePlayer` 重载页面到同目录的 `Caves.json`；迁移时地表存档、玩家物品与状态、计时器及 `childspawner`（蝙蝠）暂未处理，`cave_entrance_ruins` 未实现。命令、开采、掉落与保存 / 恢复由 `packages/prefab/tests/cave_entrance.test.ts` 验证。
-
-
-2026-10-17 补充 `firestaff`：`prefabs/staff.lua` 的 `red()`（tags `firestaff`、`weapon`、`rangedweapon`、`rangedlighter`，`FIRESTAFF_USES` = 20，`weapon:SetRange(8, 10)`，投射物 `fire_projectile`），可 `c_give` / `c_spawn`。右键可燃物触发 `ACTIONS.ATTACK`（`RANGEDLIGHT`，文案“点燃”），`SGwilson` 的 `attack` 状态使用 `projectiledelay`（1 帧）并在 `onupdate` 中发射；命中后 `onattack_red` 点燃 / 加燃料 / 解冻 / 唤醒目标并扣 `SANITY_SUPERTINY`。声音 `attack_firestaff`（sounddef 624 → `sfx.fsb-1261..1264`）、`fireball_explo`（sounddef 625 → `sfx.fsb-1260`）与 `fire_fail_fx` 的 `fireOut` 已核对。`c_save()` 保留物品身份、耐久和皮肤。`controlled_burner` 标签、`onhauntred` 作祟和 `firepen` 未接入。
-
-
-2026-10-17 Wortox 灵魂跳跃 / 回声：核对 `prefabs/wortox.lua` 的 `GetPointSpecialActions`、`CanBlinkTo`、`TryToPortalHop`、`FinishPortalHop`、`OnSave/OnLoad`，`actions.lua` 的 BLINK 与 `stategraphs/SGwilson.lua` 三个 portal_jump 状态。按项目要求跳过库存灵魂数量判定，其余基础两跳／5 秒规则保留，未启用技能树。`prefabs/wortox_portal_fx.lua` 的 `wortox_portal_jumpin_fx` 和 `wortox_portal_jumpout_fx` 可 `c_spawn`，没有 inventoryitem，不能 `c_give`；bank `wilson`、build `wortox_portal`、对应同名去掉 `_fx` 的动画，FinalOffset 3，animover 后 2 帧移除，persists=false。两个特效均不入档，回声计数与玩家落点通过 `c_save()` 保存并重载。代表性覆盖见 `packages/prefab/tests/wortox.test.ts` 与 `tests/browser/wortox_soulhop.spec.ts`。
-
-2026-10-17 补充 `cave_exit`：`prefabs/cave_exit.lua` 是没有 inventoryitem 的世界实体，只可 `c_spawn`。使用 `anim/cave_exit.zip`（`cave_stairs` bank、`cave_exit` build，两张 atlas，初始 `open` 循环；`no_access` / `over_capacity` 由 `worldmigrator` 事件触发；2026-11-06 起由 `caveExitPrefabs` 注册到全局 `PrefabEntityManager`，三个迁移事件均已接入），`MakeObstaclePhysics(inst, 2)`，小地图 `cave_open2.png`。存档只保留 ID 与位置；导入器接受原版 `worldmigrator` 的 `id/auto/linkedWorld/receivedPortal` 但不保存。`packages/prefab/tests/cave_exit.test.ts` 验证渲染、障碍物理与保存 / 恢复。 2026-10-21 补充：`cave_exit` 带 `worldmigrator`（目的地 `Master`，`open` / `no_access` / `over_capacity` 随迁移事件切换），左键 `MIGRATE` 经场景注入的 `shard.migratePlayer` 重载到同目录的 `Master.json`；sprite 改由 `ResidentSprite` 随 tickingarea 加载。
-
-2026-10-17 补充 `mushtree_moon`、`mushtree_medium`（及 `_stump`）：`prefabs/mushtree.lua` / `mushtree_moon.lua` 的世界实体，没有 inventoryitem，只可 `c_spawn`。月亮树使用 `anim/mushroom_tree_tall.zip`（bank `mushroom_tree`）与 `mutatedmushroom_tree_build.zip`，红蘑菇树使用 `mushroom_tree_med.zip`（bank `mushroom_tree_med`，开花 build 为 `mushroom_tree_med_bloom.zip`）；`swap_acidglob*` 符号隐藏。`MakeObstaclePhysics(inst, .25)`、本地光 `.8 / .5`、随机明暗（`SetMultColour`）、`workable` 为 `CHOP`（月亮 `MUSHTREE_CHOPS_TALL` = 15，红蘑菇 `MUSHTREE_CHOPS_MEDIUM` = 10），完成后 `makestump`（`DIG` 1 次，掘出 `log`，30 天后腐烂）。红蘑菇树的 `growable` 为 `growonly` + `loopstages`（`Growable.growonly` 与 Lua `DoGrowth` 一致：只运行 `growfn`，14 帧后由预制体 `SetStage`），夏季随机延迟后切换到 bloom build，存档保留 `treestate`。音效：`use_axe_mushroom`（sfx 1253–1255）、`treefall`（等同 FEV `treeFall`）、`cave/mushtree_tall_grow_1..3` 与 `_shrink`（together 291–305），均由 `-i` 导出并与源目录已有 WAV 字节一致。`moon_cap` 尚无地面物品，掉落时跳过（同月亮树的做法）；`periodicspawner` 孢子、`acidinfusible`、`plantregrowth`、`simplemagicgrower` 暂未移植。命令、砍伐 / 掘桩 / 开花与保存 / 恢复由 `packages/prefab/tests/mushtree.test.ts` 验证。
-
-2026-10-17 补充月亮洞穴水池：`prefabs/grotto_pool_big.lua`、`grotto_pool_small.lua`、`grotto_pool_moonglass.lua` 和 `grotto_waterfall_small.lua` 共 8 个世界 prefab，只可 `c_spawn`（无 inventoryitem）：`grotto_pool_big`、`grotto_pool_small`、`grotto_moonglass_1/3/4`、`grotto_waterfall_big`、`grotto_waterfall_small1/2`。池面用 `anim/moonglasspool_tile.zip`（bank/build `moonglasspool_tile`，`idle` / `smallpool_idle`），OnGround、LAYER_BACKGROUND、排序 3；雾气 FX 为 `anim/moonglass_bigwaterfall_steam.zip`（`steam_big` / `steam_small1|2`，LightOverride .5）；瀑布和玻璃为 `anim/moonglass_bigwaterfall.zip`，起始帧随机。每个池带 `Light`、`MakeObstaclePhysics`（TUNING.GROTTO_POOL_BIG_RADIUS 5.5 / SMALL 2）、`watersource` 标签和小地图图标 `grotto_pool_big.png` / `grotto_pool_small.png`，`DoTaskInTime(0)` 按 `prefab_layout` 生成缺失的子物件（读档时先按保存的 ID 与索引接回）；移除池会按相反顺序移除子物件。可开采的玻璃和小瀑布 `MINE` 6 次（`workable.savestate = true`），完成时播放 `rock_break_fx` 的 `rock_break` 声，按 `moonglass_prop`（1、1、.5）在挖掘者脚下掉 `moonglass`（`grotto_waterfall_small.lua` 定义了 `smallfalls`，但两种小瀑布实际都用 `moonglass_prop`），随后 `*_mined` 循环并去掉碰撞半径、加 `NOCLICK`；`iscavefullmoon` 每次变化有 10% 概率恢复（`halloween_moonpuff`，`moon_tea_fx.zip` 的 `fx_moon_tea/puff`，FinalOffset 3，`fireAddFuel` 声）。当前仍用地表的月相与昼夜判断洞穴满月，没有独立的洞穴时钟。`grottowaterfallsoundcontroller.lua` 对应的 `grotto/common/waterfall_LP`（grotto.fev：sounddef 41 + 99，`grotto_sfx` 提取索引 557 和 545–556）由世界声音调度（`SoundPresentationScheduler.registerWaterfallPool`，水池在第 0 帧注册）按最近 3 个池（40 单位内）分配循环音源并淡入淡出。`moonglass` 物品（`c_give("moonglass", n)`，`anim/moonglass.zip` 的 `f1`，堆叠 40）作为战利品加入地面物品目录；随机 `f1`～`f3` 姿态、食用和 `moonglass_charged` 暂未接入。动画侧：`findImage` 现在让超出 build 最后一帧的索引循环（`moonglasspool_tile` 用 34 帧贴图跑 140 帧动画）。`packages/prefab/tests/grotto_pool.test.ts` 覆盖生成、子物件、开采掉落、`c_save()` 保存／恢复和 Caves 存档解析。
-
-2026-10-17 补充 `mushtree_tall`、`blue_mushroom`：`mushtree_tall` 与 `mushtree_medium` 同属 `prefabs/mushtree.lua`，使用 `mushroom_tree_tall.zip`（bank `mushroom_tree`，开花 build 为 `mushroom_tree_tall_bloom.zip`）、小地图 `mushroom_tree.png`、`MUSHTREE_CHOPS_TALL` = 15、掉落 `log`×2 与 `blue_cap`、冬季开花、带 `webbable` 标签；`WatchWorldState("is"..season)` 只通知树自己的季节（进入时开花，离开时恢复）。`blue_mushroom` 来自 `prefabs/mushrooms.lua`：`mushrooms.zip`（bank/build `mushrooms`），`pickable` 无定时再生（`regrowTime` 为空），采后 `rain = 10 + math.random(10)`，每 `SEG_TIME` 周期在下雨时减 1，归零时 `Regen`；`open_time = night`，进入夜晚后 3–9 秒播放 `open_inground` → `open_blue` → `blue` 并允许采摘，离开夜晚后 `close_blue` → `inground`；`workable` 为 `DIG`（已采 1 个、未采 2 个 `blue_cap`）、`MakeSmallBurnable` / `MakeSmallPropagator`。音效 `mushroom_up` / `mushroom_down`（common 224–226 / 221–223）已用 `-i` 导出并与源 WAV 字节一致。项目尚无独立的洞穴时钟，"洞穴夜晚"取世界时钟的夜晚；`AddToRegrowthManager`、`hauntable` 与 `transformer`（Lua 中已注释）未移植。`packages/prefab/tests/mushroomPlant.test.ts`、`mushtree.test.ts` 验证命令、采摘 / 掘取 / 再生 / 开花与保存 / 恢复。
-
-
-2026-10-18 岩石实例化与开采：核对 `prefabs/rocks.lua`、`cavein_boulder.lua`、`moonrockseed.lua`、`components/workable.lua`、`actions.lua` 的 MINE、`SGwilson.lua` 的 mine_start/mine 和 `simutil.lua:ErodeAway`。八种矿石均接入统一的 `MINE` 工具动作；`rock_moon`（`rock7.zip`，bank `rock5`）与 `rock_moon_shell`（`moonrock_shell.zip`）需 6 次，按剩余工作量切换 full/med/low；`cavein_boulder`（bank `cavein_boulder`，build `swap_cavein_boulder`）需 3 次，保持 idle 外形，raised 时禁用 workable。按源表分别掉落 rocks/flint/moonrocknugget；落石使用自己的 rocks/rocks/.4 rocks/.1 flint 表，formed 且玩家处于 working 状态时按 LaunchAt 向玩家抛出。月岩壳先掉矿物，workfinished 再同步生成一个预载的 `moonrockseed`，加 NOCLICK，播放 break，2 秒后侵蚀 1 秒再移除；壳立即停止入档，任务由 ComponentTimer 和游戏时间调度器持有，移除实体取消任务。`moonrockseed` 仍仅显示 `moonrock_seed.zip` 的 idle 静态美术，保留 irreplaceable/nonpotatable/celestial_station，不添加开采或其他交互。所有存活矿石的 workable 均不保存进度，落石保留外形编号 1–8 与 raised/formed；搬运和组合落石不在此次开采范围。`c_spawn("cavein_boulder")`、`c_spawn("rock_moon")`、`c_spawn("rock_moon_shell")`、`c_spawn("moonrockseed")` 的 ID 和无额外参数的语法不变，未开放重物／宝球的 c_give。共享 archive sprite 的 InstancedMesh 保留各实体明暗、拾取和侵蚀状态。`rockArt.test.ts`、`rockMining.test.ts`、`pickaxe.test.ts`、`rock-sprite.spec.ts`、`rock-mining.spec.ts` 验证资源、开采提交／取消、掉落、壳移除、实例侵蚀和 c_save 导出／重载后的宝球及矿物；资源由 `import-rocks.py --check` 校验原路径与字节。
-
-2026-10-18 补充 `cave_fern`、`cave_fern_withered`：`prefabs/cave_fern.lua` / `cave_fern_withered.lua` 是没有 inventoryitem 的世界实体，只可 `c_spawn`，没有 `c_give`。bank `ferns`，动画来自 `anim/cave_ferns.zip`，build 分别为 `cave_ferns` 和 `cave_ferns_withered_build`（`anim/cave_ferns_withered_build.zip`）；生成时从 `f1`～`f10` 随机选姿态，OnSave/OnLoad 以 `data.anim` 保存。`pickable` 为 `SetUp("foliage" / "cutgrass", 10)`，`quickpick = true`、`remove_when_picked = true`，`picksound` `dontstarve/wilson/pickup_plants`（`dontstarve.fev` sounddef 83 → wilson file_index 66，vgmstream `-s 67`）；没有 `workable`，铲子不能挖。`MakeSmallBurnable` + `MakeSmallPropagator`，烧毁留灰烬。存档保留 ID、位置和姿态（`components.variant.anim`），采摘后不再保存；导入器 `ENTITIES`（`scripts/saveconvert/dst-region-entities.py`）已接受两者。
-
-2026-10-18 补充 `houndbone`：`prefabs/houndbone.lua` 的世界实体没有 inventoryitem，只可 `c_spawn`，没有 `c_give`。bank `houndbase`、build `hound_base`（`anim/hound_base.zip`），带 `bone` 标签；`math.random(#names)` 选 `piece1`～`piece3`，OnSave 写 `bonetype`（旧存档的 `anim` 字段不再写出）。`workable` 为 `HAMMER`、1 次，`onhammered` 调 `DropLoot`：共享表 `houndbone` 必掉 `boneshard`，`bonetype == 3` 时另加 `AddChanceLoot("houndstooth", .5)`，再播放 `collapse_small`（`rock` 材质）并移除。`lootdropper` 补充 `AddChanceLoot` / `ClearChanceLoot`。无物理体、无燃烧。存档保留 ID、位置与 `bonetype`；导入器 `ENTITIES`（`scripts/saveconvert/dst-region-entities.py`）已接受。
-
-2026-10-18 补充 `flower_cave`、`flower_cave_double`、`flower_cave_triple`、`lightflier_flower` 的区域导入：这些 prefab 已有 `c_spawn` / 存档支持，命令与支持 ID 不变；导入器新增的转换函数按 `OnSave` 的 `light_state`、`plantname`、`pickable.picked/time`、`timer` 与 `childspawner` 转为 `bulbPlant` / `lightflierFlower` 组件。
-
-2026-10-18 补充 `red_mushroom`、`green_mushroom`：与 `blue_mushroom` 同属 `prefabs/mushrooms.lua` 的 `mushcommonfn(data)`，仅 `animname` / `pickloot` / `open_time` 不同——红：`red` / `red_cap` / `day`，绿：`green` / `green_cap` / `dusk`。共用 `mushrooms.zip`（bank/build `mushrooms`）、`mushroom_up` / `mushroom_down` 音效、采后下雨再生、`DIG` 与燃烧，沿用 `MushroomPlant` 行为类并改由数据表选择；管理器 `spawn` 接收 prefab ID，`exportRecords` 保存各自的 `prefabId`。未移植 `hauntable`（`OnHauntMush` 换色）、`transformer`（Lua 中已注释）与 `AddToRegrowthManager`。`packages/prefab/tests/mushroomPlant.test.ts` 验证红蘑菇白天可采、绿蘑菇黄昏后可采、各自产出对应帽并在保存记录中保留 prefab ID。
-
-2026-10-26 补充 `cactus`、`oasis_cactus`：`prefabs/cactus.lua` 的 `MakeCactus(name)` 是没有 inventoryitem 的世界实体，只可 `c_spawn`，没有 `c_give`；bank/build 与 prefab 同名（`anim/cactus.zip`、`anim/oasis_cactus.zip`），小地图 `cactus.png` / `oasis_cactus.png`，`MakeObstaclePhysics(inst, .3)`。`pickable:SetUp("cactus_meat", CACTUS_REGROW_TIME)`（4 游戏日），不是 quickpick，没有 `workable`；`onpickedfn` 对没有装备 `bramble_resistant`、也不是 `shadowminion` 的采摘者执行 `combat:GetAttacked(inst, CACTUS_DAMAGE)`（6）并推送 `thorns`，夏季长出的花（`has_flower`，不存档，读档时按季节决定）另外 `GiveItem` 一个 `cactus_flower`。`MakeLargeBurnable` + `MakeMediumPropagator`；没有 `MakeNoGrowInWinter`。存档只有 `pickable` 状态；导入器 `ENTITIES`（`scripts/saveconvert/dst-region-entities.py`）已接受两者。
-
-2026-11-01：`ruinsrelic.lua` 六种复制品和 `smashables.lua` 九种天然遗迹 / 碎石支持 `c_spawn`；仅复制品 vase/chipbowl/bowl/plate 带 inventoryitem，另支持 `c_give`（不可堆叠）。天然版本和复制品 table/chair 无 `c_give`。`ruinsrelic.test.ts` 从命令执行器验证 `c_spawn`、`c_give`、`c_save()`、导出反序列化和重载，覆盖 ID、位置、生命值、rubble、椅子皮肤、装饰湿度载荷与物品数量。Lua 动画、tags、字段和依赖签名逐项核对见 [遗迹家具移植](dst-ruinsrelic.md)。
-
-2026-11-01：核对 `prefabs/stalagmite.lua` / `stalagmite_tall.lua` 的八个世界 prefab：`stalagmite`、`stalagmite_full/med/low`、`stalagmite_tall`、`stalagmite_tall_full/med/low`，均没有 inventoryitem，只提供 `c_spawn("完整ID")`。无 prefab OnSave/OnLoad，workable 不保存进度；高型左右款式和明暗按源码重新随机。`stalagmite.test.ts` 直接驱动命令执行器验证 c_spawn、拒绝 c_give、c_save ZIP 导出和重载，覆盖身份、位置、空组件字段、恢复动画与工作量重置。详见 [石笋移植说明](dst-stalagmite.md)。
-
-2026-11-30 补充 `telestaff` 对自己施法：`player_common.lua` 在状态图之前 `AddComponent("locomotor")`，`locomotor.lua` 的构造函数加 `locomotor` 标签，`componentactions.lua` EQUIPPED `spellcaster` 的 `castonlocomotorspvp` 分支据此允许 `target == doer`。项目的玩家此前没有该组件，装备传送法杖右键自己没有 `CASTSPELL`；现在 `player_common.ts` 按源添加并配置 `locomotor` 组件（行走仍由场景的 locomotor 驱动，组件不更新，`StopMoving`／`Stop` 停下场景的 locomotor），装备后右键自己即传送。
-
-2026-11-20 补充 `telestaff`：`prefabs/staff.lua` 的 `purple()`（`spellcaster` 的 `canusefrominventory`、`canuseontargets`、`canonlyuseonlocomotorspvp`，`TELESTAFF_USES` = 5），可 `c_give` / `c_spawn`，`c_save()` 保留耐久。`teleport_func` → `teleport_start` / `teleport_continue` / `teleport_end` 与 `SGwilson.lua` 的 `forcetele` 按源时序；随机目的地取 `TheWorld.topology.nodes` 中可通行、非 `SeparatedRoom` 的节点中心。
-
-2026-11-20 补充 `orangestaff`：`prefabs/staff.lua` 的 `orange()`（`weapon` 伤害 `CANE_DAMAGE`、攻击不耗耐久，`walkspeedmult` = `CANE_SPEED_MULT`，`ORANGESTAFF_USES` = 20），可 `c_give` / `c_spawn`，`c_save()` 保留耐久。`components/blinkstaff.lua`、`componentactions.lua` POINT `blinkstaff`、`ACTIONS.BLINK` 的物品分支与 `SGwilson.lua` 的 `quicktele` 按源时序；特效为 `fx.lua` 的 `sand_puff_large_front` / `sand_puff_large_back`。
-
-2026-11-20 补充 `lightninggoat`：`prefabs/lightninggoat.lua` 的世界生物，只可 `c_spawn`，`c_save()` 保存健康值、`knownlocations` 与充电（`charged` / `chargeleft`）。被引来的落雷或 `electrocute` 使其充电三天；见 [伏特羊](dst-lightninggoat.md)。
-
-2026-11-20 补充 `icestaff`：`prefabs/staff.lua` 的 `blue_common("blue", 1)`（tags `icestaff`、`weapon`、`rangedweapon`、`extinguisher`、`shadowlevel`，`weapon` 伤害 0、`SetRange(8, 10)`、`SetOnAttack(onattack_blue)`、`SetProjectile("ice_projectile")`，`ICESTAFF_USES` = 20），可 `c_give` / `c_spawn`，`c_save()` 保留耐久与皮肤。`componentactions.lua` EQUIPPED `weapon` 的扑灭（`CanExtinguishTarget`，左右键）与左键攻击战斗目标分支随之移植，`ACTIONS.ATTACK.strfn` 的 `RANGEDSMOTHER`（"扑灭"）同步。冰冻按 `components/freezable.lua` 完整移植（寒冷值衰减、`FREEZE_COLOUR` 加色、`damagetobreak`、额外抗性与其存档、碎冰 `shatter`），`beehive` 的 `OnFreeze`／`OnThaw`／`OnUnFreeze` 与 `SGlightflier` 的 `AddFrozenStates` 显示 `frozen`／`frozen_loop_pst` 和 `swap_frozen`。`icestaff2`、`icestaff3` 未移植。
-
-2026-11-20 补充 `dragonflyfurnace`：`prefabs/dragonfurnace.lua` 的 `fn`（tags `structure`、`wildfireprotected`、`cooker`、`HASHEATER`，`heater.heat` = 115，`Light` 半径 1、衰减 .9、强度 .5，`workable` 锤 6 次，`container:WidgetSetup("dragonflyfurnace")`，`incinerator`，`onbuilt` 的 30／40 帧时间线，`OnEntitySleep`／`OnEntityWake` 的 `fire_LP`），可 `c_spawn`，`c_save()` 保留位置、皮肤（3 款）与容器内容。`components/incinerator.lua`、`container:DestroyContentsConditionally`、`ACTIONS.INCINERATE`（"摧毁"，`doshortaction`）与 `componentactions.lua` SCENE `incinerator`（右键、容器由玩家打开且非空）随之移植；容器面板的按钮按 `containers.lua` 的 `buttoninfo` 显示“摧毁”，非空时可用。`cooker` 组件（火上烹饪）、`SetBloomEffectHandle`、`saladfurnace` 与 `salad` 存档标记未移植。
+此表记录源码调查及对应的项目实现说明；当前命令支持范围以 README 和注册表为准。

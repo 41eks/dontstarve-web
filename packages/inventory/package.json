@@ -16,7 +16,6 @@
     "vitest": "^5.0.1"
   },
   "dependencies": {
-    "@dontstarve-web/display": "workspace:*",
     "@dontstarve-web/signals": "workspace:*"
   },
   "peerDependencies": {

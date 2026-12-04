@@ -1,56 +1,25 @@
-import { configureRuinsRelicItem, isRelicItem } from '@dontstarve-web/prefab/ruinsrelic';
-import { configureLightFlierEntity, LIGHTFLIER_PERISH_TIME } from '../packages/prefab/src/lightflier';
-import { configureMoleEntity, MOLE_PERISH_TIME } from '../packages/prefab/src/mole';
-import { configureMoleBaitEntity } from '../packages/prefab/src/molebait';
-import { configureRockAvocadoFruitEntity } from '../packages/prefab/src/rock_avocado_fruit';
-import { configureButterflyEntity, configureMoonButterflyEntity } from '../packages/prefab/src/butterfly';
-import { configurePlantableEntity } from '@dontstarve-web/prefab/plantables';
-import { configurePineconeEntity } from '@dontstarve-web/prefab/pinecone_sapling';
-import { configureDockKitEntity } from '@dontstarve-web/prefab/dock_kit';
-import { configureMarbleBeanEntity } from '@dontstarve-web/prefab/marblebean_sapling';
-import { configureWallItemEntity } from '@dontstarve-web/prefab/walls';
-import { configureFenceItemEntity } from '@dontstarve-web/prefab/fence';
-import { configureFarmPlowItemEntity } from '@dontstarve-web/prefab/farm_plow';
-import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bathbomb';
-import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
-import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
 import { TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
 import { configureLightbulbEntity, LIGHTBULB_ID } from '@dontstarve-web/prefab/lightbulb';
-import { RECORD_ID, RECORD_ITEM_SPECS } from '@dontstarve-web/prefab/records';
-import { PHONOGRAPH_ID, configurePhonographEntity } from '@dontstarve-web/prefab/phonograph';
+import { RECORD_ITEM_SPECS } from '@dontstarve-web/prefab/records';
 import { BOOK_ITEM_SPECS } from '@dontstarve-web/prefab/books';
 import { BURNABLE_ITEM_DEFINITIONS, configureBurnableItemEntity } from '@dontstarve-web/prefab/burnableItems';
 import { TORCH_FUEL } from '@dontstarve-web/prefab/torch';
-import { LIGHT_STAFF_USES, isLightStaff } from '@dontstarve-web/prefab/staff';
+import { LIGHT_STAFF_USES, isLightStaff } from '@dontstarve-web/prefab/yellowstaff';
 import { configureTradableEntity, hasTradableGoldValue } from '@dontstarve-web/prefab/tradable';
 import { configureMoonrockNugget } from '../packages/prefab/src/moonrocknugget';
 import { configureHeatRockEntity, HEATROCK_FUEL, HEATROCK_ID } from '@dontstarve-web/prefab/heatrock';
-import { configureNightmareTimepieceEntity, NIGHTMARE_TIMEPIECE_ID } from '@dontstarve-web/prefab/nightmare_timepiece';
 import { configureRazorEntity, RAZOR_ID } from '@dontstarve-web/prefab/razor';
 import { configurePanfluteEntity, PANFLUTE_ID, PANFLUTE_USES } from '@dontstarve-web/prefab/panflute';
 import { configureEquipmentEntity, getHandEquipmentDefinition } from '@dontstarve-web/prefab/handEquipment';
 import { configureBirdEntity, isBirdId } from '@dontstarve-web/prefab/birds';
-import { configureBackpackEntity } from '@dontstarve-web/prefab/backpack';
-import {
-  configureKrampusSackEntity,
-  KRAMPUS_SACK_ID,
-  KRAMPUS_SACK_SLOT_COUNT,
-} from '../packages/prefab/src/krampus_sack';
-import {
-  ARMORSNURTLESHELL,
-  ARMORSNURTLESHELL_ID,
-  configureArmorSnurtleshellEntity,
-} from '@dontstarve-web/prefab/armorsnurtleshell';
-import { AMULET_ID, REDAMULET_USES, configureAmuletEntity } from '@dontstarve-web/prefab/amulet';
-import { configureIceEntity, ICE_ID } from '@dontstarve-web/prefab/ice';
-import { PERISHABLE_FOODS, configureFoodEntity } from '@dontstarve-web/prefab/food';
+import { PERISHABLE_FOODS } from '@dontstarve-web/prefab/food';
 import { INVENTORY_ITEM_DISPLAY_SPECS } from '../packages/ui/src/inventory-items';
 import { INVENTORY_SKIN_SPECS } from '../packages/ui/src/categories/shared';
 import {
   type ItemEntity,
+  inventoryItemEquipmentKind,
   inventoryItemMaxStack,
-  BACKPACK_SLOT_COUNT,
   type InventoryItemSpec,
 } from '@dontstarve-web/inventory';
 
@@ -60,131 +29,41 @@ export interface InventoryItemDefinition {
   num: number;
 }
 
-function withTradable(
-  itemId: string,
-  configure: ((entity: ItemEntity) => void) | undefined,
-): ((entity: ItemEntity) => void) | undefined {
-  return entity => {
-    configure?.(entity);
-    configureFoodEntity(entity);
-    configureMoleBaitEntity(entity);
-    configurePlantableEntity(entity);
-    configurePineconeEntity(entity);
-    configureRockAvocadoFruitEntity(entity);
-    configureDockKitEntity(entity);
-    configureFarmPlowItemEntity(entity);
-    configureWallItemEntity(entity);
-    configureFenceItemEntity(entity);
-    configureMarbleBeanEntity(entity);
-    if (Object.hasOwn(FERTILIZER_CYCLES, itemId)) {
-      configureFertilizerEntity(entity);
-    }
-    if (itemId === NIGHTMAREFUEL_ID) {
-      configureNightmareFuelEntity(entity);
-    }
-    if (itemId === BATHBOMB_ID) {
-      configureBathbombEntity(entity);
-    }
-    if (hasTradableGoldValue(itemId)) {
-      configureTradableEntity(entity);
-    }
-  };
+function withTradable(itemId: string, configure: ((entity: ItemEntity) => void) | undefined): ((entity: ItemEntity) => void) | undefined {
+  if (!hasTradableGoldValue(itemId)) return configure;
+  return entity => { configure?.(entity); configureTradableEntity(entity); };
 }
 
-export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> = {
-  ...Object.fromEntries(
-    Object.entries(INVENTORY_ITEM_DISPLAY_SPECS).map(([itemId, display]): [string, InventoryItemSpec] => {
-      const handEquipment = getHandEquipmentDefinition(itemId)?.definition;
-      return [
-        itemId,
-        {
-          ...display,
-          maxStack: isRelicItem(itemId) ? 1 : inventoryItemMaxStack(itemId),
-          configureEntity: withTradable(
-            itemId,
-            isRelicItem(itemId)
-              ? configureRuinsRelicItem
-              : isBirdId(itemId)
-                ? configureBirdEntity
-                : itemId === 'butterfly'
-                  ? configureButterflyEntity
-                  : itemId === 'moonbutterfly'
-                    ? configureMoonButterflyEntity
-                    : itemId === 'mole'
-                      ? configureMoleEntity
-                      : itemId === 'lightflier'
-                        ? configureLightFlierEntity
-                        : itemId === 'backpack'
-                          ? configureBackpackEntity
-                          : itemId === ARMORSNURTLESHELL_ID
-                            ? configureArmorSnurtleshellEntity
-                            : itemId === AMULET_ID
-                              ? configureAmuletEntity
-                              : itemId === LIGHTBULB_ID
-                                ? configureLightbulbEntity
-                                : itemId === HEATROCK_ID
-                                  ? configureHeatRockEntity
-                                  : itemId === NIGHTMARE_TIMEPIECE_ID
-                                    ? configureNightmareTimepieceEntity
-                                    : itemId === RAZOR_ID
-                                      ? configureRazorEntity
-                                      : itemId === PANFLUTE_ID
-                                        ? configurePanfluteEntity
-                                        : itemId === PHONOGRAPH_ID
-                                          ? configurePhonographEntity
-                                          : itemId === 'moonrocknugget'
-                                            ? configureMoonrockNugget
-                                            : itemId === ICE_ID
-                                              ? configureIceEntity
-                                              : handEquipment
-                                                ? configureEquipmentEntity
-                                                : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                  ? configureBurnableItemEntity
-                                                  : undefined,
-          ),
-          ...(handEquipment ? { equippable: 'hand' } : {}),
-          ...(handEquipment?.maxUses === undefined ? {} : { maxUses: handEquipment.maxUses }),
-          ...(handEquipment?.useStep === undefined ? {} : { useStep: handEquipment.useStep }),
-          ...(handEquipment?.keepsDepleted ? { keepsDepleted: true as const } : {}),
-          ...(itemId === 'backpack'
-            ? { equippable: 'body', canGoInContainer: false, containerSlots: BACKPACK_SLOT_COUNT }
-            : {}),
-          ...(itemId === ARMORSNURTLESHELL_ID ? { equippable: 'body', maxArmor: ARMORSNURTLESHELL } : {}),
-          ...(itemId === 'mole' ? { perishTime: MOLE_PERISH_TIME, creatureState: 'mole' as const } : {}),
-          ...(itemId === 'lightflier'
-            ? { perishTime: LIGHTFLIER_PERISH_TIME, creatureState: 'lightflier' as const }
-            : {}),
-          ...(itemId === PHONOGRAPH_ID ? { holds: { itemId: RECORD_ID, slots: 1 } } : {}),
-          ...(itemId === 'butterfly' ? { creatureState: 'butterfly' as const } : {}),
-          ...(itemId === 'farm_plow_item' ? { maxUses: 4 } : {}),
-          ...(itemId === AMULET_ID ? { equippable: 'body', maxUses: REDAMULET_USES } : {}),
-          ...(itemId === PANFLUTE_ID ? { maxUses: PANFLUTE_USES } : {}),
-          ...(isLightStaff(itemId) ? { maxUses: LIGHT_STAFF_USES[itemId] } : {}),
-          ...(itemId === 'torch' ? { maxFuel: TORCH_FUEL } : {}),
-          ...(itemId === HEATROCK_ID ? { maxFuel: HEATROCK_FUEL, savesTemperature: true as const } : {}),
-          ...(handEquipment?.maxFuel === undefined ? {} : { maxFuel: handEquipment.maxFuel }),
-          ...(Object.hasOwn(PERISHABLE_FOODS, itemId)
-            ? {
-                perishTime: PERISHABLE_FOODS[itemId].perishTime,
-                perishReplacement: PERISHABLE_FOODS[itemId].replacement,
-              }
-            : {}),
-        },
-      ];
-    }),
-  ),
-  [KRAMPUS_SACK_ID]: {
-    ...INVENTORY_ITEM_DISPLAY_SPECS[KRAMPUS_SACK_ID],
-    configureEntity: configureKrampusSackEntity,
-    equippable: 'body',
-    maxStack: 1,
-    canGoInContainer: false,
-    containerSlots: KRAMPUS_SACK_SLOT_COUNT,
-  },
-  ...HAT_ITEM_SPECS,
-  ...RECORD_ITEM_SPECS,
-  ...BOOK_ITEM_SPECS,
-  ...TURF_ITEM_SPECS,
-};
+export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
+  { ...Object.fromEntries(Object.entries(INVENTORY_ITEM_DISPLAY_SPECS).map(([itemId, display]) => {
+    const equippable = inventoryItemEquipmentKind(itemId);
+    return [itemId, {
+      ...display,
+      maxStack: inventoryItemMaxStack(itemId),
+      configureEntity: withTradable(itemId, isBirdId(itemId) ? configureBirdEntity
+        : itemId === LIGHTBULB_ID ? configureLightbulbEntity
+        : itemId === HEATROCK_ID ? configureHeatRockEntity
+        : itemId === RAZOR_ID ? configureRazorEntity
+        : itemId === PANFLUTE_ID ? configurePanfluteEntity
+        : itemId === 'moonrocknugget' ? configureMoonrockNugget
+        : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId) ? configureBurnableItemEntity
+        : getHandEquipmentDefinition(itemId) ? configureEquipmentEntity : undefined),
+      ...(getHandEquipmentDefinition(itemId)?.definition.maxUses === undefined ? {}
+        : { maxUses: getHandEquipmentDefinition(itemId)!.definition.maxUses }),
+      ...(getHandEquipmentDefinition(itemId)?.definition.useStep === undefined ? {}
+        : { useStep: getHandEquipmentDefinition(itemId)!.definition.useStep }),
+      ...(itemId === 'backpack' ? { canGoInContainer: false } : {}),
+      ...(itemId === 'farm_plow_item' ? { maxUses: 4 } : {}),
+      ...(itemId === PANFLUTE_ID ? { maxUses: PANFLUTE_USES } : {}),
+      ...(isLightStaff(itemId) ? { maxUses: LIGHT_STAFF_USES[itemId] } : {}),
+      ...(itemId === 'torch' ? { maxFuel: TORCH_FUEL } : {}),
+      ...(itemId === HEATROCK_ID ? { maxFuel: HEATROCK_FUEL } : {}),
+      ...(getHandEquipmentDefinition(itemId)?.definition.maxFuel === undefined ? {}
+        : { maxFuel: getHandEquipmentDefinition(itemId)!.definition.maxFuel }),
+      ...(Object.hasOwn(PERISHABLE_FOODS, itemId)
+        ? { perishTime: PERISHABLE_FOODS[itemId].perishTime, perishReplacement: PERISHABLE_FOODS[itemId].replacement } : {}),
+      ...(equippable === undefined ? {} : { equippable }),
+    }];
+  })), ...HAT_ITEM_SPECS, ...RECORD_ITEM_SPECS, ...BOOK_ITEM_SPECS, ...TURF_ITEM_SPECS };
 
 export { INVENTORY_SKIN_SPECS };

@@ -1,84 +1,82 @@
 # Repository instructions
 
-本文件只划分 monorepo 各部分的职责，并列出全仓库通用的规则。各 package 的具体规则写在其目录下的 `AGENTS.md`，修改某个 package 前先读对应文件；规则只写在它所属的 package 中，不在此重复。
-
-## Task workflow: one git worktree per task
-
-多个会话会同时使用主检出目录（`main`），其中可能有其他会话未提交的修改。每个任务按以下流程进行：
-
-- 开始前从最新的 `main` 为任务新建分支和独立的 git worktree，例如 `git worktree add ../dontstarve-web-<task> -b <task> main`，然后在 worktree 内执行 `pnpm install --offline --frozen-lockfile`。所有修改、导入脚本和测试都在该 worktree 内完成，不在主检出目录中改代码。
-- 浏览器测试使用本 worktree 自己启动的 vite 测试服务和未被占用的端口，不复用其他 worktree 或会话的服务；不终止不属于本任务的进程。
-- 相关 vitest 测试和类型检查通过（改动影响启动、加载或性能时还需通过 Playwright）后，在任务分支上提交，再把最新的 `main` 合并进来并重新运行受影响的测试，然后把任务分支合并到 `main`。
-- 提交前运行 `pnpm check:conventions`，不得增加违规。它对照 `scripts/conventions-baseline.json` 检查本文件和各 package `AGENTS.md` 中可机械判断的规则，只在某个文件某条规则的违规数超过基线时失败；修掉违规后用 `node scripts/check-conventions.mjs --write-baseline scripts/conventions-baseline.json` 收紧基线。确属合理的例外在该行或上一行写 `// conventions-allow <规则>: <理由>`，不靠放宽基线绕过。
-- 代码格式由 Prettier（`.prettierrc.json`：2 空格缩进、120 列、单引号）统一，忽略范围见 `.prettierignore`（`public/`、JSON、Markdown、HTML、YAML 和生成的 `packages/ui/src/categories/generated.ts`）；ESLint（`eslint.config.mjs`，目前为 `curly: all`：`if`／`else`／循环体一律用花括号块；`prefer-object-spread`：构造新对象用 `{ ...a, ...b }` 而不是 `Object.assign({}, …)`；`no-restricted-properties`：禁用 `Object.defineProperty`／`Object.defineProperties`／`Reflect.defineProperty`，通过属主接口写入或构造新对象）检查 Prettier 不管的规则。pre-commit 钩子 `.githooks/pre-commit` 对暂存的文件运行两者，`pnpm install` 的 `prepare` 脚本设置 `core.hooksPath`。钩子失败时用 `pnpm exec prettier --write <文件>` 或 `pnpm exec eslint --fix <文件>` 修正后重新暂存，不用 `--no-verify` 跳过；`pnpm format:check` 与 `pnpm lint` 检查整个仓库。`// conventions-allow` 等作用于下一行的注释要紧贴被豁免的语句，格式化把语句移到块内时注释随之移入。
-- 合并到 `main` 时不得覆盖主检出目录中其他会话未提交的修改：不对主检出目录执行 `git stash`、`git reset`、`git checkout -- <path>` 或 `git clean`。如果合并会触及这些文件，先暂停并向用户确认处理方式。
-- 合并完成后删除该任务的 worktree 和分支。
-
-## Shell
-
-- 运行 shell 命令时显式指定 bash（如 `bash -c '...'` 或 `bash script.sh`），不使用环境的默认 shell：默认 shell 可能是 zsh，其变量不分词、未匹配的通配符报错等行为与 bash 不同。
-
-## Packages and ownership
-
-以下职责适用于新增代码和迁移代码；已有兼容实现不能作为继续跨层存取状态、加载资源或复制控制器的依据。
-
-| 层次／入口 | 负责 | 不负责 | 细则 |
-| --- | --- | --- | --- |
-| `PrefabInstance` 及 prefab 专用实例子类 | 实体身份、`saveRecord`、`status`、`persists`、标签、组件、逻辑 transform，以及 `SpriteState` 声明；prefab 专有状态和纯派生状态也放在实例或所属组件上 | 美术资源 IO、实际 sprite／visual 的创建挂载释放、相机朝向、逐帧几何和渲染排序 | [prefab](packages/prefab/AGENTS.md) |
-| `packages/prefab` 的 prefab、行为回调和 manager | 按 Lua 组装实例与组件，选择动画及循环方式，声明外观／FX，处理源 prefab 回调与保存恢复；manager 管集合、查询索引、注入依赖和共享资源所有者的生命周期 | 复制组件规则，另存实例状态副本，管理 model 子树、逐实体材质和相机 effect，等待美术加载后才创建或修改逻辑实体 | [prefab](packages/prefab/AGENTS.md) |
-| `packages/componets`、`packages/prefab/src/components` | 组件的权威数据、校验、状态转换、消耗、游戏时间任务、组件事件和组件存档；通过注入的逻辑实体访问标签、位置与其他组件 | 通过 `model.userData` 找宿主数据，选取鼠标目标，加载或操作显示对象，以动画绘制／卸载代替业务计时完成 | [componets](packages/componets/AGENTS.md) |
-| `packages/brains`、`packages/behaviours` | 按源 brain 评估行为优先级、选择目标和发起逻辑动作 | 直接提交 stategraph 命中帧的工作，改写组件结算规则，操作 model／sprite 或加载美术 | — |
-| `packages/stategraphs` 的动作选取、`BufferedAction` 和 stategraph | 根据实体标签与组件能力选动作，缓冲与取消动作，按源状态图帧点提交，在提交时重新校验并调用组件／实体提供的操作 | 在控制器中重做伤害、工作量、采摘、掉落等组件规则；按 prefab ID／受击动画猜能力；创建或替换目标的 sprite／display | [stategraphs](packages/stategraphs/AGENTS.md) |
-| `packages/display` 的 `PrefabDisplay`、`PrefabDisplayGroup`、`SpriteResources` 等 | 订阅实例的 sprite json（由实例声明与生命周期 `createMemo` 派生的单一快照），执行显示 diff；复用实例的 transform 根节点，挂载场景并创建、释放 visual，加载并缓存声明的美术；应用皮肤、符号、跟随动画、FX、相机朝向、八向画面和显示偏移；世界光照的呈现（ambientlighting／colourcube 的状态与过渡、LUT 资源、光照贴图和后处理管线） | 决定 prefab 的业务状态、源动作或循环方式；扣物品、采摘、成长、工作量结算或决定实体何时永久移除 | [display](packages/display/AGENTS.md) |
-| `packages/animation` 的 sprite／controller、resident、atlas 和批次 | 解码与复用动画资源，推进实际播放，执行帧／队列／完成通知，生成和合成帧几何，合批及渲染；resident 提供 display 使用的通用驻留机制 | 持有实体组件或存档状态，选择某 prefab 下一步业务动作，以是否有 visual 决定业务结果 | [animation](packages/animation/AGENTS.md) |
-| 应用层 `src`，包括 `sceneEntities.ts`、`registerDisposal.ts`、`main.ts` | 构造世界，注入 scheduler、世界信号、库存和查询接口，连接输入／UI／存档，注册控制器与显式释放 | 增加 prefab 专用规则、备用控制器或资源加载流程；在动作接线处逐个枚举 manager 的目标列表作为目标发现机制 | [src](src/AGENTS.md) |
-| `packages/signals` | 信号、memo 与 effect 调度，`watchSignal` 生命周期桥，世界输入的绑定与门控 | 业务状态、组件规则或显示对象 | [signals](packages/signals/AGENTS.md) |
-| `packages/inventory` | 库存权威状态与领域类型、槽位与堆叠限制、纯 `craft()` 计算及原子应用 | UI 渲染；应用物品元数据（在 `src/inventoryItems.ts`） | [inventory](packages/inventory/AGENTS.md) |
-| `packages/ui` | DOM UI：物品栏、制作栏、容器面板等，镜像应用状态并发出 UI 事件 | 持有权威库存或游戏状态 | [ui](packages/ui/AGENTS.md) |
-| `packages/map` | 地图视图：地皮整图、小地图图标与 DOM 呈现 | 世界地皮或实体的权威数据 | — |
-| `packages/sound` | 声音呈现调度 | Lua 事件到 FEV 的映射与播放入口（在 `packages/prefab/src/sound.ts`） | [prefab sound](packages/prefab/docs/sound.md) |
-
 ## Lua parity and missing implementations
 
 - Align TypeScript implementations with the corresponding DST Lua source under `/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts`: preserve responsibility boundaries, tags and components, action selection and buffering, stategraph timing and lifecycle, validation, state transitions, consumption, and save/load behavior.
 - If Lua alignment depends on missing functionality in `packages/prefab`, `packages/brains`, `packages/componets`, or another package, add the smallest source-faithful implementation in the owning package as part of the same change. Do not bypass missing implementations with application-level prefab special cases, callback chains, or duplicate controllers.
-- Read the relevant prefab, component, brain, action, and stategraph Lua before implementing a behavior. Keep the minimal implementation within the source branches needed by the task; do not invent behavior.
+- Read the relevant prefab, component, brain, action, and stategraph Lua before implementing a behavior. Keep the minimal implementation within the source branches needed by the task; do not invent behavior or leave a required dependency unimplemented.
 
+## Component signals, timers, and derived state
 
-## Cross-package ownership
-
-- 状态只有一个权威所有者：工作量在 `workable`，再生任务在 `pickable`／`growable`，燃烧任务在 `burnable`，实体持久化在 `instance.persists`，皮肤在 `instance.skinId`（即 sprite json 的字段）。manager、目标 view、display 和 UI 不另建同名可写副本或靠 effect／回调双向同步。组合状态用纯 `createMemo` 从所属实例和组件派生。
-- prefab 通过 `instance.sprite` 声明 clip、队列、外观和 FX；display 将声明交给 animation 执行。display／animation 可以通知已加载、已绘制和 clip 完成，也可以调用实例已经声明的完成回调；业务规则和实体移除决定仍属于声明该回调的 prefab／组件。游戏时间任务不能改成等待这个完成通知。
-
-- 不得用 `Object.assign` 或对象展开合并的方式写入实体、组件或其他对象的状态（`components`、实例字段、`userData` 等）；必须通过属主提供的接口写入，比如 `addComponent`、setter 或组件方法。只有构造新对象时（`Object.assign({}, ...)`、`{ ...a, ...b }`）可以使用。
-
-## Spatial queries and distance calculations
-
-- Pass positions as `Vector3` values and calculate distances directly with `distanceTo()` or `distanceToSquared()`; use squared distances for radius comparisons. Ground-contact positions already have `y = 0`, so do not separate the Y axis, project onto XZ, or create temporary vectors to zero Y. Reuse existing position vectors without mutating them.
-
+- Components must use `createEffect` and `get()` to respond to external state changes, calling component methods to perform transitions. Presentation effects must not perform domain actions. Timer expiration and completion actions must still execute through the game-time scheduler; `createMemo` computations must always remain pure.
+- All components involving time scheduling must store each timer itself as a private writable signal and expose only a read-only view. Represent scheduled deadlines, paused remaining time, stopped timers, and expired timers distinctly; cancellation must not be indistinguishable from expiration.
+- Derive timer-dependent state with pure `createMemo` computations from the timer signal and any other authoritative component data. Do not maintain separate writable copies of derived state, perform domain actions in memos, or rely on presentation effects to execute timer completion or entity removal.
+- The game-time scheduler registers and cancels tasks and updates timer signals on setup, pause, resume, cancellation, expiration, and restoration. Discrete timers remain unchanged while waiting; do not decrement them each frame or subscribe entity memos to the global clock to detect expiration. Preserve the existing settlement rules for fuel, freshness, and world time; animation and light interpolation may still sample time each frame.
+- Port Lua `WatchWorldState("cycles", fn)` (a once-per-day callback) as a discrete timer on the game-time scheduler, not as a subscription to the global clock signal or a `cycles` comparison. The component owns a `ComponentTimer` whose read-only snapshot is exposed; the world injects `secondsUntilNextDay(now)` (the component never reads the clock or tuning). On expiry, run the day callback and arm the next boundary, so a long frame or a load catches up one day at a time. Disabling or removing the component writes `stopped` and cancels the task; the timer is not saved, and load re-arms it from the current world time. See [DST events, timer signals, and derived state](docs/dst-event.md) (beefalo beard).
+- Preserve timer state through save/load according to the source component's persistence behavior, rebuilding deadlines and tasks from saved remaining time; cancel tasks on permanent removal and retain logical timers when only unloading or replacing visuals. See [DST events, timer signals, and derived state](docs/dst-event.md).
 
 ## Page lifecycle
 
 - Do not register resource cleanup on `pagehide`; leaving the page does not require application-managed disposal. Do not move the same cleanup to `beforeunload` or `unload`, or add a shutdown manager solely for page departure.
 - Keep explicit disposal and subscription cleanup for lifecycles within the running page, including entity removal, unequipping, scene teardown or reinitialization, and tests.
 
-
 ## Representative tests
 
-- 单个 package 的 Vitest 用例放在所属的 `packages/<package>/tests`，应用层和无单一归属的跨包集成用例放在 `tests/integration`，跨包共用夹具放在 `tests/fixtures`。整游戏 Playwright 用例放在 `tests/browser`，生产资源缓存用例放在 `tests/asset-cache`。运行命令见 [测试文档](docs/testing.md)。
-- Tests may copy `public/saves/Cluster_1` into the relevant `tests` directory and modify the copied save to construct any required test scene.
+- Tests may copy `public/saves/initial-world copy.json` into the relevant `tests` directory and modify the copied save to construct any required test scene.
 - Keep tests focused on representative behavior: a normal flow, a meaningful boundary or cancellation, and state/resource preservation where relevant. Avoid adding a separate test for every prefab, cosmetic skin, equivalent command spelling, or combination of inputs handled by the same implementation.
 - Sample distinct asset/rendering paths, such as split bank/build archives, symbol overrides, layered sprites and invisible equipment. Use the asset import scripts' `--check` modes for exhaustive catalog/path/byte validation instead of rendering every cosmetic variant in tests.
-- Playwright 只测试游戏能否正常启动和加载，以及性能（加载耗时、帧耗时等）。其他交互流程，包括输入、动作选取与提交、UI 事件、`c_spawn`／`c_give`／`c_save()` 和存档往返，都在 vitest 中从代码层面测试：直接驱动所属的类、事件和调试命令函数，不为它们新增 Playwright 用例。纯领域规则同样用单元测试覆盖，同一断言不在两处重复。
-- Remove obsolete tests and unused fixtures rather than leaving them skipped or excluding them through runner configuration.
-
+- Keep browser tests for actual input, layout, WebGL/audio behavior and a few complete gameplay flows. Cover pure domain rules in unit tests and avoid repeating the same assertion in both suites. Remove obsolete tests and unused fixtures rather than leaving them skipped or excluding them through runner configuration.
 
 ## Debug command documentation
 
-- After each change, check whether debug commands, arguments, behavior, or prefab IDs changed. Update the debug command section of `packages/prefab/README.md` in the same change, including syntax, parameters, examples, and supported `c_spawn` IDs; revise or remove outdated entries.
+- After each change, check whether debug commands, arguments, behavior, or prefab IDs changed. Update the debug command section of `README.md` in the same change, including syntax, parameters, examples, and supported `c_spawn` IDs; revise or remove outdated entries.
 - After completing a change that adds a debug command or newly supported prefab/item ID, consult [the prefab command static audit](docs/dst-prefab-console.md) and test the new command support, including `c_spawn` and/or `c_give` as applicable. Also test `c_save()` after executing the commands: verify successful save export and reload, preserving the resulting entities/items and relevant identity, position, quantity, skin, and component state. Keep automated coverage representative as required above.
 
+## Prefab porting requirements
 
-## DST assets
+- Resolve inventory UI icons, ground/world art, and equipped art separately from source Lua and metadata, including the actual atlas, bank/build/clip, and skin overrides. Use animation/build assets for available ground art, including single-frame poses; do not substitute inventory icons or infer assets from item IDs.
+- Prefabs with source-defined skins must support the existing `reskin_tool` workflow, including skin assets, symbol overrides, and inventory icons where applicable. Preserve identity, position, component state, and selected skins through reskinning, dropping, pickup, equipment changes, and save/load. Do not invent skins for prefabs without them.
+- Expose world prefabs through `c_spawn("prefab_id")` and inventory items through `c_give("item_id", count)`, using actual source IDs. Support both when both forms exist.
+- These requirements also apply to artwork/animation-only ports unless the user explicitly narrows the scope.
+
+## DST assets and sound
 
 - Mirror assets from `/data/copy/AssetArchive-Dev/data/DST/data` under `public/dst/data`, preserving relative paths and original filenames. Runtime URLs must use the same paths below `${import.meta.env.BASE_URL}dst/data/`.
+- Resolve each inventory icon's actual `images/inventoryimages*.xml` atlas in `databundles/images.zip`, including skin overrides; do not assume all icons belong to `inventoryimages.xml`.
+- Inventory icons are only a ground-art fallback for items outside the ground prefab/catalog system. Keep NPC-only `shadow_thrall_parasitehat` excluded from hat imports, inventory metadata, recipes, and fallbacks.
+- Regenerate and verify catalogued ground assets with `packages/prefab/scripts/import-ground-items.py` and `--check`, preserving source paths and bytes. See [item asset examples and import workflow](docs/dst-item-assets.md).
+- Decode DST FSB banks with `/usr/bin/vgmstream-cli`; read [the extraction guide](docs/vgmstream-cli-guide.md) and check the installed CLI's `-h` before extracting. Inspect metadata without creating WAVs beside source banks; export unextended samples with `-i` and implement looping in the browser.
+- Verify source Lua event → FEV event → sound definition → bank/file mapping; do not choose streams by name similarity. Convert zero-based FEV `file_index` to one-based extraction indices. Distinguish prefab appearance audio from player casting audio.
+- Decoded WAVs are the filename exception: preserve the bank's relative directory and use `<bank>.fsb-<index>.wav` with `-`, not `#`. Compare exported bytes with an existing decoded source WAV when available.
+- Centralize event mappings and playback in `packages/prefab/src/sound.ts` using `PlaySound`, `PreloadSounds`, and `DisposeSounds`; do not add a separate audio class/file per prefab or special Vite sound middleware.
+- Preload/decode before spawning or timed actions, resume audio during a user gesture, give each entity an independent looping source, and stop/disconnect its sounds on removal. Dispose all sounds on explicit game shutdown within the running page; do not trigger this cleanup on `pagehide`.
+
+## Billboard drawing order and wall facing
+
+- Sort animated billboards as whole entities each frame, far to near by camera-space depth of the actual ground-contact/foot point, never the sprite or bounding-box center.
+- Merge each animated frame's parts into one `BufferGeometry`, baking their 2D transforms into vertices and preserving DST layer order through indices and consecutive material groups. Do not restore one mesh per body part or assume a multi-material frame is one draw call.
+- Apply entity order to the innermost registered `visual` group; do not rely on `scene.add()` order or globally colliding per-part `renderOrder` values.
+- Set `forceSinglePass = true` on transparent `DoubleSide` materials used by merged billboards to preserve layer order for mirrored parts.
+- Precompose layered frames for instanced scenery through `packages/animation/src/rgbaSpriteAtlas.ts`; instances must share the resulting texture and single-quad geometry, not unresolved overlapping part geometry.
+- For instanced billboard forests, use an alpha-tested, color-disabled depth prepass (`colorWrite = false`, `depthWrite = true`) followed by a transparent color pass (`depthWrite = false`) before dynamic characters. Do not write depth in the forest color pass.
+- Walls remain at world rotation `0` and switch eight-faced art using the source facing masks and camera heading. Pair equivalent frames from the same animation across facings.
+- List all static sprite facings in `imageIndices` and switch with `showImage()` rather than rebuilding the sprite. Preserve layered wall art through `overlay` with positionally paired `imageIndices`.
+- See [rendering rationale, wall masks, and frame examples](docs/dst-billboard-rendering.md).
+
+## World time and temperature
+
+- Refresh day/night progress and world temperature once every 60 active game frames. Accumulate the actual `dt` of those frames and apply the whole elapsed time in each settlement; never assume a fixed frame rate or replace this with a fixed wall-clock interval. Per-frame scheduling must not write day/night progress or world temperature signals, or refresh their UI, between settlements.
+- Settle any partial batch before saving or stopping/disposing the scene. Initialize and restore clock/temperature state immediately on load, preserving elapsed game time, seasonal temperature, and noise time through save/load. Season changes remain explicit signal updates; they must not trigger redundant per-frame writes.
+- Keep day/night and season inputs as signals and derive world temperature with `createMemo`. Release memo dependencies and clock/season presentation subscriptions when disposing the scene.
+
+## Inventory architecture
+
+- `packages/inventory` owns authoritative state and domain types. Concrete slot kinds must not share an implementation superclass; `InventorySlot` supplies stack limits, pure `craft()` computes the result, and `InventoryStore` applies it atomically.
+- Keep application item metadata/overrides in `src/inventoryItems.ts`, player store construction in `src/inventory.ts`, UI rendering in `packages/ui/src/inventory-bar.ts`, and store/UI/gameplay wiring in `src/main.ts`. UI slot models mirror application state; they are not authoritative.
+- Equipment prefabs receive only an injected owner at equip time (`onequip(owner)`, an `EquipmentOwner` with `PushEvent`), keep it while equipped, and release it on `onunequip()` or disposal. When fuel or durability is exhausted they remove their own item entity (`entity.remove()` delegates to the inventory owner, as `inst:Remove()` does in Lua) and then push the Lua event (for example `itemranout`) to the owner, so removal precedes the event and auto-re-equip works. Prefabs must not import global player equipment state or write equipment existence signals; unbound ground items have no owner and only remove themselves.
+- Settle remaining fuel and food freshness once every 60 active game frames. Accumulate the actual `dt` of those frames and apply the whole elapsed time in each settlement so consumption and spoilage rates remain independent of frame rate. Per-frame scheduling must not write these values or refresh their UI. Settle any partial batch before saving, transferring, dropping, picking up, reskinning, or stopping the item's timer, preserving elapsed time and item state across lifecycle changes.
+- Use stable `{ containerId, slotKey }` addresses and the existing address helpers, including `inventorySlotAddress()` and `equipmentSlotAddress()` for player slots.
+- The cursor holds an authoritative inventory entity at `cursorSlotAddress()`, not a second UI-owned item copy. Preserve it through failed placement, cancellation, and save/load; exclude it from automatic item allocation and crafting materials or products.
+- Keep `game:slot-transfer-request`, `game:slot-select`, and `game:slot-context-menu` bubbling across the inventory bar's shadow root. Selection must remain cancelable and run before transfer pickup so placement can claim the click with `preventDefault()`.
+- Play inventory transfer, drop, and pickup result animations only after the operation succeeds. Preserve ground models' source origin as the foot point for ordering, pickup, and saves.
+- See [inventory wiring, initial state, and gameplay behavior](docs/inventory-architecture.md).

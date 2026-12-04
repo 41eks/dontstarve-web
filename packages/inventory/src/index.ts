@@ -1,18 +1,4 @@
-export {
-  ItemEntity,
-  ItemEntityRegistry,
-  FiniteUsesComponent,
-  newItemEntity,
-  newItemEntityId,
-  registerItemEntityClass,
-  stackRecord,
-  type SpawnedItemRecord,
-  type ItemEntityFactory,
-  type ItemSpawner,
-  type ItemRuntimeComponent,
-  type ItemOwner,
-  type HeldSlot,
-} from './entity';
+export { ItemEntity, ItemEntityRegistry, FiniteUsesComponent, newItemEntityId, type ItemRuntimeComponent, type ItemOwner } from './entity';
 export {
   EQUIPMENT_KINDS,
   INVENTORY_SLOT_COUNT,
@@ -33,11 +19,12 @@ export {
   HeadSlot,
   InventorySlot,
   StorageSlot,
+  inventoryItemEquipmentKind,
   inventoryItemMaxStack,
   type ItemSlot,
 } from './slots';
 export { craft } from './craft';
-export { InventoryStore, type ActiveItemPlacement, type EquipmentExistenceStates } from './store';
+export { InventoryStore, type EquipmentExistenceStates } from './store';
 export { PreparedFoodSlot } from './preparedFoodSlot';
 export type {
   EquipmentKind,
@@ -45,7 +32,7 @@ export type {
   HeadEquipment,
   BodyEquipment,
   InventoryItemSpec,
-  ItemTileJson,
+  InventoryItemSignals,
   InventoryItems,
   InventoryListener,
   InventoryReceiveListener,

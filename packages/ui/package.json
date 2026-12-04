@@ -8,14 +8,9 @@
     "./cursor-label": "./src/cursor-label.ts"
   },
   "scripts": {
-    "image-atlases:generate": "node scripts/generate-image-atlases.mjs",
-    "image-atlases:check": "node scripts/generate-image-atlases.mjs --check",
-    "self-inspect:import": "node scripts/import-self-inspect-icons.mjs",
-    "self-inspect:check": "node scripts/import-self-inspect-icons.mjs --check",
-    "minimap-ocean:render": "node scripts/render-minimap-ocean.mjs",
-    "minimap-ocean:check": "node scripts/render-minimap-ocean.mjs --check",
     "categories:check": "node scripts/generate-categories.mjs --check",
     "categories:generate": "node scripts/generate-categories.mjs",
+    "test": "playwright test",
     "typecheck": "tsc --noEmit",
     "controller-font:import": "python3 scripts/import-controller-font.py",
     "controller-font:check": "python3 scripts/import-controller-font.py --check",
@@ -34,6 +29,8 @@
   },
   "devDependencies": {
     "@types/three": "^0.184.1",
-    "typescript": "~6.0.2"
+    "@playwright/test": "^1.63.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.14"
   }
 }

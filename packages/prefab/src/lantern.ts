@@ -1,249 +1,277 @@
-import { addComponent } from './components';
-import type { AnimState } from '@dontstarve-web/animation/animState';
-import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
-import type { EquipmentOwner } from '@dontstarve-web/signals';
 import * as THREE from 'three';
-import {
-  handEquipmentVisual,
-  skinArchive,
-  type EquipmentVisualFactory,
-  type HeldEquipFunctions,
-} from './equipmentVisual';
-import { GROUND_ITEM_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
-import type { ItemPrefabWorld } from './groundPrefab';
+import type { ItemEntity, ItemRuntimeComponent } from '@dontstarve-web/inventory';
+import { createMemo, createSignal, readonlySignal, type EquipmentLifecycle, type ReadonlySignal } from '@dontstarve-web/signals';
+import { findImage, smallHash, type AnimElement, type ResolvedSprite } from '@dontstarve-web/animation/animationAssets';
+import { GROUND_ITEM_DEFINITIONS, GroundItemAssets, createGroundItemSprite } from './groundItems';
+import { setPrefabLocalLight } from './localLight';
 import { TILE_SIZE } from './tile';
-import { spawnLightEntity, type LightEntity, type LightParent } from './localLight';
-import { Machine } from '../../componets/src/machine';
-import { TURNON_FULL_FUELED_CONSUMPTION, TURNON_FUELED_CONSUMPTION } from './torch';
+import { listenInventoryEvents } from './inventoryEvents';
+import type { GroundItemFactory, GroundItemVisual, GroundPrefabContext } from './groundPrefab';
 
 export const LANTERN_ID = 'lantern';
 export const LANTERN_COLOUR = [180 / 255, 195 / 255, 150 / 255] as const;
 /** tuning.lua: LANTERN_LIGHTTIME = (night_time + dusk_time) * 2.6 with 2 night and 4 dusk segments. */
 export const LANTERN_FUEL = (30 * 2 + 30 * 4) * 2.6;
+// tuning.lua: fueled:SetFirstPeriod(TURNON_FUELED_CONSUMPTION, TURNON_FULL_FUELED_CONSUMPTION).
+const TURNON_FUELED_CONSUMPTION = .5;
+const TURNON_FULL_FUELED_CONSUMPTION = 1 / 60;
+const SETTLEMENT_FRAMES = 60;
 
-/** mininglantern.lua's fields on the inst. */
-/** mininglantern.lua's inst: the fields its fn and callbacks set on it. */
-export class LanternEntity extends ItemEntity {
-  /** inst._light: the lanternlight, parented to (owner or inst) while on. */
-  _light?: LightEntity;
-  /** inst._owner: after an unequip while on, the owner whose next hand (or heavy body) equip turns it off. */
-  _owner?: EquipmentOwner;
-  _stoptrackingowner?: () => void;
-  /** inventoryitem.owner as onequip reaches it: the owner itself, its entity for SetParent and owner.AnimState (the inst's slot). */
-  _equipowner?: EquipmentOwner;
-  _ownerentity?: LightParent;
-  _ownerAnimState?: Pick<AnimState, 'Show' | 'Hide'>;
-}
-registerItemEntityClass(LANTERN_ID, (...item) => new LanternEntity(...item));
+/**
+ * mininglantern.lua's machine and fueled lifecycle on the inst. Unlike the torch,
+ * running out of fuel only turns the lantern off; the empty item remains.
+ */
+export class LanternController implements ItemRuntimeComponent {
+  private readonly isOnState = createSignal(false);
+  /** machine.ison */
+  readonly ison = readonlySignal(this.isOnState);
+  /** fueled:GetPercent(); a missing saved fuel value is a full lantern. */
+  readonly fuelPercent: ReadonlySignal<number>;
+  private readonly fuelPercentMemo;
+  private readonly entity: ItemEntity;
+  private consuming = false;
+  private firstPeriod = 0;
+  private pendingSeconds = 0;
+  private pendingFrames = 0;
+  private equipped = false;
+  private disposed = false;
 
-/** The lantern's own inst, which the inventory constructs for every lantern. */
-function lanternEntity(entity: ItemEntity): LanternEntity {
-  if (!(entity instanceof LanternEntity)) {
-    throw new Error(`${entity.prefab} is not a lantern entity`);
+  constructor(entity: ItemEntity) {
+    if (entity.prefab !== LANTERN_ID) throw new Error('LanternController requires a lantern entity');
+    this.entity = entity;
+    this.fuelPercentMemo = createMemo(() =>
+      Math.max(0, Math.min(1, (entity.components.fueled.fuel.get() ?? LANTERN_FUEL) / LANTERN_FUEL)));
+    this.fuelPercent = readonlySignal(this.fuelPercentMemo);
   }
-  return entity;
-}
 
-/** What onequip reaches on the owner: its entity for the light and owner.AnimState, the inst's own slot of its sprite. */
-export interface LanternHolder {
-  lightParent?: LightParent;
-  AnimState?: Pick<AnimState, 'Show' | 'Hide'>;
-}
+  get isOn(): boolean { return this.isOnState.peek(); }
+  IsEmpty(): boolean { return this.currentFuel() <= 0; }
 
-const isEquipped = (inst: LanternEntity) => inst.components.equippable?.IsEquipped() === true;
-
-/** fuelupdate: the light follows the fuel percent, radius 3 -> 5 and intensity .4 -> .6. */
-function fuelupdate(inst: LanternEntity): void {
-  const fueled = inst.components.fueled;
-  if (!inst._light || !fueled) {
-    return;
+  /** turnon: only a fuelled lantern starts consuming. */
+  TurnOn(): void {
+    if (this.disposed || this.entity.isRemoved || this.IsEmpty()) return;
+    if (!this.consuming) {
+      this.consuming = true;
+      // fueled:StartConsuming charges the first period once, on top of elapsed time.
+      this.firstPeriod = this.currentFuel() >= LANTERN_FUEL ? TURNON_FULL_FUELED_CONSUMPTION : TURNON_FUELED_CONSUMPTION;
+    }
+    this.isOnState.set(true);
   }
-  const fuelpercent = THREE.MathUtils.clamp(fueled.GetPercent(), 0, 1);
-  inst._light.instance.light.set({
-    radius: THREE.MathUtils.lerp(3, 5, fuelpercent) * (TILE_SIZE / 4),
-    intensity: THREE.MathUtils.lerp(0.4, 0.6, fuelpercent),
-    falloff: 0.9,
-    colour: LANTERN_COLOUR,
-  });
+
+  /** turnoff: settles elapsed time; StopConsuming cancels an uncharged first period. */
+  TurnOff(): void {
+    if (this.disposed) return;
+    this.flushFuel();
+    this.consuming = false;
+    this.firstPeriod = 0;
+    this.isOnState.set(false);
+  }
+
+  /** inventoryitem:SetOnDroppedFn(ondropped): turnoff, then turnon. */
+  OnDropped(): void { this.TurnOff(); this.TurnOn(); }
+  /** inventoryitem:SetOnPutInInventoryFn(turnoff). */
+  OnPutInInventory(): void { this.TurnOff(); }
+  /** machine:OnLoad restores the saved switch. */
+  OnLoad(ison: boolean): void { if (ison) this.TurnOn(); else this.TurnOff(); }
+
+  onequip(): void {
+    this.equipped = true;
+    if (!this.IsEmpty()) this.TurnOn();
+  }
+  /** The receiving slot or ground decides the next switch state; held items do not consume. */
+  onunequip(): void {
+    this.equipped = false;
+    this.TurnOff();
+  }
+  get isEquipped(): boolean { return this.equipped; }
+
+  /** Frame scheduling only accumulates; fuel changes once per 60 active frames. */
+  onFrame(dt: number): void {
+    if (!this.consuming || this.disposed || !Number.isFinite(dt) || dt <= 0) return;
+    this.pendingSeconds += dt;
+    if (++this.pendingFrames >= SETTLEMENT_FRAMES) this.flushFuel();
+  }
+
+  /** Settle a partial batch before saving, transferring, dropping or switching off. */
+  flushFuel(): void {
+    const elapsed = this.pendingSeconds + this.firstPeriod;
+    this.pendingSeconds = 0;
+    this.pendingFrames = 0;
+    this.firstPeriod = 0;
+    if (!this.consuming || elapsed <= 0 || this.entity.isRemoved) return;
+    const next = Math.max(0, this.currentFuel() - elapsed);
+    this.entity.setRemainingFuel(next);
+    // fueled:DoUpdate stops consuming when empty; SetDepletedFn(nofuel) turns the lantern off.
+    if (next <= 0) this.nofuel();
+  }
+
+  flush(): void { this.flushFuel(); }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.flushFuel();
+    this.consuming = false;
+    this.isOnState.set(false);
+    this.disposed = true;
+    this.fuelPercentMemo.dispose();
+  }
+
+  private nofuel(): void {
+    this.consuming = false;
+    this.firstPeriod = 0;
+    this.isOnState.set(false);
+  }
+
+  private currentFuel(): number { return this.entity.components.fueled.remaining ?? LANTERN_FUEL; }
 }
 
-function stoptrackingowner(inst: LanternEntity): void {
-  inst._stoptrackingowner?.();
-  inst._stoptrackingowner = undefined;
-  inst._owner = undefined;
+/** One machine/fueled lifecycle per inst, independent of its holder and art. */
+export function getLanternController(entity: ItemEntity): LanternController {
+  return entity.component('lantern', () => new LanternController(entity));
 }
 
-function starttrackingowner(inst: LanternEntity, owner: EquipmentOwner | undefined): void {
-  if (owner === inst._owner) {
-    return;
-  }
-  stoptrackingowner(inst);
-  if (!owner?.ListenForEvent) {
-    return;
-  }
-  inst._owner = owner;
-  inst._stoptrackingowner = owner.ListenForEvent('equip', (_inst, data) => onownerequip(inst, data));
-}
-
-/** inst._onownerequip */
-function onownerequip(inst: LanternEntity, data: unknown): void {
-  const { item, eslot } = data as { item?: { hasTag?(tag: string): boolean }; eslot?: string };
-  if (item !== inst && (eslot === 'HANDS' || (eslot === 'BODY' && item?.hasTag?.('heavy')))) {
-    turnoff(inst);
-  }
-}
-
-function turnon(inst: LanternEntity): void {
-  const fueled = inst.components.fueled;
-  if (inst.isRemoved || !fueled || fueled.IsEmpty()) {
-    return;
-  }
-  fueled.StartConsuming();
-  const held = inst.components.inventoryitem.owner !== null;
-  if (!inst._light) {
-    inst._light = spawnLightEntity('lanternlight');
-    fuelupdate(inst);
-  }
-  inst._light.setParent(held ? inst._ownerentity : inst);
-  inst.sprite.playOnce('idle_on');
-  if (held && isEquipped(inst)) {
-    inst._ownerAnimState?.Show('LANTERN_OVERLAY');
-  }
-  inst.components.machine!.isOn = true;
-}
-
-function turnoff(inst: LanternEntity): void {
-  stoptrackingowner(inst);
-  if (inst.isRemoved) {
-    return;
-  }
-  inst.components.fueled?.StopConsuming();
-  inst._light?.remove();
-  inst._light = undefined;
-  inst.sprite.playOnce('idle_off');
-  if (isEquipped(inst)) {
-    inst._ownerAnimState?.Hide('LANTERN_OVERLAY');
-  }
-  inst.components.machine!.isOn = false;
-}
-
-/** OnRemoveEntity */
-function OnRemove(inst: LanternEntity): void {
-  stoptrackingowner(inst);
-  inst._light?.remove();
-  inst._light = undefined;
-  inst.components.machine?.dispose();
-}
-
-/** inventoryitem:SetOnDroppedFn(ondropped) */
-function ondropped(inst: LanternEntity): void {
-  turnoff(inst);
-  turnon(inst);
-}
-
-/** onequip: the swap art is the equippable's visual; LANTERN_OVERLAY shows only while there is fuel. */
-function onequip(inst: LanternEntity, owner: EquipmentOwner | undefined, holder: LanternHolder): void {
-  if (inst.isRemoved) {
-    return;
-  }
-  inst._equipowner = owner;
-  inst._ownerentity = holder.lightParent;
-  inst._ownerAnimState = holder.AnimState;
-  if (inst.components.fueled!.IsEmpty()) {
-    holder.AnimState?.Hide('LANTERN_OVERLAY');
-  } else {
-    holder.AnimState?.Show('LANTERN_OVERLAY');
-    turnon(inst);
-  }
-}
-
-/** onunequip only clears the worn art; pocketing, dropping or the owner's next equip decides when it turns off. */
-function onunequip(inst: LanternEntity): void {
-  const owner = inst._equipowner;
-  inst._ownerAnimState?.Hide('LANTERN_OVERLAY');
-  inst._ownerAnimState = undefined;
-  inst._equipowner = undefined;
-  if (inst.components.machine?.IsOn()) {
-    starttrackingowner(inst, owner);
-  }
-}
-
-/** fueled:SetDepletedFn(nofuel): an equipped lantern tells its owner it ran out. */
-function nofuel(inst: LanternEntity): void {
-  const owner = isEquipped(inst) && inst.components.inventoryitem.owner !== null ? inst._equipowner : undefined;
-  turnoff(inst);
-  owner?.PushEvent('torchranout', { prefab: inst.prefab, equipslot: 'HANDS' });
-}
-
-/** fueled:SetTakeFuelFn(ontakefuel) */
-function ontakefuel(inst: LanternEntity): void {
-  if (isEquipped(inst)) {
-    turnon(inst);
-  }
-}
-
-/** mininglantern.lua fn(): inventoryitem, machine and CAVE fueled with the callbacks it registers on them. */
+/** mininglantern.lua: CAVE fuel; ontakefuel turns on only an equipped lantern. */
 export function configureLanternEntity(entity: ItemEntity): void {
-  if (entity.components.machine) {
-    return;
-  }
-  const inst = lanternEntity(entity);
-  inst.components.inventoryitem.SetOnPutInInventoryFn(() => turnoff(inst));
-  inst.ListenForEvent('ondropped', () => ondropped(inst));
-  const machine = addComponent(inst, 'machine', Machine, () => inst.components.perishable.scheduler);
-  machine.turnonfn = () => turnon(inst);
-  machine.turnofffn = () => turnoff(inst);
-  machine.cooldowntime = 0;
-  if (!inst.components.fueled) {
-    const fueled = inst.AddFueled();
-    fueled.fueltype = 'CAVE';
-    fueled.InitializeFuelLevel(LANTERN_FUEL);
-    fueled.SetDepletedFn(() => nofuel(inst));
-    fueled.SetUpdateFn(() => fuelupdate(inst));
-    fueled.SetTakeFuelFn(() => ontakefuel(inst));
-    fueled.SetFirstPeriod(TURNON_FUELED_CONSUMPTION, TURNON_FULL_FUELED_CONSUMPTION);
-    fueled.accepting = true;
-  }
-  inst.onRemove(() => OnRemove(inst));
+  const controller = getLanternController(entity);
+  const fueled = entity.components.fueled;
+  fueled.setMaxFuel(LANTERN_FUEL);
+  fueled.fueltype = 'CAVE';
+  fueled.accepting = true;
+  fueled.SetTakeFuelFn(() => { if (controller.isEquipped) controller.TurnOn(); });
 }
 
-/** equippable:SetOnEquip(onequip) / SetOnUnequip(onunequip), with the owner's entity and AnimState slot. */
-export function createLanternHandLifecycle(entity: ItemEntity, holder: LanternHolder): HeldEquipFunctions {
-  const inst = lanternEntity(entity);
+/** fuelupdate's light: radius 3 → 5 and intensity 0.4 → 0.6 with fuel percent. */
+export class LanternLightController {
+  private fuelPercent = 1;
+  private requestedOn = false;
+
+  constructor(owner: THREE.Object3D, onChange?: (lit: boolean) => void) {
+    this.owner = owner;
+    this.onChange = onChange;
+  }
+
+  private readonly owner: THREE.Object3D;
+  private readonly onChange?: (lit: boolean) => void;
+
+  get isLit(): boolean { return this.requestedOn && this.fuelPercent > 0; }
+
+  setLit(lit: boolean): void {
+    this.requestedOn = lit;
+    this.refresh();
+  }
+
+  setFuelPercent(percent: number): void {
+    if (!Number.isFinite(percent)) throw new RangeError('Lantern fuel percent must be finite');
+    this.fuelPercent = THREE.MathUtils.clamp(percent, 0, 1);
+    this.refresh();
+  }
+
+  dispose(): void {
+    this.setLit(false);
+  }
+
+  private refresh(): void {
+    setPrefabLocalLight(this.owner, this.isLit ? {
+      radius: THREE.MathUtils.lerp(3, 5, this.fuelPercent) * (TILE_SIZE / 4),
+      intensity: THREE.MathUtils.lerp(0.4, 0.6, this.fuelPercent),
+      falloff: 0.9,
+      colour: LANTERN_COLOUR,
+    } : null);
+    this.onChange?.(this.isLit);
+  }
+}
+
+/** Presentation subscribes to the inst's switch and fuel; it never writes them. */
+function bindLanternState(controller: LanternController, present: (ison: boolean, fuelPercent: number) => void): () => void {
+  const sync = () => present(controller.ison.peek(), controller.fuelPercent.peek());
+  const stops = [controller.ison.subscribe(sync), controller.fuelPercent.subscribe(sync)];
+  sync();
+  return () => stops.forEach(stop => stop());
+}
+
+export interface LanternHandContext {
+  setLanternLight?(ison: boolean, fuelPercent: number): void;
+}
+
+/** Equipment-scoped light binding; the controller stays on the item entity. */
+export function createLanternHandLifecycle(entity: ItemEntity, context: LanternHandContext): EquipmentLifecycle {
+  const controller = getLanternController(entity);
+  let stop: (() => void) | undefined;
   return {
-    onequip: owner => onequip(inst, owner, holder),
-    onunequip: () => onunequip(inst),
-    flush: () => inst.components.fueled?.Settle(),
+    onequip() {
+      controller.onequip();
+      stop?.();
+      stop = bindLanternState(controller, (ison, percent) => context.setLanternLight?.(ison, percent));
+    },
+    onunequip() {
+      controller.onunequip();
+      stop?.(); stop = undefined;
+      context.setLanternLight?.(false, controller.fuelPercent.peek());
+    },
+    onFrame: dt => controller.onFrame(dt),
+    flush: () => controller.flushFuel(),
   };
 }
 
-/** mininglantern.lua: the ground half of the lantern on its own inst; machine's OnSave / OnLoad keep the switch. */
-export function lanternPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
+/** Ground art binds to the inst's lantern lifecycle; it starts unlit until a drop or load event. */
+export async function createLanternGroundSprite(assets: GroundItemAssets, skinId?: string): Promise<GroundItemVisual & {
+  readonly light: LanternLightController;
+}> {
+  const sprite = await createGroundItemSprite(assets, LANTERN_ID, skinId);
+  const light = new LanternLightController(sprite.model, (lit) => sprite.setAnimation(lit ? 'idle_on' : 'idle_off'));
+  let controller: LanternController | undefined;
+  let stopState: (() => void) | undefined;
+  let savedOn: boolean | undefined;
+  const removeInventoryEvents = listenInventoryEvents(sprite.model, {
+    ondropped: () => controller?.OnDropped(),
+    onputininventory: () => controller?.OnPutInInventory(),
+    // Older saves predate machine.ison; their ground lanterns were dropped, hence on.
+    onload: () => controller?.OnLoad(savedOn ?? true),
+  });
   return {
-    [LANTERN_ID]: groundItemPrefab(LANTERN_ID, world, {
-      configure: inst => {
-        inst.addTag('light');
-        configureLanternEntity(inst);
-        const machine = inst.components.machine!;
-        inst.sprite.playOnce(machine.IsOn() ? 'idle_on' : 'idle_off');
-        // machine.lua OnSave writes the switch itself; fueled settles first.
-        inst.OnSave = () => {
-          inst.components.fueled?.Settle();
-        };
-        // machine:OnLoad, once the machine's turnon / turnoff callbacks exist.
-        const saved = inst.saveRecord?.components.machine;
-        if (saved) {
-          machine.OnLoad(saved);
-        }
-      },
-    }),
+    model: sprite.model,
+    light,
+    bindEntity(entity) {
+      stopState?.();
+      controller = getLanternController(entity);
+      stopState = bindLanternState(controller, (ison, percent) => { light.setFuelPercent(percent); light.setLit(ison); });
+    },
+    setDefinition(definition) { savedOn = definition.lanternOn; },
+    getDefinition() {
+      controller?.flushFuel();
+      return controller ? { lanternOn: controller.isOn } : {};
+    },
+    update(dt: number) { controller?.onFrame(dt); sprite.update(dt); },
+    dispose() { removeInventoryEvents(); stopState?.(); light.dispose(); sprite.dispose(); },
   };
 }
 
-/** Source prefab onequip/onunequip: swap_lantern, or the skin's, named on the owner's AnimState. */
-export const lanternVisual: EquipmentVisualFactory = item => {
-  const skin = skinArchive('lantern', GROUND_ITEM_DEFINITIONS.lantern.skinArchives, item.skinId);
-  return handEquipmentVisual(item, [...(skin ? [skin] : []), 'swap_lantern'], 'swap_lantern', [
-    { symbol: 'lantern_overlay', source: 'lantern_overlay' },
-  ]);
-};
+type LanternBuild = Awaited<ReturnType<GroundItemAssets['loadBuild']>>;
+export interface LanternEquipment { readonly builds: readonly LanternBuild[]; }
+
+export async function loadLanternEquipment(assets: GroundItemAssets, skinId?: string): Promise<LanternEquipment> {
+  const skinArchive = skinId ? GROUND_ITEM_DEFINITIONS.lantern.skinArchives[skinId] : undefined;
+  if (skinId && !skinArchive) throw new Error(`Unknown lantern skin: ${skinId}`);
+  const base = await assets.loadBuild('swap_lantern.zip');
+  const skin = skinArchive ? await assets.loadBuild(skinArchive) : undefined;
+  return { builds: skin ? [skin, base] : [base] };
+}
+
+/** Worn art uses swap_lantern and lantern_overlay, never the ground idle pose. */
+export function resolveLanternPlayerSprite(equipment: LanternEquipment, element: AnimElement): ResolvedSprite[] {
+  const hash = element.imageHash === smallHash('swap_object') ? smallHash('swap_lantern')
+    : smallHash('lantern_overlay');
+  for (const source of equipment.builds) {
+    const image = findImage(source.build, hash, element.imageIndex);
+    if (image) return [{ element, image, materials: source.materials }];
+  }
+  return [];
+}
+
+export function createLanternGroundFactory(context: GroundPrefabContext): GroundItemFactory {
+  return {
+    itemIds: [LANTERN_ID],
+    configureEntity: configureLanternEntity,
+    create: (item) => createLanternGroundSprite(context.assets, item.skinId),
+  };
+}

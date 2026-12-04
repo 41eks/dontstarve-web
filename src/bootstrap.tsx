@@ -3,61 +3,42 @@ import '@fontsource/noto-sans-sc/chinese-simplified-900.css';
 import { createRoot } from 'react-dom/client';
 import GeneratingWorldPage from './pages/GeneratingWorldPage';
 import HamletMainScreenPage from './pages/HamletMainScreenPage';
-import { registerAssetCache } from './registerAssetCache';
 
-registerAssetCache();
-
+const GAME_START_DELAY_MS = 5_000;
 const app = document.querySelector<HTMLElement>('#app');
 
-if (!app) {
-  throw new Error('Missing #app mount point');
-}
-const launchMount = document.createElement('div');
-app.append(launchMount);
-const root = createRoot(launchMount);
-let started = false;
+if (!app) throw new Error('Missing #app mount point');
+const mountPoint = app;
 
-async function loadGame(): Promise<void> {
-  let isCave = false;
-  let failed = false;
-  try {
-    const [game] = await Promise.all([
-      import('./main.ts'),
-      import('./save/initialSave').then(({ initialSave }) => {
-        if (!failed && initialSave.world.prefab === 'cave') {
-          isCave = true;
-          root.render(<GeneratingWorldPage key="cave" isCave />);
-        }
-      }),
-    ]);
-    await game.gameReady;
-    root.unmount();
-    launchMount.remove();
-    document.title = '2dot5d';
-  } catch (error: unknown) {
-    failed = true;
+function loadGame(): void {
+  mountPoint.replaceChildren();
+  document.title = '2dot5d';
+  void import('./main.ts').catch((error: unknown) => {
     console.error('Unable to start the game', error);
-    root.render(
-      <GeneratingWorldPage
-        key={isCave ? 'cave' : 'forest'}
-        isCave={isCave}
-        loadError="游戏载入失败，请刷新页面后重试。"
-      />,
-    );
-  }
+    mountPoint.textContent = '游戏载入失败，请刷新页面后重试。';
+  });
 }
-
-const enterGame = (): void => {
-  if (started) {
-    return;
-  }
-  started = true;
-  root.render(<GeneratingWorldPage key="forest" />);
-  void loadGame();
-};
 
 if (import.meta.env.DEV) {
-  enterGame();
+  loadGame();
 } else {
+  const root = createRoot(mountPoint);
+  let started = false;
+
+  const enterGame = (): void => {
+    if (started) return;
+    started = true;
+    let timerStarted = false;
+    const startGameTimer = (): void => {
+      if (timerStarted) return;
+      timerStarted = true;
+      window.setTimeout(() => {
+        root.unmount();
+        loadGame();
+      }, GAME_START_DELAY_MS);
+    };
+    root.render(<GeneratingWorldPage onReady={startGameTimer} />);
+  };
+
   root.render(<HamletMainScreenPage onStart={enterGame} />);
 }

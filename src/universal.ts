@@ -1,17 +1,12 @@
 // src/universal.ts
 
 import * as THREE from 'three';
-import type { DstLightingRenderer } from '@dontstarve-web/display';
+import type { DstLightingRenderer } from './dstLighting';
 import { CursorLabelUi } from '@dontstarve-web/ui/cursor-label';
-import { configureAtlasCompression } from '@dontstarve-web/animation/atlasFormat';
 const scene = new THREE.Scene();
 
-const renderer = new THREE.WebGLRenderer({ antialias: false });
-renderer.domElement.dataset.gameCanvas = '';
-renderer.domElement.dataset.loaded = 'false';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-// Before any scene build loads: where the GPU samples BC pages, build atlases stay compressed in GPU memory.
-configureAtlasCompression(renderer);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 Object.assign(renderer.domElement.style, {
@@ -30,11 +25,14 @@ let displayHeight = 0;
 let displayPixelRatio = 0;
 
 function resizeRendererToDisplaySize() {
-  // The canvas is fixed at 100vw x 100vh; reading clientWidth would force a synchronous layout every frame.
-  const width = Math.max(1, Math.floor(window.innerWidth));
-  const height = Math.max(1, Math.floor(window.innerHeight));
+  const canvas = renderer.domElement;
+  const width = Math.max(1, Math.floor(canvas.clientWidth));
+  const height = Math.max(1, Math.floor(canvas.clientHeight));
   const pixelRatio = Math.min(window.devicePixelRatio, 2);
-  const needsResize = width !== displayWidth || height !== displayHeight || pixelRatio !== displayPixelRatio;
+  const needsResize =
+    width !== displayWidth ||
+    height !== displayHeight ||
+    pixelRatio !== displayPixelRatio;
 
   if (needsResize) {
     renderer.setPixelRatio(pixelRatio);
@@ -54,19 +52,9 @@ scene.add(new THREE.AmbientLight(0xffffff, Math.PI));
 
 // main.ts publishes the initialized renderer before starting any scene tasks.
 // Importing the shared view no longer starts colour-cube fetches or loads saves.
-declare global {
-  interface WindowEventMap {
-    'game:lighting-ready': CustomEvent<DstLightingRenderer>;
-  }
-}
-
 let dstLighting: DstLightingRenderer;
-window.addEventListener(
-  'game:lighting-ready',
-  event => {
-    dstLighting = event.detail;
-  },
-  { once: true },
-);
+window.addEventListener('game:lighting-ready', (event) => {
+  dstLighting = event.detail;
+}, { once: true });
 
 export { cursorUi, dstLighting, scene, renderer, resizeRendererToDisplaySize };

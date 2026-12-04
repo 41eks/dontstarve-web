@@ -1,3 +1,5 @@
+import type { Object3D } from 'three';
+
 export interface PrefabInventoryEventMap {
   ondropped: {};
   onputininventory: {};
@@ -7,22 +9,18 @@ export interface PrefabInventoryEventMap {
   onload: {};
 }
 
-/** The entity whose own events are listened to, like Lua's inst:ListenForEvent(). */
-export interface InventoryEventSource {
-  ListenForEvent(name: string, listener: (inst: unknown, data: unknown) => void): () => void;
+declare module 'three' {
+  interface Object3DEventMap extends PrefabInventoryEventMap {}
 }
 
 /** Entity-local events, like Lua's inst:ListenForEvent()/inst:PushEvent(). */
 export function listenInventoryEvents(
-  inst: InventoryEventSource,
+  model: Object3D,
   handlers: Partial<Record<keyof PrefabInventoryEventMap, () => void>>,
 ): () => void {
-  const stops = (Object.entries(handlers) as [keyof PrefabInventoryEventMap, () => void][]).map(([event, handler]) =>
-    inst.ListenForEvent(event, () => handler()),
-  );
+  const entries = Object.entries(handlers) as [keyof PrefabInventoryEventMap, () => void][];
+  for (const [event, handler] of entries) model.addEventListener(event, handler);
   return () => {
-    for (const stop of stops.splice(0)) {
-      stop();
-    }
+    for (const [event, handler] of entries) model.removeEventListener(event, handler);
   };
 }
