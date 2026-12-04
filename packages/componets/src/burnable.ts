@@ -38,6 +38,11 @@ export interface BurnFX {
   RemoveOnAnimOver(): void;
 }
 
+/** The smoke_plant StartWildfire spawns; StopSmoldering kills its sound and removes it. */
+export interface BurnSmoke {
+  Remove(): void;
+}
+
 /** The supported structure branches of components/burnable.lua, on active game time. */
 export class Burnable {
   private readonly burningState = createSignal(false);
@@ -64,6 +69,9 @@ export class Burnable {
   private fxlevel = 1;
   /** SpawnPrefab for this inst's burn fx; the owning prefab supplies it with its AddBurnFX entries. */
   private spawnfx?: (data: BurnFXData) => BurnFX | undefined;
+  private smoke?: BurnSmoke;
+  /** SpawnPrefab("smoke_plant"); `data` is the only burn fx entry when that one follows a symbol, as the smoke then does. */
+  private spawnsmoke?: (data?: BurnFXData) => BurnSmoke | undefined;
   onignite?: BurnableOnIgniteFn;
   onextinguish?: BurnableOnExtinguishFn;
   onburnt?: BurnableOnBurntFn;
@@ -89,15 +97,9 @@ export class Burnable {
         return 'removed';
       }
       const burning = this.burning.get();
-      const smolder = this.smolderTask.snapshot.get();
+      const smoldering = this.smolderRemaining.get() !== undefined;
       const burn = this.burnTimer.snapshot.get();
-      return burning
-        ? 'burning'
-        : smolder.status === 'scheduled'
-          ? 'smoldering'
-          : burn.status === 'expired'
-            ? 'burnt'
-            : 'idle';
+      return burning ? 'burning' : smoldering ? 'smoldering' : burn.status === 'expired' ? 'burnt' : 'idle';
     });
     this.timer = this.burnTimer.snapshot;
     this.phase = readonlySignal(this.phaseMemo);
@@ -166,6 +168,9 @@ export class Burnable {
   SetFXSpawner(spawn: Burnable['spawnfx']): void {
     this.spawnfx = spawn;
   }
+  SetSmokeSpawner(spawn: Burnable['spawnsmoke']): void {
+    this.spawnsmoke = spawn;
+  }
   /** An optional offset added on top of every AddBurnFX offset. */
   SetFXOffset(offset: { x: number; y: number; z: number } | undefined): void {
     this.fxoffset = offset;
@@ -179,7 +184,7 @@ export class Burnable {
     }
   }
   IsSmoldering(): boolean {
-    return this.smolderTask.snapshot.value.status === 'scheduled';
+    return this.smolderRemaining.value !== undefined;
   }
   Ignite(immediate = false, source?: IgniteSource, doer?: IgniteSource): void {
     if (this.removed || this.inst.isRemoved || this.IsBurning() || this.inst.hasTag('fireimmune')) {
@@ -205,28 +210,42 @@ export class Burnable {
     this.smolderRemaining.set(this.inst.components.propagator?.flashpoint ?? 10);
     this.smolderTask.start(Math.random() * 2);
     this.inst.addTag('smolder');
+    const only = this.fxdata.length === 1 ? this.fxdata[0] : undefined;
+    const offset = this.fxoffset ?? { x: 0, y: 0, z: 0 };
+    this.smoke = this.spawnsmoke?.(
+      only?.follow === undefined
+        ? undefined
+        : { ...only, x: only.x + offset.x, y: only.y + offset.y, z: only.z + offset.z },
+    );
   }
-  StopSmoldering(): void {
+  /** `heatpct` is the share of the flashpoint the propagator's heat restarts from; negative delays the next smolder. */
+  StopSmoldering(heatpct?: number): void {
+    if (!this.IsSmoldering()) {
+      return;
+    }
+    this.smoke?.Remove();
+    this.smoke = undefined;
     this.smolderTask.stop();
     this.smolderRemaining.set(undefined);
     this.inst.removeTag('smolder');
+    this.inst.components.propagator?.StopSpreading(true, heatpct);
   }
   /**
-   * burnable.lua SmotherSmolder(smotherer): StopSmoldering. The smotherer's cost (finiteuses, stack or fire damage) and
-   * StopSmoldering's heatpct for the propagator are not ported.
+   * burnable.lua SmotherSmolder(smotherer): StopSmoldering(-1). The smotherer's cost (finiteuses, stack or fire damage)
+   * is not ported.
    */
   SmotherSmolder(): void {
-    this.StopSmoldering();
+    this.StopSmoldering(-1);
   }
-  Extinguish(): void {
-    this.StopSmoldering();
+  Extinguish(resetpropagator = false, heatpct?: number): void {
+    this.StopSmoldering(heatpct);
     if (!this.IsBurning()) {
       return;
     }
     if (this.burnTimer.snapshot.value.status === 'scheduled') {
       this.burnTimer.stop();
     }
-    this.inst.components.propagator?.spreading.set(false);
+    this.inst.components.propagator?.StopSpreading(resetpropagator, heatpct);
     this.setBurning(false);
     this.KillFX();
     if (!this.ignorefuel) {
@@ -296,6 +315,7 @@ export class Burnable {
     const next = remaining - 2 * Math.max(1, Math.min(2.2, 1 + ((heat - 20) / 70) * 1.2));
     this.smolderRemaining.set(next);
     if (next <= 0) {
+      this.StopSmoldering(); // Ignite may be refused
       this.Ignite();
     } else {
       this.smolderTask.start(2);
@@ -316,6 +336,7 @@ export class Burnable {
     }
     this.Extinguish();
     this.spawnfx = undefined;
+    this.spawnsmoke = undefined;
     this.removedState.set(true);
     this.burnTimer.stop();
     this.smolderTask.stop();

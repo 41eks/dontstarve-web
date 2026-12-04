@@ -156,6 +156,7 @@ function makeBurnable(inst: LivingTreeInstance, config: typeof CONFIG.tree.burna
   burnable.SetBurnTime(config.time);
   burnable.AddBurnFX(config.prefab, config.offset);
   burnable.SetFXSpawner(() => fire.spawn(inst));
+  burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
   burnable.SetOnIgniteFn(() => DefaultBurnFn(inst));
   burnable.SetOnExtinguishFn(() => DefaultExtinguishFn(inst));
   burnable.SetOnBurntFn(burnStump);

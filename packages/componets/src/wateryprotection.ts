@@ -25,8 +25,7 @@ export type WateryProtectionQuery = (
 ) => Iterable<WateryProtectionTarget>;
 
 /**
- * components/wateryprotection.lua. Not ported: Extinguish's heatpct for the propagator (Burnable.Extinguish resets no
- * heat), DoDeltaMoistureToEntity (no moisture component; items keep only a wet flag), inventoryitem:AddTemperature on
+ * components/wateryprotection.lua. Not ported: DoDeltaMoistureToEntity (no moisture component; items keep only a wet flag), inventoryitem:AddTemperature on
  * items without a temperature, and farming_manager's AddSoilMoistureAtPoint (no farming_manager).
  */
 export class WateryProtection<Inst = unknown> {
@@ -60,7 +59,7 @@ export class WateryProtection<Inst = unknown> {
         witherable.Protect(this.witherprotectiontime);
       }
       if (!noextinguish && this.extinguish && (burnable.IsBurning() || burnable.IsSmoldering())) {
-        burnable.Extinguish();
+        burnable.Extinguish(true, this.extinguishheatpercent);
       }
     }
     if (this.addcoldness > 0 && freezable) {

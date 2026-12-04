@@ -3,13 +3,14 @@ import { getBoundWatchWorldContent } from '@dontstarve-web/signals';
 import { prefabInstance, PrefabInstance } from './prefabInstance';
 import { SpriteResources, type ArchiveSpriteSource } from '@dontstarve-web/display';
 import { addComponent, removeComponent } from './components';
-import { Burnable, type BurnableInst, type BurnFXData } from '../../componets/src/burnable';
+import { Burnable, type BurnableInst, type BurnFXData, type BurnSmoke } from '../../componets/src/burnable';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { CAMPFIREFIRE_ART, CampfireFire } from './campfirefire';
 import { Fire, FIRE_ART, FIRE_ART_OPTIONS, FIRE_ID } from './fire';
 import { NIGHTLIGHT_FLAME, NIGHTLIGHT_FLAME_ART } from './nightlight_flame';
+import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
 import { TILE_SIZE } from './tile';
 
 /** tuning.lua TREE_BURN_TIME. */
@@ -20,6 +21,7 @@ export class FireFxHost {
   readonly source: ArchiveSpriteSource;
   private readonly campfireSource: ArchiveSpriteSource;
   private readonly nightlightSource: ArchiveSpriteSource;
+  private readonly smokeSource: ArchiveSpriteSource;
   private readonly fires = new Set<Fire | CampfireFire>();
   private readonly resources: SpriteResources;
   private disposed = false;
@@ -30,6 +32,7 @@ export class FireFxHost {
     this.source = this.resources.archive(FIRE_ART, FIRE_ART_OPTIONS);
     this.campfireSource = this.resources.archive(CAMPFIREFIRE_ART);
     this.nightlightSource = this.resources.archive(NIGHTLIGHT_FLAME_ART);
+    this.smokeSource = this.resources.archive(SMOKE_PLANT_ART, FIRE_ART_OPTIONS);
   }
 
   /** Each fire is spawned at once; its display draws it when the shared art has loaded. */
@@ -59,6 +62,11 @@ export class FireFxHost {
       throw new Error('Fire effects have been disposed');
     }
     return this.add(new CampfireFire(this.nightlightSource, owner, data, this.updates, NIGHTLIGHT_FLAME));
+  }
+
+  /** SpawnPrefab("smoke_plant") for a Burnable:StartWildfire on `owner`. */
+  spawnSmoke(owner: PrefabInstance, data?: BurnFXData): BurnSmoke | undefined {
+    return this.disposed ? undefined : spawnSmokePlant(this.smokeSource, owner, data);
   }
 
   private add<Effect extends Fire | CampfireFire>(fire: Effect): Effect {
@@ -121,6 +129,7 @@ export class BurnableBinding {
     this.burnable.SetFXLevel(spec.fxLevel);
     this.burnable.SetBurnTime(spec.burnTime);
     this.burnable.SetFXSpawner(data => (data.prefab === FIRE_ID ? env.fire.spawn(owner) : undefined));
+    this.burnable.SetSmokeSpawner(data => env.fire.spawnSmoke(owner, data));
     this.burnable.AddBurnFX(FIRE_ID, { x: 0, y: 0, z: 0 });
     this.burnable.SetOnIgniteFn(spec.onIgnite ? () => spec.onIgnite!() : undefined);
     this.burnable.SetOnExtinguishFn(spec.onExtinguish ? () => spec.onExtinguish!() : undefined);
