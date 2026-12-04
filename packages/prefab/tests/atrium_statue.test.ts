@@ -7,6 +7,7 @@ import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { atriumStatuePrefabs, ATRIUM_STATUE_ID, AtriumStatueInstance } from '../src/atrium_statue';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
+import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -38,7 +39,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
     physics,
   });
-  prefabs.register(atriumStatuePrefabs());
+  prefabs.register(atriumStatuePrefabs({ scheduler: new GameTimeScheduler() }));
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.atriumStatues);
   const spawn = (record = RECORD) => prefabs.restore(ATRIUM_STATUE_ID, record) as AtriumStatueInstance;

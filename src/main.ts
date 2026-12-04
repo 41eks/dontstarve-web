@@ -30,7 +30,7 @@ import { createScreenFade } from './screenFade';
 import { itemWorld } from './prefabWorld';
 import { isManagedBuildingId } from './placeableBuilding';
 import { createInventoryStore } from './inventory';
-import { locomotor, startScene } from './scene';
+import { locomotor, startScene, worldState } from './scene';
 import { WortoxPlayer } from '../packages/prefab/src/wortoxPlayer';
 import { createApplicationBindings } from './applicationBindings';
 import { initialSave } from './save/initialSave';
@@ -352,6 +352,7 @@ gameUi.debugConsole.addEventListener('game:debug-command', event => {
     },
     teleportPlayerTo,
     findNextEntity,
+    worldState.nightmareclock,
   )
     .then(result => {
       if (result.ok) {

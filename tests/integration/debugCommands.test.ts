@@ -176,6 +176,29 @@ describe('debug command punctuation', () => {
     },
   );
 
+  it('drives the nightmare clock with its ms_* events, and reports a world without one', async () => {
+    const clock = { SetPhase: vi.fn(), NextPhase: vi.fn() };
+    const run = (command: string, nightmareclock?: typeof clock) =>
+      executeDebugCommand(
+        command,
+        createInventory(),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        nightmareclock,
+      );
+    const set = 'TheWorld:PushEvent("ms_setnightmarephase", "wild")';
+    expect((await run(`${set}; TheWorld:PushEvent('ms_nextnightmarephase')`, clock)).ok).toBe(true);
+    expect(clock.SetPhase).toHaveBeenCalledExactlyOnceWith('wild');
+    expect(clock.NextPhase).toHaveBeenCalledOnce();
+    expect((await run(set)).ok).toBe(false);
+    expect((await run('TheWorld:PushEvent("ms_setnightmarephase", "none")', clock)).ok).toBe(false);
+    expect(clock.SetPhase).toHaveBeenCalledOnce();
+  });
+
   it('reports an unavailable c_gonext lookup', async () => {
     expect((await executeDebugCommand('c_gonext("spider")', createInventory())).ok).toBe(false);
   });

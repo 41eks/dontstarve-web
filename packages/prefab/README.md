@@ -404,3 +404,10 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 地面物品保留数量、实体 ID 和真实落点，拾回时携带新皮肤。换肤后的皮肤进入现有
 存档字段；取消、目标移除或资源加载失败不会提交变化。场景退出调用控制器和
 特效的 `dispose()`，并用 `DisposeSounds()` 释放共享声音。
+
+## 梦魇循环调试命令
+
+- `TheWorld:PushEvent("ms_setnightmarephase", "wild")`：设置梦魇阶段，第二个参数为 `calm`、`warn`、`wild` 或 `dawn`。
+- `TheWorld:PushEvent("ms_nextnightmarephase")`：进入下一个阶段。
+
+两条命令都只在洞穴有效，可用分号和其他命令连接；阶段锁定时不生效。阶段随 `c_save()` 保存。`atrium_statue` 与四种 `ruins_statue_*` 会跟着换外观：狂暴时播放 `_night` 动画，醒着的雕像在 0～2 秒内切换并带特效，远古雕像另有光照渐变。外观由阶段得出，不存档。可以先用 `c_spawn("ruins_statue_mage")` 或 `c_gonext("atrium_statue")` 找到雕像。

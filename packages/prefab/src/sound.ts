@@ -486,6 +486,8 @@ const sounds = {
   // and rebirth_amulet_poof (sounddef 282, ResurectAmulet_poof_1, file_index 85); each + 1.
   'dontstarve/common/rebirth_amulet_raise': { bank: 'common', streams: [87], loop: false, volume: 0.7079457640647888 },
   'dontstarve/common/rebirth_amulet_poof': { bank: 'common', streams: [86], loop: false, volume: 0.7943282127380371 },
+  // statueruins.lua / atrium_statue.lua DoFx → dontstarve.fev sounddef 908 (ghost_spawn), common file_index 204 + 1.
+  'dontstarve/common/ghost_spawn': { bank: 'common', streams: [205], loop: false, volume: 0.3162277638912201 },
   // fx.lua die_fx → dontstarve.fev common/deathpoof (sounddef 476, common file_index 186) + 1.
   'dontstarve/common/deathpoof': { bank: 'common', streams: [187], loop: false, volume: 0.25118863582611084 },
   // SGwilsonghost.lua appear/hit (no "girl" tag) → dontstarve.fev ghost/ghost_howl: two simultaneous layers, sounddef 1889

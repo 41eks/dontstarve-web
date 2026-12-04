@@ -219,9 +219,17 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, oceanVineDecoRegistration);
   registerAtriumFence(target, services);
   registerAtriumGate(target, services);
-  registerPrefabFamily(target, ruinsStatueRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, ruinsStatueRegistration, {
+    scheduler: services.worldState.scheduler,
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
+    fx: services.worldFx,
+  });
   registerRuinsRelics(target, services);
-  registerPrefabFamily(target, atriumStatueRegistration);
+  registerPrefabFamily(target, atriumStatueRegistration, {
+    scheduler: services.worldState.scheduler,
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
+    fx: services.worldFx,
+  });
   registerPrefabFamily(target, atriumOvergrowthRegistration);
   registerPrefabFamily(target, atriumRubbleRegistration, { scheduler: services.worldState.scheduler });
   registerChessJunk(target, services);

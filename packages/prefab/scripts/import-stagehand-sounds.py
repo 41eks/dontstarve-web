@@ -27,6 +27,8 @@ EVENTS_BY_PREFAB = {
     # walls.lua buildsound and onhit.
     'walls': (('dontstarve', tuple(f'common/{event}_{material}' for event in ('place_structure', 'destroy')
                                    for material in ('stone', 'straw', 'wood'))),),
+    # statueruins.lua and atrium_statue.lua DoFx.
+    'statueruins': (('dontstarve', ('common/ghost_spawn',)),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
 }

@@ -1,5 +1,6 @@
 import type { InventoryStore } from './inventory';
 import { isPlacedRecipeProduct } from '../packages/componets/src/recipes';
+import type { NightmareClock, NightmarePhase } from '../packages/componets/src/nightmareclock';
 
 export interface DebugCommandResult {
   ok: boolean;
@@ -18,7 +19,9 @@ type ParsedCommand =
   | { type: 'lightning' }
   | { type: 'sanity'; percent: number }
   | { type: 'teleport'; x: number; z: number }
-  | { type: 'gonext'; prefabId: string };
+  | { type: 'gonext'; prefabId: string }
+  /** No phase is ms_nextnightmarephase. */
+  | { type: 'nightmare'; phase?: NightmarePhase };
 
 const GIVE_COMMAND = /^\s*c_give\s*[(（]\s*(["'])([^"']+)\1\s*(?:[,，]\s*(\d+)\s*)?[)）]\s*;?\s*$/;
 const SPAWN_COMMAND = /^\s*c_spawn\s*[(（]\s*(["'])([^"']+)\1\s*[)）]\s*;?\s*$/;
@@ -32,6 +35,12 @@ const TELEPORT_COMMAND = new RegExp(
   String.raw`^\s*ThePlayer\s*\.\s*Transform\s*:\s*SetPosition\s*[（(]\s*(${NUMBER})\s*[，,]\s*(${NUMBER})\s*[，,]\s*(${NUMBER})\s*[)）]\s*;?\s*$`,
 );
 
+/** TheWorld:PushEvent("ms_setnightmarephase", phase) and TheWorld:PushEvent("ms_nextnightmarephase"). */
+const NIGHTMARE_COMMAND =
+  /^\s*TheWorld\s*:\s*PushEvent\s*[（(]\s*(["'])(?:ms_nextnightmarephase\1|ms_setnightmarephase\1\s*[，,]\s*(["'])(calm|warn|wild|dawn)\2)\s*[)）]\s*;?\s*$/;
+
+/** The cave world's nightmareclock, which listens for those events. */
+export type DebugNightmareClock = Pick<NightmareClock, 'SetPhase' | 'NextPhase'>;
 export type DebugSpawnPrefab = (prefabId: string) => boolean | Promise<boolean>;
 /** TheWorld:PushEvent("ms_sendlightningstrike", ThePlayer:GetPosition()). */
 export type DebugSendLightning = () => void | Promise<void>;
@@ -54,13 +63,14 @@ export async function executeDebugCommand(
   sendLightning?: DebugSendLightning,
   teleportPlayer?: DebugTeleportPlayer,
   findNextEntity?: DebugFindNextEntity,
+  nightmareclock?: DebugNightmareClock,
 ): Promise<DebugCommandResult> {
   const commands = splitCommands(command)?.map(parseCommand);
   if (!commands?.length || commands.some(entry => entry === undefined)) {
     return {
       ok: false,
       message:
-        '无效命令：请使用 c_give("item_id", count)、c_spawn("prefab_id")、c_gonext("prefab_id")、c_setsanity(percent)、c_lightning()、c_save() 或 ThePlayer.Transform:SetPosition(x, y, z)；多条命令用分号分隔',
+        '无效命令：请使用 c_give("item_id", count)、c_spawn("prefab_id")、c_gonext("prefab_id")、c_setsanity(percent)、c_lightning()、c_save()、ThePlayer.Transform:SetPosition(x, y, z)、TheWorld:PushEvent("ms_setnightmarephase", "wild") 或 TheWorld:PushEvent("ms_nextnightmarephase")；多条命令用分号分隔',
     };
   }
 
@@ -75,6 +85,7 @@ export async function executeDebugCommand(
       sendLightning,
       teleportPlayer,
       findNextEntity,
+      nightmareclock,
     );
     messages.push(result.message);
     if (!result.ok) {
@@ -122,6 +133,10 @@ function parseCommand(command: string): ParsedCommand | undefined {
       z = Number(teleport[3]);
     return Number.isFinite(x) && Number.isFinite(z) ? { type: 'teleport', x, z } : undefined;
   }
+  const nightmare = NIGHTMARE_COMMAND.exec(command);
+  if (nightmare) {
+    return { type: 'nightmare', phase: nightmare[3] as NightmarePhase | undefined };
+  }
   const sanity = SANITY_COMMAND.exec(command);
   if (sanity) {
     return { type: 'sanity', percent: Number(sanity[1]) };
@@ -156,7 +171,19 @@ async function executeSingleCommand(
   sendLightning?: DebugSendLightning,
   teleportPlayer?: DebugTeleportPlayer,
   findNextEntity?: DebugFindNextEntity,
+  nightmareclock?: DebugNightmareClock,
 ): Promise<DebugCommandResult> {
+  if (command.type === 'nightmare') {
+    if (!nightmareclock) {
+      return { ok: false, message: '当前世界没有梦魇循环（只有洞穴有）' };
+    }
+    if (command.phase === undefined) {
+      nightmareclock.NextPhase();
+      return { ok: true, message: '已进入下一个梦魇阶段' };
+    }
+    nightmareclock.SetPhase(command.phase);
+    return { ok: true, message: `已设置梦魇阶段为 ${command.phase}` };
+  }
   if (command.type === 'gonext') {
     if (!findNextEntity || !teleportPlayer) {
       return { ok: false, message: '当前无法查找场景对象' };

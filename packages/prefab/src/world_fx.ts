@@ -78,6 +78,22 @@ const FX_PREFABS = {
     sound: 'dontstarve/common/deathpoof',
     tint: [90 / 255, 66 / 255, 41 / 255],
   },
+  // fx.lua statue_transition / statue_transition_2, spawned together as a statue changes with the nightmare phase
+  // (UsePointFiltering is not rendered).
+  statue_transition: {
+    archive: 'statue_ruins_fx.zip',
+    bank: 'statue_ruins_fx',
+    anim: 'transform_nightmare',
+    opacity: 0.6,
+  },
+  statue_transition_2: {
+    archive: 'die.zip',
+    bank: 'die_fx',
+    anim: 'small',
+    sound: 'dontstarve/common/deathpoof',
+    tint: [0, 0, 0],
+    opacity: 0.6,
+  },
   // staff_projectile.lua OnHitFire → fx.lua fire_fail_fx: bank/build fire_fail_fx, clip fx, fireOut sound.
   fire_fail_fx: { archive: 'fire_fail_fx.zip', bank: 'fire_fail_fx', anim: 'fx', sound: 'dontstarve/common/fireOut' },
   // fx.lua splash: bank/build splash, clip splash, FinalOffset1. Its turnoftides splash/bird sound is not mapped yet.
@@ -314,7 +330,8 @@ function SetMaterial(inst: PrefabInstance, material?: CollapseMaterial): void {
 
 /** SpawnPrefab for the prefabs that spawn these effects; a collapse is spawned and given its material, as the sources do. */
 export interface WorldFx {
-  spawn(prefab: WorldFxPrefab, position: ReadonlyVector3): void;
+  /** `scale` is the spawner's fx.Transform:SetScale(x, y, z). */
+  spawn(prefab: WorldFxPrefab, position: ReadonlyVector3, scale?: readonly [number, number, number]): void;
   collapse(size: 'small' | 'big', position: ReadonlyVector3, material?: CollapseMaterial): void;
   /** SpawnPrefab("shatter") and shatterfx:SetLevel(level). */
   shatter(position: ReadonlyVector3, level: number): void;
@@ -329,8 +346,11 @@ function SetShatterLevel(inst: PrefabInstance, level: number): void {
 
 export function worldFxSpawner(manager: Pick<PrefabEntityManager<string, PrefabInstance>, 'spawn'>): WorldFx {
   return {
-    spawn: (prefab, position) => {
-      manager.spawn(prefab, position);
+    spawn: (prefab, position, scale) => {
+      const fx = manager.spawn(prefab, position);
+      if (scale) {
+        fx.setScale(...scale);
+      }
     },
     collapse: (size, position, material) => SetMaterial(manager.spawn(`collapse_${size}`, position), material),
     shatter: (position, level) => SetShatterLevel(manager.spawn('shatter', position), level),
