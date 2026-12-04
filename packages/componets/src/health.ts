@@ -273,6 +273,10 @@ export class Health {
         this.invincible = data.invincible;
       }
     });
+    // Lua's SetVal / SetPercent / SetPenalty are each followed by ForceUpdateHUD, whose DoDelta(0) reaches ondelta.
+    if (data.health !== undefined || data.percent !== undefined || (data.penalty ?? 0) > 0) {
+      this.ForceUpdateHUD(true);
+    }
   }
 
   dispose(): void {

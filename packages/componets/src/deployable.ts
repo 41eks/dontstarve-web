@@ -43,6 +43,7 @@ export interface DeployMap {
 export interface DeploySpawned {
   readonly components: { pickable?: { OnTransplant(): void } };
   PushEvent(name: string, data?: unknown): void;
+  readonly SoundEmitter?: { PlaySound(path: string): void };
 }
 
 /** MakePlacer(name, bank, build, anim): the art of `${prefab}_placer`, by name; the placer's display loads it. */

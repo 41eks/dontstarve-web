@@ -79,7 +79,7 @@ DST 的镜像部件会反转三角形绕序。Three.js 的透明 `DoubleSide` �
 
 ## 墙的 archive sprite
 
-墙按 `walls.lua` 声明 `SetBank(bank)`（`wall_dreadstone` 用自己的 bank，其余为 `wall.zip` 的 `wall`）、`SetBuild("wall_"..data.name)`，健康动画（`fullA`…`broken` 及其 `_hit`）直接 `PlayAnimation`。`Transform:SetEightFaced()` 对应 `sprite.setFacingRotation(0)`：`src/camera.ts` 的世界相机朝向只在 heading 跨过 45° 扇区时写入，`PrefabDisplay` 据此对已建墙和预览调用 `setFacing()`，archive sprite 按 clip 的 `facing` 掩码选同名 clip（`15` 为正面、`240` 为斜侧面），不重建 sprite。所有健康动画都是停在末帧的单次动画，`instancedAnimations: 'all'` 由共享批次绘制；`wall_dreadstone` 的 `wall_segment_red` 与 `wall_segment_base` 同在动画帧中，按源图层叠放。草墙的 `SetMultColour(.9, .9, .9)` 需要私有材质副本（`assetOptions.colour`）。预览用 `PlacerArt` 的同一 archive，`PLACER_ARCHIVE_OPTIONS` 半透明。
+墙按 `walls.lua` 声明 `SetBank(bank)`（`wall_dreadstone` 用自己的 bank，其余为 `wall.zip` 的 `wall`）、`SetBuild("wall_"..data.name)`，健康动画（`fullA`…`broken` 及其 `_hit`）直接 `PlayAnimation`。`Transform:SetEightFaced()` 对应 `sprite.setFacingRotation(0)`：`src/camera.ts` 的世界相机朝向只在 heading 跨过 45° 扇区时写入，`PrefabDisplay` 据此对已建墙和预览调用 `setFacing()`，archive sprite 按 clip 的 `facing` 掩码选同名 clip（`15` 为正面、`240` 为斜侧面），不重建 sprite。所有健康动画都是停在末帧的单次动画，`instancedAnimations: 'all'` 由共享批次绘制；`wall_dreadstone` 的 `wall_segment_red` 与 `wall_segment_base` 同在动画帧中，按源图层叠放；`wall_segment_red` 的 `SetSymbolLightOverride` 写在 `assets.symbolLightOverrides`，带发光部件的外观改由部件表合批。草墙的 `SetMultColour(.9, .9, .9)` 需要私有材质副本（`assetOptions.colour`）。预览用 `PlacerArt` 的同一 archive，`PLACER_ARCHIVE_OPTIONS` 半透明。
 
 ## 地皮与洞穴崖壁 falloff
 

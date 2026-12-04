@@ -49,6 +49,8 @@ export interface ArchiveSpriteDefinition extends SpriteMaterialOptions {
   readonly hiddenSymbols?: readonly string[];
   /** AnimState:Hide / Show selects animation layers independently of symbol names. */
   readonly hiddenLayers?: readonly string[];
+  /** AnimState:SetSymbolLightOverride that every instance of the prefab declares alike, baked into its shared frames. */
+  readonly symbolLightOverrides?: Readonly<Record<string, number>>;
 }
 
 export interface ArchiveSpriteOptions {
@@ -109,6 +111,7 @@ interface SpriteAppearance {
   overrides: ReadonlyMap<number, { hash: number; source: ArchiveSpriteBuild }>;
   hidden: ReadonlySet<number>;
   hiddenLayers: ReadonlySet<number>;
+  lights: ReadonlyMap<number, number>;
 }
 
 const boundingHash = smallHash('bounding');
@@ -126,6 +129,12 @@ function animStateDeclaresNothing(state: ResolvedAnimState): boolean {
   );
 }
 
+function symbolLights(definition: Pick<ArchiveSpriteDefinition, 'symbolLightOverrides'>): ReadonlyMap<number, number> {
+  return new Map(
+    Object.entries(definition.symbolLightOverrides ?? {}).map(([symbol, light]) => [smallHash(symbol), light]),
+  );
+}
+
 // These banks include bounding-only symbols with no build art.
 function appearanceVisible(
   { hidden, hiddenLayers }: Pick<SpriteAppearance, 'hidden' | 'hiddenLayers'>,
@@ -134,7 +143,13 @@ function appearanceVisible(
   return element.imageHash !== boundingHash && !hidden.has(element.imageHash) && !hiddenLayers.has(element.layerHash);
 }
 
-function resolveAppearanceElement(
+function resolveAppearanceElement(appearance: SpriteAppearance, element: AnimElement): ResolvedSprite | undefined {
+  const sprite = resolveAppearanceArt(appearance, element),
+    lightOverride = appearance.lights.get(element.imageHash);
+  return sprite && lightOverride !== undefined ? { ...sprite, lightOverride } : sprite;
+}
+
+function resolveAppearanceArt(
   { builds, skin, overrides }: SpriteAppearance,
   element: AnimElement,
 ): ResolvedSprite | undefined {
@@ -464,6 +479,7 @@ function constructArchiveSprite(
   );
   const hidden = new Set((definition.hiddenSymbols ?? []).map(smallHash));
   const hiddenLayers = new Set((definition.hiddenLayers ?? []).map(smallHash));
+  const lights = symbolLights(definition);
   const sharedAnimations = options.sharedAnimations === 'all' ? 'all' : new Set(options.sharedAnimations);
   const cache = assets.frameCache;
   const source = (build: ArchiveSpriteBuild) => sources.get(build) ?? build;
@@ -476,6 +492,7 @@ function constructArchiveSprite(
         .map(([hash, override]) => [hash, override.hash, cache.idOf(source(override.source))]),
       [...hidden].sort((a, b) => a - b),
       [...hiddenLayers].sort((a, b) => a - b),
+      [...lights].sort(([a], [b]) => a - b),
     ]);
   let sharedAppearance = '';
   const tintedFrames = new WeakMap<SharedFrame, SharedFrame>();
@@ -538,6 +555,7 @@ function constructArchiveSprite(
     overrides,
     hidden,
     hiddenLayers,
+    lights,
   });
   const dressing: FrameDressing = {
     get animState() {
@@ -574,6 +592,7 @@ function constructArchiveSprite(
     ),
     hidden: new Set(hidden),
     hiddenLayers: new Set(hiddenLayers),
+    lights,
   });
   const resolveSprites = (index: number, shared: boolean): ResolvedSprite[] =>
     shared
@@ -1121,6 +1140,7 @@ export async function preloadSharedArchiveFrames(
     ),
     hidden: new Set((definition.hiddenSymbols ?? []).map(smallHash)),
     hiddenLayers: new Set((definition.hiddenLayers ?? []).map(smallHash)),
+    lights: symbolLights(definition),
   };
   const id = nextSharedFrames++;
   const scale = SPRITE_SCALE;

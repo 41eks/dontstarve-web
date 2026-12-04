@@ -288,6 +288,10 @@ it('c_spawn places walls by their world and item IDs, and c_save reloads one res
         await executeDebugCommand(`c_spawn("${id}")`, inventory, prefab => first.registry.spawn(prefab)),
       ).toMatchObject({ ok: true });
     }
+    // The wall has no inventoryitem: only its item can be given.
+    expect(
+      await executeDebugCommand('c_give("wall_stone")', inventory, prefab => first.registry.spawn(prefab)),
+    ).toMatchObject({ ok: false });
     const [spawned, alias] = first.placement.exportRecords();
     expect([spawned.prefabId, alias.prefabId]).toEqual(['wall_stone', 'wall_stone']);
     const [x, , z] = spawned.record.transform.position,
@@ -326,6 +330,10 @@ it('c_spawn places walls by their world and item IDs, and c_save reloads one res
     await second.registry.restoreAll({ wall_stone: saved });
     expect(second.registry.exportRecords().wall_stone).toEqual(saved);
     expect(second.placement.prefabs.get(saved[0].id)!.skinId).toBe('wall_stone_an');
+    expect(second.placement.prefabs.get(saved[0].id)!.sprite.sprite.value.clip).toMatchObject({
+      name: 'half',
+      loop: false,
+    });
   } finally {
     first.dispose();
     second.dispose();

@@ -92,7 +92,7 @@ export interface BurnEnvironment {
 export interface BurnSpec {
   /** MakeSmallPropagator / MakeMediumPropagator. */
   readonly propagator: 'small' | 'medium' | 'large';
-  readonly propagatorValues?: { propagaterange?: number; heatoutput?: number };
+  readonly propagatorValues?: { flashpoint?: number; propagaterange?: number; heatoutput?: number };
   readonly burnTime: number;
   readonly fxLevel: number;
   readonly onIgnite?: () => void;

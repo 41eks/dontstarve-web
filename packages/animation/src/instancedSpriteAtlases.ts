@@ -137,7 +137,10 @@ export class InstancedSpriteAtlases {
       if (!appearance.composer) {
         // Composing resolves every frame anyway; the parts decide whether it is worth its pages.
         const parts = spritePerf('parts', animation.name, () => createInstancedPartTable(animation, resolve));
-        if (parts && parts.composedBytes >= PART_TABLE_COMPOSED_BYTES) {
+        // A composed page has one light for the whole quad; parts keep their own SetSymbolLightOverride.
+        const lit = () =>
+          animation.frames.some((_, index) => resolve(index).some(({ lightOverride }) => lightOverride !== undefined));
+        if (parts && (parts.composedBytes >= PART_TABLE_COMPOSED_BYTES || lit())) {
           appearance.parts = parts;
           appearance.source = parts.source;
           appearance.locations = parts.frames.map(frame => ({ page: parts, frame }));

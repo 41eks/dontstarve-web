@@ -701294,6 +701294,1013 @@
           }
         }
       ],
+      "wall_stone": [
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112407",
+          "transform": {
+            "position": [
+              -13.5,
+              0.0,
+              -478.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112408",
+          "transform": {
+            "position": [
+              964.5,
+              0.0,
+              595.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112409",
+          "transform": {
+            "position": [
+              -25.5,
+              0.0,
+              -457.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112410",
+          "transform": {
+            "position": [
+              844.5,
+              0.0,
+              493.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112411",
+          "transform": {
+            "position": [
+              847.5,
+              0.0,
+              493.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112412",
+          "transform": {
+            "position": [
+              841.5,
+              0.0,
+              490.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112413",
+          "transform": {
+            "position": [
+              841.5,
+              0.0,
+              487.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112414",
+          "transform": {
+            "position": [
+              850.5,
+              0.0,
+              490.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112415",
+          "transform": {
+            "position": [
+              850.5,
+              0.0,
+              487.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112416",
+          "transform": {
+            "position": [
+              961.5,
+              0.0,
+              598.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112417",
+          "transform": {
+            "position": [
+              -22.5,
+              0.0,
+              -454.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112418",
+          "transform": {
+            "position": [
+              967.5,
+              0.0,
+              604.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112419",
+          "transform": {
+            "position": [
+              1348.5,
+              0.0,
+              913.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 0,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112420",
+          "transform": {
+            "position": [
+              1351.5,
+              0.0,
+              913.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 0,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112421",
+          "transform": {
+            "position": [
+              1345.5,
+              0.0,
+              916.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 0,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112422",
+          "transform": {
+            "position": [
+              1336.5,
+              0.0,
+              973.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112423",
+          "transform": {
+            "position": [
+              1354.5,
+              0.0,
+              916.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 0,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112424",
+          "transform": {
+            "position": [
+              1345.5,
+              0.0,
+              919.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 0,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112425",
+          "transform": {
+            "position": [
+              1354.5,
+              0.0,
+              919.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 0,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112426",
+          "transform": {
+            "position": [
+              -25.5,
+              0.0,
+              -466.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 218.15666501678,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112427",
+          "transform": {
+            "position": [
+              -19.5,
+              0.0,
+              -454.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112428",
+          "transform": {
+            "position": [
+              -16.5,
+              0.0,
+              -454.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112429",
+          "transform": {
+            "position": [
+              -13.5,
+              0.0,
+              -454.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112430",
+          "transform": {
+            "position": [
+              1312.5,
+              0.0,
+              985.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112431",
+          "transform": {
+            "position": [
+              1348.5,
+              0.0,
+              922.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 0,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112432",
+          "transform": {
+            "position": [
+              970.5,
+              0.0,
+              601.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112433",
+          "transform": {
+            "position": [
+              964.5,
+              0.0,
+              604.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112434",
+          "transform": {
+            "position": [
+              961.5,
+              0.0,
+              601.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112435",
+          "transform": {
+            "position": [
+              -25.5,
+              0.0,
+              -463.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112436",
+          "transform": {
+            "position": [
+              -10.5,
+              0.0,
+              -466.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112437",
+          "transform": {
+            "position": [
+              895.5,
+              0.0,
+              547.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112438",
+          "transform": {
+            "position": [
+              904.5,
+              0.0,
+              544.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112439",
+          "transform": {
+            "position": [
+              970.5,
+              0.0,
+              598.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112440",
+          "transform": {
+            "position": [
+              -25.5,
+              0.0,
+              -469.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112441",
+          "transform": {
+            "position": [
+              -25.5,
+              0.0,
+              -472.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112442",
+          "transform": {
+            "position": [
+              -10.5,
+              0.0,
+              -463.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112443",
+          "transform": {
+            "position": [
+              895.5,
+              0.0,
+              544.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112444",
+          "transform": {
+            "position": [
+              901.5,
+              0.0,
+              541.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112445",
+          "transform": {
+            "position": [
+              898.5,
+              0.0,
+              541.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112446",
+          "transform": {
+            "position": [
+              901.5,
+              0.0,
+              550.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112447",
+          "transform": {
+            "position": [
+              898.5,
+              0.0,
+              550.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112448",
+          "transform": {
+            "position": [
+              904.5,
+              0.0,
+              547.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112449",
+          "transform": {
+            "position": [
+              1351.5,
+              0.0,
+              922.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 0,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112450",
+          "transform": {
+            "position": [
+              -22.5,
+              0.0,
+              -478.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112451",
+          "transform": {
+            "position": [
+              -25.5,
+              0.0,
+              -478.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112452",
+          "transform": {
+            "position": [
+              -25.5,
+              0.0,
+              -475.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112453",
+          "transform": {
+            "position": [
+              -10.5,
+              0.0,
+              -457.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112454",
+          "transform": {
+            "position": [
+              -22.5,
+              0.0,
+              -493.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112455",
+          "transform": {
+            "position": [
+              -10.5,
+              0.0,
+              -469.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112456",
+          "transform": {
+            "position": [
+              -25.5,
+              0.0,
+              -460.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112457",
+          "transform": {
+            "position": [
+              -10.5,
+              0.0,
+              -460.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112458",
+          "transform": {
+            "position": [
+              -10.5,
+              0.0,
+              -472.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112459",
+          "transform": {
+            "position": [
+              -25.5,
+              0.0,
+              -454.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112460",
+          "transform": {
+            "position": [
+              -10.5,
+              0.0,
+              -475.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 160,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112461",
+          "transform": {
+            "position": [
+              -10.5,
+              0.0,
+              -478.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 0,
+              "maximum": 400
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_stone_id_112462",
+          "transform": {
+            "position": [
+              967.5,
+              0.0,
+              595.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 200,
+              "maximum": 400
+            }
+          }
+        }
+      ],
+      "wall_moonrock": [
+        {
+          "id": "dst_03741E1B78B29575_wall_moonrock_id_117966",
+          "transform": {
+            "position": [
+              -19.5,
+              0.0,
+              -493.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 600
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_moonrock_id_117967",
+          "transform": {
+            "position": [
+              -13.5,
+              0.0,
+              -493.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 600
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wall_moonrock_id_117968",
+          "transform": {
+            "position": [
+              -16.5,
+              0.0,
+              -493.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 600
+            }
+          }
+        }
+      ],
       "deciduoustree": [
         {
           "id": "dst_03741E1B78B29575_deciduoustree_id_114337",

@@ -17,7 +17,7 @@ useTestTileMap();
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop() {} })),
+  PlaySound: vi.fn(() => ({ stop() {}, isPlaying: () => true })),
 }));
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());

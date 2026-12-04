@@ -293,3 +293,19 @@ pnpm extract:lua --prefab atrium_fence
 pnpm extract:lua --prefab atrium_fence --check
 python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab atrium_fence
 ```
+
+## Walls
+
+`walls` is the Lua file, not a prefab: `prefabs/walls.lua` returns nine `wall_<name>` prefabs, their items and placers.
+One profile records the family; each scenario's `prefab` names the prefab it makes.
+
+```sh
+python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab walls
+pnpm extract:lua --prefab walls
+pnpm extract:lua --prefab walls --check
+```
+
+The pose thresholds are read off `health.ondelta` at every 1% of health, and `position` steps sample the full pose at
+several places. `clipDomains` gives the value of `resolveanimtoplay(...)` from the source's `anims` table. `broken_hit`
+is listed in `clipsNotInBank`: the callbacks that build it run only above zero health. Scenarios can set `ground`
+(`above` or `visual`) and `findEntities` entries with `position`, `hidden`, `placer` and `parented`.

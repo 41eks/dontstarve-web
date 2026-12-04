@@ -16,9 +16,9 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             MINE = { kind = "symbol", name = "ACTIONS.MINE" },
         },
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
-        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return false end }, net_tinybyte = recorder.netVariable, ErodeAway = recorder.globalCall("ErodeAway"),
+        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return false end }, net_tinybyte = recorder.netVariable, net_bool = recorder.netVariable, ErodeAway = recorder.globalCall("ErodeAway"),
         ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities) },
-        TheWorld = setmetatable({ ismastersim = scenario.master, components = scenario.worldComponents, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end } }),
+        TheWorld = setmetatable({ ismastersim = scenario.master, components = scenario.worldComponents, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Map = recorder.map, Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end } }),
         CreateEntity = recorder.createEntity,
         SetSharedLootTable = recorder.setSharedLootTable,
         Asset = function(kind, path, parameter)
@@ -124,7 +124,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
 
     for i = 1, definitions.n do
         local prefab = definitions[i]
-        if prefab.name == prefab_id then
+        if prefab.name == (scenario.prefab or prefab_id) then
             local entity = prefab.fn() recorder.setPrefab(entity, prefab.name)
             for _, call in ipairs(scenario.instanceCalls or {}) do
                 local name = call[1]
@@ -283,6 +283,9 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     recorder.recordReturn(entity, "components." .. step.field[1], step.field[2], callback, value)
                 elseif step.set then
                     recorder.setComponentField(entity, table.unpack(step.set))
+                elseif step.position then
+                    -- `position`: where the entity stands from here on.
+                    recorder.setPosition(step.position)
                 elseif step.occupied ~= nil then
                     recorder.setOccupied(step.occupied)
                 elseif step.event then

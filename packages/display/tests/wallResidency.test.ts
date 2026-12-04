@@ -15,7 +15,7 @@ import { structureHealth } from '../../prefab/src/saveRecord';
 
 vi.mock('../../prefab/src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop() {} })),
+  PlaySound: vi.fn(() => ({ stop() {}, isPlaying: () => true })),
 }));
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 beforeEach(() => {

@@ -72,6 +72,8 @@
 | `HideSymbol`、`ShowSymbol` | `sprite.setSymbolHidden(symbol, hidden)` | `monkeypillar.ts` | |
 | `Hide(layer)`、`Show(layer)` | `sprite.hideLayer`、`sprite.showLayer` | `display/src/spriteState.ts` | |
 | `SetMultColour` | `sprite.setColour(rgba)` | `walls.ts` | |
+| 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |
+| `repairable.testvalidrepairfn` / `onrepaired` | `Repairable` 的同名字段 | `walls.ts` | 组件在建立时读取 `health` 与 `workable`，加在两者之后 |
 | `SetLightOverride` | `sprite.setLightOverride(value)` | `deployPlacer.ts` | |
 | `SetSymbolBloom` | `AnimState.SetSymbolBloom(symbol)` | `alterguardian_hat_equipped.ts` | 局部光晕近似 |
 | `SetOrientation(OnGround)` | `sprite.setGround(order)` | `atrium_gate.ts` | |

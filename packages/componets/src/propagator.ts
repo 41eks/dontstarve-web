@@ -69,7 +69,7 @@ export class Propagator {
     unitsPerMeter = 1,
     scheduler?: GameTimeScheduler,
     getWatchWorldContent?: GetWatchWorldContent,
-    fixed?: { propagaterange?: number; heatoutput?: number },
+    fixed?: { flashpoint?: number; propagaterange?: number; heatoutput?: number },
   ) {
     this.inst = inst;
     this.nearby = nearby;
@@ -82,7 +82,7 @@ export class Propagator {
     this.timer = this.updateTimer.snapshot;
     this.updating = readonlySignal(this.updatingMemo);
     const settings = PROPAGATOR_SETTINGS[size];
-    this.flashpoint = randomValue(settings.flashpoint);
+    this.flashpoint = fixed?.flashpoint ?? randomValue(settings.flashpoint);
     this.propagaterange = fixed?.propagaterange ?? randomValue(settings.propagaterange);
     this.propagationRangeMemo = createMemo(
       () => this.propagaterange * (this.seasonSignal.get()?.season === 'spring' ? SPRING_FIRE_RANGE_MOD : 1),

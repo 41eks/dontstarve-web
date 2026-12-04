@@ -26,6 +26,8 @@ export class Repairable implements DerivedTags {
   noannounce = false;
   /** repairable.lua onrepaired(inst, doer, repair_item); the inst is the callback's own closure. */
   onrepaired?: (doer: unknown) => void;
+  /** repairable.lua testvalidrepairfn(inst, repair_item): whether the inst can be repaired where it stands now. */
+  testvalidrepairfn?: (item: RepairItem) => boolean;
   private readonly inst: WorkInst;
   private readonly workable?: Workable;
   private readonly health?: Health;
@@ -59,34 +61,33 @@ export class Repairable implements DerivedTags {
     this.derivedTags = readonlySignal(this.derivedTagsMemo);
     inst.addTag(`repairable_${repairmaterial}`);
   }
-  private CanRepairWork(): boolean {
-    return (
-      !!this.workable &&
-      this.workable.enabled.value &&
-      this.workable.maxwork.value > 0 &&
-      this.workable.workleft.value < this.workable.maxwork.value
-    );
-  }
-  CanRepair(item: RepairItem): boolean {
-    const repairer = item.components?.repairer;
-    return (
-      !this.disposed.value &&
-      !this.inst.isRemoved &&
-      repairer?.repairmaterial === this.repairmaterial &&
-      ((this.CanRepairWork() && repairer.workrepairvalue > 0) ||
-        (!!this.health?.IsHurt() && repairer.healthrepairvalue > 0))
-    );
+  /** address_repair_amount: an item with a health value repairs health alone, and nothing at full health. */
+  private AddressRepairAmount(repairer: Repairer): boolean {
+    const { health, workable } = this;
+    if (health && repairer.healthrepairvalue > 0) {
+      if (health.GetPercent() >= 1) {
+        return false;
+      }
+      health.DoDelta(repairer.healthrepairvalue);
+      return true;
+    }
+    if (workable && repairer.workrepairvalue > 0) {
+      if (!workable.enabled.value || workable.workleft.value >= workable.maxwork.value) {
+        return false;
+      }
+      workable.SetWorkLeft(workable.GetWorkLeft() + repairer.workrepairvalue);
+      return true;
+    }
+    return false;
   }
   /** repairable.lua Repair(doer, repair_item): apply the repair, then remove one of the repair item's stack. */
   Repair(doer: unknown, item: RepairItem): boolean {
-    if (!this.CanRepair(item)) {
+    if (this.disposed.value || this.inst.isRemoved || (this.testvalidrepairfn && !this.testvalidrepairfn(item))) {
       return false;
     }
-    const repairer = item.components!.repairer!;
-    if (this.health?.IsHurt() && repairer.healthrepairvalue > 0) {
-      this.health.DoDelta(repairer.healthrepairvalue);
-    } else {
-      this.workable!.SetWorkLeft(this.workable!.GetWorkLeft() + repairer.workrepairvalue);
+    const repairer = item.components?.repairer;
+    if (repairer?.repairmaterial !== this.repairmaterial || !this.AddressRepairAmount(repairer)) {
+      return false;
     }
     if (item.components?.stackable) {
       item.components.stackable.Consume();
@@ -105,5 +106,6 @@ export class Repairable implements DerivedTags {
     this.derivedTagsMemo.dispose();
     this.repairableMemo.dispose();
     this.onrepaired = undefined;
+    this.testvalidrepairfn = undefined;
   }
 }

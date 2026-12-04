@@ -24,6 +24,9 @@ EVENTS_BY_PREFAB = {
     'support_pillar': (('meta2', ('pillar/pillar_collapse', 'pillar/pillar_quake')),),
     # SGwormhole.lua idle: the idle loop and the breath its second sounddef spawns.
     'wormhole': (('dontstarve', ('common/teleportworm/idle',)),),
+    # walls.lua buildsound and onhit.
+    'walls': (('dontstarve', tuple(f'common/{event}_{material}' for event in ('place_structure', 'destroy')
+                                   for material in ('stone', 'straw', 'wood'))),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
 }

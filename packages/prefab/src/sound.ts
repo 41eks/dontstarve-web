@@ -328,6 +328,19 @@ const sounds = {
     volume: 0.7943282127380371,
   },
   // fence.lua ondeploywall → dontstarve.fev sounddef 472 (place_structure_wood.wav), common file_index 232.
+  // walls.lua buildsound → dontstarve.fev sounddefs 474 / 473, common file_index 230 / 231.
+  'dontstarve/common/place_structure_stone': {
+    bank: 'common',
+    streams: [231],
+    loop: false,
+    volume: 0.5011872053146362,
+  },
+  'dontstarve/common/place_structure_straw': {
+    bank: 'common',
+    streams: [232],
+    loop: false,
+    volume: 0.5011872053146362,
+  },
   'dontstarve/common/place_structure_wood': { bank: 'common', streams: [233], loop: false, volume: 0.5011872053146362 },
   'dontstarve/common/fireOut': { bank: 'common', streams: [198], loop: false, volume: 0.1412537544965744 },
   // fx.lua halloween_moonpuff → dontstarve.fev sounddef 63 (Fire_addFuelFlare.wav), common file_index 66.

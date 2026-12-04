@@ -14,6 +14,7 @@ import { Burnable } from '../../componets/src/burnable';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { GROUND_ART_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
+import { WALLS_CONFIG } from './generated/walls.schema';
 import catalog from './groundItems.json' with { type: 'json' };
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { TILE_SIZE } from './tile';
@@ -21,6 +22,7 @@ import { TILE_SIZE } from './tile';
 /** The fire is attached only while the item burns, so it is always shown. */
 const SHOWN = readonlySignal(createSignal(true));
 
+const WALL_ITEMS = WALLS_CONFIG.items;
 // Item prefabs use MakeSmallBurnable and MakeSmallPropagator unless specified below.
 export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   Record<
@@ -48,6 +50,9 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   bathbomb: { burnTime: 30 * 0.5, tags: [] }, // bathbomb.lua MakeSmallBurnable(MED_BURNTIME), MakeSmallPropagator.
   poop: { burnTime: 30 * 0.5, tags: [] }, // poop.lua MakeSmallBurnable(MED_BURNTIME).
   fence_item: { burnTime: 30 * 0.5, tags: [] }, // fence.lua MakeInvItem: MakeSmallBurnable(MED_BURNTIME), MakeSmallPropagator.
+  // walls.lua itemfn: MakeSmallBurnable(MED_BURNTIME), MakeSmallPropagator.
+  wall_wood_item: { burnTime: WALL_ITEMS.wall_wood_item.burnable.burnTime, tags: [] },
+  wall_hay_item: { burnTime: WALL_ITEMS.wall_hay_item.burnable.burnTime, tags: [] },
   // gunpowder.lua MakeSmallBurnable(3 + math.random() * 3); SetOnBurntFn(nil) leaves removal to the explosive component.
   gunpowder: {
     burnTime: 3,

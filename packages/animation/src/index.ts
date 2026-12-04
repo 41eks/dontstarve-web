@@ -38,12 +38,6 @@ export {
 export {
   basic_init_fn,
   bookstation_init_fn,
-  wall_stone_init_fn,
-  wall_ruins_init_fn,
-  wall_moonrock_init_fn,
-  wall_dreadstone_init_fn,
-  wall_hay_init_fn,
-  wall_wood_init_fn,
   type PrefabSkinInitialization,
   type PrefabSkinInitializer,
 } from './prefabskin';

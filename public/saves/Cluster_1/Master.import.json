@@ -441,6 +441,15 @@
     "chesspiece_malbatross",
     "chesspiece_malbatross_marble",
     "archive_centipede_husk",
+    "wall_stone",
+    "wall_stone_2",
+    "wall_wood",
+    "wall_hay",
+    "wall_ruins",
+    "wall_ruins_2",
+    "wall_moonrock",
+    "wall_dreadstone",
+    "wall_scrap",
     "deciduoustree",
     "moon_tree",
     "pinecone_sapling",
@@ -925,6 +934,42 @@
       "imported": 0
     },
     "archive_centipede_husk": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_stone": {
+      "source": 56,
+      "imported": 56
+    },
+    "wall_stone_2": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_wood": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_hay": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_ruins": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_ruins_2": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_moonrock": {
+      "source": 3,
+      "imported": 3
+    },
+    "wall_dreadstone": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_scrap": {
       "source": 0,
       "imported": 0
     },
@@ -3318,6 +3363,714 @@
         -323.685
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112407",
+      "prefab": "wall_stone",
+      "sourceIndex": 1,
+      "sourceId": 112407,
+      "sourcePosition": [
+        -18.5,
+        0,
+        177.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112408",
+      "prefab": "wall_stone",
+      "sourceIndex": 2,
+      "sourceId": 112408,
+      "sourcePosition": [
+        307.5,
+        0,
+        -180.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112409",
+      "prefab": "wall_stone",
+      "sourceIndex": 3,
+      "sourceId": 112409,
+      "sourcePosition": [
+        -22.5,
+        0,
+        170.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112410",
+      "prefab": "wall_stone",
+      "sourceIndex": 4,
+      "sourceId": 112410,
+      "sourcePosition": [
+        267.5,
+        0,
+        -146.5
+      ],
+      "sourceNode": "Lightning Bluff:2:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112411",
+      "prefab": "wall_stone",
+      "sourceIndex": 5,
+      "sourceId": 112411,
+      "sourcePosition": [
+        268.5,
+        0,
+        -146.5
+      ],
+      "sourceNode": "Lightning Bluff:2:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112412",
+      "prefab": "wall_stone",
+      "sourceIndex": 6,
+      "sourceId": 112412,
+      "sourcePosition": [
+        266.5,
+        0,
+        -145.5
+      ],
+      "sourceNode": "Lightning Bluff:2:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112413",
+      "prefab": "wall_stone",
+      "sourceIndex": 7,
+      "sourceId": 112413,
+      "sourcePosition": [
+        266.5,
+        0,
+        -144.5
+      ],
+      "sourceNode": "Lightning Bluff:2:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112414",
+      "prefab": "wall_stone",
+      "sourceIndex": 8,
+      "sourceId": 112414,
+      "sourcePosition": [
+        269.5,
+        0,
+        -145.5
+      ],
+      "sourceNode": "Lightning Bluff:2:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112415",
+      "prefab": "wall_stone",
+      "sourceIndex": 9,
+      "sourceId": 112415,
+      "sourcePosition": [
+        269.5,
+        0,
+        -144.5
+      ],
+      "sourceNode": "Lightning Bluff:2:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112416",
+      "prefab": "wall_stone",
+      "sourceIndex": 10,
+      "sourceId": 112416,
+      "sourcePosition": [
+        306.5,
+        0,
+        -181.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112417",
+      "prefab": "wall_stone",
+      "sourceIndex": 11,
+      "sourceId": 112417,
+      "sourcePosition": [
+        -21.5,
+        0,
+        169.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112418",
+      "prefab": "wall_stone",
+      "sourceIndex": 12,
+      "sourceId": 112418,
+      "sourcePosition": [
+        308.5,
+        0,
+        -183.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112419",
+      "prefab": "wall_stone",
+      "sourceIndex": 13,
+      "sourceId": 112419,
+      "sourcePosition": [
+        435.5,
+        0,
+        -286.5
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112420",
+      "prefab": "wall_stone",
+      "sourceIndex": 14,
+      "sourceId": 112420,
+      "sourcePosition": [
+        436.5,
+        0,
+        -286.5
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112421",
+      "prefab": "wall_stone",
+      "sourceIndex": 15,
+      "sourceId": 112421,
+      "sourcePosition": [
+        434.5,
+        0,
+        -287.5
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112422",
+      "prefab": "wall_stone",
+      "sourceIndex": 16,
+      "sourceId": 112422,
+      "sourcePosition": [
+        431.5,
+        0,
+        -306.5
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112423",
+      "prefab": "wall_stone",
+      "sourceIndex": 17,
+      "sourceId": 112423,
+      "sourcePosition": [
+        437.5,
+        0,
+        -287.5
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112424",
+      "prefab": "wall_stone",
+      "sourceIndex": 18,
+      "sourceId": 112424,
+      "sourcePosition": [
+        434.5,
+        0,
+        -288.5
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112425",
+      "prefab": "wall_stone",
+      "sourceIndex": 19,
+      "sourceId": 112425,
+      "sourcePosition": [
+        437.5,
+        0,
+        -288.5
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112426",
+      "prefab": "wall_stone",
+      "sourceIndex": 20,
+      "sourceId": 112426,
+      "sourcePosition": [
+        -22.5,
+        0,
+        173.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112427",
+      "prefab": "wall_stone",
+      "sourceIndex": 21,
+      "sourceId": 112427,
+      "sourcePosition": [
+        -20.5,
+        0,
+        169.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112428",
+      "prefab": "wall_stone",
+      "sourceIndex": 22,
+      "sourceId": 112428,
+      "sourcePosition": [
+        -19.5,
+        0,
+        169.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112429",
+      "prefab": "wall_stone",
+      "sourceIndex": 23,
+      "sourceId": 112429,
+      "sourcePosition": [
+        -18.5,
+        0,
+        169.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112430",
+      "prefab": "wall_stone",
+      "sourceIndex": 24,
+      "sourceId": 112430,
+      "sourcePosition": [
+        423.5,
+        0,
+        -310.5
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112431",
+      "prefab": "wall_stone",
+      "sourceIndex": 25,
+      "sourceId": 112431,
+      "sourcePosition": [
+        435.5,
+        0,
+        -289.5
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112432",
+      "prefab": "wall_stone",
+      "sourceIndex": 26,
+      "sourceId": 112432,
+      "sourcePosition": [
+        309.5,
+        0,
+        -182.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112433",
+      "prefab": "wall_stone",
+      "sourceIndex": 27,
+      "sourceId": 112433,
+      "sourcePosition": [
+        307.5,
+        0,
+        -183.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112434",
+      "prefab": "wall_stone",
+      "sourceIndex": 28,
+      "sourceId": 112434,
+      "sourcePosition": [
+        306.5,
+        0,
+        -182.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112435",
+      "prefab": "wall_stone",
+      "sourceIndex": 29,
+      "sourceId": 112435,
+      "sourcePosition": [
+        -22.5,
+        0,
+        172.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112436",
+      "prefab": "wall_stone",
+      "sourceIndex": 30,
+      "sourceId": 112436,
+      "sourcePosition": [
+        -17.5,
+        0,
+        173.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112437",
+      "prefab": "wall_stone",
+      "sourceIndex": 31,
+      "sourceId": 112437,
+      "sourcePosition": [
+        284.5,
+        0,
+        -164.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112438",
+      "prefab": "wall_stone",
+      "sourceIndex": 32,
+      "sourceId": 112438,
+      "sourcePosition": [
+        287.5,
+        0,
+        -163.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112439",
+      "prefab": "wall_stone",
+      "sourceIndex": 33,
+      "sourceId": 112439,
+      "sourcePosition": [
+        309.5,
+        0,
+        -181.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112440",
+      "prefab": "wall_stone",
+      "sourceIndex": 34,
+      "sourceId": 112440,
+      "sourcePosition": [
+        -22.5,
+        0,
+        174.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112441",
+      "prefab": "wall_stone",
+      "sourceIndex": 35,
+      "sourceId": 112441,
+      "sourcePosition": [
+        -22.5,
+        0,
+        175.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112442",
+      "prefab": "wall_stone",
+      "sourceIndex": 36,
+      "sourceId": 112442,
+      "sourcePosition": [
+        -17.5,
+        0,
+        172.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112443",
+      "prefab": "wall_stone",
+      "sourceIndex": 37,
+      "sourceId": 112443,
+      "sourcePosition": [
+        284.5,
+        0,
+        -163.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112444",
+      "prefab": "wall_stone",
+      "sourceIndex": 38,
+      "sourceId": 112444,
+      "sourcePosition": [
+        286.5,
+        0,
+        -162.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112445",
+      "prefab": "wall_stone",
+      "sourceIndex": 39,
+      "sourceId": 112445,
+      "sourcePosition": [
+        285.5,
+        0,
+        -162.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112446",
+      "prefab": "wall_stone",
+      "sourceIndex": 40,
+      "sourceId": 112446,
+      "sourcePosition": [
+        286.5,
+        0,
+        -165.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112447",
+      "prefab": "wall_stone",
+      "sourceIndex": 41,
+      "sourceId": 112447,
+      "sourcePosition": [
+        285.5,
+        0,
+        -165.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112448",
+      "prefab": "wall_stone",
+      "sourceIndex": 42,
+      "sourceId": 112448,
+      "sourcePosition": [
+        287.5,
+        0,
+        -164.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112449",
+      "prefab": "wall_stone",
+      "sourceIndex": 43,
+      "sourceId": 112449,
+      "sourcePosition": [
+        436.5,
+        0,
+        -289.5
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112450",
+      "prefab": "wall_stone",
+      "sourceIndex": 44,
+      "sourceId": 112450,
+      "sourcePosition": [
+        -21.5,
+        0,
+        177.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112451",
+      "prefab": "wall_stone",
+      "sourceIndex": 45,
+      "sourceId": 112451,
+      "sourcePosition": [
+        -22.5,
+        0,
+        177.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112452",
+      "prefab": "wall_stone",
+      "sourceIndex": 46,
+      "sourceId": 112452,
+      "sourcePosition": [
+        -22.5,
+        0,
+        176.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112453",
+      "prefab": "wall_stone",
+      "sourceIndex": 47,
+      "sourceId": 112453,
+      "sourcePosition": [
+        -17.5,
+        0,
+        170.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112454",
+      "prefab": "wall_stone",
+      "sourceIndex": 48,
+      "sourceId": 112454,
+      "sourcePosition": [
+        -21.5,
+        0,
+        182.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112455",
+      "prefab": "wall_stone",
+      "sourceIndex": 49,
+      "sourceId": 112455,
+      "sourcePosition": [
+        -17.5,
+        0,
+        174.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112456",
+      "prefab": "wall_stone",
+      "sourceIndex": 50,
+      "sourceId": 112456,
+      "sourcePosition": [
+        -22.5,
+        0,
+        171.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112457",
+      "prefab": "wall_stone",
+      "sourceIndex": 51,
+      "sourceId": 112457,
+      "sourcePosition": [
+        -17.5,
+        0,
+        171.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112458",
+      "prefab": "wall_stone",
+      "sourceIndex": 52,
+      "sourceId": 112458,
+      "sourcePosition": [
+        -17.5,
+        0,
+        175.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112459",
+      "prefab": "wall_stone",
+      "sourceIndex": 53,
+      "sourceId": 112459,
+      "sourcePosition": [
+        -22.5,
+        0,
+        169.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112460",
+      "prefab": "wall_stone",
+      "sourceIndex": 54,
+      "sourceId": 112460,
+      "sourcePosition": [
+        -17.5,
+        0,
+        176.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112461",
+      "prefab": "wall_stone",
+      "sourceIndex": 55,
+      "sourceId": 112461,
+      "sourcePosition": [
+        -17.5,
+        0,
+        177.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_stone_id_112462",
+      "prefab": "wall_stone",
+      "sourceIndex": 56,
+      "sourceId": 112462,
+      "sourcePosition": [
+        308.5,
+        0,
+        -180.5
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_moonrock_id_117966",
+      "prefab": "wall_moonrock",
+      "sourceIndex": 1,
+      "sourceId": 117966,
+      "sourcePosition": [
+        -20.5,
+        0,
+        182.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_moonrock_id_117967",
+      "prefab": "wall_moonrock",
+      "sourceIndex": 2,
+      "sourceId": 117967,
+      "sourcePosition": [
+        -18.5,
+        0,
+        182.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wall_moonrock_id_117968",
+      "prefab": "wall_moonrock",
+      "sourceIndex": 3,
+      "sourceId": 117968,
+      "sourcePosition": [
+        -19.5,
+        0,
+        182.5
+      ],
+      "sourceNode": "Forest hunters:2:MoonbaseOne"
     },
     {
       "id": "dst_03741E1B78B29575_deciduoustree_id_114337",

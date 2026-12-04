@@ -31,6 +31,8 @@ export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTiller
 export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext> {
   worldEvents?: WorldEventEmitter;
   map?: PrefabWorldMap;
+  /** TheWorld.Map of a placed building: IsAboveGroundAtPoint and IsVisualGroundAtPoint. */
+  groundMap?: Pick<import('./turfMap').TurfMap, 'isLandTileAtPoint' | 'isVisualGroundAtPoint'>;
   topology?: import('./topology').TopologySave;
   componentUpdates?: import('../../componets/src/componentUpdates').ComponentUpdates;
   spawnPrefab?: (prefab: string, position: THREE.Vector3) => import('./prefabInstance').PrefabInstance | undefined;

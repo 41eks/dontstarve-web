@@ -33,6 +33,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
 
 DEFINITIONS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())
 ANIMATED_BUILDINGS = DEFINITIONS['animatedBuildings']
+WALLS = DEFINITIONS['walls']
 EQUIPMENT = DEFINITIONS['equipment']
 GROUND_ITEMS = json.loads((ROOT / 'packages/prefab/src/groundItems.json').read_text())['items']
 
@@ -605,6 +606,9 @@ ENTITIES = {
     'chesspiece_malbatross_marble': chesspiece_marble(),
     # archive_centipede.lua huskfn has no OnSave; health:OnSave writes health (and maxhealth only with save_maxhealth).
     'archive_centipede_husk': entity({'health': health(300, saved_maximum='use')}),
+    # walls.lua has no OnSave; health:OnSave writes health. gridnudge, which its onload reads, is worldgen's alone.
+    **{prefab: entity({'health': health(wall['maxhealth'])}, required=('health',), skins=set(wall['skinArchives']))
+       for prefab, wall in WALLS.items()},
     # deciduoustrees.lua OnSave/OnLoad; hostile monster trees are a separate, unported behaviour branch.
     'deciduoustree': entity({
         'growable': growable(3), 'plantregrowth': ignored, 'timer': timers(DECAY, into='deciduousTimer'),

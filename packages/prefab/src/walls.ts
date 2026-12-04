@@ -1,100 +1,62 @@
-import { LootDropper } from '../../componets/src/lootdropper';
-import { addComponent } from './components';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import type { Vector3 } from 'three';
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState } from '@dontstarve-web/display';
-import definitions from './definitions.json' with { type: 'json' };
-import { WALL_SKIN_ARCHIVES, wallWorldPrefab, wallWorldSkin } from './wallSkins';
-import { PlaySound } from './sound';
-import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import { Health } from '../../componets/src/health';
 import { Combat } from '../../componets/src/combat';
+import { Deployable, type DeployMap } from '../../componets/src/deployable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
+import { Fuel } from '../../componets/src/fuel';
+import { Hauntable } from '../../componets/src/hauntable';
+import { Health } from '../../componets/src/health';
+import { LootDropper } from '../../componets/src/lootdropper';
+import { Repairable } from '../../componets/src/repairable';
+import { Repairer } from '../../componets/src/repairer';
 import { Workable } from '../../componets/src/workable';
 import type { BuildingPlacerSpec } from './buildingPlacer';
-import { PathfindingWall } from './pathfinder';
-import { type EntityPersistData, structureHealth } from './saveRecord';
-import { MakeObstaclePhysics } from './standardcomponents';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
-import { TILE_SIZE } from './tile';
+import { bindBurnableItem } from './burnableItems';
+import { addComponent } from './components';
+import definitions from './definitions.json' with { type: 'json' };
+import type * as Lua from './generated/walls.schema';
+import { WALLS_CONFIG as CONFIG } from './generated/walls.schema';
+import { GROUND_ART_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
+import type { ItemPrefabWorld } from './groundPrefab';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
+import { PathfindingWall } from './pathfinder';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import type { EntityPersistData } from './saveRecord';
+import { MakeHauntableLaunch, MakeObstaclePhysics } from './standardcomponents';
+import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { snapWallPoint, TILE_SIZE } from './tile';
+import { BurnableBinding } from './treeFire';
+import { wallWorldPrefab, wallWorldSkin } from './wallSkins';
 import type { PrefabWorldContext } from './worldContext';
-import type { ItemEntity } from '@dontstarve-web/inventory';
-import { Deployable, type DeployMap } from '../../componets/src/deployable';
-import { snapWallPoint } from './tile';
-import type { Vector3 } from 'three';
-import {
-  wall_stone_init_fn,
-  wall_ruins_init_fn,
-  wall_moonrock_init_fn,
-  wall_dreadstone_init_fn,
-  wall_hay_init_fn,
-  wall_wood_init_fn,
-  type PrefabSkinInitializer,
-} from '@dontstarve-web/animation/prefabskin';
 
 /** DST distance unit in world units. */
 const UNIT = TILE_SIZE / 4;
-/** walls.lua: MakeObstaclePhysics(inst, .5). */
-export const WALL_PHYSICS_RADIUS = 0.5 * UNIT;
+/** MakeObstaclePhysics(inst, .5). */
+export const WALL_PHYSICS_RADIUS = CONFIG.walls.wall_stone.physicsRadius * UNIT;
 
-/** walls.lua anims: thresholds on health percent, low to high. */
-const WALL_HEALTH_ANIMS: readonly { threshold: number; anim: string | readonly string[] }[] = [
-  { threshold: 0, anim: 'broken' },
-  { threshold: 0.4, anim: 'onequarter' },
-  { threshold: 0.5, anim: 'half' },
-  { threshold: 0.99, anim: 'threequarter' },
-  { threshold: 1, anim: ['fullA', 'fullB', 'fullC'] },
-];
+const { clips: CLIPS } = CONFIG;
+/** The poses of resolveanimtoplay's table. */
+export type WallPose = (typeof CONFIG.healthAnims)[number]['clips'][number];
+const poseClip = (pose: WallPose) => CLIPS[pose].name;
+const hitClip = (pose: Exclude<WallPose, 'broken'>) => CLIPS[`${pose}_hit`].name;
 
-/** walls.lua resolveanimtoplay; the full variant is stable for a world position in DST units. */
-export function resolveWallAnim(percent: number, position: ReadonlyVector3): string {
-  for (const { threshold, anim } of WALL_HEALTH_ANIMS) {
-    if (percent > threshold) {
-      continue;
-    }
-    if (typeof anim === 'string') {
-      return anim;
-    }
-    const x = Math.floor(position.x / UNIT),
-      z = Math.floor(position.z / UNIT);
-    const q1 = anim.length + 1,
-      q2 = anim.length + 4;
-    const mod = (value: number, divisor: number) => value - Math.floor(value / divisor) * divisor;
-    return anim[mod(mod(mod(x, q1) * (x + 3), q2) + mod(mod(z, q1) * (z + 3), q2), anim.length)];
-  }
-  return 'half';
-}
-
-/**
- * `wall_*` is the placed world prefab, `wall_*_item` the deployable stack.
- * Both IDs resolve to the constructed wall, matching `prefabs/walls.lua`.
- */
-export const WALL_IDS = [
-  'wall_stone',
-  'wall_stone_item',
-  'wall_stone_2',
-  'wall_stone_2_item',
-  'wall_wood',
-  'wall_wood_item',
-  'wall_hay',
-  'wall_hay_item',
-  'wall_ruins',
-  'wall_ruins_item',
-  'wall_ruins_2',
-  'wall_ruins_2_item',
-  'wall_moonrock',
-  'wall_moonrock_item',
-  'wall_dreadstone',
-  'wall_dreadstone_item',
-  'wall_scrap',
-  'wall_scrap_item',
-] as const;
-
-export type WallId = (typeof WALL_IDS)[number];
 /** The placed `wall_<name>` prefabs MakeWallType returns. */
-export type WallPrefabId = Exclude<WallId, `${string}_item`>;
-const isWallPrefabId = (id: string): id is WallPrefabId =>
-  !id.endsWith('_item') && WALL_IDS.some(known => known === id);
+export type WallPrefabId = keyof typeof CONFIG.walls;
+export type WallItemId = keyof typeof CONFIG.items;
+/**
+ * `wall_*` is the placed world prefab, `wall_*_item` the deployable stack. Both IDs resolve to the constructed wall
+ * when built or spawned.
+ */
+export type WallId = WallPrefabId | WallItemId;
+export const WALL_PREFAB_IDS = Object.keys(CONFIG.walls) as readonly WallPrefabId[];
+export const WALL_ITEM_IDS = Object.keys(CONFIG.items) as readonly WallItemId[];
+export const WALL_IDS: readonly WallId[] = WALL_PREFAB_IDS.flatMap(
+  prefab => [prefab, ...WALL_ITEM_IDS.filter(item => CONFIG.items[item].wall === prefab)] satisfies WallId[],
+);
+const isWallPrefabId = (id: string): id is WallPrefabId => Object.hasOwn(CONFIG.walls, id);
+const isWallItemId = (id: string): id is WallItemId => Object.hasOwn(CONFIG.items, id);
+
 /** The wall a wall_*_item (or the wall itself) builds. */
 function wallPrefab(buildId: WallId): WallPrefabId {
   const prefab = wallWorldPrefab(buildId);
@@ -103,122 +65,36 @@ function wallPrefab(buildId: WallId): WallPrefabId {
   }
   return prefab;
 }
-export const WALL_PREFAB_IDS = WALL_IDS.filter((id): id is WallPrefabId => !id.endsWith('_item'));
 
 export function isWallId(value: string): value is WallId {
   return WALL_IDS.some(wallId => wallId === value);
 }
 
-/** A wall's art from definitions.json: its build (SetBuild("wall_"..data.name)) and the bank's animation archive. */
-interface WallArt {
-  archive: string;
-  /** Anim archive of the wall's bank; defaults to `wall.zip`, `wall_dreadstone` has its own bank. */
-  animationArchive?: string;
-  buildLabel: string;
-  /** `AnimState:SetMultColour` RGB, e.g. hay walls' `[0.9, 0.9, 0.9]`. */
-  multColour?: readonly number[];
-  name: string;
-}
+/** walls.lua walldata as the recorded fn and itemfn apply it. */
+type WallData = (typeof CONFIG.walls)[WallPrefabId];
+type WallItemData = (typeof CONFIG.items)[WallItemId];
 
-/** walls.lua walldata with tuning.lua *WALL_HEALTH / *WALL_PLAYERDAMAGEMOD, as far as it is ported. */
-interface WallData {
-  name: string;
-  tags: readonly string[];
-  material: 'wood' | 'stone' | 'straw';
-  loot: string;
-  maxloots: number;
-  maxhealth: number;
-  maxwork?: number;
-  playerdamagemod?: number;
-}
+/** SetBank(bank) and SetBuild("wall_"..data.name). */
+const wallAssets = ({ animationArchive, archive, bank }: WallData) => ({
+  animationArchive,
+  buildArchives: [archive],
+  bank,
+});
 
-const WALL_DATA: Readonly<Record<WallPrefabId, WallData>> = {
-  wall_stone: { name: 'stone', tags: ['stone'], material: 'stone', loot: 'rocks', maxloots: 2, maxhealth: 400 },
-  wall_stone_2: { name: 'stone_2', tags: ['stone'], material: 'stone', loot: 'rocks', maxloots: 2, maxhealth: 400 },
-  wall_wood: { name: 'wood', tags: ['wood'], material: 'wood', loot: 'log', maxloots: 2, maxhealth: 200 },
-  wall_hay: { name: 'hay', tags: ['grass'], material: 'straw', loot: 'cutgrass', maxloots: 2, maxhealth: 100 },
-  wall_ruins: {
-    name: 'ruins',
-    tags: ['stone', 'ruins'],
-    material: 'stone',
-    loot: 'thulecite_pieces',
-    maxloots: 2,
-    maxhealth: 800,
-  },
-  wall_ruins_2: {
-    name: 'ruins_2',
-    tags: ['stone', 'ruins'],
-    material: 'stone',
-    loot: 'thulecite_pieces',
-    maxloots: 2,
-    maxhealth: 800,
-  },
-  wall_moonrock: {
-    name: 'moonrock',
-    tags: ['stone', 'moonrock'],
-    material: 'stone',
-    loot: 'moonrocknugget',
-    maxloots: 2,
-    maxhealth: 600,
-    maxwork: 25,
-    playerdamagemod: 0.25,
-  },
-  wall_dreadstone: {
-    name: 'dreadstone',
-    tags: ['stone', 'dreadstone'],
-    material: 'stone',
-    loot: 'dreadstone',
-    maxloots: 2,
-    maxhealth: 800,
-    maxwork: 25,
-    playerdamagemod: 0.25,
-  },
-  wall_scrap: {
-    name: 'scrap',
-    tags: ['stone', 'scrap'],
-    material: 'stone',
-    loot: 'wagpunk_bits',
-    maxloots: 1,
-    maxhealth: 600,
-    maxwork: 10,
-    playerdamagemod: 0.25,
-  },
-};
-
-const WALL_SKIN_INITIALIZERS: Readonly<Record<string, PrefabSkinInitializer>> = {
-  wall_stone: wall_stone_init_fn,
-  wall_ruins: wall_ruins_init_fn,
-  wall_moonrock: wall_moonrock_init_fn,
-  wall_dreadstone: wall_dreadstone_init_fn,
-  wall_hay: wall_hay_init_fn,
-  wall_wood: wall_wood_init_fn,
-};
-
-/** The skin builds a wall's display loads: each source skin's own build, as its prefabskin init_fn names it. */
-function skinArchives(prefab: WallPrefabId): Readonly<Record<string, string>> {
-  const init = WALL_SKIN_INITIALIZERS[prefab];
-  return Object.fromEntries(
-    Object.entries(WALL_SKIN_ARCHIVES[prefab] ?? {}).map(([id, archive]) => [id, init?.(id).skinArchive ?? archive]),
-  );
-}
-
-/** MakeWallType's `bank`: dreadstone has its own, every other wall the shared `wall` bank of wall.zip. */
-function wallAssets(prefab: WallPrefabId, art: WallArt) {
-  return {
-    animationArchive: art.animationArchive ?? 'wall.zip',
-    buildArchives: [art.archive],
-    bank: prefab === 'wall_dreadstone' ? 'wall_dreadstone' : 'wall',
-  };
-}
+/** AnimState:SetSymbolLightOverride("wall_segment_red", 1), of the dreadstone wall and its item; MakePlacer has none. */
+const lightAssets = (data: WallData | WallItemData) =>
+  'symbolLightOverride' in data
+    ? { symbolLightOverrides: { [data.symbolLightOverride.symbol]: data.symbolLightOverride.value } }
+    : {};
 
 /**
- * Transform:SetEightFaced() at rotation 0: the archive sprite picks each clip's facing from the camera heading. SetMultColour,
- * for the hay wall, needs the sprite's own material copies (its assetOptions' colour).
+ * Transform:SetEightFaced() at rotation 0: the archive sprite picks each clip's facing from the camera heading.
+ * SetMultColour, for the hay wall, needs the sprite's own material copies (its assetOptions' colour).
  */
-function declareWallArt(inst: PrefabInstance, art: WallArt): void {
+function declareWallArt(inst: PrefabInstance, data: WallData): void {
   inst.sprite.setFacingRotation(0);
-  if (art.multColour) {
-    inst.sprite.setColour(art.multColour);
+  if ('multColour' in data) {
+    inst.sprite.setColour(data.multColour);
   }
 }
 
@@ -227,7 +103,9 @@ export class WallInstance extends PrefabInstance {
     health: Health;
     combat: Combat;
     lootdropper: LootDropper;
+    repairable: Repairable;
     workable: Workable;
+    hauntable: Hauntable;
     inspectable: Inspectable;
   };
   /** inst._ispathfinding. */
@@ -236,103 +114,196 @@ export class WallInstance extends PrefabInstance {
   declare _pfwall: PathfindingWall | undefined;
 }
 
-/** OnIsPathFindingDirty. */
-function OnIsPathFindingDirty(inst: WallInstance): void {
+const OnIsPathFindingDirty: Lua.OnIsPathFindingDirty = inst => {
   inst._pfwall?.set(inst._ispathfinding);
-}
+};
 
-/** InitializePathFinding: delayed so the wall is at its position before it is added. */
-function InitializePathFinding(inst: WallInstance): void {
+/** Delayed so the wall is at its position before it is added. */
+const InitializePathFinding: Lua.InitializePathFinding = inst => {
   inst._pfwall = new PathfindingWall(inst.worldServices?.pathfinder, () => inst.position);
   OnIsPathFindingDirty(inst);
-}
+};
 
-function makeobstacle(inst: WallInstance): void {
+const makeobstacle: Lua.makeobstacle = inst => {
   inst.physics.SetActive(true);
   inst._ispathfinding = true;
   OnIsPathFindingDirty(inst);
-}
+};
 
-function clearobstacle(inst: WallInstance): void {
+const clearobstacle: Lua.clearobstacle = inst => {
   inst.physics.SetActive(false);
   inst._ispathfinding = false;
   OnIsPathFindingDirty(inst);
+};
+
+/** Lua's `%`: the remainder has the divisor's sign. */
+const mod = (value: number, divisor: number) => value - Math.floor(value / divisor) * divisor;
+
+/** The full variant is stable for a world position in DST units. */
+export const resolveanimtoplay: Lua.resolveanimtoplay = (inst, percent) => {
+  for (const { threshold, clips } of CONFIG.healthAnims) {
+    if (percent > threshold) {
+      continue;
+    }
+    if (clips.length === 1) {
+      return clips[0];
+    }
+    // get a stable animation, by basing it on world position
+    const x = Math.floor(inst.position.x / UNIT),
+      z = Math.floor(inst.position.z / UNIT);
+    const q1 = clips.length + 1,
+      q2 = clips.length + 4;
+    return clips[mod(mod(mod(x, q1) * (x + 3), q2) + mod(mod(z, q1) * (z + 3), q2), clips.length)]!;
+  }
+  throw new Error(`${inst.prefab} has no pose at ${percent}`);
+};
+
+function playHit(inst: WallInstance, anim_to_play: WallPose): void {
+  // Only a standing wall is hit: `broken` is the pose at zero health alone.
+  if (anim_to_play !== 'broken') {
+    inst.AnimState.PlayAnimation(hitClip(anim_to_play));
+    inst.AnimState.PushAnimation(poseClip(anim_to_play), false);
+  }
 }
 
-function onhealthchange(inst: WallInstance, old_percent: number, new_percent: number): void {
-  const anim_to_play = resolveWallAnim(new_percent, inst.position);
+const onhealthchange: Lua.onhealthchange = (inst, old_percent, new_percent) => {
+  const anim_to_play = resolveanimtoplay(inst, new_percent);
   if (new_percent > 0) {
     if (old_percent <= 0) {
       makeobstacle(inst);
     }
-    inst.sprite.playOnce(`${anim_to_play}_hit`);
-    inst.sprite.pushAnimation(anim_to_play, false);
+    playHit(inst, anim_to_play);
   } else {
     if (old_percent > 0) {
       clearobstacle(inst);
     }
-    inst.sprite.playOnce(anim_to_play);
+    inst.AnimState.PlayAnimation(poseClip(anim_to_play));
   }
-}
+};
 
-function keeptargetfn(): boolean {
-  return false;
-}
+const keeptargetfn: Lua.keeptargetfn = () => false;
 
-/**
- * onload: a dead wall clears its obstacle. This project's record keeps health as `{ current, maximum }` under `health`,
- * which health:OnLoad reads here; the loaded health is shown as onhealthchange would.
- */
-function onload(inst: WallInstance, data: EntityPersistData): void {
-  const { health } = inst.components;
-  const saved = structureHealth(data);
-  if (saved) {
-    health.OnLoad({ health: saved.current, maxhealth: saved.maximum });
-  }
-  inst.sprite.playOnce(resolveWallAnim(health.GetPercent(), inst.position));
-  if (health.IsDead()) {
+/** health:OnLoad has already shown the loaded health. data.gridnudge is worldgen's alone and is not ported. */
+const onload: Lua.onload = inst => {
+  if (inst.components.health.IsDead()) {
     clearobstacle(inst);
   }
-}
+};
 
-/** The record's `health` entry, in place of health:OnSave's own shape. */
+/** This project's record of a wall's health, in place of health:OnSave's own shape. */
 function onsave(inst: WallInstance, data: EntityPersistData): void {
   const { health } = inst.components;
   data.health = { current: health.currenthealth, maximum: health.maxhealth };
 }
 
-function onremove(inst: WallInstance): void {
+const onremove: Lua.onremove = inst => {
   inst._ispathfinding = false;
   OnIsPathFindingDirty(inst);
+};
+
+const PLAYER_TAGS = ['player'];
+/** A broken wall over the edge of the land is not rebuilt onto a player in its cell. Placers are not found by tag. */
+const ValidRepairFn: Lua.ValidRepairFn = inst => {
+  if (inst.physics.IsActive()) {
+    return true;
+  }
+  const map = inst.worldServices?.groundMap,
+    { position } = inst;
+  if (!map || map.isLandTileAtPoint(position)) {
+    return true;
+  }
+  if (map.isVisualGroundAtPoint(position)) {
+    const cell = (value: number) => Math.floor(value / UNIT);
+    for (const v of inst.TheSim.FindEntities(position, CONFIG.repairSearchRadius * UNIT, PLAYER_TAGS)) {
+      if (v !== inst && v.IsVisible() && v.entityParent === undefined) {
+        const { x, z } = v.position;
+        if (cell(position.x) === cell(x) && cell(position.z) === cell(z)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+};
+
+/** DefaultBurntFn: one ash at the wall, then Remove. */
+function onburnt(inst: WallInstance): void {
+  const world = inst.worldServices,
+    position = inst.position.clone();
+  const ash = world?.spawnItem?.({ itemId: 'ash', count: 1 });
+  if (ash) {
+    world?.dropItem?.(ash, position);
+  }
+  inst.remove();
 }
 
-/** MakeWallType(data): the placed wall, its deployable item's ondeploywall and its placer. */
-function MakeWallType(prefab: WallPrefabId, data: WallData, art: WallArt, world: PrefabWorldContext) {
-  /** onhammered: condition-scaled loot, collapse_small with the wall's material, then Remove. */
-  function onhammered(inst: WallInstance): void {
+/** MakeMediumBurnable + MakeLargePropagator, with DefaultBurnFn / DefaultExtinguishFn / DefaultBurntFn. */
+function makeBurnable(
+  inst: WallInstance,
+  spec: Extract<WallData, { readonly burnable: unknown }>['burnable'],
+  { fire, scheduler }: PrefabWorldContext,
+): void {
+  if (!fire) {
+    throw new Error(`${inst.prefab} needs the world's fire effects`);
+  }
+  const burn = new BurnableBinding(
+    inst,
+    {
+      propagator: spec.propagator,
+      ...('flashpoint' in spec
+        ? { propagatorValues: { flashpoint: spec.flashpoint.base + Math.random() * spec.flashpoint.random } }
+        : {}),
+      burnTime: spec.burnTime,
+      fxLevel: spec.fxLevel,
+      onIgnite: () => {
+        inst.persists = false;
+      },
+      onExtinguish: () => {
+        inst.persists = true;
+      },
+      onBurnt: () => onburnt(inst),
+    },
+    { fire, scheduler },
+  );
+  burn.burnable.flammability = spec.flammability;
+  inst.onRemove(() => burn.dispose());
+}
+
+/** MakeWallType(data): the placed wall. */
+function MakeWallType(
+  prefab: WallPrefabId,
+  data: WallData,
+  world: PrefabWorldContext,
+): PrefabEntityDefinition<WallInstance> {
+  const onhammered: Lua.onhammered = inst => {
     const num_loots = Math.max(1, Math.floor(data.maxloots * inst.components.health.GetPercent()));
     for (let i = 0; i < num_loots; i++) {
       inst.components.lootdropper.SpawnLootPrefab(data.loot);
     }
-    inst.worldServices?.fx?.collapse?.('small', inst.position, data.material);
+    inst.worldServices?.fx?.collapse?.('small', inst.position, data.collapseMaterial);
     inst.remove();
-  }
+  };
 
-  function onhit(inst: WallInstance): void {
-    PlaySound(`dontstarve/common/destroy_${data.material}`, inst.position);
+  const onhit: Lua.onhit = inst => {
+    inst.SoundEmitter!.PlaySound(data.hitSound);
     const healthpercent = inst.components.health.GetPercent();
     if (healthpercent > 0) {
-      const anim_to_play = resolveWallAnim(healthpercent, inst.position);
-      inst.sprite.playOnce(`${anim_to_play}_hit`);
-      inst.sprite.pushAnimation(anim_to_play, false);
+      playHit(inst, resolveanimtoplay(inst, healthpercent));
     }
-  }
+  };
 
-  function fn(): WallInstance {
-    const inst = new WallInstance(prefab, new SpriteState({ name: 'half', held: true, billboard: true }));
+  const onrepaired: Lua.onrepaired = inst => {
+    inst.SoundEmitter!.PlaySound(data.buildSound);
+    makeobstacle(inst);
+  };
+
+  const fn: Lua.fn = () => {
+    const inst = new WallInstance(prefab, new SpriteState({ name: CONFIG.initialClip, held: true, billboard: true }));
     inst.BindWorld(world);
-    declareWallArt(inst, art);
-    for (const tag of ['wall', 'noauradamage', 'electricdamageimmune', ...data.tags]) {
+    inst.AddSoundEmitter();
+    inst.deploySmartRadius = data.deployRadius * UNIT;
+    declareWallArt(inst, data);
+    for (const tag of data.tags) {
       inst.addTag(tag);
     }
     inst._pfwall = undefined;
@@ -348,96 +319,145 @@ function MakeWallType(prefab: WallPrefabId, data: WallData, art: WallArt, world:
     combat.SetKeepTargetFunction(keeptargetfn);
     combat.onhitfn = onhit;
     const health = addComponent(inst, 'health', Health, data.maxhealth);
-    health.SetCurrentHealth(data.maxhealth * 0.5);
+    health.SetCurrentHealth(data.health);
     health.ondelta = onhealthchange;
-    health.nofadeout = true;
-    health.canheal = false;
-    if (data.playerdamagemod !== undefined) {
-      health.SetAbsorptionAmountFromPlayer(data.playerdamagemod);
+    health.nofadeout = data.nofadeout;
+    health.canheal = data.canheal;
+    if ('playerAbsorption' in data) {
+      health.SetAbsorptionAmountFromPlayer(data.playerAbsorption);
+    }
+    if ('burnable' in data) {
+      makeBurnable(inst, data.burnable, world);
     }
     const workable = addComponent(inst, 'workable', Workable);
-    workable.SetWorkAction('HAMMER');
-    workable.SetWorkLeft(data.maxwork ?? 3);
+    workable.SetWorkAction(data.workable.action);
+    workable.SetWorkLeft(data.workable.workLeft);
     workable.SetOnFinishCallback(onhammered);
     workable.SetOnWorkCallback(onhit);
+    // walls.lua adds it before combat; this component reads health and workable when it is made.
+    const repairable = addComponent(inst, 'repairable', Repairable, workable, data.repairMaterial);
+    repairable.onrepaired = () => onrepaired(inst);
+    repairable.testvalidrepairfn = () => ValidRepairFn(inst);
+    // MakeHauntableWork: its work attempt is commented out, so the haunt returns false.
+    if (world.scheduler) {
+      const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+      hauntable.SetCooldown(data.hauntCooldown);
+      hauntable.SetOnHauntFn(() => false);
+    }
     inst.onRemove(() => {
       combat.onhitfn = undefined;
     });
-    // The half-health anim of a new wall.
-    inst.sprite.playOnce(resolveWallAnim(health.GetPercent(), inst.position));
     inst.OnLoad = onload;
     inst.OnSave = onsave;
     return inst;
-  }
+  };
 
-  const skins = skinArchives(prefab);
-  const definition: PrefabEntityDefinition<WallInstance> = {
+  return {
     fn,
-    assets: wallAssets(prefab, art),
+    assets: { ...wallAssets(data), ...lightAssets(data) },
     // Every health anim and its _hit rests on its last frame: all of them are drawn by the shared batches.
-    assetOptions: { instancedAnimations: 'all', ...(art.multColour ? { colour: [1, 1, 1] as const } : {}) },
-    skins,
+    assetOptions: { instancedAnimations: 'all', ...('multColour' in data ? { colour: [1, 1, 1] as const } : {}) },
+    skins: data.skins,
     // MakeObstaclePhysics(inst, .5); inst.Physics:SetDontRemoveOnSleep(true).
-    physics: { make: (inst, radius) => MakeObstaclePhysics(inst, radius).SetDontRemoveOnSleep(true), radius: 0.5 },
+    physics: {
+      make: (inst, radius) => MakeObstaclePhysics(inst, radius).SetDontRemoveOnSleep(true),
+      radius: data.physicsRadius,
+    },
     onSpawned: inst => {
       inst.CanMouseThrough = CanMouseThroughWithoutActions;
     },
   };
-
-  return definition;
 }
-
-const WALL_ART: Readonly<Record<WallPrefabId, WallArt>> = definitions.walls;
 
 /** MakePlacer: the half-height pose of the placed wall, with the item's linked skin. */
 export function wallPlacer(buildId: WallId): BuildingPlacerSpec {
   const prefab = wallPrefab(buildId);
-  const art = WALL_ART[prefab];
-  const skins = WALL_SKIN_ARCHIVES[prefab] ?? {};
+  const data = CONFIG.walls[prefab];
+  const { buildLabel, name } = definitions.walls[prefab];
   return {
-    buildLabel: art.buildLabel,
-    name: art.name,
-    animation: 'half',
+    buildLabel,
+    name,
+    animation: CONFIG.initialClip,
     art: (resources, skin) => ({
-      archive: wallAssets(prefab, art),
+      archive: wallAssets(data),
       initialize: entity => {
         entity.skinId = wallWorldSkin(buildId, skin);
-        entity.sprite.setSkinSource({ art: resources.archives, archives: skins });
-        declareWallArt(entity, art);
+        entity.sprite.setSkinSource({ art: resources.archives, archives: data.skins });
+        declareWallArt(entity, data);
       },
     }),
   };
 }
 
-/** walls.lua ondeploywall: the detached stack unit makes the wall at the snapped position. */
-function ondeploywall(inst: ItemEntity, point: Vector3, map: DeployMap): boolean {
-  const wall = map.SpawnPrefab(
-    wallWorldPrefab(inst.prefab),
-    snapWallPoint(point),
-    wallWorldSkin(inst.prefab, inst.skinId),
-  );
+/**
+ * The detached stack unit makes the wall at the snapped position. The generated signature has no map, which this port's
+ * Deployable hands its ondeploy in place of the TheWorld global, and no result.
+ */
+function ondeploywall(
+  inst: ItemEntity,
+  pt: Vector3,
+  _deployer: Parameters<Lua.ondeploywall>[2],
+  map: DeployMap,
+): boolean {
+  const { prefab } = inst;
+  if (!isWallItemId(prefab)) {
+    throw new Error(`${prefab} builds no wall`);
+  }
+  const data = CONFIG.items[prefab];
+  const wall = map.SpawnPrefab(data.wall, snapWallPoint(pt), wallWorldSkin(prefab, inst.skinId));
   if (!wall) {
     return false;
   }
   inst.remove();
+  wall.SoundEmitter?.PlaySound(data.buildSound);
   return true;
 }
 
+/** itemfn's components; the stack and the inventory item come from the item metadata. */
 export function configureWallItemEntity(inst: ItemEntity): void {
-  if (!inst.prefab.endsWith('_item') || !isWallId(inst.prefab)) {
+  const { prefab } = inst;
+  if (!isWallItemId(prefab)) {
     return;
   }
-  inst.addTag('wallbuilder');
-  addComponent(inst, 'deployable', Deployable, (point, _deployer, map) => ondeploywall(inst, point, map), {
+  const data: WallItemData = CONFIG.items[prefab];
+  for (const tag of data.tags) {
+    inst.addTag(tag);
+  }
+  addComponent(inst, 'repairer', Repairer, data.repairer.material, 0, data.repairer.healthValue);
+  if ('fuel' in data) {
+    const fuel = addComponent(inst, 'fuel', Fuel);
+    fuel.fuelvalue = data.fuel;
+    fuel.fueltype = 'BURNABLE';
+  }
+  addComponent(inst, 'deployable', Deployable, (pt, deployer, map) => ondeploywall(inst, pt, deployer, map), {
     mode: 'WALL',
   });
+}
+
+/**
+ * The wall items on the ground: ground art and floater from the catalog, burning, and MakeHauntableLaunch. The catalog
+ * has no wall_stone_2_item or wall_ruins_2_item.
+ */
+export function wallItemPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
+  return Object.fromEntries(
+    WALL_ITEM_IDS.filter(id => Object.hasOwn(GROUND_ART_DEFINITIONS, id)).map(id => {
+      const data: WallItemData = CONFIG.items[id];
+      const configure = (inst: ItemEntity) => {
+        if ('burnable' in data) {
+          bindBurnableItem(inst, world);
+        }
+        MakeHauntableLaunch(inst, world.scheduler, data.haunt);
+      };
+      return [id, groundItemPrefab(id, world, { configure, ...lightAssets(data) })];
+    }),
+  );
 }
 
 /** The placed walls the world's PrefabEntityManager registers. */
 export function wallPrefabs(world: PrefabWorldContext) {
   return {
     prefabs: Object.fromEntries(
-      WALL_PREFAB_IDS.map(prefab => [prefab, MakeWallType(prefab, WALL_DATA[prefab], WALL_ART[prefab], world)]),
+      WALL_PREFAB_IDS.map(prefab => [prefab, MakeWallType(prefab, CONFIG.walls[prefab], world)]),
     ) as Readonly<Record<WallPrefabId, PrefabEntityDefinition<WallInstance>>>,
   };
 }

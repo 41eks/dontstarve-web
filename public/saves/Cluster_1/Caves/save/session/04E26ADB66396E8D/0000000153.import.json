@@ -533,6 +533,15 @@
     "chesspiece_malbatross",
     "chesspiece_malbatross_marble",
     "archive_centipede_husk",
+    "wall_stone",
+    "wall_stone_2",
+    "wall_wood",
+    "wall_hay",
+    "wall_ruins",
+    "wall_ruins_2",
+    "wall_moonrock",
+    "wall_dreadstone",
+    "wall_scrap",
     "deciduoustree",
     "moon_tree",
     "pinecone_sapling",
@@ -919,6 +928,42 @@
       "imported": 0
     },
     "archive_centipede_husk": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_stone": {
+      "source": 12,
+      "imported": 12
+    },
+    "wall_stone_2": {
+      "source": 193,
+      "imported": 193
+    },
+    "wall_wood": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_hay": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_ruins": {
+      "source": 197,
+      "imported": 197
+    },
+    "wall_ruins_2": {
+      "source": 42,
+      "imported": 42
+    },
+    "wall_moonrock": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_dreadstone": {
+      "source": 0,
+      "imported": 0
+    },
+    "wall_scrap": {
       "source": 0,
       "imported": 0
     },
@@ -9151,6 +9196,5334 @@
         -510.01
       ],
       "sourceNode": "TheLabyrinth:BG_90:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118314",
+      "prefab": "wall_stone",
+      "sourceIndex": 1,
+      "sourceId": 118314,
+      "sourcePosition": [
+        322.5,
+        0,
+        -276.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118315",
+      "prefab": "wall_stone",
+      "sourceIndex": 2,
+      "sourceId": 118315,
+      "sourcePosition": [
+        322.5,
+        0,
+        -277.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118316",
+      "prefab": "wall_stone",
+      "sourceIndex": 3,
+      "sourceId": 118316,
+      "sourcePosition": [
+        322.5,
+        0,
+        -278.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118317",
+      "prefab": "wall_stone",
+      "sourceIndex": 4,
+      "sourceId": 118317,
+      "sourcePosition": [
+        322.5,
+        0,
+        -279.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118318",
+      "prefab": "wall_stone",
+      "sourceIndex": 5,
+      "sourceId": 118318,
+      "sourcePosition": [
+        322.5,
+        0,
+        -280.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118319",
+      "prefab": "wall_stone",
+      "sourceIndex": 6,
+      "sourceId": 118319,
+      "sourcePosition": [
+        322.5,
+        0,
+        -281.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118320",
+      "prefab": "wall_stone",
+      "sourceIndex": 7,
+      "sourceId": 118320,
+      "sourcePosition": [
+        322.5,
+        0,
+        -282.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118321",
+      "prefab": "wall_stone",
+      "sourceIndex": 8,
+      "sourceId": 118321,
+      "sourcePosition": [
+        322.5,
+        0,
+        -283.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118322",
+      "prefab": "wall_stone",
+      "sourceIndex": 9,
+      "sourceId": 118322,
+      "sourcePosition": [
+        322.5,
+        0,
+        -284.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118323",
+      "prefab": "wall_stone",
+      "sourceIndex": 10,
+      "sourceId": 118323,
+      "sourcePosition": [
+        322.5,
+        0,
+        -285.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118324",
+      "prefab": "wall_stone",
+      "sourceIndex": 11,
+      "sourceId": 118324,
+      "sourcePosition": [
+        322.5,
+        0,
+        -286.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_id_118325",
+      "prefab": "wall_stone",
+      "sourceIndex": 12,
+      "sourceId": 118325,
+      "sourcePosition": [
+        322.5,
+        0,
+        -287.5
+      ],
+      "sourceNode": "Sacred:8:BridgeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104417",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 1,
+      "sourceId": 104417,
+      "sourcePosition": [
+        -712.5,
+        0,
+        -29.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104418",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 2,
+      "sourceId": 104418,
+      "sourcePosition": [
+        -728.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104419",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 3,
+      "sourceId": 104419,
+      "sourcePosition": [
+        -729.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104420",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 4,
+      "sourceId": 104420,
+      "sourcePosition": [
+        -727.5,
+        0,
+        -24.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104421",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 5,
+      "sourceId": 104421,
+      "sourcePosition": [
+        -727.5,
+        0,
+        -25.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104422",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 6,
+      "sourceId": 104422,
+      "sourcePosition": [
+        -732.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104423",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 7,
+      "sourceId": 104423,
+      "sourcePosition": [
+        -711.5,
+        0,
+        -27.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104424",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 8,
+      "sourceId": 104424,
+      "sourcePosition": [
+        -711.5,
+        0,
+        -28.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104425",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 9,
+      "sourceId": 104425,
+      "sourcePosition": [
+        -711.5,
+        0,
+        -25.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104426",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 10,
+      "sourceId": 104426,
+      "sourcePosition": [
+        -711.5,
+        0,
+        -26.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104427",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 11,
+      "sourceId": 104427,
+      "sourcePosition": [
+        -711.5,
+        0,
+        -24.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104428",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 12,
+      "sourceId": 104428,
+      "sourcePosition": [
+        -725.5,
+        0,
+        -116.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104429",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 13,
+      "sourceId": 104429,
+      "sourcePosition": [
+        -725.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104430",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 14,
+      "sourceId": 104430,
+      "sourcePosition": [
+        -725.5,
+        0,
+        -117.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104431",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 15,
+      "sourceId": 104431,
+      "sourcePosition": [
+        -712.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104432",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 16,
+      "sourceId": 104432,
+      "sourcePosition": [
+        -716.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104433",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 17,
+      "sourceId": 104433,
+      "sourcePosition": [
+        -714.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104434",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 18,
+      "sourceId": 104434,
+      "sourcePosition": [
+        -715.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104435",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 19,
+      "sourceId": 104435,
+      "sourcePosition": [
+        -711.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104436",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 20,
+      "sourceId": 104436,
+      "sourcePosition": [
+        -724.5,
+        0,
+        -65.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104437",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 21,
+      "sourceId": 104437,
+      "sourcePosition": [
+        -725.5,
+        0,
+        -65.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104438",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 22,
+      "sourceId": 104438,
+      "sourcePosition": [
+        -727.5,
+        0,
+        -65.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104439",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 23,
+      "sourceId": 104439,
+      "sourcePosition": [
+        -728.5,
+        0,
+        -65.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104440",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 24,
+      "sourceId": 104440,
+      "sourcePosition": [
+        -726.5,
+        0,
+        -65.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104441",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 25,
+      "sourceId": 104441,
+      "sourcePosition": [
+        -728.5,
+        0,
+        -52.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104442",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 26,
+      "sourceId": 104442,
+      "sourcePosition": [
+        -728.5,
+        0,
+        -56.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104443",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 27,
+      "sourceId": 104443,
+      "sourcePosition": [
+        -728.5,
+        0,
+        -54.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104444",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 28,
+      "sourceId": 104444,
+      "sourcePosition": [
+        -728.5,
+        0,
+        -53.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104445",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 29,
+      "sourceId": 104445,
+      "sourcePosition": [
+        -728.5,
+        0,
+        -55.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104446",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 30,
+      "sourceId": 104446,
+      "sourcePosition": [
+        -722.5,
+        0,
+        -68.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104447",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 31,
+      "sourceId": 104447,
+      "sourcePosition": [
+        -722.5,
+        0,
+        -67.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104448",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 32,
+      "sourceId": 104448,
+      "sourcePosition": [
+        -722.5,
+        0,
+        -66.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104449",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 33,
+      "sourceId": 104449,
+      "sourcePosition": [
+        -722.5,
+        0,
+        -69.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104450",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 34,
+      "sourceId": 104450,
+      "sourcePosition": [
+        -723.5,
+        0,
+        -65.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104451",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 35,
+      "sourceId": 104451,
+      "sourcePosition": [
+        -741.5,
+        0,
+        -119.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104452",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 36,
+      "sourceId": 104452,
+      "sourcePosition": [
+        -741.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104453",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 37,
+      "sourceId": 104453,
+      "sourcePosition": [
+        -741.5,
+        0,
+        -116.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104454",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 38,
+      "sourceId": 104454,
+      "sourcePosition": [
+        -741.5,
+        0,
+        -118.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104455",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 39,
+      "sourceId": 104455,
+      "sourcePosition": [
+        -741.5,
+        0,
+        -117.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104456",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 40,
+      "sourceId": 104456,
+      "sourcePosition": [
+        -762.5,
+        0,
+        -116.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104457",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 41,
+      "sourceId": 104457,
+      "sourcePosition": [
+        -762.5,
+        0,
+        -119.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104458",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 42,
+      "sourceId": 104458,
+      "sourcePosition": [
+        -762.5,
+        0,
+        -118.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104459",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 43,
+      "sourceId": 104459,
+      "sourcePosition": [
+        -762.5,
+        0,
+        -117.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104460",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 44,
+      "sourceId": 104460,
+      "sourcePosition": [
+        -762.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104461",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 45,
+      "sourceId": 104461,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -132.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104462",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 46,
+      "sourceId": 104462,
+      "sourcePosition": [
+        -748.5,
+        0,
+        -132.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104463",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 47,
+      "sourceId": 104463,
+      "sourcePosition": [
+        -749.5,
+        0,
+        -132.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104464",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 48,
+      "sourceId": 104464,
+      "sourcePosition": [
+        -760.5,
+        0,
+        -132.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104465",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 49,
+      "sourceId": 104465,
+      "sourcePosition": [
+        -759.5,
+        0,
+        -132.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104466",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 50,
+      "sourceId": 104466,
+      "sourcePosition": [
+        -758.5,
+        0,
+        -132.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104467",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 51,
+      "sourceId": 104467,
+      "sourcePosition": [
+        -759.5,
+        0,
+        -51.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104468",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 52,
+      "sourceId": 104468,
+      "sourcePosition": [
+        -756.5,
+        0,
+        -51.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104469",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 53,
+      "sourceId": 104469,
+      "sourcePosition": [
+        -757.5,
+        0,
+        -51.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104470",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 54,
+      "sourceId": 104470,
+      "sourcePosition": [
+        -758.5,
+        0,
+        -51.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104471",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 55,
+      "sourceId": 104471,
+      "sourcePosition": [
+        -760.5,
+        0,
+        -51.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104472",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 56,
+      "sourceId": 104472,
+      "sourcePosition": [
+        -760.5,
+        0,
+        -53.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104473",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 57,
+      "sourceId": 104473,
+      "sourcePosition": [
+        -760.5,
+        0,
+        -55.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104474",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 58,
+      "sourceId": 104474,
+      "sourcePosition": [
+        -760.5,
+        0,
+        -54.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104475",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 59,
+      "sourceId": 104475,
+      "sourcePosition": [
+        -760.5,
+        0,
+        -52.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104476",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 60,
+      "sourceId": 104476,
+      "sourcePosition": [
+        -743.5,
+        0,
+        -56.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104477",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 61,
+      "sourceId": 104477,
+      "sourcePosition": [
+        -743.5,
+        0,
+        -58.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104478",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 62,
+      "sourceId": 104478,
+      "sourcePosition": [
+        -743.5,
+        0,
+        -57.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104479",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 63,
+      "sourceId": 104479,
+      "sourcePosition": [
+        -743.5,
+        0,
+        -55.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104480",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 64,
+      "sourceId": 104480,
+      "sourcePosition": [
+        -743.5,
+        0,
+        -66.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104481",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 65,
+      "sourceId": 104481,
+      "sourcePosition": [
+        -743.5,
+        0,
+        -67.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104482",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 66,
+      "sourceId": 104482,
+      "sourcePosition": [
+        -743.5,
+        0,
+        -65.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104483",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 67,
+      "sourceId": 104483,
+      "sourcePosition": [
+        -790.5,
+        0,
+        -55.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104484",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 68,
+      "sourceId": 104484,
+      "sourcePosition": [
+        -791.5,
+        0,
+        -55.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104485",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 69,
+      "sourceId": 104485,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -57.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104486",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 70,
+      "sourceId": 104486,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -59.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104487",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 71,
+      "sourceId": 104487,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -58.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104488",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 72,
+      "sourceId": 104488,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -62.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104489",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 73,
+      "sourceId": 104489,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -60.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104490",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 74,
+      "sourceId": 104490,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -55.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104491",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 75,
+      "sourceId": 104491,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -56.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104492",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 76,
+      "sourceId": 104492,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -64.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104493",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 77,
+      "sourceId": 104493,
+      "sourcePosition": [
+        -791.5,
+        0,
+        -64.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104494",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 78,
+      "sourceId": 104494,
+      "sourcePosition": [
+        -790.5,
+        0,
+        -64.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104495",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 79,
+      "sourceId": 104495,
+      "sourcePosition": [
+        -752.5,
+        0,
+        -148.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104496",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 80,
+      "sourceId": 104496,
+      "sourcePosition": [
+        -751.5,
+        0,
+        -148.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104497",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 81,
+      "sourceId": 104497,
+      "sourcePosition": [
+        -750.5,
+        0,
+        -148.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104498",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 82,
+      "sourceId": 104498,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -144.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104499",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 83,
+      "sourceId": 104499,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -145.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104500",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 84,
+      "sourceId": 104500,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -168.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104501",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 85,
+      "sourceId": 104501,
+      "sourcePosition": [
+        -753.5,
+        0,
+        -161.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104502",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 86,
+      "sourceId": 104502,
+      "sourcePosition": [
+        -753.5,
+        0,
+        -159.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104503",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 87,
+      "sourceId": 104503,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -166.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104504",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 88,
+      "sourceId": 104504,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -167.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104505",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 89,
+      "sourceId": 104505,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -165.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104506",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 90,
+      "sourceId": 104506,
+      "sourcePosition": [
+        -753.5,
+        0,
+        -162.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104507",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 91,
+      "sourceId": 104507,
+      "sourcePosition": [
+        -753.5,
+        0,
+        -163.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104508",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 92,
+      "sourceId": 104508,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -147.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104509",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 93,
+      "sourceId": 104509,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -146.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104510",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 94,
+      "sourceId": 104510,
+      "sourcePosition": [
+        -748.5,
+        0,
+        -148.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104511",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 95,
+      "sourceId": 104511,
+      "sourcePosition": [
+        -749.5,
+        0,
+        -148.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104512",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 96,
+      "sourceId": 104512,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -143.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104513",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 97,
+      "sourceId": 104513,
+      "sourcePosition": [
+        -751.5,
+        0,
+        -164.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104514",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 98,
+      "sourceId": 104514,
+      "sourcePosition": [
+        -752.5,
+        0,
+        -164.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104515",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 99,
+      "sourceId": 104515,
+      "sourcePosition": [
+        -749.5,
+        0,
+        -164.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104323",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 100,
+      "sourceId": 104323,
+      "sourcePosition": [
+        -750.5,
+        0,
+        -164.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104324",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 101,
+      "sourceId": 104324,
+      "sourcePosition": [
+        -748.5,
+        0,
+        -164.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104325",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 102,
+      "sourceId": 104325,
+      "sourcePosition": [
+        -783.5,
+        0,
+        -112.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104326",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 103,
+      "sourceId": 104326,
+      "sourcePosition": [
+        -782.5,
+        0,
+        -112.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104327",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 104,
+      "sourceId": 104327,
+      "sourcePosition": [
+        -780.5,
+        0,
+        -112.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104328",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 105,
+      "sourceId": 104328,
+      "sourcePosition": [
+        -779.5,
+        0,
+        -112.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104329",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 106,
+      "sourceId": 104329,
+      "sourcePosition": [
+        -781.5,
+        0,
+        -112.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104330",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 107,
+      "sourceId": 104330,
+      "sourcePosition": [
+        -777.5,
+        0,
+        -131.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104331",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 108,
+      "sourceId": 104331,
+      "sourcePosition": [
+        -777.5,
+        0,
+        -129.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104332",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 109,
+      "sourceId": 104332,
+      "sourcePosition": [
+        -777.5,
+        0,
+        -130.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104333",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 110,
+      "sourceId": 104333,
+      "sourcePosition": [
+        -777.5,
+        0,
+        -128.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104334",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 111,
+      "sourceId": 104334,
+      "sourcePosition": [
+        -777.5,
+        0,
+        -132.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104335",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 112,
+      "sourceId": 104335,
+      "sourcePosition": [
+        -785.5,
+        0,
+        -113.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104336",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 113,
+      "sourceId": 104336,
+      "sourcePosition": [
+        -785.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104337",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 114,
+      "sourceId": 104337,
+      "sourcePosition": [
+        -785.5,
+        0,
+        -116.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104338",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 115,
+      "sourceId": 104338,
+      "sourcePosition": [
+        -785.5,
+        0,
+        -117.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104339",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 116,
+      "sourceId": 104339,
+      "sourcePosition": [
+        -785.5,
+        0,
+        -114.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104340",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 117,
+      "sourceId": 104340,
+      "sourcePosition": [
+        -784.5,
+        0,
+        -112.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104341",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 118,
+      "sourceId": 104341,
+      "sourcePosition": [
+        -749.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104342",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 119,
+      "sourceId": 104342,
+      "sourcePosition": [
+        -751.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104343",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 120,
+      "sourceId": 104343,
+      "sourcePosition": [
+        -752.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104344",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 121,
+      "sourceId": 104344,
+      "sourcePosition": [
+        -753.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104345",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 122,
+      "sourceId": 104345,
+      "sourcePosition": [
+        -750.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104346",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 123,
+      "sourceId": 104346,
+      "sourcePosition": [
+        -748.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104347",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 124,
+      "sourceId": 104347,
+      "sourcePosition": [
+        -744.5,
+        0,
+        3.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104348",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 125,
+      "sourceId": 104348,
+      "sourcePosition": [
+        -745.5,
+        0,
+        2.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104349",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 126,
+      "sourceId": 104349,
+      "sourcePosition": [
+        -746.5,
+        0,
+        2.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104350",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 127,
+      "sourceId": 104350,
+      "sourcePosition": [
+        -747.5,
+        0,
+        1.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104351",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 128,
+      "sourceId": 104351,
+      "sourcePosition": [
+        -744.5,
+        0,
+        4.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104352",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 129,
+      "sourceId": 104352,
+      "sourcePosition": [
+        -747.5,
+        0,
+        16.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104353",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 130,
+      "sourceId": 104353,
+      "sourcePosition": [
+        -756.5,
+        0,
+        14.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104354",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 131,
+      "sourceId": 104354,
+      "sourcePosition": [
+        -756.5,
+        0,
+        13.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104355",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 132,
+      "sourceId": 104355,
+      "sourcePosition": [
+        -756.5,
+        0,
+        12.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104356",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 133,
+      "sourceId": 104356,
+      "sourcePosition": [
+        -747.5,
+        0,
+        14.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104357",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 134,
+      "sourceId": 104357,
+      "sourcePosition": [
+        -747.5,
+        0,
+        15.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104358",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 135,
+      "sourceId": 104358,
+      "sourcePosition": [
+        -747.5,
+        0,
+        13.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104359",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 136,
+      "sourceId": 104359,
+      "sourcePosition": [
+        -713.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104360",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 137,
+      "sourceId": 104360,
+      "sourcePosition": [
+        -722.5,
+        0,
+        -70.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104361",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 138,
+      "sourceId": 104361,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -61.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104362",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 139,
+      "sourceId": 104362,
+      "sourcePosition": [
+        -789.5,
+        0,
+        -63.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104363",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 140,
+      "sourceId": 104363,
+      "sourcePosition": [
+        -777.5,
+        0,
+        -127.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104364",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 141,
+      "sourceId": 104364,
+      "sourcePosition": [
+        -747.5,
+        0,
+        0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104365",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 142,
+      "sourceId": 104365,
+      "sourcePosition": [
+        -756.5,
+        0,
+        0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104366",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 143,
+      "sourceId": 104366,
+      "sourcePosition": [
+        -756.5,
+        0,
+        1.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104367",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 144,
+      "sourceId": 104367,
+      "sourcePosition": [
+        -753.5,
+        0,
+        -160.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104368",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 145,
+      "sourceId": 104368,
+      "sourcePosition": [
+        -744.5,
+        0,
+        5.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104369",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 146,
+      "sourceId": 104369,
+      "sourcePosition": [
+        -725.5,
+        0,
+        -118.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104370",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 147,
+      "sourceId": 104370,
+      "sourcePosition": [
+        -747.5,
+        0,
+        12.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104371",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 148,
+      "sourceId": 104371,
+      "sourcePosition": [
+        -756.5,
+        0,
+        15.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104372",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 149,
+      "sourceId": 104372,
+      "sourcePosition": [
+        -756.5,
+        0,
+        16.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104373",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 150,
+      "sourceId": 104373,
+      "sourcePosition": [
+        -756.5,
+        0,
+        3.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104374",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 151,
+      "sourceId": 104374,
+      "sourcePosition": [
+        -756.5,
+        0,
+        2.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104375",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 152,
+      "sourceId": 104375,
+      "sourcePosition": [
+        -755.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104376",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 153,
+      "sourceId": 104376,
+      "sourcePosition": [
+        -754.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104377",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 154,
+      "sourceId": 104377,
+      "sourcePosition": [
+        -743.5,
+        0,
+        6.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104378",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 155,
+      "sourceId": 104378,
+      "sourcePosition": [
+        -742.5,
+        0,
+        6.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104379",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 156,
+      "sourceId": 104379,
+      "sourcePosition": [
+        -741.5,
+        0,
+        6.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104380",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 157,
+      "sourceId": 104380,
+      "sourcePosition": [
+        -740.5,
+        0,
+        6.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104381",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 158,
+      "sourceId": 104381,
+      "sourcePosition": [
+        -739.5,
+        0,
+        6.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104382",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 159,
+      "sourceId": 104382,
+      "sourcePosition": [
+        -719.5,
+        0,
+        -86.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104383",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 160,
+      "sourceId": 104383,
+      "sourcePosition": [
+        -718.5,
+        0,
+        -86.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104384",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 161,
+      "sourceId": 104384,
+      "sourcePosition": [
+        -717.5,
+        0,
+        -86.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104385",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 162,
+      "sourceId": 104385,
+      "sourcePosition": [
+        -716.5,
+        0,
+        -86.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104386",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 163,
+      "sourceId": 104386,
+      "sourcePosition": [
+        -727.5,
+        0,
+        -97.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104387",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 164,
+      "sourceId": 104387,
+      "sourcePosition": [
+        -726.5,
+        0,
+        -97.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104388",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 165,
+      "sourceId": 104388,
+      "sourcePosition": [
+        -724.5,
+        0,
+        -97.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104389",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 166,
+      "sourceId": 104389,
+      "sourcePosition": [
+        -725.5,
+        0,
+        -97.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104390",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 167,
+      "sourceId": 104390,
+      "sourcePosition": [
+        -757.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104391",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 168,
+      "sourceId": 104391,
+      "sourcePosition": [
+        -760.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104392",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 169,
+      "sourceId": 104392,
+      "sourcePosition": [
+        -758.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104393",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 170,
+      "sourceId": 104393,
+      "sourcePosition": [
+        -759.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104394",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 171,
+      "sourceId": 104394,
+      "sourcePosition": [
+        -749.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104395",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 172,
+      "sourceId": 104395,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104396",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 173,
+      "sourceId": 104396,
+      "sourcePosition": [
+        -748.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104397",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 174,
+      "sourceId": 104397,
+      "sourcePosition": [
+        -750.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104398",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 175,
+      "sourceId": 104398,
+      "sourcePosition": [
+        -742.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104399",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 176,
+      "sourceId": 104399,
+      "sourcePosition": [
+        -742.5,
+        0,
+        -24.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104400",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 177,
+      "sourceId": 104400,
+      "sourcePosition": [
+        -742.5,
+        0,
+        -25.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104401",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 178,
+      "sourceId": 104401,
+      "sourcePosition": [
+        -742.5,
+        0,
+        -36.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104402",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 179,
+      "sourceId": 104402,
+      "sourcePosition": [
+        -742.5,
+        0,
+        -35.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104403",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 180,
+      "sourceId": 104403,
+      "sourcePosition": [
+        -742.5,
+        0,
+        -34.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104404",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 181,
+      "sourceId": 104404,
+      "sourcePosition": [
+        -727.5,
+        0,
+        -28.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104405",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 182,
+      "sourceId": 104405,
+      "sourcePosition": [
+        -727.5,
+        0,
+        -27.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104406",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 183,
+      "sourceId": 104406,
+      "sourcePosition": [
+        -727.5,
+        0,
+        -26.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104407",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 184,
+      "sourceId": 104407,
+      "sourcePosition": [
+        -731.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104408",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 185,
+      "sourceId": 104408,
+      "sourcePosition": [
+        -730.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104409",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 186,
+      "sourceId": 104409,
+      "sourcePosition": [
+        -707.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104410",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 187,
+      "sourceId": 104410,
+      "sourcePosition": [
+        -714.5,
+        0,
+        -29.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104411",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 188,
+      "sourceId": 104411,
+      "sourcePosition": [
+        -715.5,
+        0,
+        -29.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104412",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 189,
+      "sourceId": 104412,
+      "sourcePosition": [
+        -716.5,
+        0,
+        -29.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104413",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 190,
+      "sourceId": 104413,
+      "sourcePosition": [
+        -709.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104414",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 191,
+      "sourceId": 104414,
+      "sourcePosition": [
+        -708.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104415",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 192,
+      "sourceId": 104415,
+      "sourcePosition": [
+        -710.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_stone_2_id_104416",
+      "prefab": "wall_stone_2",
+      "sourceIndex": 193,
+      "sourceId": 104416,
+      "sourcePosition": [
+        -713.5,
+        0,
+        -29.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113893",
+      "prefab": "wall_ruins",
+      "sourceIndex": 1,
+      "sourceId": 113893,
+      "sourcePosition": [
+        -347.88,
+        0,
+        349.87
+      ],
+      "sourceNode": "Military:0:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113894",
+      "prefab": "wall_ruins",
+      "sourceIndex": 2,
+      "sourceId": 113894,
+      "sourcePosition": [
+        -326.13,
+        0,
+        355.93
+      ],
+      "sourceNode": "Military:0:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113895",
+      "prefab": "wall_ruins",
+      "sourceIndex": 3,
+      "sourceId": 113895,
+      "sourcePosition": [
+        -325.13,
+        0,
+        355.93
+      ],
+      "sourceNode": "Military:0:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113896",
+      "prefab": "wall_ruins",
+      "sourceIndex": 4,
+      "sourceId": 113896,
+      "sourcePosition": [
+        80,
+        0,
+        -236
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113897",
+      "prefab": "wall_ruins",
+      "sourceIndex": 5,
+      "sourceId": 113897,
+      "sourcePosition": [
+        81,
+        0,
+        -236
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113898",
+      "prefab": "wall_ruins",
+      "sourceIndex": 6,
+      "sourceId": 113898,
+      "sourcePosition": [
+        86,
+        0,
+        -236
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113899",
+      "prefab": "wall_ruins",
+      "sourceIndex": 7,
+      "sourceId": 113899,
+      "sourcePosition": [
+        80,
+        0,
+        -230
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113900",
+      "prefab": "wall_ruins",
+      "sourceIndex": 8,
+      "sourceId": 113900,
+      "sourcePosition": [
+        80,
+        0,
+        -229
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113901",
+      "prefab": "wall_ruins",
+      "sourceIndex": 9,
+      "sourceId": 113901,
+      "sourcePosition": [
+        80,
+        0,
+        -228
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113902",
+      "prefab": "wall_ruins",
+      "sourceIndex": 10,
+      "sourceId": 113902,
+      "sourcePosition": [
+        74,
+        0,
+        -200
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113903",
+      "prefab": "wall_ruins",
+      "sourceIndex": 11,
+      "sourceId": 113903,
+      "sourcePosition": [
+        68,
+        0,
+        -206
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113904",
+      "prefab": "wall_ruins",
+      "sourceIndex": 12,
+      "sourceId": 113904,
+      "sourcePosition": [
+        68,
+        0,
+        -207
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113905",
+      "prefab": "wall_ruins",
+      "sourceIndex": 13,
+      "sourceId": 113905,
+      "sourcePosition": [
+        68,
+        0,
+        -208
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113906",
+      "prefab": "wall_ruins",
+      "sourceIndex": 14,
+      "sourceId": 113906,
+      "sourcePosition": [
+        102,
+        0,
+        -220
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113907",
+      "prefab": "wall_ruins",
+      "sourceIndex": 15,
+      "sourceId": 113907,
+      "sourcePosition": [
+        103,
+        0,
+        -220
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113908",
+      "prefab": "wall_ruins",
+      "sourceIndex": 16,
+      "sourceId": 113908,
+      "sourcePosition": [
+        106,
+        0,
+        -220
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113909",
+      "prefab": "wall_ruins",
+      "sourceIndex": 17,
+      "sourceId": 113909,
+      "sourcePosition": [
+        86,
+        0,
+        -184
+      ],
+      "sourceNode": "Residential2:4:RuinedCityEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113910",
+      "prefab": "wall_ruins",
+      "sourceIndex": 18,
+      "sourceId": 113910,
+      "sourcePosition": [
+        85,
+        0,
+        -184
+      ],
+      "sourceNode": "Residential2:4:RuinedCityEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113911",
+      "prefab": "wall_ruins",
+      "sourceIndex": 19,
+      "sourceId": 113911,
+      "sourcePosition": [
+        82,
+        0,
+        -184
+      ],
+      "sourceNode": "Residential2:4:RuinedCityEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113912",
+      "prefab": "wall_ruins",
+      "sourceIndex": 20,
+      "sourceId": 113912,
+      "sourcePosition": [
+        70,
+        0,
+        -232
+      ],
+      "sourceNode": "Residential2:BG_11:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113913",
+      "prefab": "wall_ruins",
+      "sourceIndex": 21,
+      "sourceId": 113913,
+      "sourcePosition": [
+        69,
+        0,
+        -232
+      ],
+      "sourceNode": "Residential2:BG_11:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113914",
+      "prefab": "wall_ruins",
+      "sourceIndex": 22,
+      "sourceId": 113914,
+      "sourcePosition": [
+        66,
+        0,
+        -232
+      ],
+      "sourceNode": "Residential2:BG_11:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113915",
+      "prefab": "wall_ruins",
+      "sourceIndex": 23,
+      "sourceId": 113915,
+      "sourcePosition": [
+        462,
+        0,
+        -352
+      ],
+      "sourceNode": "Sacred:0:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113916",
+      "prefab": "wall_ruins",
+      "sourceIndex": 24,
+      "sourceId": 113916,
+      "sourcePosition": [
+        456,
+        0,
+        -352
+      ],
+      "sourceNode": "Sacred:0:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113917",
+      "prefab": "wall_ruins",
+      "sourceIndex": 25,
+      "sourceId": 113917,
+      "sourcePosition": [
+        455,
+        0,
+        -352
+      ],
+      "sourceNode": "Sacred:0:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113918",
+      "prefab": "wall_ruins",
+      "sourceIndex": 26,
+      "sourceId": 113918,
+      "sourcePosition": [
+        457,
+        0,
+        -320.07
+      ],
+      "sourceNode": "Sacred:0:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113919",
+      "prefab": "wall_ruins",
+      "sourceIndex": 27,
+      "sourceId": 113919,
+      "sourcePosition": [
+        456.06,
+        0,
+        -320.19
+      ],
+      "sourceNode": "Sacred:0:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113920",
+      "prefab": "wall_ruins",
+      "sourceIndex": 28,
+      "sourceId": 113920,
+      "sourcePosition": [
+        454.93,
+        0,
+        -320.13
+      ],
+      "sourceNode": "Sacred:0:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113921",
+      "prefab": "wall_ruins",
+      "sourceIndex": 29,
+      "sourceId": 113921,
+      "sourcePosition": [
+        461,
+        0,
+        -336
+      ],
+      "sourceNode": "Sacred:0:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113922",
+      "prefab": "wall_ruins",
+      "sourceIndex": 30,
+      "sourceId": 113922,
+      "sourcePosition": [
+        462,
+        0,
+        -336
+      ],
+      "sourceNode": "Sacred:0:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113923",
+      "prefab": "wall_ruins",
+      "sourceIndex": 31,
+      "sourceId": 113923,
+      "sourcePosition": [
+        164,
+        0,
+        -216
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113924",
+      "prefab": "wall_ruins",
+      "sourceIndex": 32,
+      "sourceId": 113924,
+      "sourcePosition": [
+        163,
+        0,
+        -216
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113925",
+      "prefab": "wall_ruins",
+      "sourceIndex": 33,
+      "sourceId": 113925,
+      "sourcePosition": [
+        158,
+        0,
+        -216
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113926",
+      "prefab": "wall_ruins",
+      "sourceIndex": 34,
+      "sourceId": 113926,
+      "sourcePosition": [
+        164,
+        0,
+        -210
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113927",
+      "prefab": "wall_ruins",
+      "sourceIndex": 35,
+      "sourceId": 113927,
+      "sourcePosition": [
+        164,
+        0,
+        -209
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113928",
+      "prefab": "wall_ruins",
+      "sourceIndex": 36,
+      "sourceId": 113928,
+      "sourcePosition": [
+        164,
+        0,
+        -208
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113929",
+      "prefab": "wall_ruins",
+      "sourceIndex": 37,
+      "sourceId": 113929,
+      "sourcePosition": [
+        168,
+        0,
+        -176
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113930",
+      "prefab": "wall_ruins",
+      "sourceIndex": 38,
+      "sourceId": 113930,
+      "sourcePosition": [
+        169,
+        0,
+        -176
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113931",
+      "prefab": "wall_ruins",
+      "sourceIndex": 39,
+      "sourceId": 113931,
+      "sourcePosition": [
+        174,
+        0,
+        -176
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113932",
+      "prefab": "wall_ruins",
+      "sourceIndex": 40,
+      "sourceId": 113932,
+      "sourcePosition": [
+        168,
+        0,
+        -182
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113933",
+      "prefab": "wall_ruins",
+      "sourceIndex": 41,
+      "sourceId": 113933,
+      "sourcePosition": [
+        168,
+        0,
+        -183
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113934",
+      "prefab": "wall_ruins",
+      "sourceIndex": 42,
+      "sourceId": 113934,
+      "sourcePosition": [
+        168,
+        0,
+        -184
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113935",
+      "prefab": "wall_ruins",
+      "sourceIndex": 43,
+      "sourceId": 113935,
+      "sourcePosition": [
+        148,
+        0,
+        -180
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113936",
+      "prefab": "wall_ruins",
+      "sourceIndex": 44,
+      "sourceId": 113936,
+      "sourcePosition": [
+        148,
+        0,
+        -181
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113937",
+      "prefab": "wall_ruins",
+      "sourceIndex": 45,
+      "sourceId": 113937,
+      "sourcePosition": [
+        148,
+        0,
+        -186
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113938",
+      "prefab": "wall_ruins",
+      "sourceIndex": 46,
+      "sourceId": 113938,
+      "sourcePosition": [
+        154,
+        0,
+        -180
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113939",
+      "prefab": "wall_ruins",
+      "sourceIndex": 47,
+      "sourceId": 113939,
+      "sourcePosition": [
+        155,
+        0,
+        -180
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113940",
+      "prefab": "wall_ruins",
+      "sourceIndex": 48,
+      "sourceId": 113940,
+      "sourcePosition": [
+        156,
+        0,
+        -180
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113941",
+      "prefab": "wall_ruins",
+      "sourceIndex": 49,
+      "sourceId": 113941,
+      "sourcePosition": [
+        186,
+        0,
+        -160
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113942",
+      "prefab": "wall_ruins",
+      "sourceIndex": 50,
+      "sourceId": 113942,
+      "sourcePosition": [
+        185,
+        0,
+        -160
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113943",
+      "prefab": "wall_ruins",
+      "sourceIndex": 51,
+      "sourceId": 113943,
+      "sourcePosition": [
+        182,
+        0,
+        -160
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113944",
+      "prefab": "wall_ruins",
+      "sourceIndex": 52,
+      "sourceId": 113944,
+      "sourcePosition": [
+        154,
+        0,
+        -160
+      ],
+      "sourceNode": "Residential:5:RuinedCityEntrance:BLOCKER_BLANK_2"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113945",
+      "prefab": "wall_ruins",
+      "sourceIndex": 53,
+      "sourceId": 113945,
+      "sourcePosition": [
+        155,
+        0,
+        -160
+      ],
+      "sourceNode": "Residential:5:RuinedCityEntrance:BLOCKER_BLANK_2"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113946",
+      "prefab": "wall_ruins",
+      "sourceIndex": 54,
+      "sourceId": 113946,
+      "sourcePosition": [
+        158,
+        0,
+        -160
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113947",
+      "prefab": "wall_ruins",
+      "sourceIndex": 55,
+      "sourceId": 113947,
+      "sourcePosition": [
+        134,
+        0,
+        -204
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113948",
+      "prefab": "wall_ruins",
+      "sourceIndex": 56,
+      "sourceId": 113948,
+      "sourcePosition": [
+        135,
+        0,
+        -204
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113949",
+      "prefab": "wall_ruins",
+      "sourceIndex": 57,
+      "sourceId": 113949,
+      "sourcePosition": [
+        138,
+        0,
+        -204
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113950",
+      "prefab": "wall_ruins",
+      "sourceIndex": 58,
+      "sourceId": 113950,
+      "sourcePosition": [
+        177,
+        0,
+        -192
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113951",
+      "prefab": "wall_ruins",
+      "sourceIndex": 59,
+      "sourceId": 113951,
+      "sourcePosition": [
+        179,
+        0,
+        -192
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113952",
+      "prefab": "wall_ruins",
+      "sourceIndex": 60,
+      "sourceId": 113952,
+      "sourcePosition": [
+        169,
+        0,
+        -192
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113953",
+      "prefab": "wall_ruins",
+      "sourceIndex": 61,
+      "sourceId": 113953,
+      "sourcePosition": [
+        205,
+        0,
+        -176
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113954",
+      "prefab": "wall_ruins",
+      "sourceIndex": 62,
+      "sourceId": 113954,
+      "sourcePosition": [
+        207,
+        0,
+        -176
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113955",
+      "prefab": "wall_ruins",
+      "sourceIndex": 63,
+      "sourceId": 113955,
+      "sourcePosition": [
+        443.87,
+        0,
+        -509.88
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113956",
+      "prefab": "wall_ruins",
+      "sourceIndex": 64,
+      "sourceId": 113956,
+      "sourcePosition": [
+        443.87,
+        0,
+        -510.88
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113957",
+      "prefab": "wall_ruins",
+      "sourceIndex": 65,
+      "sourceId": 113957,
+      "sourcePosition": [
+        443.87,
+        0,
+        -511.88
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113958",
+      "prefab": "wall_ruins",
+      "sourceIndex": 66,
+      "sourceId": 113958,
+      "sourcePosition": [
+        443.81,
+        0,
+        -494.94
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113959",
+      "prefab": "wall_ruins",
+      "sourceIndex": 67,
+      "sourceId": 113959,
+      "sourcePosition": [
+        443.81,
+        0,
+        -495.94
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113960",
+      "prefab": "wall_ruins",
+      "sourceIndex": 68,
+      "sourceId": 113960,
+      "sourcePosition": [
+        216,
+        0,
+        -288
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113961",
+      "prefab": "wall_ruins",
+      "sourceIndex": 69,
+      "sourceId": 113961,
+      "sourcePosition": [
+        216,
+        0,
+        -287
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113962",
+      "prefab": "wall_ruins",
+      "sourceIndex": 70,
+      "sourceId": 113962,
+      "sourcePosition": [
+        216,
+        0,
+        -282
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113963",
+      "prefab": "wall_ruins",
+      "sourceIndex": 71,
+      "sourceId": 113963,
+      "sourcePosition": [
+        210,
+        0,
+        -288
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113964",
+      "prefab": "wall_ruins",
+      "sourceIndex": 72,
+      "sourceId": 113964,
+      "sourcePosition": [
+        209,
+        0,
+        -288
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113965",
+      "prefab": "wall_ruins",
+      "sourceIndex": 73,
+      "sourceId": 113965,
+      "sourcePosition": [
+        208,
+        0,
+        -288
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113966",
+      "prefab": "wall_ruins",
+      "sourceIndex": 74,
+      "sourceId": 113966,
+      "sourcePosition": [
+        212,
+        0,
+        -268
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113967",
+      "prefab": "wall_ruins",
+      "sourceIndex": 75,
+      "sourceId": 113967,
+      "sourcePosition": [
+        212,
+        0,
+        -267
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113968",
+      "prefab": "wall_ruins",
+      "sourceIndex": 76,
+      "sourceId": 113968,
+      "sourcePosition": [
+        212,
+        0,
+        -262
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113969",
+      "prefab": "wall_ruins",
+      "sourceIndex": 77,
+      "sourceId": 113969,
+      "sourcePosition": [
+        206,
+        0,
+        -268
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113970",
+      "prefab": "wall_ruins",
+      "sourceIndex": 78,
+      "sourceId": 113970,
+      "sourcePosition": [
+        205,
+        0,
+        -268
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113971",
+      "prefab": "wall_ruins",
+      "sourceIndex": 79,
+      "sourceId": 113971,
+      "sourcePosition": [
+        204,
+        0,
+        -268
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113972",
+      "prefab": "wall_ruins",
+      "sourceIndex": 80,
+      "sourceId": 113972,
+      "sourcePosition": [
+        234,
+        0,
+        -268
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113973",
+      "prefab": "wall_ruins",
+      "sourceIndex": 81,
+      "sourceId": 113973,
+      "sourcePosition": [
+        235,
+        0,
+        -268
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113974",
+      "prefab": "wall_ruins",
+      "sourceIndex": 82,
+      "sourceId": 113974,
+      "sourcePosition": [
+        238,
+        0,
+        -268
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113975",
+      "prefab": "wall_ruins",
+      "sourceIndex": 83,
+      "sourceId": 113975,
+      "sourcePosition": [
+        192,
+        0,
+        -270
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113976",
+      "prefab": "wall_ruins",
+      "sourceIndex": 84,
+      "sourceId": 113976,
+      "sourcePosition": [
+        192,
+        0,
+        -269
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113977",
+      "prefab": "wall_ruins",
+      "sourceIndex": 85,
+      "sourceId": 113977,
+      "sourcePosition": [
+        192,
+        0,
+        -266
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113978",
+      "prefab": "wall_ruins",
+      "sourceIndex": 86,
+      "sourceId": 113978,
+      "sourcePosition": [
+        232,
+        0,
+        -278
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113979",
+      "prefab": "wall_ruins",
+      "sourceIndex": 87,
+      "sourceId": 113979,
+      "sourcePosition": [
+        232,
+        0,
+        -279
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113980",
+      "prefab": "wall_ruins",
+      "sourceIndex": 88,
+      "sourceId": 113980,
+      "sourcePosition": [
+        232,
+        0,
+        -282
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113981",
+      "prefab": "wall_ruins",
+      "sourceIndex": 89,
+      "sourceId": 113981,
+      "sourcePosition": [
+        225,
+        0,
+        -264
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113982",
+      "prefab": "wall_ruins",
+      "sourceIndex": 90,
+      "sourceId": 113982,
+      "sourcePosition": [
+        227,
+        0,
+        -264
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113983",
+      "prefab": "wall_ruins",
+      "sourceIndex": 91,
+      "sourceId": 113983,
+      "sourcePosition": [
+        217,
+        0,
+        -264
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113984",
+      "prefab": "wall_ruins",
+      "sourceIndex": 92,
+      "sourceId": 113984,
+      "sourcePosition": [
+        -284,
+        0,
+        455
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113985",
+      "prefab": "wall_ruins",
+      "sourceIndex": 93,
+      "sourceId": 113985,
+      "sourcePosition": [
+        -284,
+        0,
+        451
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113986",
+      "prefab": "wall_ruins",
+      "sourceIndex": 94,
+      "sourceId": 113986,
+      "sourcePosition": [
+        -284,
+        0,
+        450
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113987",
+      "prefab": "wall_ruins",
+      "sourceIndex": 95,
+      "sourceId": 113987,
+      "sourcePosition": [
+        -295,
+        0,
+        460
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113988",
+      "prefab": "wall_ruins",
+      "sourceIndex": 96,
+      "sourceId": 113988,
+      "sourcePosition": [
+        -294,
+        0,
+        460
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113989",
+      "prefab": "wall_ruins",
+      "sourceIndex": 97,
+      "sourceId": 113989,
+      "sourcePosition": [
+        -293,
+        0,
+        460
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113990",
+      "prefab": "wall_ruins",
+      "sourceIndex": 98,
+      "sourceId": 113990,
+      "sourcePosition": [
+        -308,
+        0,
+        460
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113991",
+      "prefab": "wall_ruins",
+      "sourceIndex": 99,
+      "sourceId": 113991,
+      "sourcePosition": [
+        -306,
+        0,
+        460
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113992",
+      "prefab": "wall_ruins",
+      "sourceIndex": 100,
+      "sourceId": 113992,
+      "sourcePosition": [
+        -307,
+        0,
+        460
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113993",
+      "prefab": "wall_ruins",
+      "sourceIndex": 101,
+      "sourceId": 113993,
+      "sourcePosition": [
+        -302,
+        0,
+        420
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113994",
+      "prefab": "wall_ruins",
+      "sourceIndex": 102,
+      "sourceId": 113994,
+      "sourcePosition": [
+        -300,
+        0,
+        420
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113995",
+      "prefab": "wall_ruins",
+      "sourceIndex": 103,
+      "sourceId": 113995,
+      "sourcePosition": [
+        -301,
+        0,
+        420
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113996",
+      "prefab": "wall_ruins",
+      "sourceIndex": 104,
+      "sourceId": 113996,
+      "sourcePosition": [
+        544,
+        0,
+        -258
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113997",
+      "prefab": "wall_ruins",
+      "sourceIndex": 105,
+      "sourceId": 113997,
+      "sourcePosition": [
+        544,
+        0,
+        -259
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113998",
+      "prefab": "wall_ruins",
+      "sourceIndex": 106,
+      "sourceId": 113998,
+      "sourcePosition": [
+        572,
+        0,
+        -236
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_113999",
+      "prefab": "wall_ruins",
+      "sourceIndex": 107,
+      "sourceId": 113999,
+      "sourcePosition": [
+        571,
+        0,
+        -236
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114000",
+      "prefab": "wall_ruins",
+      "sourceIndex": 108,
+      "sourceId": 114000,
+      "sourcePosition": [
+        544,
+        0,
+        -243
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114001",
+      "prefab": "wall_ruins",
+      "sourceIndex": 109,
+      "sourceId": 114001,
+      "sourcePosition": [
+        544,
+        0,
+        -244
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114002",
+      "prefab": "wall_ruins",
+      "sourceIndex": 110,
+      "sourceId": 114002,
+      "sourcePosition": [
+        544,
+        0,
+        -245
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114003",
+      "prefab": "wall_ruins",
+      "sourceIndex": 111,
+      "sourceId": 114003,
+      "sourcePosition": [
+        572,
+        0,
+        -268
+      ],
+      "sourceNode": "MuddySacred:1:BrokenAltar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114004",
+      "prefab": "wall_ruins",
+      "sourceIndex": 112,
+      "sourceId": 114004,
+      "sourcePosition": [
+        573,
+        0,
+        -268
+      ],
+      "sourceNode": "MuddySacred:1:BrokenAltar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114005",
+      "prefab": "wall_ruins",
+      "sourceIndex": 113,
+      "sourceId": 114005,
+      "sourcePosition": [
+        212,
+        0,
+        -188
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114006",
+      "prefab": "wall_ruins",
+      "sourceIndex": 114,
+      "sourceId": 114006,
+      "sourcePosition": [
+        212,
+        0,
+        -189
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114007",
+      "prefab": "wall_ruins",
+      "sourceIndex": 115,
+      "sourceId": 114007,
+      "sourcePosition": [
+        212,
+        0,
+        -194
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114008",
+      "prefab": "wall_ruins",
+      "sourceIndex": 116,
+      "sourceId": 114008,
+      "sourcePosition": [
+        206,
+        0,
+        -188
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114009",
+      "prefab": "wall_ruins",
+      "sourceIndex": 117,
+      "sourceId": 114009,
+      "sourcePosition": [
+        197,
+        0,
+        -176
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114010",
+      "prefab": "wall_ruins",
+      "sourceIndex": 118,
+      "sourceId": 114010,
+      "sourcePosition": [
+        544,
+        0,
+        -260
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114011",
+      "prefab": "wall_ruins",
+      "sourceIndex": 119,
+      "sourceId": 114011,
+      "sourcePosition": [
+        205,
+        0,
+        -188
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114012",
+      "prefab": "wall_ruins",
+      "sourceIndex": 120,
+      "sourceId": 114012,
+      "sourcePosition": [
+        204,
+        0,
+        -188
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114013",
+      "prefab": "wall_ruins",
+      "sourceIndex": 121,
+      "sourceId": 114013,
+      "sourcePosition": [
+        244,
+        0,
+        -184
+      ],
+      "sourceNode": "Residential:BG_62:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114014",
+      "prefab": "wall_ruins",
+      "sourceIndex": 122,
+      "sourceId": 114014,
+      "sourcePosition": [
+        243,
+        0,
+        -184
+      ],
+      "sourceNode": "Residential:BG_62:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114015",
+      "prefab": "wall_ruins",
+      "sourceIndex": 123,
+      "sourceId": 114015,
+      "sourcePosition": [
+        238,
+        0,
+        -184
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114016",
+      "prefab": "wall_ruins",
+      "sourceIndex": 124,
+      "sourceId": 114016,
+      "sourcePosition": [
+        244,
+        0,
+        -178
+      ],
+      "sourceNode": "Residential:BG_62:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114017",
+      "prefab": "wall_ruins",
+      "sourceIndex": 125,
+      "sourceId": 114017,
+      "sourcePosition": [
+        244,
+        0,
+        -177
+      ],
+      "sourceNode": "Residential:BG_62:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114018",
+      "prefab": "wall_ruins",
+      "sourceIndex": 126,
+      "sourceId": 114018,
+      "sourcePosition": [
+        244,
+        0,
+        -176
+      ],
+      "sourceNode": "Residential:BG_62:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114019",
+      "prefab": "wall_ruins",
+      "sourceIndex": 127,
+      "sourceId": 114019,
+      "sourcePosition": [
+        200,
+        0,
+        -216
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114020",
+      "prefab": "wall_ruins",
+      "sourceIndex": 128,
+      "sourceId": 114020,
+      "sourcePosition": [
+        201,
+        0,
+        -216
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114021",
+      "prefab": "wall_ruins",
+      "sourceIndex": 129,
+      "sourceId": 114021,
+      "sourcePosition": [
+        206,
+        0,
+        -216
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114022",
+      "prefab": "wall_ruins",
+      "sourceIndex": 130,
+      "sourceId": 114022,
+      "sourcePosition": [
+        200,
+        0,
+        -222
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114023",
+      "prefab": "wall_ruins",
+      "sourceIndex": 131,
+      "sourceId": 114023,
+      "sourcePosition": [
+        200,
+        0,
+        -223
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114024",
+      "prefab": "wall_ruins",
+      "sourceIndex": 132,
+      "sourceId": 114024,
+      "sourcePosition": [
+        200,
+        0,
+        -224
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114025",
+      "prefab": "wall_ruins",
+      "sourceIndex": 133,
+      "sourceId": 114025,
+      "sourcePosition": [
+        172,
+        0,
+        -227
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114026",
+      "prefab": "wall_ruins",
+      "sourceIndex": 134,
+      "sourceId": 114026,
+      "sourcePosition": [
+        172,
+        0,
+        -230
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114027",
+      "prefab": "wall_ruins",
+      "sourceIndex": 135,
+      "sourceId": 114027,
+      "sourcePosition": [
+        198,
+        0,
+        -236
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114028",
+      "prefab": "wall_ruins",
+      "sourceIndex": 136,
+      "sourceId": 114028,
+      "sourcePosition": [
+        199,
+        0,
+        -236
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114029",
+      "prefab": "wall_ruins",
+      "sourceIndex": 137,
+      "sourceId": 114029,
+      "sourcePosition": [
+        202,
+        0,
+        -236
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114030",
+      "prefab": "wall_ruins",
+      "sourceIndex": 138,
+      "sourceId": 114030,
+      "sourcePosition": [
+        178,
+        0,
+        -236
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114031",
+      "prefab": "wall_ruins",
+      "sourceIndex": 139,
+      "sourceId": 114031,
+      "sourcePosition": [
+        179,
+        0,
+        -236
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114032",
+      "prefab": "wall_ruins",
+      "sourceIndex": 140,
+      "sourceId": 114032,
+      "sourcePosition": [
+        182,
+        0,
+        -236
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114033",
+      "prefab": "wall_ruins",
+      "sourceIndex": 141,
+      "sourceId": 114033,
+      "sourcePosition": [
+        224,
+        0,
+        -167
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114034",
+      "prefab": "wall_ruins",
+      "sourceIndex": 142,
+      "sourceId": 114034,
+      "sourcePosition": [
+        224,
+        0,
+        -165
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114035",
+      "prefab": "wall_ruins",
+      "sourceIndex": 143,
+      "sourceId": 114035,
+      "sourcePosition": [
+        224,
+        0,
+        -175
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114036",
+      "prefab": "wall_ruins",
+      "sourceIndex": 144,
+      "sourceId": 114036,
+      "sourcePosition": [
+        219,
+        0,
+        -200
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114037",
+      "prefab": "wall_ruins",
+      "sourceIndex": 145,
+      "sourceId": 114037,
+      "sourcePosition": [
+        217,
+        0,
+        -200
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114038",
+      "prefab": "wall_ruins",
+      "sourceIndex": 146,
+      "sourceId": 114038,
+      "sourcePosition": [
+        227,
+        0,
+        -200
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114039",
+      "prefab": "wall_ruins",
+      "sourceIndex": 147,
+      "sourceId": 114039,
+      "sourcePosition": [
+        228,
+        0,
+        -197
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114040",
+      "prefab": "wall_ruins",
+      "sourceIndex": 148,
+      "sourceId": 114040,
+      "sourcePosition": [
+        228,
+        0,
+        -199
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114041",
+      "prefab": "wall_ruins",
+      "sourceIndex": 149,
+      "sourceId": 114041,
+      "sourcePosition": [
+        228,
+        0,
+        -189
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114042",
+      "prefab": "wall_ruins",
+      "sourceIndex": 150,
+      "sourceId": 114042,
+      "sourcePosition": [
+        180,
+        0,
+        -218
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114043",
+      "prefab": "wall_ruins",
+      "sourceIndex": 151,
+      "sourceId": 114043,
+      "sourcePosition": [
+        180,
+        0,
+        -217
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114044",
+      "prefab": "wall_ruins",
+      "sourceIndex": 152,
+      "sourceId": 114044,
+      "sourcePosition": [
+        180,
+        0,
+        -206
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114045",
+      "prefab": "wall_ruins",
+      "sourceIndex": 153,
+      "sourceId": 114045,
+      "sourcePosition": [
+        183,
+        0,
+        -220
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114046",
+      "prefab": "wall_ruins",
+      "sourceIndex": 154,
+      "sourceId": 114046,
+      "sourcePosition": [
+        184,
+        0,
+        -220
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114047",
+      "prefab": "wall_ruins",
+      "sourceIndex": 155,
+      "sourceId": 114047,
+      "sourcePosition": [
+        185,
+        0,
+        -220
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114048",
+      "prefab": "wall_ruins",
+      "sourceIndex": 156,
+      "sourceId": 114048,
+      "sourcePosition": [
+        440,
+        0,
+        -442
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114049",
+      "prefab": "wall_ruins",
+      "sourceIndex": 157,
+      "sourceId": 114049,
+      "sourcePosition": [
+        440,
+        0,
+        -441
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114050",
+      "prefab": "wall_ruins",
+      "sourceIndex": 158,
+      "sourceId": 114050,
+      "sourcePosition": [
+        440,
+        0,
+        -440
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114051",
+      "prefab": "wall_ruins",
+      "sourceIndex": 159,
+      "sourceId": 114051,
+      "sourcePosition": [
+        411,
+        0,
+        -464
+      ],
+      "sourceNode": "Sacred:BG_10:Blank"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114052",
+      "prefab": "wall_ruins",
+      "sourceIndex": 160,
+      "sourceId": 114052,
+      "sourcePosition": [
+        412,
+        0,
+        -464
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114053",
+      "prefab": "wall_ruins",
+      "sourceIndex": 161,
+      "sourceId": 114053,
+      "sourcePosition": [
+        413,
+        0,
+        -464
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114054",
+      "prefab": "wall_ruins",
+      "sourceIndex": 162,
+      "sourceId": 114054,
+      "sourcePosition": [
+        440,
+        0,
+        -457
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114055",
+      "prefab": "wall_ruins",
+      "sourceIndex": 163,
+      "sourceId": 114055,
+      "sourcePosition": [
+        440,
+        0,
+        -456
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114056",
+      "prefab": "wall_ruins",
+      "sourceIndex": 164,
+      "sourceId": 114056,
+      "sourcePosition": [
+        440,
+        0,
+        -455
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114057",
+      "prefab": "wall_ruins",
+      "sourceIndex": 165,
+      "sourceId": 114057,
+      "sourcePosition": [
+        411,
+        0,
+        -432
+      ],
+      "sourceNode": "Sacred:BG_6:Blank"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114058",
+      "prefab": "wall_ruins",
+      "sourceIndex": 166,
+      "sourceId": 114058,
+      "sourcePosition": [
+        456,
+        0,
+        -434
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114059",
+      "prefab": "wall_ruins",
+      "sourceIndex": 167,
+      "sourceId": 114059,
+      "sourcePosition": [
+        456,
+        0,
+        -433
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114060",
+      "prefab": "wall_ruins",
+      "sourceIndex": 168,
+      "sourceId": 114060,
+      "sourcePosition": [
+        456,
+        0,
+        -432
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114061",
+      "prefab": "wall_ruins",
+      "sourceIndex": 169,
+      "sourceId": 114061,
+      "sourcePosition": [
+        484,
+        0,
+        -456
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114062",
+      "prefab": "wall_ruins",
+      "sourceIndex": 170,
+      "sourceId": 114062,
+      "sourcePosition": [
+        483,
+        0,
+        -456
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114063",
+      "prefab": "wall_ruins",
+      "sourceIndex": 171,
+      "sourceId": 114063,
+      "sourcePosition": [
+        456,
+        0,
+        -448
+      ],
+      "sourceNode": "Sacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114064",
+      "prefab": "wall_ruins",
+      "sourceIndex": 172,
+      "sourceId": 114064,
+      "sourcePosition": [
+        485,
+        0,
+        -424
+      ],
+      "sourceNode": "MoreAltars:0:BrokenAltar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114065",
+      "prefab": "wall_ruins",
+      "sourceIndex": 173,
+      "sourceId": 114065,
+      "sourcePosition": [
+        434,
+        0,
+        -540
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114066",
+      "prefab": "wall_ruins",
+      "sourceIndex": 174,
+      "sourceId": 114066,
+      "sourcePosition": [
+        436,
+        0,
+        -540
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114067",
+      "prefab": "wall_ruins",
+      "sourceIndex": 175,
+      "sourceId": 114067,
+      "sourcePosition": [
+        412,
+        0,
+        -569
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114068",
+      "prefab": "wall_ruins",
+      "sourceIndex": 176,
+      "sourceId": 114068,
+      "sourcePosition": [
+        412,
+        0,
+        -568
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114069",
+      "prefab": "wall_ruins",
+      "sourceIndex": 177,
+      "sourceId": 114069,
+      "sourcePosition": [
+        412,
+        0,
+        -567
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114070",
+      "prefab": "wall_ruins",
+      "sourceIndex": 178,
+      "sourceId": 114070,
+      "sourcePosition": [
+        419,
+        0,
+        -540
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114071",
+      "prefab": "wall_ruins",
+      "sourceIndex": 179,
+      "sourceId": 114071,
+      "sourcePosition": [
+        420,
+        0,
+        -540
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114072",
+      "prefab": "wall_ruins",
+      "sourceIndex": 180,
+      "sourceId": 114072,
+      "sourcePosition": [
+        421,
+        0,
+        -540
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114073",
+      "prefab": "wall_ruins",
+      "sourceIndex": 181,
+      "sourceId": 114073,
+      "sourcePosition": [
+        444,
+        0,
+        -568
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114074",
+      "prefab": "wall_ruins",
+      "sourceIndex": 182,
+      "sourceId": 114074,
+      "sourcePosition": [
+        444,
+        0,
+        -569
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114075",
+      "prefab": "wall_ruins",
+      "sourceIndex": 183,
+      "sourceId": 114075,
+      "sourcePosition": [
+        457.87,
+        0,
+        -532.13
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114076",
+      "prefab": "wall_ruins",
+      "sourceIndex": 184,
+      "sourceId": 114076,
+      "sourcePosition": [
+        458.87,
+        0,
+        -532.13
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114077",
+      "prefab": "wall_ruins",
+      "sourceIndex": 185,
+      "sourceId": 114077,
+      "sourcePosition": [
+        459.87,
+        0,
+        -532.13
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114078",
+      "prefab": "wall_ruins",
+      "sourceIndex": 186,
+      "sourceId": 114078,
+      "sourcePosition": [
+        172,
+        0,
+        -226
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114079",
+      "prefab": "wall_ruins",
+      "sourceIndex": 187,
+      "sourceId": 114079,
+      "sourcePosition": [
+        442.93,
+        0,
+        -532.19
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114080",
+      "prefab": "wall_ruins",
+      "sourceIndex": 188,
+      "sourceId": 114080,
+      "sourcePosition": [
+        443.93,
+        0,
+        -532.19
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114081",
+      "prefab": "wall_ruins",
+      "sourceIndex": 189,
+      "sourceId": 114081,
+      "sourcePosition": [
+        463.93,
+        0,
+        -553.88
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114082",
+      "prefab": "wall_ruins",
+      "sourceIndex": 190,
+      "sourceId": 114082,
+      "sourcePosition": [
+        480,
+        0,
+        -319
+      ],
+      "sourceNode": "Sacred:1:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114083",
+      "prefab": "wall_ruins",
+      "sourceIndex": 191,
+      "sourceId": 114083,
+      "sourcePosition": [
+        511.93,
+        0,
+        -339
+      ],
+      "sourceNode": "TheLabyrinth:7:LabyrinthEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114084",
+      "prefab": "wall_ruins",
+      "sourceIndex": 192,
+      "sourceId": 114084,
+      "sourcePosition": [
+        511.81,
+        0,
+        -339.94
+      ],
+      "sourceNode": "TheLabyrinth:7:LabyrinthEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114085",
+      "prefab": "wall_ruins",
+      "sourceIndex": 193,
+      "sourceId": 114085,
+      "sourcePosition": [
+        511.87,
+        0,
+        -341.07
+      ],
+      "sourceNode": "TheLabyrinth:7:LabyrinthEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114086",
+      "prefab": "wall_ruins",
+      "sourceIndex": 194,
+      "sourceId": 114086,
+      "sourcePosition": [
+        496,
+        0,
+        -313
+      ],
+      "sourceNode": "Sacred:1:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114087",
+      "prefab": "wall_ruins",
+      "sourceIndex": 195,
+      "sourceId": 114087,
+      "sourcePosition": [
+        496,
+        0,
+        -320
+      ],
+      "sourceNode": "Sacred:1:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114088",
+      "prefab": "wall_ruins",
+      "sourceIndex": 196,
+      "sourceId": 114088,
+      "sourcePosition": [
+        496,
+        0,
+        -328
+      ],
+      "sourceNode": "Sacred:1:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_id_114089",
+      "prefab": "wall_ruins",
+      "sourceIndex": 197,
+      "sourceId": 114089,
+      "sourcePosition": [
+        496,
+        0,
+        -321
+      ],
+      "sourceNode": "Sacred:1:Bishops"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100697",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 1,
+      "sourceId": 100697,
+      "sourcePosition": [
+        -792.5,
+        0,
+        -55.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100698",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 2,
+      "sourceId": 100698,
+      "sourcePosition": [
+        -792.5,
+        0,
+        -64.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100699",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 3,
+      "sourceId": 100699,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -148.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100700",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 4,
+      "sourceId": 100700,
+      "sourcePosition": [
+        -753.5,
+        0,
+        -158.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100701",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 5,
+      "sourceId": 100701,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -164.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100702",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 6,
+      "sourceId": 100702,
+      "sourcePosition": [
+        -753.5,
+        0,
+        -164.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100703",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 7,
+      "sourceId": 100703,
+      "sourcePosition": [
+        -785.5,
+        0,
+        -112.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100704",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 8,
+      "sourceId": 100704,
+      "sourcePosition": [
+        -777.5,
+        0,
+        -126.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100705",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 9,
+      "sourceId": 100705,
+      "sourcePosition": [
+        -785.5,
+        0,
+        -118.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_96:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100706",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 10,
+      "sourceId": 100706,
+      "sourcePosition": [
+        -756.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100707",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 11,
+      "sourceId": 100707,
+      "sourcePosition": [
+        -756.5,
+        0,
+        4.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100708",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 12,
+      "sourceId": 100708,
+      "sourcePosition": [
+        -747.5,
+        0,
+        11.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100709",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 13,
+      "sourceId": 100709,
+      "sourcePosition": [
+        -747.5,
+        0,
+        -0.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100710",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 14,
+      "sourceId": 100710,
+      "sourcePosition": [
+        -747.5,
+        0,
+        2.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100711",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 15,
+      "sourceId": 100711,
+      "sourcePosition": [
+        -744.5,
+        0,
+        2.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100712",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 16,
+      "sourceId": 100712,
+      "sourcePosition": [
+        -744.5,
+        0,
+        6.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100713",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 17,
+      "sourceId": 100713,
+      "sourcePosition": [
+        -720.5,
+        0,
+        -86.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100714",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 18,
+      "sourceId": 100714,
+      "sourcePosition": [
+        -723.5,
+        0,
+        -97.5
+      ],
+      "sourceNode": "ArchiveMaze:3:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100715",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 19,
+      "sourceId": 100715,
+      "sourcePosition": [
+        -756.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100716",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 20,
+      "sourceId": 100716,
+      "sourcePosition": [
+        -742.5,
+        0,
+        -26.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100717",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 21,
+      "sourceId": 100717,
+      "sourcePosition": [
+        -742.5,
+        0,
+        -33.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100718",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 22,
+      "sourceId": 100718,
+      "sourcePosition": [
+        -727.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100719",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 23,
+      "sourceId": 100719,
+      "sourcePosition": [
+        -717.5,
+        0,
+        -29.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100720",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 24,
+      "sourceId": 100720,
+      "sourcePosition": [
+        -727.5,
+        0,
+        -29.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100721",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 25,
+      "sourceId": 100721,
+      "sourcePosition": [
+        -711.5,
+        0,
+        -29.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100722",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 26,
+      "sourceId": 100722,
+      "sourcePosition": [
+        -725.5,
+        0,
+        -121.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100723",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 27,
+      "sourceId": 100723,
+      "sourcePosition": [
+        -717.5,
+        0,
+        -115.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100724",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 28,
+      "sourceId": 100724,
+      "sourcePosition": [
+        -722.5,
+        0,
+        -65.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100725",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 29,
+      "sourceId": 100725,
+      "sourcePosition": [
+        -741.5,
+        0,
+        -120.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100726",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 30,
+      "sourceId": 100726,
+      "sourcePosition": [
+        -762.5,
+        0,
+        -120.5
+      ],
+      "sourceNode": "ArchiveMaze:0:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100727",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 31,
+      "sourceId": 100727,
+      "sourcePosition": [
+        -755.5,
+        0,
+        -51.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100728",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 32,
+      "sourceId": 100728,
+      "sourcePosition": [
+        -760.5,
+        0,
+        -56.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100729",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 33,
+      "sourceId": 100729,
+      "sourcePosition": [
+        -743.5,
+        0,
+        -59.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100730",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 34,
+      "sourceId": 100730,
+      "sourcePosition": [
+        -743.5,
+        0,
+        -64.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100731",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 35,
+      "sourceId": 100731,
+      "sourcePosition": [
+        -756.5,
+        0,
+        11.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100732",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 36,
+      "sourceId": 100732,
+      "sourcePosition": [
+        -751.5,
+        0,
+        -17.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100733",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 37,
+      "sourceId": 100733,
+      "sourcePosition": [
+        -728.5,
+        0,
+        -57.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100734",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 38,
+      "sourceId": 100734,
+      "sourcePosition": [
+        -711.5,
+        0,
+        -23.5
+      ],
+      "sourceNode": "ArchiveMaze:2:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100735",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 39,
+      "sourceId": 100735,
+      "sourcePosition": [
+        -750.5,
+        0,
+        -132.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100736",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 40,
+      "sourceId": 100736,
+      "sourcePosition": [
+        -757.5,
+        0,
+        -132.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100737",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 41,
+      "sourceId": 100737,
+      "sourcePosition": [
+        -753.5,
+        0,
+        -148.5
+      ],
+      "sourceNode": "ArchiveMaze:BG_95:ArchiveMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wall_ruins_2_id_100738",
+      "prefab": "wall_ruins_2",
+      "sourceIndex": 42,
+      "sourceId": 100738,
+      "sourcePosition": [
+        -722.5,
+        0,
+        -71.5
+      ],
+      "sourceNode": "ArchiveMaze:1:ArchiveMazeRooms"
     },
     {
       "id": "dst_04E26ADB66396E8D_rock_avocado_fruit_sprout_sapling_index_000001",

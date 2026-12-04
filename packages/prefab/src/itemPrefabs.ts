@@ -38,6 +38,7 @@ import { phonographPrefabs } from './phonograph';
 import { poopPrefabs, POOP_ID } from './poop';
 import { rockAvocadoFruitPrefabs } from './rock_avocado_fruit';
 import { torchPrefabs } from './torch';
+import { WALL_ITEM_IDS, wallItemPrefabs } from './walls';
 import { KRAMPUS_SACK_ID } from './krampus_sack';
 
 /**
@@ -61,8 +62,9 @@ export function itemPrefabs(
       [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
       [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
     },
-    burnableItemPrefabs(world, [GUNPOWDER_ID, POOP_ID, 'rock_avocado_fruit_ripe', WATERINGCAN_ID]),
+    burnableItemPrefabs(world, [GUNPOWDER_ID, POOP_ID, 'rock_avocado_fruit_ripe', WATERINGCAN_ID, ...WALL_ITEM_IDS]),
     { [WATERINGCAN_ID]: wateringcanPrefab(world) },
+    wallItemPrefabs(world),
     {
       [HEATROCK_ID]: groundItemPrefab(HEATROCK_ID, world, {
         configure: inst => declareHeatRockSprite(inst, inst.sprite),
@@ -178,7 +180,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'trident',
       'opalstaff',
       'opalpreciousgem',
-      ...Object.keys(BURNABLE_ITEM_DEFINITIONS),
+      // c_spawn of a wall item places its wall, which the buildings register.
+      ...Object.keys(BURNABLE_ITEM_DEFINITIONS).filter(id => !WALL_ITEM_IDS.some(item => item === id)),
       'ash',
     ]),
   ]);

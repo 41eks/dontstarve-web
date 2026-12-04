@@ -178,6 +178,8 @@ export type ItemPrefabDefinition = PrefabEntityDefinition<ItemEntity>;
  * components; the record it was loaded from, if any, is `inst.saveRecord`.
  */
 export interface ItemPrefabParts {
+  /** AnimState:SetSymbolLightOverride of the item's own symbols. */
+  readonly symbolLightOverrides?: Readonly<Record<string, number>>;
   configure?(inst: ItemEntity): void;
 }
 
@@ -245,7 +247,7 @@ export function groundItemPrefab(
       bindItemWorld(inst, world);
       return inst;
     },
-    assets: art,
+    assets: parts.symbolLightOverrides ? { ...art, symbolLightOverrides: parts.symbolLightOverrides } : art,
     assetOptions: { instancedAnimations: 'all' },
     ...(Object.keys(art.skinArchives).length ? { skins: art.skinArchives } : {}),
     ...(materialOptions ? { materialOptions } : {}),

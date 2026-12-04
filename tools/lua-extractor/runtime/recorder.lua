@@ -8,6 +8,8 @@ local world_watchers = {}
 local component_callbacks, entity_fields = {}, {}
 local vector3
 local next_entity = 0
+-- Where the recorded entity stands: scenario.position, or a `position` step.
+local position = scenario.position or { 0, 0, 0 }
 local lunar_hail_workable = false
 
 local function location(info)
@@ -107,7 +109,7 @@ local component_methods = {
     roseinspectable = { "SetOnResidueActivated", "SetForcedInduceCooldownOnActivate" },
     sittable = {},
     savedrotation = {},
-    health = { "SetMaxHealth", "SetInvincible", "Kill", "StartRegen", "SetPercent" },
+    health = { "SetMaxHealth", "SetInvincible", "Kill", "StartRegen", "SetPercent", "SetCurrentHealth", "SetAbsorptionAmountFromPlayer" },
     playerprox = { "SetDist", "SetOnPlayerNear", "SetOnPlayerFar", "SetPlayerAliveMode" },
     combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget" },
     teleporter = { "SetEnabled" },
@@ -128,7 +130,7 @@ local component_methods = {
     finiteuses = { "SetMaxUses", "SetUses", "SetOnFinished", "SetConsumption" },
     tool = { "SetAction", "EnableToughWork" },
     shadowlevel = { "SetDefaultLevel" },
-    inventoryitem = { "ChangeImageName" },
+    inventoryitem = { "ChangeImageName", "SetSinks" },
     equippable = { "SetOnEquip", "SetOnUnequip" },
     floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat" },
     bloomer = {},
@@ -138,6 +140,12 @@ local component_methods = {
     worldsettingstimer = { "AddTimer" },
     timer = {},
     sanityaura = {},
+    -- walls.lua.
+    repairable = {},
+    repairer = {},
+    deployable = { "SetDeployMode" },
+    fuel = {},
+    stackable = {},
     -- support_pillar.lua.
     deployhelper = {},
     constructionsite = { "SetConstructionPrefab", "SetOnConstructedFn", "Enable", "Disable", "ForceStopConstruction", "DropAllMaterials" },
@@ -288,7 +296,8 @@ local function create_entity()
     end
     methods.IsValid = function() return true end
     methods.IsAsleep = function() return scenario.asleep == true end
-    methods.GetPosition = function() return vector3(0, 0, 0) end
+    methods.GetPosition = function() return vector3(table.unpack(position)) end
+    methods.GetCurrentPlatform = function() return nil end
     methods.RemoveComponent = function(_, name)
         record(entity, "inst", "call", "RemoveComponent", name)
         components[name] = nil
@@ -367,6 +376,29 @@ local function create_entity()
                 record(entity, target, "call", "Harvest")
                 occupied = false
                 return occupant_inst()
+            end
+        elseif name == "health" then
+            -- components/health.lua: the queries follow the recorded health; no callback runs by itself.
+            local current, maximum = 100, 100
+            component_calls.SetMaxHealth = function(_, value)
+                record(entity, target, "call", "SetMaxHealth", value)
+                current, maximum = value, value
+            end
+            component_calls.SetCurrentHealth = function(_, value)
+                record(entity, target, "call", "SetCurrentHealth", value)
+                current = value
+            end
+            component_calls.SetPercent = function(_, ...)
+                record(entity, target, "call", "SetPercent", ...)
+                current = (...) * maximum
+            end
+            component_calls.GetPercent = function() return current / maximum end
+            component_calls.IsDead = function() return current <= 0 end
+        elseif name == "stackable" then
+            -- stackable:Get() of a single: the inst itself.
+            component_calls.Get = function()
+                record(entity, target, "call", "Get")
+                return self
             end
         elseif name == "sleeper" then
             component_calls.IsAsleep = function() return scenario.asleep == true end
@@ -488,7 +520,7 @@ local function create_entity()
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
-            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" then
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)
@@ -524,12 +556,12 @@ local function create_entity()
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
-            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom",
+            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled" },
         DynamicShadow = { "SetSize" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
-        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetDontRemoveOnSleep", "Teleport" },
+        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetDontRemoveOnSleep", "Teleport", "SetCollides" },
         SoundEmitter = { "PlaySound" },
         Network = {},
     }
@@ -539,7 +571,7 @@ local function create_entity()
             record(entity, "entity", "call", method)
             local methods = recorded_methods(entity, name, names)
             if name == "Transform" then
-                methods.GetWorldPosition = function() return 0, 0, 0 end
+                methods.GetWorldPosition = function() return table.unpack(position) end
                 local rotation = 0
                 methods.SetRotation = function(_, value)
                     record(entity, name, "call", "SetRotation", value)
@@ -563,6 +595,12 @@ local function create_entity()
                     record(entity, name, "call", "SetMass", value)
                     mass = value
                 end
+                local active = true
+                methods.SetActive = function(_, value)
+                    record(entity, name, "call", "SetActive", value)
+                    active = value
+                end
+                methods.IsActive = function() return active end
                 methods.GetMass = function() return assert(mass, "no recorded mass") end
             end
             local object = proxy(entity, name, {}, methods)
@@ -588,7 +626,8 @@ return {
     setVector3 = function(constructor)
         vector3 = constructor
     end,
-    -- TheSim:FindEntities answers with the scenario's entities: `workable` says whether each can be worked.
+    -- TheSim:FindEntities answers with the scenario's entities: `workable` says whether each can be worked; `position`,
+    -- `hidden`, `placer` and `parented` are what a query about players reads.
     findEntities = function(found)
         return function(_, x, y, z, radius, must, cant, oneof)
             record(0, "global", "call", "FindEntities", x, y, z, radius, must, cant, oneof)
@@ -603,8 +642,14 @@ return {
                     end,
                 })
                 entities[i] = proxy(id, "inst", {
-                    components = { workable = workable },
-                    Transform = { GetWorldPosition = function() return 0, 0, 0 end },
+                    components = { workable = workable, placer = state.placer and {} or nil },
+                    Transform = {
+                        GetWorldPosition = function() return table.unpack(state.position or { 0, 0, 0 }) end,
+                    },
+                    entity = {
+                        IsVisible = function() return not state.hidden end,
+                        GetParent = function() return state.parented and {} or nil end,
+                    },
                 }, { IsValid = function() return true end })
             end
             return entities
@@ -662,6 +707,14 @@ return {
     observed = function(inst, distance)
         append(proxies[inst].entity, "observer", "call", "IsNear", location(debug.getinfo(3, "Sl")), distance)
     end,
+    setPosition = function(value)
+        position = value
+    end,
+    -- TheWorld.Map: the scenario's answers about the ground under a point.
+    map = {
+        IsAboveGroundAtPoint = function() return scenario.ground == "above" end,
+        IsVisualGroundAtPoint = function() return scenario.ground ~= nil end,
+    },
     wall = function(name)
         return function(_, x, y, z) record(0, "Pathfinder", "call", name, x, y, z) end
     end,

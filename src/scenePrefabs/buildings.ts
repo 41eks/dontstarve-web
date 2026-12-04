@@ -28,6 +28,7 @@ export function registerBuildings(
     onBuildingInteraction,
     isCave,
     pathfinder,
+    turfMap,
     view,
     playerInstance,
   }: ScenePrefabInputs<
@@ -41,6 +42,7 @@ export function registerBuildings(
     | 'onBuildingInteraction'
     | 'isCave'
     | 'pathfinder'
+    | 'turfMap'
     | 'view'
     | 'playerInstance'
   >,
@@ -51,6 +53,7 @@ export function registerBuildings(
       ...view,
       physics: world,
       pathfinder,
+      groundMap: turfMap,
       scheduler: worldState.scheduler,
       fire: prefabFire,
       weather: worldState.weather,
