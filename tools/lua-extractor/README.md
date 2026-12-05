@@ -329,3 +329,24 @@ callbacks; `Reset` records the value `SetTestTimeFn` returns. A scenario's `anim
 task due at a given time, and a `point:x,y,z` callback argument passes a `Vector3`. `on_anim_over`'s `issprung` branch
 is listed by `--unexecuted`: the listener is removed whenever the mine is sprung.
 
+
+## Boat
+
+`prefabs/boat.lua` registers every boat, its kits, collision prefabs and placers; the profile records `boat` (`wood_fn`)
+with `boatlip.lua` and `walkingplank.lua` in `prefabFiles`, so the lip and plank `create_master_pst` spawns run their own
+constructors and stategraphs.
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py --prefab boat
+python3 packages/prefab/scripts/import-rocks.py
+python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab boat
+pnpm extract:lua --prefab boat
+pnpm extract:lua --prefab boat --check
+```
+
+`spawnStubs` apply to every `SpawnPrefab`, the constructor's included, before `prefabFiles` resolve a name:
+`burnable_locator_medium`, `boards` and `fx_boat_pop` are bare entities. The `boatring` stub answers `GetRadius` with
+the radius `boatringdata:SetRadius` recorded, so the `master` scenario runs `OnLoadPostPass` before `sinkloot` and
+`postsinkfn`. Two seeds run `sinkloot`; the config checks every board lies within its radius range and that the seeds
+draw differently, and emits the range. The clip tables come from `boat_01` in `boat_test.zip` (the boat's and the lip's)
+and `plank` in `boat_plank.zip`; only `SGboat`'s, `boatlip.lua`'s and `SGwalkingplank`'s plays are the profile's.

@@ -98,6 +98,16 @@
     }
   },
   "animatedBuildings": {
+    "boat": {
+      "archive": "boat_test.zip",
+      "idleAnimation": "idle_full",
+      "skinArchives": {
+        "boat_nautical": "dynamic/boat_nautical.zip",
+        "boat_pirate_skin": "dynamic/boat_pirate_skin.zip",
+        "boat_tesla": "dynamic/boat_tesla.zip",
+        "boat_wagstaff": "dynamic/boat_wagstaff.zip"
+      }
+    },
     "stagehand": {
       "archive": "stagehand.zip",
       "idleAnimation": "idle",

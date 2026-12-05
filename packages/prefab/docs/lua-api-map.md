@@ -82,6 +82,8 @@
 | `SetLayer(LAYER_BACKGROUND)` + `SetSortOrder`（立着的美术） | `sprite.setLayer('background')` + `sprite.setMeshOrder(-.5 + (sortOrder - 3) * .01)` | `molehill.ts`、`cave_entrance.ts` | 地形在组顺序 0 上按 mesh 顺序排列（turf -1～-0.6、雪 -0.55），背景美术留在组顺序 0、用 mesh 顺序排在其上；`setGround` 不接受负的组顺序（会被所有 turf 盖住） |
 | `SetOrientation(OnGround)` + `SetLayer(LAYER_BACKGROUND)` + `SetSortOrder` | `sprite.setGround(0)` + `setMeshOrder(...)`，同上 | `cave_hole.ts`、`archive_props.ts` | |
 | `SetLayer(LAYER_WIP_BELOW_OCEAN)`（即 `LAYER_BELOW_GROUND`）+ `SetSortOrder(ANIM_SORT_ORDER_BELOW_GROUND.UNDERWATER)` | `sprite.setLayer('background')` + `sprite.setMeshOrder(-1.755)` | `oceantree_pillar.ts` | 排在海洋底色（-1.76）之后、半透明海面（-1.75）之前，海面盖在上面，陆地 turf 也盖住它 |
+| `SetOrientation(OnGroundFixed)` + `SetLayer(LAYER_BELOW_GROUND)` + `SetSortOrder(ANIM_SORT_ORDER_BELOW_GROUND.BOAT_LIP)` | `sprite.setGround(0)` + `sprite.setMeshOrder(-1.753)`，再 `setRotation` | `boat.ts`（`boatlip`） | 排在 `UNDERWATER`（-1.755）之后、半透明海面（-1.75）之前，海面盖在上面并给它着色，陆地 turf 盖住它 |
+| `SetOrientation(OnGround)` + `SetLayer(LAYER_WORLD_BACKGROUND)` | `sprite.setGround(0)` + `sprite.setMeshOrder(-0.4)` | `boat.ts`（`walkingplank`） | 在 `LAYER_BACKGROUND` 的 mesh 顺序段（-0.5 附近）之上、深度排序的世界层之下 |
 | `SetOrientation(OnGround)` + `Transform:SetEightFaced()` | `setGround(0)`（平放、固定在世界里，不随镜头转）+ `SetEightFaced(inst, world.cameraFacing)`（`eightFaced.ts`，按镜头朝向选帧） | `cave_hole.ts`、`archive_props.ts` | 八个帧是同一张图逐 45° 反向旋转（并按镜头俯角拉伸），世界固定的平面配合按朝向选帧，屏幕上的样子保持不变；只有一帧的 OnGround 美术（`pond`、`lava_pond`）就固定在世界里。`cave_hole` 的左侧两个斜向帧是右侧帧的上下翻转，存放位置互换，用 `SetEightFaced` 的第三个参数（`pitFrame`）把 UPLEFT／DOWNLEFT 对调，不改共享的 `facing.ts`。再加 `Transform:SetRotation` 时引擎会把平面随实体转动：`rope_bridge_fx` 八个朝向画的是同一张本地坐标系里的桥，`SetRotation` 同时写根节点的 `transform.setRotation`（见 `rope_bridge.ts`） |
 | `SetFinalOffset`（正值） | `sprite.setDepthOffset(true)` | `world_fx.ts` | 不区分具体数值 |
 | `SetFinalOffset`（符号跟随者） | `attachFx` 的 `finalOffset` | `display/src/fxAttachments.ts` | 负值在宿主后，正值在宿主前 |
@@ -126,6 +128,10 @@
 | `inst.components.sanityaura.aurafn = fn`、`fallofffn = fn` | `SanityAura.aurafn`／`fallofffn` 字段，`GetBaseAura(observer)`／`GetAura(observer)` 按源计算 | `moon_fissure.ts` | 光环值随状态变化用 `aurafn`，固定值用 `aura`；`max_distsq` 和 `distsq` 用 DST 单位。玩家的 `Sanity.OnUpdate` 每帧汇总 20 单位内的光环；同 `SetBaseAuraName` 只算一次；骑乘坐骑的光环未移植 |
 | `inst:AddComponent("mine")`、`SetRadius`／`SetAlignment`／`SetOn*Fn`／`SetTestTimeFn`／`SetReusable` | `addComponent(inst, 'mine', Mine<Inst>, scheduler, WORLD_SCALE)`（`componets/src/mine.ts`），半径按 DST 单位传 | `trap_starfish.ts` | `mineactive`／`minesprung` 是派生标签；`_combat` 标签由检查 `combat` 组件代替；`SetSearchTags`／`SetSearchTestFn` 与 `ProfileStatsAdd` 未移植 |
 | `inventoryitem:InheritMoisture(moisture, iswet)` | `inst.components.inventoryitem.InheritMoisture(moisture, iswet)` | `trap_starfish.ts` | 只保留是否潮湿，不保留湿度数值 |
+| `inst:AddComponent("hull")`、`SetRadius`／`SetBoatLip`／`AttachEntityToBoat`／`SetPlank` | `addComponent(inst, 'hull', Hull)`（`componets/src/hull.ts`），偏移按 DST 单位传；子实体的显示再由 prefab `attachFx` | `boat.ts` | `SetBoatLip` 的平台跟随者（下一帧放到船上）改为挂在船原点的子实体：船不会移动；`OnDeployed` 未移植 |
+| `walkableplatform`、`TheWorld.components.walkableplatformmanager` | `addComponent(inst, 'walkableplatform', WalkablePlatform, manager)`，`WalkablePlatformManager` 由 prefab 注册时按世界创建（`componets/src/walkableplatform.ts`） | `boat.ts` | 只有半径与 UID（`OnSave` 时分配，读档时登记）；站在平台上的实体、碰撞 prefab 与随船移动未移植，世界存档的 `lastuid` 不导入 |
+| `boatring`／`boatringdata`／`boatphysics`／`hullhealth` | `componets/src/boatring.ts`、`boatphysics.ts`、`hullhealth.ts` | `boat.ts` | 只有存档字段与查询；转向、移动、碰撞和漏水未移植 |
+| `entity:SetParent` 的子实体在父实体下有局部偏移（`Transform:SetPosition(x, 0, z)`） | 子实例 `setPosition` 写局部坐标；`attachFx` 不改它的根节点位置 | `boat.ts`（`walkingplank`） | |
 | `inventoryitem:SetOnDroppedFn(fn)`、`SetOnPutInInventoryFn(fn)` | 同名方法 | `fireflies.ts` | `ondropfn` 在 `OnDropped` 推 `ondropped` 之前调用，与 Lua 相同；只推事件不会调用它们 |
 | `POINT.inventoryitem` → `ACTIONS.DROP` | `PlayerActionPicker` 左键收集光标槽的 DROP，`actionfns.ts` 在 `doshortaction` 的执行帧调用 `InventoryStore.DropItem` | 光标槽内的 `pinecone` | 走到目标点后丢整堆，提交时重验库存归属。 |
 | `tree:growfromseed()` | `EvergreenInstance.growfromseed()` | `pinecone_sapling.ts`、`evergreens.ts` | 设置第一阶段后播种子生长，再将随机 sway 加入队列。 |
@@ -185,4 +191,4 @@
 | --- | --- |
 | `SetAddColour` | 没有对应声明 |
 | 整个实体的 `SetBloomEffectHandle` | 没有渲染路径，只有按符号的 `SetSymbolBloom` 近似 |
-| `SetLayer(LAYER_BELOW_GROUND)` 的其他排序（`BOAT_TRAIL`、`BOAT_LIP`） | 没有对应声明；水下的 `UNDERWATER` 见上表 |
+| `SetLayer(LAYER_BELOW_GROUND)` 的 `BOAT_TRAIL` 排序 | 没有对应声明；`UNDERWATER`、`BOAT_LIP` 见上表 |

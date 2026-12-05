@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "stagehand", "sewing_mannequin", "rabbithouse"]
+SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "stagehand", "sewing_mannequin", "rabbithouse", "boat"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     "stagehand": ["anim/stagehand.zip"],
@@ -21,6 +21,8 @@ BASE_ARCHIVES = {
     "rabbithouse": ["anim/rabbit_house.zip"],
     # furniture_chairs.lua AddChair("wood_chair", "wood_chair", "wood_chair_chair", ...): the build, then the bank.
     "wood_chair": ["anim/wood_chair_chair.zip", "anim/wood_chair.zip"],
+    # boat.lua wood_assets Asset("ANIM", "anim/boat_test.zip"): the boat_01 bank and the boat_test build.
+    "boat": ["anim/boat_test.zip"],
 }
 
 def main():

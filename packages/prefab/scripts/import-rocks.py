@@ -67,6 +67,8 @@ ASSETS = {
     # telebase.lua: one archive holds the staff_purple_base_ground bank and build; vaultorbdestination.zip belongs to the
     # unported vaultorbteleportdestination component.
     'telebase': ['staff_purple_base_ground.zip'],
+    # walkingplank.lua MakeWalkingPlank("walkingplank", "boat_plank_build"): the plank bank and the boat's plank build.
+    'walkingplank': ['boat_plank.zip', 'boat_plank_build.zip'],
 }
 # skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
 SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
@@ -85,7 +87,7 @@ def main():
         for archive in archives:
             relative = Path('anim') / archive
             # pillar.lua's makeassetlist builds each path from the name its pillar() call passes.
-            templated = '"anim/"..name..".zip"' in lua and f'"{relative.stem}"' in lua
+            templated = any(f'"anim/"..{name}..".zip"' in lua for name in ('name', 'build')) and f'"{relative.stem}"' in lua
             # forest.lua preloads the common water symbols used by AddDefaultRippleSymbols.
             declared_in = lua
             if prefab == 'bullkelp_plant' and archive == 'swimming_ripple.zip':

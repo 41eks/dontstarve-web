@@ -120,6 +120,7 @@
     "./marsh_plant": "./src/marsh_plant.ts",
     "./telebase": "./src/telebase.ts",
     "./trap_starfish": "./src/trap_starfish.ts",
+    "./boat": "./src/boat.ts",
     "./wormhole": "./src/wormhole.ts",
     "./phonograph": "./src/phonograph.ts",
     "./records": "./src/records.ts",

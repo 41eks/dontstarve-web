@@ -503,6 +503,7 @@
     "wormhole",
     "trap_starfish",
     "telebase",
+    "boat",
     "insanityrock",
     "mast_malbatross",
     "stagehand",
@@ -820,6 +821,10 @@
       "imported": 0
     },
     "telebase": {
+      "source": 0,
+      "imported": 0
+    },
+    "boat": {
       "source": 0,
       "imported": 0
     },

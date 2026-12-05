@@ -2016,8 +2016,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -2087,7 +2087,7 @@
           "name": "SetPercent",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },
@@ -2123,8 +2123,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -5652,8 +5652,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -5723,7 +5723,7 @@
           "name": "SetPercent",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },
@@ -5759,8 +5759,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -9082,8 +9082,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -9153,7 +9153,7 @@
           "name": "SetPercent",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },
@@ -9189,8 +9189,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -15059,8 +15059,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -15130,7 +15130,7 @@
           "name": "SetPercent",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },
@@ -15166,8 +15166,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -20763,8 +20763,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -20834,7 +20834,7 @@
           "name": "SetPercent",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },
@@ -20870,8 +20870,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -24298,8 +24298,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -24369,7 +24369,7 @@
           "name": "SetPercent",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },
@@ -24405,8 +24405,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -27494,8 +27494,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -27565,7 +27565,7 @@
           "name": "SetPercent",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },
@@ -27601,8 +27601,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -30790,8 +30790,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -30861,7 +30861,7 @@
           "name": "SetPercent",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },
@@ -30897,8 +30897,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -34100,8 +34100,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -34171,7 +34171,7 @@
           "name": "SetPercent",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },
@@ -34194,8 +34194,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },
@@ -44222,7 +44222,7 @@
           "name": "SetCurrentHealth",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.health"
         },

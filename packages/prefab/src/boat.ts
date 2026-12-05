@@ -1,0 +1,356 @@
+import * as THREE from 'three';
+import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
+import { createSignal, readonlySignal } from '@dontstarve-web/signals';
+import { AnimState } from '../../componets/src/animstate';
+import { BoatPhysics } from '../../componets/src/boatphysics';
+import { BoatRing, BoatRingData } from '../../componets/src/boatring';
+import { BoatDrifter, BoatTrail, HealthSyncer, Reticule } from '../../componets/src/boatSignatures';
+import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { Hauntable } from '../../componets/src/hauntable';
+import { Health } from '../../componets/src/health';
+import { Hull } from '../../componets/src/hull';
+import { HullHealth } from '../../componets/src/hullhealth';
+import { Inspectable } from '../../componets/src/inspectable';
+import { LootDropper } from '../../componets/src/lootdropper';
+import { Repairable } from '../../componets/src/repairable';
+import { SavedRotation } from '../../componets/src/savedrotation';
+import { WalkablePlatform, WalkablePlatformManager } from '../../componets/src/walkableplatform';
+import { WaterPhysics } from '../../componets/src/waterphysics';
+import { BoatStateGraph, type BoatClip, type BoatStateInst } from '../../stategraphs/src/SGboat';
+import {
+  WalkingPlankStateGraph,
+  type WalkingPlankClip,
+  type WalkingPlankStateInst,
+} from '../../stategraphs/src/SGwalkingplank';
+import { addComponent } from './components';
+import {
+  BOAT_CONFIG as CONFIG,
+  type OnLoadPostPass as OnLoadPostPassSignature,
+  type wood_fn as WoodFn,
+} from './generated/boat.schema';
+import { GROUND_ITEM_DEFINITIONS } from './groundItems';
+import type { SpawnGroundItem } from './groundPrefab';
+import { createArchiveEntity, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { definePrefabIds } from './prefabRegistration';
+import type { SoundEmitter } from './soundEmitter';
+import type { PhysicsState } from '../../componets/src/physicsState';
+import { WORLD_SCALE } from './tile';
+
+export const BOAT_ID = CONFIG.prefab;
+export const BOAT_SKINS = Object.keys(CONFIG.skins) as (keyof typeof CONFIG.skins)[];
+export const BOAT_ARCHIVES = [CONFIG.archive, CONFIG.plank.archive, CONFIG.plank.buildArchive] as const;
+export const BOAT_MAX_HEALTH = CONFIG.maxHealth;
+
+const FRAME_RATE = 30;
+/** Each clip's length in seconds: the logical AnimState sends animover after it, as the engine does on the game clock. */
+const lengths = (clips: Readonly<Record<string, { readonly name: string; readonly frames: number }>>) =>
+  new Map(Object.values(clips).map(({ name, frames }) => [name, frames / FRAME_RATE]));
+const BOAT_LENGTHS = lengths(CONFIG.clips);
+const PLANK_LENGTHS = lengths(CONFIG.plank.clips);
+
+/** LAYER_BACKGROUND and its sort order: background art shares one mesh order band, broken by SetSortOrder. */
+const backgroundMeshOrder = (sortOrder: number) => -0.5 + (sortOrder - 3) * 0.01;
+/**
+ * LAYER_BELOW_GROUND with ANIM_SORT_ORDER_BELOW_GROUND.BOAT_LIP: after the ocean's clear colour (-1.76) and the
+ * UNDERWATER sort (-1.755), before its translucent surface (-1.75), so the surface tints the lip and turf covers it.
+ */
+const BOAT_LIP_MESH_ORDER = -1.753;
+/** LAYER_WORLD_BACKGROUND: above LAYER_BACKGROUND and under the depth-sorted world. */
+const WORLD_BACKGROUND_MESH_ORDER = -0.4;
+const SHOWN = readonlySignal(createSignal(true));
+
+export interface BoatWorld {
+  readonly scheduler: GameTimeScheduler;
+  /** sinkloot's SpawnFragment("boards"). */
+  readonly spawnGroundItem: SpawnGroundItem;
+}
+
+/** walkingplank.lua MakeWalkingPlank("walkingplank", "boat_plank_build")'s inst, driven by SGwalkingplank. */
+export class WalkingPlankInstance extends PrefabInstance implements WalkingPlankStateInst {
+  declare readonly components: PrefabInstance['components'] & {
+    lootdropper: LootDropper;
+    inspectable: Inspectable;
+    hauntable: Hauntable;
+  };
+  declare sg: ReturnType<typeof WalkingPlankStateGraph>;
+  /** The engine's AnimState as it plays on the game clock. */
+  declare animstate: AnimState;
+
+  // conventions-allow instance-method: the AnimState call SGwalkingplank makes.
+  playAnimation(clip: WalkingPlankClip, loop = false): void {
+    this.animstate.PlayAnimation(CONFIG.plank.clips[clip].name, loop);
+    this.AnimState.PlayAnimation(CONFIG.plank.clips[clip].name, loop);
+  }
+}
+
+/** boat.lua wood_fn's inst, driven by SGboat. */
+export class BoatInstance extends PrefabInstance implements BoatStateInst {
+  declare readonly components: PrefabInstance['components'] & {
+    walkableplatform: WalkablePlatform;
+    healthsyncer: HealthSyncer;
+    waterphysics: WaterPhysics;
+    reticule: Reticule;
+    boattrail: BoatTrail;
+    boatringdata: BoatRingData;
+    hull: Hull;
+    repairable: Repairable;
+    boatring: BoatRing<PrefabInstance>;
+    hullhealth: HullHealth;
+    boatphysics: BoatPhysics;
+    boatdrifter: BoatDrifter;
+    savedrotation: SavedRotation;
+    health: Health;
+  };
+  declare sg: ReturnType<typeof BoatStateGraph>;
+  declare SoundEmitter: SoundEmitter;
+  /** The engine's AnimState as it plays on the game clock: SGboat's animover reads it. */
+  declare animstate: AnimState;
+  walksound?: string;
+  item_collision_prefab?: string;
+  /** create_master_pst: no fire is ported, so it stays 0 and sinkloot's fragments never ignite. */
+  activefires = 0;
+  boat_crackle?: string;
+  sounds = CONFIG.sounds;
+  scrapbook_anim?: string;
+  postsinkfn?: () => void;
+
+  // conventions-allow instance-method: the AnimState call SGboat makes.
+  playAnimation(clip: BoatClip, loop = false): void {
+    this.animstate.PlayAnimation(CONFIG.clips[clip].name, loop);
+    this.AnimState.PlayAnimation(CONFIG.clips[clip].name, loop);
+  }
+
+  // conventions-allow instance-method: SGboat's SpawnPrefab(inst.boat_crackle).
+  SpawnCrackle(): void {
+    // fx_boat_crackle is not ported, so nothing spawns.
+  }
+
+  /** inst.sinkloot: create_master_pst's empty_loot_function until wood_fn sets its own. */
+  declare sinkloot: () => void;
+}
+
+const empty_loot_function = () => undefined;
+
+/** create_common_pre / create_master_pst's Physics: the boat's cylinder. */
+function makeBoatPhysics(inst: BoatInstance): PhysicsState {
+  const { mass, friction, damping, group, mask, radius, height } = CONFIG.physics;
+  const phys = inst.physics;
+  phys.SetMass(mass);
+  phys.SetFriction(friction);
+  phys.SetDamping(damping);
+  phys.SetCollisionGroup(group);
+  phys.SetCollisionMask(...mask);
+  phys.SetCylinder(radius, height);
+  return phys;
+}
+
+/** OnGround / OnGroundFixed art on a layer, as the source's SetOrientation, SetLayer and SetSortOrder declare it. */
+function SetGroundLayering(
+  inst: PrefabInstance,
+  { layer, sortOrder, finalOffset }: { layer: string; sortOrder: number; finalOffset: number },
+): void {
+  inst.sprite.setGround(0);
+  inst.sprite.setMeshOrder(
+    layer === 'LAYER_BELOW_GROUND'
+      ? BOAT_LIP_MESH_ORDER
+      : layer === 'LAYER_WORLD_BACKGROUND'
+        ? WORLD_BACKGROUND_MESH_ORDER
+        : backgroundMeshOrder(sortOrder),
+  );
+  inst.sprite.setDepthOffset(finalOffset > 0);
+}
+
+/** boatlip.lua commonfn("boat_01", "boat_test"): the hull's rim below the water, tinted by the ocean. */
+function boatlip(owner: BoatInstance, sprites: SpriteResources) {
+  const lip = CONFIG.lip;
+  const clip = lip.clips[lip.clip].name;
+  const source = sprites.archive({
+    animationArchive: CONFIG.archive,
+    bank: CONFIG.bank,
+    buildArchives: [CONFIG.archive],
+  });
+  const instance = new PrefabInstance(lip.prefab, new SpriteState({ name: clip }), undefined, owner.status);
+  return createArchiveEntity(lip.prefab, source, { name: clip, instance }, lip.prefab, inst => {
+    for (const tag of lip.tags) {
+      inst.addTag(tag);
+    }
+    inst.AnimState.PlayAnimation(clip, lip.loop);
+    SetGroundLayering(inst, lip);
+    inst.AnimState.SetOceanBlendParams(lip.oceanBlend);
+    // SetInheritsSortKey(false): the lip keeps its own layer instead of sorting with the boat.
+    inst.setRotation(lip.rotation);
+    inst.persists = lip.persists;
+  });
+}
+
+/** walkingplank.lua MakeWalkingPlank("walkingplank", "boat_plank_build")'s fn. */
+function walkingplank(owner: BoatInstance, world: BoatWorld, sprites: SpriteResources) {
+  const plank = CONFIG.plank;
+  const source = sprites.archive({
+    animationArchive: plank.archive,
+    bank: plank.bank,
+    buildArchives: [plank.buildArchive],
+  });
+  const first = plank.clips[plank.states.retracted.clip].name;
+  const instance = new WalkingPlankInstance(plank.prefab, new SpriteState({ name: first }), undefined, owner.status);
+  return createArchiveEntity(plank.prefab, source, { name: first, instance }, plank.prefab, inst => {
+    inst.BindScheduler(world.scheduler);
+    inst.AddSoundEmitter();
+    inst.animstate = new AnimState(world.scheduler, PLANK_LENGTHS, event => inst.PushEvent(event));
+    inst.onRemove(() => inst.animstate.dispose());
+    for (const tag of plank.tags) {
+      inst.addTag(tag);
+    }
+    inst.SetStateGraph(inst => WalkingPlankStateGraph(inst, world.scheduler));
+    SetGroundLayering(inst, plank);
+    inst.persists = plank.persists;
+    // The loot comes from the uncraftable recipe; nothing destroys the plank here.
+    addComponent(inst, 'lootdropper', LootDropper, () => undefined);
+    addComponent(inst, 'inspectable', Inspectable);
+    // walkingplank: Extend / Retract / Mount / AbandonShip are not ported.
+    addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(plank.hauntValue);
+  });
+}
+
+/** OnLoadPostPass: bumpers on the boat join its ring and turn with it. */
+const OnLoadPostPass: OnLoadPostPassSignature = inst => {
+  const boatring = inst.components.boatring;
+  if (!boatring) {
+    return;
+  }
+  // If cannons and bumpers are on a boat, we need to rotate them to account for the boat's rotation
+  const position = inst.getPosition();
+  for (const bumper of inst.TheSim.FindEntities(position, boatring.GetRadius() * WORLD_SCALE, ['boatbumper'])) {
+    // Add to boat bumper list for future reference
+    boatring.AddBumper(bumper);
+    const bumperpos = bumper.getPosition();
+    // GetAngleFromBoat(inst, x, z) / DEGREES
+    const angle = THREE.MathUtils.radToDeg(Math.atan2(bumperpos.z - position.z, bumperpos.x - position.x));
+    // Need to further rotate the bumpers to account for the boat's rotation
+    bumper.setRotation(-angle + 90);
+  }
+};
+
+/** SpawnFragment(lp, "boards", x, 0, z, ignite): a burnable fragment would ignite, which no fire here does. */
+function SpawnFragment(world: BoatWorld, lp: THREE.Vector3, offset_x: number, offset_z: number): void {
+  const prefab = CONFIG.sink.prefab;
+  world.spawnGroundItem(
+    { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 },
+    new THREE.Vector3(lp.x + offset_x * WORLD_SCALE, lp.y, lp.z + offset_z * WORLD_SCALE),
+  );
+}
+
+function wood_fn(world: BoatWorld, sprites: SpriteResources, platforms: WalkablePlatformManager): ReturnType<WoodFn> {
+  const idle = CONFIG.clips[CONFIG.states.idle.clip].name;
+  const inst = new BoatInstance(CONFIG.prefab, new SpriteState({ name: idle }));
+  inst.BindScheduler(world.scheduler);
+  // create_common_pre: SetBank / SetBuild are the definition's assets, MiniMapEntity:SetIcon its minimapIcon.
+  inst.AddSoundEmitter();
+  inst.animstate = new AnimState(world.scheduler, BOAT_LENGTHS, event => inst.PushEvent(event));
+  inst.onRemove(() => inst.animstate.dispose());
+  for (const tag of CONFIG.tags) {
+    inst.addTag(tag);
+  }
+  SetGroundLayering(inst, CONFIG);
+  inst.scrapbook_anim = CONFIG.scrapbookAnim;
+
+  const walkableplatform = addComponent(inst, 'walkableplatform', WalkablePlatform, platforms);
+  walkableplatform.platform_radius = CONFIG.radius;
+  addComponent(inst, 'healthsyncer', HealthSyncer).max_health = CONFIG.maxHealth;
+  addComponent(inst, 'waterphysics', WaterPhysics).restitution = 0.75;
+  const reticule = addComponent(inst, 'reticule', Reticule);
+  reticule.ispassableatallpoints = true;
+  addComponent(inst, 'boattrail', BoatTrail);
+  const boatringdata = addComponent(inst, 'boatringdata', BoatRingData);
+  boatringdata.SetRadius(CONFIG.boatRingData.radius);
+  boatringdata.SetNumSegments(CONFIG.boatRingData.segments);
+
+  inst.walksound = CONFIG.walksound;
+  walkableplatform.player_collision_prefab = CONFIG.playerCollisionPrefab;
+
+  // create_master_pst. The boat_item_collision child is physics only and not ported.
+  inst.item_collision_prefab = CONFIG.itemCollisionPrefab;
+  const hull = addComponent(inst, 'hull', Hull);
+  hull.SetRadius(CONFIG.radius);
+
+  const lip = boatlip(inst, sprites);
+  hull.SetBoatLip(lip.instance, CONFIG.lip.scale);
+  inst.sprite.attachFx(CONFIG.lip.prefab, {
+    sprite: lip.instance.sprite,
+    display: lip.display,
+    active: SHOWN,
+    background: true,
+    sortLayer: 0,
+  });
+  inst.onRemove(() => inst.sprite.detachFx(CONFIG.lip.prefab));
+
+  const plank = walkingplank(inst, world, sprites);
+  const [plankX, plankZ] = CONFIG.plank.offset;
+  hull.AttachEntityToBoat(plank.instance, plankX, plankZ, true);
+  hull.SetPlank(plank.instance);
+  inst.sprite.attachFx(CONFIG.plank.prefab, {
+    sprite: plank.instance.sprite,
+    display: plank.display,
+    active: SHOWN,
+    background: true,
+    // SetFinalOffset(2): drawn after the boat at the same foot.
+    sortLayer: 2,
+  });
+  inst.onRemove(() => inst.sprite.detachFx(CONFIG.plank.prefab));
+  // The five burnable_locator_medium children carry the boat's fires; burning boats are not ported.
+
+  addComponent(inst, 'boatring', BoatRing<PrefabInstance>);
+  addComponent(inst, 'hullhealth', HullHealth);
+  addComponent(inst, 'boatphysics', BoatPhysics);
+  addComponent(inst, 'boatdrifter', BoatDrifter);
+  addComponent(inst, 'savedrotation', SavedRotation);
+  const health = addComponent(inst, 'health', Health, CONFIG.maxHealth, world.scheduler);
+  health.SetMaxHealth(CONFIG.maxHealth);
+  health.nofadeout = CONFIG.nofadeout;
+  // repairable (repairmaterial = MATERIALS.WOOD) comes before health in the source; Repairable binds the health it
+  // repairs when constructed, so it is added once health exists.
+  addComponent(inst, 'repairable', Repairable, undefined, CONFIG.repairMaterial);
+
+  inst.SetStateGraph(inst => BoatStateGraph(inst, world.scheduler));
+  inst.sinkloot = empty_loot_function;
+  inst.OnLoadPostPass = OnLoadPostPass;
+
+  // wood_fn. spawnnewboatleak comes from hullhealth's leaks, which are not ported.
+  inst.boat_crackle = CONFIG.crackle;
+  inst.sinkloot = () => {
+    const locus_point = inst.getPosition();
+    const { count, inner, span } = CONFIG.sink;
+    const loot_angle = (2 * Math.PI) / count;
+    for (let i = 1; i <= count; i++) {
+      const r = Math.sqrt(Math.random()) * span + inner;
+      const t = (i + 2 * Math.random()) * loot_angle;
+      SpawnFragment(world, locus_point, Math.cos(t) * r, Math.sin(t) * r);
+    }
+  };
+  inst.postsinkfn = () => {
+    // fx_boat_pop is not ported.
+    inst.SoundEmitter.PlaySoundWithParams(inst.sounds.damage, { intensity: 1 });
+    inst.SoundEmitter.PlaySoundWithParams(inst.sounds.sink);
+  };
+  return inst;
+}
+
+/** The Prefab("boat", wood_fn) boat.lua returns, with its PREFAB_SKINS. */
+export function boatPrefabs(world: BoatWorld): Readonly<Record<typeof BOAT_ID, PrefabEntityDefinition<BoatInstance>>> {
+  // TheWorld.components.walkableplatformmanager.
+  const platforms = new WalkablePlatformManager();
+  return {
+    [BOAT_ID]: {
+      fn: (_position, sprites) => wood_fn(world, sprites, platforms),
+      assets: { animationArchive: CONFIG.archive, bank: CONFIG.bank, buildArchives: [CONFIG.archive] },
+      skins: CONFIG.skins,
+      physics: { make: makeBoatPhysics, radius: CONFIG.physics.radius, height: CONFIG.physics.height },
+      minimapIcon: CONFIG.minimap.icon,
+    },
+  };
+}
+
+export const boatRegistration = {
+  create: boatPrefabs,
+  families: { boats: definePrefabIds([BOAT_ID], true) },
+};

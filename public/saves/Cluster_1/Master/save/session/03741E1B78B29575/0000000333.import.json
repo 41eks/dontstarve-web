@@ -411,6 +411,7 @@
     "wormhole",
     "trap_starfish",
     "telebase",
+    "boat",
     "insanityrock",
     "mast_malbatross",
     "stagehand",
@@ -823,6 +824,10 @@
     "telebase": {
       "source": 1,
       "imported": 1
+    },
+    "boat": {
+      "source": 9,
+      "imported": 9
     },
     "insanityrock": {
       "source": 4,
@@ -2486,6 +2491,114 @@
         -462
       ],
       "sourceNode": "MoonIsland_IslandShards:5:MoonIsland_IslandShard"
+    },
+    {
+      "id": "dst_03741E1B78B29575_boat_id_107236",
+      "prefab": "boat",
+      "sourceIndex": 1,
+      "sourceId": 107236,
+      "sourcePosition": [
+        150.693,
+        0,
+        -497.775
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_boat_id_107245",
+      "prefab": "boat",
+      "sourceIndex": 2,
+      "sourceId": 107245,
+      "sourcePosition": [
+        304.351,
+        0,
+        -595.504
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_boat_id_107254",
+      "prefab": "boat",
+      "sourceIndex": 3,
+      "sourceId": 107254,
+      "sourcePosition": [
+        393,
+        0,
+        -355.991
+      ],
+      "sourceNode": "MoonIsland_Beach:2:MoonIsland_Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_boat_id_107263",
+      "prefab": "boat",
+      "sourceIndex": 4,
+      "sourceId": 107263,
+      "sourcePosition": [
+        299.702,
+        0,
+        -612.052
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_boat_id_107272",
+      "prefab": "boat",
+      "sourceIndex": 5,
+      "sourceId": 107272,
+      "sourcePosition": [
+        363.517,
+        0,
+        187.36
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_boat_id_107281",
+      "prefab": "boat",
+      "sourceIndex": 6,
+      "sourceId": 107281,
+      "sourcePosition": [
+        643.699,
+        0,
+        -317
+      ],
+      "sourceNode": "MoonIsland_Forest:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_boat_id_107290",
+      "prefab": "boat",
+      "sourceIndex": 7,
+      "sourceId": 107290,
+      "sourcePosition": [
+        -70,
+        0,
+        466
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_boat_id_107299",
+      "prefab": "boat",
+      "sourceIndex": 8,
+      "sourceId": 107299,
+      "sourcePosition": [
+        71.014,
+        0,
+        -508.837
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_boat_id_107308",
+      "prefab": "boat",
+      "sourceIndex": 9,
+      "sourceId": 107308,
+      "sourcePosition": [
+        278.767,
+        0,
+        -613.466
+      ],
+      "sourceNode": null
     },
     {
       "id": "dst_03741E1B78B29575_insanityrock_index_000001",

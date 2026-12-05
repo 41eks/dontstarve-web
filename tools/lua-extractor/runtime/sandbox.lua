@@ -229,21 +229,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             -- state and its new value; `work`, a workable callback and the work left; `periodic`; `task`, the newest
             -- one-shot task; `populating`; `returns`, a component field function whose result is
             -- recorded (`reader` adds a viewer); `event`, a listener and its data; `save`, OnSave's recorded data.
-            if scenario.spawnStubs then
-                recorder.setPrefabResolver(function(name)
-                    for _, stub in ipairs(scenario.spawnStubs) do
-                        if name:find(stub) == 1 then
-                            local spawned = env.CreateEntity()
-                            spawned.entity:AddTransform()
-                            return spawned
-                        end
-                    end
-                    for i = 1, definitions.n do
-                        if definitions[i].name == name then return definitions[i].fn() end
-                    end
-                    error("SpawnPrefab without a stub: " .. name)
-                end)
-            end
+            -- scenario.spawnStubs: recorder.spawnPrefab answers them before the prefab resolver.
             for _, step in ipairs(scenario.steps or {}) do
                 local step_random = math.random if step.random then math.random = function() return step.random end end if step.call then
                     entity[step.call[1]](entity, table.unpack(step.call, 2))

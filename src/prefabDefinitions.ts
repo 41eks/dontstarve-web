@@ -28,6 +28,7 @@ import { WALL_SKIN_ARCHIVES } from '@dontstarve-web/prefab/wallSkins';
 import { FENCE_ID, FENCE_SKIN_ARCHIVES } from '@dontstarve-web/prefab/fenceSkins';
 import { wormholeRegistration, WORMHOLE_SKINS } from '@dontstarve-web/prefab/wormhole';
 import { telebaseRegistration, TELEBASE_SKINS } from '@dontstarve-web/prefab/telebase';
+import { boatRegistration, BOAT_ARCHIVES, BOAT_MAX_HEALTH, BOAT_SKINS } from '@dontstarve-web/prefab/boat';
 import {
   TRAP_STARFISH_ARCHIVES,
   TRAP_STARFISH_RESET_MAX,
@@ -632,6 +633,54 @@ const trapStarfish: PrefabComponentParser = (value, path) => {
       0,
       TRAP_STARFISH_RESET_MAX,
     );
+  }
+  return components;
+};
+/**
+ * boat.lua wood_fn: health.lua's and savedrotation.lua's records, boatring.lua's rotation direction,
+ * walkableplatform.lua's UID and boatphysics.lua's rudder and velocity. hull.lua saves only a plank skin and
+ * hullhealth.lua only leaks, neither of which is ported, so either is rejected.
+ */
+const boatHealthAndRotation = componentParser({ keys: ['health', 'savedrotation'], componentHealth: true });
+const boat: PrefabComponentParser = (value, path, context) => {
+  const { health, savedrotation, boatring, walkableplatform, boatphysics } = object(value, path, [
+    'health',
+    'savedrotation',
+    'boatring',
+    'walkableplatform',
+    'boatphysics',
+  ]);
+  const components = boatHealthAndRotation({ health, savedrotation }, path, context);
+  if (components.health && 'maxhealth' in components.health && components.health.maxhealth !== BOAT_MAX_HEALTH) {
+    fail(`${path}.health.maxhealth`, `expected ${BOAT_MAX_HEALTH}`);
+  }
+  if (boatring !== undefined) {
+    const { rotationdirection } = object(boatring, `${path}.boatring`, ['rotationdirection']);
+    components.boatring = {
+      rotationdirection: integer(rotationdirection, `${path}.boatring.rotationdirection`, -1, 1),
+    };
+  }
+  if (walkableplatform !== undefined) {
+    const { uid } = object(walkableplatform, `${path}.walkableplatform`, ['uid']);
+    components.walkableplatform = { uid: integer(uid, `${path}.walkableplatform.uid`) };
+  }
+  if (boatphysics !== undefined) {
+    const p = `${path}.boatphysics`;
+    const saved = object(boatphysics, p, [
+      'target_rudder_direction_x',
+      'target_rudder_direction_z',
+      'boat_rotation_offset',
+      'velocity_x',
+      'velocity_z',
+    ]);
+    const field = (key: string, min: number, max: number) => number(saved[key], `${p}.${key}`, min, max);
+    components.boatphysics = {
+      target_rudder_direction_x: field('target_rudder_direction_x', -1, 1),
+      target_rudder_direction_z: field('target_rudder_direction_z', -1, 1),
+      boat_rotation_offset: field('boat_rotation_offset', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+      velocity_x: field('velocity_x', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+      velocity_z: field('velocity_z', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+    };
   }
   return components;
 };
@@ -1855,6 +1904,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   nightmareRocks: describePrefabs(nightmareRockRegistration.families.nightmareRocks, empty),
   wormholes: describePrefabs(wormholeRegistration.families.wormholes, wormhole, [], () => WORMHOLE_SKINS),
   trapStarfish: describePrefabs(trapStarfishRegistration.families.trapStarfish, trapStarfish, TRAP_STARFISH_ARCHIVES),
+  boats: describePrefabs(boatRegistration.families.boats, boat, BOAT_ARCHIVES, () => BOAT_SKINS),
   // telebase.lua: savedrotation saves its own record; objectspawner's gemsocket GUIDs have no ported owner.
   telebases: describePrefabs(
     telebaseRegistration.families.telebases,

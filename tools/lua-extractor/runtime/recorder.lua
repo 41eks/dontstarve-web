@@ -2,6 +2,8 @@ local scenario = ...
 local operations = {}
 local proxies, proxy_values = {}, {}
 local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
+-- boatringdata:SetRadius by entity, which boatring:GetRadius reads back (boat.lua OnLoadPostPass).
+local ring_radius = {}
 local engine_callbacks, float_settings, item_skins = {}, {}, {}
 local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {}
 local world_watchers = {}
@@ -186,6 +188,19 @@ local component_methods = {
     bathingpool = { "SetRadius", "SetOnStartBeingOccupiedBy", "SetOnStopBeingOccupiedBy" },
     -- trap_starfish.lua.
     mine = { "SetRadius", "SetAlignment", "SetReusable" },
+    -- boat.lua create_common_pre / create_master_pst, walkingplank.lua.
+    walkableplatform = {},
+    healthsyncer = {},
+    waterphysics = {},
+    reticule = {},
+    boattrail = {},
+    boatringdata = { "SetRadius", "SetNumSegments" },
+    hull = { "SetRadius", "SetBoatLip", "AttachEntityToBoat", "SetPlank", "OnDeployed" },
+    boatring = {},
+    hullhealth = {},
+    boatphysics = { "SetHalting" },
+    boatdrifter = {},
+    walkingplank = {},
 }
 
 -- With scenario.taskHandles, DoTaskInTime and DoPeriodicTask return a handle whose Cancel is recorded. The other
@@ -258,6 +273,7 @@ local function create_entity()
     local fields = { components = components, GUID = entity }
     local methods = recorded_methods(entity, "inst", {
         "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial", "SetPrefabNameOverride",
+        "AddPlatformFollower",
     })
 
     methods.WatchWorldState = function(_, name, callback)
@@ -382,6 +398,13 @@ local function create_entity()
                 occupied = false
                 return occupant_inst()
             end
+        elseif name == "boatringdata" then
+            component_calls.SetRadius = function(_, radius)
+                record(entity, target, "call", "SetRadius", radius)
+                ring_radius[entity] = radius
+            end
+        elseif name == "boatring" then
+            component_calls.GetRadius = function() return ring_radius[entity] end
         elseif name == "health" then
             -- components/health.lua: the queries follow the recorded health; no callback runs by itself.
             local current, maximum = 100, 100
@@ -599,13 +622,14 @@ local function create_entity()
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
-            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour",
+            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "SetInheritsSortKey",
         },
-        MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled" },
+        MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
+        PhysicsWaker = { "SetTimeBetweenWakeTests" },
         DynamicShadow = { "SetSize" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
-        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides" },
-        SoundEmitter = { "PlaySound" },
+        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh" },
+        SoundEmitter = { "PlaySound", "PlaySoundWithParams" },
         Network = {},
     }
     for name, names in pairs(engine_objects) do
@@ -836,7 +860,15 @@ return {
     end,
     -- The global SpawnPrefab: the child's constructor records first, then the spawn names it at the call site.
     spawnPrefab = function(name)
-        local child = resolve_prefab(name)
+        -- A scenario's spawnStubs also stand in for what the constructor spawns (boat.lua's burnable_locator_medium).
+        local child
+        for _, stub in ipairs(scenario.spawnStubs or {}) do
+            if child == nil and name:find(stub) == 1 then
+                child = create_entity()
+                child.entity:AddTransform()
+            end
+        end
+        child = child or resolve_prefab(name)
         record(0, "global", "call", "SpawnPrefab", name, child)
         return child
     end,

@@ -36,6 +36,8 @@ EVENTS_BY_PREFAB = {
             'fissure_open_warning', 'fissure_open_LP', 'fissure_open'))),),
     # trap_starfish.lua do_snap and on_reset.
     'trap_starfish': (('turnoftides', tuple(f'creatures/together/starfishtrap/{event}' for event in ('trap', 'idle'))),),
+    # boat.lua wood_fn sounds played by SGboat.lua snapping (creak, damage) and postsinkfn (damage, sink).
+    'boat': (('turnoftides', tuple(f'common/together/boat/{event}' for event in ('creak', 'damage', 'sink'))),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
 }

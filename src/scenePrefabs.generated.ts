@@ -91,6 +91,7 @@ import { monkeyPillarRegistration } from '@dontstarve-web/prefab/monkeypillar';
 import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pillar';
 import { telebaseRegistration } from '@dontstarve-web/prefab/telebase';
 import { trapStarfishRegistration } from '@dontstarve-web/prefab/trap_starfish';
+import { boatRegistration } from '@dontstarve-web/prefab/boat';
 import { bernieRegistration } from '@dontstarve-web/prefab/bernie';
 import { statueGlommerRegistration } from '@dontstarve-web/prefab/statueglommer';
 import { bullkelpPlantRegistration } from '@dontstarve-web/prefab/bullkelp_plant';
@@ -177,6 +178,10 @@ export function registerScenePrefabs(
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerPrefabFamily(target, trapStarfishRegistration, {
+    scheduler: services.worldState.scheduler,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
+  });
+  registerPrefabFamily(target, boatRegistration, {
     scheduler: services.worldState.scheduler,
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });

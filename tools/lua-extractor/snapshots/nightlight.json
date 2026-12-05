@@ -1358,8 +1358,8 @@
           "kind": "call",
           "name": "AddTransform",
           "source": {
-            "file": "sandbox.lua",
-            "line": 237
+            "file": "recorder.lua",
+            "line": 868
           },
           "target": "entity"
         },

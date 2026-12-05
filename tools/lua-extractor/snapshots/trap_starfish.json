@@ -1595,7 +1595,7 @@
           "name": "Explode",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.mine"
         },
@@ -3505,7 +3505,7 @@
           "name": "Spring",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.mine"
         },
@@ -3623,7 +3623,7 @@
           "name": "Spring",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.mine"
         },
@@ -4599,7 +4599,7 @@
           "name": "Explode",
           "source": {
             "file": "sandbox.lua",
-            "line": 252
+            "line": 238
           },
           "target": "components.mine"
         },

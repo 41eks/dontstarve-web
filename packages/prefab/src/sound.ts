@@ -1214,6 +1214,68 @@ const sounds = {
       ],
     ],
   },
+  // boat.lua wood_fn sounds.creak / damage / sink, played by SGboat.lua snapping and postsinkfn → turnoftides.fev
+  // common/together/boat: creak sounddef 166 (boat_creak 1..10); damage the four layers of dock_kit's event above, with
+  // this event's volume and pitch; sink sounddefs 159 (Sinking_Log / Rowboat), 165 (cargo_1..8) and 129
+  // (slurtle_explode), turnoftides file_index + 1. Sink's layers play at constant volume: PlaySoundWithParams passes
+  // no parameter to it.
+  'turnoftides/common/together/boat/creak': {
+    bank: 'turnoftides',
+    streams: [121, 130, 129, 128, 127, 126, 125, 124, 123, 122],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.04786301031708717,
+    pitchOctaves: -0.2083333283662796,
+  },
+  'turnoftides/common/together/boat/damage': {
+    bank: 'turnoftides',
+    streams: [89, 90, 91, 92, 93, 94, 95, 96],
+    loop: false,
+    volume: 0.4390358626842499,
+    pitchOctaves: -0.1041666641831398,
+    layers: [
+      { bank: 'turnoftides', streams: [97, 98, 99, 100, 101, 102, 103, 104] },
+      { bank: 'turnoftides', streams: [40, 41] },
+      {
+        bank: 'turnoftides',
+        streams: [
+          869, 894, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889,
+          890, 891, 892, 893,
+        ],
+      },
+    ],
+    intensity: [
+      [
+        [0, 0.041763],
+        [0.993251, 0],
+      ],
+      [
+        [0, 0.01],
+        [0.257593, 0],
+        [0.986502, 1],
+      ],
+      [
+        [0, 0.23],
+        [0.990921, 0.67],
+      ],
+      [
+        [0, 0],
+        [0.994521, 0.41],
+      ],
+    ],
+  },
+  'turnoftides/common/together/boat/sink': {
+    bank: 'turnoftides',
+    streams: [115, 117, 116, 120, 119, 118],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3801893889904022,
+    pitchOctaves: -0.0625,
+    layers: [
+      { bank: 'turnoftides', streams: [97, 98, 99, 100, 101, 102, 103, 104] },
+      { bank: 'turnoftides', streams: [21] },
+    ],
+  },
   // moondial.lua / SGmoondial.lua → dontstarve.fev sounddefs 2361 (fill_2_1..4), 2362/2363 (full_LP, one sample),
   // 2367 (water_movement_1..5) and 2366 (place), together file_index 1324–1328, 1336–1341 (+ 1).
   'dontstarve/common/together/moondial/fill': {

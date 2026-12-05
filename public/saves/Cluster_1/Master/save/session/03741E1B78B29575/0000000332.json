@@ -699552,6 +699552,278 @@
           }
         }
       ],
+      "boat": [
+        {
+          "id": "dst_03741E1B78B29575_boat_id_106952",
+          "transform": {
+            "position": [
+              494.079,
+              0.0,
+              1547.325
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 200,
+              "maxhealth": 200
+            },
+            "boatring": {
+              "rotationdirection": 0
+            },
+            "walkableplatform": {
+              "uid": 51
+            },
+            "boatphysics": {
+              "boat_rotation_offset": 0,
+              "target_rudder_direction_x": 1,
+              "velocity_z": 0,
+              "velocity_x": 0,
+              "target_rudder_direction_z": 0
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_boat_id_106961",
+          "transform": {
+            "position": [
+              955.053,
+              0.0,
+              1840.512
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 200,
+              "maxhealth": 200
+            },
+            "boatring": {
+              "rotationdirection": 0
+            },
+            "walkableplatform": {
+              "uid": 57
+            },
+            "boatphysics": {
+              "boat_rotation_offset": 0,
+              "target_rudder_direction_x": 1,
+              "velocity_z": 0,
+              "velocity_x": 0,
+              "target_rudder_direction_z": 0
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_boat_id_106970",
+          "transform": {
+            "position": [
+              1221.0,
+              0.0,
+              1121.973
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 171,
+              "maxhealth": 200
+            },
+            "boatring": {
+              "rotationdirection": 0
+            },
+            "walkableplatform": {
+              "uid": 49
+            },
+            "boatphysics": {
+              "boat_rotation_offset": 0,
+              "target_rudder_direction_x": 1,
+              "velocity_z": 0,
+              "velocity_x": 0,
+              "target_rudder_direction_z": 0
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_boat_id_106979",
+          "transform": {
+            "position": [
+              941.106,
+              0.0,
+              1890.156
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 200,
+              "maxhealth": 200
+            },
+            "boatring": {
+              "rotationdirection": 0
+            },
+            "walkableplatform": {
+              "uid": 53
+            },
+            "boatphysics": {
+              "boat_rotation_offset": 0,
+              "target_rudder_direction_x": 1,
+              "velocity_z": 0,
+              "velocity_x": 0,
+              "target_rudder_direction_z": 0
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_boat_id_106988",
+          "transform": {
+            "position": [
+              1132.551,
+              0.0,
+              -508.08
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 200,
+              "maxhealth": 200
+            },
+            "boatring": {
+              "rotationdirection": 0
+            },
+            "walkableplatform": {
+              "uid": 50
+            },
+            "boatphysics": {
+              "boat_rotation_offset": 0,
+              "target_rudder_direction_x": 1,
+              "velocity_z": 0,
+              "velocity_x": 0,
+              "target_rudder_direction_z": 0
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_boat_id_106997",
+          "transform": {
+            "position": [
+              1973.097,
+              0.0,
+              1005.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 26,
+              "maxhealth": 200
+            },
+            "boatring": {
+              "rotationdirection": 0
+            },
+            "walkableplatform": {
+              "uid": 60
+            },
+            "boatphysics": {
+              "boat_rotation_offset": 0,
+              "target_rudder_direction_x": 1,
+              "velocity_z": 0,
+              "velocity_x": 0,
+              "target_rudder_direction_z": 0
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_boat_id_107006",
+          "transform": {
+            "position": [
+              -168.0,
+              0.0,
+              -1344.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 60,
+              "maxhealth": 200
+            },
+            "boatring": {
+              "rotationdirection": 0
+            },
+            "walkableplatform": {
+              "uid": 42
+            },
+            "boatphysics": {
+              "boat_rotation_offset": 0,
+              "target_rudder_direction_x": 1,
+              "velocity_z": 0,
+              "velocity_x": 0,
+              "target_rudder_direction_z": 0
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_boat_id_107015",
+          "transform": {
+            "position": [
+              255.042,
+              0.0,
+              1580.511
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 154,
+              "maxhealth": 200
+            },
+            "boatring": {
+              "rotationdirection": 0
+            },
+            "walkableplatform": {
+              "uid": 43
+            },
+            "boatphysics": {
+              "boat_rotation_offset": 0,
+              "target_rudder_direction_x": 1,
+              "velocity_z": 0,
+              "velocity_x": 0,
+              "target_rudder_direction_z": 0
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_boat_id_107024",
+          "transform": {
+            "position": [
+              878.301,
+              0.0,
+              1894.398
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 99,
+              "maxhealth": 200
+            },
+            "boatring": {
+              "rotationdirection": 0
+            },
+            "walkableplatform": {
+              "uid": 54
+            },
+            "boatphysics": {
+              "boat_rotation_offset": 0,
+              "target_rudder_direction_x": 1,
+              "velocity_z": 0,
+              "velocity_x": 0,
+              "target_rudder_direction_z": 0
+            }
+          }
+        }
+      ],
       "insanityrock": [
         {
           "id": "dst_03741E1B78B29575_insanityrock_index_000001",

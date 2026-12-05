@@ -351,7 +351,8 @@ export class FxAttachments {
       if (!fx.composite) {
         fx.display.setAttachedAsFx(true);
       }
-      model.position.set(0, 0, 0);
+      // The root is the effect instance's transform: it stays where the instance put it under its owner (entity:SetParent
+      // and a local Transform:SetPosition, as the boat's plank), at the owner's origin unless set.
       // Drawn after its owner on the owner's foot: a batched instance of it takes that sort layer too.
       if (!fx.composite && fx.sortLayer > 1) {
         fx.sprite.setDepthOffset(true);

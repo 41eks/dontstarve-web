@@ -514,6 +514,37 @@ def mine_state(value, context):
 TRAP_STARFISH_RESET_MAX = 2 * 30 + 2
 
 
+# boat.lua wood_fn: TUNING.BOAT.HEALTH.
+BOAT_HEALTH = 200
+BOAT_PHYSICS_FIELDS = ('target_rudder_direction_x', 'target_rudder_direction_z', 'boat_rotation_offset', 'velocity_x',
+                       'velocity_z')
+
+
+def boat_ring(value, context):
+    """boatring.lua OnSave: the rotation direction, -1, 0 or 1."""
+    state = table(value, context, 'boatring', ('rotationdirection',), ('rotationdirection',))
+    if state['rotationdirection'] not in (-1, 0, 1) or type(state['rotationdirection']) is not int:
+        context.fail('boatring', state)
+    context.write('boatring', dict(state))
+
+
+def walkable_platform(value, context):
+    """walkableplatform.lua OnSave: the platform's UID from walkableplatformmanager."""
+    state = table(value, context, 'walkableplatform', ('uid',), ('uid',))
+    if not is_count(state['uid']):
+        context.fail('walkableplatform', state)
+    context.write('walkableplatform', dict(state))
+
+
+def boat_physics(value, context):
+    """boatphysics.lua OnSave: the rudder's target direction, the rotation offset and the velocity, always all five."""
+    state = table(value, context, 'boatphysics', BOAT_PHYSICS_FIELDS, BOAT_PHYSICS_FIELDS)
+    if not all(in_range(state[key], -math.inf, math.inf) for key in BOAT_PHYSICS_FIELDS) \
+            or not all(in_range(state[key], -1, 1) for key in BOAT_PHYSICS_FIELDS[:2]):
+        context.fail('boatphysics', state)
+    context.write('boatphysics', dict(state))
+
+
 # telebase.ts TELEBASE_SKINS: prefabskins.lua's telebase skins.
 TELEBASE_SKINS = ('telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical')
 
@@ -585,6 +616,10 @@ ENTITIES = {
         'mine': mine_state,
         'reset_task_time_remaining': number(0, TRAP_STARFISH_RESET_MAX, into='reset_task_time_remaining')}),
     'telebase': entity({'savedrotation': saved_rotation, 'objectspawner': object_spawner}, skins=set(TELEBASE_SKINS)),
+    # boat.lua wood_fn: health, savedrotation and the boat components' records. hull.lua saves only a plank skin and
+    # hullhealth.lua only leaks; neither is ported, so either is an unknown field.
+    'boat': entity({'health': health(BOAT_HEALTH, shape='max'), 'savedrotation': saved_rotation, 'boatring': boat_ring,
+                    'walkableplatform': walkable_platform, 'boatphysics': boat_physics}, skins=building_skins()),
     # nightmarerock.lua has no OnSave; the refresh task derives activation from nearby players.
     'insanityrock': stateless(),
     # mast.lua onsave off any boat: rotation and is_sail_raised, plus upgradeable:OnSave's numupgrades / stage.
