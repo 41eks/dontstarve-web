@@ -2,6 +2,7 @@ import {
   animAssets,
   archiveName,
   args,
+  bankClips,
   facings,
   firstArgs,
   one,
@@ -21,8 +22,10 @@ const ITEM = 'dug_trap_starfish';
 /** trap_starfish.lua on_explode: frames_until_anim_snap * FRAMES. */
 const SNAP_DELAY = 8 / 30;
 const TUNING = ['STARFISH_TRAP_DAMAGE', 'STARFISH_TRAP_RADIUS', 'STARFISH_TRAP_TIMING', 'STARFISH_TRAP_NOTDAY_RESET'];
-/** The clips' frame counts, which GetCurrentAnimationNumFrames answers: idle and inactive have 71, trap_idle 70. */
-const FRAMES = { idle: 71, trapIdle: 70 };
+/** The star_trap bank's frame counts, by clip, which GetCurrentAnimationNumFrames answers. */
+const animationFrames = Object.fromEntries(
+  [...bankClips('anim/star_trap.zip', 'star_trap')].map(([name, { entries }]) => [name, entries[0].frames]),
+);
 
 /** math.random() draws either side of on_anim_over's thresholds, and what each pushes before the looping idle. */
 const IDLE_ROLLS = [0.39, 0.4, 0.79, 0.8];
@@ -35,7 +38,7 @@ const master = (prefab, name, options = {}) => ({
   prefab,
   master: true,
   seed: 42,
-  animationFrames: FRAMES.idle,
+  animationFrames,
   taskHandles: true,
   tuning: TUNING,
   ...options,
@@ -73,7 +76,6 @@ const profile = {
     master(TRAP, 'master-seed-43', { seed: 43 }),
     // Sprung (deployed or loaded) twice, which replaces the reset task, then reset while trap_idle plays.
     master(TRAP, 'sprung', {
-      animationFrames: FRAMES.trapIdle,
       steps: [{ component: ['mine', 'Spring'] }, { component: ['mine', 'Spring'] }, status, { task: true }],
     }),
     // Exploded without a target: no snap task.
@@ -143,7 +145,10 @@ function config(snapshot) {
   same(clipsOf(trap, 'PlayAnimation').slice(0, 1), [['idle', true]], 'master initial play');
   // SetFrame(math.random(n) - 1): each seed draws a frame of the clip, and the two differ.
   const frames = [trap, seed43].map(recording => one(recording, 'AnimState', 'SetFrame').args[0]);
-  if (!frames.every(frame => Number.isInteger(frame) && frame >= 0 && frame < FRAMES.idle) || frames[0] === frames[1]) {
+  if (
+    !frames.every(frame => Number.isInteger(frame) && frame >= 0 && frame < animationFrames.idle) ||
+    frames[0] === frames[1]
+  ) {
     throw new Error(`Expected two different idle frames in range, got ${frames}`);
   }
   // on_anim_over: below .4 idle_2, below .8 idle_3, each back to a looping idle; otherwise nothing.

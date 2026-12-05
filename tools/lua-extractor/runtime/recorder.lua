@@ -634,7 +634,6 @@ local function create_entity()
                 methods.IsCurrentAnimation = function(_, clip) return current == clip end
                 methods.GetCurrentAnimationFrame = function() return scenario.currentFrame or 0 end
                 methods.GetCurrentAnimationLength = function() return scenario.animationLength end
-                methods.GetCurrentAnimationNumFrames = function() return (assert(scenario.animationFrames, "no animationFrames")) end
                 methods.GetBuild = function() return scenario.currentBuild end
             elseif name == "Physics" then
                 -- Obstacle profiles set mass to zero before their callbacks query it.
