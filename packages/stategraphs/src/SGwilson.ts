@@ -99,7 +99,12 @@ export type WilsonStateName =
   /** SGwilson.lua / SGwilsonghost.lua: jumping into a teleporter, and out of its exit. */
   | 'jumpin_pre'
   | 'jumpin'
-  | 'jumpout';
+  | 'jumpout'
+  /** commonstates.lua AddHopStates, as SGwilson.lua adds them: hopping onto or off a boat. */
+  | 'hop_pre'
+  | 'hop_loop'
+  | 'hop_pst'
+  | 'hop_pst_complete';
 /**
  * The actions SGwilson buffers: every ported actions.lua fn, and DROP / PLANT / BUILD, which the player's inst makes
  * itself (BUILD from builder:MakeRecipe).
@@ -173,7 +178,11 @@ export type WilsonAnimationKey =
   | 'amulet_rebirth'
   /** player_jump.zip: the jumpin states' clips (jumpin itself plays `jump`). */
   | 'jump_pre'
-  | 'jumpout';
+  | 'jumpout'
+  /** player_boat_jump.zip: SGwilson.lua hop_anims, without the heavy-lifting and teetering clips. */
+  | 'boat_jump_pre'
+  | 'boat_jump_loop'
+  | 'boat_jump_pst';
 
 /**
  * SGwilson.lua GetIceStaffProjectileSound. Its icestaff_coldness > 1 branches (attack_deepfreezestaff and _lvl2) belong
@@ -311,6 +320,8 @@ export interface WilsonStateInst {
   };
   readonly prefab: string;
   hasTag(tag: string): boolean;
+  addTag(tag: string): void;
+  removeTag(tag: string): void;
   readonly components: {
     readonly health?: { SetInvincible(invincible: boolean): void };
     readonly hunger?: { readonly current: number };
@@ -320,6 +331,8 @@ export interface WilsonStateInst {
     readonly inventory?: Pick<InventoryStore, 'GetEquippedItem' | 'RemoveItem' | 'FindItem' | 'EquipFromInventory'>;
     /** combat.lua: the attack state's cooldown. */
     readonly combat?: WilsonCombat;
+    /** embarker.lua: moves the player across a platform hop. */
+    readonly embarker?: WilsonEmbarker;
   };
   PushEvent(name: string, data?: unknown): void;
   /** inst.Transform:SetRotation(inst:GetAngleToPoint(x, y, z)). */
@@ -343,6 +356,10 @@ export interface WilsonStateInst {
   controllerEnabled: boolean;
   /** inst.components.locomotor:Stop(). */
   readonly locomotor?: { stop(): void };
+  /** EntityScript:GetCurrentPlatform, which the hop's landing sound asks for. */
+  GetCurrentPlatform?(): unknown;
+  /** inst:DoTaskInTime(time, fn). */
+  DoTaskInTime(time: number, fn: () => void): unknown;
   /** inst.components.locomotor:GetRunSpeed(), in DST units. */
   readonly runSpeed: number;
   /** Physics:SetMotorVel(speed, 0, 0) along the current heading, in DST units; undefined releases the motor. */
@@ -355,6 +372,15 @@ export interface WilsonStateInst {
   readonly fishingHost?: WilsonFishingHost;
   /** SpawnPrefab parented to the player, optionally Follower:FollowSymbol on a player symbol. */
   readonly bookFx?: { spawn(prefab: string, followSymbol?: string): WilsonFx };
+}
+
+/** The embarker.lua calls the hop states make. */
+export interface WilsonEmbarker {
+  embark_speed: number;
+  GetEmbarkPosition(): { x: number; z: number };
+  StartMoving(): void;
+  Embark(): void;
+  Cancel(): void;
 }
 
 export interface WilsonBrokenTool {
@@ -418,6 +444,10 @@ export interface WilsonStateMem {
   isphysicstoggle: boolean;
   /** jumpin: the state the teleporter sends the player to on arrival. */
   teleportarrivestate: 'jumpout';
+  /** hop_pre / hop_loop: the hop collides with the ground only until the loop exits. */
+  collisionmask: boolean;
+  /** hop_pst: the state its animover goes to. */
+  nextstate: 'hop_pst_complete';
 }
 
 /** The data GoToState passes the states that read it. */
@@ -556,6 +586,32 @@ const clip = (key: WilsonAnimationKey, name: string = key): WilsonAnimationClip 
 /** SGwilson.lua jumpin: MAX_JUMPIN_DIST and MAX_JUMPIN_SPEED, in DST units. */
 const MAX_JUMPIN_DIST = 3;
 const MAX_JUMPIN_SPEED = 6;
+
+/** TUNING.WILSON_EMBARK_SPEED_MIN / _MAX / _BOOST, in DST units. */
+const WILSON_EMBARK_SPEED_MIN = 4;
+const WILSON_EMBARK_SPEED_MAX = 10;
+const WILSON_EMBARK_SPEED_BOOST = 1.5;
+/** SGwilson.lua's AddHopStates data.start_embarking_pre_frame. */
+const START_EMBARKING_PRE_FRAME = 4 * FRAMES;
+const BOAT_JUMP_SOUND = 'turnoftides/common/together/boat/jump';
+/** SGwilson.lua hop_land_sound: no teetering platform is ported. */
+const BOAT_JUMP_ON_SOUND = 'turnoftides/common/together/boat/jump_on';
+
+/** The hop's collision mask: ground only, as hop_pre's timeout and hop_loop set it. */
+function SetHopCollisionMask(inst: WilsonInstance): void {
+  inst.statemem.collisionmask = true;
+  inst.context.entity.physics.SetCollisionMask(COLLISION.GROUND);
+}
+
+/**
+ * The saved mask back: Physics:SetCollisionMask(inst.sg.statemem.collisionmask). The player's mask before a hop is
+ * MakeCharacterPhysics's, which ToggleOnPhysics restores.
+ */
+function RestoreHopCollisionMask(inst: WilsonInstance): void {
+  if (inst.statemem.collisionmask) {
+    ToggleOnPhysics(inst);
+  }
+}
 
 /** SGwilson.lua ToggleOffPhysics: the state collides with the ground only. */
 function ToggleOffPhysics(inst: WilsonInstance): void {
@@ -938,6 +994,109 @@ const states: WilsonState[] = [
       // The idle state's locomotor:Stop() stops a motor the interrupted state left running.
       inst.context.entity.motorSpeed = undefined;
     },
+  }),
+  State({
+    // commonstates.lua AddHopStates hop_pre with wait_for_pre. pre_onenter's floating branch belongs to the
+    // unported floating states, and the heavy-lifting clips to heavy items.
+    name: 'hop_pre',
+    tags: ['doing', 'nointerrupt', 'busy', 'boathopping', 'jumping', 'autopredict', 'nomorph', 'nosleep'],
+    onenter: inst => {
+      const { entity } = inst.context;
+      const embark = entity.components.embarker!.GetEmbarkPosition();
+      entity.ForceFacePoint({ x: embark.x, y: 0, z: embark.z });
+      inst.context.playClips([clip('boat_jump_pre')]);
+      inst.setTimeout(START_EMBARKING_PRE_FRAME);
+    },
+    timeline: [
+      TimeEvent(0, inst => {
+        const { entity } = inst.context;
+        // locomotor:RunSpeed() * GetSpeedMultiplier() is GetRunSpeed().
+        entity.components.embarker!.embark_speed = Math.min(
+          Math.max(entity.runSpeed + WILSON_EMBARK_SPEED_BOOST, WILSON_EMBARK_SPEED_MIN),
+          WILSON_EMBARK_SPEED_MAX,
+        );
+      }),
+    ],
+    ontimeout: inst => {
+      SetHopCollisionMask(inst);
+      inst.context.entity.components.embarker!.StartMoving();
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.context.animationDone) {
+          inst.statemem.not_interrupted = true;
+          inst.goToState('hop_loop');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (!inst.statemem.not_interrupted) {
+        RestoreHopCollisionMask(inst);
+        inst.context.entity.components.embarker!.Cancel();
+      }
+    },
+  }),
+  State({
+    // commonstates.lua AddHopStates hop_loop; SGwilson.lua's loop_onenter only swaps prediction tags.
+    name: 'hop_loop',
+    tags: ['doing', 'nointerrupt', 'busy', 'boathopping', 'jumping', 'autopredict', 'nomorph', 'nosleep'],
+    onenter: inst => {
+      const { entity } = inst.context;
+      inst.context.playClips([{ ...clip('boat_jump_loop'), loop: true }]);
+      // statemem.collisionmask: the mask hop_pre saved, or the current one; both are the character's.
+      SetHopCollisionMask(inst);
+      entity.components.embarker!.StartMoving();
+      entity.addTag('ignorewalkableplatforms');
+    },
+    timeline: [TimeEvent(0, inst => inst.context.entity.SoundEmitter.PlaySound(BOAT_JUMP_SOUND))],
+    events: [
+      EventHandler('done_embark_movement', inst => {
+        // landed_in_water picks landed_in_falling_state only with a drownable, which is not ported.
+        inst.statemem.not_interrupted = true;
+        inst.goToState('hop_pst');
+      }),
+    ],
+    onexit: inst => {
+      const { entity } = inst.context;
+      RestoreHopCollisionMask(inst);
+      entity.removeTag('ignorewalkableplatforms');
+      if (!inst.statemem.not_interrupted) {
+        entity.components.embarker!.Cancel();
+      }
+      // locomotor.isrunning pushes locomote: the requested movement resumes from idle.
+    },
+  }),
+  State({
+    // commonstates.lua AddHopStates hop_pst with wait_for_pre: the clip plays out, then hop_pst_complete.
+    name: 'hop_pst',
+    tags: ['doing', 'nointerrupt', 'boathopping', 'jumping', 'autopredict', 'nomorph', 'nosleep'],
+    onenter: inst => {
+      inst.context.playClips([clip('boat_jump_pst')]);
+      inst.context.entity.components.embarker!.Embark();
+      inst.statemem.nextstate = 'hop_pst_complete';
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.context.animationDone) {
+          inst.goToState(inst.statemem.nextstate ?? 'hop_pst_complete');
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Delay since inst:GetCurrentPlatform() may not be updated yet
+      const { entity } = inst.context;
+      entity.DoTaskInTime(0, () => {
+        if (entity.GetCurrentPlatform?.() !== undefined) {
+          entity.SoundEmitter.PlaySound(BOAT_JUMP_ON_SOUND);
+        }
+      });
+    },
+  }),
+  State({
+    // commonstates.lua AddHopStates hop_pst_complete: idle, which resumes the requested movement.
+    name: 'hop_pst_complete',
+    tags: ['autopredict', 'nomorph', 'nosleep'],
+    onenter: inst => inst.goToState('idle'),
   }),
   State({
     // SGwilson.lua forcetele. ClearStatusAilments and the rider's ActualDismount are not ported: no status ailment or
@@ -2679,6 +2838,17 @@ export class WilsonStateGraph {
         this.sg.goToState('shell_hit');
       } else {
         this.sg.goToState('hit');
+      }
+    });
+    // CommonHandlers.OnHop: a moving or idle player hops; otherwise the hop is cancelled. hop_antic belongs to
+    // swimming, which is not ported.
+    this.sg.listenForEvent('onhop', () => {
+      if (!this.isDead && this.sg.hasAnyStateTag('moving', 'idle')) {
+        if (!this.sg.hasStateTag('jumping')) {
+          this.sg.goToState('hop_pre');
+        }
+      } else {
+        this.entity.components.embarker?.Cancel();
       }
     });
     // SGwilson.lua EventHandler("blocked"): armor soaked the hit.

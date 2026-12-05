@@ -279,8 +279,8 @@ export class TurfMap implements GroundTerrain {
   }
 
   /**
-   * map.lua Map:IsOceanAtPoint: an ocean tile that the land's overhang does not cover. Boats are not ported, so no
-   * platform is ever at the point.
+   * map.lua Map:IsOceanAtPoint: an ocean tile that the land's overhang does not cover. The tile map has no entities,
+   * so a walkable platform at the point is not excluded.
    */
   isOceanAtPoint(world: Vector2): boolean {
     return this.isOceanAtWorld(world) && !this.isVisualGroundAtPoint(world);
@@ -355,7 +355,8 @@ export class TurfMap implements GroundTerrain {
 
   /**
    * map.lua Map:IsPassableAtPoint without allow_water: land, or the land's overhang into a neighbouring tile
-   * (Map:IsVisualGroundAtPoint). Boats are not ported, so no walkable platform adds to it.
+   * (Map:IsVisualGroundAtPoint). The tile map has no entities: walkablePlatformMap's IsPassableAtPoint adds the
+   * walkable platforms.
    */
   isPassableAtPoint(world: Vector2): boolean {
     return this.isVisualGroundAtPoint(world);

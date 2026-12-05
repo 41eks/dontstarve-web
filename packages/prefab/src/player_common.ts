@@ -37,6 +37,8 @@ import type { WilsonSoulHopHost } from '../../stategraphs/src/SGwilson';
 import type { PlayerAction } from '../../stategraphs/src/actionfns';
 import { SlipperyFeet } from '../../componets/src/slipperyfeet';
 import { LocoMotor } from '../../componets/src/locomotor';
+import { Embarker } from '../../componets/src/embarker';
+import type { Locomotor, PlatformHopMap } from './locomotor';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { SleepingBagUser } from '../../componets/src/sleepingbaguser';
 import { Health } from '../../componets/src/health';
@@ -210,6 +212,7 @@ const PLAYER_ANIMATION_ARCHIVES: readonly string[] = [
   'player_strum.zip',
   'player_slip.zip',
   'player_ghost_withhat.zip',
+  'player_boat_jump.zip',
   ...Object.values(EMOTES).map(definition => definition.archive),
 ];
 export type PlayerBody = CANNON.Body & { canJump: boolean };
@@ -249,6 +252,8 @@ export class PlayerInstance extends PrefabInstance {
     >;
     /** player_common.lua master_postinit AddComponent("sleepingbaguser"), on game time. */
     sleepingbaguser?: SleepingBagUser;
+    /** player_common.lua master_postinit AddComponent("embarker"): moves the player across a platform hop. */
+    embarker?: Embarker;
     /** player_common.lua AddComponent("combat"), bound by the scene with its weapon lookup. */
     combat?: import('../../componets/src/combat').Combat;
     /** reader.lua, which ACTIONS.READ reaches on the doer; bound by the scene with the books' world services. */
@@ -278,7 +283,8 @@ export class PlayerInstance extends PrefabInstance {
   declare sg: WilsonStateGraph;
   stats!: PlayerStats;
   controllerEnabled = true;
-  locomotor?: { stop(): void; readonly groundspeedmultiplier?: number };
+  /** The scene's locomotor, which walks the player; bound by the scene. */
+  locomotor?: Locomotor;
   runSpeed = 0;
   motorSpeed?: number;
   currentMotorSpeed = 0;
@@ -379,6 +385,23 @@ export function GetSpeedMultiplier(inst: PlayerInstance): number {
     mult *= inventory?.GetEquippedItem(kind)?.components.equippable?.GetWalkSpeedMult() ?? 1;
   }
   return mult;
+}
+
+/** player_common_extensions.lua GetHopDistance: shorter when slowed, farther when sped up, in DST units. */
+function GetHopDistance(speed_mult: number): number {
+  // TUNING.WILSON_HOP_DISTANCE_SHORT / WILSON_HOP_DISTANCE_FAR / WILSON_HOP_DISTANCE
+  return speed_mult < 0.8 ? 2.5 : speed_mult >= 1.2 ? 6 : 4;
+}
+
+/**
+ * player_common_extensions.lua ConfigurePlayerLocomotor's platform hopping, on the scene's locomotor that walks the
+ * player: SetAllowPlatformHopping(true), EnableHopDelay(true) and hop_distance_fn. Returns the unbind.
+ */
+export function ConfigurePlayerLocomotor(inst: PlayerInstance, locomotor: Locomotor, map: PlatformHopMap): () => void {
+  locomotor.SetAllowPlatformHopping(true);
+  locomotor.EnableHopDelay(true);
+  locomotor.hop_distance_fn = GetHopDistance;
+  return locomotor.BindPlatformHopping(inst, map, () => GetSpeedMultiplier(inst));
 }
 
 /** player_common.lua fns.ShowHUD, assigned to inst.ShowHUD in master_postinit. */
@@ -727,6 +750,9 @@ export function MakePlayerCharacter(
     locomotor.walkspeed = 4;
     locomotor.runspeed = 6;
     locomotor.triggerscreep = !inst.hasTag('spiderwhisperer');
+    // master_postinit: AddComponent("embarker"), embark_speed = TUNING.WILSON_RUN_SPEED.
+    const embarker = addComponent(inst, 'embarker', Embarker, WORLD_SCALE, options.componentUpdates);
+    embarker.embark_speed = 6;
 
     inst.SetStateGraph(inst => new WilsonStateGraph(inst));
     inst.ListenForEvent('newstate', OnNewState);

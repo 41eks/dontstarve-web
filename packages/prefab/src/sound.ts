@@ -1276,6 +1276,23 @@ const sounds = {
       { bank: 'turnoftides', streams: [21] },
     ],
   },
+  // SGwilson.lua hop_timelines hop_loop and hop_land_sound → turnoftides.fev common/together/boat/jump: sounddef 171
+  // (boatjump_whoosh_1..5); jump_on: sounddef 162 (boatjump_land_wood_1, _3), turnoftides file_index + 1.
+  'turnoftides/common/together/boat/jump': {
+    bank: 'turnoftides',
+    streams: [144, 148, 147, 146, 145],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: 0.3125,
+  },
+  'turnoftides/common/together/boat/jump_on': {
+    bank: 'turnoftides',
+    streams: [142, 143],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+  },
   // SGboat.lua place → turnoftides.fev common/together/boat/place: sounddef 194 (place_boat_DST, file_index 404 + 1).
   'turnoftides/common/together/boat/place': {
     bank: 'turnoftides',

@@ -27,7 +27,8 @@ import type { WorldEvents } from '@dontstarve-web/prefab/worldContext';
 import { getPlayerStats, playerGhostMode, playerStats } from './playerStats';
 import type { EntityRegistry } from './entityRegistry';
 import { player, playerBody, playerInstance, disposePlayer } from './player';
-import { GetSpeedMultiplier } from '@dontstarve-web/prefab/player_common';
+import { ConfigurePlayerLocomotor, GetSpeedMultiplier } from '@dontstarve-web/prefab/player_common';
+import { IsPassableAtPoint, PlayerCollisionAllows } from '@dontstarve-web/prefab/walkablePlatformMap';
 import { isManagedBuildingId, type PlaceableBuildingInteractionChange } from './placeableBuilding';
 import { dstLighting, scene } from './universal';
 import { updateMovement } from './updatePlayerMovement';
@@ -76,10 +77,19 @@ function disposeTerrain(): void {
   ground.material.dispose();
 }
 
+const isGround = (x: number, z: number) => turfMap.isPassableAtPoint({ x, z });
 const playerRadius = (playerBody.shapes[0] as CANNON.Sphere).radius;
 export const locomotor = new Locomotor(playerBody, {
   footprintRadius: playerRadius,
-  isPassable: (x, z) => turfMap.isPassableAtPoint({ x, z }),
+  // The ground, and the player collision wall of the platform the player stands on, or of every platform otherwise.
+  isPassable: (x, z) => {
+    const platform = playerInstance.GetCurrentPlatform();
+    return (
+      PlayerCollisionAllows(playerInstance.TheSim, platform, x, z) &&
+      (platform !== undefined || turfMap.isPassableAtPoint({ x, z }))
+    );
+  },
+  isDestinationPassable: (x, z) => IsPassableAtPoint(playerInstance.TheSim, isGround, x, z),
   pathfinder,
   // player_common_extensions.lua.
   pathcaps: { player: true, ignorecreep: true },
@@ -127,6 +137,9 @@ export async function startScene(
   inventory: InventoryStore,
 ) {
   playerInstance.locomotor = locomotor;
+  ConfigurePlayerLocomotor(playerInstance, locomotor, {
+    IsVisualGroundAtPoint: (x, z) => turfMap.isVisualGroundAtPoint({ x, z }),
+  });
   const clockUpdater = createWorldClockUpdater(
     worldState,
     initialSave.world.elapsedSeconds,

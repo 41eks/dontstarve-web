@@ -54,7 +54,12 @@ export class WalkablePlatformManager {
 export interface WalkablePlatformInst extends Platform {
   addTag(tag: string): void;
   onRemove(fn: () => void): void;
+  /** Transform:GetWorldPosition, in world units. */
+  getPosition(): { readonly x: number; readonly z: number };
 }
+
+/** walkableplatform.lua GetEmbarkPosition: embark_distance_from_edge, in DST units. */
+const EMBARK_DISTANCE_FROM_EDGE = 0.5;
 
 /**
  * components/walkableplatform.lua: the platform's radius and UID. Not ported: the player and item collision prefabs
@@ -67,6 +72,12 @@ export class WalkablePlatform {
   platform_radius = 4;
   player_collision_prefab?: string;
   uid?: number;
+  /** Caps the hop distance onto or off this platform (locomotor.lua reads it); nil for boats. */
+  max_hop_distance?: number;
+  player_only?: boolean;
+  no_mounts?: boolean;
+  /** SetEntitiesOnPlatform's isfull; nothing stands on a platform in this port, so it is never full. */
+  private readonly isfull?: boolean;
 
   constructor(inst: WalkablePlatformInst, manager: WalkablePlatformManager) {
     this.inst = inst;
@@ -81,6 +92,32 @@ export class WalkablePlatform {
 
   GetPlayersOnPlatform(): ReadonlySet<never> {
     return new Set();
+  }
+
+  IsFull(): boolean {
+    return this.isfull === true;
+  }
+
+  /**
+   * GetEmbarkPosition(embarker_x, embarker_z, embarker_min_dist): the point half a unit inside the rim on the line from
+   * the centre to the embarker. Positions are world units; `embarker_min_dist` and the radius are DST units, scaled by
+   * `unitScale`.
+   */
+  GetEmbarkPosition(
+    embarker_x: number,
+    embarker_z: number,
+    unitScale: number,
+    embarker_min_dist?: number,
+  ): { x: number; z: number } {
+    const embarkable_radius = (this.platform_radius - EMBARK_DISTANCE_FROM_EDGE - (embarker_min_dist ?? 0)) * unitScale;
+    const { x: embarkable_x, z: embarkable_z } = this.inst.getPosition();
+    // VecUtil_Normalize
+    const dx = embarker_x - embarkable_x;
+    const dz = embarker_z - embarkable_z;
+    const length = Math.hypot(dx, dz);
+    const embark_x = length > 0 ? dx / length : 0;
+    const embark_z = length > 0 ? dz / length : 0;
+    return { x: embarkable_x + embark_x * embarkable_radius, z: embarkable_z + embark_z * embarkable_radius };
   }
 
   GetUID(): number {

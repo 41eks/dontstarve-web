@@ -6,7 +6,11 @@ import type { WilsonAction } from '@dontstarve-web/stategraphs/SGwilson';
 import { ItemEntity } from '../../inventory/src/entity';
 import { LocoMotorPath, type LocoMotorPathfinder, type PathCaps } from '../../componets/src/locomotor';
 import type { GroundCreep, GroundCreepEntityInst } from '../../componets/src/groundcreep';
+import type { Embarker } from '../../componets/src/embarker';
+import { FRAMES } from '../../stategraphs/src/stategraph';
 import { TILE_SIZE, WORLD_SCALE } from './tile';
+import type { EntityQuery, PrefabInstance } from './prefabInstance';
+import { GetNearestPlatformInDirection, GetPlatformAtPoint, type PlatformEntity } from './walkablePlatformMap';
 
 const OBSTACLE_CELL = 4;
 const obstacleCell = (x: number, z: number) => Math.floor(x / OBSTACLE_CELL) * 0x10000 + Math.floor(z / OBSTACLE_CELL);
@@ -79,6 +83,8 @@ export interface LocomotorOptions {
   pathcaps?: PathCaps;
   /** Ground-contact passability (land vs. ocean); blocked motion slides along the shore. */
   isPassable?: (x: number, z: number) => boolean;
+  /** Map:IsPassableAtPoint for a destination, which a walkable platform makes passable; defaults to `isPassable`. */
+  isDestinationPassable?: (x: number, z: number) => boolean;
   /** Leading-edge distance ahead of the body centre that must stay passable. */
   footprintRadius?: number;
   /** inst:GetPhysicsRadius(0) for GoToEntity's arrive distance; defaults to the footprint radius. */
@@ -114,6 +120,33 @@ export interface CreepActivateData {
   readonly spawners: readonly GroundCreepEntityInst[];
 }
 
+/** TUNING.DEFAULT_LOCOMOTOR_HOP_DISTANCE, in DST units. */
+const DEFAULT_LOCOMOTOR_HOP_DISTANCE = 6;
+/** TUNING.PLATFORM_HOP_DELAY_TICKS, counted in FRAMES. */
+const PLATFORM_HOP_DELAY_TICKS = 8;
+/** locomotor.lua PLATFORM_SCAN_STEP_SIZE and PLATFORM_SCAN_LANDING_RANGE, in DST units. */
+const PLATFORM_SCAN_STEP_SIZE = 0.5;
+const PLATFORM_SCAN_LANDING_RANGE = 1;
+/** locomotor.lua IsAtEdge's edge_range, in DST units. */
+const EDGE_RANGE = 0.25;
+/** locomotor.lua INVALID_PLATFORM_ID: last_platform_visited matching no platform, nor the ground. */
+const INVALID_PLATFORM_ID = Symbol('INVALID PLATFORM');
+const WALL_TAGS = ['wall'] as const;
+
+/** What locomotor.lua's platform hopping reaches on its inst. */
+export interface PlatformHopInst {
+  readonly TheSim: EntityQuery;
+  GetCurrentPlatform(): PlatformEntity | undefined;
+  readonly components: { readonly embarker?: Embarker };
+  readonly sg?: { hasStateTag(tag: string): boolean };
+  PushEvent(name: 'onhop'): void;
+}
+
+/** TheWorld.Map's ground test the hop scan reads, at world-unit points. */
+export interface PlatformHopMap {
+  IsVisualGroundAtPoint(x: number, z: number): boolean;
+}
+
 /** locomotor.lua's default slowmultiplier, the ground speed on creep. */
 const CREEP_SLOW_MULTIPLIER = 0.6;
 
@@ -136,6 +169,7 @@ export class Locomotor {
   private readonly arriveDistance: number;
   private readonly pathing?: LocoMotorPath;
   private readonly isPassable?: LocomotorOptions['isPassable'];
+  private readonly isDestinationPassable?: LocomotorOptions['isPassable'];
   private readonly footprintRadius: number;
   private readonly physicsRadius: number;
   private pending?: PendingAction;
@@ -144,6 +178,28 @@ export class Locomotor {
   private runningInDirection = false;
   private readonly runDirection = new THREE.Vector3();
   private readonly direction = new THREE.Vector3();
+  /** SetAllowPlatformHopping. */
+  allow_platform_hopping?: boolean;
+  hop_distance = DEFAULT_LOCOMOTOR_HOP_DISTANCE;
+  hop_distance_fn?: (speed_mult: number) => number;
+  /** Set by StartHopping until the embarker lands or cancels (FinishHopping); OnUpdate does nothing meanwhile. */
+  hopping = false;
+  time_before_next_hop_is_allowed = 0;
+  private last_platform_visited: PlatformEntity | undefined | typeof INVALID_PLATFORM_ID = INVALID_PLATFORM_ID;
+  /** EnableHopDelay: the pending hop's platforms and the game time its delay started and was last pushed. */
+  private hop_delay?: {
+    toplatform?: PlatformEntity;
+    fromplatform?: PlatformEntity;
+    starttime: number;
+    lasttime: number;
+  };
+  /** GetTime() for the hop delay: the sum of update dts. */
+  private time = 0;
+  private hop?: {
+    readonly inst: PlatformHopInst;
+    readonly map: PlatformHopMap;
+    readonly getSpeedMultiplier: () => number;
+  };
 
   constructor(body: LocomotorBody, options: LocomotorOptions = {}) {
     this.body = body;
@@ -153,6 +209,7 @@ export class Locomotor {
     }
     this.pathing = options.pathfinder && new LocoMotorPath(options.pathfinder, options.pathcaps, ARRIVE_STEP);
     this.isPassable = options.isPassable;
+    this.isDestinationPassable = options.isDestinationPassable ?? options.isPassable;
     this.footprintRadius = options.footprintRadius ?? 0;
     this.physicsRadius = options.physicsRadius ?? this.footprintRadius;
   }
@@ -277,7 +334,10 @@ export class Locomotor {
   goToPoint(target: THREE.Vector3): boolean {
     this.StopRunningInDirection();
     this.failPending();
-    if (![target.x, target.y, target.z].every(Number.isFinite) || this.isPassable?.(target.x, target.z) === false) {
+    if (
+      ![target.x, target.y, target.z].every(Number.isFinite) ||
+      this.isDestinationPassable?.(target.x, target.z) === false
+    ) {
       this.halt();
       return false;
     }
@@ -301,13 +361,289 @@ export class Locomotor {
   }
 
   private failPending(): void {
+    this.ResetLastPlatformVisited();
     const pending = this.pending;
     this.pending = undefined;
     pending?.action.fail();
   }
 
   /** A supplied manual direction cancels automatic travel, even when opposite keys cancel out. */
-  /** TheWorld.GroundCreep and the inst it walks, which UpdateGroundSpeedMultiplier reads; returns the unbind. */
+  /** The inst and map platform hopping reads, with locomotor:GetSpeedMultiplier; returns the unbind. */
+  BindPlatformHopping(inst: PlatformHopInst, map: PlatformHopMap, getSpeedMultiplier: () => number): () => void {
+    const hop = { inst, map, getSpeedMultiplier };
+    this.hop = hop;
+    return () => {
+      if (this.hop === hop) {
+        this.hop = undefined;
+      }
+    };
+  }
+
+  SetAllowPlatformHopping(enabled: boolean): void {
+    this.allow_platform_hopping = enabled;
+    if (enabled) {
+      this.last_platform_visited = INVALID_PLATFORM_ID;
+    }
+  }
+
+  EnableHopDelay(enable: boolean): void {
+    if (!enable) {
+      this.hop_delay = undefined;
+    } else {
+      this.hop_delay ??= { starttime: -1, lasttime: -1 };
+    }
+  }
+
+  GetSpeedMultiplier(): number {
+    return this.hop?.getSpeedMultiplier() ?? this.groundspeedmultiplier;
+  }
+
+  GetHopDistance(speed_mult?: number): number {
+    return this.hop_distance_fn !== undefined ? this.hop_distance_fn(speed_mult ?? 1) : this.hop_distance;
+  }
+
+  /** SetBufferedAction's reset: a new destination, action or direct walk may hop back to the last platform. */
+  private ResetLastPlatformVisited(): void {
+    if (this.allow_platform_hopping) {
+      this.last_platform_visited = INVALID_PLATFORM_ID;
+    }
+  }
+
+  FinishHopping(): void {
+    this.hopping = false;
+    // reserved_platform: no platform here reserves itself (TryToReservePlatform).
+  }
+
+  private IsValidDestinationPlatform(my_platform: PlatformEntity | undefined, dest_platform: PlatformEntity): boolean {
+    if (dest_platform === my_platform) {
+      return true;
+    }
+    // player_only lets the player on; no_mounts needs a rider, which is not ported.
+    return !dest_platform.components.walkableplatform.IsFull();
+  }
+
+  private CheckEdge(
+    hop: NonNullable<Locomotor['hop']>,
+    my_platform: PlatformEntity | undefined,
+    my_x: number,
+    my_z: number,
+    dir_x: number,
+    dir_z: number,
+    radius: number,
+  ): boolean {
+    const pt_x = my_x + dir_x * radius;
+    const pt_z = my_z + dir_z * radius;
+    const platform = GetPlatformAtPoint(hop.inst.TheSim, pt_x, pt_z);
+    const is_water = !hop.map.IsVisualGroundAtPoint(pt_x, pt_z);
+    return (is_water && platform === undefined) || platform !== my_platform;
+  }
+
+  /** IsAtEdge: water or another platform at the body's rim, or a quarter unit inside or outside it. */
+  private IsAtEdge(
+    hop: NonNullable<Locomotor['hop']>,
+    my_platform: PlatformEntity | undefined,
+    my_x: number,
+    my_z: number,
+    dir_x: number,
+    dir_z: number,
+  ): boolean {
+    const radius = this.physicsRadius;
+    const edge_range = EDGE_RANGE * WORLD_SCALE;
+    return (
+      this.CheckEdge(hop, my_platform, my_x, my_z, dir_x, dir_z, radius) ||
+      this.CheckEdge(hop, my_platform, my_x, my_z, dir_x, dir_z, radius - edge_range) ||
+      this.CheckEdge(hop, my_platform, my_x, my_z, dir_x, dir_z, radius + edge_range)
+    );
+  }
+
+  /**
+   * ScanForPlatformInDir_Internal, not from floating: steps out from the walker for the first point off its platform
+   * that is ground or another platform; the first such point is passed over and the second is the hop. A visible wall
+   * with active physics on the ground stops the scan, and the hop delay holds a hop the walker keeps pushing towards.
+   */
+  private ScanForPlatformInDir(
+    hop: NonNullable<Locomotor['hop']>,
+    my_platform: PlatformEntity | undefined,
+    my_x: number,
+    my_z: number,
+    dir_x: number,
+    dir_z: number,
+    steps: number,
+  ): { x: number; z: number; platform?: PlatformEntity } | undefined {
+    if (!this.IsAtEdge(hop, my_platform, my_x, my_z, dir_x, dir_z)) {
+      return undefined;
+    }
+    const { inst, map } = hop;
+    const step_size = PLATFORM_SCAN_STEP_SIZE * WORLD_SCALE;
+    let is_first_hop_point = true;
+    for (let i = 1; i <= steps; i++) {
+      const pt_x = my_x + dir_x * i * step_size;
+      const pt_z = my_z + dir_z * i * step_size;
+      let platform = GetPlatformAtPoint(inst.TheSim, pt_x, pt_z);
+      if (platform && !this.IsValidDestinationPlatform(my_platform, platform)) {
+        platform = undefined;
+      }
+      // prevent jumping back onto the same platform because if you click an action and land near the edge of a
+      // platform you would sometimes turn around and jump right back
+      if (this.last_platform_visited === platform) {
+        continue;
+      }
+      const is_water = !map.IsVisualGroundAtPoint(pt_x, pt_z);
+      if (!is_water) {
+        // search for nearby walls and fences with active physics.
+        const center = new THREE.Vector3(
+          Math.floor(pt_x / WORLD_SCALE) * WORLD_SCALE,
+          0,
+          Math.floor(pt_z / WORLD_SCALE) * WORLD_SCALE,
+        );
+        const blocked = inst.TheSim.FindEntities(center, 1 * WORLD_SCALE, WALL_TAGS).some(
+          (v: PrefabInstance) =>
+            v !== (inst as unknown) &&
+            v.IsVisible() &&
+            // A placer is never a world entity here.
+            v.parent === undefined &&
+            v.physics.IsActive(),
+        );
+        if (blocked) {
+          return undefined;
+        }
+      }
+      if (platform !== my_platform && (platform !== undefined || !is_water)) {
+        if (this.hop_delay && !this.destination && !this.HopDelayPassed(my_platform, platform)) {
+          return undefined;
+        }
+        if (is_first_hop_point) {
+          is_first_hop_point = false;
+        } else {
+          return { x: pt_x, z: pt_z, platform };
+        }
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * The hop delay: PLATFORM_HOP_DELAY_TICKS of pushing towards the same hop, restarted when the platforms change or a
+   * tick passes without the push. A hop between two platforms (boat bridges) has no delay when both are still;
+   * boats do not move in this port, and from the ground (no platform) the delay always applies.
+   */
+  private HopDelayPassed(my_platform: PlatformEntity | undefined, platform: PlatformEntity | undefined): boolean {
+    const hop_delay = this.hop_delay!;
+    if (my_platform !== undefined && platform !== undefined) {
+      return true;
+    }
+    const now = this.time;
+    if (
+      platform !== hop_delay.toplatform ||
+      my_platform !== hop_delay.fromplatform ||
+      now > hop_delay.lasttime + 1.5 * FRAMES
+    ) {
+      hop_delay.toplatform = platform;
+      hop_delay.fromplatform = my_platform;
+      hop_delay.starttime = now;
+    }
+    hop_delay.lasttime = now;
+    return now - hop_delay.starttime >= PLATFORM_HOP_DELAY_TICKS * FRAMES;
+  }
+
+  /** ScanForPlatform: towards the target, as far as hop_distance or the target plus the landing range. */
+  private ScanForPlatform(
+    hop: NonNullable<Locomotor['hop']>,
+    my_platform: PlatformEntity | undefined,
+    target_x: number,
+    target_z: number,
+    hop_distance: number,
+  ): { x: number; z: number; platform?: PlatformEntity } | undefined {
+    const { x: my_x, z: my_z } = this.body.position;
+    let dir_x = target_x - my_x;
+    let dir_z = target_z - my_z;
+    const dir_length = Math.hypot(dir_x, dir_z);
+    dir_x /= dir_length;
+    dir_z /= dir_length;
+    const step_count =
+      Math.min(dir_length / WORLD_SCALE + PLATFORM_SCAN_LANDING_RANGE, hop_distance) / PLATFORM_SCAN_STEP_SIZE;
+    // TestForBlocked is commented out in the source.
+    return this.ScanForPlatformInDir(hop, my_platform, my_x, my_z, dir_x, dir_z, step_count);
+  }
+
+  /** StartHopping: the embarker heads for the platform's rim or the landing point, and the stategraph hops. */
+  private StartHopping(inst: PlatformHopInst, x: number, z: number, target_platform: PlatformEntity | undefined): void {
+    const embarker = inst.components.embarker;
+    if (embarker !== undefined) {
+      if (target_platform !== undefined) {
+        embarker.SetEmbarkable(target_platform);
+      } else {
+        embarker.SetDisembarkPos(x, z);
+      }
+      if (!inst.sg?.hasStateTag('jumping')) {
+        inst.PushEvent('onhop');
+      }
+    }
+    this.hopping = true;
+    // Don't allow the player to hop for another ~200ms.
+    this.time_before_next_hop_is_allowed = 0.2;
+  }
+
+  /**
+   * OnUpdate's platform hop while the motor runs along `forward_x, forward_z`: the walker hops off its platform (or the
+   * ground) at the edge onto the platform or ground ahead. Players find the platform with
+   * GetNearestPlatformInDirection; a destination on the walker's own platform never hops. True when a hop started.
+   */
+  private UpdatePlatformHop(forward_x: number, forward_z: number): boolean {
+    const hop = this.hop;
+    // The bufferedaction's disable_platform_hopping belongs to ocean fishing, WATER_TOSS and CAST_NET, none ported.
+    if (!hop || !this.allow_platform_hopping) {
+      return false;
+    }
+    const { x: mypos_x, z: mypos_z } = this.body.position;
+    let hop_distance = this.GetHopDistance(this.GetSpeedMultiplier());
+    const my_platform = hop.inst.GetCurrentPlatform();
+    const max_hop_distance = my_platform?.components.walkableplatform.max_hop_distance;
+    if (max_hop_distance !== undefined) {
+      hop_distance = Math.min(hop_distance, max_hop_distance);
+    }
+
+    let other_platform: PlatformEntity | undefined;
+    let destpos_x: number | undefined;
+    let destpos_z: number | undefined;
+    const dest = this.destination;
+    if (dest && my_platform === GetPlatformAtPoint(hop.inst.TheSim, dest.x, dest.z)) {
+      destpos_x = dest.x;
+      destpos_z = dest.z;
+      other_platform = my_platform;
+    }
+    if (other_platform === undefined) {
+      const nearest = GetNearestPlatformInDirection(
+        hop.inst.TheSim,
+        mypos_x,
+        mypos_z,
+        forward_x,
+        forward_z,
+        hop_distance,
+      );
+      if (nearest && this.IsValidDestinationPlatform(my_platform, nearest.platform)) {
+        other_platform = nearest.platform;
+        destpos_x = nearest.x;
+        destpos_z = nearest.z;
+      } else {
+        other_platform = undefined;
+        destpos_x = forward_x * hop_distance * WORLD_SCALE + mypos_x;
+        destpos_z = forward_z * hop_distance * WORLD_SCALE + mypos_z;
+      }
+    }
+
+    if (my_platform === other_platform || this.time_before_next_hop_is_allowed > 0) {
+      return false;
+    }
+    const found = this.ScanForPlatform(hop, my_platform, destpos_x!, destpos_z!, hop_distance);
+    if (!found) {
+      return false;
+    }
+    this.last_platform_visited = my_platform;
+    this.StartHopping(hop.inst, found.x, found.z, found.platform);
+    return true;
+  }
+
   BindGroundCreep(
     world: Pick<GroundCreep, 'OnCreep' | 'GetTriggeredCreepSpawners'>,
     inst: LocomotorCreepInst,
@@ -373,6 +709,13 @@ export class Locomotor {
   }
 
   update(speed: number, dt: number, manualDirection?: THREE.Vector3): void {
+    if (this.hopping) {
+      return;
+    }
+    if (Number.isFinite(dt) && dt > 0) {
+      this.time += dt;
+      this.time_before_next_hop_is_allowed = Math.max(this.time_before_next_hop_is_allowed - dt, 0);
+    }
     this.updateGroundSpeed();
     if (!Number.isFinite(speed) || speed <= 0 || !Number.isFinite(dt) || dt < 0) {
       this.stop();
@@ -424,6 +767,12 @@ export class Locomotor {
       // Slow the last step so it cannot overshoot the point.
       speed = Math.min(speed, distance / Math.max(dt, 1 / 60));
       this.direction.divideScalar(distance);
+    }
+    // OnUpdate's hop while the motor runs, before the shore stops the body.
+    if (speed > 0 && this.UpdatePlatformHop(this.direction.x, this.direction.z)) {
+      this.body.velocity.x = 0;
+      this.body.velocity.z = 0;
+      return;
     }
     let vx = this.direction.x * speed;
     let vz = this.direction.z * speed;

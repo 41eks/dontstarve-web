@@ -36,6 +36,7 @@
     "./ocean_waves": "./src/ocean_waves.ts",
     "./razor": "./src/razor.ts",
     "./player_common": "./src/player_common.ts",
+    "./walkablePlatformMap": "./src/walkablePlatformMap.ts",
     "./pitchfork": "./src/pitchfork.ts",
     "./turfMap": "./src/turfMap.ts",
     "./topology": "./src/topology.ts",

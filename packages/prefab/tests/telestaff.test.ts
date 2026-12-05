@@ -1,4 +1,5 @@
 import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
+import { Locomotor } from '../src/locomotor';
 import type { WorldEvents } from '../src/worldContext';
 import { EventEmitter } from '../../signals/src/EventEmitter';
 import * as THREE from 'three';
@@ -216,13 +217,14 @@ it('teleports the player prefab itself when the equipped staff is cast on it', a
   );
   const s = fixture();
   // The player built by player_common's fn, which adds the locomotor component before its stategraph.
-  const { instance: player } = await createPlayerPrefab('/dst/data/anim', new CANNON.World());
+  const { instance: player, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World());
   try {
     const scheduler = new GameTimeScheduler();
     player.BindScheduler(scheduler);
     player.ScreenFade = vi.fn();
     player.SnapCamera = vi.fn();
-    const sceneLocomotor = { stop: vi.fn() };
+    const sceneLocomotor = new Locomotor(body);
+    vi.spyOn(sceneLocomotor, 'stop');
     player.locomotor = sceneLocomotor;
     expect(player.components.locomotor).toBeInstanceOf(LocoMotor);
     expect(player.hasTag('locomotor')).toBe(true);

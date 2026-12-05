@@ -43,6 +43,8 @@ EVENTS_BY_PREFAB = {
         (*(f'common/together/boat/{event}' for event in ('creak', 'damage', 'sink', 'place')),
          'common/together/water/splash/large'),
     ),),
+    # SGwilson.lua's hop states: hop_loop's jump and hop_land_sound.
+    'boathop': (('turnoftides', ('common/together/boat/jump', 'common/together/boat/jump_on')),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
 }

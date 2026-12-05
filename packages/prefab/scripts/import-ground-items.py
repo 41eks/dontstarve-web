@@ -299,6 +299,8 @@ def main():
     add('dug_trap_starfish', 'star_trap', 'star_trap', 'inactive', 'trap_starfish', loop=True)
     # boat.lua common_item_fn_pre: the boat kit; boat_item.ts adds its deployable.
     add('boat_item', 'seafarer_boat', 'seafarer_boat', 'IDLE', 'boat')
+    # player_common.lua: SGwilson's hop states onto and off the boat play player_boat_jump's clips.
+    assets.add('anim/player_boat_jump.zip')
     assets.add('anim/mole_move_fx.zip')
 
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.

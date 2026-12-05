@@ -1695,6 +1695,32 @@
       "frames": 100
     }
   ],
+  "player_boat_jump.zip": [
+    {
+      "name": "dd",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 5
+    },
+    {
+      "name": "boat_jump_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "boat_jump_loop",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "boat_jump_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 15
+    }
+  ],
   "player_emotesxl.zip": [
     {
       "name": "wilson",

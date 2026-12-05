@@ -31,6 +31,7 @@ import {
   type SpriteSource,
   type SpriteSourceJson,
 } from '@dontstarve-web/display';
+import { GetPlatformAtPoint, type PlatformEntity } from './walkablePlatformMap';
 import { bindPhysics, type PhysicsBinding } from '../../componets/src/physicsBinding';
 import { PhysicsState } from '../../componets/src/physicsState';
 import type { TileTracker } from '../../componets/src/tileManager';
@@ -1038,6 +1039,21 @@ export class PrefabInstance<
   }
   BindSim(sim: EntityQuery): void {
     this.sim = sim;
+  }
+
+  /**
+   * EntityScript:GetCurrentPlatform: the parent's platform, else the entity's own. The engine's platform followers are
+   * not ported, so the entity's own is the walkable platform covering its position, none while it has the
+   * ignorewalkableplatforms tag (a hop in the air).
+   */
+  GetCurrentPlatform(): PlatformEntity | undefined {
+    if (this.parent instanceof PrefabInstance) {
+      return this.parent.GetCurrentPlatform();
+    }
+    if (this.hasTag('ignorewalkableplatforms')) {
+      return undefined;
+    }
+    return GetPlatformAtPoint(this.TheSim, this.position.x, this.position.z);
   }
 
   private taskScheduler(): TaskScheduler {

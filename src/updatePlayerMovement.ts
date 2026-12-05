@@ -59,7 +59,15 @@ export function updateMovement(
     const stateControlledMovement = slipping || sg.isSleeping || sg.hasStateTag('shell');
     sg.onMovementInput(interrupting, wantsToMoveForward);
     const acting = stateControlledMovement || sg.blocksMovement;
-    if (acting) {
+    // locomotor.lua OnUpdate returns while hopping, keeping the destination; the hop states' embarker drives the
+    // motor, and Physics:Stop (no motor) holds the body still until the player lands.
+    const hopping = locomotor.hopping || sg.hasStateTag('boathopping');
+    if (hopping) {
+      if (instance.motorSpeed === undefined) {
+        playerBody.velocity.x = 0;
+        playerBody.velocity.z = 0;
+      }
+    } else if (acting) {
       locomotor.stop();
     }
     // Match world.step's substep budget when limiting the final travel step.
@@ -69,7 +77,9 @@ export function updateMovement(
 
     // Physics:GetMotorSpeed is the commanded speed; contact friction lowers the body's measured velocity.
     const commanded =
-      !acting && (locomotor.WantsToMoveForward() || (!locomotor.hasRunDirection && manual && direction.lengthSq() > 0));
+      !acting &&
+      !hopping &&
+      (locomotor.WantsToMoveForward() || (!locomotor.hasRunDirection && manual && direction.lengthSq() > 0));
     // SG Physics:SetMotorVel: slide along the heading at the state's speed. Another state's motor (the jumpin states)
     // drives the player along its facing, which the state set with ForceFacePoint.
     const motorSpeed = instance.motorSpeed;
@@ -86,7 +96,7 @@ export function updateMovement(
     if (!instance.sprite.sprite.value.billboard && direction.lengthSq() > 0) {
       player.lookAt(target.copy(player.position).add(direction));
     }
-    if (!acting && !instance.sg.isGhost && input.isPressed('Space') && playerBody.canJump) {
+    if (!acting && !hopping && !instance.sg.isGhost && input.isPressed('Space') && playerBody.canJump) {
       playerBody.velocity.y = JUMP_VELOCITY;
       playerBody.canJump = false;
     }

@@ -1,4 +1,5 @@
 // src/main.ts
+import { IsPassableAtPoint } from '@dontstarve-web/prefab/walkablePlatformMap';
 import './style.css';
 import {
   INVENTORY_RECIPES,
@@ -189,7 +190,8 @@ try {
     body: playerBody,
     physics: playerPhysics,
     fx: worldFx,
-    isPassableAtPoint: position => turfMap.isPassableAtPoint(position),
+    isPassableAtPoint: position =>
+      IsPassableAtPoint(playerInstance.TheSim, (x, z) => turfMap.isPassableAtPoint({ x, z }), position.x, position.z),
     saved: initialSave.players.local.wortox,
     resetMinimapOffset: () => gameUi.minimap.setView({ x: player.position.x, z: player.position.z }),
     snapCamera: () => followCamera.snap(),
@@ -221,7 +223,13 @@ playerInstance.deathHost = {
     inventory.DropEverything();
   },
   // TheWorld.Map:IsPassableAtPoint: neither open ocean nor the void.
-  isPassableAtPoint: () => turfMap.isPassableAtPoint(player.position),
+  isPassableAtPoint: () =>
+    IsPassableAtPoint(
+      playerInstance.TheSim,
+      (x, z) => turfMap.isPassableAtPoint({ x, z }),
+      player.position.x,
+      player.position.z,
+    ),
 };
 // player_common.lua OnSetOwner: PlayerActionFilter at the bottom of the stack (ACTION_FILTER_PRIORITIES.default);
 // the ghost's filter is pushed above it while dead.
