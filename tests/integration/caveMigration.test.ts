@@ -21,6 +21,9 @@ import {
   type PlayerMigration,
 } from '../../src/migration';
 import { testPlayer } from '../fixtures/testPlayer';
+import { loadInitialSave } from '../../src/save/loadSave';
+import { storeMigratedPlayer } from '../../src/save/migration';
+import { savePlayer } from '../../src/save/serialize';
 
 vi.mock('../../packages/prefab/src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -171,4 +174,55 @@ it('returns a player through a cave exit to its surface entrance, opening a seal
     caves.dispose();
     master.dispose();
   }
+});
+
+/** A tab's sessionStorage. */
+function memoryStorage(): Storage {
+  const items = new Map<string, string>();
+  return {
+    get length() {
+      return items.size;
+    },
+    clear: () => items.clear(),
+    getItem: key => items.get(key) ?? null,
+    key: index => [...items.keys()][index] ?? null,
+    removeItem: key => void items.delete(key),
+    setItem: (key, value) => void items.set(key, String(value)),
+  };
+}
+
+it("carries the player's inventory, builds and stats to the destination shard", async () => {
+  const master = await loadInitialSave('?save=Cluster_1/Master.json', '/');
+  const caves = await loadInitialSave('?save=Cluster_1/Caves.json', '/');
+  // The surface player as it walks into entrance 4: a revived ghost with lowered stats and the surface inventory.
+  const leaving = savePlayer(
+    { ...master.players.local, ghost: true },
+    {
+      playerTransform: { position: [10, 0, 20], rotationY: 0 },
+      inventory: { inventory: master.players.local.inventory, bufferedBuilds: [{ recipeId: 'campfire' }] },
+      playerStats: { health: 42, hunger: 75.5, sanity: 120, penalty: 0.25 },
+      playerGhost: false,
+    },
+  );
+  expect(leaving.ghost).toBeUndefined();
+  expect(leaving.inventory).not.toEqual(caves.players.local.inventory);
+
+  const storage = memoryStorage();
+  storeMigratedPlayer(storage, { worldid: 'Master', portalid: 4 }, leaving);
+  const search = '?save=Cluster_1%2FCaves.json&migrationWorld=Master&migrationPortal=4';
+  const arrived = await loadInitialSave(search, '/', storage);
+  expect(arrived.world.shardId).toBe(caves.world.shardId);
+  expect(arrived.players.local).toEqual({
+    ...leaving,
+    shardId: caves.players.local.shardId,
+    // The cave's saved position stands until its matching exit places the player.
+    transform: caves.players.local.transform,
+  });
+  // Taken once: reloading the cave afterwards loads its own Session player.
+  expect(storage.length).toBe(0);
+  expect((await loadInitialSave(search, '/', storage)).players.local).toEqual(caves.players.local);
+
+  // A record left by another migration is not applied.
+  storeMigratedPlayer(storage, { worldid: 'Master', portalid: 5 }, leaving);
+  expect((await loadInitialSave(search, '/', storage)).players.local).toEqual(caves.players.local);
 });

@@ -20,6 +20,28 @@ export interface RuntimeSaveState {
   moon?: SaveDocument['world']['systems']['moon'];
 }
 
+/** The player's part of the runtime state. */
+export type PlayerSaveState = Pick<
+  RuntimeSaveState,
+  'playerTransform' | 'inventory' | 'playerStats' | 'playerGhost' | 'playerWortox'
+>;
+
+/** The player's save record: the loaded record's identity with the current position, stats, inventory and builds. */
+export function savePlayer(base: SavedPlayer, state: PlayerSaveState): SavedPlayer {
+  // is_ghost follows the current state: a player loaded as a ghost and since revived saves alive.
+  const identity = structuredClone(base);
+  delete identity.ghost;
+  return {
+    ...identity,
+    transform: structuredClone(state.playerTransform),
+    ...(state.playerStats === undefined ? {} : { stats: { ...state.playerStats } }),
+    ...(state.playerGhost ? { ghost: true as const } : {}),
+    ...(state.playerWortox === undefined ? {} : { wortox: { ...state.playerWortox } }),
+    inventory: structuredClone(state.inventory.inventory),
+    builder: { bufferedBuilds: state.inventory.bufferedBuilds.map(build => ({ ...build })) },
+  };
+}
+
 /** Captures current domain state; the loaded document supplies only world/session metadata. */
 export function serializeSave(
   template: SaveDocument,
@@ -52,17 +74,7 @@ export function serializeSave(
         ...(state.tiles === undefined ? {} : { tiles: structuredClone(state.tiles) }),
       },
     },
-    players: {
-      local: {
-        ...structuredClone(template.players.local),
-        transform: structuredClone(state.playerTransform),
-        ...(state.playerStats === undefined ? {} : { stats: { ...state.playerStats } }),
-        ...(state.playerGhost ? { ghost: true as const } : {}),
-        ...(state.playerWortox === undefined ? {} : { wortox: { ...state.playerWortox } }),
-        inventory: structuredClone(state.inventory.inventory),
-        builder: { bufferedBuilds: state.inventory.bufferedBuilds.map(build => ({ ...build })) },
-      },
-    },
+    players: { local: savePlayer(template.players.local, state) },
   };
   // Ensure every download can be read by the same startup deserializer.
   const validated = deserializeSave(JSON.stringify(document), catalog);

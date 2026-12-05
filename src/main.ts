@@ -39,7 +39,7 @@ import { serializeSave } from './save/serialize';
 import { downloadClusterSave } from './save/download';
 import { inventoryReceiveEffect } from './inventoryReceive';
 import { createInventorySlotItem } from './inventorySlotItem';
-import { playerStats, playerGhostMode, getPlayerStats, setPlayerSanityPercent } from './playerStats';
+import { playerStats, playerGhostMode, setPlayerSanityPercent } from './playerStats';
 import { loadAnimationArchive } from '@dontstarve-web/animation/animationAssets';
 import { createEffect, createRenderEffect, untrack, watchSignal } from '@dontstarve-web/signals';
 import { loadSavedInventory } from './save/inventoryState';
@@ -288,18 +288,7 @@ let pendingSave = Promise.resolve();
 function saveGame(): Promise<void> {
   const save = pendingSave.then(() =>
     gameUi.savingIndicator.whileSaving(async () => {
-      const json = serializeSave(
-        initialSave,
-        {
-          ...getSaveState(),
-          playerWortox: playerInstance.wortox?.OnSave(),
-          inventory: inventory.exportSaved(),
-          playerStats: getPlayerStats(),
-          playerGhost: playerGhostMode.value,
-        },
-        SAVE_CATALOG,
-        lastSavedSnapshotId,
-      );
+      const json = serializeSave(initialSave, getSaveState(), SAVE_CATALOG, lastSavedSnapshotId);
       lastSavedSnapshotId = (await downloadClusterSave(json, initialSave.world.prefab)).snapshot.id;
     }),
   );

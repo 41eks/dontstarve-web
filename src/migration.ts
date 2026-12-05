@@ -3,38 +3,9 @@ import { FindValidPositionByFan } from '../packages/brains/src/simutil';
 import type { WorldMigrator } from '../packages/componets/src/worldmigrator';
 import { PrefabInstance } from '../packages/prefab/src/prefabInstance';
 import { WORLD_SCALE } from '../packages/prefab/src/tile';
+import type { PlayerMigration } from './save/migration';
 
-/** player.migration: the shard the player left and the portal it went through. */
-export interface PlayerMigration {
-  readonly worldid: string;
-  readonly portalid: number;
-}
-
-const WORLD_PARAM = 'migrationWorld';
-const PORTAL_PARAM = 'migrationPortal';
-
-/** The reloaded page's query carries player.migration to the destination shard. */
-export function withMigration(search: string, migration: PlayerMigration | undefined): string {
-  const params = new URLSearchParams(search);
-  params.delete(WORLD_PARAM);
-  params.delete(PORTAL_PARAM);
-  if (migration) {
-    params.set(WORLD_PARAM, migration.worldid);
-    params.set(PORTAL_PARAM, String(migration.portalid));
-  }
-  const query = params.toString();
-  return query ? `?${query}` : '';
-}
-
-export function readMigration(search: string): PlayerMigration | undefined {
-  const params = new URLSearchParams(search);
-  const worldid = params.get(WORLD_PARAM),
-    portal = params.get(PORTAL_PARAM);
-  if (worldid === null || portal === null || !/^[0-9]+$/.test(portal)) {
-    return undefined;
-  }
-  return { worldid, portalid: Number(portal) };
-}
+export { readMigration, withMigration, type PlayerMigration } from './save/migration';
 
 /** A registered ShardPortals entry that the arrival can stand beside. */
 type Portal = PrefabInstance & { readonly components: { readonly worldmigrator: WorldMigrator } };

@@ -24,7 +24,7 @@ import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
 import { createGroundCreep, groundCreepDeclaration } from './groundCreep';
 import { WORLD_SCALE } from '../packages/prefab/src/standardcomponents';
 import type { WorldEvents } from '@dontstarve-web/prefab/worldContext';
-import { playerStats } from './playerStats';
+import { getPlayerStats, playerGhostMode, playerStats } from './playerStats';
 import type { EntityRegistry } from './entityRegistry';
 import { player, playerBody, playerInstance, disposePlayer } from './player';
 import { GetSpeedMultiplier } from '@dontstarve-web/prefab/player_common';
@@ -44,7 +44,8 @@ import {
 import type { ShardLink } from './scenePrefabs/terrain';
 import { CAVES_SHARD } from '@dontstarve-web/prefab/cave_entrance';
 import { MASTER_SHARD } from '@dontstarve-web/prefab/cave_exit';
-import type { RuntimeSaveState } from './save/serialize';
+import { savePlayer, type PlayerSaveState, type RuntimeSaveState } from './save/serialize';
+import { storeMigratedPlayer } from './save/migration';
 import { createWorldClockUpdater } from './worldState';
 import { Locomotor } from '@dontstarve-web/prefab/locomotor';
 import { AddSlipperyFeet, RemoveSlipperyFeet } from '@dontstarve-web/prefab/player_common';
@@ -206,6 +207,14 @@ export async function startScene(
     );
     const isCave = initialSave.world.prefab === 'cave';
     const shardLink = createShardLink(isCave ? CAVES_SHARD : MASTER_SHARD, (shard, migration) => {
+      // SerializeUserSession: the player's record travels with it; the shard it leaves is not saved.
+      if (migration) {
+        storeMigratedPlayer(
+          window.sessionStorage,
+          migration,
+          savePlayer(initialSave.players.local, getPlayerSaveState()),
+        );
+      }
       window.location.search = withMigration(shardSaveSearch(window.location.search, shard), migration);
     });
     const services: ScenePrefabServices = {
@@ -312,7 +321,18 @@ export async function startScene(
   middleTasks.push(updateBeforePhysics);
   backTasks.push(clockUpdater.update);
   backTasks.push(updateEntities);
-  const getSaveState = (): Omit<RuntimeSaveState, 'inventory'> => {
+  const getPlayerSaveState = (): PlayerSaveState => ({
+    // Physics may place the foot a fraction below the ground while settling.
+    playerTransform: {
+      position: [player.position.x, Math.max(0, player.position.y), player.position.z],
+      rotationY: 0,
+    },
+    inventory: inventory.exportSaved(),
+    playerStats: getPlayerStats(),
+    playerGhost: playerGhostMode.value,
+    playerWortox: playerInstance.wortox?.OnSave(),
+  });
+  const getSaveState = (): RuntimeSaveState => {
     clockUpdater.flush();
     scheduler.advanceTo(clockUpdater.elapsedSeconds);
     return {
@@ -323,11 +343,7 @@ export async function startScene(
       weather: worldState.weather.OnSave(),
       nightmareclock: worldState.nightmareclock?.OnSave(),
       moon: { mooomphasecycle: worldState.moonPhaseCycle() },
-      // Physics may place the foot a fraction below the ground while settling.
-      playerTransform: {
-        position: [player.position.x, Math.max(0, player.position.y), player.position.z],
-        rotationY: 0,
-      },
+      ...getPlayerSaveState(),
     };
   };
   const stopMovementEvents = bindActionCancellation(
