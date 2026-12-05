@@ -571,6 +571,7 @@
     "watertree_pillar",
     "oceantree",
     "oceantree_pillar",
+    "bullkelp_plant",
     "oceanvine",
     "oceanvine_deco",
     "vault_pillar",
@@ -1086,6 +1087,10 @@
       "imported": 0
     },
     "oceantree_pillar": {
+      "source": 0,
+      "imported": 0
+    },
+    "bullkelp_plant": {
       "source": 0,
       "imported": 0
     },

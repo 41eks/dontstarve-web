@@ -113,7 +113,7 @@ local component_methods = {
     playerprox = { "SetDist", "SetOnPlayerNear", "SetOnPlayerFar", "SetPlayerAliveMode" },
     combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget" },
     teleporter = { "SetEnabled" },
-    pickable = {},
+    pickable = { "SetUp", "Pick" },
     witherable = {},
     growable = { "SetStage", "StartGrowing", "StopGrowing" },
     simplemagicgrower = { "SetLastStage" },
@@ -604,7 +604,7 @@ local function create_entity()
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled" },
         DynamicShadow = { "SetSize" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
-        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetDontRemoveOnSleep", "Teleport", "SetCollides" },
+        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides" },
         SoundEmitter = { "PlaySound" },
         Network = {},
     }
@@ -626,6 +626,10 @@ local function create_entity()
                 methods.PlayAnimation = function(_, ...)
                     record(entity, name, "call", "PlayAnimation", ...)
                     current = (...)
+                end
+                methods.GetCurrentAnimationNumFrames = function()
+                    local frames = scenario.animationFrames and scenario.animationFrames[current]
+                    return (assert(frames, "no frame count for " .. tostring(current)))
                 end
                 methods.IsCurrentAnimation = function(_, clip) return current == clip end
                 methods.GetCurrentAnimationFrame = function() return scenario.currentFrame or 0 end

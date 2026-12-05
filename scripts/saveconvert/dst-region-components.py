@@ -162,7 +162,8 @@ PICKABLE_NAMES = {'picked': 'picked', 'time': 'regrowSeconds', 'paused': 'paused
 PICKABLE_FLAGS = {'picked', 'transplanted', 'paused', 'caninteractwith'}
 
 
-def pickable(fields=(*PICKABLE_NAMES, 'caninteractwith'), *, keep='project', maximum=math.inf, fixed=None):
+def pickable(fields=(*PICKABLE_NAMES, 'caninteractwith'), *, keep='project', maximum=math.inf, fixed=None,
+             keep_interaction=False):
     """Pickable:OnSave. `keep` is 'project' (PickableSaveState names; caninteractwith is its default true), 'source'
     (the table as saved) or None (validated, for a prefab rule that reads it). `fixed` fields have one valid value that
     the prefab constructor restores, so they are not written."""
@@ -183,6 +184,8 @@ def pickable(fields=(*PICKABLE_NAMES, 'caninteractwith'), *, keep='project', max
             context.write('pickable', dict(state))
         elif keep == 'project':
             converted = {PICKABLE_NAMES[key]: state[key] for key in PICKABLE_NAMES if key in state and key not in fixed}
+            if keep_interaction and 'caninteractwith' in state:
+                converted['caninteractwith'] = state['caninteractwith']
             if converted:
                 context.write('pickable', converted)
     return rule

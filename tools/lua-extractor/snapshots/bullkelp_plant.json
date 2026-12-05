@@ -1,0 +1,3244 @@
+{
+  "version": 1,
+  "prefab": "bullkelp_plant",
+  "file": "prefabs/bullkelp_plant.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/bullkelp_plant.lua",
+      "sha256": "76f190c9299966f074013131a91371fdc3dc090c39c1cc3c6d658a6c0bec98cf"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/bullkelp_plant.lua",
+      "name": "onpickedfn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 19,
+      "endLine": 24,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bullkelp_plant.lua",
+      "name": "onregenfn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 26,
+      "endLine": 31,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bullkelp_plant.lua",
+      "name": "makeemptyfn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 33,
+      "endLine": 40,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bullkelp_plant.lua",
+      "name": "CheckBeached",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 42,
+      "endLine": 54,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 59
+        },
+        {
+          "kind": "DoTaskInTime",
+          "line": 120
+        }
+      ]
+    },
+    {
+      "file": "prefabs/bullkelp_plant.lua",
+      "name": "OnCollide",
+      "parameters": [
+        "inst",
+        "other"
+      ],
+      "startLine": 56,
+      "endLine": 61,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bullkelp_plant.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 63,
+      "endLine": 123,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 150
+        }
+      ]
+    },
+    {
+      "file": "prefabs/bullkelp_plant.lua",
+      "name": "underwaterleafsfn",
+      "parameters": [],
+      "startLine": 125,
+      "endLine": 148,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 151
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "OnCollide",
+      "startLine": 56,
+      "endLine": 61,
+      "text": "local function OnCollide(inst, other)"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "picking",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 20,
+      "within": "onpickedfn",
+      "ran": true
+    },
+    {
+      "clip": "picked",
+      "kind": "push",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 21,
+      "within": "onpickedfn",
+      "ran": true
+    },
+    {
+      "clip": "picking",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst.underwater",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 22,
+      "within": "onpickedfn",
+      "ran": true
+    },
+    {
+      "clip": "picked",
+      "kind": "push",
+      "loop": true,
+      "target": "inst.underwater",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 23,
+      "within": "onpickedfn",
+      "ran": true
+    },
+    {
+      "clip": "grow",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 27,
+      "within": "onregenfn",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 28,
+      "within": "onregenfn",
+      "ran": true
+    },
+    {
+      "clip": "grow",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst.underwater",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 29,
+      "within": "onregenfn",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": true,
+      "target": "inst.underwater",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 30,
+      "within": "onregenfn",
+      "ran": true
+    },
+    {
+      "clip": "picked",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 34,
+      "within": "makeemptyfn",
+      "ran": true
+    },
+    {
+      "clip": "picked",
+      "kind": "play",
+      "loop": true,
+      "target": "inst.underwater",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 35,
+      "within": "makeemptyfn",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 79,
+      "within": "fn",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/bullkelp_plant.lua",
+      "line": 134,
+      "within": "underwaterleafsfn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42,
+        "constants": [
+          "LAYER_BACKGROUND"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/bullkelp.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "sound/common.fsb",
+          "type": "SOUND"
+        }
+      ],
+      "constants": {
+        "LAYER_BACKGROUND": 4
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 67
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 68
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 69
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 70
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "bullkelp_plant.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 72
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bullkelp"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 77
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "bullkelp"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 78
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 79
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 80
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "water_ripple",
+            "swimming_ripple",
+            "water_ripple"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1765
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "kelp"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 84
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 86
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "kelp",
+        "bullkelp_root",
+        "bullkelp_plant_leaves"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "leaves-client",
+        "prefab": "bullkelp_plant_leaves",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/bullkelp_underwater.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 128
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 129
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 130
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "bullkelp_underwater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 132
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "bullkelp_underwater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 133
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 134
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 135
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "DECOR"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 137
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 139
+          },
+          "target": "entity"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "master": true,
+        "animationFrames": {
+          "idle": 90,
+          "picking": 27,
+          "picked": 90,
+          "grow": 54,
+          "dropped": 1,
+          "dropped_beached": 1,
+          "preview": 1
+        },
+        "name": "master",
+        "seed": 42,
+        "tuning": [
+          "BULLKELP_REGROW_TIME"
+        ],
+        "steps": [
+          {
+            "field": [
+              "pickable",
+              "onpickedfn",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "pickable",
+              "onregenfn",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "pickable",
+              "makeemptyfn",
+              "self"
+            ]
+          },
+          {
+            "task": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/bullkelp.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "sound/common.fsb",
+          "type": "SOUND"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 67
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 68
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 69
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 70
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "bullkelp_plant.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 72
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bullkelp"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 77
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "bullkelp"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 78
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 79
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 80
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "water_ripple",
+            "swimming_ripple",
+            "water_ripple"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1765
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "kelp"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 84
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 86
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 128
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 129
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 130
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "bullkelp_underwater"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 132
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "bullkelp_underwater"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 133
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 134
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 135
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "DECOR"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 137
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 139
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 145
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bullkelp_plant_leaves",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 92
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "underwater",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 93
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 94
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            49
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 98
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            49
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 99
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.8867207781085538,
+            0.8867207781085538,
+            0.8867207781085538,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMultColour",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 102
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "pickable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 104
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "turnoftides/common/together/water/harvest_plant"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "picksound",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 105
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "kelp",
+            1440
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUp",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 106
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "onregenfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 26
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onregenfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 107
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 24,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "onpickedfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onpickedfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 108
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 40,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "makeemptyfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "makeemptyfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 109
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 111
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            8.967946763191364
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.234635271916945
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.0192013731013674
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1175
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1188,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1176
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1176
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 61,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "OnCollide",
+              "parameters": [
+                "inst",
+                "other"
+              ],
+              "startColumn": 0,
+              "startLine": 56
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionCallback",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 119
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.963897398134221,
+            {
+              "endColumn": 3,
+              "endLine": 54,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "CheckBeached",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 42
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "picking"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 20
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "picked",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 21
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "picking"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 22
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "picked",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onpickedfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 19
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "grow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 27
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 28
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "grow"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 29
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 30
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onregenfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 26
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "picked",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 34
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "picked",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 35
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            24
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 38
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            24
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "makeemptyfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 33
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_checkgroundtask",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 44
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "kelp",
+        "bullkelp_root",
+        "bullkelp_plant_leaves"
+      ],
+      "tuning": {
+        "BULLKELP_REGROW_TIME": 1440
+      }
+    },
+    {
+      "scenario": {
+        "master": true,
+        "animationFrames": {
+          "idle": 90,
+          "picking": 27,
+          "picked": 90,
+          "grow": 54,
+          "dropped": 1,
+          "dropped_beached": 1,
+          "preview": 1
+        },
+        "name": "master-beached",
+        "seed": 43,
+        "ground": "visual",
+        "spawnStubs": [
+          "bullkelp_root"
+        ],
+        "steps": [
+          {
+            "field": [
+              "pickable",
+              "makeemptyfn",
+              "self"
+            ]
+          },
+          {
+            "task": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/bullkelp.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "sound/common.fsb",
+          "type": "SOUND"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 67
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 68
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 69
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 70
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "bullkelp_plant.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 72
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bullkelp"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 77
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "bullkelp"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 78
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 79
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 80
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "water_ripple",
+            "swimming_ripple",
+            "water_ripple"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1765
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "kelp"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 84
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 86
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 128
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 129
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 130
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "bullkelp_underwater"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 132
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "bullkelp_underwater"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 133
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 134
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 135
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "DECOR"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 137
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 139
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 145
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bullkelp_plant_leaves",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 92
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "underwater",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 93
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 94
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            9
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 98
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            9
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 99
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.9483546976069135,
+            0.9483546976069135,
+            0.9483546976069135,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMultColour",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 102
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "pickable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 104
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "turnoftides/common/together/water/harvest_plant"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "picksound",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 105
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "kelp",
+            1440
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUp",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 106
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "onregenfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 26
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onregenfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 107
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 24,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "onpickedfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onpickedfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 108
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 40,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "makeemptyfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "makeemptyfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 109
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 111
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            5.760842374373282
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.762981454644368
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.000782318090911
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1175
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1188,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1176
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1176
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 61,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "OnCollide",
+              "parameters": [
+                "inst",
+                "other"
+              ],
+              "startColumn": 0,
+              "startLine": 56
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionCallback",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 119
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.330370625496426,
+            {
+              "endColumn": 3,
+              "endLine": 54,
+              "file": "prefabs/bullkelp_plant.lua",
+              "kind": "callback",
+              "name": "CheckBeached",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 42
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "picked",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 34
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "picked",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 35
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            65
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 38
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            65
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "makeemptyfn",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 33
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_checkgroundtask",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 44
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "ismastersim": true,
+              "state": {}
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Pick",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 48
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 50
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 237
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "bullkelp_root",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 51
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/bullkelp_plant.lua",
+            "line": 52
+          },
+          "target": "Transform"
+        }
+      ],
+      "prefabDependencies": [
+        "kelp",
+        "bullkelp_root",
+        "bullkelp_plant_leaves"
+      ]
+    }
+  ]
+}

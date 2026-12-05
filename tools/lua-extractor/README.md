@@ -25,6 +25,9 @@ Shared readers live in `config-helpers.mjs`:
 - Lua presets: `hammerWorkable` and `propagator(recordings, 'small' | 'medium')`.
 - signature pieces: `prefabContract`, `persistRegistrations` and `workableRegistrations`.
 
+A scenario can supply `animationFrames` keyed by clip for `AnimState:GetCurrentAnimationNumFrames()`. Read the counts
+from the mirrored bank with `bankClips`; the recorder returns the count for the current clip.
+
 Held equipment items share `held-item.mjs`, which covers ground and floating art, the equip swap and `launchHaunt`. Move a reader into the shared modules when a second config needs it.
 
 Wasmoon runs the original `prefabs/stickheads.lua` for `pighead` and `mermhead` in fresh client, MasterSim, and full-moon MasterSim states. Both load the original tuning and standard component helpers. The MasterSim scenarios use different fixed seeds to expose values that vary with randomness. The checked-in pighead trace preserves call and assignment order, nil arguments, the pristine boundary, and callback registration and definition locations. Add `--callback-source` to print the callback slices to stdout.

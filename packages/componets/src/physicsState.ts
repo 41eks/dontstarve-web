@@ -26,6 +26,8 @@ export interface PhysicsJson {
   readonly mass: number;
   /** Physics:SetFriction; undefined keeps the world's default contact. */
   readonly friction?: number;
+  /** Physics:SetRestitution; undefined keeps the default contact. */
+  readonly restitution?: number;
   /** Physics:SetDamping: horizontal velocity decay per second of a moving body. */
   readonly damping: number;
   readonly group: number;
@@ -55,6 +57,7 @@ const DEFAULTS: PhysicsJson = {
 export class PhysicsState {
   private readonly state = new LazySignal<PhysicsJson | undefined>(undefined);
   private readonly teleports = new LazySignal(0);
+  private collisionCallback?: (other: unknown) => void;
   get json(): ReadonlySignal<PhysicsJson | undefined> {
     return this.state;
   }
@@ -86,6 +89,15 @@ export class PhysicsState {
   }
   SetFriction(friction: number): void {
     this.write({ friction });
+  }
+  SetRestitution(restitution: number): void {
+    this.write({ restitution });
+  }
+  SetCollisionCallback(callback: (other: unknown) => void): void {
+    this.collisionCallback = callback;
+  }
+  OnCollide(other: unknown): void {
+    this.collisionCallback?.(other);
   }
   SetDamping(damping: number): void {
     this.write({ damping });

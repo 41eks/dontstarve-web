@@ -66,6 +66,11 @@ import {
   type OceanTreeSaveState,
 } from '@dontstarve-web/prefab/oceantree';
 import { oceanVineRegistration, OCEANVINE_REGROW_TIME } from '@dontstarve-web/prefab/oceanvine';
+import {
+  bullkelpPlantRegistration,
+  BULLKELP_PLANT_ARCHIVES,
+  BULLKELP_PLANT_REGROW_TIME,
+} from '@dontstarve-web/prefab/bullkelp_plant';
 import { oceanVineDecoRegistration, OCEANVINE_DECO_ANIMNUMS } from '@dontstarve-web/prefab/oceanvine_deco';
 import { archivePillarRegistration, ARCHIVE_PILLAR_ARCHIVES } from '@dontstarve-web/prefab/archive_pillar';
 import { vaultPillarRegistration } from '@dontstarve-web/prefab/vault_pillar';
@@ -1538,6 +1543,11 @@ const WORLD_PREFAB_DEFINITIONS = {
     oceanTreePillarRegistration.families.oceanTreePillars,
     oceanTreePillar,
     OCEANTREE_PILLAR_ARCHIVES,
+  ),
+  bullkelpPlants: describePrefabs(
+    bullkelpPlantRegistration.families.bullkelpPlants,
+    componentParser({ keys: ['pickable'], regrowTime: BULLKELP_PLANT_REGROW_TIME, savesPickableInteraction: true }),
+    BULLKELP_PLANT_ARCHIVES,
   ),
   // oceanvine.lua has no OnSave of its own; pickable's record is its whole save.
   oceanVines: describePrefabs(

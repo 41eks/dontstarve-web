@@ -103,6 +103,7 @@ export interface BurnSpec {
   readonly propagatorValues?: { flashpoint?: number; propagaterange?: number; heatoutput?: number };
   readonly burnTime: number;
   readonly fxLevel: number;
+  readonly fx?: { prefab: string; offset: Parameters<Burnable['AddBurnFX']>[1] };
   readonly onIgnite?: () => void;
   readonly onExtinguish?: () => void;
   readonly onBurnt: () => void;
@@ -130,7 +131,8 @@ export class BurnableBinding {
     this.burnable.SetBurnTime(spec.burnTime);
     this.burnable.SetFXSpawner(data => (data.prefab === FIRE_ID ? env.fire.spawn(owner) : undefined));
     this.burnable.SetSmokeSpawner(data => env.fire.spawnSmoke(owner, data));
-    this.burnable.AddBurnFX(FIRE_ID, { x: 0, y: 0, z: 0 });
+    const { prefab, offset } = spec.fx ?? { prefab: FIRE_ID, offset: { x: 0, y: 0, z: 0 } };
+    this.burnable.AddBurnFX(prefab, offset);
     this.burnable.SetOnIgniteFn(spec.onIgnite ? () => spec.onIgnite!() : undefined);
     this.burnable.SetOnExtinguishFn(spec.onExtinguish ? () => spec.onExtinguish!() : undefined);
     this.burnable.SetOnBurntFn(() => spec.onBurnt());

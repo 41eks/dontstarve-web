@@ -1,4 +1,15 @@
 {
+  "aquaticPlants": {
+    "bullkelp_plant": {
+      "archive": "bullkelp.zip",
+      "animation": "idle",
+      "leaves": {
+        "prefab": "bullkelp_plant_leaves",
+        "archive": "bullkelp_underwater.zip",
+        "animation": "idle"
+      }
+    }
+  },
   "plantedSaplings": {
     "pinecone_sapling": {
       "archive": "pinecone.zip",
