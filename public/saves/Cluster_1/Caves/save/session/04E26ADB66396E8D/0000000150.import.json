@@ -500,6 +500,7 @@
     "atrium_overgrowth",
     "atrium_rubble",
     "tentacle_pillar",
+    "wormhole",
     "insanityrock",
     "mast_malbatross",
     "stagehand",
@@ -803,6 +804,10 @@
     "tentacle_pillar": {
       "source": 10,
       "imported": 10
+    },
+    "wormhole": {
+      "source": 0,
+      "imported": 0
     },
     "insanityrock": {
       "source": 29,

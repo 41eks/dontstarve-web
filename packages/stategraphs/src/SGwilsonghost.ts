@@ -33,14 +33,16 @@ function playGhostIdle(inst: GhostInstance): void {
 }
 const GHOST_HAUNT = 'dontstarve/ghost/ghost_haunt';
 
-/** SGwilsonghost.lua actionhandlers: only HAUNT is ported (jumpin, remoteresurrect, migrate and climb need their actions). */
+/** SGwilsonghost.lua actionhandlers: HAUNT and JUMPIN (remoteresurrect, migrate and climb need their actions). */
 export const ghostActionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, WilsonStateSpec>[] = [
   DefineActionHandler<WilsonStateGraph, WilsonStateName, WilsonStateSpec>('HAUNT', 'haunt_pre'),
+  DefineActionHandler<WilsonStateGraph, WilsonStateName, WilsonStateSpec>('JUMPIN', 'jumpin_pre'),
 ];
 
 /**
- * SGwilsonghost.lua: the ghost's idle, run, appear, haunt_pre, haunt and hit states. The dissipate, talk, remoteresurrect,
- * migrate and rewindtime states and every action but HAUNT are not ported, so every other buffered action is refused. `walk` is the browser's slower movement request and plays the same idle loop.
+ * SGwilsonghost.lua: the ghost's idle, run, appear, haunt_pre, haunt, hit and jumpin states. The dissipate, talk,
+ * remoteresurrect, migrate, climb and rewindtime states and every action but HAUNT and JUMPIN are not ported, so every
+ * other buffered action is refused. `walk` is the browser's slower movement request and plays the same idle loop.
  */
 export const ghostStates: WilsonState[] = [
   State({
@@ -117,6 +119,65 @@ export const ghostStates: WilsonState[] = [
       // Hidden if resurrecting.
       EventHandler('animover', inst => {
         if (inst.context.animationDone && inst.context.entity.IsVisible()) {
+          inst.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'jumpin_pre',
+    tags: ['doing', 'busy', 'canrotate'],
+    onenter: inst => {
+      inst.context.entity.locomotor?.stop();
+      inst.context.playClips([ghostClip('dissipate')]);
+      inst.context.entity.SoundEmitter.PlaySound(GHOST_HAUNT);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.context.animationDone) {
+          if (inst.context.getBufferedAction()) {
+            inst.context.performBufferedAction();
+          } else {
+            inst.goToState('idle');
+          }
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'jumpin',
+    tags: ['doing', 'busy', 'canrotate'],
+    onenter: (inst, data) => {
+      const { entity } = inst.context;
+      entity.locomotor?.stop();
+      inst.statemem.target = data.teleporter;
+      inst.statemem.teleportarrivestate = 'jumpout';
+      inst.statemem.target?.PushEvent('starttravelsound', entity);
+      if (inst.statemem.target?.components.teleporter?.Activate(entity)) {
+        inst.statemem.isteleporting = true;
+        entity.controllerEnabled = false;
+        entity.Hide();
+      } else {
+        inst.goToState('jumpout');
+      }
+    },
+    onexit: inst => {
+      if (inst.statemem.isteleporting) {
+        inst.context.entity.controllerEnabled = true;
+        inst.context.entity.Show();
+      }
+    },
+  }),
+  State({
+    name: 'jumpout',
+    tags: ['doing', 'busy', 'canrotate', 'nopredict'],
+    onenter: inst => {
+      inst.context.entity.locomotor?.stop();
+      inst.context.playClips([ghostClip('appear')]);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.context.animationDone) {
           inst.goToState('idle');
         }
       }),

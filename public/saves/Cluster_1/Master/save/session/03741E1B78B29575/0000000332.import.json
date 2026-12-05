@@ -407,6 +407,7 @@
     "atrium_overgrowth",
     "atrium_rubble",
     "tentacle_pillar",
+    "wormhole",
     "insanityrock",
     "mast_malbatross",
     "stagehand",
@@ -806,6 +807,10 @@
     "tentacle_pillar": {
       "source": 0,
       "imported": 0
+    },
+    "wormhole": {
+      "source": 8,
+      "imported": 8
     },
     "insanityrock": {
       "source": 4,
@@ -2276,6 +2281,102 @@
         115
       ],
       "sourceNode": "Speak to the king:6:MagicalDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wormhole_id_109245",
+      "prefab": "wormhole",
+      "sourceIndex": 1,
+      "sourceId": 109245,
+      "sourcePosition": [
+        462,
+        0,
+        -98
+      ],
+      "sourceNode": "Kill the spiders:6:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wormhole_id_109246",
+      "prefab": "wormhole",
+      "sourceIndex": 2,
+      "sourceId": 109246,
+      "sourcePosition": [
+        74,
+        0,
+        -190
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wormhole_id_109247",
+      "prefab": "wormhole",
+      "sourceIndex": 3,
+      "sourceId": 109247,
+      "sourcePosition": [
+        -18,
+        0,
+        34
+      ],
+      "sourceNode": "Beeeees!:BG_59:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wormhole_id_109248",
+      "prefab": "wormhole",
+      "sourceIndex": 4,
+      "sourceId": 109248,
+      "sourcePosition": [
+        114,
+        0,
+        246
+      ],
+      "sourceNode": "The hunters:BG_20:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wormhole_id_109249",
+      "prefab": "wormhole",
+      "sourceIndex": 5,
+      "sourceId": 109249,
+      "sourcePosition": [
+        -78,
+        0,
+        -174
+      ],
+      "sourceNode": "Make a pick:4:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wormhole_id_109250",
+      "prefab": "wormhole",
+      "sourceIndex": 6,
+      "sourceId": 109250,
+      "sourcePosition": [
+        -274,
+        0,
+        -2
+      ],
+      "sourceNode": "Great Plains:BG_41:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wormhole_id_109251",
+      "prefab": "wormhole",
+      "sourceIndex": 7,
+      "sourceId": 109251,
+      "sourcePosition": [
+        -362,
+        0,
+        -246
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_wormhole_id_109252",
+      "prefab": "wormhole",
+      "sourceIndex": 8,
+      "sourceId": 109252,
+      "sourcePosition": [
+        370,
+        0,
+        174
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
     },
     {
       "id": "dst_03741E1B78B29575_insanityrock_index_000001",

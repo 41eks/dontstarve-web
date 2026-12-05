@@ -34,7 +34,13 @@ export interface PlayerActionDoer extends PickupDoer {
   CanBlinkTo?(pos: Vector3): boolean;
   CanBlinkFromWithMap?(pos: Vector3): boolean;
   /** SGwilson's portal_jumpin, reached through the doer's sg. */
-  readonly sg?: PickupDoer['sg'] & { beginPortalJump?(pos: Vector3, fromMap?: boolean): boolean };
+  readonly sg?: PickupDoer['sg'] & {
+    beginPortalJump?(pos: Vector3, fromMap?: boolean): boolean;
+    /** inst.sg.currentstate.name and inst.sg:GoToState(name, data), as ACTIONS.JUMPIN.fn drives them. */
+    readonly stateName?: string;
+    goToState?(name: 'jumpin', data: { teleporter: PrefabInstance }): void;
+    goToState?(name: 'idle'): void;
+  };
 }
 
 /** BufferedAction(player, target, action, invobject): the target, the inventory item it is done with, and the player. */
@@ -439,6 +445,22 @@ export const ACTION_FNS = {
       return (
         !!sleepingbag && !sleepingbag.InUse() && !act.target?.hasTag('burnt') && (finiteuses?.GetUses?.() ?? 1) > 0
       );
+    },
+  },
+  // In jumpin_pre, an active teleporter sends the doer into jumpin; anything else back to idle.
+  JUMPIN: {
+    fn: act => {
+      const sg = act.doer?.sg;
+      if (sg?.stateName !== 'jumpin_pre') {
+        return false;
+      }
+      const target = act.target;
+      if (target instanceof PrefabInstance && target.components.teleporter?.IsActive()) {
+        sg.goToState!('jumpin', { teleporter: target });
+        return true;
+      }
+      sg.goToState!('idle');
+      return false;
     },
   },
   MIGRATE: {

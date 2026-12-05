@@ -78,6 +78,10 @@ export interface EntityEventData {
     readonly overtime?: boolean;
     readonly sanitymode: number;
   };
+  /** teleporter.lua PushDoneTeleporting: what arrived, nil when it went invalid on the way. */
+  doneteleporting: import('./teleporter').TeleporterTraveller | undefined;
+  /** SGwilson.lua jumpin, at the teleporter the player jumps into: the player. */
+  starttravelsound: { PushEvent(name: string, data?: unknown): void };
   /** entityscript.lua PushBufferedAction / ClearBufferedAction. */
   actionfailed: { readonly action: BufferedAction; readonly reason?: string };
 }

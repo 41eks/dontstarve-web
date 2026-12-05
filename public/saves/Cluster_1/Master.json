@@ -699317,6 +699317,136 @@
           }
         }
       ],
+      "wormhole": [
+        {
+          "id": "dst_03741E1B78B29575_wormhole_id_108663",
+          "transform": {
+            "position": [
+              1428.0,
+              0.0,
+              348.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "teleporter": {
+              "target": "dst_03741E1B78B29575_wormhole_id_108664"
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wormhole_id_108664",
+          "transform": {
+            "position": [
+              264.0,
+              0.0,
+              624.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "teleporter": {
+              "target": "dst_03741E1B78B29575_wormhole_id_108663"
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wormhole_id_108665",
+          "transform": {
+            "position": [
+              -12.0,
+              0.0,
+              -48.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "teleporter": {
+              "target": "dst_03741E1B78B29575_wormhole_id_108669"
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wormhole_id_108666",
+          "transform": {
+            "position": [
+              384.0,
+              0.0,
+              -684.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "teleporter": {
+              "target": "dst_03741E1B78B29575_wormhole_id_108670"
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wormhole_id_108667",
+          "transform": {
+            "position": [
+              -192.0,
+              0.0,
+              576.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "teleporter": {
+              "target": "dst_03741E1B78B29575_wormhole_id_108668"
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wormhole_id_108668",
+          "transform": {
+            "position": [
+              -780.0,
+              0.0,
+              60.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "teleporter": {
+              "target": "dst_03741E1B78B29575_wormhole_id_108667"
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wormhole_id_108669",
+          "transform": {
+            "position": [
+              -1044.0,
+              0.0,
+              792.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "teleporter": {
+              "target": "dst_03741E1B78B29575_wormhole_id_108665"
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_wormhole_id_108670",
+          "transform": {
+            "position": [
+              1152.0,
+              0.0,
+              -468.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "teleporter": {
+              "target": "dst_03741E1B78B29575_wormhole_id_108666"
+            }
+          }
+        }
+      ],
       "insanityrock": [
         {
           "id": "dst_03741E1B78B29575_insanityrock_index_000001",

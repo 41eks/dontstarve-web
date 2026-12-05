@@ -21,7 +21,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
  stackable, inventory_item_moisture, perishable, submersible, scenario_runner, entity_tracker, world_migrator,
  object_spawner, teleporter, empty_table, fishable, construction_site, saved_rotation, true_flags, petrifiable, shaveable,
  periodic_spawner, beard, domesticatable, unnamed, leader, creature_moisture, inventory, ramping_spawner, exclusive,
- together, burnt_structure) = (C[name] for name in (
+ together, burnt_structure, linked_teleporter, empty_inventory) = (C[name] for name in (
     'flag', 'boolean', 'fixed', 'integer', 'number', 'choice', 'text', 'ignored', 'keep', 'table', 'is_count',
     'in_range', 'needs_items', 'pickable', 'witherable', 'growable', 'workable', 'work_left', 'lunar_hail_buildup',
     'timers', 'ordered', 'remaining', 'running', 'defaulted', 'fraction', 'partial', 'anything', 'health', 'childspawner',
@@ -29,7 +29,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
     'perishable', 'submersible', 'scenario_runner', 'entity_tracker', 'world_migrator', 'object_spawner', 'teleporter',
     'empty_table', 'fishable', 'construction_site', 'saved_rotation', 'true_flags', 'petrifiable', 'shaveable',
     'periodic_spawner', 'beard', 'domesticatable', 'unnamed', 'leader', 'creature_moisture', 'inventory',
-    'ramping_spawner', 'exclusive', 'together', 'burnt_structure'))
+    'ramping_spawner', 'exclusive', 'together', 'burnt_structure', 'linked_teleporter', 'empty_inventory'))
 
 DEFINITIONS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())
 ANIMATED_BUILDINGS = DEFINITIONS['animatedBuildings']
@@ -499,6 +499,10 @@ def equipment_entity(prefab: str) -> Entity:
     }, empty=True, skins=set(spec['skinArchives']), height='raised')
 
 
+# wormhole.ts WORMHOLE_SKINS: prefabskins.lua's wormhole skins.
+WORMHOLE_SKINS = ('wormhole_claw', 'wormhole_fantasy', 'wormhole_gothic', 'wormhole_lureplant', 'wormhole_spider',
+                  'wormhole_worm')
+
 ENTITIES = {
     'glasscutter': equipment_entity('glasscutter'),
     'multitool_axe_pickaxe': equipment_entity('multitool_axe_pickaxe'),
@@ -557,6 +561,9 @@ ENTITIES = {
     'tentacle_pillar': entity({'overtaken': flag('overtaken'),
                                'health': health(500 * 1.5, shape='max', saved_maximum='ignore', penalty=True),
                                'teleporter': teleporter}),
+    # wormhole.lua: teleporter:OnSave links each wormhole to its pair; its inventory only ever holds a traded item for an
+    # instant. disable_sanity_drain is never set by world generation.
+    'wormhole': entity({'teleporter': linked_teleporter, 'inventory': empty_inventory}, skins=set(WORMHOLE_SKINS)),
     # nightmarerock.lua has no OnSave; the refresh task derives activation from nearby players.
     'insanityrock': stateless(),
     # mast.lua onsave off any boat: rotation and is_sail_raised, plus upgradeable:OnSave's numupgrades / stage.

@@ -22,6 +22,8 @@ import { snapToTileCenter, WORLD_SCALE } from '../../prefab/src/tile';
 import { clockstate } from '@dontstarve-web/signals';
 import { GetString } from '../../componets/src/stringutil';
 import { ghostActionHandlers, ghostStates } from './SGwilsonghost.ts';
+import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
+import type { Teleporter } from '../../componets/src/teleporter';
 
 export type WilsonMovementState = 'idle' | 'walk' | 'run' | 'jump';
 export type WilsonOneShotState = 'item_in' | 'item_out' | 'item_hat' | 'pickup';
@@ -93,7 +95,11 @@ export type WilsonStateName =
   | 'portal_jumpin'
   | 'portal_jumpout'
   /** SGwilson.lua amulet_rebirth: the player rising from a red amulet after a haunt resurrection. */
-  | 'amulet_rebirth';
+  | 'amulet_rebirth'
+  /** SGwilson.lua / SGwilsonghost.lua: jumping into a teleporter, and out of its exit. */
+  | 'jumpin_pre'
+  | 'jumpin'
+  | 'jumpout';
 /**
  * The actions SGwilson buffers: every ported actions.lua fn, and DROP / PLANT / BUILD, which the player's inst makes
  * itself (BUILD from builder:MakeRecipe).
@@ -164,7 +170,10 @@ export type WilsonAnimationKey =
   /** ghost.zip (bank `ghost`): SGwilsonghost's clips are selected by name. */
   | 'ghost'
   /** player_amulet_resurrect.zip: amulet_rebirth's clip. */
-  | 'amulet_rebirth';
+  | 'amulet_rebirth'
+  /** player_jump.zip: the jumpin states' clips (jumpin itself plays `jump`). */
+  | 'jump_pre'
+  | 'jumpout';
 
 /**
  * SGwilson.lua GetIceStaffProjectileSound. Its icestaff_coldness > 1 branches (attack_deepfreezestaff and _lvl2) belong
@@ -236,6 +245,21 @@ export interface WilsonFishingHost {
   loseRod(): void;
 }
 
+/** The teleporter SGwilson's jumpin state jumps into: its position, its travel sound event and its teleporter. */
+export interface JumpInTeleporter {
+  isValid(): boolean;
+  readonly position: ReadonlyVector3;
+  PushEvent(name: 'starttravelsound', data: WilsonStateInst): void;
+  readonly components: {
+    readonly teleporter?: Pick<Teleporter, 'RegisterTeleportee' | 'UnregisterTeleportee' | 'Activate'>;
+  };
+}
+
+/** GoToState("jumpin", { teleporter }). The teleporterexit of a temporary exit is not ported. */
+export interface JumpInData {
+  teleporter?: JumpInTeleporter;
+}
+
 export interface PortalJumpData {
   dest: Vector3;
   from_map: boolean;
@@ -272,6 +296,12 @@ export interface WilsonStateInst {
     | 'SetMultColour'
   >;
   readonly position: ReadonlyVector3;
+  /** EntityScript:IsValid; a teleporter checks it on the player's arrival. */
+  isValid(): boolean;
+  /** Transform:SetPosition, which with Physics:Teleport is how a teleporter moves the player. */
+  setPosition(x: number, y: number, z: number): void;
+  /** inst.Physics: ToggleOffPhysics / ToggleOnPhysics set its mask; a teleporter's Physics:Teleport moves the body. */
+  readonly physics: Pick<PhysicsState, 'SetCollisionMask' | 'Teleport'>;
   /** TheSim:FindEntities, as amulet_rebirth puts the sleepers around the player to sleep. */
   readonly TheSim: {
     FindEntities(
@@ -380,6 +410,14 @@ export interface WilsonStateMem {
   endbusy: boolean;
   /** pour: the can is empty, so no water shows and no sound plays. */
   nosound: boolean;
+  /** jumpin: the teleporter jumped into, until it goes invalid. */
+  target: JumpInTeleporter;
+  /** jumpin: the teleporter took the player, who is hidden until it arrives. */
+  isteleporting: boolean;
+  /** ToggleOffPhysics: the state collides with the ground only until ToggleOnPhysics. */
+  isphysicstoggle: boolean;
+  /** jumpin: the state the teleporter sends the player to on arrival. */
+  teleportarrivestate: 'jumpout';
 }
 
 /** The data GoToState passes the states that read it. */
@@ -395,6 +433,7 @@ export interface WilsonStateData {
   catchfish: string;
   portal_jumpin: PortalJumpData;
   portal_jumpout: PortalJumpData | undefined;
+  jumpin: JumpInData;
 }
 
 export interface WilsonStateSpec {
@@ -513,6 +552,28 @@ function playHitSounds(entity: WilsonStateInst): void {
 }
 
 const clip = (key: WilsonAnimationKey, name: string = key): WilsonAnimationClip => ({ key, name });
+
+/** SGwilson.lua jumpin: MAX_JUMPIN_DIST and MAX_JUMPIN_SPEED, in DST units. */
+const MAX_JUMPIN_DIST = 3;
+const MAX_JUMPIN_SPEED = 6;
+
+/** SGwilson.lua ToggleOffPhysics: the state collides with the ground only. */
+function ToggleOffPhysics(inst: WilsonInstance): void {
+  inst.statemem.isphysicstoggle = true;
+  inst.context.entity.physics.SetCollisionMask(COLLISION.GROUND);
+}
+
+/** SGwilson.lua ToggleOnPhysics. */
+function ToggleOnPhysics(inst: WilsonInstance): void {
+  inst.statemem.isphysicstoggle = undefined;
+  inst.context.entity.physics.SetCollisionMask(
+    COLLISION.WORLD,
+    COLLISION.OBSTACLES,
+    COLLISION.SMALLOBSTACLES,
+    COLLISION.CHARACTERS,
+    COLLISION.GIANTS,
+  );
+}
 
 /** SGwilson.lua idle onenter (ClearBufferedAction), then the movement the browser requested during the action. */
 function onEnterIdle(inst: WilsonInstance, pushanim: boolean): void {
@@ -731,6 +792,151 @@ const states: WilsonState[] = [
         inst.context.entity.components.health?.SetInvincible(false);
         inst.context.entity.Show();
       }
+    },
+  }),
+  State({
+    // SGwilson.lua jumpin_pre. The heavy-lifting clip is not ported: nothing heavy can be carried.
+    name: 'jumpin_pre',
+    tags: ['doing', 'busy', 'canrotate'],
+    onenter: inst => {
+      inst.context.entity.locomotor?.stop();
+      inst.context.playClips([clip('jump_pre')]);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.context.animationDone) {
+          if (inst.context.getBufferedAction()) {
+            inst.context.performBufferedAction();
+          } else {
+            inst.goToState('idle');
+          }
+        }
+      }),
+    ],
+  }),
+  State({
+    // SGwilson.lua jumpin, without the heavy-lifting branches and teleporterexit (a temporary exit).
+    name: 'jumpin',
+    tags: ['doing', 'busy', 'canrotate', 'nopredict', 'nomorph'],
+    onenter: (inst, data) => {
+      const { entity } = inst.context;
+      ToggleOffPhysics(inst);
+      entity.locomotor?.stop();
+      inst.statemem.target = data.teleporter;
+      let pos: ReadonlyVector3 | undefined;
+      if (data.teleporter?.components.teleporter) {
+        data.teleporter.components.teleporter.RegisterTeleportee(entity);
+        pos = data.teleporter.position;
+      }
+      inst.context.playClips([clip('jump')]);
+      if (pos) {
+        entity.ForceFacePoint(pos);
+        // GetDistanceSqToPoint, in DST units.
+        const distsq = entity.position.distanceToSquared(pos) / (WORLD_SCALE * WORLD_SCALE);
+        if (distsq <= 0.25 * 0.25) {
+          inst.statemem.speed = 0;
+        } else if (distsq >= MAX_JUMPIN_DIST * MAX_JUMPIN_DIST) {
+          inst.statemem.speed = MAX_JUMPIN_SPEED;
+        } else {
+          inst.statemem.speed = (MAX_JUMPIN_SPEED * Math.sqrt(distsq)) / MAX_JUMPIN_DIST;
+        }
+      } else {
+        inst.statemem.speed = 0;
+      }
+      entity.motorSpeed = inst.statemem.speed * 0.5;
+      // this can be overriden in the teleporter component
+      inst.statemem.teleportarrivestate = 'jumpout';
+    },
+    timeline: [
+      TimeEvent(0.5 * FRAMES, inst => (inst.context.entity.motorSpeed = (inst.statemem.speed ?? 0) * 0.75)),
+      TimeEvent(1 * FRAMES, inst => {
+        inst.context.entity.motorSpeed = inst.statemem.speed ?? 0;
+        inst.context.entity.SoundEmitter.PlaySound('wanda1/wanda/jump_whoosh');
+      }),
+      TimeEvent(15 * FRAMES, inst => {
+        // Physics:Stop
+        inst.context.entity.motorSpeed = undefined;
+        // this is just hacked in here to make the sound play BEFORE the player hits the wormhole
+        const target = inst.statemem.target;
+        if (target !== undefined) {
+          if (target.isValid()) {
+            target.PushEvent('starttravelsound', inst.context.entity);
+          } else {
+            inst.statemem.target = undefined;
+          }
+        }
+      }),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (!inst.context.animationDone) {
+          return;
+        }
+        const { entity } = inst.context;
+        const teleporter = inst.statemem.target?.isValid() ? inst.statemem.target.components.teleporter : undefined;
+        // Unregister first before actually teleporting
+        teleporter?.UnregisterTeleportee(entity);
+        if (teleporter?.Activate(entity)) {
+          inst.statemem.isteleporting = true;
+          entity.components.health?.SetInvincible(true);
+          entity.controllerEnabled = false;
+          // inst:Hide() also hides the DynamicShadow.
+          entity.Hide();
+          return;
+        }
+        inst.goToState('jumpout');
+      }),
+    ],
+    onexit: inst => {
+      const { entity } = inst.context;
+      if (inst.statemem.isphysicstoggle) {
+        ToggleOnPhysics(inst);
+      }
+      entity.motorSpeed = undefined;
+      if (inst.statemem.isteleporting) {
+        entity.components.health?.SetInvincible(false);
+        entity.controllerEnabled = true;
+        entity.Show();
+      } else if (inst.statemem.target?.isValid()) {
+        inst.statemem.target.components.teleporter?.UnregisterTeleportee(entity);
+      }
+    },
+  }),
+  State({
+    // SGwilson.lua jumpout, without the heavy-lifting branches.
+    name: 'jumpout',
+    tags: ['doing', 'busy', 'canrotate', 'nopredict', 'nomorph'],
+    onenter: inst => {
+      ToggleOffPhysics(inst);
+      inst.context.entity.locomotor?.stop();
+      inst.context.playClips([clip('jumpout')]);
+      inst.context.entity.motorSpeed = 4;
+    },
+    timeline: [
+      TimeEvent(10 * FRAMES, inst => (inst.context.entity.motorSpeed = 3)),
+      TimeEvent(15 * FRAMES, inst => (inst.context.entity.motorSpeed = 2)),
+      TimeEvent(15.2 * FRAMES, inst => {
+        if (inst.statemem.isphysicstoggle) {
+          ToggleOnPhysics(inst);
+        }
+        inst.context.entity.SoundEmitter.PlaySound('dontstarve/movement/bodyfall_dirt');
+      }),
+      TimeEvent(17 * FRAMES, inst => (inst.context.entity.motorSpeed = 1)),
+      TimeEvent(18 * FRAMES, inst => (inst.context.entity.motorSpeed = undefined)),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.context.animationDone) {
+          inst.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.statemem.isphysicstoggle) {
+        ToggleOnPhysics(inst);
+      }
+      // The idle state's locomotor:Stop() stops a motor the interrupted state left running.
+      inst.context.entity.motorSpeed = undefined;
     },
   }),
   State({
@@ -2275,6 +2481,7 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
   ActionHandler('DEPLOY_TILEARRIVE', 'doshortaction'),
   ActionHandler('PICKUP', 'doshortaction'),
   ActionHandler('MIGRATE', 'migrate'),
+  ActionHandler('JUMPIN', 'jumpin_pre'),
   ActionHandler('HARVEST', 'dolongaction'),
   ActionHandler('STORE', 'doshortaction'),
   ActionHandler('ADDFUEL', 'doshortaction'),
@@ -2552,9 +2759,15 @@ export class WilsonStateGraph {
   addStateTag(tag: string): void {
     this.sg.addStateTag(tag);
   }
-  /** inst.sg:GoToState from an item's use callback (armorsnurtleshell onuse). */
-  goToState(name: WilsonStateName): void {
-    this.sg.goToState(name);
+  /** inst.sg:GoToState from an item's use callback (armorsnurtleshell onuse) or an action's fn (ACTIONS.JUMPIN). */
+  goToState(name: 'jumpin', data: JumpInData): void;
+  goToState(name: WilsonStateName): void;
+  goToState(name: WilsonStateName, data?: JumpInData): void {
+    if (name === 'jumpin') {
+      this.sg.goToState(name, data!);
+    } else {
+      this.sg.goToState(name);
+    }
   }
   hasAnyStateTag(...tags: string[]): boolean {
     return this.sg.hasAnyStateTag(...tags);
@@ -2662,6 +2875,10 @@ export class WilsonStateGraph {
       this.hasStateTag('shell') ||
       this.stateName === 'emote' ||
       this.stateName === 'veryquickcastspell' ||
+      // The jumpin states drive the motor themselves.
+      this.stateName === 'jumpin_pre' ||
+      this.stateName === 'jumpin' ||
+      this.stateName === 'jumpout' ||
       action === 'BLINK' ||
       action === 'NET' ||
       action === 'MINE' ||
@@ -2901,8 +3118,8 @@ export class WilsonStateGraph {
     this.sg.pushEvent('locomote');
   }
 
-  /** inst.sg:GoToState(name) for the states staff.lua's teleport sends the player to. */
-  GoToState(state: 'forcetele' | 'wakeup' | 'appear'): void {
+  /** inst.sg:GoToState(name) for the states staff.lua's teleport and a teleporter's arrival send the player to. */
+  GoToState(state: 'forcetele' | 'wakeup' | 'appear' | 'jumpout'): void {
     this.sg.goToState(state);
   }
   /** inst.sg.statemem, which staff.lua's teleport keeps its teleport_task in. */

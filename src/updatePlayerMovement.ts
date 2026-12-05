@@ -70,11 +70,16 @@ export function updateMovement(
     // Physics:GetMotorSpeed is the commanded speed; contact friction lowers the body's measured velocity.
     const commanded =
       !acting && (locomotor.WantsToMoveForward() || (!locomotor.hasRunDirection && manual && direction.lengthSq() > 0));
-    // SG Physics:SetMotorVel: slide along the heading at the state's speed.
+    // SG Physics:SetMotorVel: slide along the heading at the state's speed. Another state's motor (the jumpin states)
+    // drives the player along its facing, which the state set with ForceFacePoint.
     const motorSpeed = instance.motorSpeed;
     if (instance.sg.isSlipping && motorSpeed !== undefined) {
       playerBody.velocity.x = heading.x * motorSpeed * WORLD_SCALE;
       playerBody.velocity.z = heading.z * motorSpeed * WORLD_SCALE;
+    } else if (motorSpeed !== undefined) {
+      const radians = (instance.rotation * Math.PI) / 180;
+      playerBody.velocity.x = Math.cos(radians) * motorSpeed * WORLD_SCALE;
+      playerBody.velocity.z = -Math.sin(radians) * motorSpeed * WORLD_SCALE;
     }
     instance.currentMotorSpeed = slipping ? (motorSpeed ?? 0) : commanded ? speed / WORLD_SCALE : 0;
     direction.set(playerBody.velocity.x, 0, playerBody.velocity.z);

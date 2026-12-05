@@ -57,6 +57,8 @@ export const ACTIONS = {
   SHAVE: { priority: 0, strings: { GENERIC: '刮', SELF: '给自己刮胡子' } },
   SLEEPIN: { priority: 0, strings: { GENERIC: '睡觉' } },
   MIGRATE: { priority: 0, rmb: false, ghost_valid: true, strings: { GENERIC: '进入' } },
+  // Action({ ghost_valid=true, encumbered_valid=true }); MAP_WORMHOLE belongs to the unported JUMPIN_MAP.
+  JUMPIN: { priority: 0, ghost_valid: true, strings: { GENERIC: '跳入', HAUNT: '闹鬼' } },
   HAUNT: {
     priority: 0,
     rmb: false,
@@ -188,6 +190,8 @@ function strfn(act: ActionDescription): string | undefined {
           ? 'RANGEDLIGHT'
           : undefined;
     }
+    case 'JUMPIN':
+      return act.doer?.hasTag('playerghost') ? 'HAUNT' : undefined;
     case 'REEL': {
       const rod = act.invobject?.components.fishingrod;
       if (!rod || rod.target !== act.target) {

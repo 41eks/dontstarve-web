@@ -622,6 +622,29 @@ def teleporter(value, context):
         context.fail('teleporter', state)
 
 
+def linked_teleporter(value, context):
+    """Teleporter:OnSave of a pair the project restores: the target's source GUID becomes its imported entity ID, and a
+    target outside the import leaves the teleporter unlinked. Carried items and migration_data are not ported."""
+    state = table(value, context, 'teleporter', ('items', 'target'), ('items',))
+    target = state.get('target')
+    if state['items'] != [] or (target is not None and not is_count(target)):
+        context.fail('teleporter', state)
+    converted = {}
+    context.write('teleporter', converted)
+    if target is not None:
+        def link(imported_ids):
+            if target in imported_ids:
+                converted['target'] = imported_ids[target]
+        context.link(link)
+
+
+def empty_inventory(value, context):
+    """Inventory:OnSave of a structure that never holds an item: nothing to restore."""
+    state = table(value, context, 'inventory', ('items', 'equip'), ('items', 'equip'))
+    if state['items'] not in ([], {}) or state['equip'] not in ([], {}):
+        context.fail('inventory', state)
+
+
 def empty_table(value, context):
     """A component whose OnSave writes an empty table."""
     if value:

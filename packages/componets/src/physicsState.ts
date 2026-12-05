@@ -70,6 +70,10 @@ export class PhysicsState {
   SetCapsule(radius: number, height = 2): void {
     this.write({ capsule: { radius, height } });
   }
+  /** Physics:SetSphere(rad): only its radius is read, as the arrive distance of an action at the entity. */
+  SetSphere(radius: number): void {
+    this.write({ capsule: { radius, height: 0 } });
+  }
   /** Physics:SetCylinder(rad, height): as wide at the ground as anywhere, unlike a capsule. */
   SetCylinder(radius: number, height: number): void {
     this.write({ capsule: { radius, height, cylinder: true } });

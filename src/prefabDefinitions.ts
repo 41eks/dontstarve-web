@@ -856,6 +856,16 @@ const fissure: PrefabComponentParser = (value, path) => {
   }
   return components;
 };
+/** wormhole.lua: teleporter:OnSave's linked target, by its saved entity ID. */
+const wormhole: PrefabComponentParser = (value, path) => {
+  const { teleporter } = object(value, path, ['teleporter']);
+  if (teleporter === undefined) {
+    return {};
+  }
+  const p = `${path}.teleporter`;
+  const { target } = object(teleporter, p, ['target']);
+  return { teleporter: target === undefined ? {} : { target: string(target, `${p}.target`) } };
+};
 const archiveStatue = componentParser({ keys: ['archiveProp'], archivePropVariants: 4 });
 const archiveRune = componentParser({ keys: ['archiveProp'], archivePropVariants: 3, archiveStoryLines: 5 });
 const farmSoil = componentParser({ keys: ['farmSoil'] });
@@ -1787,7 +1797,7 @@ const WORLD_PREFAB_DEFINITIONS = {
     ['nightmaregrowth.zip'],
   ),
   nightmareRocks: describePrefabs(nightmareRockRegistration.families.nightmareRocks, empty),
-  wormholes: describePrefabs(wormholeRegistration.families.wormholes, empty, [], () => WORMHOLE_SKINS),
+  wormholes: describePrefabs(wormholeRegistration.families.wormholes, wormhole, [], () => WORMHOLE_SKINS),
   portals: describePrefabs(portalRegistration.families.portals, empty, ['portal_moonrock.zip', 'portal_stone.zip']),
   reskinEffects: definePrefabs([], empty),
   rain: definePrefabs([], empty),

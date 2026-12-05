@@ -211,7 +211,8 @@ export interface EntityPersistData {
   oceantreePillar?: import('./oceantree_pillar').OceanTreePillarSaveState;
   /** oceanvine_deco.lua onsave: data.animnum, the idle_N clip. */
   animnum?: import('./oceanvine_deco').OceanVineDecoAnimNum;
-  /** The wormhole's skin. */
+  /** teleporter.lua OnSave: the linked teleporter's saved entity ID. */
+  teleporter?: import('../../componets/src/teleporter').TeleporterSave;
   /** chessjunk.lua OnSave. */
   chessJunk?: import('./chessjunk').ChessJunkSaveState;
   /** chesspieces.lua onsave and submersible.lua OnSave. */

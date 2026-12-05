@@ -22,6 +22,7 @@ export interface ComponentActionEntity extends WorkInst {
     container?: import('../../prefab/src/containers').BuildingContainer;
     stewer?: import('../../componets/src/stewer').Stewer;
     worldmigrator?: import('../../componets/src/worldmigrator').WorldMigrator;
+    teleporter?: import('../../componets/src/teleporter').Teleporter;
     sleepingbag?: import('../../componets/src/sleepingbag').SleepingBag;
     hauntable?: import('../../componets/src/hauntable').Hauntable;
     builder?: import('../../componets/src/builder').Builder;
@@ -135,6 +136,7 @@ export type SceneAction =
   | 'RUMMAGE'
   | 'SLEEPIN'
   | 'MIGRATE'
+  | 'JUMPIN'
   | 'TAKEITEM'
   | 'HAUNT'
   | 'INCINERATE';
@@ -469,6 +471,12 @@ export const COMPONENT_ACTIONS: {
     stewer: (inst, _doer, actions) => {
       if (!inst.hasTag('burnt') && inst.hasTag('donecooking')) {
         actions.push('HARVEST');
+      }
+    },
+    // The climbable (CLIMB) and townportal / vault_teleporter (TELEPORT) branches belong to unported teleporters.
+    teleporter: (inst, _doer, actions) => {
+      if (inst.hasTag('teleporter')) {
+        actions.push('JUMPIN');
       }
     },
     worldmigrator: (inst, _doer, actions) => {

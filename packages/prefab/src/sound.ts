@@ -902,6 +902,14 @@ const sounds = {
       { bank: 'sfx', streams: [1261, 1262, 1263, 1264] },
     ],
   },
+  // SGwilson.lua jumpin → wanda1.fev sounddef 5 (MakeWhoosh2_3, wanda1 file_index 6), + 1.
+  'wanda1/wanda/jump_whoosh': {
+    bank: 'wanda1',
+    streams: [7],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: -0.1041666641831398,
+  },
   // OnIncinerateItems → qol1.fev sounddef 46: dragonflyfurnace_incinerate_DST_-001..003 (qol1 file_index 59–61).
   'qol1/dragonfly_furnace/incinerate': {
     bank: 'qol1',
@@ -1106,6 +1114,10 @@ const sounds = {
   // sounddef 1776, spawns one of teleportworm_idle_brth_1..3 (sfx file_index 391–393) every 1.6 s.
   'dontstarve/common/teleportworm/open': { bank: 'common', streams: [286], loop: false, volume: 0.5011872053146362 },
   'dontstarve/common/teleportworm/close': { bank: 'common', streams: [285], loop: false, volume: 0.5011872053146362 },
+  // wormhole.lua OnActivate / StartTravelSound and player_classified OnWormholeTravelDirty → dontstarve.fev sounddefs 470
+  // (teleportworm_swallow, common file_index 286) and 466 (teleportworm_travel, common file_index 287), each + 1.
+  'dontstarve/common/teleportworm/swallow': { bank: 'common', streams: [287], loop: false, volume: 0.2818382978439331 },
+  'dontstarve/common/teleportworm/travel': { bank: 'common', streams: [288], loop: false, volume: 0.2818382978439331 },
   'dontstarve/common/teleportworm/idle': {
     bank: 'sfx',
     streams: [391],
