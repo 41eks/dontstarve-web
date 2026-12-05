@@ -15,8 +15,13 @@ const SHORE_SMALL = ['idle_small', 'idle_small2', 'idle_small3', 'idle_small4'] 
 const TAGS = ['CLASSIFIED', 'FX', 'NOCLICK', 'NOBLOCK', 'ignorewalkableplatforms'] as const;
 /** tiledefs.lua WAVETINTS.shallow, the wavetint of OCEAN_COASTAL. */
 const WAVE_TINT: [number, number, number, number] = [0.8, 0.9, 1, 1];
-/** LAYER_BACKGROUND decor: above the ground and ocean layers (-1.75..-0.55), below entities. */
-const BACKGROUND_RENDER_ORDER = -0.5;
+/** constants.lua ANIM_SORT_ORDER.OCEAN_WAVES, which wave_shimmer.lua and wave_shore.lua set. */
+const OCEAN_WAVES = 1;
+/**
+ * LAYER_BACKGROUND with SetSortOrder(OCEAN_WAVES): above the ground and ocean layers (-1.75..-0.55), and before the
+ * boats' OCEAN_BOAT (2), which cover the waves under them.
+ */
+const BACKGROUND_RENDER_ORDER = -0.5 + (OCEAN_WAVES - 3) * 0.01;
 const DEGREES = Math.PI / 180;
 
 type WaveEntity = ReturnType<typeof createArchiveEntity>;

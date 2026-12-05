@@ -53,7 +53,8 @@ it('plays standalone and undefined-query waves to completion once their declared
       // wave_shore.lua: OnGround art turned by its Transform rotation; shimmers face the camera.
       expect(instanceOf(shore).sprite.sprite.value).toMatchObject({
         ground: { renderOrder: 0, flat: true },
-        meshOrder: -0.5,
+        // LAYER_BACKGROUND, ANIM_SORT_ORDER.OCEAN_WAVES: before a boat's OCEAN_BOAT (-0.51).
+        meshOrder: -0.52,
       });
       expect(instanceOf(shore).sprite.sprite.value.billboard).toBeUndefined();
       expect(shore.rotation.y).toBeCloseTo(Math.PI / 2);
