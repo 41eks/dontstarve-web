@@ -131,29 +131,44 @@ it('sends a player through a cave entrance to the cave exit that receives its po
   }
 });
 
-it('opens a sealed entrance that a player arrives through, keeping its portal ids', async () => {
-  const master = shard('Master');
+it('returns a player through a cave exit to its surface entrance, opening a sealed one', async () => {
+  const caves = shard('Caves'),
+    master = shard('Master');
   try {
-    await master.registry.restoreAll({ cave_entrance: [record('entrance3', 0, 3)] });
+    await caves.registry.restoreAll({ cave_exit: [record('exit7', 0, 7)] });
+    await master.registry.restoreAll({
+      cave_entrance: [record('entrance7', 0, 7)],
+      cave_entrance_open: [record('entrance4', 40 * WORLD_SCALE, 4)],
+    });
+    const [exit] = caves.prefabs.instances('cave_exit') as IterableIterator<CaveExitInstance>;
+    expect(exit.hasTag('migrator')).toBe(true);
+
+    // ACTIONS.MIGRATE.fn on cave_exit: shard_name "Master" with the exit's portal id.
+    expect(createBufferedAction('MIGRATE', { doer: testPlayer(), target: exit }).do()).toBe(true);
+    expect(caves.migrateTo).toHaveBeenCalledWith('Master', { worldid: 'Caves', portalid: 7 });
+    const [[, migration]] = caves.migrateTo.mock.calls;
+
     const [closed] = master.prefabs.instances('cave_entrance') as IterableIterator<CaveEntranceInstance>;
     expect(closed.hasTag('migrator')).toBe(false);
-    const portal = GetMigrationPortalFromMigrationData(master.shardLink.portals, { worldid: 'Caves', portalid: 3 });
+    const portal = GetMigrationPortalFromMigrationData(master.shardLink.portals, migration!);
     expect(portal).toBe(closed);
-    GetMigrationPortalLocation(
+    const location = GetMigrationPortalLocation(
       portal!,
       () => true,
       () => 0,
     );
+    // Beside the entrance's MakeObstaclePhysics(1).
+    expect(location.distanceTo(closed.position)).toBeCloseTo(1.5 * WORLD_SCALE);
     // activatebyother: OnWork(inst, nil, 0) replaces it with cave_entrance_open, which takes over its ids.
     expect(closed.isRemoved).toBe(true);
-    const [opened] = master.prefabs.instances('cave_entrance_open') as IterableIterator<CaveEntranceInstance>;
-    expect(opened.prefab).toBe('cave_entrance_open');
-    expect(opened.components.worldmigrator).toMatchObject({ id: 3, receivedPortal: 3, linkedWorld: 'Caves' });
+    const opened = [...master.prefabs.instances('cave_entrance_open')].find(
+      inst => inst.position.distanceTo(location) < 2 * WORLD_SCALE,
+    ) as CaveEntranceInstance;
+    expect(opened.components.worldmigrator).toMatchObject({ id: 7, receivedPortal: 7, linkedWorld: 'Caves' });
     expect(opened.hasTag('migrator')).toBe(true);
-    expect(GetMigrationPortalFromMigrationData(master.shardLink.portals, { worldid: 'Caves', portalid: 3 })).toBe(
-      opened,
-    );
+    expect(GetMigrationPortalFromMigrationData(master.shardLink.portals, migration!)).toBe(opened);
   } finally {
+    caves.dispose();
     master.dispose();
   }
 });

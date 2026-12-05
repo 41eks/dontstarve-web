@@ -55,7 +55,7 @@ export class CaveExitInstance extends PrefabInstance {
   }
 }
 
-/** The Prefab cave_exit.lua returns. worldmigrator has no OnSave: records carry only identity and position. */
+/** The Prefab cave_exit.lua returns. Records carry identity, position and worldmigrator's portal ids. */
 export function caveExitPrefabs(
   world: CaveExitWorld,
 ): Readonly<Record<typeof CAVE_EXIT_ID, PrefabEntityDefinition<CaveExitInstance>>> {
