@@ -4905,6 +4905,31 @@
         "size": "med"
       }
     },
+    "boat_item": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/boat.lua",
+      "name": "船套装",
+      "icon": "boat_item.tex",
+      "atlas": "images/inventoryimages1.xml",
+      "animationArchive": "seafarer_boat.zip",
+      "buildArchives": [
+        "seafarer_boat.zip"
+      ],
+      "bank": "seafarer_boat",
+      "animation": "IDLE",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "boat_nautical_item": "dynamic/boat_nautical.zip",
+        "boat_pirate_skin_item": "dynamic/boat_pirate_skin.zip",
+        "boat_tesla_item": "dynamic/boat_tesla.zip",
+        "boat_wagstaff_item": "dynamic/boat_wagstaff.zip"
+      },
+      "floater": {
+        "size": "med",
+        "verticalOffset": 0.25,
+        "scale": 0.83
+      }
+    },
     "mole": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/mole.lua",
       "name": "鼹鼠",
@@ -11902,6 +11927,30 @@
       "itemId": "bernie_inactive",
       "name": "小火花",
       "icon": "bernie_dog.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "boat_nautical_item": {
+      "itemId": "boat_item",
+      "name": "弃船",
+      "icon": "boat_nautical_item.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "boat_pirate_skin_item": {
+      "itemId": "boat_item",
+      "name": "海盗单桅帆船",
+      "icon": "boat_pirate_skin_item.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "boat_tesla_item": {
+      "itemId": "boat_item",
+      "name": "电弧焊接船",
+      "icon": "boat_tesla_item.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "boat_wagstaff_item": {
+      "itemId": "boat_item",
+      "name": "废铁船",
+      "icon": "boat_wagstaff_item.tex",
       "atlas": "images/inventoryimages1.xml"
     },
     "book_silviculture_livinglog": {

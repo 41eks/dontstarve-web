@@ -222,7 +222,7 @@ export class DeployPlacer {
         },
         PLACER_ARCHIVE_OPTIONS,
       ),
-      { name: definition.animation, billboard: true },
+      { name: definition.animation, billboard: !definition.ground },
       'PlantPlacer',
       placer => {
         if (item.skinId === undefined) {
@@ -234,6 +234,12 @@ export class DeployPlacer {
     );
     const { instance } = entity;
     this.tagPlacer(instance);
+    if (definition.ground) {
+      // MakePlacer(..., onground): SetOrientation(ANIM_ORIENTATION.OnGround), on the layer its postinit_fn sets.
+      instance.sprite.setGround(0);
+      instance.sprite.setMeshOrder(definition.ground.meshOrder);
+      instance.sprite.setDepthOffset(definition.ground.depthOffset);
+    }
     instance.sprite.setVisible(false);
     let tinted: boolean | undefined;
     this.placer = {

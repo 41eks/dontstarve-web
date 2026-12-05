@@ -32,8 +32,8 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
       burnTime: number;
       burnTimeVariance?: number;
       tags: readonly string[];
-      fxLevel?: 2 | 3;
-      propagatorSize?: 'small' | 'medium';
+      fxLevel?: 2 | 3 | 4;
+      propagatorSize?: 'small' | 'medium' | 'large';
       igniteSound?: SoundEventPath;
       loopSound?: SoundEventPath;
       explosive?: true;
@@ -75,6 +75,8 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   book_rain: { burnTime: 30 * 0.5, tags: [] },
   book_moon: { burnTime: 30 * 0.5, tags: [] },
   wateringcan: { burnTime: 30 * 0.25, tags: [] }, // wateringcan.lua MakeSmallBurnable(inst): SMALL_BURNTIME.
+  // boat.lua common_item_fn_pst: MakeLargeBurnable (FX level 4, 30 seconds) and MakeLargePropagator.
+  boat_item: { burnTime: 30, tags: [], fxLevel: 4, propagatorSize: 'large' },
 };
 const ASH_MAX_STACK = 40; // ash.lua: TUNING.STACK_SIZE_SMALLITEM
 
@@ -176,7 +178,7 @@ export function configureBurnableItemEntity(entity: ItemEntity): void {
 export function bindBurnableItem(
   inst: ItemEntity,
   world: ItemPrefabWorld,
-  fxLevel: 2 | 3 = BURNABLE_ITEM_DEFINITIONS[inst.prefab].fxLevel ?? 2,
+  fxLevel: 2 | 3 | 4 = BURNABLE_ITEM_DEFINITIONS[inst.prefab].fxLevel ?? 2,
 ): void {
   const { igniteSound, loopSound } = BURNABLE_ITEM_DEFINITIONS[inst.prefab];
   configureBurnableItemEntity(inst);

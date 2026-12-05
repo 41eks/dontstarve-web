@@ -22,6 +22,8 @@ export interface DeployMap {
   canDeployAtPoint?(point: Vector3, inst: DeployInst, spacing: number): boolean;
   /** map.lua CanDeployPlantAtPoint. */
   canDeployPlant(point: Vector3, inst: DeployInst, spacing: number): boolean;
+  /** Map:CanDeployBoatAtPointInWater(pt, inst, nil, data), without a mouseover; `data` is in DST units. */
+  canDeployBoatAtPointInWater?(point: Vector3, inst: DeployInst, data: BoatDeployData): boolean;
   /** Map:CanDeployWallAtPoint and placer.snap_to_meters. */
   canDeployWall?(point: Vector3, inst: DeployInst): boolean;
   snapWallPoint?(point: Vector3): Vector3;
@@ -44,6 +46,13 @@ export interface DeployMap {
   itemPlanted(doer: unknown, pos: Vector3): void;
 }
 
+/** CanDeployBoatAtPointInWater's data table. */
+export interface BoatDeployData {
+  readonly boat_radius: number;
+  readonly boat_extra_spacing: number;
+  readonly min_distance_from_land: number;
+}
+
 /** What the prefabs' ondeploy reach on the inst they spawn. */
 export interface DeploySpawned {
   readonly components: { pickable?: { OnTransplant(): void } };
@@ -57,6 +66,11 @@ export interface DeployPlacerArt {
   readonly build: string;
   readonly animation: string;
   readonly animationArchive?: string;
+  /**
+   * MakePlacer's onground (SetOrientation(OnGround)) with the layer its postinit_fn sets: the placer lies on the ground
+   * at this mesh order, drawn after its foot's neighbours when `depthOffset` (a positive SetFinalOffset).
+   */
+  readonly ground?: { readonly meshOrder: number; readonly depthOffset: boolean };
 }
 
 export interface Deployer {
@@ -82,7 +96,14 @@ export class Deployable {
     options?:
       | { mode: 'PLANT' | 'DEFAULT'; spacing: number; placer: DeployPlacerArt }
       | { mode: 'WALL'; rotate?(point: Vector3, map: DeployMap): number }
-      | { mode: 'CUSTOM'; spacing: number; usegridplacer: boolean; candeploy(point: Vector3, map: DeployMap): boolean },
+      | {
+          mode: 'CUSTOM';
+          spacing: number;
+          usegridplacer: boolean;
+          candeploy(point: Vector3, map: DeployMap): boolean;
+          /** The `${prefab}_placer` of an item that does not use the grid placer. */
+          placer?: DeployPlacerArt;
+        },
   ) {
     this.inst = inst;
     this.ondeploy = ondeploy;
@@ -92,7 +113,7 @@ export class Deployable {
     if (options?.mode === 'CUSTOM') {
       this.candeploy = options.candeploy;
     }
-    if (options?.mode === 'PLANT' || options?.mode === 'DEFAULT') {
+    if (options?.mode === 'PLANT' || options?.mode === 'DEFAULT' || options?.mode === 'CUSTOM') {
       this.placer = options.placer;
     } else if (options?.mode === 'WALL') {
       this.rotate = options.rotate;

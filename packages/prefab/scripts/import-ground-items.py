@@ -297,6 +297,8 @@ def main():
         add('dug_' + item, item, item, 'dropped', 'plantables')
     # trap_starfish.lua dug_trap_starfish: PlayAnimation("inactive", true); trap_starfish.ts adds its deployable.
     add('dug_trap_starfish', 'star_trap', 'star_trap', 'inactive', 'trap_starfish', loop=True)
+    # boat.lua common_item_fn_pre: the boat kit; boat_item.ts adds its deployable.
+    add('boat_item', 'seafarer_boat', 'seafarer_boat', 'IDLE', 'boat')
     assets.add('anim/mole_move_fx.zip')
 
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.

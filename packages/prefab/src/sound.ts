@@ -1276,6 +1276,24 @@ const sounds = {
       { bank: 'turnoftides', streams: [21] },
     ],
   },
+  // SGboat.lua place → turnoftides.fev common/together/boat/place: sounddef 194 (place_boat_DST, file_index 404 + 1).
+  'turnoftides/common/together/boat/place': {
+    bank: 'turnoftides',
+    streams: [405],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  // SGboat.lua place → turnoftides.fev common/together/water/splash/large: sounddef 11 (DSS_splashes_large_01..15,
+  // file_index 263–277 + 1).
+  'turnoftides/common/together/water/splash/large': {
+    bank: 'turnoftides',
+    streams: [264, 278, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: -0.1041666641831398,
+  },
   // moondial.lua / SGmoondial.lua → dontstarve.fev sounddefs 2361 (fill_2_1..4), 2362/2363 (full_LP, one sample),
   // 2367 (water_movement_1..5) and 2366 (place), together file_index 1324–1328, 1336–1341 (+ 1).
   'dontstarve/common/together/moondial/fill': {

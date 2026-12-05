@@ -105,3 +105,40 @@ export function IsDeployPointClear(
   }
   return true;
 }
+
+/** map.lua IsNearOther2: within the object's size plus the other's deploy radius or an item's physics radius. */
+const IsNearOther2 = (other: PrefabInstance, pt: ReadonlyVector3, object_size: number): boolean => {
+  // FindEntities range check is <=, but we want <. No ported entity sets deploy_extra_spacing.
+  const size =
+    object_size +
+    (other.deploySmartRadius ??
+      ((other.components as { inventoryitem?: unknown }).inventoryitem
+        ? other.getPhysicsRadius(0.5 * WORLD_SCALE)
+        : 0));
+  return other.getPosition().distanceToSquared(pt) < size * size;
+};
+
+/**
+ * Map:IsDeployPointClear2(pt, inst, object_size, nil, nil, nil, custom_ignore_tags): as IsDeployPointClear, with each
+ * entity's own radius added to the object's size. The WagPunk arena barrier is not ported.
+ */
+export function IsDeployPointClear2(
+  ents: EntityQuery,
+  pt: ReadonlyVector3,
+  inst: object | undefined,
+  object_size: number,
+  ignoreTags: readonly string[] = DEPLOY_IGNORE_TAGS,
+): boolean {
+  for (const v of ents.FindEntities(pt, object_size + DEPLOY_EXTRA_SPACING, [], ignoreTags)) {
+    if (
+      v !== inst &&
+      v.IsVisible() &&
+      !v.hasTag('placer') &&
+      (v.entityParent === undefined || v.hasTag('childdeployblocker')) &&
+      IsNearOther2(v, pt, object_size)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}

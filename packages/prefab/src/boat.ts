@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import { AnimState } from '../../componets/src/animstate';
 import { BoatPhysics } from '../../componets/src/boatphysics';
 import { BoatRing, BoatRingData } from '../../componets/src/boatring';
 import { BoatDrifter, BoatTrail, HealthSyncer, Reticule } from '../../componets/src/boatSignatures';
+import { Deployable, type DeployMap } from '../../componets/src/deployable';
+import { Fuel } from '../../componets/src/fuel';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
@@ -22,18 +25,21 @@ import {
   type WalkingPlankClip,
   type WalkingPlankStateInst,
 } from '../../stategraphs/src/SGwalkingplank';
+import { bindBurnableItem } from './burnableItems';
 import { addComponent } from './components';
 import {
   BOAT_CONFIG as CONFIG,
   type OnLoadPostPass as OnLoadPostPassSignature,
   type wood_fn as WoodFn,
 } from './generated/boat.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import type { SpawnGroundItem } from './groundPrefab';
+import { GROUND_ITEM_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
+import type { ItemPrefabWorld, SpawnGroundItem } from './groundPrefab';
 import { createArchiveEntity, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import type { PhysicsState } from '../../componets/src/physicsState';
+import { MakeHauntableLaunch } from './standardcomponents';
+import { HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
 import { WORLD_SCALE } from './tile';
 
 export const BOAT_ID = CONFIG.prefab;
@@ -354,3 +360,82 @@ export const boatRegistration = {
   create: boatPrefabs,
   families: { boats: definePrefabIds([BOAT_ID], true) },
 };
+
+export const BOAT_ITEM_ID = 'boat_item';
+/** DEPLOYSPACING_RADIUS[DEPLOYSPACING.LARGE], in DST units. */
+const DEPLOYSPACING_LARGE = 4;
+/** TUNING.LARGE_FUEL: seg_time * 6. */
+const LARGE_FUEL = 30 * 6;
+/** CLIENT_CanDeployBoat's data for CanDeployBoatAtPointInWater, in DST units. */
+const BOAT_DEPLOY_DATA = { boat_radius: CONFIG.radius, boat_extra_spacing: 0.2, min_distance_from_land: 0.2 } as const;
+
+/**
+ * boat.lua ondeploy: the kit spawns the boat at the point, which plays its place state and hull:OnDeployed, and the
+ * kit is removed. A skinned kit spawns its linked boat skin and reskins the plank to match, and plank skins are not
+ * ported, so a skinned kit is refused.
+ */
+function ondeploy(inst: ItemEntity, pt: THREE.Vector3, map: DeployMap): boolean {
+  if (inst.skinId !== undefined) {
+    throw new Error(`Unsupported ${BOAT_ITEM_ID} skin: ${inst.skinId}`);
+  }
+  const boat = map.SpawnPrefab(CONFIG.prefab, pt);
+  if (!(boat instanceof BoatInstance)) {
+    return false;
+  }
+  // Physics:SetCollides(false), Teleport(pt.x, 0, pt.z), SetCollides(true): SpawnPrefab placed it at the point.
+  boat.sg.goToState('place');
+  boat.components.hull.OnDeployed();
+  inst.remove();
+  return true;
+}
+
+/**
+ * boat.lua item_fn's components beyond the item catalog's: common_item_fn_pre's tags and common_item_fn_pst's
+ * deployable and fuel. The art, floater and inventoryitem are the catalog's; the burnable, propagator and hauntable are
+ * the ground prefab's (boatItemPrefabs). Being a floater-held deployer is not ported, so its hop-range check is skipped.
+ */
+export function configureBoatItemEntity(inst: ItemEntity): void {
+  if (inst.prefab !== BOAT_ITEM_ID || inst.components.deployable) {
+    return;
+  }
+  for (const tag of ['boatbuilder', 'deploykititem', 'usedeployspacingasoffset', 'deployable']) {
+    inst.addTag(tag);
+  }
+  // inst.deploy_product = "boat".
+  addComponent(inst, 'deployable', Deployable, (pt, _deployer, map) => ondeploy(inst, pt, map), {
+    mode: 'CUSTOM',
+    spacing: DEPLOYSPACING_LARGE * WORLD_SCALE,
+    usegridplacer: false,
+    // inst._custom_candeploy_fn = CLIENT_CanDeployBoat.
+    candeploy: (pt, map) => map.canDeployBoatAtPointInWater?.(pt, inst, BOAT_DEPLOY_DATA) ?? false,
+    // MakePlacer("boat_item_placer", "boat_01", "boat_test", "idle_full", onground) with wood_placer_postinit's
+    // _set_placer_layer: LAYER_WORLD_BACKGROUND, SetSortOrder(2), SetFinalOffset(7).
+    placer: {
+      bank: CONFIG.bank,
+      build: CONFIG.build,
+      animationArchive: CONFIG.archive,
+      animation: CONFIG.clips[CONFIG.states.idle.clip].name,
+      ground: { meshOrder: WORLD_BACKGROUND_MESH_ORDER, depthOffset: true },
+    },
+  });
+  const fuel = addComponent(inst, 'fuel', Fuel);
+  fuel.fuelvalue = LARGE_FUEL;
+  fuel.fueltype = 'BURNABLE';
+}
+
+/** The boat kit on the ground: MakeLargeBurnable, MakeLargePropagator and MakeHauntableLaunch. */
+export function boatItemPrefabs(world: ItemPrefabWorld): Record<typeof BOAT_ITEM_ID, ItemPrefabDefinition> {
+  return {
+    [BOAT_ITEM_ID]: groundItemPrefab(BOAT_ITEM_ID, world, {
+      configure: inst => {
+        bindBurnableItem(inst, world);
+        MakeHauntableLaunch(inst, world.scheduler, {
+          cooldown: HAUNT_COOLDOWN_SMALL,
+          chance: 1,
+          speed: 3,
+          value: HAUNT_TINY,
+        });
+      },
+    }),
+  };
+}

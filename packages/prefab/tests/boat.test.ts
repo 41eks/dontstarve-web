@@ -11,7 +11,11 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { COLLISION } from '../../componets/src/physicsState';
-import { BoatInstance, boatPrefabs, BOAT_ID as ID, WalkingPlankInstance } from '../src/boat';
+import { BoatInstance, boatPrefabs, BOAT_ID as ID, BOAT_ITEM_ID, WalkingPlankInstance } from '../src/boat';
+import { createDeployMap } from '../src/deployMap';
+import { TurfMap, WORLD_TILES, type TurfTileSave } from '../src/turfMap';
+import { inventorySlotAddress } from '../../inventory/src';
+import { INVENTORY_ITEM_SPECS } from '../../../src/inventoryItems';
 import { BOAT_CONFIG as CONFIG } from '../src/generated/boat.schema';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -269,5 +273,86 @@ it('keeps a c_spawn boat through c_save and a reload, and rejects c_give of the 
   } finally {
     first.dispose();
     second.dispose();
+  }
+});
+
+it('deploys a c_give boat kit on open water into a placed boat, and refuses land and another boat', async () => {
+  const position = new Vector3(66, 0, 6);
+  const context = setup(position),
+    inventory = createPickupInventory();
+  // Land for cols -10..-1, ocean for cols 0..9: IsSurroundedByWater needs ocean 5.2 DST units around the point.
+  const tiles: TurfTileSave[] = Array.from({ length: 200 }, (_, i) => ({
+    col: Math.floor(i / 20),
+    row: (i % 20) - 10,
+    tileId: WORLD_TILES.OCEAN_COASTAL,
+  }));
+  const map = createDeployMap({
+    turf: new TurfMap(240, tiles),
+    ents: context.prefabs,
+    spawnPrefab: (prefab, point, skinId) => context.registry.SpawnPrefab(prefab, point, skinId),
+  });
+  const deployer = { position: new Vector3(54, 0, 6), PushEvent: vi.fn() };
+  try {
+    // boat.lua item_fn: not stackable.
+    expect(INVENTORY_ITEM_SPECS[BOAT_ITEM_ID]).toMatchObject({ maxStack: 1, icon: 'boat_item.tex' });
+    expect((await executeDebugCommand(`c_give("${BOAT_ITEM_ID}")`, inventory)).ok).toBe(true);
+    const kit = inventory.getEntity(inventorySlotAddress(0))!;
+    const deployable = kit.components.deployable!;
+    expect(kit.listTags()).toEqual(
+      expect.arrayContaining(['boatbuilder', 'deploykititem', 'usedeployspacingasoffset']),
+    );
+    expect(deployable).toMatchObject({
+      mode: 'CUSTOM',
+      usegridplacer: false,
+      spacing: 4 * WORLD_SCALE,
+      placer: {
+        bank: 'boat_01',
+        build: 'boat_test',
+        animation: CONFIG.clips.idle_full.name,
+        ground: { depthOffset: true },
+      },
+    });
+    expect(kit.components.fuel).toMatchObject({ fuelvalue: 180, fueltype: 'BURNABLE' });
+    // The shore: the boat would overhang land.
+    expect(deployable.CanDeploy(new Vector3(6, 0, 6), map)).toBe(false);
+    expect(deployable.CanDeploy(position, map)).toBe(true);
+
+    // A boat already in the water loads the boat art, so the placed boat draws its transitions rather than settling them.
+    expect(context.registry.SpawnPrefab(ID, new Vector3(66, 0, -24))).toBeInstanceOf(BoatInstance);
+    const [loadedBoat] = context.prefabs.instances(ID);
+    await prefabDisplay(loadedBoat!.transform.model)!.artLoaded();
+    expect(deployable.Deploy(position, deployer, map)).toBe(true);
+    expect(kit.isRemoved).toBe(true);
+    expect(deployer.PushEvent).toHaveBeenCalledWith('deployitem', { prefab: BOAT_ITEM_ID });
+    const boat = [...context.prefabs.instances(ID)].find(inst => inst !== loadedBoat) as BoatInstance;
+    const { lip, plank } = children(boat);
+    expect(boat.position.toArray()).toEqual(position.toArray());
+    expect(boat.sg.stateName).toBe('place');
+    expect(boat.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.place.name, loop: false });
+    // hull:OnDeployed: the lip plays place_lip, then loops lip; the plank shows and plays plank_place 1.25 s later.
+    expect(lip.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.lip.clips.place_lip.name, loop: false });
+    expect(lip.sprite.sprite.value.queue).toEqual([{ name: CONFIG.lip.clips.lip.name, loop: true }]);
+    expect(plank.IsVisible()).toBe(false);
+    context.scheduler.advance(1.25);
+    expect(plank.IsVisible()).toBe(true);
+    expect(plank.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.plank.clips.plank_place.name, loop: false });
+    context.scheduler.advance(CONFIG.clips.place.frames / 30);
+    expect(boat.sg.stateName).toBe('idle');
+    expect(boat.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.idle_full.name, loop: true });
+
+    // A second kit may not overlap the placed boat's platform, but may go beyond it.
+    expect((await executeDebugCommand(`c_give("${BOAT_ITEM_ID}")`, inventory)).ok).toBe(true);
+    const second = inventory.getEntity(inventorySlotAddress(0))!.components.deployable!;
+    expect(second.CanDeploy(new Vector3(86, 0, 6), map)).toBe(false);
+    expect(second.CanDeploy(new Vector3(66, 0, 36), map)).toBe(true);
+    // The placed boat saves as any boat does.
+    expect(context.records().filter(record => record.id === boat.entityId)).toEqual([
+      expect.objectContaining({
+        transform: { position: position.toArray(), rotationY: 0 },
+        components: expect.objectContaining({ health: { health: CONFIG.maxHealth, maxhealth: CONFIG.maxHealth } }),
+      }),
+    ]);
+  } finally {
+    context.dispose();
   }
 });

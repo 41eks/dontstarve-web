@@ -10,6 +10,7 @@ import { configureDockKitEntity } from '@dontstarve-web/prefab/dock_kit';
 import { configureMarbleBeanEntity } from '@dontstarve-web/prefab/marblebean_sapling';
 import { configureWallItemEntity } from '@dontstarve-web/prefab/walls';
 import { configureTrapStarfishItemEntity } from '@dontstarve-web/prefab/trap_starfish';
+import { configureBoatItemEntity } from '@dontstarve-web/prefab/boat';
 import { configureFenceItemEntity } from '@dontstarve-web/prefab/fence';
 import { configureFarmPlowItemEntity } from '@dontstarve-web/prefab/farm_plow';
 import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bathbomb';
@@ -76,6 +77,7 @@ function withTradable(
     configureFarmPlowItemEntity(entity);
     configureWallItemEntity(entity);
     configureTrapStarfishItemEntity(entity);
+    configureBoatItemEntity(entity);
     configureFenceItemEntity(entity);
     configureMarbleBeanEntity(entity);
     if (Object.hasOwn(FERTILIZER_CYCLES, itemId)) {

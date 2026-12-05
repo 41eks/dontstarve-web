@@ -22,6 +22,7 @@ const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
   canary: 1,
   bernie_inactive: 1,
   farm_plow_item: 1,
+  boat_item: 1, // boat.lua: no stackable.
   phonograph: 1,
   record: 1,
   torch: 1,

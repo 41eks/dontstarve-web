@@ -5,7 +5,7 @@ import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import type { BOAT_CONFIG } from '../../prefab/src/generated/boat.schema';
 
-export type BoatStateName = 'idle' | 'ready_to_snap' | 'snapping' | 'popping';
+export type BoatStateName = 'place' | 'idle' | 'ready_to_snap' | 'snapping' | 'popping';
 /** The clips SGboat plays, keys of the boat's clip table. */
 export type BoatClip = keyof typeof BOAT_CONFIG.clips;
 
@@ -18,6 +18,7 @@ export interface BoatStateInst {
   /** AnimState:PlayAnimation; a non-looping clip pushes `animover` to the stategraph when it ends. */
   playAnimation(clip: BoatClip, loop?: boolean): void;
   readonly components: {
+    readonly health: { IsDead(): boolean };
     readonly walkableplatform: {
       GetEntitiesOnPlatform(): Iterable<PlatformEntity>;
       GetPlayersOnPlatform(): Iterable<PlatformEntity>;
@@ -25,7 +26,7 @@ export interface BoatStateInst {
   };
   /** SpawnPrefab(inst.boat_crackle) at the boat; the prefab decides what it can spawn. */
   SpawnCrackle(): void;
-  readonly sounds: { readonly creak?: SoundEventPath; readonly damage: SoundEventPath };
+  readonly sounds: { readonly place: SoundEventPath; readonly creak?: SoundEventPath; readonly damage: SoundEventPath };
   readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound' | 'PlaySoundWithParams'>;
   sinkloot(): void;
   postsinkfn?(): void;
@@ -47,10 +48,30 @@ const creak = (sg: Graph) => {
 };
 
 /**
- * stategraphs/SGboat.lua without `place`, which only the boat kit's ondeploy enters (not ported). The platform's
- * entities and players are those walkableplatform tracks, which is not ported, so the events go to nobody.
+ * stategraphs/SGboat.lua. The platform's entities and players are those walkableplatform tracks, which is not ported,
+ * so the events go to nobody.
  */
 const states: Definition[] = [
+  // Entered from the boat kit's ondeploy.
+  State<BoatStateInst, BoatStateName>({
+    name: 'place',
+    onenter: sg => {
+      sg.context.SoundEmitter.PlaySound(sg.context.sounds.place);
+      sg.context.SoundEmitter.PlaySound('turnoftides/common/together/water/splash/large', null, 0.3);
+      sg.context.playAnimation('place');
+    },
+    events: [
+      EventHandler('animover', sg => {
+        if (sg.context.components.health.IsDead()) {
+          // NOTES(JBK): Boats can take damage during the building phase and we want to keep this to not have bullets
+          // shatter on an indestructible boat.
+          sg.goToState('ready_to_snap');
+        } else {
+          sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
   State<BoatStateInst, BoatStateName>({
     name: 'idle',
     onenter: sg => sg.context.playAnimation('idle_full', true),
