@@ -5,7 +5,7 @@ import * as CANNON from 'cannon-es';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, SpriteState } from '@dontstarve-web/display';
-import { caveEntrancePrefabs, type CaveEntranceInstance, type CaveEntranceWorld } from '../src/cave_entrance';
+import { caveEntrancePrefabs, CaveEntranceInstance, type CaveEntranceWorld } from '../src/cave_entrance';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
@@ -59,7 +59,7 @@ function setup(world: Partial<CaveEntranceWorld> & { tickingarea?: TileStateQuer
   caves.register(
     caveEntrancePrefabs({
       spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
-      spawnPrefab: (prefab, position) => caves.spawn(prefab, position),
+      spawnPrefab: (prefab, position) => caves.spawnAs(CaveEntranceInstance, prefab, position),
       ...world,
     }),
   );

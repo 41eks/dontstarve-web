@@ -211,6 +211,8 @@ export interface EntityPersistData {
   oceantreePillar?: import('./oceantree_pillar').OceanTreePillarSaveState;
   /** oceanvine_deco.lua onsave: data.animnum, the idle_N clip. */
   animnum?: import('./oceanvine_deco').OceanVineDecoAnimNum;
+  /** worldmigrator.lua OnSave: the portal's id and the portal id it receives from. */
+  worldmigrator?: import('../../componets/src/worldmigrator').WorldMigratorSave;
   /** teleporter.lua OnSave: the linked teleporter's saved entity ID. */
   teleporter?: import('../../componets/src/teleporter').TeleporterSave;
   /** chessjunk.lua OnSave. */

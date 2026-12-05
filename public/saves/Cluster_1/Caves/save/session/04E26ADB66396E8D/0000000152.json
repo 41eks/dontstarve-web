@@ -267845,7 +267845,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 10,
+              "receivedPortal": 10
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_cave_exit_id_102585",
@@ -267857,7 +267862,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 5,
+              "receivedPortal": 5
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_cave_exit_id_102586",
@@ -267869,7 +267879,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 4,
+              "receivedPortal": 4
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_cave_exit_id_102587",
@@ -267881,7 +267896,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 8,
+              "receivedPortal": 8
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_cave_exit_id_102588",
@@ -267893,7 +267913,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 9,
+              "receivedPortal": 9
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_cave_exit_id_102589",
@@ -267905,7 +267930,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 7,
+              "receivedPortal": 7
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_cave_exit_id_102590",
@@ -267917,7 +267947,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 2,
+              "receivedPortal": 2
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_cave_exit_id_102591",
@@ -267929,7 +267964,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 6,
+              "receivedPortal": 6
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_cave_exit_id_102592",
@@ -267941,7 +267981,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 1,
+              "receivedPortal": 1
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_cave_exit_id_102593",
@@ -267953,7 +267998,12 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "worldmigrator": {
+              "id": 3,
+              "receivedPortal": 3
+            }
+          }
         }
       ],
       "cave_hole": [

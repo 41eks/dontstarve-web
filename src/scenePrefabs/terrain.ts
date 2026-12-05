@@ -14,9 +14,10 @@ import { oceanTreePillarRegistration } from '@dontstarve-web/prefab/oceantree_pi
 import { ROPE_BRIDGE_FX_ID, RopeBridgeFxInstance, ropeBridgePrefabs } from '@dontstarve-web/prefab/rope_bridge';
 import { mastMalbatrossRegistration } from '@dontstarve-web/prefab/mast_malbatross';
 import { vaultPillarRegistration } from '@dontstarve-web/prefab/vault_pillar';
-import { caveEntranceRegistration, CAVES_SHARD } from '@dontstarve-web/prefab/cave_entrance';
+import { caveEntranceRegistration, CaveEntranceInstance, CAVES_SHARD } from '@dontstarve-web/prefab/cave_entrance';
 import { caveExitRegistration, MASTER_SHARD } from '@dontstarve-web/prefab/cave_exit';
-import type { WorldMigratorShard } from '../../packages/componets/src/worldmigrator';
+import type { WorldMigratorInst, WorldMigratorShard } from '../../packages/componets/src/worldmigrator';
+import type { PlayerMigration } from '../migration';
 import { grottoPoolRegistration } from '@dontstarve-web/prefab/grotto_pool';
 import { pondRegistration } from '@dontstarve-web/prefab/pond';
 import { supportPillarRegistration } from '@dontstarve-web/prefab/support_pillar';
@@ -254,7 +255,7 @@ export function registerCaveEntrances(
   const { prefabs } = target;
   registerPrefabFamily(target, caveEntranceRegistration, {
     spawnGroundItem: groundItems.spawnGroundItem,
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
+    spawnPrefab: (prefab, position) => prefabs.spawnAs(CaveEntranceInstance, prefab, position),
     shard: shardLink,
   });
 }
@@ -290,11 +291,29 @@ export function registerRopeBridges(
   );
 }
 
-/** ms_playerdespawnandmigrate reloads the destination shard's save. */
-export function createShardLink(migrateTo: (shard: string) => void): WorldMigratorShard {
+/** The world's shard link: ShardPortals, the portals that registered with it, and the player's migration out. */
+export interface ShardLink extends WorldMigratorShard {
+  readonly portals: ReadonlySet<WorldMigratorInst>;
+}
+
+/**
+ * ms_playerdespawnandmigrate reloads the destination shard's save, carrying player.migration: this world (`worldid`) and
+ * the portal the player went through.
+ */
+export function createShardLink(
+  worldid: string,
+  migrateTo: (shard: string, migration: PlayerMigration | undefined) => void,
+): ShardLink {
+  const portals = new Set<WorldMigratorInst>();
   return {
     isWorldAvailable: shard => shard === CAVES_SHARD || shard === MASTER_SHARD,
     isWorldFull: () => false,
-    migratePlayer: (_player, _portal, shard) => migrateTo(shard),
+    migratePlayer: (_player, portalid, shard) =>
+      migrateTo(shard, portalid === undefined ? undefined : { worldid, portalid }),
+    registerPortal: portal => {
+      portals.add(portal);
+      return () => portals.delete(portal);
+    },
+    portals,
   };
 }

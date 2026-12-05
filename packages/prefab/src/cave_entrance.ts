@@ -36,7 +36,7 @@ export interface CaveEntranceWorld {
   /** lootdropper:DropLoot when the closed entrance is mined open; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
   /** SpawnPrefab("cave_entrance_open") in the closed entrance's place. */
-  spawnPrefab(prefab: typeof CAVE_ENTRANCE_OPEN_ID, position: ReadonlyVector3): unknown;
+  spawnPrefab(prefab: typeof CAVE_ENTRANCE_OPEN_ID, position: ReadonlyVector3): CaveEntranceInstance;
 }
 
 const NO_SHARD: WorldMigratorShard = {
@@ -47,7 +47,7 @@ const NO_SHARD: WorldMigratorShard = {
 
 /**
  * cave_entrance.lua fn / closed_fn / open_fn: a MINE-able sealed entrance that becomes `cave_entrance_open`.
- * workable.savestate defaults to false and worldmigrator saves are not ported: records carry only identity and position.
+ * workable.savestate defaults to false, so records carry identity, position and worldmigrator's portal ids.
  * The bats' childspawner, pointofinterest and cave_entrance_ruins are not ported.
  */
 export class CaveEntranceInstance extends PrefabInstance {
@@ -56,7 +56,7 @@ export class CaveEntranceInstance extends PrefabInstance {
     inspectable: Inspectable;
     workable?: Workable;
     lootdropper?: LootDropper;
-    worldmigrator?: WorldMigrator;
+    worldmigrator: WorldMigrator;
   };
 
   constructor(prefab: CaveEntranceId, world: CaveEntranceWorld, position: ReadonlyVector3) {
@@ -73,8 +73,9 @@ export class CaveEntranceInstance extends PrefabInstance {
     this.addTag('antlion_sinkhole_blocker');
     this.addTag('inspectable');
     addComponent(this, 'inspectable', Inspectable);
+    addComponent(this, 'worldmigrator', WorldMigrator, world.shard ?? NO_SHARD);
     if (open) {
-      open_fn(this, world);
+      open_fn(this);
     } else {
       closed_fn(this, world);
     }
@@ -87,8 +88,17 @@ function closed_fn(inst: CaveEntranceInstance, world: CaveEntranceWorld): void {
   workable.SetWorkAction('MINE');
   workable.SetWorkLeft(ROCKS_MINE);
   const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
-  lootdropper.SetLoot(CLOSED_LOOT);
   workable.SetOnWorkCallback((_inst, _worker, workleft) => OnWork(inst, world, workleft));
+  // shard_name "Caves", kept as the destination the arriving player's portal id is matched against.
+  inst.components.worldmigrator.SetEnabled(false);
+  inst.components.worldmigrator.SetDestinationWorld(CAVES_SHARD);
+  inst.ListenForEvent('migration_activate_other', () => activatebyother(inst, world));
+  lootdropper.SetLoot(CLOSED_LOOT);
+}
+
+/** A player arriving through the sealed entrance opens it. */
+function activatebyother(inst: CaveEntranceInstance, world: CaveEntranceWorld): void {
+  OnWork(inst, world, 0);
 }
 
 function OnWork(inst: CaveEntranceInstance, world: CaveEntranceWorld, workleft: number): void {
@@ -100,13 +110,19 @@ function OnWork(inst: CaveEntranceInstance, world: CaveEntranceWorld, workleft: 
   const pt = inst.position;
   PlaySound('dontstarve/wilson/rock_break', pt);
   inst.components.lootdropper!.DropLoot();
-  world.spawnPrefab(CAVE_ENTRANCE_OPEN_ID, pt);
+  const openinst = world.spawnPrefab(CAVE_ENTRANCE_OPEN_ID, pt);
+  const from = inst.components.worldmigrator,
+    to = openinst.components.worldmigrator;
+  to.id = from.id;
+  to.auto = from.auto;
+  to.linkedWorld = from.linkedWorld;
+  to.receivedPortal = from.receivedPortal;
   inst.remove();
 }
 
 /** open_fn: the migration events pick the loop (`open`, `no_access`, `over_capacity`); the destination is the Caves shard. */
-function open_fn(inst: CaveEntranceInstance, world: CaveEntranceWorld): void {
-  const migrator = addComponent(inst, 'worldmigrator', WorldMigrator, world.shard ?? NO_SHARD);
+function open_fn(inst: CaveEntranceInstance): void {
+  const migrator = inst.components.worldmigrator;
   inst.ListenForEvent('migration_available', () => inst.sprite.start('open'));
   inst.ListenForEvent('migration_unavailable', () => inst.sprite.start('no_access'));
   inst.ListenForEvent('migration_full', () => inst.sprite.start('over_capacity'));

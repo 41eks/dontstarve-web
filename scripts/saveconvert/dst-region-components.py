@@ -604,8 +604,14 @@ def entity_tracker(names, keep=False):
 
 
 def world_migrator(value, context):
-    """WorldMigrator:OnSave links that the project does not restore yet."""
-    table(value, context, 'worldmigrator', ('id', 'auto', 'linkedWorld', 'receivedPortal'))
+    """WorldMigrator:OnSave: the portal id and the one it receives from, which match an arriving player's portal to this
+    one. linkedWorld names the source shard; the project's prefab sets its own (shard_name), and auto is not ported."""
+    state = table(value, context, 'worldmigrator', ('id', 'auto', 'linkedWorld', 'receivedPortal'))
+    if any(key in state and not is_count(state[key]) or state.get(key) == 0 for key in ('id', 'receivedPortal')):
+        context.fail('worldmigrator', state)
+    converted = {key: state[key] for key in ('id', 'receivedPortal') if key in state}
+    if converted:
+        context.write('worldmigrator', converted)
 
 
 def object_spawner(value, context):

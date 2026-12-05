@@ -856,6 +856,21 @@ const fissure: PrefabComponentParser = (value, path) => {
   }
   return components;
 };
+/** worldmigrator:OnSave of the cave entrances and exits: the portal id and the portal id it receives from. */
+const worldMigrator: PrefabComponentParser = (value, path) => {
+  const { worldmigrator } = object(value, path, ['worldmigrator']);
+  if (worldmigrator === undefined) {
+    return {};
+  }
+  const p = `${path}.worldmigrator`;
+  const { id, receivedPortal } = object(worldmigrator, p, ['id', 'receivedPortal']);
+  return {
+    worldmigrator: {
+      ...(id === undefined ? {} : { id: integer(id, `${p}.id`, 1) }),
+      ...(receivedPortal === undefined ? {} : { receivedPortal: integer(receivedPortal, `${p}.receivedPortal`, 1) }),
+    },
+  };
+};
 /** wormhole.lua: teleporter:OnSave's linked target, by its saved entity ID. */
 const wormhole: PrefabComponentParser = (value, path) => {
   const { teleporter } = object(value, path, ['teleporter']);
@@ -1515,7 +1530,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   tentaclePillars: describePrefabs(tentaclePillarRegistration.families.tentaclePillars, tentaclePillar, [
     'tentacle_pillar.zip',
   ]),
-  caveEntrances: describePrefabs(caveEntranceRegistration.families.caveEntrances, empty, ['cave_entrance.zip']),
+  caveEntrances: describePrefabs(caveEntranceRegistration.families.caveEntrances, worldMigrator, ['cave_entrance.zip']),
   mushroomPlants: describePrefabs(
     mushroomPlantRegistration.families.mushroomPlants,
     componentParser({ keys: ['pickable', 'mushroom'] }),
@@ -1537,7 +1552,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       'fire.zip',
     ],
   ),
-  caveExits: describePrefabs(caveExitRegistration.families.caveExits, empty, ['cave_exit.zip']),
+  caveExits: describePrefabs(caveExitRegistration.families.caveExits, worldMigrator, ['cave_exit.zip']),
   grottoPools: describePrefabs(
     grottoPoolRegistration.families.grottoPools,
     componentParser({ keys: ['grottoPool', 'grottoGlass'], grottoChildren: 5 }),

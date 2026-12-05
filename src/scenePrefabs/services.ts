@@ -15,7 +15,6 @@ import type { WorldFx } from '@dontstarve-web/prefab/world_fx';
 import { Vector3 } from 'three';
 import type { DynamicMusic } from '../../packages/componets/src/dynamicmusic';
 import type { LootLaunch } from '../../packages/componets/src/inventoryphysics';
-import type { WorldMigratorShard } from '../../packages/componets/src/worldmigrator';
 import type { camera, followCamera } from '../camera';
 import type { groundDisplay, pathfinder } from '../building';
 import type { player, playerInstance } from '../player';
@@ -38,7 +37,7 @@ export interface ScenePrefabServices {
   readonly groundCreep: GroundCreep;
   readonly groundItems: ReturnType<typeof createGroundItems>;
   readonly onBuildingInteraction?: (change: PlaceableBuildingInteractionChange) => void;
-  readonly shardLink: WorldMigratorShard;
+  readonly shardLink: import('./terrain').ShardLink;
   readonly isCave: boolean;
   readonly topology: import('@dontstarve-web/prefab/topology').TopologySave | undefined;
   readonly mapHalfSize: number;

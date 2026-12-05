@@ -35,6 +35,15 @@ import { view } from './view';
 import { input } from './InputManager';
 import { bindActionCancellation } from '@dontstarve-web/stategraphs';
 import { initialSave, shardSaveSearch } from './save/initialSave';
+import {
+  GetMigrationPortalFromMigrationData,
+  GetMigrationPortalLocation,
+  readMigration,
+  withMigration,
+} from './migration';
+import type { ShardLink } from './scenePrefabs/terrain';
+import { CAVES_SHARD } from '@dontstarve-web/prefab/cave_entrance';
+import { MASTER_SHARD } from '@dontstarve-web/prefab/cave_exit';
 import type { RuntimeSaveState } from './save/serialize';
 import { createWorldClockUpdater } from './worldState';
 import { Locomotor } from '@dontstarve-web/prefab/locomotor';
@@ -195,6 +204,10 @@ export async function startScene(
       }),
       worldEvents.on('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
     );
+    const isCave = initialSave.world.prefab === 'cave';
+    const shardLink = createShardLink(isCave ? CAVES_SHARD : MASTER_SHARD, (shard, migration) => {
+      window.location.search = withMigration(shardSaveSearch(window.location.search, shard), migration);
+    });
     const services: ScenePrefabServices = {
       world,
       worldState,
@@ -208,10 +221,8 @@ export async function startScene(
       groundCreep,
       groundItems,
       onBuildingInteraction,
-      shardLink: createShardLink(shard => {
-        window.location.search = shardSaveSearch(window.location.search, shard);
-      }),
-      isCave: initialSave.world.prefab === 'cave',
+      shardLink,
+      isCave,
       topology: initialSave.world.map.topology,
       mapHalfSize: initialSave.world.map.generator.options.size / 2,
       camera,
@@ -248,6 +259,7 @@ export async function startScene(
       `${import.meta.env.BASE_URL}dst/data/anim`,
     );
     await registry.restoreAll(initialSave.world.entities);
+    spawnMigratedPlayer(shardLink);
     // groundcreep.lua OnPlayerActivated: the sources the load restored fill their creep on the next update.
     services.groundCreep.FastForward();
   } catch (error) {
@@ -438,4 +450,32 @@ export async function startScene(
 
 export function scene_add(model: THREE.Object3D) {
   scene.add(model);
+}
+
+/**
+ * playerspawner.lua SpawnAtLocation for a player arriving through a portal: player.migration (the page's query) names the
+ * shard it left and the portal it took, and the player lands beside this world's matching portal. It is cleared once
+ * used, so a reload spawns at the saved position. The spawn fx and the faded-in reveal are not ported.
+ */
+function spawnMigratedPlayer(shardLink: ShardLink): void {
+  const migration = readMigration(window.location.search);
+  if (!migration) {
+    return;
+  }
+  window.history.replaceState(window.history.state, '', withMigration(window.location.search, undefined) || '?');
+  // Back in the origin world from a failed migration: the saved position stands.
+  if (migration.worldid === (initialSave.world.prefab === 'cave' ? CAVES_SHARD : MASTER_SHARD)) {
+    return;
+  }
+  const portal = GetMigrationPortalFromMigrationData(shardLink.portals, migration);
+  if (!portal) {
+    return;
+  }
+  const { x, z } = GetMigrationPortalLocation(portal, (px, _py, pz) => turfMap.isPassableAtPoint({ x: px, z: pz }));
+  // player.Physics:Teleport(x, y, z)
+  playerInstance.setPosition(x, 0, z);
+  playerInstance.tileTracker.sync();
+  playerInstance.physics.Teleport();
+  playerBody.velocity.set(0, 0, 0);
+  followCamera.snap();
 }
