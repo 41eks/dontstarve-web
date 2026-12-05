@@ -86,6 +86,7 @@
     "./oceantree": "./src/oceantree.ts",
     "./oceantree_pillar": "./src/oceantree_pillar.ts",
     "./oceanvine": "./src/oceanvine.ts",
+    "./bullkelp_plant": "./src/bullkelp_plant.ts",
     "./reeds": "./src/reeds.ts",
     "./rope_bridge": "./src/rope_bridge.ts",
     "./mast_malbatross": "./src/mast_malbatross.ts",

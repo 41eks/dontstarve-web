@@ -62,16 +62,17 @@ function shapeBody(body: CANNON.Body, { capsule, mass, triangleMesh }: PhysicsJs
   body.addShape(new CANNON.Sphere(radius), new CANNON.Vec3(0, length / 2, 0));
 }
 
-/** Physics:SetFriction: one material per world and friction, in contact with every material registered beside it. */
-const frictionMaterials = new WeakMap<CANNON.World, Map<number, CANNON.Material>>();
-function frictionMaterial(world: CANNON.World, friction: number): CANNON.Material {
-  let materials = frictionMaterials.get(world);
+/** One material per declared friction and restitution pair, shared by bodies in the same world. */
+const physicsMaterials = new WeakMap<CANNON.World, Map<string, CANNON.Material>>();
+function physicsMaterial(world: CANNON.World, friction?: number, restitution?: number): CANNON.Material {
+  let materials = physicsMaterials.get(world);
   if (!materials) {
-    frictionMaterials.set(world, (materials = new Map()));
+    physicsMaterials.set(world, (materials = new Map()));
   }
-  let material = materials.get(friction);
+  const key = `${friction}:${restitution}`;
+  let material = materials.get(key);
   if (!material) {
-    materials.set(friction, (material = new CANNON.Material({ friction, restitution: 0 })));
+    materials.set(key, (material = new CANNON.Material({ friction, restitution })));
   }
   return material;
 }
@@ -85,7 +86,10 @@ function contactRegisteredMaterials(world: CANNON.World, material: CANNON.Materi
   for (const other of others) {
     if (!world.getContactMaterial(material, other)) {
       world.addContactMaterial(
-        new CANNON.ContactMaterial(material, other, { friction: material.friction, restitution: 0 }),
+        new CANNON.ContactMaterial(material, other, {
+          friction: material.friction < 0 ? world.defaultContactMaterial.friction : material.friction,
+          restitution: Math.max(0, material.restitution, other.restitution),
+        }),
       );
     }
   }
@@ -109,6 +113,7 @@ export function bindPhysics(
   physics: PhysicsState,
   ground: () => { x: number; y: number; z: number },
   transform?: BodyTransform,
+  followPosition?: (x: number, z: number) => void,
 ): PhysicsBinding {
   const cleanups: (() => void)[] = [];
   const json = watchSignal(physics.json, stop => cleanups.push(stop));
@@ -118,20 +123,22 @@ export function bindPhysics(
   /** The dontRemoveOnSleep the body is registered with; undefined while it is out of the world. */
   let registered: boolean | undefined;
 
-  const damp = () => {
+  const collide = (event: { body: CANNON.Body }) => physics.OnCollide(event.body);
+  const afterStep = () => {
     if (!body || !declared) {
       return;
     }
     const factor = Math.exp(-declared.damping * world.dt);
     body.velocity.x *= factor;
     body.velocity.z *= factor;
+    followPosition?.(body.position.x, body.position.z);
   };
   const unregister = () => {
     if (!body || registered === undefined) {
       return;
     }
     world.removeBody(body);
-    world.removeEventListener('postStep', damp);
+    world.removeEventListener('postStep', afterStep);
     registered = undefined;
   };
   const register = (dontRemoveOnSleep: boolean) => {
@@ -146,7 +153,7 @@ export function bindPhysics(
     }
     registered = dontRemoveOnSleep;
     if (body.type === CANNON.Body.DYNAMIC) {
-      world.addEventListener('postStep', damp);
+      world.addEventListener('postStep', afterStep);
     }
   };
   const place = () => {
@@ -166,6 +173,7 @@ export function bindPhysics(
   const apply = (next: PhysicsJson | undefined) => {
     if (!next) {
       unregister();
+      body?.removeEventListener('collide', collide);
       body = declared = undefined;
       return;
     }
@@ -174,6 +182,7 @@ export function bindPhysics(
     const moving = next.mass > 0;
     if (!body) {
       body = new CANNON.Body({ linearDamping: 0 });
+      body.addEventListener('collide', collide);
     }
     const kind = moving ? CANNON.Body.DYNAMIC : CANNON.Body.STATIC;
     // PhysicsWorld gates static and moving bodies differently, so a body changing kind registers again.
@@ -200,7 +209,10 @@ export function bindPhysics(
         place();
       }
     }
-    body.material = next.friction === undefined ? null : frictionMaterial(world, next.friction);
+    body.material =
+      next.friction === undefined && next.restitution === undefined
+        ? null
+        : physicsMaterial(world, next.friction, next.restitution);
     body.collisionResponse = moving || (next.mask & COLLISION.CHARACTERS) !== 0;
     body.collisionFilterGroup = collisionBits(next.group);
     body.collisionFilterMask = collisionBits(next.mask);
@@ -232,6 +244,7 @@ export function bindPhysics(
       disposed = true;
       cleanups.splice(0).forEach(stop => stop());
       unregister();
+      body?.removeEventListener('collide', collide);
       body = declared = undefined;
     },
   };

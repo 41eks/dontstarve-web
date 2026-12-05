@@ -74,6 +74,7 @@
 | `SetMultColour` | `sprite.setColour(rgba)` | `walls.ts` | |
 | 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |
 | `repairable.testvalidrepairfn` / `onrepaired` | `Repairable` 的同名字段 | `walls.ts` | 组件在建立时读取 `health` 与 `workable`，加在两者之后 |
+| `AddDefaultRippleSymbols(inst, true, false)` | `inst.sprite.setSymbolOverride` 读取 schema 中的符号、build archive 和源符号 | `bullkelp_plant.ts` | `forest.lua` 预载的 `swimming_ripple.zip` 声明在父株的 `assets.buildArchives` |
 | `SetLightOverride` | `sprite.setLightOverride(value)` | `deployPlacer.ts` | |
 | `SetSymbolBloom` | `AnimState.SetSymbolBloom(symbol)` | `alterguardian_hat_equipped.ts` | 局部光晕近似 |
 | `SetOrientation(OnGround)` | `sprite.setGround(order)` | `atrium_gate.ts` | |
@@ -150,6 +151,8 @@
 | Lua | TS | 示例 | 差异 |
 | --- | --- | --- | --- |
 | `MakeObstaclePhysics(inst, r, h)` 等 | 定义的 `physics: { make: MakeObstaclePhysics, radius, height }` | `monkeypillar.ts` | 实现在 `standardcomponents.ts`，Lua 在函数内加 `blocker`，TS 除 `MakeHeavyObstaclePhysics` 外要另外 `addTag` |
+| `MakeInventoryPhysics(inst, mass, rad)` 用于世界实体 | 用 `PrefabEntityDefinition.physics.make` 把录制的质量、摩擦、阻尼、反弹、碰撞组、掩码和球半径写入 `inst.physics`，`followBody: true` 同步碰撞体的地面位置 | `bullkelp_plant.ts` | 道具自身的抛飞与落地继续由 `InventoryPhysics` 负责 |
+| `Physics:SetCollisionCallback(fn)` | `inst.physics.SetCollisionCallback(other => fn(inst, other))` | `bullkelp_plant.ts` | Cannon 碰撞由物理绑定转给 prefab 回调；回调按 Lua 使用实体调度器延迟检查 |
 | `MakeWaterObstaclePhysics(inst, r, h, restitution)` | 定义的 `physics: { make: MakeWaterObstaclePhysics, radius, height }`，`fn` 中在 Lua 调用处 `addTag('blocker')` 并设置 `addComponent(inst, 'waterphysics', WaterPhysics).restitution` | `watertree_pillar.ts` | 碰撞掩码含 `OBSTACLES`；船的碰撞逻辑尚未移植 |
 | `distancefade:Setup(range, fadedist)`、`colourtweener:StartTween(colour, time, fn)` | 组件通过 `SpriteState` 声明淡出或渐变，display 采样相机深度或渐变时间 | `oceanvine_deco.ts`、`atrium_gate.ts` | 渐变完成回调由游戏调度器执行 |
 | `AnimState:SetRayTestOnBB(true)`（运行中） | 写 `inst.rayTestOnBB`，鼠标查询取实例声明 | `livingtree.ts` | 固定值也可由 `PrefabEntityDefinition.rayTestOnBB` 声明 |

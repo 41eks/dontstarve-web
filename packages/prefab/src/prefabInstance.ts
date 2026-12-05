@@ -1067,11 +1067,23 @@ export class PrefabInstance<
   }
 
   /** Hands `physics` to the host world; `ground` is the collider's origin when the model is drawn above it. */
-  bindPhysics(world: CANNON.World, ground: () => Vector3Like = () => this.position): void {
+  bindPhysics(world: CANNON.World, ground: () => Vector3Like = () => this.position, followBody = false): void {
     if (this.physicsBinding || this.lifecycle.value === 'removed') {
       return;
     }
-    this.physicsBinding = bindPhysics(world, this.physics, ground, this.transform);
+    this.physicsBinding = bindPhysics(
+      world,
+      this.physics,
+      ground,
+      this.transform,
+      followBody
+        ? (x, z) => {
+            if (x !== this.position.x || z !== this.position.z) {
+              this.setPosition(x, this.position.y, z);
+            }
+          }
+        : undefined,
+    );
   }
 
   /** EntityScript:GetPhysicsRadius(default), in world units. */
@@ -1500,7 +1512,13 @@ interface PrefabEntityCommon<Instance extends PrefabInstance<SpriteState, object
   /** Transient effects which must draw even outside the ticking area. */
   alwaysActive?: boolean;
   /** Make*Physics(inst, radius, height) in DST units; the body is bound when the world has physics. */
-  physics?: { make(inst: Instance, radius: number, height?: number): unknown; radius: number; height?: number };
+  physics?: {
+    make(inst: Instance, radius: number, height?: number): unknown;
+    radius: number;
+    height?: number;
+    /** Use the moving body’s ground position for the entity's transform. */
+    followBody?: boolean;
+  };
   /** MiniMapEntity:SetIcon. */
   minimapIcon?: string;
   /** Runs once the entity has its position and saved state, for what the source starts from there. */
@@ -1753,7 +1771,7 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
       instance.transform.setSavedRotation(rotationY);
     }
     if (physics && this.physicsWorld) {
-      instance.bindPhysics(this.physicsWorld);
+      instance.bindPhysics(this.physicsWorld, undefined, physics.followBody);
     }
     instance.entityId = saved?.id ?? newItemEntityId();
     if (saved) {

@@ -735093,6 +735093,4424 @@
           }
         }
       ],
+      "bullkelp_plant": [
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107550",
+          "transform": {
+            "position": [
+              -594.12,
+              0.0,
+              1936.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107552",
+          "transform": {
+            "position": [
+              -487.59,
+              0.0,
+              -872.28
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107554",
+          "transform": {
+            "position": [
+              -1313.37,
+              0.0,
+              -759.87
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107556",
+          "transform": {
+            "position": [
+              258.36,
+              0.0,
+              -968.28
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107558",
+          "transform": {
+            "position": [
+              1423.92,
+              0.0,
+              -1047.3
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107560",
+          "transform": {
+            "position": [
+              -112.5,
+              0.0,
+              1040.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107562",
+          "transform": {
+            "position": [
+              -1424.82,
+              0.0,
+              -29.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107564",
+          "transform": {
+            "position": [
+              123.06,
+              0.0,
+              -41.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107566",
+          "transform": {
+            "position": [
+              2131.65,
+              0.0,
+              1364.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107568",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107570",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107572",
+          "transform": {
+            "position": [
+              872.211,
+              0.0,
+              1078.341
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107574",
+          "transform": {
+            "position": [
+              2130.6,
+              0.0,
+              -741.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107576",
+          "transform": {
+            "position": [
+              -773.1,
+              0.0,
+              1947.06
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107578",
+          "transform": {
+            "position": [
+              2034.69,
+              0.0,
+              1563.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107580",
+          "transform": {
+            "position": [
+              1231.83,
+              0.0,
+              1232.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107582",
+          "transform": {
+            "position": [
+              906.3,
+              0.0,
+              -88.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107584",
+          "transform": {
+            "position": [
+              -1560.09,
+              0.0,
+              470.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107586",
+          "transform": {
+            "position": [
+              -1345.53,
+              0.0,
+              -743.31
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107588",
+          "transform": {
+            "position": [
+              1275.0,
+              0.0,
+              916.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107590",
+          "transform": {
+            "position": [
+              -268.53,
+              0.0,
+              -1071.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107592",
+          "transform": {
+            "position": [
+              838.491,
+              0.0,
+              1154.106
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107594",
+          "transform": {
+            "position": [
+              1275.51,
+              0.0,
+              -1515.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107596",
+          "transform": {
+            "position": [
+              -1576.83,
+              0.0,
+              447.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107598",
+          "transform": {
+            "position": [
+              -724.83,
+              0.0,
+              989.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107600",
+          "transform": {
+            "position": [
+              2068.17,
+              0.0,
+              988.35
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107602",
+          "transform": {
+            "position": [
+              -6.78,
+              0.0,
+              978.15
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107604",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107606",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107608",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107610",
+          "transform": {
+            "position": [
+              40.26,
+              0.0,
+              427.32
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107612",
+          "transform": {
+            "position": [
+              184.92,
+              0.0,
+              356.58
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107614",
+          "transform": {
+            "position": [
+              -1768.56,
+              0.0,
+              -558.33
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107616",
+          "transform": {
+            "position": [
+              1095.33,
+              0.0,
+              1601.58
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107618",
+          "transform": {
+            "position": [
+              1122.294,
+              0.0,
+              946.893
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107620",
+          "transform": {
+            "position": [
+              1088.37,
+              0.0,
+              833.85
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107622",
+          "transform": {
+            "position": [
+              1230.738,
+              0.0,
+              796.962
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107624",
+          "transform": {
+            "position": [
+              642.63,
+              0.0,
+              -91.62
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107626",
+          "transform": {
+            "position": [
+              631.32,
+              0.0,
+              -135.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107628",
+          "transform": {
+            "position": [
+              246.96,
+              0.0,
+              1028.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107630",
+          "transform": {
+            "position": [
+              1961.55,
+              0.0,
+              1556.64
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107632",
+          "transform": {
+            "position": [
+              1746.33,
+              0.0,
+              1568.31
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107634",
+          "transform": {
+            "position": [
+              1913.52,
+              0.0,
+              1578.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107636",
+          "transform": {
+            "position": [
+              -284.4,
+              0.0,
+              1588.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107638",
+          "transform": {
+            "position": [
+              967.86,
+              0.0,
+              1759.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107640",
+          "transform": {
+            "position": [
+              1297.5,
+              0.0,
+              -1511.31
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107642",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107644",
+          "transform": {
+            "position": [
+              -1320.96,
+              0.0,
+              -731.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107646",
+          "transform": {
+            "position": [
+              -1614.9,
+              0.0,
+              102.72
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107648",
+          "transform": {
+            "position": [
+              341.13,
+              0.0,
+              -737.46
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107650",
+          "transform": {
+            "position": [
+              -2047.02,
+              0.0,
+              -775.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107652",
+          "transform": {
+            "position": [
+              -1243.02,
+              0.0,
+              -808.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107654",
+          "transform": {
+            "position": [
+              -1360.71,
+              0.0,
+              -859.65
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107656",
+          "transform": {
+            "position": [
+              -497.64,
+              0.0,
+              -858.63
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107658",
+          "transform": {
+            "position": [
+              304.26,
+              0.0,
+              -893.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107660",
+          "transform": {
+            "position": [
+              831.24,
+              0.0,
+              -917.64
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107662",
+          "transform": {
+            "position": [
+              1721.55,
+              0.0,
+              -920.31
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107664",
+          "transform": {
+            "position": [
+              -459.24,
+              0.0,
+              -942.75
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107666",
+          "transform": {
+            "position": [
+              1543.44,
+              0.0,
+              -963.54
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107668",
+          "transform": {
+            "position": [
+              -701.49,
+              0.0,
+              -980.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107670",
+          "transform": {
+            "position": [
+              750.63,
+              0.0,
+              -1000.08
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107672",
+          "transform": {
+            "position": [
+              584.4,
+              0.0,
+              -1052.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107674",
+          "transform": {
+            "position": [
+              -1766.55,
+              0.0,
+              -578.22
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107676",
+          "transform": {
+            "position": [
+              1036.98,
+              0.0,
+              -1515.87
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107678",
+          "transform": {
+            "position": [
+              823.56,
+              0.0,
+              -1540.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107680",
+          "transform": {
+            "position": [
+              714.96,
+              0.0,
+              236.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107682",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107684",
+          "transform": {
+            "position": [
+              -1575.48,
+              0.0,
+              462.96
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107686",
+          "transform": {
+            "position": [
+              -1582.98,
+              0.0,
+              465.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107688",
+          "transform": {
+            "position": [
+              -166.5,
+              0.0,
+              1187.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107690",
+          "transform": {
+            "position": [
+              -191.07,
+              0.0,
+              1175.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107692",
+          "transform": {
+            "position": [
+              -175.74,
+              0.0,
+              1164.69
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107694",
+          "transform": {
+            "position": [
+              135.39,
+              0.0,
+              -147.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107696",
+          "transform": {
+            "position": [
+              -1001.49,
+              0.0,
+              1016.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107698",
+          "transform": {
+            "position": [
+              1950.03,
+              0.0,
+              -1075.92
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107700",
+          "transform": {
+            "position": [
+              712.98,
+              0.0,
+              -139.08
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107702",
+          "transform": {
+            "position": [
+              -188.49,
+              0.0,
+              1191.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107704",
+          "transform": {
+            "position": [
+              879.63,
+              0.0,
+              -1527.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107706",
+          "transform": {
+            "position": [
+              1272.93,
+              0.0,
+              -1499.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107708",
+          "transform": {
+            "position": [
+              -555.42,
+              0.0,
+              1844.49
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107710",
+          "transform": {
+            "position": [
+              2067.69,
+              0.0,
+              1218.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107712",
+          "transform": {
+            "position": [
+              -524.97,
+              0.0,
+              1823.46
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107714",
+          "transform": {
+            "position": [
+              -1340.82,
+              0.0,
+              -735.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107716",
+          "transform": {
+            "position": [
+              -1344.57,
+              0.0,
+              -716.94
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107718",
+          "transform": {
+            "position": [
+              -1336.29,
+              0.0,
+              -720.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107720",
+          "transform": {
+            "position": [
+              901.827,
+              0.0,
+              1103.256
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107722",
+          "transform": {
+            "position": [
+              875.562,
+              0.0,
+              1075.242
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107724",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107726",
+          "transform": {
+            "position": [
+              1551.06,
+              0.0,
+              -880.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107728",
+          "transform": {
+            "position": [
+              872.169,
+              0.0,
+              1078.356
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107730",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107732",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107734",
+          "transform": {
+            "position": [
+              1138.002,
+              0.0,
+              1079.529
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107736",
+          "transform": {
+            "position": [
+              -270.03,
+              0.0,
+              1016.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107738",
+          "transform": {
+            "position": [
+              330.33,
+              0.0,
+              -102.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107740",
+          "transform": {
+            "position": [
+              773.01,
+              0.0,
+              -87.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107742",
+          "transform": {
+            "position": [
+              -212.64,
+              0.0,
+              -1109.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107744",
+          "transform": {
+            "position": [
+              1386.87,
+              0.0,
+              -1339.71
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107746",
+          "transform": {
+            "position": [
+              195.42,
+              0.0,
+              1097.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107748",
+          "transform": {
+            "position": [
+              868.053,
+              0.0,
+              1123.641
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107750",
+          "transform": {
+            "position": [
+              -1748.01,
+              0.0,
+              -578.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107752",
+          "transform": {
+            "position": [
+              -1733.4,
+              0.0,
+              -566.94
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107754",
+          "transform": {
+            "position": [
+              -1749.0,
+              0.0,
+              -567.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107756",
+          "transform": {
+            "position": [
+              2115.99,
+              0.0,
+              -729.54
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107758",
+          "transform": {
+            "position": [
+              -528.69,
+              0.0,
+              1831.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107760",
+          "transform": {
+            "position": [
+              -1323.54,
+              0.0,
+              -747.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107762",
+          "transform": {
+            "position": [
+              2107.62,
+              0.0,
+              -728.01
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107764",
+          "transform": {
+            "position": [
+              1195.8,
+              0.0,
+              1663.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107766",
+          "transform": {
+            "position": [
+              -939.69,
+              0.0,
+              1767.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107768",
+          "transform": {
+            "position": [
+              -243.96,
+              0.0,
+              1279.8
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107770",
+          "transform": {
+            "position": [
+              2238.81,
+              0.0,
+              1267.59
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107772",
+          "transform": {
+            "position": [
+              28.56,
+              0.0,
+              752.7
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107774",
+          "transform": {
+            "position": [
+              1517.61,
+              0.0,
+              723.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107776",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107778",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107780",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107782",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107784",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107786",
+          "transform": {
+            "position": [
+              -1288.02,
+              0.0,
+              688.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107788",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107790",
+          "transform": {
+            "position": [
+              1591.47,
+              0.0,
+              629.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107792",
+          "transform": {
+            "position": [
+              99.36,
+              0.0,
+              620.07
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107794",
+          "transform": {
+            "position": [
+              1172.58,
+              0.0,
+              618.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107796",
+          "transform": {
+            "position": [
+              -497.97,
+              0.0,
+              582.12
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107798",
+          "transform": {
+            "position": [
+              87.54,
+              0.0,
+              583.44
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107800",
+          "transform": {
+            "position": [
+              1300.206,
+              0.0,
+              568.359
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107802",
+          "transform": {
+            "position": [
+              1815.69,
+              0.0,
+              567.27
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107804",
+          "transform": {
+            "position": [
+              1292.79,
+              0.0,
+              -1503.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107806",
+          "transform": {
+            "position": [
+              -529.29,
+              0.0,
+              1850.07
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107808",
+          "transform": {
+            "position": [
+              -551.34,
+              0.0,
+              1822.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107810",
+          "transform": {
+            "position": [
+              -539.13,
+              0.0,
+              1847.07
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107812",
+          "transform": {
+            "position": [
+              840.546,
+              0.0,
+              1109.574
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107814",
+          "transform": {
+            "position": [
+              -1745.07,
+              0.0,
+              -560.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107816",
+          "transform": {
+            "position": [
+              2097.45,
+              0.0,
+              -729.75
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107818",
+          "transform": {
+            "position": [
+              2103.78,
+              0.0,
+              -748.8
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107820",
+          "transform": {
+            "position": [
+              2126.22,
+              0.0,
+              -732.06
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107822",
+          "transform": {
+            "position": [
+              -628.5,
+              0.0,
+              1890.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107824",
+          "transform": {
+            "position": [
+              -1099.14,
+              0.0,
+              -1625.91
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107826",
+          "transform": {
+            "position": [
+              -163.86,
+              0.0,
+              1049.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107828",
+          "transform": {
+            "position": [
+              1660.41,
+              0.0,
+              545.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107830",
+          "transform": {
+            "position": [
+              1396.296,
+              0.0,
+              552.132
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107832",
+          "transform": {
+            "position": [
+              892.335,
+              0.0,
+              1100.034
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107834",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107836",
+          "transform": {
+            "position": [
+              -1445.19,
+              0.0,
+              472.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107838",
+          "transform": {
+            "position": [
+              1793.4,
+              0.0,
+              474.3
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107840",
+          "transform": {
+            "position": [
+              930.51,
+              0.0,
+              114.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107842",
+          "transform": {
+            "position": [
+              1563.84,
+              0.0,
+              607.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107844",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107846",
+          "transform": {
+            "position": [
+              -1637.13,
+              0.0,
+              376.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107848",
+          "transform": {
+            "position": [
+              -1204.47,
+              0.0,
+              317.16
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107850",
+          "transform": {
+            "position": [
+              -1119.72,
+              0.0,
+              284.01
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107852",
+          "transform": {
+            "position": [
+              1651.83,
+              0.0,
+              175.77
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107854",
+          "transform": {
+            "position": [
+              -2000.16,
+              0.0,
+              114.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107856",
+          "transform": {
+            "position": [
+              -1520.37,
+              0.0,
+              -44.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107858",
+          "transform": {
+            "position": [
+              463.11,
+              0.0,
+              -80.46
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107860",
+          "transform": {
+            "position": [
+              1876.83,
+              0.0,
+              -1036.83
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107862",
+          "transform": {
+            "position": [
+              -31.23,
+              0.0,
+              -1050.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107864",
+          "transform": {
+            "position": [
+              6.9,
+              0.0,
+              -171.54
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107866",
+          "transform": {
+            "position": [
+              109.26,
+              0.0,
+              -141.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107868",
+          "transform": {
+            "position": [
+              104.94,
+              0.0,
+              -168.54
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107870",
+          "transform": {
+            "position": [
+              119.1,
+              0.0,
+              -144.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107872",
+          "transform": {
+            "position": [
+              -1531.92,
+              0.0,
+              -176.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107874",
+          "transform": {
+            "position": [
+              1719.93,
+              0.0,
+              -77.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107876",
+          "transform": {
+            "position": [
+              108.66,
+              0.0,
+              -160.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107878",
+          "transform": {
+            "position": [
+              -1604.94,
+              0.0,
+              -53.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107880",
+          "transform": {
+            "position": [
+              1269.93,
+              0.0,
+              -1489.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107882",
+          "transform": {
+            "position": [
+              905.94,
+              0.0,
+              1515.87
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107884",
+          "transform": {
+            "position": [
+              1296.54,
+              0.0,
+              -1484.94
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107886",
+          "transform": {
+            "position": [
+              1780.29,
+              0.0,
+              1518.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107888",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107890",
+          "transform": {
+            "position": [
+              1844.049,
+              0.0,
+              -232.119
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107892",
+          "transform": {
+            "position": [
+              1517.01,
+              0.0,
+              -244.17
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107894",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107896",
+          "transform": {
+            "position": [
+              -1782.87,
+              0.0,
+              -629.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107898",
+          "transform": {
+            "position": [
+              1771.53,
+              0.0,
+              -87.114
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107900",
+          "transform": {
+            "position": [
+              895.62,
+              0.0,
+              1444.8
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107902",
+          "transform": {
+            "position": [
+              -1240.929,
+              0.0,
+              1373.031
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107904",
+          "transform": {
+            "position": [
+              -1712.28,
+              0.0,
+              -632.04
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107906",
+          "transform": {
+            "position": [
+              848.25,
+              0.0,
+              1277.19
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107908",
+          "transform": {
+            "position": [
+              1540.2,
+              0.0,
+              -668.85
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107910",
+          "transform": {
+            "position": [
+              -1289.97,
+              0.0,
+              -692.22
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107912",
+          "transform": {
+            "position": [
+              1170.9,
+              0.0,
+              1244.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107914",
+          "transform": {
+            "position": [
+              -557.07,
+              0.0,
+              -716.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107916",
+          "transform": {
+            "position": [
+              568.56,
+              0.0,
+              1291.11
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107918",
+          "transform": {
+            "position": [
+              2189.46,
+              0.0,
+              1207.8
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107920",
+          "transform": {
+            "position": [
+              -991.41,
+              0.0,
+              1856.91
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107922",
+          "transform": {
+            "position": [
+              114.93,
+              0.0,
+              -979.23
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107924",
+          "transform": {
+            "position": [
+              -1760.22,
+              0.0,
+              -559.17
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107926",
+          "transform": {
+            "position": [
+              -81.0,
+              0.0,
+              1172.37
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107928",
+          "transform": {
+            "position": [
+              -1603.68,
+              0.0,
+              -104.19
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107930",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107932",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107934",
+          "transform": {
+            "position": [
+              2011.11,
+              0.0,
+              1551.57
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107936",
+          "transform": {
+            "position": [
+              1999.53,
+              0.0,
+              1352.61
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107938",
+          "transform": {
+            "position": [
+              691.83,
+              0.0,
+              -305.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107940",
+          "transform": {
+            "position": [
+              -136.83,
+              0.0,
+              1328.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107942",
+          "transform": {
+            "position": [
+              131.31,
+              0.0,
+              -169.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107944",
+          "transform": {
+            "position": [
+              2000.85,
+              0.0,
+              -715.35
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107946",
+          "transform": {
+            "position": [
+              1937.73,
+              0.0,
+              1614.78
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107948",
+          "transform": {
+            "position": [
+              258.81,
+              0.0,
+              279.69
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107950",
+          "transform": {
+            "position": [
+              -1551.51,
+              0.0,
+              -1515.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107952",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107954",
+          "transform": {
+            "position": [
+              687.93,
+              0.0,
+              210.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107956",
+          "transform": {
+            "position": [
+              -1541.91,
+              0.0,
+              -1505.37
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107958",
+          "transform": {
+            "position": [
+              -1557.78,
+              0.0,
+              441.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107960",
+          "transform": {
+            "position": [
+              1336.56,
+              0.0,
+              1568.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107962",
+          "transform": {
+            "position": [
+              -1986.33,
+              0.0,
+              1148.7
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107964",
+          "transform": {
+            "position": [
+              42.03,
+              0.0,
+              1146.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107966",
+          "transform": {
+            "position": [
+              -1719.66,
+              0.0,
+              846.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107968",
+          "transform": {
+            "position": [
+              1467.27,
+              0.0,
+              -1397.64
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107970",
+          "transform": {
+            "position": [
+              255.54,
+              0.0,
+              1112.37
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107972",
+          "transform": {
+            "position": [
+              764.52,
+              0.0,
+              -1376.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107974",
+          "transform": {
+            "position": [
+              595.5,
+              0.0,
+              1073.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107976",
+          "transform": {
+            "position": [
+              -1756.38,
+              0.0,
+              -579.96
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107978",
+          "transform": {
+            "position": [
+              -773.55,
+              0.0,
+              1065.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107980",
+          "transform": {
+            "position": [
+              -752.55,
+              0.0,
+              -1243.41
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107982",
+          "transform": {
+            "position": [
+              1987.11,
+              0.0,
+              -1063.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107984",
+          "transform": {
+            "position": [
+              53.79,
+              0.0,
+              1013.58
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107986",
+          "transform": {
+            "position": [
+              1892.19,
+              0.0,
+              -882.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107988",
+          "transform": {
+            "position": [
+              -194.07,
+              0.0,
+              1165.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107990",
+          "transform": {
+            "position": [
+              123.84,
+              0.0,
+              -164.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107992",
+          "transform": {
+            "position": [
+              2129.4,
+              0.0,
+              -692.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107994",
+          "transform": {
+            "position": [
+              -387.78,
+              0.0,
+              583.05
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107996",
+          "transform": {
+            "position": [
+              620.88,
+              0.0,
+              -295.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_107998",
+          "transform": {
+            "position": [
+              -2011.68,
+              0.0,
+              -448.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108000",
+          "transform": {
+            "position": [
+              -543.87,
+              0.0,
+              1827.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108002",
+          "transform": {
+            "position": [
+              1170.63,
+              0.0,
+              -1555.11
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108004",
+          "transform": {
+            "position": [
+              -1557.57,
+              0.0,
+              460.02
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108006",
+          "transform": {
+            "position": [
+              1218.3,
+              0.0,
+              -1481.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108008",
+          "transform": {
+            "position": [
+              1120.68,
+              0.0,
+              1588.23
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108010",
+          "transform": {
+            "position": [
+              2118.93,
+              0.0,
+              -747.45
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108012",
+          "transform": {
+            "position": [
+              -1469.52,
+              0.0,
+              412.14
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108014",
+          "transform": {
+            "position": [
+              1543.86,
+              0.0,
+              -294.06
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108016",
+          "transform": {
+            "position": [
+              -1395.42,
+              0.0,
+              -844.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108018",
+          "transform": {
+            "position": [
+              -1317.96,
+              0.0,
+              -721.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108020",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108022",
+          "transform": {
+            "position": [
+              1592.967,
+              0.0,
+              425.784
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108024",
+          "transform": {
+            "position": [
+              823.17,
+              0.0,
+              -991.62
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108026",
+          "transform": {
+            "position": [
+              -1742.79,
+              0.0,
+              -553.02
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108028",
+          "transform": {
+            "position": [
+              -1516.5,
+              0.0,
+              507.9
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108030",
+          "transform": {
+            "position": [
+              -772.32,
+              0.0,
+              1158.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108032",
+          "transform": {
+            "position": [
+              54.75,
+              0.0,
+              -799.56
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108034",
+          "transform": {
+            "position": [
+              1579.788,
+              0.0,
+              456.921
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108036",
+          "transform": {
+            "position": [
+              1712.64,
+              0.0,
+              -1087.41
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108038",
+          "transform": {
+            "position": [
+              762.72,
+              0.0,
+              -940.56
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108040",
+          "transform": {
+            "position": [
+              53.79,
+              0.0,
+              -836.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108042",
+          "transform": {
+            "position": [
+              727.86,
+              0.0,
+              965.37
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108044",
+          "transform": {
+            "position": [
+              1410.24,
+              0.0,
+              1469.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108046",
+          "transform": {
+            "position": [
+              -989.79,
+              0.0,
+              -1518.72
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108048",
+          "transform": {
+            "position": [
+              -1443.27,
+              0.0,
+              -1038.18
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108050",
+          "transform": {
+            "position": [
+              -1568.97,
+              0.0,
+              459.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108052",
+          "transform": {
+            "position": [
+              -171.21,
+              0.0,
+              1179.87
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108054",
+          "transform": {
+            "position": [
+              -1737.78,
+              0.0,
+              -575.91
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108056",
+          "transform": {
+            "position": [
+              -1373.73,
+              0.0,
+              412.14
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108058",
+          "transform": {
+            "position": [
+              1780.44,
+              0.0,
+              -75.27
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108060",
+          "transform": {
+            "position": [
+              -1136.34,
+              0.0,
+              1904.01
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108062",
+          "transform": {
+            "position": [
+              1288.26,
+              0.0,
+              -1488.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108064",
+          "transform": {
+            "position": [
+              -891.6,
+              0.0,
+              -1049.01
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108066",
+          "transform": {
+            "position": [
+              -1448.79,
+              0.0,
+              137.22
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108068",
+          "transform": {
+            "position": [
+              -1614.57,
+              0.0,
+              32.49
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108070",
+          "transform": {
+            "position": [
+              723.99,
+              0.0,
+              699.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108072",
+          "transform": {
+            "position": [
+              2115.0,
+              0.0,
+              -740.94
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108074",
+          "transform": {
+            "position": [
+              -167.46,
+              0.0,
+              1160.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108076",
+          "transform": {
+            "position": [
+              291.69,
+              0.0,
+              -125.31
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108078",
+          "transform": {
+            "position": [
+              139.41,
+              0.0,
+              750.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108080",
+          "transform": {
+            "position": [
+              -1614.21,
+              0.0,
+              -1002.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108082",
+          "transform": {
+            "position": [
+              -1386.48,
+              0.0,
+              -999.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108084",
+          "transform": {
+            "position": [
+              -1577.67,
+              0.0,
+              439.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108086",
+          "transform": {
+            "position": [
+              -1556.04,
+              0.0,
+              451.65
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108088",
+          "transform": {
+            "position": [
+              -1569.06,
+              0.0,
+              474.63
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108090",
+          "transform": {
+            "position": [
+              2095.44,
+              0.0,
+              -749.64
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108092",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108094",
+          "transform": {
+            "position": [
+              -305.58,
+              0.0,
+              954.69
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108096",
+          "transform": {
+            "position": [
+              1278.9,
+              0.0,
+              917.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108098",
+          "transform": {
+            "position": [
+              -1387.65,
+              0.0,
+              -497.04
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_bullkelp_plant_id_108100",
+          "transform": {
+            "position": [
+              2121.21,
+              0.0,
+              -754.95
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "pickable": {
+              "caninteractwith": true
+            }
+          }
+        }
+      ],
       "oceanvine": [
         {
           "id": "dst_03741E1B78B29575_oceanvine_id_108253",

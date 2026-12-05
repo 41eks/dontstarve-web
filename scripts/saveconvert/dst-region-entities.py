@@ -720,6 +720,9 @@ ENTITIES = {
     }, defaults={'supertall_growth_progress': 0}),
     # oceantree_pillar.lua saves droppedvines only when true.
     'oceantree_pillar': entity({'droppedvines': flag(('oceantreePillar', 'droppedvines'))}),
+    # bullkelp_plant.lua configures Pickable without cycles. Its child has persists = false.
+    'bullkelp_plant': entity({'pickable': pickable(('picked', 'time', 'caninteractwith'), maximum=1440,
+                                                 keep_interaction=True)}),
     # oceanvine.lua has no OnSave of its own. Its fn sets max_cycles = nil and cycles_left = 1, which pickable.lua OnSave
     # therefore always writes; cycles only fall for a transplanted plant, which a vine never is, so cycles_left must be
     # 1 and is left to fn.

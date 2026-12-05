@@ -92,6 +92,7 @@ import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pill
 import { telebaseRegistration } from '@dontstarve-web/prefab/telebase';
 import { bernieRegistration } from '@dontstarve-web/prefab/bernie';
 import { statueGlommerRegistration } from '@dontstarve-web/prefab/statueglommer';
+import { bullkelpPlantRegistration } from '@dontstarve-web/prefab/bullkelp_plant';
 import { oceanVineRegistration } from '@dontstarve-web/prefab/oceanvine';
 import { reedsRegistration } from '@dontstarve-web/prefab/reeds';
 import { oasislakeRegistration } from '@dontstarve-web/prefab/oasislake';
@@ -192,6 +193,13 @@ export function registerScenePrefabs(
   registerWatertreePillars(target, services);
   registerOceanTrees(target, services);
   registerOceanTreePillars(target, services);
+  registerPrefabFamily(target, bullkelpPlantRegistration, {
+    scheduler: services.worldState.scheduler,
+    fire: services.prefabFire,
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
+    map: services.turfMap,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
+  });
   registerPrefabFamily(target, oceanVineRegistration, {
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,

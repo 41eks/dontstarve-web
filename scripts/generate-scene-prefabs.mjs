@@ -100,6 +100,11 @@ const steps = [
   step('plants', 'registerOceanTrees'),
   step('terrain', 'registerOceanTreePillars'),
   family(
+    'bullkelp_plant',
+    'bullkelpPlantRegistration',
+    '{ scheduler: services.worldState.scheduler, fire: services.prefabFire, getWatchWorldContent: services.worldState.getWatchWorldContent, map: services.turfMap, spawnGroundItem: services.groundItems.spawnGroundItem }',
+  ),
+  family(
     'oceanvine',
     'oceanVineRegistration',
     '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent }',

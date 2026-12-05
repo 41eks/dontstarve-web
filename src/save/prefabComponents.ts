@@ -62,6 +62,7 @@ export interface PrefabComponentSchema {
   /** pickable.lua regentime bounding a saved regrow task. */
   readonly pickCycles?: number;
   readonly minimumPickCycles?: number;
+  readonly savesPickableInteraction?: true;
   /** cave_fern.lua `names`: the pose clips a plant may save as `variant.anim`. */
   readonly plantVariants?: readonly string[];
   readonly regrowTime?: number;
@@ -254,11 +255,15 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         'transplanted',
         'cyclesLeft',
         ...(schema.pickCycles ? ['maxCycles', 'protectedCycles'] : []),
+        ...(schema.savesPickableInteraction ? ['caninteractwith'] : []),
       ]);
       for (const key of ['picked', 'paused', 'transplanted'] as const) {
         if (pickable[key] !== undefined && typeof pickable[key] !== 'boolean') {
           fail(`${p}.${key}`, 'expected a boolean');
         }
+      }
+      if (pickable.caninteractwith !== undefined && pickable.caninteractwith !== true) {
+        fail(`${p}.caninteractwith`, 'expected true');
       }
       if (pickable.regrowSeconds !== undefined && pickable.picked !== true) {
         fail(p, 'regrowth requires a picked plant');
@@ -285,6 +290,7 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         cyclesLeft = 0;
       }
       components.pickable = {
+        ...(pickable.caninteractwith === true ? { caninteractwith: true } : {}),
         ...(pickable.transplanted === true ? { transplanted: true } : {}),
         ...(cyclesLeft === undefined ? {} : { cyclesLeft }),
         ...(maxCycles === undefined ? {} : { maxCycles }),

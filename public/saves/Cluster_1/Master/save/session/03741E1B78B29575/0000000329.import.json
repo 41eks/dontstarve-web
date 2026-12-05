@@ -478,6 +478,7 @@
     "watertree_pillar",
     "oceantree",
     "oceantree_pillar",
+    "bullkelp_plant",
     "oceanvine",
     "oceanvine_deco",
     "vault_pillar",
@@ -1089,6 +1090,10 @@
     "oceantree_pillar": {
       "source": 1,
       "imported": 1
+    },
+    "bullkelp_plant": {
+      "source": 276,
+      "imported": 276
     },
     "oceanvine": {
       "source": 45,
@@ -24474,6 +24479,3318 @@
         -300
       ],
       "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107614",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 1,
+      "sourceId": 107614,
+      "sourcePosition": [
+        -212.04,
+        0,
+        -627.49
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107616",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 2,
+      "sourceId": 107616,
+      "sourcePosition": [
+        -176.53,
+        0,
+        308.76
+      ],
+      "sourceNode": "Beeeees!:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107618",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 3,
+      "sourceId": 107618,
+      "sourcePosition": [
+        -451.79,
+        0,
+        271.29
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107620",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 4,
+      "sourceId": 107620,
+      "sourcePosition": [
+        72.12,
+        0,
+        340.76
+      ],
+      "sourceNode": "Forest hunters:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107624",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 5,
+      "sourceId": 107624,
+      "sourcePosition": [
+        -51.5,
+        0,
+        -328.81
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107626",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 6,
+      "sourceId": 107626,
+      "sourcePosition": [
+        -488.94,
+        0,
+        27.93
+      ],
+      "sourceNode": "Speak to the king:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107628",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 7,
+      "sourceId": 107628,
+      "sourcePosition": [
+        27.02,
+        0,
+        31.7
+      ],
+      "sourceNode": "Beeeees!:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107630",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 8,
+      "sourceId": 107630,
+      "sourcePosition": [
+        696.55,
+        0,
+        -436.75
+      ],
+      "sourceNode": "MoonIsland_Mine:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107632",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 9,
+      "sourceId": 107632,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107634",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 10,
+      "sourceId": 107634,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107636",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 11,
+      "sourceId": 107636,
+      "sourcePosition": [
+        276.737,
+        0,
+        -341.447
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_2"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107638",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 12,
+      "sourceId": 107638,
+      "sourcePosition": [
+        696.2,
+        0,
+        265.01
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107640",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 13,
+      "sourceId": 107640,
+      "sourcePosition": [
+        -271.7,
+        0,
+        -631.02
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107642",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 14,
+      "sourceId": 107642,
+      "sourcePosition": [
+        664.23,
+        0,
+        -503.16
+      ],
+      "sourceNode": "MoonIsland_Mine:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107644",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 15,
+      "sourceId": 107644,
+      "sourcePosition": [
+        396.61,
+        0,
+        -392.92
+      ],
+      "sourceNode": "MoonIsland_Beach:2:MoonIsland_Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107646",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 16,
+      "sourceId": 107646,
+      "sourcePosition": [
+        288.1,
+        0,
+        47.49
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107648",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 17,
+      "sourceId": 107648,
+      "sourcePosition": [
+        -534.03,
+        0,
+        -138.75
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107650",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 18,
+      "sourceId": 107650,
+      "sourcePosition": [
+        -462.51,
+        0,
+        265.77
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107652",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 19,
+      "sourceId": 107652,
+      "sourcePosition": [
+        411,
+        0,
+        -287.5
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107654",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 20,
+      "sourceId": 107654,
+      "sourcePosition": [
+        -103.51,
+        0,
+        375.31
+      ],
+      "sourceNode": "Forest hunters:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107656",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 21,
+      "sourceId": 107656,
+      "sourcePosition": [
+        265.497,
+        0,
+        -366.702
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_2"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107658",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 22,
+      "sourceId": 107658,
+      "sourcePosition": [
+        411.17,
+        0,
+        523.13
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107660",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 23,
+      "sourceId": 107660,
+      "sourcePosition": [
+        -539.61,
+        0,
+        -131.27
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107662",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 24,
+      "sourceId": 107662,
+      "sourcePosition": [
+        -255.61,
+        0,
+        -311.99
+      ],
+      "sourceNode": "Dig that rock:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107664",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 25,
+      "sourceId": 107664,
+      "sourcePosition": [
+        675.39,
+        0,
+        -311.45
+      ],
+      "sourceNode": "MoonIsland_Forest:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107666",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 26,
+      "sourceId": 107666,
+      "sourcePosition": [
+        -16.26,
+        0,
+        -308.05
+      ],
+      "sourceNode": "Make a pick:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107668",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 27,
+      "sourceId": 107668,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107670",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 28,
+      "sourceId": 107670,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107672",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 29,
+      "sourceId": 107672,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107674",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 30,
+      "sourceId": 107674,
+      "sourcePosition": [
+        -0.58,
+        0,
+        -124.44
+      ],
+      "sourceNode": "LOOP_BLANK1:BG_28:BGImpassable"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107676",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 31,
+      "sourceId": 107676,
+      "sourcePosition": [
+        47.64,
+        0,
+        -100.86
+      ],
+      "sourceNode": "LOOP_BLANK1:BG_28:BGImpassable"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107678",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 32,
+      "sourceId": 107678,
+      "sourcePosition": [
+        -603.52,
+        0,
+        204.11
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107680",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 33,
+      "sourceId": 107680,
+      "sourcePosition": [
+        351.11,
+        0,
+        -515.86
+      ],
+      "sourceNode": "MoonIsland_IslandShards:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107682",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 34,
+      "sourceId": 107682,
+      "sourcePosition": [
+        360.098,
+        0,
+        -297.631
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107684",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 35,
+      "sourceId": 107684,
+      "sourcePosition": [
+        348.79,
+        0,
+        -259.95
+      ],
+      "sourceNode": "Lightning Bluff:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107686",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 36,
+      "sourceId": 107686,
+      "sourcePosition": [
+        396.246,
+        0,
+        -247.654
+      ],
+      "sourceNode": "Lightning Bluff:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107688",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 37,
+      "sourceId": 107688,
+      "sourcePosition": [
+        200.21,
+        0,
+        48.54
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107690",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 38,
+      "sourceId": 107690,
+      "sourcePosition": [
+        196.44,
+        0,
+        63.22
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107692",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 39,
+      "sourceId": 107692,
+      "sourcePosition": [
+        68.32,
+        0,
+        -324.81
+      ],
+      "sourceNode": "Killer bees!:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107694",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 40,
+      "sourceId": 107694,
+      "sourcePosition": [
+        639.85,
+        0,
+        -500.88
+      ],
+      "sourceNode": "MoonIsland_Mine:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107696",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 41,
+      "sourceId": 107696,
+      "sourcePosition": [
+        568.11,
+        0,
+        -504.77
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107698",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 42,
+      "sourceId": 107698,
+      "sourcePosition": [
+        623.84,
+        0,
+        -508.31
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107700",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 43,
+      "sourceId": 107700,
+      "sourcePosition": [
+        -108.8,
+        0,
+        -511.43
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107702",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 44,
+      "sourceId": 107702,
+      "sourcePosition": [
+        308.62,
+        0,
+        -568.62
+      ],
+      "sourceNode": "MoonIsland_IslandShards:0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107704",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 45,
+      "sourceId": 107704,
+      "sourcePosition": [
+        418.5,
+        0,
+        521.77
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107706",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 46,
+      "sourceId": 107706,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107708",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 47,
+      "sourceId": 107708,
+      "sourcePosition": [
+        -454.32,
+        0,
+        261.7
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107710",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 48,
+      "sourceId": 107710,
+      "sourcePosition": [
+        -552.3,
+        0,
+        -16.24
+      ],
+      "sourceNode": "Speak to the king:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107712",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 49,
+      "sourceId": 107712,
+      "sourcePosition": [
+        99.71,
+        0,
+        263.82
+      ],
+      "sourceNode": "Forest hunters:BG_86:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107714",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 50,
+      "sourceId": 107714,
+      "sourcePosition": [
+        -696.34,
+        0,
+        276.58
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107716",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 51,
+      "sourceId": 107716,
+      "sourcePosition": [
+        -428.34,
+        0,
+        287.49
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107718",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 52,
+      "sourceId": 107718,
+      "sourcePosition": [
+        -467.57,
+        0,
+        304.55
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107720",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 53,
+      "sourceId": 107720,
+      "sourcePosition": [
+        -179.88,
+        0,
+        304.21
+      ],
+      "sourceNode": "Beeeees!:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107722",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 54,
+      "sourceId": 107722,
+      "sourcePosition": [
+        87.42,
+        0,
+        315.84
+      ],
+      "sourceNode": "Forest hunters:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107724",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 55,
+      "sourceId": 107724,
+      "sourcePosition": [
+        263.08,
+        0,
+        323.88
+      ],
+      "sourceNode": "The hunters:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107726",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 56,
+      "sourceId": 107726,
+      "sourcePosition": [
+        559.85,
+        0,
+        324.77
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107728",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 57,
+      "sourceId": 107728,
+      "sourcePosition": [
+        -167.08,
+        0,
+        332.25
+      ],
+      "sourceNode": "Beeeees!:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107730",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 58,
+      "sourceId": 107730,
+      "sourcePosition": [
+        500.48,
+        0,
+        339.18
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107732",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 59,
+      "sourceId": 107732,
+      "sourcePosition": [
+        -247.83,
+        0,
+        344.7
+      ],
+      "sourceNode": "For a nice walk:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107734",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 60,
+      "sourceId": 107734,
+      "sourcePosition": [
+        236.21,
+        0,
+        351.36
+      ],
+      "sourceNode": "The hunters:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107736",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 61,
+      "sourceId": 107736,
+      "sourcePosition": [
+        180.8,
+        0,
+        368.94
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107738",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 62,
+      "sourceId": 107738,
+      "sourcePosition": [
+        -602.85,
+        0,
+        210.74
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107740",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 63,
+      "sourceId": 107740,
+      "sourcePosition": [
+        331.66,
+        0,
+        523.29
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107742",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 64,
+      "sourceId": 107742,
+      "sourcePosition": [
+        260.52,
+        0,
+        531.58
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107744",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 65,
+      "sourceId": 107744,
+      "sourcePosition": [
+        224.32,
+        0,
+        -60.94
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107746",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 66,
+      "sourceId": 107746,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107748",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 67,
+      "sourceId": 107748,
+      "sourcePosition": [
+        -539.16,
+        0,
+        -136.32
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107750",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 68,
+      "sourceId": 107750,
+      "sourcePosition": [
+        -541.66,
+        0,
+        -137.08
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107752",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 69,
+      "sourceId": 107752,
+      "sourcePosition": [
+        -69.5,
+        0,
+        -377.78
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107754",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 70,
+      "sourceId": 107754,
+      "sourcePosition": [
+        -77.69,
+        0,
+        -373.71
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107756",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 71,
+      "sourceId": 107756,
+      "sourcePosition": [
+        -72.58,
+        0,
+        -370.23
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107758",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 72,
+      "sourceId": 107758,
+      "sourcePosition": [
+        31.13,
+        0,
+        67.17
+      ],
+      "sourceNode": "Beeeees!:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107760",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 73,
+      "sourceId": 107760,
+      "sourcePosition": [
+        -347.83,
+        0,
+        -320.99
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107762",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 74,
+      "sourceId": 107762,
+      "sourcePosition": [
+        636.01,
+        0,
+        376.64
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107764",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 75,
+      "sourceId": 107764,
+      "sourcePosition": [
+        223.66,
+        0,
+        64.36
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107766",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 76,
+      "sourceId": 107766,
+      "sourcePosition": [
+        -76.83,
+        0,
+        -379.14
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107768",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 77,
+      "sourceId": 107768,
+      "sourcePosition": [
+        279.21,
+        0,
+        527.28
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107770",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 78,
+      "sourceId": 107770,
+      "sourcePosition": [
+        410.31,
+        0,
+        517.7
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107772",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 79,
+      "sourceId": 107772,
+      "sourcePosition": [
+        -199.14,
+        0,
+        -596.83
+      ],
+      "sourceNode": "Dig that rock:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107774",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 80,
+      "sourceId": 107774,
+      "sourcePosition": [
+        -195.29,
+        0,
+        -591.07
+      ],
+      "sourceNode": "Dig that rock:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107776",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 81,
+      "sourceId": 107776,
+      "sourcePosition": [
+        675.23,
+        0,
+        -388.31
+      ],
+      "sourceNode": "MoonIsland_Mine:COVE_1:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107622",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 82,
+      "sourceId": 107622,
+      "sourcePosition": [
+        460.64,
+        0,
+        367.1
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107778",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 83,
+      "sourceId": 107778,
+      "sourcePosition": [
+        -188.99,
+        0,
+        -589.82
+      ],
+      "sourceNode": "Dig that rock:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107780",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 84,
+      "sourceId": 107780,
+      "sourcePosition": [
+        -460.94,
+        0,
+        263.28
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107782",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 85,
+      "sourceId": 107782,
+      "sourcePosition": [
+        -462.19,
+        0,
+        256.98
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107784",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 86,
+      "sourceId": 107784,
+      "sourcePosition": [
+        -459.43,
+        0,
+        258.22
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107786",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 87,
+      "sourceId": 107786,
+      "sourcePosition": [
+        286.609,
+        0,
+        -349.752
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_3"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107788",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 88,
+      "sourceId": 107788,
+      "sourcePosition": [
+        277.854,
+        0,
+        -340.414
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_2"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107790",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 89,
+      "sourceId": 107790,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107792",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 90,
+      "sourceId": 107792,
+      "sourcePosition": [
+        503.02,
+        0,
+        311.43
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107794",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 91,
+      "sourceId": 107794,
+      "sourcePosition": [
+        276.723,
+        0,
+        -341.452
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_2"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107796",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 92,
+      "sourceId": 107796,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107798",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 93,
+      "sourceId": 107798,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107800",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 94,
+      "sourceId": 107800,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107802",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 95,
+      "sourceId": 107802,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107804",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 96,
+      "sourceId": 107804,
+      "sourcePosition": [
+        365.334,
+        0,
+        -341.843
+      ],
+      "sourceNode": "MoonIsland_Beach:2:MoonIsland_Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107806",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 97,
+      "sourceId": 107806,
+      "sourcePosition": [
+        -104.01,
+        0,
+        -320.7
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107808",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 98,
+      "sourceId": 107808,
+      "sourcePosition": [
+        96.11,
+        0,
+        52.17
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107810",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 99,
+      "sourceId": 107810,
+      "sourcePosition": [
+        243.67,
+        0,
+        47.33
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107812",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 100,
+      "sourceId": 107812,
+      "sourcePosition": [
+        -84.88,
+        0,
+        387.99
+      ],
+      "sourceNode": "Forest hunters:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107814",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 101,
+      "sourceId": 107814,
+      "sourcePosition": [
+        448.29,
+        0,
+        464.57
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107816",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 102,
+      "sourceId": 107816,
+      "sourcePosition": [
+        51.14,
+        0,
+        -347.94
+      ],
+      "sourceNode": "Killer bees!:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107818",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 103,
+      "sourceId": 107818,
+      "sourcePosition": [
+        275.351,
+        0,
+        -356.547
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_3"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107820",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 104,
+      "sourceId": 107820,
+      "sourcePosition": [
+        -596.67,
+        0,
+        210.81
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107822",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 105,
+      "sourceId": 107822,
+      "sourcePosition": [
+        -591.8,
+        0,
+        206.98
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107824",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 106,
+      "sourceId": 107824,
+      "sourcePosition": [
+        -597,
+        0,
+        207.01
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107826",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 107,
+      "sourceId": 107826,
+      "sourcePosition": [
+        691.33,
+        0,
+        261.18
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107828",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 108,
+      "sourceId": 107828,
+      "sourcePosition": [
+        -190.23,
+        0,
+        -592.58
+      ],
+      "sourceNode": "Dig that rock:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107830",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 109,
+      "sourceId": 107830,
+      "sourcePosition": [
+        -455.18,
+        0,
+        267.13
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107832",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 110,
+      "sourceId": 107832,
+      "sourcePosition": [
+        688.54,
+        0,
+        260.67
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107834",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 111,
+      "sourceId": 107834,
+      "sourcePosition": [
+        384.6,
+        0,
+        -536.62
+      ],
+      "sourceNode": "MoonIsland_IslandShards:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107836",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 112,
+      "sourceId": 107836,
+      "sourcePosition": [
+        -327.23,
+        0,
+        -571.07
+      ],
+      "sourceNode": "Dig that rock:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107838",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 113,
+      "sourceId": 107838,
+      "sourcePosition": [
+        -95.32,
+        0,
+        -408.6
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107840",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 114,
+      "sourceId": 107840,
+      "sourcePosition": [
+        732.27,
+        0,
+        -404.53
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107842",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 115,
+      "sourceId": 107842,
+      "sourcePosition": [
+        -4.48,
+        0,
+        -232.9
+      ],
+      "sourceNode": "Make a pick:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107844",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 116,
+      "sourceId": 107844,
+      "sourcePosition": [
+        491.87,
+        0,
+        -223.01
+      ],
+      "sourceNode": "REGION_LINK_2:REGION_LINK_SUB_3"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107846",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 117,
+      "sourceId": 107846,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107848",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 118,
+      "sourceId": 107848,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107850",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 119,
+      "sourceId": 107850,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107852",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 120,
+      "sourceId": 107852,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107854",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 121,
+      "sourceId": 107854,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107856",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 122,
+      "sourceId": 107856,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107858",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 123,
+      "sourceId": 107858,
+      "sourcePosition": [
+        -443.34,
+        0,
+        -211.62
+      ],
+      "sourceNode": "Squeltch:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107860",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 124,
+      "sourceId": 107860,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107862",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 125,
+      "sourceId": 107862,
+      "sourcePosition": [
+        516.49,
+        0,
+        -191.8
+      ],
+      "sourceNode": "REGION_LINK_2:REGION_LINK_SUB_2"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107864",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 126,
+      "sourceId": 107864,
+      "sourcePosition": [
+        19.12,
+        0,
+        -188.69
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107866",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 127,
+      "sourceId": 107866,
+      "sourcePosition": [
+        376.86,
+        0,
+        -188
+      ],
+      "sourceNode": "Lightning Bluff:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107868",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 128,
+      "sourceId": 107868,
+      "sourcePosition": [
+        -179.99,
+        0,
+        -176.04
+      ],
+      "sourceNode": "Make a pick:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107870",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 129,
+      "sourceId": 107870,
+      "sourcePosition": [
+        15.18,
+        0,
+        -176.48
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107872",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 130,
+      "sourceId": 107872,
+      "sourcePosition": [
+        419.402,
+        0,
+        -171.453
+      ],
+      "sourceNode": "Lightning Bluff:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107874",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 131,
+      "sourceId": 107874,
+      "sourcePosition": [
+        591.23,
+        0,
+        -171.09
+      ],
+      "sourceNode": "REGION_LINK_2:REGION_LINK_SUB_4"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107876",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 132,
+      "sourceId": 107876,
+      "sourcePosition": [
+        416.93,
+        0,
+        519.28
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107878",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 133,
+      "sourceId": 107878,
+      "sourcePosition": [
+        -190.43,
+        0,
+        -598.69
+      ],
+      "sourceNode": "Dig that rock:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107880",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 134,
+      "sourceId": 107880,
+      "sourcePosition": [
+        -197.78,
+        0,
+        -589.5
+      ],
+      "sourceNode": "Dig that rock:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107882",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 135,
+      "sourceId": 107882,
+      "sourcePosition": [
+        -193.71,
+        0,
+        -597.69
+      ],
+      "sourceNode": "Dig that rock:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107884",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 136,
+      "sourceId": 107884,
+      "sourcePosition": [
+        266.182,
+        0,
+        -351.858
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_2"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107886",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 137,
+      "sourceId": 107886,
+      "sourcePosition": [
+        -595.69,
+        0,
+        204.84
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107888",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 138,
+      "sourceId": 107888,
+      "sourcePosition": [
+        685.15,
+        0,
+        261.25
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107890",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 139,
+      "sourceId": 107890,
+      "sourcePosition": [
+        687.26,
+        0,
+        267.6
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107892",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 140,
+      "sourceId": 107892,
+      "sourcePosition": [
+        694.74,
+        0,
+        262.02
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107894",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 141,
+      "sourceId": 107894,
+      "sourcePosition": [
+        -223.5,
+        0,
+        -612.31
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107898",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 142,
+      "sourceId": 107898,
+      "sourcePosition": [
+        -68.62,
+        0,
+        -331.78
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107900",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 143,
+      "sourceId": 107900,
+      "sourcePosition": [
+        539.47,
+        0,
+        -163.91
+      ],
+      "sourceNode": "REGION_LINK_2:REGION_LINK_SUB_4"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107902",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 144,
+      "sourceId": 107902,
+      "sourcePosition": [
+        451.432,
+        0,
+        -166.044
+      ],
+      "sourceNode": "Lightning Bluff:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107904",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 145,
+      "sourceId": 107904,
+      "sourcePosition": [
+        283.445,
+        0,
+        -348.678
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_3"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107906",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 146,
+      "sourceId": 107906,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107908",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 147,
+      "sourceId": 107908,
+      "sourcePosition": [
+        -495.73,
+        0,
+        -139.46
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107910",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 148,
+      "sourceId": 107910,
+      "sourcePosition": [
+        583.8,
+        0,
+        -140.1
+      ],
+      "sourceNode": "REGION_LINK_2:REGION_LINK_SUB_4"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107912",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 149,
+      "sourceId": 107912,
+      "sourcePosition": [
+        296.17,
+        0,
+        -20.16
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107914",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 150,
+      "sourceId": 107914,
+      "sourcePosition": [
+        507.28,
+        0,
+        -184.66
+      ],
+      "sourceNode": "REGION_LINK_2:REGION_LINK_SUB_2"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107916",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 151,
+      "sourceId": 107916,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107918",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 152,
+      "sourceId": 107918,
+      "sourcePosition": [
+        -559.71,
+        0,
+        -107.43
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107920",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 153,
+      "sourceId": 107920,
+      "sourcePosition": [
+        -415.49,
+        0,
+        -87.72
+      ],
+      "sourceNode": "Squeltch:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107922",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 154,
+      "sourceId": 107922,
+      "sourcePosition": [
+        -387.24,
+        0,
+        -76.67
+      ],
+      "sourceNode": "Squeltch:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107924",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 155,
+      "sourceId": 107924,
+      "sourcePosition": [
+        536.61,
+        0,
+        -40.59
+      ],
+      "sourceNode": "Kill the spiders:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107926",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 156,
+      "sourceId": 107926,
+      "sourcePosition": [
+        -680.72,
+        0,
+        -20.27
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107928",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 157,
+      "sourceId": 107928,
+      "sourcePosition": [
+        -520.79,
+        0,
+        32.91
+      ],
+      "sourceNode": "Speak to the king:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107930",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 158,
+      "sourceId": 107930,
+      "sourcePosition": [
+        140.37,
+        0,
+        44.82
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107932",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 159,
+      "sourceId": 107932,
+      "sourcePosition": [
+        611.61,
+        0,
+        363.61
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107934",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 160,
+      "sourceId": 107934,
+      "sourcePosition": [
+        -24.41,
+        0,
+        368.08
+      ],
+      "sourceNode": "Forest hunters:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107936",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 161,
+      "sourceId": 107936,
+      "sourcePosition": [
+        -11.7,
+        0,
+        75.18
+      ],
+      "sourceNode": "Beeeees!:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107938",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 162,
+      "sourceId": 107938,
+      "sourcePosition": [
+        22.42,
+        0,
+        65.31
+      ],
+      "sourceNode": "Beeeees!:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107940",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 163,
+      "sourceId": 107940,
+      "sourcePosition": [
+        20.98,
+        0,
+        74.18
+      ],
+      "sourceNode": "Beeeees!:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107942",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 164,
+      "sourceId": 107942,
+      "sourcePosition": [
+        25.7,
+        0,
+        66.31
+      ],
+      "sourceNode": "Beeeees!:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107944",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 165,
+      "sourceId": 107944,
+      "sourcePosition": [
+        -524.64,
+        0,
+        76.78
+      ],
+      "sourceNode": "Speak to the king:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107946",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 166,
+      "sourceId": 107946,
+      "sourcePosition": [
+        559.31,
+        0,
+        43.84
+      ],
+      "sourceNode": "Kill the spiders:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107948",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 167,
+      "sourceId": 107948,
+      "sourcePosition": [
+        22.22,
+        0,
+        71.42
+      ],
+      "sourceNode": "Beeeees!:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107950",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 168,
+      "sourceId": 107950,
+      "sourcePosition": [
+        -548.98,
+        0,
+        35.92
+      ],
+      "sourceNode": "Speak to the king:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107952",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 169,
+      "sourceId": 107952,
+      "sourcePosition": [
+        409.31,
+        0,
+        514.42
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107954",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 170,
+      "sourceId": 107954,
+      "sourcePosition": [
+        287.98,
+        0,
+        -487.29
+      ],
+      "sourceNode": "MoonIsland_IslandShards:0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107956",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 171,
+      "sourceId": 107956,
+      "sourcePosition": [
+        418.18,
+        0,
+        512.98
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107958",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 172,
+      "sourceId": 107958,
+      "sourcePosition": [
+        579.43,
+        0,
+        -488
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107960",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 173,
+      "sourceId": 107960,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107962",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 174,
+      "sourceId": 107962,
+      "sourcePosition": [
+        600.683,
+        0,
+        95.373
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107964",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 175,
+      "sourceId": 107964,
+      "sourcePosition": [
+        491.67,
+        0,
+        99.39
+      ],
+      "sourceNode": "Badlands:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107966",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 176,
+      "sourceId": 107966,
+      "sourcePosition": [
+        -476.55,
+        0,
+        183.68
+      ],
+      "sourceNode": "Speak to the king:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107968",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 177,
+      "sourceId": 107968,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107970",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 178,
+      "sourceId": 107970,
+      "sourcePosition": [
+        -608.29,
+        0,
+        227.8
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107972",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 179,
+      "sourceId": 107972,
+      "sourcePosition": [
+        576.51,
+        0,
+        47.038
+      ],
+      "sourceNode": "Kill the spiders:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107976",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 180,
+      "sourceId": 107976,
+      "sourcePosition": [
+        -427.643,
+        0,
+        -439.677
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107978",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 181,
+      "sourceId": 107978,
+      "sourcePosition": [
+        -584.76,
+        0,
+        228.68
+      ],
+      "sourceNode": "Speak to the king:COVE_5:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107980",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 182,
+      "sourceId": 107980,
+      "sourcePosition": [
+        268.75,
+        0,
+        -407.73
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_3"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107982",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 183,
+      "sourceId": 107982,
+      "sourcePosition": [
+        499.4,
+        0,
+        240.95
+      ],
+      "sourceNode": "Badlands:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107984",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 184,
+      "sourceId": 107984,
+      "sourcePosition": [
+        -443.99,
+        0,
+        248.74
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107986",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 185,
+      "sourceId": 107986,
+      "sourcePosition": [
+        376.3,
+        0,
+        -396.71
+      ],
+      "sourceNode": "MoonIsland_Beach:2:MoonIsland_Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107988",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 186,
+      "sourceId": 107988,
+      "sourcePosition": [
+        -199.69,
+        0,
+        256.84
+      ],
+      "sourceNode": "Beeeees!:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107990",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 187,
+      "sourceId": 107990,
+      "sourcePosition": [
+        715.82,
+        0,
+        -384.6
+      ],
+      "sourceNode": "MoonIsland_Mine:COVE_1:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107992",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 188,
+      "sourceId": 107992,
+      "sourcePosition": [
+        -344.47,
+        0,
+        -600.97
+      ],
+      "sourceNode": "Dig that rock:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107994",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 189,
+      "sourceId": 107994,
+      "sourcePosition": [
+        24.31,
+        0,
+        344.41
+      ],
+      "sourceNode": "Forest hunters:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107996",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 190,
+      "sourceId": 107996,
+      "sourcePosition": [
+        -600.74,
+        0,
+        204.39
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107998",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 191,
+      "sourceId": 107998,
+      "sourcePosition": [
+        -548.56,
+        0,
+        52.73
+      ],
+      "sourceNode": "Speak to the king:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108002",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 192,
+      "sourceId": 108002,
+      "sourcePosition": [
+        656.37,
+        0,
+        -499.19
+      ],
+      "sourceNode": "MoonIsland_Mine:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108004",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 193,
+      "sourceId": 108004,
+      "sourcePosition": [
+        652.51,
+        0,
+        -432.87
+      ],
+      "sourceNode": "MoonIsland_Mine:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108006",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 194,
+      "sourceId": 108006,
+      "sourcePosition": [
+        216.61,
+        0,
+        119.84
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108008",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 195,
+      "sourceId": 108008,
+      "sourcePosition": [
+        -59.61,
+        0,
+        -424.8
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108010",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 196,
+      "sourceId": 108010,
+      "sourcePosition": [
+        29.77,
+        0,
+        74.5
+      ],
+      "sourceNode": "Beeeees!:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108012",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 197,
+      "sourceId": 108012,
+      "sourcePosition": [
+        652.95,
+        0,
+        256.45
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108014",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 198,
+      "sourceId": 108014,
+      "sourcePosition": [
+        -41,
+        0,
+        -372.79
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108016",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 199,
+      "sourceId": 108016,
+      "sourcePosition": [
+        631.91,
+        0,
+        -520.26
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108018",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 200,
+      "sourceId": 108018,
+      "sourcePosition": [
+        72.27,
+        0,
+        -75.23
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108020",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 201,
+      "sourceId": 108020,
+      "sourcePosition": [
+        -531.17,
+        0,
+        523.28
+      ],
+      "sourceNode": "For a nice walk:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108022",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 202,
+      "sourceId": 108022,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108024",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 203,
+      "sourceId": 108024,
+      "sourcePosition": [
+        215.31,
+        0,
+        -52.17
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108026",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 204,
+      "sourceId": 108026,
+      "sourcePosition": [
+        -527.97,
+        0,
+        519.79
+      ],
+      "sourceNode": "For a nice walk:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108028",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 205,
+      "sourceId": 108028,
+      "sourcePosition": [
+        -533.26,
+        0,
+        -129.16
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108030",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 206,
+      "sourceId": 108030,
+      "sourcePosition": [
+        431.52,
+        0,
+        -504.92
+      ],
+      "sourceNode": "MoonIsland_Beach:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108032",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 207,
+      "sourceId": 108032,
+      "sourcePosition": [
+        -676.11,
+        0,
+        -364.9
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108034",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 208,
+      "sourceId": 108034,
+      "sourcePosition": [
+        0.01,
+        0,
+        -364.27
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108036",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 209,
+      "sourceId": 108036,
+      "sourcePosition": [
+        -587.22,
+        0,
+        -264.07
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108038",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 210,
+      "sourceId": 108038,
+      "sourcePosition": [
+        475.09,
+        0,
+        483.88
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108040",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 211,
+      "sourceId": 108040,
+      "sourcePosition": [
+        71.18,
+        0,
+        -352.79
+      ],
+      "sourceNode": "Killer bees!:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108042",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 212,
+      "sourceId": 108042,
+      "sourcePosition": [
+        240.84,
+        0,
+        476.81
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107896",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 213,
+      "sourceId": 107896,
+      "sourcePosition": [
+        -380.38,
+        0,
+        559.97
+      ],
+      "sourceNode": "For a nice walk:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108044",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 214,
+      "sourceId": 108044,
+      "sourcePosition": [
+        184.5,
+        0,
+        -339.92
+      ],
+      "sourceNode": "Killer bees!:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108046",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 215,
+      "sourceId": 108046,
+      "sourcePosition": [
+        -599.46,
+        0,
+        211.32
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108048",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 216,
+      "sourceId": 108048,
+      "sourcePosition": [
+        -271.85,
+        0,
+        -337
+      ],
+      "sourceNode": "Dig that rock:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108050",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 217,
+      "sourceId": 108050,
+      "sourcePosition": [
+        -264.85,
+        0,
+        432.47
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108054",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 218,
+      "sourceId": 108054,
+      "sourcePosition": [
+        3.93,
+        0,
+        -319.86
+      ],
+      "sourceNode": "Make a pick:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108056",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 219,
+      "sourceId": 108056,
+      "sourcePosition": [
+        616.73,
+        0,
+        312.16
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108058",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 220,
+      "sourceId": 108058,
+      "sourcePosition": [
+        -78.69,
+        0,
+        -370.43
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108060",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 221,
+      "sourceId": 108060,
+      "sourcePosition": [
+        27.28,
+        0,
+        72.93
+      ],
+      "sourceNode": "Beeeees!:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108062",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 222,
+      "sourceId": 108062,
+      "sourcePosition": [
+        695.8,
+        0,
+        248.71
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108064",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 223,
+      "sourceId": 108064,
+      "sourcePosition": [
+        -115.86,
+        0,
+        -300.23
+      ],
+      "sourceNode": "Dig that rock:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108066",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 224,
+      "sourceId": 108066,
+      "sourcePosition": [
+        -143.26,
+        0,
+        -176.35
+      ],
+      "sourceNode": "Make a pick:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108068",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 225,
+      "sourceId": 108068,
+      "sourcePosition": [
+        192.96,
+        0,
+        116.62
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108070",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 226,
+      "sourceId": 108070,
+      "sourcePosition": [
+        -684.56,
+        0,
+        167.46
+      ],
+      "sourceNode": "Speak to the king:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108072",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 227,
+      "sourceId": 108072,
+      "sourcePosition": [
+        175.52,
+        0,
+        -412.37
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_4"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108074",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 228,
+      "sourceId": 108074,
+      "sourcePosition": [
+        376.21,
+        0,
+        536.37
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108076",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 229,
+      "sourceId": 108076,
+      "sourcePosition": [
+        -533.19,
+        0,
+        -135.34
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108078",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 230,
+      "sourceId": 108078,
+      "sourcePosition": [
+        392.1,
+        0,
+        511.81
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108080",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 231,
+      "sourceId": 108080,
+      "sourcePosition": [
+        359.56,
+        0,
+        -511.41
+      ],
+      "sourceNode": "MoonIsland_IslandShards:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108082",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 232,
+      "sourceId": 108082,
+      "sourcePosition": [
+        692.31,
+        0,
+        267.15
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108084",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 233,
+      "sourceId": 108084,
+      "sourcePosition": [
+        -503.84,
+        0,
+        -119.38
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_107974",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 234,
+      "sourceId": 107974,
+      "sourcePosition": [
+        284.54,
+        0,
+        -463.6
+      ],
+      "sourceNode": "MoonIsland_IslandShards:1:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108086",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 235,
+      "sourceId": 108086,
+      "sourcePosition": [
+        500.62,
+        0,
+        116.02
+      ],
+      "sourceNode": "Badlands:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108088",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 236,
+      "sourceId": 108088,
+      "sourcePosition": [
+        -479.14,
+        0,
+        299.46
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108000",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 237,
+      "sourceId": 108000,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108090",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 238,
+      "sourceId": 108090,
+      "sourcePosition": [
+        -453.32,
+        0,
+        258.42
+      ],
+      "sourceNode": "Speak to the king:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108092",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 239,
+      "sourceId": 108092,
+      "sourcePosition": [
+        412.3,
+        0,
+        -287.71
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108094",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 240,
+      "sourceId": 108094,
+      "sourcePosition": [
+        516.989,
+        0,
+        -123.928
+      ],
+      "sourceNode": "REGION_LINK_2:REGION_LINK_SUB_1"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108096",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 241,
+      "sourceId": 108096,
+      "sourcePosition": [
+        260.39,
+        0,
+        348.54
+      ],
+      "sourceNode": "The hunters:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108098",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 242,
+      "sourceId": 108098,
+      "sourcePosition": [
+        -594.93,
+        0,
+        202.34
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108100",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 243,
+      "sourceId": 108100,
+      "sourcePosition": [
+        -519.5,
+        0,
+        -151.3
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108102",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 244,
+      "sourceId": 108102,
+      "sourcePosition": [
+        -271.44,
+        0,
+        -368.01
+      ],
+      "sourceNode": "Dig that rock:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108104",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 245,
+      "sourceId": 108104,
+      "sourcePosition": [
+        4.25,
+        0,
+        284.52
+      ],
+      "sourceNode": "Forest hunters:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108106",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 246,
+      "sourceId": 108106,
+      "sourcePosition": [
+        512.596,
+        0,
+        -134.307
+      ],
+      "sourceNode": "REGION_LINK_2:REGION_LINK_SUB_1"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108108",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 247,
+      "sourceId": 108108,
+      "sourcePosition": [
+        556.88,
+        0,
+        380.47
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108110",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 248,
+      "sourceId": 108110,
+      "sourcePosition": [
+        240.24,
+        0,
+        331.52
+      ],
+      "sourceNode": "The hunters:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108112",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 249,
+      "sourceId": 108112,
+      "sourcePosition": [
+        3.93,
+        0,
+        296.93
+      ],
+      "sourceNode": "Forest hunters:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108114",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 250,
+      "sourceId": 108114,
+      "sourcePosition": [
+        228.62,
+        0,
+        -303.79
+      ],
+      "sourceNode": "REGION_LINK_1:REGION_LINK_SUB_1"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108052",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 251,
+      "sourceId": 108052,
+      "sourcePosition": [
+        648.37,
+        0,
+        372.42
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108116",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 252,
+      "sourceId": 108116,
+      "sourcePosition": [
+        456.08,
+        0,
+        -471.93
+      ],
+      "sourceNode": "MoonIsland_Beach:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108118",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 253,
+      "sourceId": 108118,
+      "sourcePosition": [
+        -343.93,
+        0,
+        524.24
+      ],
+      "sourceNode": "For a nice walk:COVE_3:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108120",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 254,
+      "sourceId": 108120,
+      "sourcePosition": [
+        -495.09,
+        0,
+        364.06
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108122",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 255,
+      "sourceId": 108122,
+      "sourcePosition": [
+        -536.99,
+        0,
+        -135.01
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108124",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 256,
+      "sourceId": 108124,
+      "sourcePosition": [
+        -71.07,
+        0,
+        -375.29
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108126",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 257,
+      "sourceId": 108126,
+      "sourcePosition": [
+        -593.26,
+        0,
+        209.97
+      ],
+      "sourceNode": "Speak to the king:COVE_4:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108128",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 258,
+      "sourceId": 108128,
+      "sourcePosition": [
+        -471.91,
+        0,
+        -119.38
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108130",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 259,
+      "sourceId": 108130,
+      "sourcePosition": [
+        579.48,
+        0,
+        43.09
+      ],
+      "sourceNode": "Kill the spiders:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108132",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 260,
+      "sourceId": 108132,
+      "sourcePosition": [
+        -392.78,
+        0,
+        -616.67
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108134",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 261,
+      "sourceId": 108134,
+      "sourcePosition": [
+        415.42,
+        0,
+        514.22
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108136",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 262,
+      "sourceId": 108136,
+      "sourcePosition": [
+        -311.2,
+        0,
+        367.67
+      ],
+      "sourceNode": "For a nice walk:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108138",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 263,
+      "sourceId": 108138,
+      "sourcePosition": [
+        -496.93,
+        0,
+        -27.74
+      ],
+      "sourceNode": "Speak to the king:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108140",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 264,
+      "sourceId": 108140,
+      "sourcePosition": [
+        -552.19,
+        0,
+        7.17
+      ],
+      "sourceNode": "Speak to the king:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108142",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 265,
+      "sourceId": 108142,
+      "sourcePosition": [
+        227.33,
+        0,
+        -215.13
+      ],
+      "sourceNode": "Killer bees!:5:Waspnests:BLOCKER_BLANK_1"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108144",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 266,
+      "sourceId": 108144,
+      "sourcePosition": [
+        691,
+        0,
+        264.98
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108146",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 267,
+      "sourceId": 108146,
+      "sourcePosition": [
+        693.07,
+        0,
+        269.65
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108148",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 268,
+      "sourceId": 108148,
+      "sourcePosition": [
+        -69.82,
+        0,
+        -368.99
+      ],
+      "sourceNode": "Make a pick:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108150",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 269,
+      "sourceId": 108150,
+      "sourcePosition": [
+        83.23,
+        0,
+        59.77
+      ],
+      "sourceNode": "Beeeees!:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108152",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 270,
+      "sourceId": 108152,
+      "sourcePosition": [
+        32.47,
+        0,
+        -232
+      ],
+      "sourceNode": "LOOP_BLANK1:BG_27:BGImpassable"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108154",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 271,
+      "sourceId": 108154,
+      "sourcePosition": [
+        -552.07,
+        0,
+        352.33
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108156",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 272,
+      "sourceId": 108156,
+      "sourcePosition": [
+        -476.16,
+        0,
+        351.14
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108158",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 273,
+      "sourceId": 108158,
+      "sourcePosition": [
+        -539.89,
+        0,
+        -128.49
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108160",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 274,
+      "sourceId": 108160,
+      "sourcePosition": [
+        -532.68,
+        0,
+        -132.55
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108162",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 275,
+      "sourceId": 108162,
+      "sourcePosition": [
+        -537.02,
+        0,
+        -140.21
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bullkelp_plant_id_108164",
+      "prefab": "bullkelp_plant",
+      "sourceIndex": 276,
+      "sourceId": 108164,
+      "sourcePosition": [
+        684.48,
+        0,
+        267.88
+      ],
+      "sourceNode": "Badlands:COVE_2:Blank"
     },
     {
       "id": "dst_03741E1B78B29575_oceanvine_id_112609",
