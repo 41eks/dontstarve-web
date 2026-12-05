@@ -27,7 +27,8 @@ const master = (name, seed, options = {}) => ({
 /**
  * prefabs/boat.lua wood_fn ("boat"), with boatlip.lua's boatlip and walkingplank.lua's walkingplank, which
  * create_master_pst spawns, run from their own files. The client stops at SetPristine. Two MasterSim seeds run the
- * wood boat's sinkloot, whose fragment placement is random; the first also runs postsinkfn and records the skins.
+ * wood boat's sinkloot, whose fragment placement is random; the first also runs postsinkfn and records the skins of
+ * the boat and of its walkingplank, which the boat kit's ondeploy and hull:LoadPostPass reskin the plank to.
  */
 const profile = {
   file: 'prefabs/boat.lua',
@@ -37,6 +38,7 @@ const profile = {
     { name: 'client', master: false, seed: 42, constants: CONSTANTS },
     master('master', 42, {
       skins: true,
+      childSkins: ['walkingplank'],
       steps: [{ call: ['OnLoadPostPass'] }, { call: ['sinkloot'] }, { call: ['postsinkfn'] }],
     }),
     master('master-seed-43', 43, { steps: [{ call: ['sinkloot'] }] }),
@@ -182,6 +184,22 @@ function config(snapshot) {
       return [name, `dynamic/${setSkin.args[0]}.zip`];
     }),
   );
+  // prefabskin.lua walkingplank_init_fn: SetSkin(build_name, "boat_plank_build").
+  const plankSkins = Object.fromEntries(
+    (first.childSkins?.walkingplank ?? []).map(({ name, operations }) => {
+      const [setSkin, ...rest] = operations.filter(op => op.name !== 'HasTag');
+      if (setSkin?.name !== 'SetSkin' || setSkin.args[1] !== plankBuild || rest.length) {
+        throw new Error(`Unsupported ${name} init_fn`);
+      }
+      return [name, `dynamic/${setSkin.args[0]}.zip`];
+    }),
+  );
+  // ondeploy's plank_skinname: "walkingplank" .. string.sub(boat.skinname, 5) of each boat skin.
+  for (const boatSkin of Object.keys(skins)) {
+    if (!Object.hasOwn(plankSkins, `walkingplank${boatSkin.slice(4)}`)) {
+      throw new Error(`No walkingplank skin for ${boatSkin}`);
+    }
+  }
   const [cylinderRadius, cylinderHeight] = args(client, 'Physics', 'SetCylinder');
   return {
     prefab: snapshot.prefab,
@@ -240,6 +258,7 @@ function config(snapshot) {
       prefab: 'walkingplank',
       archive: archiveName(plankPath),
       buildArchive: `${plankBuild}.zip`,
+      skins: plankSkins,
       bank: plankBank,
       build: plankBuild,
       offset: [plankX, plankZ],
@@ -272,8 +291,14 @@ export default {
   profile,
   config,
   signatures,
-  // The skin import, save converter and record parser read the catalog's row: the boat's archive and skins.
+  // The skin import, save converter and record parser read the catalog's row: the boat's archive and skins, and the
+  // plank skins hull.lua saves.
   catalog: config => ({
-    boat: { archive: config.archive, idleAnimation: config.states.idle.clip, skinArchives: config.skins },
+    boat: {
+      archive: config.archive,
+      idleAnimation: config.states.idle.clip,
+      skinArchives: config.skins,
+      plankSkinArchives: config.plank.skins,
+    },
   }),
 };

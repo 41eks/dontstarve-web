@@ -397,6 +397,12 @@ export const BOAT_CONFIG = {
     prefab: 'walkingplank',
     archive: 'boat_plank.zip',
     buildArchive: 'boat_plank_build.zip',
+    skins: {
+      walkingplank_nautical: 'dynamic/boat_nautical.zip',
+      walkingplank_pirate_skin: 'dynamic/boat_pirate_skin.zip',
+      walkingplank_tesla: 'dynamic/boat_tesla.zip',
+      walkingplank_wagstaff: 'dynamic/boat_wagstaff.zip',
+    },
     bank: 'plank',
     build: 'boat_plank_build',
     offset: [0, 3.95],

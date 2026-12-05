@@ -545,6 +545,16 @@ def boat_physics(value, context):
     context.write('boatphysics', dict(state))
 
 
+def boat_hull(value, context):
+    """hull.lua OnSave: the plank's skin (a walkingplank skin of the boat's catalog row); plank_skin_name, its skin_id
+    ownership token, is not kept, as no entity's skin_id is."""
+    state = table(value, context, 'hull', ('plank_skinname', 'plank_skin_name'), ('plank_skinname',))
+    if state['plank_skinname'] not in ANIMATED_BUILDINGS['boat']['plankSkinArchives'] \
+            or not isinstance(state.get('plank_skin_name', ''), (str, int)):
+        context.fail('hull', state)
+    context.write('hull', {'plank_skinname': state['plank_skinname']})
+
+
 # telebase.ts TELEBASE_SKINS: prefabskins.lua's telebase skins.
 TELEBASE_SKINS = ('telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical')
 
@@ -616,10 +626,11 @@ ENTITIES = {
         'mine': mine_state,
         'reset_task_time_remaining': number(0, TRAP_STARFISH_RESET_MAX, into='reset_task_time_remaining')}),
     'telebase': entity({'savedrotation': saved_rotation, 'objectspawner': object_spawner}, skins=set(TELEBASE_SKINS)),
-    # boat.lua wood_fn: health, savedrotation and the boat components' records. hull.lua saves only a plank skin and
-    # hullhealth.lua only leaks; neither is ported, so either is an unknown field.
+    # boat.lua wood_fn: health, savedrotation, the boat components' records and hull.lua's plank skin. hullhealth.lua
+    # saves only leaks, which are not ported, so it is an unknown field.
     'boat': entity({'health': health(BOAT_HEALTH, shape='max'), 'savedrotation': saved_rotation, 'boatring': boat_ring,
-                    'walkableplatform': walkable_platform, 'boatphysics': boat_physics}, skins=building_skins()),
+                    'walkableplatform': walkable_platform, 'boatphysics': boat_physics, 'hull': boat_hull},
+                   skins=building_skins()),
     # nightmarerock.lua has no OnSave; the refresh task derives activation from nearby players.
     'insanityrock': stateless(),
     # mast.lua onsave off any boat: rotation and is_sail_raised, plus upgradeable:OnSave's numupgrades / stage.

@@ -350,3 +350,10 @@ the radius `boatringdata:SetRadius` recorded, so the `master` scenario runs `OnL
 `postsinkfn`. Two seeds run `sinkloot`; the config checks every board lies within its radius range and that the seeds
 draw differently, and emits the range. The clip tables come from `boat_01` in `boat_test.zip` (the boat's and the lip's)
 and `plank` in `boat_plank.zip`; only `SGboat`'s, `boatlip.lua`'s and `SGwalkingplank`'s plays are the profile's.
+
+The `master` scenario records the boat's skins and, with `childSkins: ['walkingplank']`, the plank's: the sandbox finds
+`walkingplank` in the profile's `prefabFiles` and records its skinprefabs.lua skins as it does the prefab's own, into
+`recording.childSkins.walkingplank`. Each plank `init_fn` must `SetSkin(<skin build>, "boat_plank_build")`, and every
+boat skin must have the `walkingplank` skin ondeploy derives from it (`"walkingplank" .. string.sub(skinname, 5)`). The
+plank skins go to `BOAT_CONFIG.plank.skins` and to `animatedBuildings.boat.plankSkinArchives`, which the save converter
+reads for `hull.plank_skinname`.

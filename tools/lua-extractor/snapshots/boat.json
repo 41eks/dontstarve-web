@@ -2569,6 +2569,9 @@
           "ANIM_SORT_ORDER_BELOW_GROUND"
         ],
         "skins": true,
+        "childSkins": [
+          "walkingplank"
+        ],
         "steps": [
           {
             "call": [
@@ -2597,6 +2600,94 @@
           "type": "MINIMAP_IMAGE"
         }
       ],
+      "childSkins": {
+        "walkingplank": [
+          {
+            "entity": 50,
+            "name": "walkingplank_nautical",
+            "operations": [
+              {
+                "args": [
+                  "boat_nautical",
+                  "boat_plank_build"
+                ],
+                "entity": 50,
+                "kind": "call",
+                "name": "SetSkin",
+                "source": {
+                  "file": "prefabskin.lua",
+                  "line": 2557
+                },
+                "target": "AnimState"
+              }
+            ],
+            "spawned": []
+          },
+          {
+            "entity": 51,
+            "name": "walkingplank_pirate_skin",
+            "operations": [
+              {
+                "args": [
+                  "boat_pirate_skin",
+                  "boat_plank_build"
+                ],
+                "entity": 51,
+                "kind": "call",
+                "name": "SetSkin",
+                "source": {
+                  "file": "prefabskin.lua",
+                  "line": 2557
+                },
+                "target": "AnimState"
+              }
+            ],
+            "spawned": []
+          },
+          {
+            "entity": 52,
+            "name": "walkingplank_tesla",
+            "operations": [
+              {
+                "args": [
+                  "boat_tesla",
+                  "boat_plank_build"
+                ],
+                "entity": 52,
+                "kind": "call",
+                "name": "SetSkin",
+                "source": {
+                  "file": "prefabskin.lua",
+                  "line": 2557
+                },
+                "target": "AnimState"
+              }
+            ],
+            "spawned": []
+          },
+          {
+            "entity": 53,
+            "name": "walkingplank_wagstaff",
+            "operations": [
+              {
+                "args": [
+                  "boat_wagstaff",
+                  "boat_plank_build"
+                ],
+                "entity": 53,
+                "kind": "call",
+                "name": "SetSkin",
+                "source": {
+                  "file": "prefabskin.lua",
+                  "line": 2557
+                },
+                "target": "AnimState"
+              }
+            ],
+            "spawned": []
+          }
+        ]
+      },
       "constants": {
         "ANIM_ORIENTATION": {
           "BillBoard": 0,

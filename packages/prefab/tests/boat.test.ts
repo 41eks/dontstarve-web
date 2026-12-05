@@ -342,7 +342,8 @@ it('deploys a c_give boat kit on open water into a placed boat, and refuses land
 
     // A second kit may not overlap the placed boat's platform, but may go beyond it.
     expect((await executeDebugCommand(`c_give("${BOAT_ITEM_ID}")`, inventory)).ok).toBe(true);
-    const second = inventory.getEntity(inventorySlotAddress(0))!.components.deployable!;
+    const secondKit = inventory.getEntity(inventorySlotAddress(0))!;
+    const second = secondKit.components.deployable!;
     expect(second.CanDeploy(new Vector3(86, 0, 6), map)).toBe(false);
     expect(second.CanDeploy(new Vector3(66, 0, 36), map)).toBe(true);
     // The placed boat saves as any boat does.
@@ -352,6 +353,52 @@ it('deploys a c_give boat kit on open water into a placed boat, and refuses land
         components: expect.objectContaining({ health: { health: CONFIG.maxHealth, maxhealth: CONFIG.maxHealth } }),
       }),
     ]);
+
+    // A skinned kit deploys its linked boat skin (the kit skin's build) and reskins the plank to match; hull.lua saves
+    // the plank skin, which hull:LoadPostPass restores.
+    secondKit.skinId = 'boat_nautical_item';
+    expect(second.Deploy(new Vector3(66, 0, 36), deployer, map)).toBe(true);
+    const skinned = [...context.prefabs.instances(ID)].find(inst => inst.skinId !== undefined) as BoatInstance;
+    expect(skinned.skinId).toBe('boat_nautical');
+    expect(children(skinned).plank.skinId).toBe('walkingplank_nautical');
+    await prefabDisplay(skinned.transform.model)!.artLoaded();
+    expect(context.requested(CONFIG.plank.skins.walkingplank_nautical)).toBe(true);
+    const before = context.records().filter(record => record.id === skinned.entityId);
+    expect(before).toEqual([
+      expect.objectContaining({
+        skinname: 'boat_nautical',
+        components: expect.objectContaining({ hull: { plank_skinname: 'walkingplank_nautical' } }),
+      }),
+    ]);
+    let json = '';
+    expect(
+      (
+        await executeDebugCommand('c_save()', inventory, undefined, () => {
+          json = serializeSave(
+            deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+            {
+              entities: { [ID]: before },
+              inventory: inventory.exportSaved(),
+              elapsedSeconds: 1,
+              playerTransform: { position: [66, 0, 36], rotationY: 0 },
+            },
+            SAVE_CATALOG,
+          );
+        })
+      ).ok,
+    ).toBe(true);
+    const saved = deserializeSave(json, SAVE_CATALOG).world.entities[ID]!;
+    expect(saved).toEqual(before);
+    const reloaded = setup(new Vector3(66, 0, 36));
+    try {
+      await reloaded.registry.restoreAll({ [ID]: saved });
+      const restored = reloaded.boat();
+      expect(restored.skinId).toBe('boat_nautical');
+      expect(children(restored).plank.skinId).toBe('walkingplank_nautical');
+      expect(reloaded.records()).toEqual(saved);
+    } finally {
+      reloaded.dispose();
+    }
   } finally {
     context.dispose();
   }

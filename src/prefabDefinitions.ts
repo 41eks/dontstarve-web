@@ -28,7 +28,13 @@ import { WALL_SKIN_ARCHIVES } from '@dontstarve-web/prefab/wallSkins';
 import { FENCE_ID, FENCE_SKIN_ARCHIVES } from '@dontstarve-web/prefab/fenceSkins';
 import { wormholeRegistration, WORMHOLE_SKINS } from '@dontstarve-web/prefab/wormhole';
 import { telebaseRegistration, TELEBASE_SKINS } from '@dontstarve-web/prefab/telebase';
-import { boatRegistration, BOAT_ARCHIVES, BOAT_MAX_HEALTH, BOAT_SKINS } from '@dontstarve-web/prefab/boat';
+import {
+  boatRegistration,
+  BOAT_ARCHIVES,
+  BOAT_MAX_HEALTH,
+  BOAT_PLANK_SKINS,
+  BOAT_SKINS,
+} from '@dontstarve-web/prefab/boat';
 import {
   TRAP_STARFISH_ARCHIVES,
   TRAP_STARFISH_RESET_MAX,
@@ -643,12 +649,13 @@ const trapStarfish: PrefabComponentParser = (value, path) => {
  */
 const boatHealthAndRotation = componentParser({ keys: ['health', 'savedrotation'], componentHealth: true });
 const boat: PrefabComponentParser = (value, path, context) => {
-  const { health, savedrotation, boatring, walkableplatform, boatphysics } = object(value, path, [
+  const { health, savedrotation, boatring, walkableplatform, boatphysics, hull } = object(value, path, [
     'health',
     'savedrotation',
     'boatring',
     'walkableplatform',
     'boatphysics',
+    'hull',
   ]);
   const components = boatHealthAndRotation({ health, savedrotation }, path, context);
   if (components.health && 'maxhealth' in components.health && components.health.maxhealth !== BOAT_MAX_HEALTH) {
@@ -681,6 +688,14 @@ const boat: PrefabComponentParser = (value, path, context) => {
       velocity_x: field('velocity_x', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
       velocity_z: field('velocity_z', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
     };
+  }
+  if (hull !== undefined) {
+    const { plank_skinname } = object(hull, `${path}.hull`, ['plank_skinname']);
+    const skin = string(plank_skinname, `${path}.hull.plank_skinname`);
+    if (!(BOAT_PLANK_SKINS as readonly string[]).includes(skin)) {
+      fail(`${path}.hull.plank_skinname`, `unsupported walkingplank skin ${skin}`);
+    }
+    components.hull = { plank_skinname: skin };
   }
   return components;
 };

@@ -44,6 +44,8 @@ import { WORLD_SCALE } from './tile';
 
 export const BOAT_ID = CONFIG.prefab;
 export const BOAT_SKINS = Object.keys(CONFIG.skins) as (keyof typeof CONFIG.skins)[];
+/** prefabskin.lua's walkingplank skins, which a deployed or loaded boat reskins its plank to. */
+export const BOAT_PLANK_SKINS = Object.keys(CONFIG.plank.skins) as (keyof typeof CONFIG.plank.skins)[];
 export const BOAT_ARCHIVES = [CONFIG.archive, CONFIG.plank.archive, CONFIG.plank.buildArchive] as const;
 export const BOAT_MAX_HEALTH = CONFIG.maxHealth;
 
@@ -208,6 +210,8 @@ function walkingplank(owner: BoatInstance, world: BoatWorld, sprites: SpriteReso
       inst.addTag(tag);
     }
     inst.SetStateGraph(inst => WalkingPlankStateGraph(inst, world.scheduler));
+    // prefabskin.lua walkingplank_init_fn: SetSkin(build_name, "boat_plank_build"), applied by TheSim:ReskinEntity.
+    inst.sprite.setSkinSource({ art: sprites.archives, archives: plank.skins });
     SetGroundLayering(inst, plank);
     inst.persists = plank.persists;
     // The loot comes from the uncraftable recipe; nothing destroys the plank here.
@@ -370,17 +374,40 @@ const LARGE_FUEL = 30 * 6;
 const BOAT_DEPLOY_DATA = { boat_radius: CONFIG.radius, boat_extra_spacing: 0.2, min_distance_from_land: 0.2 } as const;
 
 /**
- * boat.lua ondeploy: the kit spawns the boat at the point, which plays its place state and hull:OnDeployed, and the
- * kit is removed. A skinned kit spawns its linked boat skin and reskins the plank to match, and plank skins are not
- * ported, so a skinned kit is refused.
+ * boat_item_init_fn's inst.linked_skinname: the kit skin's build name, which matches the boat skin it deploys ("hack
+ * that relies on the build name to match the linked skinname").
  */
-function ondeploy(inst: ItemEntity, pt: THREE.Vector3, map: DeployMap): boolean {
-  if (inst.skinId !== undefined) {
+function linked_skinname(inst: ItemEntity): string | undefined {
+  if (inst.skinId === undefined) {
+    return undefined;
+  }
+  const archive = (GROUND_ITEM_DEFINITIONS[BOAT_ITEM_ID]!.skinArchives as Readonly<Record<string, string>>)[
+    inst.skinId
+  ];
+  if (archive === undefined) {
     throw new Error(`Unsupported ${BOAT_ITEM_ID} skin: ${inst.skinId}`);
   }
-  const boat = map.SpawnPrefab(CONFIG.prefab, pt);
+  return archive.replace(/^dynamic\//, '').replace(/\.zip$/, '');
+}
+
+/**
+ * boat.lua ondeploy: the kit spawns the boat (in its linked skin) at the point, reskins a skinned boat's plank to
+ * match, plays the boat's place state and hull:OnDeployed, and the kit is removed.
+ */
+function ondeploy(inst: ItemEntity, pt: THREE.Vector3, map: DeployMap): boolean {
+  const boat = map.SpawnPrefab(CONFIG.prefab, pt, linked_skinname(inst));
   if (!(boat instanceof BoatInstance)) {
     return false;
+  }
+  const boat_hull = boat.components.hull;
+  const skinname = boat.skinId;
+  if (skinname !== undefined && boat_hull.plank instanceof WalkingPlankInstance) {
+    // walkingplank_grass's branch belongs to the grass boat.
+    if (boat_hull.plank.prefab === CONFIG.plank.prefab) {
+      const plank_skinname = boat_hull.plank.prefab + skinname.slice(4);
+      // TheSim:ReskinEntity(boat_hull.plank.GUID, nil, plank_skinname, boat.skin_id).
+      boat_hull.plank.skinId = plank_skinname;
+    }
   }
   // Physics:SetCollides(false), Teleport(pt.x, 0, pt.z), SetCollides(true): SpawnPrefab placed it at the point.
   boat.sg.goToState('place');

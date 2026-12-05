@@ -106,6 +106,12 @@
         "boat_pirate_skin": "dynamic/boat_pirate_skin.zip",
         "boat_tesla": "dynamic/boat_tesla.zip",
         "boat_wagstaff": "dynamic/boat_wagstaff.zip"
+      },
+      "plankSkinArchives": {
+        "walkingplank_nautical": "dynamic/boat_nautical.zip",
+        "walkingplank_pirate_skin": "dynamic/boat_pirate_skin.zip",
+        "walkingplank_tesla": "dynamic/boat_tesla.zip",
+        "walkingplank_wagstaff": "dynamic/boat_wagstaff.zip"
       }
     },
     "stagehand": {

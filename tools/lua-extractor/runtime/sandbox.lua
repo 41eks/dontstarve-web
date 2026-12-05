@@ -312,12 +312,27 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 end
             end
             local skins = scenario.skins and record_skins(prefab) or nil
+            -- A scenario's childSkins: the skins of a child prefab from the profile's other prefab files (boat.lua's
+            -- walkingplank, which the boat kit and hull:LoadPostPass reskin), recorded as the prefab's own are.
+            local child_skins
+            for _, name in ipairs(scenario.childSkins or {}) do
+                local child
+                for _, file in ipairs(prefab_files or {}) do
+                    loaded_files[file] = loaded_files[file] or table.pack(load_source(file)())
+                    for _, candidate in ipairs(loaded_files[file]) do
+                        if candidate.name == name then child = candidate end
+                    end
+                end
+                child_skins = child_skins or {}
+                child_skins[name] = record_skins(assert(child, "childSkins prefab not found: " .. name))
+            end
             return {
                 entity = recorder.entityId(entity),
                 assets = prefab.assets,
                 prefabDependencies = prefab.dependencies,
                 operations = recorder.operations,
                 skins = skins,
+                childSkins = child_skins,
                 tuning = tuning,
                 constants = constants,
             }

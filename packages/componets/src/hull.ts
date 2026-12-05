@@ -29,10 +29,10 @@ export interface HullLip extends HullAttachment {
   };
 }
 
-/** The plank as do_plank_deploy reaches it. */
+/** The plank as do_plank_deploy and the plank's reskin reach it. */
 export interface HullPlank extends HullAttachment {
-  readonly skinname?: string;
-  readonly skin_id?: string;
+  /** inst.skinname; TheSim:ReskinEntity writes it. The skin_id ownership token is not kept, as for any entity. */
+  skinId?: string;
   Hide(): void;
   Show(): void;
   DoTaskInTime(time: number, fn: () => void): unknown;
@@ -40,10 +40,9 @@ export interface HullPlank extends HullAttachment {
   playAnimation(clip: keyof typeof BOAT_CONFIG.plank.clips): void;
 }
 
-/** hull.lua OnSave: the plank's skin, when it has one. */
+/** hull.lua OnSave: the plank's skin, when it has one. Its plank_skin_name (the skin_id) is not kept. */
 export interface HullSaveData {
   plank_skinname?: string;
-  plank_skin_name?: string;
 }
 
 /** components/hull.lua: the boat's radius, its lip and plank, and the entities attached to it. */
@@ -125,16 +124,14 @@ export class Hull {
   }
 
   OnSave(): HullSaveData {
-    // An unskinned plank leaves both nil, which GetPersistData drops with the empty table.
-    return this.plank?.skinname !== undefined
-      ? { plank_skinname: this.plank.skinname, plank_skin_name: this.plank.skin_id }
-      : {};
+    // An unskinned plank leaves it nil, which GetPersistData drops with the empty table.
+    return this.plank?.skinId !== undefined ? { plank_skinname: this.plank.skinId } : {};
   }
 
-  /** TheSim:ReskinEntity of the plank: no plank skin is ported, so a save that names one is rejected on import. */
+  /** TheSim:ReskinEntity(self.plank.GUID, nil, data.plank_skinname, data.plank_skin_name). */
   LoadPostPass(_newents: unknown, data: HullSaveData): void {
     if (data.plank_skinname !== undefined && this.plank) {
-      throw new Error(`Unsupported walkingplank skin ${data.plank_skinname}`);
+      this.plank.skinId = data.plank_skinname;
     }
   }
 }

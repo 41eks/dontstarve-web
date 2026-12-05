@@ -75,6 +75,7 @@ export interface EntityPersistData {
   boatring?: import('../../componets/src/boatring').BoatRingSaveData;
   walkableplatform?: import('../../componets/src/walkableplatform').WalkablePlatformSaveData;
   boatphysics?: import('../../componets/src/boatphysics').BoatPhysicsSaveData;
+  hull?: import('../../componets/src/hull').HullSaveData;
   /** mole.lua OnSave: seconds since it began needing a home. */
   needs_home_time?: number;
   /** The drawn branch of an item's ground art, which its prefab derives from its own saved fields (anim, glassname, …). */
