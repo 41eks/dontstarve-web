@@ -166,10 +166,11 @@ function removeListener(
   }
   const fns = listeners.get(entity);
   if (fns) {
-    // RemoveByValue: one registration of fn.
-    const index = fns.indexOf(fn);
-    if (index >= 0) {
-      fns.splice(index, 1);
+    // util.lua RemoveByValue: every registration of fn.
+    for (let index = fns.length - 1; index >= 0; index--) {
+      if (fns[index] === fn) {
+        fns.splice(index, 1);
+      }
     }
     if (!fns.length) {
       listeners.delete(entity);

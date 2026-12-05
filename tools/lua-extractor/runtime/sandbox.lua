@@ -259,6 +259,9 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     recorder.runPeriodicTask(entity)
                 elseif step.task then
                     recorder.runNextTask(entity)
+                elseif step.taskAt then
+                    -- `taskAt`: the one-shot task started with that delay.
+                    recorder.runTask(entity, step.taskAt)
                 elseif step.populating ~= nil then
                     env.POPULATING = step.populating
                 elseif step.returns then

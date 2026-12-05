@@ -81,6 +81,11 @@ const steps = [
     'telebaseRegistration',
     '{ scheduler: services.worldState.scheduler, spawnGroundItem: services.groundItems.spawnGroundItem }',
   ),
+  family(
+    'trap_starfish',
+    'trapStarfishRegistration',
+    '{ scheduler: services.worldState.scheduler, spawnGroundItem: services.groundItems.spawnGroundItem }',
+  ),
   step('terrain', 'registerPortals'),
   step('terrain', 'registerNightmareGrowths'),
   step('creatures', 'registerBeefalos'),

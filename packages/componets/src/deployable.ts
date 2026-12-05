@@ -15,6 +15,11 @@ export interface DeployMap {
   /** map.lua CanPlaceTurfAtPoint. */
   canPlaceTurf(point: Vector3): boolean;
   setTile(col: number, row: number, tileId: number): void;
+  /**
+   * map.lua CanDeployAtPoint without a mouseover: passable ground and IsDeployPointClear. The platform radius bias is not
+   * ported (no boats).
+   */
+  canDeployAtPoint?(point: Vector3, inst: DeployInst, spacing: number): boolean;
   /** map.lua CanDeployPlantAtPoint. */
   canDeployPlant(point: Vector3, inst: DeployInst, spacing: number): boolean;
   /** Map:CanDeployWallAtPoint and placer.snap_to_meters. */
@@ -59,9 +64,9 @@ export interface Deployer {
   PushEvent(name: string, data: unknown): void;
 }
 
-/** deployable.lua's TURF, PLANT and CUSTOM branches. */
+/** deployable.lua's DEFAULT, TURF, PLANT, WALL and CUSTOM branches. */
 export class Deployable {
-  readonly mode: 'TURF' | 'PLANT' | 'CUSTOM' | 'WALL';
+  readonly mode: 'DEFAULT' | 'TURF' | 'PLANT' | 'CUSTOM' | 'WALL';
   readonly usegridplacer: boolean;
   readonly spacing: number;
   readonly placer?: DeployPlacerArt;
@@ -75,7 +80,7 @@ export class Deployable {
     inst: DeployInst,
     ondeploy: (point: Vector3, deployer: Deployer, map: DeployMap, rotation: number) => void | boolean,
     options?:
-      | { mode: 'PLANT'; spacing: number; placer: DeployPlacerArt }
+      | { mode: 'PLANT' | 'DEFAULT'; spacing: number; placer: DeployPlacerArt }
       | { mode: 'WALL'; rotate?(point: Vector3, map: DeployMap): number }
       | { mode: 'CUSTOM'; spacing: number; usegridplacer: boolean; candeploy(point: Vector3, map: DeployMap): boolean },
   ) {
@@ -87,7 +92,7 @@ export class Deployable {
     if (options?.mode === 'CUSTOM') {
       this.candeploy = options.candeploy;
     }
-    if (options?.mode === 'PLANT') {
+    if (options?.mode === 'PLANT' || options?.mode === 'DEFAULT') {
       this.placer = options.placer;
     } else if (options?.mode === 'WALL') {
       this.rotate = options.rotate;
@@ -111,6 +116,9 @@ export class Deployable {
     }
     if (this.candeploy) {
       return this.candeploy(point, map);
+    }
+    if (this.mode === 'DEFAULT') {
+      return map.canDeployAtPoint?.(point, this.inst, this.spacing) ?? false;
     }
     return this.mode === 'PLANT' ? map.canDeployPlant(point, this.inst, this.spacing) : map.canPlaceTurf(point);
   }

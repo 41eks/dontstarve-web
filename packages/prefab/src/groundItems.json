@@ -4887,6 +4887,24 @@
         "scale": 0.55
       }
     },
+    "dug_trap_starfish": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/trap_starfish.lua",
+      "name": "海星陷阱",
+      "icon": "dug_trap_starfish.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "star_trap.zip",
+      "buildArchives": [
+        "star_trap.zip"
+      ],
+      "bank": "star_trap",
+      "animation": "inactive",
+      "loop": true,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "med"
+      }
+    },
     "mole": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/mole.lua",
       "name": "鼹鼠",
@@ -10238,25 +10256,6 @@
           0.5,
           0.65
         ]
-      }
-    },
-    "dug_trap_starfish": {
-      "source": "databundles/scripts_unpacked/scripts/prefabs/trap_starfish.lua",
-      "name": "海星陷阱",
-      "icon": "dug_trap_starfish.tex",
-      "atlas": "images/inventoryimages2.xml",
-      "animationArchive": "star_trap.zip",
-      "buildArchives": [
-        "star_trap.zip"
-      ],
-      "bank": "star_trap",
-      "animation": "inactive",
-      "loop": true,
-      "symbolOverrides": {},
-      "skinArchives": {},
-      "tags": [],
-      "floater": {
-        "size": "med"
       }
     },
     "greenamulet": {

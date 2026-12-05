@@ -503,6 +503,17 @@ def equipment_entity(prefab: str) -> Entity:
 WORMHOLE_SKINS = ('wormhole_claw', 'wormhole_fantasy', 'wormhole_gothic', 'wormhole_lureplant', 'wormhole_spider',
                   'wormhole_worm')
 
+def mine_state(value, context):
+    """mine.lua OnSave: { sprung = true } or { inactive = true }; an armed mine saves nothing."""
+    if value not in ({'sprung': True}, {'inactive': True}):
+        context.fail('mine state', value)
+    context.write('mine', dict(value))
+
+
+# trap_starfish.lua start_reset_task: GetRandomWithVariance(STARFISH_TRAP_NOTDAY_RESET.BASE, .VARIANCE).
+TRAP_STARFISH_RESET_MAX = 2 * 30 + 2
+
+
 # telebase.ts TELEBASE_SKINS: prefabskins.lua's telebase skins.
 TELEBASE_SKINS = ('telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical')
 
@@ -569,6 +580,10 @@ ENTITIES = {
     'wormhole': entity({'teleporter': linked_teleporter, 'inventory': empty_inventory}, skins=set(WORMHOLE_SKINS)),
     # telebase.lua has no OnSave of its own: savedrotation.lua saves a non-zero rotation, and objectspawner.lua the
     # gemsocket GUIDs, which have no ported owner (gemsocket is not imported).
+    # trap_starfish.lua on_save writes the reset task's time left; mine.lua saves sprung or inactive.
+    'trap_starfish': entity({
+        'mine': mine_state,
+        'reset_task_time_remaining': number(0, TRAP_STARFISH_RESET_MAX, into='reset_task_time_remaining')}),
     'telebase': entity({'savedrotation': saved_rotation, 'objectspawner': object_spawner}, skins=set(TELEBASE_SKINS)),
     # nightmarerock.lua has no OnSave; the refresh task derives activation from nearby players.
     'insanityrock': stateless(),

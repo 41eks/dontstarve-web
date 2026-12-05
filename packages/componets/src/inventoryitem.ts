@@ -53,6 +53,8 @@ export interface InventoryItemInstance {
   DoTaskInTime?(time: number, fn: () => void): unknown;
   /** inventoryitemmoisture:MakeMoistureAtLeast, for an inst with moisture. */
   MakeMoistureAtLeast?(min: number): void;
+  /** inventoryitemmoisture:InheritMoisture, for an inst with moisture. */
+  InheritMoisture?(moisture: number, iswet: boolean): void;
   setWet?(wet: boolean): boolean;
 }
 
@@ -258,6 +260,13 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
   MakeMoistureAtLeast(min: number): void {
     if (this.moistureEnabled) {
       this.inst.MakeMoistureAtLeast?.(min);
+    }
+  }
+
+  /** inventoryitem:InheritMoisture(moisture, iswet). */
+  InheritMoisture(moisture: number, iswet: boolean): void {
+    if (this.moistureEnabled) {
+      this.inst.InheritMoisture?.(moisture, iswet);
     }
   }
 

@@ -58,7 +58,6 @@ def read_static_items(add, items, read):
         art(f'deer_antler{number}', 'deer_antler', 'deer_antler', f'idle{number}', 'deer_antler',
             tags=['deerantler', 'klaussackkey'])
     art('dug_berrybush_juicy', 'berrybush_juicy', 'berrybush_juicy', 'dropped', 'plantables', tags=['deployedplant'])
-    art('dug_trap_starfish', 'star_trap', 'star_trap', 'inactive', 'trap_starfish', loop=True)
     for colour in ['green', 'orange']:
         art(colour + 'amulet', 'amulets', 'amulets', colour + 'amulet', 'amulet',
             tags=['shadowlevel', 'repairshortaction'] if colour == 'orange' else ['shadowlevel'])

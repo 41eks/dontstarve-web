@@ -36,6 +36,8 @@ export interface ItemRuntimeComponent {
 }
 /** TUNING.MOISTURE_DRY_THRESHOLD. */
 const MOISTURE_DRY_THRESHOLD = 15;
+/** TUNING.MOISTURE_WET_THRESHOLD. */
+const MOISTURE_WET_THRESHOLD = 35;
 
 /** inventoryitem.owner: the entity holding an item — the player, a chest's or a worn backpack's inst, or a creature. */
 export type ItemOwner = import('../../componets/src/inventoryitem').ItemHolder;
@@ -709,6 +711,13 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     if (min > MOISTURE_DRY_THRESHOLD) {
       this.setWet(true);
     }
+  }
+  /**
+   * inventoryitemmoisture:InheritMoisture(moisture, iswet) without onlywetwhensaturated: wet when inheriting wetness
+   * above TUNING.MOISTURE_DRY_THRESHOLD or at TUNING.MOISTURE_WET_THRESHOLD; as above, only whether it is wet is kept.
+   */
+  InheritMoisture(moisture: number, iswet: boolean): void {
+    this.setWet((iswet && moisture > MOISTURE_DRY_THRESHOLD) || moisture >= MOISTURE_WET_THRESHOLD);
   }
   /** inventoryitem:OnPutInInventory's owner:AddChild: a held inst is at its holder. */
   override GetWorldPosition(): import('../../animation/src/transformRoot').ReadonlyVector3 {

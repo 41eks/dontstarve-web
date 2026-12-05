@@ -47,7 +47,8 @@ export class AnimationPlayback<Clip extends PlaybackClip> {
     if (!clips.length) {
       return;
     }
-    if (this.completed) {
+    // An animover listener pushes after the queued clip that is about to start, as the engine has already started it.
+    if (this.completed && !this.queue.length) {
       this.play(clips);
     } else {
       this.queue = [...this.queue, ...clips];

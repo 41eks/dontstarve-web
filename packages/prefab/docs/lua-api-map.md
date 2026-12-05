@@ -34,6 +34,7 @@
 | `TheSim:FindEntities(x, y, z, r, must, cant, oneof)` | `inst.TheSim.FindEntities(position, r, must, cant, oneof)`，由实体所在 world 的 `PrefabEntityManager` 回答；manager 之外生成的实体（玩家、placer）用 `track(inst)` 加入并获得 `TheSim`；应用层直接用 manager | `fence.ts`、`burnableItems.ts`、`prefabEntityFind.test.ts` | 查全部有效实体（含休眠），按距离升序（同距离的顺序不定）；manager 用 16 单位的空间网格（`entityGrid.ts`），由 `Transform.setPosition` 同步更新，位置只能经 `setPosition` 写入；不自动排除自身和 `INLIMBO`，按 Lua 写 `v ~= inst` 和 cant 标签。未加入任何 world 的实体读 `TheSim` 会抛错 |
 | `locomotor:RunInDirection`、`WantsToMoveForward` | `locomotor.RunInDirection(direction)`、`locomotor.WantsToMoveForward()` | `locomotor.ts` | 方向用 `Vector3`。接管点寻路后持续更新转向，释放拖走用 `StopRunningInDirection()` 结束方向移动 |
 | `Builder:MakeRecipeAtPoint` / `ACTIONS.BUILD.fn` | `Builder.MakeRecipeAtPoint` 入队带配方、落点、旋转和皮肤的 `BUILD`；命中帧调用 `Builder.DoBuild` | `builder.ts`、`actionfns.ts` | 库存的预付配方在成功生成后结算 |
+| `DEPLOYMODE.DEFAULT`（`deployable` 不设 `mode`） | `addComponent(inst, 'deployable', Deployable, ondeploy, { mode: 'DEFAULT', spacing, placer })`；`CanDeploy` 走 `DeployMap.canDeployAtPoint`（可通行 + `IsDeployPointClear`） | `trap_starfish.ts` | 不计船平台半径；背包右键与 `PLANT` 一样把物品拿到光标上 |
 | `DEPLOYMODE.WALL` / `placer.snap_to_meters` | `Deployable.GetPlacement` 和 `createDeployMap` 共用墙格吸附；`CanDeployWallAtPoint` 在选取和命中时校验 | `walls.ts`、`fence.ts` | 栅栏把朝向带入 `DEPLOY`，生成时按当前邻墙修正 |
 
 ## 动画
@@ -122,6 +123,8 @@
 | 组件回调（`SetOnFinishCallback` 等） | 同名方法 | `chesspieces.ts` | 回调写在所属 prefab 模块 |
 | `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()` | `tentacle_pillar.ts`、`fence.ts` | `SetTarget` 的事件未移植，清空目标用 `DropTarget()` |
 | `inst.components.sanityaura.aurafn = fn`、`fallofffn = fn` | `SanityAura.aurafn`／`fallofffn` 字段，`GetBaseAura(observer)`／`GetAura(observer)` 按源计算 | `moon_fissure.ts` | 光环值随状态变化用 `aurafn`，固定值用 `aura`；`max_distsq` 和 `distsq` 用 DST 单位。玩家的 `Sanity.OnUpdate` 每帧汇总 20 单位内的光环；同 `SetBaseAuraName` 只算一次；骑乘坐骑的光环未移植 |
+| `inst:AddComponent("mine")`、`SetRadius`／`SetAlignment`／`SetOn*Fn`／`SetTestTimeFn`／`SetReusable` | `addComponent(inst, 'mine', Mine<Inst>, scheduler, WORLD_SCALE)`（`componets/src/mine.ts`），半径按 DST 单位传 | `trap_starfish.ts` | `mineactive`／`minesprung` 是派生标签；`_combat` 标签由检查 `combat` 组件代替；`SetSearchTags`／`SetSearchTestFn` 与 `ProfileStatsAdd` 未移植 |
+| `inventoryitem:InheritMoisture(moisture, iswet)` | `inst.components.inventoryitem.InheritMoisture(moisture, iswet)` | `trap_starfish.ts` | 只保留是否潮湿，不保留湿度数值 |
 | `inventoryitem:SetOnDroppedFn(fn)`、`SetOnPutInInventoryFn(fn)` | 同名方法 | `fireflies.ts` | `ondropfn` 在 `OnDropped` 推 `ondropped` 之前调用，与 Lua 相同；只推事件不会调用它们 |
 | `POINT.inventoryitem` → `ACTIONS.DROP` | `PlayerActionPicker` 左键收集光标槽的 DROP，`actionfns.ts` 在 `doshortaction` 的执行帧调用 `InventoryStore.DropItem` | 光标槽内的 `pinecone` | 走到目标点后丢整堆，提交时重验库存归属。 |
 | `tree:growfromseed()` | `EvergreenInstance.growfromseed()` | `pinecone_sapling.ts`、`evergreens.ts` | 设置第一阶段后播种子生长，再将随机 sway 加入队列。 |

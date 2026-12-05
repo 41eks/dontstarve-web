@@ -699438,6 +699438,102 @@
           }
         }
       ],
+      "trap_starfish": [
+        {
+          "id": "dst_03741E1B78B29575_trap_starfish_index_000001",
+          "transform": {
+            "position": [
+              1436.49,
+              0.0,
+              1275.69
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_starfish_index_000002",
+          "transform": {
+            "position": [
+              1339.98,
+              0.0,
+              1108.29
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_starfish_index_000003",
+          "transform": {
+            "position": [
+              1361.4,
+              0.0,
+              1361.43
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_starfish_index_000004",
+          "transform": {
+            "position": [
+              1362.51,
+              0.0,
+              1110.72
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_starfish_id_101663",
+          "transform": {
+            "position": [
+              966.0,
+              0.0,
+              600.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "mine": {
+              "sprung": true
+            },
+            "reset_task_time_remaining": 41.242076665887
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_starfish_id_101664",
+          "transform": {
+            "position": [
+              900.0,
+              0.0,
+              546.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "mine": {
+              "sprung": true
+            },
+            "reset_task_time_remaining": 15.926535076732
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_starfish_index_000007",
+          "transform": {
+            "position": [
+              999.9,
+              0.0,
+              1241.19
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
       "telebase": [
         {
           "id": "dst_03741E1B78B29575_telebase_id_117199",

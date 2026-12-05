@@ -309,3 +309,20 @@ The pose thresholds are read off `health.ondelta` at every 1% of health, and `po
 several places. `clipDomains` gives the value of `resolveanimtoplay(...)` from the source's `anims` table. `broken_hit`
 is listed in `clipsNotInBank`: the callbacks that build it run only above zero health. Scenarios can set `ground`
 (`above` or `visual`) and `findEntities` entries with `position`, `hidden`, `placer` and `parented`.
+
+## Trap starfish
+
+`prefabs/trap_starfish.lua` registers `trap_starfish`, `dug_trap_starfish` and its placer; one profile records both.
+
+```sh
+python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab trap_starfish
+pnpm extract:lua --prefab trap_starfish
+pnpm extract:lua --prefab trap_starfish --check
+```
+
+The `mine` component is a recorder stub whose `Reset`, `Spring`, `Explode` and `Deactivate` run the registered
+callbacks; `Reset` records the value `SetTestTimeFn` returns. A scenario's `animationFrames` answers
+`GetCurrentAnimationNumFrames`, `findEntities` entries with `attackable` give the snap a combat target, `taskAt` runs the
+task due at a given time, and a `point:x,y,z` callback argument passes a `Vector3`. `on_anim_over`'s `issprung` branch
+is listed by `--unexecuted`: the listener is removed whenever the mine is sprung.
+

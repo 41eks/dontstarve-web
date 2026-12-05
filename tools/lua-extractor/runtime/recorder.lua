@@ -130,7 +130,7 @@ local component_methods = {
     finiteuses = { "SetMaxUses", "SetUses", "SetOnFinished", "SetConsumption" },
     tool = { "SetAction", "EnableToughWork" },
     shadowlevel = { "SetDefaultLevel" },
-    inventoryitem = { "ChangeImageName", "SetSinks" },
+    inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture" },
     equippable = { "SetOnEquip", "SetOnUnequip" },
     floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat" },
     bloomer = {},
@@ -184,6 +184,8 @@ local component_methods = {
     bathbombable = { "SetOnBathBombedFn" },
     watersource = {},
     bathingpool = { "SetRadius", "SetOnStartBeingOccupiedBy", "SetOnStopBeingOccupiedBy" },
+    -- trap_starfish.lua.
+    mine = { "SetRadius", "SetAlignment", "SetReusable" },
 }
 
 -- With scenario.taskHandles, DoTaskInTime and DoPeriodicTask return a handle whose Cancel is recorded. The other
@@ -229,6 +231,9 @@ local argument_items = {}
 local function callback_argument(inst, value)
     if value == "self" then return inst end
     if value == "occupant" then return occupant_inst() end
+    -- `point:x,y,z`: a Vector3, such as the point an ondeploy receives.
+    local x, y, z = tostring(value):match("^point:([^,]+),([^,]+),([^,]+)$")
+    if x ~= nil then return vector3(tonumber(x), tonumber(y), tonumber(z)) end
     if value == "lootdropper" then
         local lootdropper = inst.components.lootdropper
         return { inst = inst, SetLoot = function(_, loot) return lootdropper:SetLoot(loot) end }
@@ -431,6 +436,44 @@ local function create_entity()
             end
             state.inst = self
             components[name] = proxy(entity, target, state, component_calls)
+        elseif name == "mine" then
+            -- components/mine.lua: Reset, Spring, Explode and Deactivate set issprung and inactive and run the callbacks the
+            -- prefab registered. Reset's StartTesting asks testtimefn for the test period, recorded as its return;
+            -- MineTest's periodic search is not run.
+            local callbacks = {}
+            for _, setter in ipairs({ "SetOnExplodeFn", "SetOnResetFn", "SetOnSprungFn", "SetOnDeactivateFn", "SetTestTimeFn" }) do
+                component_calls[setter] = function(_, callback)
+                    record(entity, target, "call", setter, callback)
+                    callbacks[setter] = callback
+                end
+            end
+            local state = { issprung = false, inactive = true, inst = self }
+            component_calls.Reset = function()
+                record(entity, target, "call", "Reset")
+                state.issprung, state.inactive = false, false
+                if callbacks.SetOnResetFn ~= nil then callbacks.SetOnResetFn(self) end
+                local testtimefn = callbacks.SetTestTimeFn
+                if testtimefn ~= nil then
+                    local info = debug.getinfo(testtimefn, "S")
+                    append(entity, target, "return", "testtimefn", { file = info.source:match("^@(.+)$"), line = info.linedefined }, testtimefn(self))
+                end
+            end
+            component_calls.Spring = function()
+                record(entity, target, "call", "Spring")
+                state.issprung, state.inactive = true, false
+                if callbacks.SetOnSprungFn ~= nil then callbacks.SetOnSprungFn(self) end
+            end
+            component_calls.Explode = function(_, victim)
+                record(entity, target, "call", "Explode", victim)
+                state.issprung, state.inactive = true, false
+                if callbacks.SetOnExplodeFn ~= nil then callbacks.SetOnExplodeFn(self, victim) end
+            end
+            component_calls.Deactivate = function()
+                record(entity, target, "call", "Deactivate")
+                state.issprung, state.inactive = false, true
+                if callbacks.SetOnDeactivateFn ~= nil then callbacks.SetOnDeactivateFn(self) end
+            end
+            components[name] = proxy(entity, target, state, component_calls)
         elseif name == "bathingpool" then
             -- No occupant can be recorded: entering a pool runs the player stategraph.
             component_calls.ForEachOccupant = function(_, callback, ...)
@@ -587,6 +630,7 @@ local function create_entity()
                 methods.IsCurrentAnimation = function(_, clip) return current == clip end
                 methods.GetCurrentAnimationFrame = function() return scenario.currentFrame or 0 end
                 methods.GetCurrentAnimationLength = function() return scenario.animationLength end
+                methods.GetCurrentAnimationNumFrames = function() return (assert(scenario.animationFrames, "no animationFrames")) end
                 methods.GetBuild = function() return scenario.currentBuild end
             elseif name == "Physics" then
                 -- Obstacle profiles set mass to zero before their callbacks query it.
@@ -641,8 +685,13 @@ return {
                         record(id, "components.workable", "call", "Destroy", worker)
                     end,
                 })
+                -- `attackable`: a combat target whose CanBeAttacked answers it; GetAttacked is recorded.
+                local combat = state.attackable ~= nil and proxy(id, "components.combat", {}, {
+                    CanBeAttacked = function() return state.attackable end,
+                    GetAttacked = function(_, ...) record(id, "components.combat", "call", "GetAttacked", ...) end,
+                }) or nil
                 entities[i] = proxy(id, "inst", {
-                    components = { workable = workable, placer = state.placer and {} or nil },
+                    components = { workable = workable, placer = state.placer and {} or nil, combat = combat },
                     Transform = {
                         GetWorldPosition = function() return table.unpack(state.position or { 0, 0, 0 }) end,
                     },

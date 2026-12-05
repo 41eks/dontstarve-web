@@ -73,6 +73,7 @@ const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
   dug_grass: 10, // plantables.lua: TUNING.STACK_SIZE_LARGEITEM.
   dug_sapling: 10,
   dug_sapling_moon: 10,
+  dug_trap_starfish: 10, // trap_starfish.lua: TUNING.STACK_SIZE_LARGEITEM.
   // veggies.lua leaves these raw veggies at stackable's default, STACK_SIZE_MEDITEM.
   pumpkin: 20,
   eggplant: 20,

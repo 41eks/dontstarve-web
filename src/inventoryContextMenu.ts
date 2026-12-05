@@ -78,7 +78,8 @@ export function bindInventoryContextMenu(
       }
       return;
     }
-    if (inventory.getEntity(slot)?.components.deployable?.mode === 'PLANT') {
+    const deployMode = inventory.getEntity(slot)?.components.deployable?.mode;
+    if (deployMode === 'PLANT' || deployMode === 'DEFAULT') {
       if (!inventory.get(cursorSlotAddress())) {
         inventory.transfer(slot, cursorSlotAddress(), stack.count);
       }

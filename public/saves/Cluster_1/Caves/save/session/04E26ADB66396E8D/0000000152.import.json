@@ -500,6 +500,7 @@
     "atrium_rubble",
     "tentacle_pillar",
     "wormhole",
+    "trap_starfish",
     "telebase",
     "insanityrock",
     "mast_malbatross",
@@ -805,6 +806,10 @@
       "imported": 10
     },
     "wormhole": {
+      "source": 0,
+      "imported": 0
+    },
+    "trap_starfish": {
       "source": 0,
       "imported": 0
     },

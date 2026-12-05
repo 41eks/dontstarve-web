@@ -67,6 +67,10 @@ export interface EntityPersistData {
   /** heatrock.lua OnSave: the temperature extreme it last reached. */
   highTemp?: number;
   lowTemp?: number;
+  /** mine.lua OnSave. */
+  mine?: import('../../componets/src/mine').MineSaveData;
+  /** trap_starfish.lua on_save: the time left on the reset task. */
+  reset_task_time_remaining?: number;
   /** mole.lua OnSave: seconds since it began needing a home. */
   needs_home_time?: number;
   /** The drawn branch of an item's ground art, which its prefab derives from its own saved fields (anim, glassname, …). */

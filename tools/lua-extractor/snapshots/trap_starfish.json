@@ -1,0 +1,6976 @@
+{
+  "version": 1,
+  "prefab": "trap_starfish",
+  "file": "prefabs/trap_starfish.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+    },
+    {
+      "path": "prefabs/trap_starfish.lua",
+      "sha256": "3fbd5638e2f0df0af5e2d8376dfb5e83a27c901cd620a92315fe6876bfbae146"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "prefabutil.lua",
+      "sha256": "db5d4723e21acfd7aad4a3aea2e94991d4553a2936b8258f8fe264d3d620f458"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "on_anim_over",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 13,
+      "endLine": 31,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "do_snap",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 42,
+      "endLine": 59,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 82
+        }
+      ]
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "reset",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 61,
+      "endLine": 63,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 70
+        },
+        {
+          "kind": "DoTaskInTime",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "start_reset_task",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 65,
+      "endLine": 72,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "on_explode",
+      "parameters": [
+        "inst",
+        "target"
+      ],
+      "startLine": 74,
+      "endLine": 86,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "on_reset",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 88,
+      "endLine": 97,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "on_sprung",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 99,
+      "endLine": 107,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "on_deactivate",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 109,
+      "endLine": 115,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "get_status",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 117,
+      "endLine": 119,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "on_starfish_dug_up",
+      "parameters": [
+        "inst",
+        "digger"
+      ],
+      "startLine": 121,
+      "endLine": 123,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "calculate_mine_test_time",
+      "parameters": [],
+      "startLine": 125,
+      "endLine": 127,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "on_save",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 129,
+      "endLine": 138,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "on_load",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 140,
+      "endLine": 151,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "trap_starfish",
+      "parameters": [],
+      "startLine": 153,
+      "endLine": 219,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 277
+        }
+      ]
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "on_deploy",
+      "parameters": [
+        "inst",
+        "position",
+        "deployer"
+      ],
+      "startLine": 221,
+      "endLine": 233,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/trap_starfish.lua",
+      "name": "dug_trap_starfish",
+      "parameters": [],
+      "startLine": 235,
+      "endLine": 275,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 278
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "on_anim_over",
+      "startLine": 14,
+      "endLine": 15,
+      "text": "if inst.components.mine.issprung then"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "idle_2",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 21,
+      "within": "on_anim_over",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 23,
+      "within": "on_anim_over",
+      "ran": true
+    },
+    {
+      "clip": "idle_3",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 27,
+      "within": "on_anim_over",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 29,
+      "within": "on_anim_over",
+      "ran": true
+    },
+    {
+      "clip": "trap",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 75,
+      "within": "on_explode",
+      "ran": true
+    },
+    {
+      "clip": "trap_idle",
+      "kind": "push",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 76,
+      "within": "on_explode",
+      "ran": true
+    },
+    {
+      "clip": "reset",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 92,
+      "within": "on_reset",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 95,
+      "within": "on_reset",
+      "ran": true
+    },
+    {
+      "clip": "trap_idle",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 100,
+      "within": "on_sprung",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 168,
+      "within": "trap_starfish",
+      "ran": true
+    },
+    {
+      "clip": "trap_idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "new_trap_starfish",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 225,
+      "within": "on_deploy",
+      "ran": true
+    },
+    {
+      "clip": "inactive",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/trap_starfish.lua",
+      "line": 246,
+      "within": "dug_trap_starfish",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "trap_starfish-client",
+        "prefab": "trap_starfish",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/star_trap.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "star_trap",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 156
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 157
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 158
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "star_trap.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 162
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 166
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 167
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            60
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_damage",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trapdamage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "birdblocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wet"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 177
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": []
+    },
+    {
+      "scenario": {
+        "name": "trap_starfish-master",
+        "prefab": "trap_starfish",
+        "master": true,
+        "seed": 42,
+        "animationFrames": 71,
+        "taskHandles": true,
+        "tuning": [
+          "STARFISH_TRAP_DAMAGE",
+          "STARFISH_TRAP_RADIUS",
+          "STARFISH_TRAP_TIMING",
+          "STARFISH_TRAP_NOTDAY_RESET"
+        ],
+        "skins": true,
+        "findEntities": [
+          {
+            "position": [
+              0.5,
+              0,
+              0
+            ],
+            "attackable": true
+          },
+          {
+            "position": [
+              1,
+              0,
+              0
+            ],
+            "attackable": false
+          }
+        ],
+        "steps": [
+          {
+            "event": [
+              "animover"
+            ],
+            "random": 0.39
+          },
+          {
+            "event": [
+              "animover"
+            ],
+            "random": 0.4
+          },
+          {
+            "event": [
+              "animover"
+            ],
+            "random": 0.79
+          },
+          {
+            "event": [
+              "animover"
+            ],
+            "random": 0.8
+          },
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "component": [
+              "mine",
+              "Explode",
+              "victim"
+            ]
+          },
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "taskAt": 0.26666666666666666
+          },
+          {
+            "save": true
+          },
+          {
+            "call": [
+              "OnLoad",
+              {
+                "reset_task_time_remaining": 5
+              }
+            ]
+          },
+          {
+            "save": true
+          },
+          {
+            "task": true
+          },
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/star_trap.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "star_trap",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 156
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 157
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 158
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "star_trap.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 162
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 166
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 167
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            60
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_damage",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trapdamage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "birdblocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wet"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 177
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "TRAP_STARFISH"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 184
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "get_status",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 117
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 185
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.DIG"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 190
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 191
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 123,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_starfish_dug_up",
+              "parameters": [
+                "inst",
+                "digger"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 192
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 193
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hauntvalue",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 196
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "mine"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 198
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 199
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAlignment",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 200
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 86,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_explode",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExplodeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 201
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 97,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 88
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnResetFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 202
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 107,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_sprung",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 99
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnSprungFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 203
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 115,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_deactivate",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 109
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnDeactivateFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 204
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 127,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "calculate_mine_test_time",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 125
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTestTimeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 205
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetReusable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 206
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Reset",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 62
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "testtimefn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 125
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            49
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 210
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 129
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 151,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 140
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "idle_2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 21
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_3"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 27
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 29
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_3"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 27
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 29
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 117
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "victim"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Explode",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 252
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 75
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "trap_idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 76
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 78
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.26666666666666666,
+            {
+              "endColumn": 3,
+              "endLine": 59,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "do_snap",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 42
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "task"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_snap_task",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            60.18753244973686,
+            {
+              "endColumn": 3,
+              "endLine": 63,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "task"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            60.18753244973686
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task_end_time",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 71
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "CLOSED"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 117
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "turnoftides/creatures/together/starfishtrap/trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 44
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0,
+            1.4,
+            [
+              "_combat"
+            ],
+            [
+              "notraptrigger",
+              "flying",
+              "ghost",
+              "playerghost"
+            ],
+            [
+              "monster",
+              "character",
+              "animal"
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "FindEntities",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 48
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            },
+            60
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "GetAttacked",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 51
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Cancel",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 56
+          },
+          "target": "task"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_snap_task",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 57
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "reset_task_time_remaining": 60.18753244973686
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 129
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Cancel",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 145
+          },
+          "target": "task"
+        },
+        {
+          "args": [
+            5,
+            {
+              "endColumn": 3,
+              "endLine": 63,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "task"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task_end_time",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 149
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "reset_task_time_remaining": 5
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 129
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Reset",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 62
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "testtimefn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 125
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 117
+          },
+          "target": "components.inspectable"
+        }
+      ],
+      "prefabDependencies": [],
+      "skins": [],
+      "tuning": {
+        "STARFISH_TRAP_DAMAGE": 60,
+        "STARFISH_TRAP_NOTDAY_RESET": {
+          "BASE": 60,
+          "VARIANCE": 2
+        },
+        "STARFISH_TRAP_RADIUS": 1.4,
+        "STARFISH_TRAP_TIMING": {
+          "BASE": 0.1,
+          "VARIANCE": 0
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "trap_starfish-master-seed-43",
+        "prefab": "trap_starfish",
+        "master": true,
+        "seed": 43,
+        "animationFrames": 71,
+        "taskHandles": true,
+        "tuning": [
+          "STARFISH_TRAP_DAMAGE",
+          "STARFISH_TRAP_RADIUS",
+          "STARFISH_TRAP_TIMING",
+          "STARFISH_TRAP_NOTDAY_RESET"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/star_trap.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "star_trap",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 156
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 157
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 158
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "star_trap.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 162
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 166
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 167
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            60
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_damage",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trapdamage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "birdblocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wet"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 177
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "TRAP_STARFISH"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 184
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "get_status",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 117
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 185
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.DIG"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 190
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 191
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 123,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_starfish_dug_up",
+              "parameters": [
+                "inst",
+                "digger"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 192
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 193
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hauntvalue",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 196
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "mine"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 198
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 199
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAlignment",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 200
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 86,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_explode",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExplodeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 201
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 97,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 88
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnResetFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 202
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 107,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_sprung",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 99
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnSprungFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 203
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 115,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_deactivate",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 109
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnDeactivateFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 204
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 127,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "calculate_mine_test_time",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 125
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTestTimeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 205
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetReusable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 206
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Reset",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 62
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "testtimefn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 125
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            25
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 210
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 129
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 151,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 140
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 216
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [],
+      "tuning": {
+        "STARFISH_TRAP_DAMAGE": 60,
+        "STARFISH_TRAP_NOTDAY_RESET": {
+          "BASE": 60,
+          "VARIANCE": 2
+        },
+        "STARFISH_TRAP_RADIUS": 1.4,
+        "STARFISH_TRAP_TIMING": {
+          "BASE": 0.1,
+          "VARIANCE": 0
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "trap_starfish-sprung",
+        "prefab": "trap_starfish",
+        "master": true,
+        "seed": 42,
+        "animationFrames": 70,
+        "taskHandles": true,
+        "tuning": [
+          "STARFISH_TRAP_DAMAGE",
+          "STARFISH_TRAP_RADIUS",
+          "STARFISH_TRAP_TIMING",
+          "STARFISH_TRAP_NOTDAY_RESET"
+        ],
+        "steps": [
+          {
+            "component": [
+              "mine",
+              "Spring"
+            ]
+          },
+          {
+            "component": [
+              "mine",
+              "Spring"
+            ]
+          },
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "task": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/star_trap.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "star_trap",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 156
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 157
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 158
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "star_trap.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 162
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 166
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 167
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            60
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_damage",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trapdamage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "birdblocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wet"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 177
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "TRAP_STARFISH"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 184
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "get_status",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 117
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 185
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.DIG"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 190
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 191
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 123,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_starfish_dug_up",
+              "parameters": [
+                "inst",
+                "digger"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 192
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 193
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hauntvalue",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 196
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "mine"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 198
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 199
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAlignment",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 200
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 86,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_explode",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExplodeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 201
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 97,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 88
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnResetFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 202
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 107,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_sprung",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 99
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnSprungFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 203
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 115,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_deactivate",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 109
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnDeactivateFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 204
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 127,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "calculate_mine_test_time",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 125
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTestTimeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 205
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetReusable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 206
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Reset",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 62
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "testtimefn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 125
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            49
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 210
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 129
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 151,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 140
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Spring",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 252
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "trap_idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 100
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            53
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 102
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 104
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            58.038402746202735,
+            {
+              "endColumn": 3,
+              "endLine": 63,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "task"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            58.038402746202735
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task_end_time",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 71
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Spring",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 252
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "trap_idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 100
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 102
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 104
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Cancel",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 67
+          },
+          "target": "task"
+        },
+        {
+          "args": [
+            60.84390758646204,
+            {
+              "endColumn": 3,
+              "endLine": 63,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "task"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            60.84390758646204
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task_end_time",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 71
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "CLOSED"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 117
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Reset",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 62
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "reset"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 92
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "turnoftides/creatures/together/starfishtrap/idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 94
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 95
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "testtimefn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 125
+          },
+          "target": "components.mine"
+        }
+      ],
+      "prefabDependencies": [],
+      "tuning": {
+        "STARFISH_TRAP_DAMAGE": 60,
+        "STARFISH_TRAP_NOTDAY_RESET": {
+          "BASE": 60,
+          "VARIANCE": 2
+        },
+        "STARFISH_TRAP_RADIUS": 1.4,
+        "STARFISH_TRAP_TIMING": {
+          "BASE": 0.1,
+          "VARIANCE": 0
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "trap_starfish-explode-empty",
+        "prefab": "trap_starfish",
+        "master": true,
+        "seed": 42,
+        "animationFrames": 71,
+        "taskHandles": true,
+        "tuning": [
+          "STARFISH_TRAP_DAMAGE",
+          "STARFISH_TRAP_RADIUS",
+          "STARFISH_TRAP_TIMING",
+          "STARFISH_TRAP_NOTDAY_RESET"
+        ],
+        "steps": [
+          {
+            "component": [
+              "mine",
+              "Explode"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/star_trap.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "star_trap",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 156
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 157
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 158
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "star_trap.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 162
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 166
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 167
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            60
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_damage",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trapdamage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "birdblocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wet"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 177
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "TRAP_STARFISH"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 184
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "get_status",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 117
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 185
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.DIG"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 190
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 191
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 123,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_starfish_dug_up",
+              "parameters": [
+                "inst",
+                "digger"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 192
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 193
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hauntvalue",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 196
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "mine"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 198
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 199
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAlignment",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 200
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 86,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_explode",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExplodeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 201
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 97,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 88
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnResetFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 202
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 107,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_sprung",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 99
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnSprungFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 203
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 115,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_deactivate",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 109
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnDeactivateFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 204
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 127,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "calculate_mine_test_time",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 125
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTestTimeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 205
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetReusable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 206
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Reset",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 62
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "testtimefn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 125
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            49
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 210
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 129
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 151,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 140
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Explode",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 252
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 75
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "trap_idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 76
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 78
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            60.18753244973686,
+            {
+              "endColumn": 3,
+              "endLine": 63,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "task"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            60.18753244973686
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_reset_task_end_time",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 71
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [],
+      "tuning": {
+        "STARFISH_TRAP_DAMAGE": 60,
+        "STARFISH_TRAP_NOTDAY_RESET": {
+          "BASE": 60,
+          "VARIANCE": 2
+        },
+        "STARFISH_TRAP_RADIUS": 1.4,
+        "STARFISH_TRAP_TIMING": {
+          "BASE": 0.1,
+          "VARIANCE": 0
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "trap_starfish-dug",
+        "prefab": "trap_starfish",
+        "master": true,
+        "seed": 42,
+        "animationFrames": 71,
+        "taskHandles": true,
+        "tuning": [
+          "STARFISH_TRAP_DAMAGE",
+          "STARFISH_TRAP_RADIUS",
+          "STARFISH_TRAP_TIMING",
+          "STARFISH_TRAP_NOTDAY_RESET"
+        ],
+        "steps": [
+          {
+            "work": [
+              "SetOnFinishCallback"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/star_trap.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "star_trap",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 156
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 157
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 158
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "star_trap.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 162
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 166
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 167
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            60
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_damage",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trapdamage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "birdblocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wet"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 177
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "TRAP_STARFISH"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 184
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "get_status",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 117
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 185
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.DIG"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 190
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 191
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 123,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_starfish_dug_up",
+              "parameters": [
+                "inst",
+                "digger"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 192
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 193
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hauntvalue",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 196
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "mine"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 198
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 199
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAlignment",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 200
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 86,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_explode",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExplodeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 201
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 97,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 88
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnResetFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 202
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 107,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_sprung",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 99
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnSprungFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 203
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 115,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_deactivate",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 109
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnDeactivateFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 204
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 127,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "calculate_mine_test_time",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 125
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTestTimeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 205
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetReusable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 206
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Reset",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 62
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "testtimefn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 125
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            49
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 210
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 129
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 151,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 140
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "dug_trap_starfish"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SpawnLootPrefab",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 111
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 114
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [],
+      "tuning": {
+        "STARFISH_TRAP_DAMAGE": 60,
+        "STARFISH_TRAP_NOTDAY_RESET": {
+          "BASE": 60,
+          "VARIANCE": 2
+        },
+        "STARFISH_TRAP_RADIUS": 1.4,
+        "STARFISH_TRAP_TIMING": {
+          "BASE": 0.1,
+          "VARIANCE": 0
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "dug_trap_starfish-client",
+        "prefab": "dug_trap_starfish",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/star_trap.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "star_trap",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 238
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 239
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 240
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 244
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 245
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "inactive",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 246
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "inactive"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 247
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 251
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": []
+    },
+    {
+      "scenario": {
+        "name": "dug_trap_starfish-master",
+        "prefab": "dug_trap_starfish",
+        "master": true,
+        "seed": 42,
+        "animationFrames": 71,
+        "taskHandles": true,
+        "tuning": [
+          "STARFISH_TRAP_DAMAGE",
+          "STARFISH_TRAP_RADIUS",
+          "STARFISH_TRAP_TIMING",
+          "STARFISH_TRAP_NOTDAY_RESET"
+        ],
+        "steps": [
+          {
+            "field": [
+              "deployable",
+              "ondeploy",
+              "self",
+              "point:3,0,-2",
+              "self"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/star_trap.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "star_trap",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 238
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 239
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 240
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 244
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 245
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "inactive",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 246
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "inactive"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 247
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 251
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_subcat",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            49
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 260
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 262
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "TRAP_STARFISH"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 263
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 265
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            100,
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "InheritMoisture",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 266
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "stackable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 268
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxsize",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 269
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [
+            "deployable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 271
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 233,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_deploy",
+              "parameters": [
+                "inst",
+                "position",
+                "deployer"
+              ],
+              "startColumn": 0,
+              "startLine": 221
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "ondeploy",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 272
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 156
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 157
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 158
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "star_trap.png"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 162
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 166
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "star_trap"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 167
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            60
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "scrapbook_damage",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trap"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trapdamage"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "birdblocker"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wet"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 177
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "TRAP_STARFISH"
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 184
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "get_status",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 117
+            }
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 185
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.DIG"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 190
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 2,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 191
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 123,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_starfish_dug_up",
+              "parameters": [
+                "inst",
+                "digger"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 192
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetWorkable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 193
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "hauntvalue",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 196
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "mine"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 198
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.4
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 199
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetAlignment",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 200
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 86,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_explode",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOnExplodeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 201
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 97,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 88
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOnResetFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 202
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 107,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_sprung",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 99
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOnSprungFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 203
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 115,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_deactivate",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 109
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOnDeactivateFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 204
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 127,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "calculate_mine_test_time",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 125
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetTestTimeFn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 205
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetReusable",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 206
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "Reset",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 62
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 2,
+          "kind": "return",
+          "name": "testtimefn",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 125
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            53
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 210
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 129
+            }
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 151,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 140
+            }
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trap_starfish",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 222
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "trap_idle"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 225
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "Spring",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 226
+          },
+          "target": "components.mine"
+        },
+        {
+          "args": [
+            "trap_idle",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 100
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            63
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 102
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "on_anim_over",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 13
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 104
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            61.85558959253689,
+            {
+              "endColumn": 3,
+              "endLine": 63,
+              "file": "prefabs/trap_starfish.lua",
+              "kind": "callback",
+              "name": "reset",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "task"
+            }
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "_reset_task",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            61.85558959253689
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "_reset_task_end_time",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 71
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3,
+            0,
+            -2
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 228
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "dontstarve/common/plant"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 229
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "ondeploy",
+          "source": {
+            "file": "prefabs/trap_starfish.lua",
+            "line": 221
+          },
+          "target": "components.deployable"
+        }
+      ],
+      "prefabDependencies": [],
+      "tuning": {
+        "STARFISH_TRAP_DAMAGE": 60,
+        "STARFISH_TRAP_NOTDAY_RESET": {
+          "BASE": 60,
+          "VARIANCE": 2
+        },
+        "STARFISH_TRAP_RADIUS": 1.4,
+        "STARFISH_TRAP_TIMING": {
+          "BASE": 0.1,
+          "VARIANCE": 0
+        }
+      }
+    }
+  ]
+}

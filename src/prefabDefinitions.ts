@@ -28,6 +28,11 @@ import { WALL_SKIN_ARCHIVES } from '@dontstarve-web/prefab/wallSkins';
 import { FENCE_ID, FENCE_SKIN_ARCHIVES } from '@dontstarve-web/prefab/fenceSkins';
 import { wormholeRegistration, WORMHOLE_SKINS } from '@dontstarve-web/prefab/wormhole';
 import { telebaseRegistration, TELEBASE_SKINS } from '@dontstarve-web/prefab/telebase';
+import {
+  TRAP_STARFISH_ARCHIVES,
+  TRAP_STARFISH_RESET_MAX,
+  trapStarfishRegistration,
+} from '@dontstarve-web/prefab/trap_starfish';
 import { GROUND_ART_DEFINITIONS, GROUND_ART_VARIANTS } from '@dontstarve-web/prefab/groundItems';
 import { farmRegistration } from '@dontstarve-web/prefab/farm_plow';
 import { staffLightRegistration } from '@dontstarve-web/prefab/stafflight';
@@ -600,6 +605,31 @@ const atriumOvergrowth: PrefabComponentParser = (value, path) => {
   return { atriumOvergrowth: { storyprogress } };
 };
 /** atrium_rubble.lua OnSave: data.animid (1..2) always, data.storyprogress (1..NUM_STORY_LINES) once assigned. */
+/** trap_starfish.lua: mine:OnSave, sprung or inactive (an armed mine saves nothing), and on_save's reset time. */
+const trapStarfish: PrefabComponentParser = (value, path) => {
+  const { mine, reset_task_time_remaining } = object(value, path, ['mine', 'reset_task_time_remaining']);
+  const components: ReturnType<PrefabComponentParser> = {};
+  if (mine !== undefined) {
+    const at = `${path}.mine`;
+    const { sprung, inactive } = object(mine, at, ['sprung', 'inactive']);
+    if (sprung === true && inactive === undefined) {
+      components.mine = { sprung: true };
+    } else if (inactive === true && sprung === undefined) {
+      components.mine = { inactive: true };
+    } else {
+      fail(at, 'expected { sprung: true } or { inactive: true }');
+    }
+  }
+  if (reset_task_time_remaining !== undefined) {
+    components.reset_task_time_remaining = number(
+      reset_task_time_remaining,
+      `${path}.reset_task_time_remaining`,
+      0,
+      TRAP_STARFISH_RESET_MAX,
+    );
+  }
+  return components;
+};
 const atriumRubble: PrefabComponentParser = (value, path) => {
   const { atriumRubble: state } = object(value, path, ['atriumRubble']);
   if (state === undefined) {
@@ -1814,6 +1844,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   ),
   nightmareRocks: describePrefabs(nightmareRockRegistration.families.nightmareRocks, empty),
   wormholes: describePrefabs(wormholeRegistration.families.wormholes, wormhole, [], () => WORMHOLE_SKINS),
+  trapStarfish: describePrefabs(trapStarfishRegistration.families.trapStarfish, trapStarfish, TRAP_STARFISH_ARCHIVES),
   // telebase.lua: savedrotation saves its own record; objectspawner's gemsocket GUIDs have no ported owner.
   telebases: describePrefabs(
     telebaseRegistration.families.telebases,

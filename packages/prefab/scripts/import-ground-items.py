@@ -295,6 +295,8 @@ def main():
     # plantables.lua: dug saplings use their own bank/build and dropped pose.
     for item in ['sapling', 'sapling_moon']:
         add('dug_' + item, item, item, 'dropped', 'plantables')
+    # trap_starfish.lua dug_trap_starfish: PlayAnimation("inactive", true); trap_starfish.ts adds its deployable.
+    add('dug_trap_starfish', 'star_trap', 'star_trap', 'inactive', 'trap_starfish', loop=True)
     assets.add('anim/mole_move_fx.zip')
 
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.

@@ -34,6 +34,8 @@ EVENTS_BY_PREFAB = {
         f'cave/nightmare_{event}' for event in (
             'spawner_close', 'spawner_warning_LP', 'spawner_open_warning', 'spawner_open_LP', 'spawner_open',
             'fissure_open_warning', 'fissure_open_LP', 'fissure_open'))),),
+    # trap_starfish.lua do_snap and on_reset.
+    'trap_starfish': (('turnoftides', tuple(f'creatures/together/starfishtrap/{event}' for event in ('trap', 'idle'))),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
 }

@@ -409,6 +409,7 @@
     "atrium_rubble",
     "tentacle_pillar",
     "wormhole",
+    "trap_starfish",
     "telebase",
     "insanityrock",
     "mast_malbatross",
@@ -813,6 +814,10 @@
     "wormhole": {
       "source": 8,
       "imported": 8
+    },
+    "trap_starfish": {
+      "source": 7,
+      "imported": 7
     },
     "telebase": {
       "source": 1,
@@ -2394,6 +2399,85 @@
         174
       ],
       "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_starfish_index_000001",
+      "prefab": "trap_starfish",
+      "sourceIndex": 1,
+      "sourcePosition": [
+        464.83,
+        0,
+        -407.23
+      ],
+      "sourceNode": "MoonIsland_Beach:0:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_starfish_index_000002",
+      "prefab": "trap_starfish",
+      "sourceIndex": 2,
+      "sourcePosition": [
+        432.66,
+        0,
+        -351.43
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_starfish_index_000003",
+      "prefab": "trap_starfish",
+      "sourceIndex": 3,
+      "sourcePosition": [
+        439.8,
+        0,
+        -435.81
+      ],
+      "sourceNode": "MoonIsland_Beach:0:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_starfish_index_000004",
+      "prefab": "trap_starfish",
+      "sourceIndex": 4,
+      "sourcePosition": [
+        440.17,
+        0,
+        -352.24
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_starfish_id_101663",
+      "prefab": "trap_starfish",
+      "sourceIndex": 5,
+      "sourceId": 101663,
+      "sourcePosition": [
+        308,
+        0,
+        -182
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_starfish_id_101664",
+      "prefab": "trap_starfish",
+      "sourceIndex": 6,
+      "sourceId": 101664,
+      "sourcePosition": [
+        286,
+        0,
+        -164
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_starfish_index_000007",
+      "prefab": "trap_starfish",
+      "sourceIndex": 7,
+      "sourcePosition": [
+        319.3,
+        0,
+        -395.73
+      ],
+      "sourceNode": "MoonIsland_IslandShards:2:MoonIsland_IslandShard"
     },
     {
       "id": "dst_03741E1B78B29575_telebase_id_117199",

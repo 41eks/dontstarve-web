@@ -1126,6 +1126,23 @@ const sounds = {
     fadeOut: 0.2,
     layers: [{ bank: 'sfx', streams: [392, 393, 394], spawn: { minSeconds: 1.6, maxSeconds: 1.6, maxSpawned: 1 } }],
   },
+  // trap_starfish.lua on_reset and do_snap → turnoftides.fev sounddefs 91 (ArmMove) and 92 / 93 (spikes, then snap),
+  // turnoftides file_index + 1.
+  'turnoftides/creatures/together/starfishtrap/idle': {
+    bank: 'turnoftides',
+    streams: [57, 61, 58, 59, 60],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.15310874581336975,
+  },
+  'turnoftides/creatures/together/starfishtrap/trap': {
+    bank: 'turnoftides',
+    streams: [67, 68, 69, 70],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
+    layers: [{ bank: 'turnoftides', streams: [62, 66, 63, 64, 65], playMode: 'randomNoRepeat' }],
+  },
   // chessjunk.lua OnRepaired → dontstarve.fev sounddefs 990 (rook_nightmare_rattle_10 / _8 / _9, chess file_index
   // 103 / 110 / 111) and 989 (chess_resurect, common file_index 161), each + 1.
   'dontstarve/common/chesspile_repair': {
