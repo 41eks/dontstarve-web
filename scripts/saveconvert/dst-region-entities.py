@@ -503,6 +503,9 @@ def equipment_entity(prefab: str) -> Entity:
 WORMHOLE_SKINS = ('wormhole_claw', 'wormhole_fantasy', 'wormhole_gothic', 'wormhole_lureplant', 'wormhole_spider',
                   'wormhole_worm')
 
+# telebase.ts TELEBASE_SKINS: prefabskins.lua's telebase skins.
+TELEBASE_SKINS = ('telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical')
+
 ENTITIES = {
     'glasscutter': equipment_entity('glasscutter'),
     'multitool_axe_pickaxe': equipment_entity('multitool_axe_pickaxe'),
@@ -564,6 +567,9 @@ ENTITIES = {
     # wormhole.lua: teleporter:OnSave links each wormhole to its pair; its inventory only ever holds a traded item for an
     # instant. disable_sanity_drain is never set by world generation.
     'wormhole': entity({'teleporter': linked_teleporter, 'inventory': empty_inventory}, skins=set(WORMHOLE_SKINS)),
+    # telebase.lua has no OnSave of its own: savedrotation.lua saves a non-zero rotation, and objectspawner.lua the
+    # gemsocket GUIDs, which have no ported owner (gemsocket is not imported).
+    'telebase': entity({'savedrotation': saved_rotation, 'objectspawner': object_spawner}, skins=set(TELEBASE_SKINS)),
     # nightmarerock.lua has no OnSave; the refresh task derives activation from nearby players.
     'insanityrock': stateless(),
     # mast.lua onsave off any boat: rotation and is_sail_raised, plus upgradeable:OnSave's numupgrades / stage.

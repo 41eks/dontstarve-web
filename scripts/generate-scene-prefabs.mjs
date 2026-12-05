@@ -76,6 +76,11 @@ const steps = [
   step('plants', 'registerTumbleweeds'),
   step('terrain', 'registerHotsprings'),
   step('terrain', 'registerWormholes'),
+  family(
+    'telebase',
+    'telebaseRegistration',
+    '{ scheduler: services.worldState.scheduler, spawnGroundItem: services.groundItems.spawnGroundItem }',
+  ),
   step('terrain', 'registerPortals'),
   step('terrain', 'registerNightmareGrowths'),
   step('creatures', 'registerBeefalos'),

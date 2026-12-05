@@ -581,6 +581,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `chester` | 可生成 | 不能入栏 | `prefabs/chester.lua` |
 | `hutch` | 可生成 | 不能入栏 | `prefabs/hutch.lua` |
 | `wormhole` | 可生成 | 不能入栏 | `prefabs/wormhole.lua`：`teleporter` 配对与 `JUMPIN` 传送；`c_spawn` 生成的虫洞没有配对目标，配对来自存档并由 `c_save()` 保存 |
+| `telebase` | 可生成 | 不能入栏 | `prefabs/telebase.lua:commonfn`：只移植显示、标签、组件与存档；宝石底座 `gemsocket`、传送法杖目的地和全部回调未移植 |
 | `flower` | 可生成 | 不能入栏 | `prefabs/flower.lua:plainfn`：随机 f1–f10／1% rose，无 planted 标记；已接入调试生成及保存恢复 |
 | `evergreen`、`evergreen_short`、`evergreen_normal`、`evergreen_tall` | 可生成 | 不能入栏 | `prefabs/evergreens.lua` normal build：保存名统一为 `evergreen`，四阶段生长，`CHOP` 砍伐、`DIG` 铲树桩；`c_save()` 保留站立树的 `lunarhailbuildup`（按阶段 2／3／4 限定 `workleft`，树桩和烧毁树移除）；松果为单独库存物品 |
 | `deciduoustree`、`deciduoustree_short`、`deciduoustree_normal`、`deciduoustree_tall` | 可生成 | 不能入栏 | `prefabs/deciduoustrees.lua` normal build：统一保存为 `deciduoustree`，三阶段循环生长，`CHOP` 砍伐、`DIG` 铲树桩；季节树叶与 `acorn` 掉落沿用正常树分支，无 `inventoryitem` |
@@ -761,3 +762,5 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-04 补充梦魇循环：控制台接受 `TheWorld:PushEvent("ms_setnightmarephase", "wild")` 与 `TheWorld:PushEvent("ms_nextnightmarephase")`，见 `packages/prefab/README.md`。`atrium_statue` 与 `ruins_statue_*` 监听 `nightmarephase`；没有新增 prefab ID，`c_save()` 的字段不变。
 
 2026-12-04 补充 `nightmarelight`、`fissure`、`fissure_lower`：可生成，不能入栏；参数与存档字段见 `packages/prefab/README.md`。
+
+2026-12-05 补充 `telebase`（传送焦点）：`c_spawn("telebase")` 无额外参数，`c_give("telebase")` 被拒绝。bank／build `staff_purple_base_ground`（`anim/staff_purple_base_ground.zip`），构造时 `PlayAnimation("idle")` 播放一次，`OnGround` 平放于 `LAYER_BACKGROUND`（sort order 3），小地图 `telebase.png`；三个源皮肤 `telebase_crystal`、`telebase_hallowpylon`、`telebase_mystical` 只换 build。标签依次为 `telebase`、`inspectable`、`HAMMER_workable`；组件 `inspectable`、`workable`（`HAMMER`，4 次）、`hauntable`（`MakeHauntableWork` 的冷却 3 秒）、`lootdropper`、`objectspawner`、`savedrotation`。`c_save()` 保存 ID、位置、皮肤和非零的 `savedrotation.rotation`（度）。未移植：`workable` 的 `onhit`／`ondestroyed`、`objectspawner.onnewobjectfn`（`NewObject`）、`inspectable.getstatus`、`MakeHauntableWork` 的作祟回调、`onbuilt`／`ondeconstructstructure`／`onremove` 监听、`onteleto`／`canteleto`、`FindNearestActiveTelebase`、`gemsocket`、`vaultorbteleportdestination` 与 `telebase_placer`；锤击只减少工作量，不会拆除。导入器只接受 `savedrotation` 与 `objectspawner`（后者的 `gemsocket` GUID 校验后丢弃）；`Cluster_1` 地表导入 1 个（源 1）。验证见 `packages/prefab/tests/telebase.test.ts`。

@@ -89,6 +89,7 @@ import { atriumPillarRegistration } from '@dontstarve-web/prefab/atrium_pillar';
 import { archivePillarRegistration } from '@dontstarve-web/prefab/archive_pillar';
 import { monkeyPillarRegistration } from '@dontstarve-web/prefab/monkeypillar';
 import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pillar';
+import { telebaseRegistration } from '@dontstarve-web/prefab/telebase';
 import { bernieRegistration } from '@dontstarve-web/prefab/bernie';
 import { statueGlommerRegistration } from '@dontstarve-web/prefab/statueglommer';
 import { oceanVineRegistration } from '@dontstarve-web/prefab/oceanvine';
@@ -169,6 +170,10 @@ export function registerScenePrefabs(
   registerTumbleweeds(target, services);
   registerHotsprings(target, services);
   registerWormholes(target, services);
+  registerPrefabFamily(target, telebaseRegistration, {
+    scheduler: services.worldState.scheduler,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
+  });
   registerPortals(target, services);
   registerNightmareGrowths(target, services);
   registerBeefalos(target, services);

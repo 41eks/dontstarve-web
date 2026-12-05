@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, reeds, malbatross mast, rope bridge, support pillar, oasis lake and hive world art, retaining split animation/build archives and original bytes."""
+"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, reeds, malbatross mast, rope bridge, support pillar, oasis lake, hive and telelocator focus world art, retaining split animation/build archives and original bytes."""
 import argparse
 import runpy
 import zipfile
@@ -63,9 +63,12 @@ ASSETS = {
     # lightninggoat.lua: the lightning_goat bank's basic and actions archives, the build and the charged (shocked) build.
     'lightninggoat': ['lightning_goat_basic.zip', 'lightning_goat_actions.zip', 'lightning_goat_build.zip',
                       'lightning_goat_shocked_build.zip'],
+    # telebase.lua: one archive holds the staff_purple_base_ground bank and build; vaultorbdestination.zip belongs to the
+    # unported vaultorbteleportdestination component.
+    'telebase': ['staff_purple_base_ground.zip'],
 }
-# skinprefabs.lua: mast_malbatross's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
-SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff']
+# skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
+SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
 
 
 def main():
@@ -213,6 +216,10 @@ def main():
                                                                    'shock_pst', 'atk', 'hit', 'death', 'death_2', 'sleep_pre',
                                                                    'sleep_loop', 'sleep_pst'])]
             for clip in clips}
+    # telebase.lua: every clip of the staff_purple_base_ground bank: commonfn's idle and the scrapbook pose.
+    art |= {f'staff_purple_base_ground/{clip}': {'animationArchive': 'staff_purple_base_ground.zip',
+                                                 'bank': 'staff_purple_base_ground', 'animation': clip}
+            for clip in ['idle', 'scrapbook']}
     # shadow_forge.lua: every clip of the shadow_forge bank. onhit's PlayAnimation("hit_close") names no clip the bank has
     # (it holds hit_closed), so the audit lists the bank's own clips.
     art |= {f'shadow_forge/{clip}': {'animationArchive': 'shadow_forge.zip', 'bank': 'shadow_forge', 'animation': clip}

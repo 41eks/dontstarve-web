@@ -117,6 +117,7 @@
     "./sapling": "./src/sapling.ts",
     "./pond": "./src/pond.ts",
     "./marsh_plant": "./src/marsh_plant.ts",
+    "./telebase": "./src/telebase.ts",
     "./wormhole": "./src/wormhole.ts",
     "./phonograph": "./src/phonograph.ts",
     "./records": "./src/records.ts",

@@ -27,6 +27,7 @@ import { bernieRegistration, bernieFormSkins } from '@dontstarve-web/prefab/bern
 import { WALL_SKIN_ARCHIVES } from '@dontstarve-web/prefab/wallSkins';
 import { FENCE_ID, FENCE_SKIN_ARCHIVES } from '@dontstarve-web/prefab/fenceSkins';
 import { wormholeRegistration, WORMHOLE_SKINS } from '@dontstarve-web/prefab/wormhole';
+import { telebaseRegistration, TELEBASE_SKINS } from '@dontstarve-web/prefab/telebase';
 import { GROUND_ART_DEFINITIONS, GROUND_ART_VARIANTS } from '@dontstarve-web/prefab/groundItems';
 import { farmRegistration } from '@dontstarve-web/prefab/farm_plow';
 import { staffLightRegistration } from '@dontstarve-web/prefab/stafflight';
@@ -1813,6 +1814,13 @@ const WORLD_PREFAB_DEFINITIONS = {
   ),
   nightmareRocks: describePrefabs(nightmareRockRegistration.families.nightmareRocks, empty),
   wormholes: describePrefabs(wormholeRegistration.families.wormholes, wormhole, [], () => WORMHOLE_SKINS),
+  // telebase.lua: savedrotation saves its own record; objectspawner's gemsocket GUIDs have no ported owner.
+  telebases: describePrefabs(
+    telebaseRegistration.families.telebases,
+    componentParser({ keys: ['savedrotation'] }),
+    ['staff_purple_base_ground.zip'],
+    () => TELEBASE_SKINS,
+  ),
   portals: describePrefabs(portalRegistration.families.portals, empty, ['portal_moonrock.zip', 'portal_stone.zip']),
   reskinEffects: definePrefabs([], empty),
   rain: definePrefabs([], empty),

@@ -501,6 +501,7 @@
     "atrium_rubble",
     "tentacle_pillar",
     "wormhole",
+    "telebase",
     "insanityrock",
     "mast_malbatross",
     "stagehand",
@@ -809,6 +810,10 @@
       "imported": 10
     },
     "wormhole": {
+      "source": 0,
+      "imported": 0
+    },
+    "telebase": {
       "source": 0,
       "imported": 0
     },
