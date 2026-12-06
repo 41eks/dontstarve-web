@@ -504,6 +504,7 @@
     "trap_starfish",
     "telebase",
     "boat",
+    "oar",
     "insanityrock",
     "mast_malbatross",
     "stagehand",
@@ -825,6 +826,10 @@
       "imported": 0
     },
     "boat": {
+      "source": 0,
+      "imported": 0
+    },
+    "oar": {
       "source": 0,
       "imported": 0
     },

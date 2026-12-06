@@ -84,7 +84,7 @@ export interface EntityPersistData {
   torch?: { lit: true };
   flower?: import('./flower').FlowerSaveState;
   ruinsRelic?: import('./ruinsrelic').RuinsRelicSaveState;
-  inventoryitemmoisture?: import('./ruinsrelic').RelicMoistureSave;
+  inventoryitemmoisture?: import('../../componets/src/inventoryitemmoisture').InventoryItemMoistureSave;
   pickable?: import('./components/pickable').PickableSaveState;
   witherable?: import('../../componets/src/witherable').WitherableSave;
   growable?: import('../../componets/src/growable').GrowableSave;

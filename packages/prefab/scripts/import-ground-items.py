@@ -520,6 +520,9 @@ def main():
                 definition['buildArchives'].append(swap['build'] + '.zip')
     # float_fx.lua float_fx_front / float_fx_back, and fx.lua splash, beside a floating item.
     assets.update(['anim/float_fx.zip', 'anim/splash.zip'])
+    # oar.lua wood_assets: the oar bank's only clip (idle) is audited via static_items above.
+    # swap_oar is a build-only archive declared for equipment.
+    assets.add('anim/swap_oar.zip')
 
     output = package / 'src/groundItems.json'
     serialized = json.dumps({'items': items, 'staticItems': static_items, 'staticVariants': static_variants,

@@ -45,6 +45,8 @@ export class Propagator {
   heatoutput: number;
   decayrate: number;
   acceptsheat: boolean;
+  damagerange = 3;
+  damages = false;
   currentheat = createSignal(0);
   private heatThisUpdate = 0;
   private maxHeatThisUpdate = 0;

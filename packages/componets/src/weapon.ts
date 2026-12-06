@@ -29,6 +29,15 @@ export class Weapon<Inst extends object = object> {
   constructor(inst: Inst, uses?: LuaFn<[inst: Inst], WeaponUses | undefined>) {
     this.inst = inst;
     this.uses = uses;
+    if ('addTag' in inst && typeof inst.addTag === 'function') {
+      inst.addTag('weapon');
+    }
+  }
+
+  OnRemoveFromEntity(): void {
+    if ('removeTag' in this.inst && typeof this.inst.removeTag === 'function') {
+      this.inst.removeTag('weapon');
+    }
   }
 
   SetDamage(damage: number): void {

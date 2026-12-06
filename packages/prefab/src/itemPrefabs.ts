@@ -110,7 +110,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
   );
   const groundItems = definePrefabIds(itemIds, [
     ...new Set([
-      ...GROUND_ART_SPAWN_IDS,
+      ...GROUND_ART_SPAWN_IDS.filter(id => !worldPrefabIds.has(id)),
       ROCK_AVOCADO_FRUIT_ID,
       ...TURF_ITEM_IDS,
       'backpack',

@@ -11,6 +11,7 @@ import { configureMarbleBeanEntity } from '@dontstarve-web/prefab/marblebean_sap
 import { configureWallItemEntity } from '@dontstarve-web/prefab/walls';
 import { configureTrapStarfishItemEntity } from '@dontstarve-web/prefab/trap_starfish';
 import { configureBoatItemEntity } from '@dontstarve-web/prefab/boat';
+import { OAR_ID } from '@dontstarve-web/prefab/oar';
 import { configureFenceItemEntity } from '@dontstarve-web/prefab/fence';
 import { configureFarmPlowItemEntity } from '@dontstarve-web/prefab/farm_plow';
 import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bathbomb';
@@ -56,6 +57,9 @@ import {
   type InventoryItemSpec,
 } from '@dontstarve-web/inventory';
 
+/** Display metadata also includes world-only art. */
+const inventoryDisplaySpecs = Object.entries(INVENTORY_ITEM_DISPLAY_SPECS).filter(([itemId]) => itemId !== OAR_ID);
+
 export interface InventoryItemDefinition {
   slot_index: number;
   id: string;
@@ -97,7 +101,7 @@ function withTradable(
 
 export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> = {
   ...Object.fromEntries(
-    Object.entries(INVENTORY_ITEM_DISPLAY_SPECS).map(([itemId, display]): [string, InventoryItemSpec] => {
+    inventoryDisplaySpecs.map(([itemId, display]): [string, InventoryItemSpec] => {
       const handEquipment = getHandEquipmentDefinition(itemId)?.definition;
       return [
         itemId,

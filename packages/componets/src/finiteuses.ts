@@ -1,5 +1,8 @@
 import type { LuaFn } from './luaFn';
+import { NO_TAGS, type DerivedTags } from './derivedTags';
 import { batch, createMemo, createSignal, readonlySignal, type Memo, type ReadonlySignal } from '../../signals/src';
+
+const DEPLETED = ['usesdepleted'] as const;
 
 export interface FiniteUsesInst {
   readonly isRemoved: boolean;
@@ -13,13 +16,18 @@ export interface FiniteUsesSaveData {
 export type FiniteUsesOnFinishedFn = LuaFn<[inst: FiniteUsesInst]>;
 
 /** components/finiteuses.lua for world entities: the remaining uses are a private signal with a read-only view. */
-export class FiniteUses {
+export class FiniteUses implements DerivedTags {
   private readonly currentState = createSignal(0);
   private readonly totalState = createSignal(100);
   readonly current: ReadonlySignal<number> = readonlySignal(this.currentState);
   readonly total: ReadonlySignal<number> = readonlySignal(this.totalState);
   /** GetPercent(): derived from the uses signals. */
   readonly percent: Memo<number>;
+  private readonly tags = createMemo(() => (this.currentState.get() <= 0 ? DEPLETED : NO_TAGS));
+  readonly derivedTags = readonlySignal(this.tags);
+  private readonly consumption = new Map<string, number>();
+  /** Keep the existing default for callers that always save uses. */
+  private doesnotstartfull = true;
   private onfinished?: FiniteUsesOnFinishedFn;
   private readonly inst: FiniteUsesInst;
 
@@ -37,6 +45,18 @@ export class FiniteUses {
 
   SetOnFinished(fn: FiniteUsesOnFinishedFn | undefined): void {
     this.onfinished = fn;
+  }
+
+  SetDoesNotStartFull(enabled: boolean): void {
+    this.doesnotstartfull = enabled;
+  }
+
+  SetConsumption(action: string, uses: number): void {
+    this.consumption.set(action, uses);
+  }
+
+  GetConsumption(action: string): number | undefined {
+    return this.consumption.get(action);
   }
   GetUses(): number {
     return this.currentState.value;
@@ -67,8 +87,9 @@ export class FiniteUses {
     this.SetUses(this.currentState.value - amount);
   }
 
-  OnSave(): FiniteUsesSaveData {
-    return { uses: this.currentState.value };
+  OnSave(): FiniteUsesSaveData | undefined {
+    const uses = this.currentState.value;
+    return this.doesnotstartfull || uses !== this.totalState.value ? { uses } : undefined;
   }
 
   /** Validates before changing state; a saved count above the maximum is rejected. */
@@ -86,6 +107,7 @@ export class FiniteUses {
   }
 
   dispose(): void {
+    this.tags.dispose();
     this.percent.dispose();
     this.onfinished = undefined;
   }

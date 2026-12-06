@@ -46,10 +46,6 @@ export const RUINS_CHAIR_SKINS = {
 export interface RuinsRelicSaveState {
   rubble?: true;
 }
-export interface RelicMoistureSave {
-  moisture?: number;
-  wet?: true;
-}
 export interface RuinsRelicWorld {
   scheduler: GameTimeScheduler;
   fx?: WorldContext['fx'];
@@ -281,11 +277,11 @@ function OnPreLoad(inst: RuinsRelicInstance, data: EntityPersistData): void {
 /** smashables.lua OnSave; replicas preserve the moisture record from ruinsrelic.lua. */
 function OnSave(inst: RuinsRelicInstance, data: EntityPersistData): void {
   const health = inst.components.health;
+  const moisture = data.inventoryitemmoisture;
   clearPersistData(data);
   if (inst.replica) {
-    const moisture = inst.saveRecord?.components.inventoryitemmoisture;
     if (moisture) {
-      data.inventoryitemmoisture = { ...moisture };
+      data.inventoryitemmoisture = moisture;
     }
   } else {
     if (inst.rubble) {

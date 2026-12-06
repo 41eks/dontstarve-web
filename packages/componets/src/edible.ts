@@ -10,7 +10,7 @@ const SANITY_SMALL = 10;
 interface EdibleInstance {
   readonly isRemoved: boolean;
   readonly components: { stackable?: { Consume(): boolean } };
-  remove(): boolean;
+  remove(): boolean | void;
   PushEvent(name: string, data: unknown): void;
   addTag(tag: string): void;
   removeTag(tag: string): void;
@@ -79,7 +79,7 @@ export class Edible {
     if (this.inst.isRemoved) {
       return true;
     }
-    return this.inst.components.stackable?.Consume() ?? this.inst.remove();
+    return this.inst.components.stackable?.Consume() ?? this.inst.remove() ?? this.inst.isRemoved;
   }
 
   GetSanity(): number {

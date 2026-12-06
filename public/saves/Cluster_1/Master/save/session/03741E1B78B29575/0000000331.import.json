@@ -412,6 +412,7 @@
     "trap_starfish",
     "telebase",
     "boat",
+    "oar",
     "insanityrock",
     "mast_malbatross",
     "stagehand",
@@ -642,7 +643,6 @@
     "nightmarefuel",
     "nightsword",
     "nitre",
-    "oar",
     "oar_driftwood",
     "oceanfishingrod",
     "opalstaff",
@@ -829,6 +829,10 @@
     "boat": {
       "source": 9,
       "imported": 9
+    },
+    "oar": {
+      "source": 8,
+      "imported": 8
     },
     "insanityrock": {
       "source": 4,
@@ -1750,10 +1754,6 @@
       "source": 40,
       "imported": 40
     },
-    "oar": {
-      "source": 8,
-      "imported": 8
-    },
     "oar_driftwood": {
       "source": 4,
       "imported": 4
@@ -2613,6 +2613,102 @@
         -613.466
       ],
       "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_oar_id_107482",
+      "prefab": "oar",
+      "sourceIndex": 1,
+      "sourceId": 107482,
+      "sourcePosition": [
+        304.76,
+        0,
+        -594.573
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_oar_id_107484",
+      "prefab": "oar",
+      "sourceIndex": 2,
+      "sourceId": 107484,
+      "sourcePosition": [
+        -639.101,
+        0,
+        294.4
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_oar_id_107486",
+      "prefab": "oar",
+      "sourceIndex": 3,
+      "sourceId": 107486,
+      "sourcePosition": [
+        316.929,
+        0,
+        -214.418
+      ],
+      "sourceNode": "Lightning Bluff:BG_104:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_oar_id_107488",
+      "prefab": "oar",
+      "sourceIndex": 4,
+      "sourceId": 107488,
+      "sourcePosition": [
+        -500.187,
+        0,
+        251.73
+      ],
+      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_oar_id_107490",
+      "prefab": "oar",
+      "sourceIndex": 5,
+      "sourceId": 107490,
+      "sourcePosition": [
+        278.567,
+        0,
+        -614.229
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_oar_id_107492",
+      "prefab": "oar",
+      "sourceIndex": 6,
+      "sourceId": 107492,
+      "sourcePosition": [
+        -353.102,
+        0,
+        254.087
+      ],
+      "sourceNode": "For a nice walk:4:MandrakeHome"
+    },
+    {
+      "id": "dst_03741E1B78B29575_oar_id_107494",
+      "prefab": "oar",
+      "sourceIndex": 7,
+      "sourceId": 107494,
+      "sourcePosition": [
+        643.651,
+        0,
+        -319.517
+      ],
+      "sourceNode": "MoonIsland_Forest:COVE_0:Empty_Cove"
+    },
+    {
+      "id": "dst_03741E1B78B29575_oar_id_107496",
+      "prefab": "oar",
+      "sourceIndex": 8,
+      "sourceId": 107496,
+      "sourcePosition": [
+        538.927,
+        0,
+        -336.119
+      ],
+      "sourceNode": "MoonIsland_Baths:0:MoonIsland_Baths"
     },
     {
       "id": "dst_03741E1B78B29575_insanityrock_index_000001",
@@ -103176,102 +103272,6 @@
       "sourceNode": "Dig that rock:BG_11:BGNoise"
     },
     {
-      "id": "dst_03741E1B78B29575_oar_id_107482",
-      "prefab": "oar",
-      "sourceIndex": 1,
-      "sourceId": 107482,
-      "sourcePosition": [
-        304.76,
-        0,
-        -594.573
-      ],
-      "sourceNode": null
-    },
-    {
-      "id": "dst_03741E1B78B29575_oar_id_107484",
-      "prefab": "oar",
-      "sourceIndex": 2,
-      "sourceId": 107484,
-      "sourcePosition": [
-        -639.101,
-        0,
-        294.4
-      ],
-      "sourceNode": null
-    },
-    {
-      "id": "dst_03741E1B78B29575_oar_id_107486",
-      "prefab": "oar",
-      "sourceIndex": 3,
-      "sourceId": 107486,
-      "sourcePosition": [
-        316.929,
-        0,
-        -214.418
-      ],
-      "sourceNode": "Lightning Bluff:BG_104:BGLightningBluff"
-    },
-    {
-      "id": "dst_03741E1B78B29575_oar_id_107488",
-      "prefab": "oar",
-      "sourceIndex": 4,
-      "sourceId": 107488,
-      "sourcePosition": [
-        -500.187,
-        0,
-        251.73
-      ],
-      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_oar_id_107490",
-      "prefab": "oar",
-      "sourceIndex": 5,
-      "sourceId": 107490,
-      "sourcePosition": [
-        278.567,
-        0,
-        -614.229
-      ],
-      "sourceNode": null
-    },
-    {
-      "id": "dst_03741E1B78B29575_oar_id_107492",
-      "prefab": "oar",
-      "sourceIndex": 6,
-      "sourceId": 107492,
-      "sourcePosition": [
-        -353.102,
-        0,
-        254.087
-      ],
-      "sourceNode": "For a nice walk:4:MandrakeHome"
-    },
-    {
-      "id": "dst_03741E1B78B29575_oar_id_107494",
-      "prefab": "oar",
-      "sourceIndex": 7,
-      "sourceId": 107494,
-      "sourcePosition": [
-        643.651,
-        0,
-        -319.517
-      ],
-      "sourceNode": "MoonIsland_Forest:COVE_0:Empty_Cove"
-    },
-    {
-      "id": "dst_03741E1B78B29575_oar_id_107496",
-      "prefab": "oar",
-      "sourceIndex": 8,
-      "sourceId": 107496,
-      "sourcePosition": [
-        538.927,
-        0,
-        -336.119
-      ],
-      "sourceNode": "MoonIsland_Baths:0:MoonIsland_Baths"
-    },
-    {
       "id": "dst_03741E1B78B29575_oar_driftwood_id_112036",
       "prefab": "oar_driftwood",
       "sourceIndex": 1,
@@ -120600,14 +120600,6 @@
       "sourceComponents": [
         "inventoryitemmoisture",
         "stackable"
-      ]
-    },
-    "oar": {
-      "entities": 8,
-      "quantity": 8,
-      "sourceComponents": [
-        "finiteuses",
-        "inventoryitemmoisture"
       ]
     },
     "oar_driftwood": {

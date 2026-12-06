@@ -35,6 +35,7 @@ import {
   BOAT_PLANK_SKINS,
   BOAT_SKINS,
 } from '@dontstarve-web/prefab/boat';
+import { OAR_ARCHIVE, OAR_MAX_USES, OAR_SKINS, oarRegistration } from '@dontstarve-web/prefab/oar';
 import {
   TRAP_STARFISH_ARCHIVES,
   TRAP_STARFISH_RESET_MAX,
@@ -1106,6 +1107,29 @@ const beeQueenHiveComponents: PrefabComponentParser = (value, path) => {
   return components;
 };
 
+function inventoryItemMoisture(value: unknown, path: string): EntityPersistData['inventoryitemmoisture'] {
+  const { moisture, wet } = object(value, path, ['moisture', 'wet']);
+  if (wet !== undefined && wet !== true) {
+    fail(`${path}.wet`, 'expected true');
+  }
+  return {
+    ...(moisture === undefined ? {} : { moisture: number(moisture, `${path}.moisture`, 0, 100) }),
+    ...(wet === true ? { wet } : {}),
+  };
+}
+
+/** oar.lua supplies its defaults. Its inventoryitemmoisture and finiteuses components save state. */
+const oarUses = componentParser({ keys: ['finiteuses'], finiteUses: OAR_MAX_USES });
+const oar: PrefabComponentParser = (value, path, context) => {
+  const { inventoryitemmoisture, finiteuses } = object(value, path, ['inventoryitemmoisture', 'finiteuses']);
+  return {
+    ...(inventoryitemmoisture === undefined
+      ? {}
+      : { inventoryitemmoisture: inventoryItemMoisture(inventoryitemmoisture, `${path}.inventoryitemmoisture`) }),
+    ...oarUses({ finiteuses }, path, context),
+  };
+};
+
 /** ruinsrelic.lua's decor replicas save moisture; smashables.lua's relics save rubble and health. */
 function ruinsRelicParser(id: RuinsRelicId): PrefabComponentParser {
   const replica = isRelicReplica(id),
@@ -1129,16 +1153,10 @@ function ruinsRelicParser(id: RuinsRelicId): PrefabComponentParser {
       components.health = { maximum, current: number(health.current, `${path}.health.current`, 0, maximum) };
     }
     if (data.inventoryitemmoisture !== undefined) {
-      const moisture = object(data.inventoryitemmoisture, `${path}.inventoryitemmoisture`, ['moisture', 'wet']);
-      if (moisture.wet !== undefined && moisture.wet !== true) {
-        fail(`${path}.inventoryitemmoisture.wet`, 'expected true');
-      }
-      components.inventoryitemmoisture = {
-        ...(moisture.moisture === undefined
-          ? {}
-          : { moisture: number(moisture.moisture, `${path}.inventoryitemmoisture.moisture`, 0, 100) }),
-        ...(moisture.wet === true ? { wet: true as const } : {}),
-      };
+      components.inventoryitemmoisture = inventoryItemMoisture(
+        data.inventoryitemmoisture,
+        `${path}.inventoryitemmoisture`,
+      );
     }
     return components;
   };
@@ -1920,6 +1938,17 @@ const WORLD_PREFAB_DEFINITIONS = {
   wormholes: describePrefabs(wormholeRegistration.families.wormholes, wormhole, [], () => WORMHOLE_SKINS),
   trapStarfish: describePrefabs(trapStarfishRegistration.families.trapStarfish, trapStarfish, TRAP_STARFISH_ARCHIVES),
   boats: describePrefabs(boatRegistration.families.boats, boat, BOAT_ARCHIVES, () => BOAT_SKINS),
+  oars: describePrefabs(
+    oarRegistration.families.oars,
+    oar,
+    (_id, records) => [
+      OAR_ARCHIVE,
+      ...records.flatMap(({ skinname }) =>
+        skinname && Object.hasOwn(OAR_SKINS, skinname) ? [{ animation: OAR_ARCHIVE, build: OAR_SKINS[skinname] }] : [],
+      ),
+    ],
+    () => Object.keys(OAR_SKINS),
+  ),
   // telebase.lua: savedrotation saves its own record; objectspawner's gemsocket GUIDs have no ported owner.
   telebases: describePrefabs(
     telebaseRegistration.families.telebases,
