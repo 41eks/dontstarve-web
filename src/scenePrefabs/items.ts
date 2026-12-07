@@ -46,12 +46,9 @@ export function registerItems(
       .filter(([id]) => !Object.hasOwn(GROUND_ART_DEFINITIONS, id))
       .map(([id, spec]) => [id, { atlas: spec.atlas ?? 'images/inventoryimages.xml', image: spec.icon }]),
   );
-  registerPrefabFamily(
-    target,
-    ITEM_PREFAB_REGISTRATION,
-    createItemWorld(target, services, companions, farmMap, reskinEffects),
-    icons,
-  );
+  const world = createItemWorld(target, services, companions, farmMap, reskinEffects);
+  registerPrefabFamily(target, ITEM_PREFAB_REGISTRATION, world, icons);
+  return world;
 }
 
 /** TheWorld as the item prefabs reach it. */
@@ -74,7 +71,7 @@ function createItemWorld(
   companions: ItemCompanionWorlds,
   farmMap: FarmMap,
   reskinEffects: PrefabWorldContext['reskinEffects'],
-): ItemPrefabWorld {
+): ItemPrefabWorld & Required<Pick<ItemPrefabWorld, 'map'>> {
   function newItem(prefab: string): ItemEntity;
   function newItem<Entity extends ItemEntity>(prefab: string, factory: ItemEntityFactory<Entity>): Entity;
   function newItem(prefab: string, factory?: ItemEntityFactory): ItemEntity {

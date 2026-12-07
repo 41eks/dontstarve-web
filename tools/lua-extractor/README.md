@@ -189,6 +189,10 @@ The `multitool_axe_pickaxe` profile loads `prefabs/axe_pickaxe.lua`. It records 
 skinned MasterSim scenario that runs the real floater bank swap and ripple setup. The equipment skin, two work
 actions, consumption, tough-work flag, shadow level, and clip tables come from the traces and mirrored animations.
 
+## Wooden oar
+
+The `oar` profile records the client and two MasterSim seeds from `prefabs/oar.lua`. It captures both skin initializers, the unskinned and skinned equipment callbacks, and the two attached ripples from the original floater. The oar keeps its own bank in the ocean. Its schema includes the small propagator preset and the clip tables for the oar and each ripple bank. The generated equipment row supplies the save converter with the durability bound and allowed skin archives.
+
 ## Sewing mannequin
 
 ```sh
