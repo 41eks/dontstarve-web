@@ -32,7 +32,6 @@ const steps = [
   step('plants', 'prepareFarmMap', { args: 'target, services, retain', result: 'farmMap' }),
   step('items', 'registerItems', {
     args: 'target, services, { moleWorld, lightflierWorld, bernieWorld }, farmMap, reskinEffects',
-    result: 'itemWorld',
   }),
   step('presentation', 'registerStaffLights'),
   step('presentation', 'registerStaffCastingLights'),
@@ -145,11 +144,6 @@ const steps = [
     '{ scheduler: services.worldState.scheduler, groundCreep: services.groundCreep }',
   ),
   family('seastack', 'seastackRegistration', '{ scheduler: services.worldState.scheduler }'),
-  family(
-    'oar',
-    'oarRegistration',
-    '{ scheduler: itemWorld.scheduler, componentUpdates: itemWorld.componentUpdates, fire: services.prefabFire, getWatchWorldContent: services.worldState.getWatchWorldContent, map: itemWorld.map, fx: services.worldFx, spawnGroundItem: services.groundItems.spawnGroundItem }',
-  ),
   family(
     'wasphive',
     'wasphiveRegistration',

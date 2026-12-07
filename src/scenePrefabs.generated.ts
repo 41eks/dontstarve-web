@@ -103,7 +103,6 @@ import { shadowForgeRegistration } from '@dontstarve-web/prefab/shadow_forge';
 import { spiderdenRegistration } from '@dontstarve-web/prefab/spiderden';
 import { dropperwebRegistration } from '@dontstarve-web/prefab/dropperweb';
 import { seastackRegistration } from '@dontstarve-web/prefab/seastack';
-import { oarRegistration } from '@dontstarve-web/prefab/oar';
 import { wasphiveRegistration } from '@dontstarve-web/prefab/wasphive';
 import { oceanVineDecoRegistration } from '@dontstarve-web/prefab/oceanvine_deco';
 import { ruinsStatueRegistration } from '@dontstarve-web/prefab/ruins_statue_mage';
@@ -131,13 +130,7 @@ export function registerScenePrefabs(
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
   const bernieWorld = createBernieWorld(target, services);
   const farmMap = prepareFarmMap(target, services, retain);
-  const itemWorld = registerItems(
-    target,
-    services,
-    { moleWorld, lightflierWorld, bernieWorld },
-    farmMap,
-    reskinEffects,
-  );
+  registerItems(target, services, { moleWorld, lightflierWorld, bernieWorld }, farmMap, reskinEffects);
   registerStaffLights(target, services);
   registerStaffCastingLights(target, services);
   registerBulbPlants(target, services);
@@ -245,15 +238,6 @@ export function registerScenePrefabs(
     groundCreep: services.groundCreep,
   });
   registerPrefabFamily(target, seastackRegistration, { scheduler: services.worldState.scheduler });
-  registerPrefabFamily(target, oarRegistration, {
-    scheduler: itemWorld.scheduler,
-    componentUpdates: itemWorld.componentUpdates,
-    fire: services.prefabFire,
-    getWatchWorldContent: services.worldState.getWatchWorldContent,
-    map: itemWorld.map,
-    fx: services.worldFx,
-    spawnGroundItem: services.groundItems.spawnGroundItem,
-  });
   registerPrefabFamily(target, wasphiveRegistration, {
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,

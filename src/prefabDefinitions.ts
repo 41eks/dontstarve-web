@@ -35,7 +35,7 @@ import {
   BOAT_PLANK_SKINS,
   BOAT_SKINS,
 } from '@dontstarve-web/prefab/boat';
-import { OAR_ARCHIVE, OAR_MAX_USES, OAR_SKINS, oarRegistration } from '@dontstarve-web/prefab/oar';
+import { OAR_ID, OAR_MAX_USES } from '@dontstarve-web/prefab/oar';
 import {
   TRAP_STARFISH_ARCHIVES,
   TRAP_STARFISH_RESET_MAX,
@@ -1938,17 +1938,6 @@ const WORLD_PREFAB_DEFINITIONS = {
   wormholes: describePrefabs(wormholeRegistration.families.wormholes, wormhole, [], () => WORMHOLE_SKINS),
   trapStarfish: describePrefabs(trapStarfishRegistration.families.trapStarfish, trapStarfish, TRAP_STARFISH_ARCHIVES),
   boats: describePrefabs(boatRegistration.families.boats, boat, BOAT_ARCHIVES, () => BOAT_SKINS),
-  oars: describePrefabs(
-    oarRegistration.families.oars,
-    oar,
-    (_id, records) => [
-      OAR_ARCHIVE,
-      ...records.flatMap(({ skinname }) =>
-        skinname && Object.hasOwn(OAR_SKINS, skinname) ? [{ animation: OAR_ARCHIVE, build: OAR_SKINS[skinname] }] : [],
-      ),
-    ],
-    () => Object.keys(OAR_SKINS),
-  ),
   // telebase.lua: savedrotation saves its own record; objectspawner's gemsocket GUIDs have no ported owner.
   telebases: describePrefabs(
     telebaseRegistration.families.telebases,
@@ -1978,6 +1967,7 @@ export const PREFAB_DEFINITIONS = {
   groundItems: describePrefabs(
     ITEM_PREFAB_REGISTRATION.families.groundItems,
     perPrefab(ITEM_PREFAB_IDS, itemRecord(), {
+      [OAR_ID]: oar,
       [TORCH_ID]: itemRecord(['torch']),
       [LANTERN_ID]: itemRecord(['machine']),
       [PHONOGRAPH_ID]: itemRecord(['phonograph']),

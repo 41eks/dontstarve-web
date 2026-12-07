@@ -24,6 +24,21 @@ export type FiniteUsesModifyConsumptionFn = LuaFn<
   number
 >;
 
+/** finiteuses.lua OnUsedAsItem applies the doer's efficiency before the prefab's modifier. */
+export function modifiedUseConsumption(
+  uses: number,
+  action: string,
+  doer: FiniteUsesDoer | undefined,
+  target: unknown,
+  item: FiniteUsesInst,
+  modifier?: FiniteUsesModifyConsumptionFn,
+): number {
+  if (doer && !doer.isRemoved) {
+    uses *= doer.components?.efficientuser?.GetMultiplier(action) ?? 1;
+  }
+  return modifier?.(uses, action, doer, target, item) ?? uses;
+}
+
 export type FiniteUsesOnFinishedFn = LuaFn<[inst: FiniteUsesInst]>;
 
 /** components/finiteuses.lua for world entities: the remaining uses are a private signal with a read-only view. */
@@ -76,14 +91,10 @@ export class FiniteUses implements DerivedTags {
 
   /** BufferedAction's successful use of the item applies the doer's efficiency before the prefab modifier. */
   OnUsedAsItem(action: string, doer?: FiniteUsesDoer, target?: unknown): void {
-    let uses = this.GetConsumption(action);
-    if (uses === undefined) {
-      return;
+    const uses = this.GetConsumption(action);
+    if (uses !== undefined) {
+      this.Use(modifiedUseConsumption(uses, action, doer, target, this.inst, this.modifyuseconsumption));
     }
-    if (doer && !doer.isRemoved) {
-      uses *= doer.components?.efficientuser?.GetMultiplier(action) ?? 1;
-    }
-    this.Use(this.modifyuseconsumption?.(uses, action, doer, target, this.inst) ?? uses);
   }
 
   GetUses(): number {

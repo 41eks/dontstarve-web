@@ -390,6 +390,8 @@ def main():
     # wateringcan.lua MakeWateringCan("wateringcan"): its bank and build, the held swap_wateringcan, and SGwilson's pour
     # state (water_pre / water) from player_actions_farming.
     add('wateringcan', 'wateringcan', 'wateringcan', 'idle', 'wateringcan')
+    add('oar', 'oar', 'oar', 'idle', 'oar')
+    assets.add('anim/swap_oar.zip')
     assets.update(['anim/swap_wateringcan.zip', 'anim/player_actions_farming.zip'])
     assets.add('levels/textures/Ground_noise_dirt.tex')
     for item in ['axe', 'goldenaxe', 'pickaxe', 'goldenpickaxe', 'shovel', 'goldenshovel']:
@@ -520,9 +522,6 @@ def main():
                 definition['buildArchives'].append(swap['build'] + '.zip')
     # float_fx.lua float_fx_front / float_fx_back, and fx.lua splash, beside a floating item.
     assets.update(['anim/float_fx.zip', 'anim/splash.zip'])
-    # oar.lua wood_assets: the oar bank's only clip (idle) is audited via static_items above.
-    # swap_oar is a build-only archive declared for equipment.
-    assets.add('anim/swap_oar.zip')
 
     output = package / 'src/groundItems.json'
     serialized = json.dumps({'items': items, 'staticItems': static_items, 'staticVariants': static_variants,

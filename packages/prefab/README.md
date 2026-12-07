@@ -351,7 +351,7 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("dropperweb")` 在玩家脚点生成落网，无额外参数；它没有美术，只能从小地图图标和周围 5 单位的地面蛛网看到。`c_give("dropperweb")` 会被拒绝。`c_save()` 保留实体 ID、位置、血量和巢内蜘蛛数；蛛网不入档，读回后由落网重新铺出。
 
-`c_spawn("oar")` 在玩家脚点生成一把木桨，无额外参数。`c_give("oar")` 返回不支持。共享的 `PrefabEntityManager` 读取由 `pnpm extract:lua --prefab oar` 生成的配置，以 `oar.zip` 的同名 bank 和 build 播放一次 `idle`。落在海面时木桨沿用该 bank，湿度至少为 75，前后水波随木桨休眠与唤醒。耐久归零时发送适用的 `toolbroke` 事件并移除木桨。燃烧、熄灭、烧成灰以及作祟抛飞复用现有组件逻辑。`c_save()` 保存 ID、位置、磨损后的 `finiteuses.uses`、非默认的 `inventoryitemmoisture` 和皮肤（`oar_invisible`、`oar_swamp`）。默认地表存档导入 8 把。项目的拾取、装备入口和划船动作尚未接入木桨。
+`c_spawn("oar")` 在玩家脚点生成一把木桨，无额外参数。`c_give("oar", count)` 向物品栏添加木桨，`count` 可省略，默认为 1。新木桨有 500 点耐久，每把占一格，可拾取、丢下或装备到手部。共享的 `PrefabEntityManager` 读取由 `pnpm extract:lua --prefab oar` 生成的配置，以 `oar.zip` 的同名 bank 和 build 播放一次 `idle`。落在海面时木桨沿用该 bank，湿度至少为 75，前后水波随木桨休眠与唤醒。耐久归零时发送适用的 `toolbroke` 事件并移除木桨。燃烧、熄灭、烧成灰以及作祟抛飞复用现有组件逻辑。`c_save()` 保存 ID、地面位置或所在槽、磨损后的 `finiteuses.uses`、非默认的 `inventoryitemmoisture` 和皮肤（`oar_invisible`、`oar_swamp`）。默认地表存档导入 8 把。划船动作尚未接入。
 
 `c_spawn("stagehand")` 在玩家脚点生成舞台之手，语法为 `c_spawn("stagehand")`，不需要额外参数。`c_give("stagehand")` 会被拒绝。它从四向、非循环的躲藏动画开始，夜间按 Lua 寻找灯火，受锤时播放对应姿势的动画。燃烧时 `campfirefire` 跟随 `swap_fire`，熄灭按状态图帧点处理。`c_save()` 保留 ID、变换、已有皮肤和月雹积层；锤击计数在读回时重置。当前项目尚无 `endtable_blueprint` 实体和主动月雹天气，蓝图掉落请求没有对应实体，存档中的积层可显示并随游戏时间消退。
 

@@ -1,21 +1,12 @@
-import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import {
-  createMemo,
-  createRenderEffect,
-  untrack,
-  type GameTimeScheduler,
-  type GetWatchWorldContent,
-} from '@dontstarve-web/signals';
+import type { SpriteResources } from '@dontstarve-web/display';
+import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
+import { createMemo, createRenderEffect, untrack } from '@dontstarve-web/signals';
 import type { Burnable } from '../../componets/src/burnable';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Edible } from '../../componets/src/edible';
 import { Equippable } from '../../componets/src/equippable';
-import { FiniteUses } from '../../componets/src/finiteuses';
 import type { Floater } from '../../componets/src/floater';
 import { Fuel } from '../../componets/src/fuel';
 import type { Hauntable } from '../../componets/src/hauntable';
-import { Inspectable } from '../../componets/src/inspectable';
-import { InventoryItem, type ItemHolder } from '../../componets/src/inventoryitem';
 import { InventoryItemMoisture } from '../../componets/src/inventoryitemmoisture';
 import { InventoryPhysics } from '../../componets/src/inventoryphysics';
 import { Oar } from '../../componets/src/oar';
@@ -33,10 +24,10 @@ import {
   type onfiniteusesfinished as OnFiniteUsesFinished,
   type UseModifier as ModifyUse,
 } from './generated/oar.schema';
-import type { GroundFx, SpawnGroundItem } from './groundPrefab';
-import { ShouldEntitySink, SinkEntity, type OceanMap } from './ocean_util';
-import { PrefabInstance, type PrefabEntityDefinition, type PrefabEntityFn } from './prefabInstance';
-import { definePrefabIds } from './prefabRegistration';
+import type { ItemPrefabWorld } from './groundPrefab';
+import { itemWorldServices, type ItemPrefabDefinition } from './groundItems';
+import { ShouldEntitySink, SinkEntity } from './ocean_util';
+import type { PrefabEntityFn } from './prefabInstance';
 import {
   DefaultBurnFn,
   DefaultBurntFn,
@@ -45,52 +36,36 @@ import {
   MakeInventoryFloatable,
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
-import { BurnableBinding, type FireFxHost } from './treeFire';
+import { BurnableBinding } from './treeFire';
 
 export const OAR_ID = CONFIG.prefab;
 export const OAR_MAX_USES = CONFIG.finiteUses.maxUses;
+export const OAR_USE_STEP = CONFIG.rowing.masterCrewmanMultiplier;
 export const OAR_ARCHIVE = CONFIG.archive;
 export const OAR_SKINS: Readonly<Record<string, string>> = CONFIG.skins;
 
-interface OarWorld {
-  scheduler: GameTimeScheduler;
-  componentUpdates: ComponentUpdates;
-  fire: FireFxHost;
-  getWatchWorldContent?: GetWatchWorldContent;
-  map: OceanMap;
-  fx?: GroundFx;
-  spawnGroundItem: SpawnGroundItem;
-}
-
-export class OarInstance extends PrefabInstance {
+export class OarInstance extends ItemEntity {
   scrapbook_specialinfo?: typeof CONFIG.scrapbookSpecialInfo;
-  declare readonly components: PrefabInstance['components'] & {
+  declare readonly components: ItemEntity['components'] & {
     edible: Edible;
-    inventoryitem: InventoryItem<OarInstance, ItemHolder>;
     inventoryitemmoisture: InventoryItemMoisture;
     inventoryphysics: InventoryPhysics;
     floater: Floater;
     oar: Oar;
-    inspectable: Inspectable;
-    weapon: Weapon<OarInstance>;
-    equippable: Equippable<OarInstance>;
+    weapon: Weapon<ItemEntity>;
+    equippable: Equippable<ItemEntity>;
     burnable: Burnable;
     propagator: Propagator;
     fuel: Fuel;
-    finiteuses: FiniteUses;
     hauntable: Hauntable;
   };
 
-  // conventions-allow instance-method: EntityScript:GetIsWet is a native entity method used by Equippable.
-  GetIsWet(): boolean {
-    return this.hasTag('wet') || (!this.hasTag('moistureimmunity') && this.components.inventoryitemmoisture.iswet);
-  }
-
-  // conventions-allow instance-method: Native world entity bridge from inventoryitem to inventoryitemmoisture.
-  MakeMoistureAtLeast(min: number): void {
+  // conventions-allow instance-method: Native ItemEntity wetness writes through the installed moisture component.
+  override MakeMoistureAtLeast(min: number): void {
     this.components.inventoryitemmoisture.MakeMoistureAtLeast(min);
   }
 }
+registerItemEntityClass(OAR_ID, (...item) => new OarInstance(...item));
 
 const onequip: OnEquip = (inst, owner, swap_build, swap_symbol) => {
   const visual = wornOwner(owner);
@@ -119,7 +94,7 @@ const onunequip: OnUnequip = (_inst, owner) => {
 
 const onfiniteusesfinished: OnFiniteUsesFinished = inst => {
   inst.components.inventoryitem?.owner?.PushEvent('toolbroke', { tool: inst });
-  inst.remove();
+  return inst.remove();
 };
 
 const UseModifier: ModifyUse = (uses, action, doer) =>
@@ -127,7 +102,7 @@ const UseModifier: ModifyUse = (uses, action, doer) =>
     ? uses * CONFIG.rowing.masterCrewmanMultiplier
     : uses;
 
-function makeInventoryPhysics(inst: OarInstance, radius: number): void {
+function makeInventoryPhysics(inst: ItemEntity, radius: number): void {
   const { mass, friction, damping, restitution, group, mask } = CONFIG.physics;
   const physics = inst.physics;
   physics.SetMass(mass);
@@ -146,8 +121,17 @@ const rippleEffects = [
 ];
 
 /** The wooden variant of oar.lua's shared fn. */
-function fn(world: OarWorld, sprites: SpriteResources): ReturnType<LuaFactory> {
-  const inst = new OarInstance(OAR_ID, new SpriteState({ name: '', billboard: CONFIG.facings === 1 }));
+function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFactory> {
+  const { map, fire, spawnGroundItem } = world;
+  if (!map || !fire || !spawnGroundItem) {
+    throw new Error('The oar requires the item world map, fire effects and ground spawner');
+  }
+  const inst = world.newItem(OAR_ID);
+  if (!(inst instanceof OarInstance)) {
+    throw new Error('Expected the registered oar item entity');
+  }
+  inst.sprite.resetPresentation({ name: '', billboard: CONFIG.facings === 1 });
+  inst.BindWorld(itemWorldServices(world));
   inst.AddSoundEmitter();
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
@@ -156,7 +140,7 @@ function fn(world: OarWorld, sprites: SpriteResources): ReturnType<LuaFactory> {
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.idle].name, CONFIG.loop);
   const floater = MakeInventoryFloatable(inst, CONFIG.floater.size, undefined, CONFIG.floater.scale);
   floater.BindWorld({
-    isOceanAtPoint: position => world.map.isOceanAtPoint(position) && inst.GetCurrentPlatform() === undefined,
+    isOceanAtPoint: position => map.isOceanAtPoint(position) && inst.GetCurrentPlatform() === undefined,
     SpawnSplash: position => world.fx?.spawn('splash', position),
   });
   bindFloatFx(inst, floater, sprites, WORLD_SCALE, rippleEffects);
@@ -180,22 +164,19 @@ function fn(world: OarWorld, sprites: SpriteResources): ReturnType<LuaFactory> {
   edible.healthvalue = CONFIG.edible.health;
   edible.hungervalue = CONFIG.edible.hunger;
 
-  const inventoryitem = addComponent(inst, 'inventoryitem', InventoryItem<OarInstance, ItemHolder>);
-  addComponent(inst, 'inventoryitemmoisture', InventoryItemMoisture);
-  inventoryitem.BindLandingWorld({
+  addComponent(inst, 'inventoryitemmoisture', InventoryItemMoisture, inst);
+  inst.components.inventoryitem.BindLandingWorld({
     componentUpdates: world.componentUpdates,
-    ShouldEntitySink: (item, sinks) =>
-      item.GetCurrentPlatform() === undefined && ShouldEntitySink(item, sinks, world.map),
+    ShouldEntitySink: (item, sinks) => item.GetCurrentPlatform() === undefined && ShouldEntitySink(item, sinks, map),
     SinkEntity,
   });
   inst.ListenForEvent('enterlimbo', () => inst.components.inventoryphysics.Stop());
   addComponent(inst, 'oar', Oar, CONFIG.rowing.force, CONFIG.rowing.maxVelocity);
-  addComponent(inst, 'inspectable', Inspectable);
 
-  const weapon = addComponent(inst, 'weapon', Weapon<OarInstance>, item => item.components.finiteuses);
+  const weapon = addComponent(inst, 'weapon', Weapon<ItemEntity>, item => item.components.finiteuses);
   weapon.SetDamage(CONFIG.weapon.damage);
   weapon.attackwear = CONFIG.weapon.attackWear;
-  const equippable = addComponent(inst, 'equippable', Equippable<OarInstance>, 'hand');
+  const equippable = addComponent(inst, 'equippable', Equippable<ItemEntity>, 'hand');
   equippable.SetOnEquip((item, owner) => onequip(item, owner, CONFIG.equip.swapBuild, undefined));
   equippable.SetOnUnequip(onunequip);
 
@@ -209,44 +190,35 @@ function fn(world: OarWorld, sprites: SpriteResources): ReturnType<LuaFactory> {
       onExtinguish: () => DefaultExtinguishFn(inst),
       onBurnt: () =>
         DefaultBurntFn(inst, {
-          spawnGroundItem: world.spawnGroundItem,
-          isOcean: position => world.map.isOceanAtPoint(position),
+          spawnGroundItem,
+          isOcean: position => map.isOceanAtPoint(position),
         }),
     },
-    world,
+    { fire, scheduler: world.scheduler },
   );
   inst.components.propagator.setWorldContent(world.getWatchWorldContent);
   inst.components.propagator.damagerange = CONFIG.propagator.damageRange;
   inst.components.propagator.damages = CONFIG.propagator.damages;
   addComponent(inst, 'fuel', Fuel).fuelvalue = CONFIG.fuel;
 
-  const uses = addComponent(inst, 'finiteuses', FiniteUses);
-  uses.SetMaxUses(CONFIG.finiteUses.maxUses);
-  uses.SetUses(CONFIG.finiteUses.initialUses);
-  uses.SetDoesNotStartFull(false);
-  uses.SetOnFinished(onfiniteusesfinished);
+  const uses = inst.components.finiteuses;
+  uses.setMaxUses(CONFIG.finiteUses.maxUses);
+  uses.setOnFinished(onfiniteusesfinished);
   for (const [action, amount] of Object.entries(CONFIG.finiteUses.consumption)) {
-    uses.SetConsumption(action, amount);
+    uses.setConsumption(action, amount);
   }
   uses.SetModifyUseConsumption(UseModifier);
   MakeHauntableLaunch(inst, world.scheduler, CONFIG.haunt);
   return inst;
 }
 
-export function oarPrefabs(world: OarWorld): Readonly<Record<typeof OAR_ID, PrefabEntityDefinition<OarInstance>>> {
+export function oarPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
   const oar: PrefabEntityFn<ReturnType<LuaOar>> = (_position, sprites) => fn(world, sprites);
   return {
-    [OAR_ID]: {
-      fn: oar,
-      assets: { animationArchive: OAR_ARCHIVE, buildArchives: [OAR_ARCHIVE], bank: CONFIG.bank },
-      skins: OAR_SKINS,
-      physics: { make: makeInventoryPhysics, radius: CONFIG.physics.radius },
-      targetable: false,
-    },
+    fn: oar,
+    assets: { animationArchive: OAR_ARCHIVE, buildArchives: [OAR_ARCHIVE], bank: CONFIG.bank },
+    skins: OAR_SKINS,
+    physics: { make: makeInventoryPhysics, radius: CONFIG.physics.radius },
+    onSpawned: inst => world.configureItem(inst),
   };
 }
-
-export const oarRegistration = {
-  create: oarPrefabs,
-  families: { oars: definePrefabIds([OAR_ID], true) },
-};

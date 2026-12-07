@@ -23,6 +23,7 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'itemSprites'
   | 'prefabBaseUrl'
   | 'groundItems'
+  | 'prefabFire'
   | 'mapHalfSize'
   | 'turfMap'
   | 'isCave'
@@ -48,7 +49,6 @@ export function registerItems(
   );
   const world = createItemWorld(target, services, companions, farmMap, reskinEffects);
   registerPrefabFamily(target, ITEM_PREFAB_REGISTRATION, world, icons);
-  return world;
 }
 
 /** TheWorld as the item prefabs reach it. */
@@ -62,6 +62,7 @@ function createItemWorld(
     itemSprites,
     prefabBaseUrl,
     groundItems,
+    prefabFire,
     mapHalfSize,
     turfMap,
     isCave,
@@ -71,7 +72,7 @@ function createItemWorld(
   companions: ItemCompanionWorlds,
   farmMap: FarmMap,
   reskinEffects: PrefabWorldContext['reskinEffects'],
-): ItemPrefabWorld & Required<Pick<ItemPrefabWorld, 'map'>> {
+): ItemPrefabWorld {
   function newItem(prefab: string): ItemEntity;
   function newItem<Entity extends ItemEntity>(prefab: string, factory: ItemEntityFactory<Entity>): Entity;
   function newItem(prefab: string, factory?: ItemEntityFactory): ItemEntity {
@@ -92,6 +93,8 @@ function createItemWorld(
     animationBaseUrl: prefabBaseUrl,
     scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
+    fire: prefabFire,
+    getWatchWorldContent: worldState.getWatchWorldContent,
     map: {
       // map.lua IsPassableAtPointWithPlatformRadiusBias: land, the land's overhang, and the ocean when allowed.
       isPassableAtPoint: (point, allowWater) =>

@@ -77,6 +77,8 @@ export interface ItemPrefabWorld
   componentUpdates: ComponentUpdates;
   /** TheWorld.Map for ocean_util.lua ShouldEntitySink; without it no item sinks. */
   map?: import('./ocean_util').OceanMap;
+  fire?: import('./treeFire').FireFxHost;
+  getWatchWorldContent?: import('@dontstarve-web/signals').GetWatchWorldContent;
   physics?: import('cannon-es').World;
   moleWorld?: import('./molehill').MoleHabitat;
   lightflierWorld?: import('./lightflier').LightFlierHabitat;

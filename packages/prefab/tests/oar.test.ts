@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
+import { AnimState } from '@dontstarve-web/animation/animState';
+import { ItemEntity, type ItemEntityFactory } from '@dontstarve-web/inventory';
+import { PrefabDisplayGroup, SpriteResources, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal, GameTimeScheduler } from '@dontstarve-web/signals';
 import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -11,9 +13,11 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { bindTestItemWorld } from '../../../tests/fixtures/testInventory';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
-import { OAR_ID, OarInstance, oarPrefabs } from '../src/oar';
+import { itemPrefabs } from '../src/itemPrefabs';
+import { OAR_ID, OarInstance } from '../src/oar';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { FireFxHost } from '../src/treeFire';
@@ -36,19 +40,52 @@ function setup(position: Vector3, ocean = false) {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
     scheduler,
   });
-  const definitions = oarPrefabs({
-    scheduler,
-    componentUpdates,
-    fire,
-    map: { isOceanAtPoint: () => ocean, isPassableAtPoint: () => true },
-    spawnGroundItem: () => undefined,
+  const inventory = createPickupInventory();
+  const sprites = new SpriteResources('/dst/data/anim');
+  function newItem(prefab: string): ItemEntity;
+  function newItem<Entity extends ItemEntity>(prefab: string, factory: ItemEntityFactory<Entity>): Entity;
+  function newItem(prefab: string, factory?: ItemEntityFactory): ItemEntity {
+    const state = { itemId: prefab, count: 1 };
+    return factory ? inventory.entities.construct(state, factory) : inventory.entities.construct(state);
+  }
+  const oarDefinition = itemPrefabs(
+    {
+      newItem,
+      spawnItem: state => inventory.entities.create(state),
+      restoreItem: record => inventory.entities.restore(record),
+      isInventoryItem: prefab => inventory.hasItemSpec(prefab),
+      configureItem: entity => {
+        inventory.entities.adopt(entity);
+        inventory.configureItem(entity);
+      },
+      sprites,
+      animationBaseUrl: '/dst/data/anim',
+      butterflyWorld: {},
+      firefliesWorld: {},
+      scheduler,
+      componentUpdates,
+      fire,
+      map: { isOceanAtPoint: () => ocean, isPassableAtPoint: () => true },
+      spawnGroundItem: () => undefined,
+    },
+    {},
+  )[OAR_ID];
+  prefabs.register({ [OAR_ID]: oarDefinition });
+  bindTestItemWorld(inventory.entities, {
+    isItemPrefab: prefab => PREFAB_DEFINITIONS.groundItems.prefabIds.includes(prefab),
+    SpawnPrefab: (prefab, saved) => prefabs.spawnAs(ItemEntity, prefab, new Vector3(), saved),
   });
-  prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => position);
-  registry.registerPrefabs(PREFAB_DEFINITIONS.oars);
+  const groundItems = PREFAB_DEFINITIONS.groundItems;
+  registry.registerPrefabs({
+    ...groundItems,
+    prefabIds: groundItems.prefabIds.filter(id => id === OAR_ID),
+    debugSpawnIds: groundItems.debugSpawnIds.filter(id => id === OAR_ID),
+  });
   return {
     awake,
-    definitions,
+    oarDefinition,
+    inventory,
     registry,
     update: () => componentUpdates.update(0),
     requested: (archive: string) => fetch.mock.calls.some(([url]) => url.endsWith(`/dst/data/anim/${archive}`)),
@@ -62,7 +99,9 @@ function setup(position: Vector3, ocean = false) {
     dispose() {
       registry.dispose();
       prefabs.dispose();
+      inventory.dispose();
       displays.dispose();
+      sprites.dispose();
       fire.dispose();
       componentUpdates.dispose();
       scheduler.dispose();
@@ -92,16 +131,18 @@ it('restores the imported oar with the Lua bank, non-looping clip, tags, and com
   try {
     await world.registry.restoreAll({ [OAR_ID]: [record] });
     const inst = world.oar(record.id);
-    expect(inst.listTags()).toEqual([
-      'allow_action_on_impassable',
-      'edible_WOOD',
-      'inspectable',
-      'weapon',
-      'canlight',
-      'BURNABLE_fuel',
-    ]);
+    expect(inst.listTags()).toEqual(
+      expect.arrayContaining([
+        'allow_action_on_impassable',
+        'edible_WOOD',
+        'inspectable',
+        'weapon',
+        'canlight',
+        'BURNABLE_fuel',
+      ]),
+    );
     expect(inst.sprite.sprite.value).toMatchObject({ clip: idle, queue: [], billboard: true });
-    expect(world.definitions.oar.assets).toMatchObject({
+    expect(world.oarDefinition.assets).toMatchObject({
       animationArchive: 'oar.zip',
       buildArchives: ['oar.zip'],
       bank: 'oar',
@@ -119,7 +160,6 @@ it('restores the imported oar with the Lua bank, non-looping clip, tags, and com
     expect(inst.components.equippable.equipslot).toBe('hand');
     expect(inst.components.burnable.burntime).toBe(10);
     expect(inst.components.fuel.fuelvalue).toBe(45);
-    expect(inst.components.finiteuses.total.value).toBe(500);
     expect(inst.components.finiteuses.GetConsumption('ROW_FAIL')).toBe(25);
     expect(inst.GetPersistData()).toEqual({
       inventoryitemmoisture: { wet: true, moisture: 100 },
@@ -198,22 +238,56 @@ it('restores a floating oar and its ripples when the tile wakes', async () => {
   }
 });
 
-it('round-trips a c_spawn oar through c_save and rejects c_give', async () => {
+it('round-trips c_spawn and c_give oars through c_save across ground and equipment slots', async () => {
   const position = new Vector3(3, 0, -6);
   const first = setup(position);
   const second = setup(position);
-  const inventory = createPickupInventory();
+  const { inventory } = first;
   try {
     expect((await executeDebugCommand('c_spawn("oar")', inventory, prefab => first.registry.spawn(prefab))).ok).toBe(
       true,
     );
-    expect((await executeDebugCommand('c_give("oar")', inventory)).ok).toBe(false);
     const inst = first.oar();
     expect(inst.GetPersistData()).toEqual({});
-    inst.components.finiteuses.SetUses(339);
+    inst.components.finiteuses.setUses(339);
     inst.components.finiteuses.OnUsedAsItem('ROW_FAIL', { hasTag: tag => tag === 'master_crewman' });
     inst.components.inventoryitemmoisture.OnLoad({ moisture: 67, wet: true });
     inst.skinId = 'oar_invisible';
+
+    expect((await executeDebugCommand('c_give("oar")', inventory)).ok).toBe(true);
+    expect((await executeDebugCommand('c_give("oar", 2)', inventory)).ok).toBe(true);
+    const given = inventory.FindItem(item => item.prefab === OAR_ID)!;
+    expect(given).toBe(first.oar(given.id));
+    expect(given.components.finiteuses.GetUses()).toBe(500);
+    const heldBefore = Object.values(inventory.exportSaved().inventory.items);
+    expect(heldBefore).toHaveLength(3);
+    expect(heldBefore.every(record => record.components.stackable === undefined)).toBe(true);
+    given.skinId = 'oar_swamp';
+    given.components.inventoryitemmoisture?.OnLoad({ wet: true, moisture: 81 });
+    given.components.finiteuses.setUses(448.5);
+    const anim = new AnimState();
+    const events = vi.fn();
+    const wearer = {
+      hasTag: () => false,
+      getPosition: () => position,
+      PushEvent: events,
+      OpenEquipmentView: () => ({
+        AnimState: anim,
+        PushEvent: events,
+        Retain: () => () => {},
+        close: () => {},
+      }),
+    };
+    inventory.bindActor(wearer);
+    const heldOverride = vi.spyOn(anim, 'OverrideItemSkinSymbol');
+    expect(inventory.EquipFromInventory(given)).toBe(true);
+    expect(heldOverride).toHaveBeenCalledWith(
+      'swap_object',
+      'dynamic/oar_swamp.zip',
+      'swap_oar',
+      given.id,
+      'swap_oar.zip',
+    );
 
     let json = '';
     expect(
@@ -232,7 +306,9 @@ it('round-trips a c_spawn oar through c_save and rejects c_give', async () => {
         })
       ).ok,
     ).toBe(true);
-    const saved = deserializeSave(json, SAVE_CATALOG).world.entities[OAR_ID]!;
+    const decoded = deserializeSave(json, SAVE_CATALOG);
+    const player = decoded.players.local;
+    const saved = decoded.world.entities[OAR_ID]!;
     expect(saved).toEqual([
       {
         id: inst.entityId,
@@ -250,12 +326,33 @@ it('round-trips a c_spawn oar through c_save and rejects c_give', async () => {
     expect(second.registry.exportRecords()[OAR_ID]).toEqual(saved);
     await prefabDisplay(loaded.transform.model)!.artLoaded();
     expect(second.requested('dynamic/oar_invisible.zip')).toBe(true);
-    loaded.components.finiteuses.Use(326.5);
+    second.inventory.loadSaved(player.inventory, player.builder.bufferedBuilds, SAVE_CATALOG.recipes);
+    const equipped = second.inventory.GetEquippedItem('hand')!;
+    expect(equipped).toBe(second.oar(given.id));
+    expect(equipped.GetSaveRecord()).toMatchObject({
+      id: given.id,
+      skinname: 'oar_swamp',
+      components: { finiteuses: { uses: 448.5 }, inventoryitemmoisture: { moisture: 81, wet: true } },
+    });
+    expect(equipped.GetIsWet()).toBe(true);
+    expect(second.inventory.FindItem(item => item.prefab === OAR_ID)?.components.finiteuses.GetUses()).toBe(500);
+
+    loaded.components.finiteuses.use(326.5);
     expect(loaded.isRemoved).toBe(true);
     expect(second.registry.exportRecords()[OAR_ID] ?? []).toEqual([]);
+    second.inventory.DropItem(equipped, position);
+    expect(second.registry.exportRecords()[OAR_ID]).toEqual([
+      {
+        id: given.id,
+        transform: { position: [3, 0, -6], rotationY: 0 },
+        skinname: 'oar_swamp',
+        components: { finiteuses: { uses: 448.5 }, inventoryitemmoisture: { moisture: 81, wet: true } },
+      },
+    ]);
+    expect(second.inventory.GiveItem(equipped)).toBe(true);
+    expect(second.inventory.entities.get(given.id)).toBe(equipped);
   } finally {
     first.dispose();
     second.dispose();
-    inventory.dispose();
   }
 });

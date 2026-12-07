@@ -6,9 +6,24 @@ export interface InventoryItemMoistureSave {
 /** inventoryitemmoisture.lua's stored state. */
 export class InventoryItemMoisture {
   moisture = 0;
-  iswet = false;
+  private wet = false;
+  private readonly wetness?: { GetIsWet(): boolean; setWet(wet: boolean): boolean };
 
-  constructor(_inst: object) {}
+  constructor(_inst: object, wetness?: { GetIsWet(): boolean; setWet(wet: boolean): boolean }) {
+    this.wetness = wetness;
+  }
+
+  get iswet(): boolean {
+    return this.wetness?.GetIsWet() ?? this.wet;
+  }
+
+  set iswet(wet: boolean) {
+    if (this.wetness) {
+      this.wetness.setWet(wet);
+    } else {
+      this.wet = wet;
+    }
+  }
 
   MakeMoistureAtLeast(min: number): void {
     this.moisture = Math.max(this.moisture, min);

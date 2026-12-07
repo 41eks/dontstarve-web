@@ -1,3 +1,8 @@
+import {
+  modifiedUseConsumption,
+  type FiniteUsesDoer,
+  type FiniteUsesModifyConsumptionFn,
+} from '../../componets/src/finiteuses';
 import { Inspectable } from '../../componets/src/inspectable';
 import { addComponent } from '../../prefab/src/components';
 import type { ItemTileJson, InventoryItemSpec, InventoryStack, SlotAddress } from './types';
@@ -111,6 +116,7 @@ const USESDEPLETED: readonly string[] = Object.freeze(['usesdepleted']);
 /** finiteuses.lua: Use changes the component and invokes inst removal on depletion. */
 export class FiniteUsesComponent implements DerivedTags {
   private onFinished?: (inst: ItemEntity) => boolean;
+  private modifyConsumption?: FiniteUsesModifyConsumptionFn;
   private readonly consumption = new Map<string, number>();
   private readonly state;
   private readonly maximumState = createSignal<number | undefined>(undefined);
@@ -211,6 +217,18 @@ export class FiniteUsesComponent implements DerivedTags {
     }
     this.consumption.set(action, amount);
   }
+  GetConsumption(action: string): number | undefined {
+    return this.consumption.get(action);
+  }
+  SetModifyUseConsumption(fn: FiniteUsesModifyConsumptionFn): void {
+    this.modifyConsumption = fn;
+  }
+  OnUsedAsItem(action: string, doer?: FiniteUsesDoer, target?: unknown): void {
+    const uses = this.GetConsumption(action);
+    if (uses !== undefined) {
+      this.use(modifiedUseConsumption(uses, action, doer, target, this.entity, this.modifyConsumption));
+    }
+  }
   setOnFinished(fn: (inst: ItemEntity) => boolean): void {
     this.onFinished = fn;
   }
@@ -222,6 +240,7 @@ export class FiniteUsesComponent implements DerivedTags {
     this.derivedTags.dispose();
     this.consumption.clear();
     this.onFinished = undefined;
+    this.modifyConsumption = undefined;
   }
 }
 
@@ -293,6 +312,7 @@ export interface ItemComponents {
   inspectable?: import('../../componets/src/inspectable').Inspectable;
   floater?: import('../../componets/src/floater').Floater;
   furnituredecor?: import('../../componets/src/ruinsrelicSignatures').FurnitureDecor;
+  oar?: import('../../componets/src/oar').Oar;
   inventoryitemmoisture?: import('../../componets/src/ruinsrelicSignatures').InventoryItemMoisture;
 }
 

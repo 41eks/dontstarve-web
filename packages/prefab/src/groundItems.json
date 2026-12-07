@@ -5838,6 +5838,28 @@
         "scale": 1.0
       }
     },
+    "oar": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/oar.lua",
+      "name": "桨",
+      "icon": "oar.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "oar.zip",
+      "buildArchives": [
+        "oar.zip"
+      ],
+      "bank": "oar",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "oar_invisible": "dynamic/oar_invisible.zip",
+        "oar_swamp": "dynamic/oar_swamp.zip"
+      },
+      "floater": {
+        "size": "small",
+        "scale": 0.68
+      }
+    },
     "axe": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/axe.lua",
       "name": "斧头",
@@ -10429,31 +10451,6 @@
         "scale": 1.0
       }
     },
-    "oar": {
-      "source": "databundles/scripts_unpacked/scripts/prefabs/oar.lua",
-      "name": "桨",
-      "icon": "oar.tex",
-      "atlas": "images/inventoryimages2.xml",
-      "animationArchive": "oar.zip",
-      "buildArchives": [
-        "oar.zip"
-      ],
-      "bank": "oar",
-      "animation": "idle",
-      "loop": false,
-      "symbolOverrides": {},
-      "skinArchives": {
-        "oar_invisible": "dynamic/oar_invisible.zip",
-        "oar_swamp": "dynamic/oar_swamp.zip"
-      },
-      "tags": [
-        "allow_action_on_impassable"
-      ],
-      "floater": {
-        "size": "small",
-        "scale": 0.68
-      }
-    },
     "oar_driftwood": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/oar.lua",
       "name": "浮木桨",
@@ -12533,6 +12530,18 @@
       "itemId": "nightsword",
       "name": "诅咒之剑",
       "icon": "nightsword_wizard.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "oar_invisible": {
+      "itemId": "oar",
+      "name": "拟真桨",
+      "icon": "oar_invisible.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "oar_swamp": {
+      "itemId": "oar",
+      "name": "鱼桨",
+      "icon": "oar_swamp.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "orangestaff_ancient": {

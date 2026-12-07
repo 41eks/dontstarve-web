@@ -39,6 +39,7 @@ const profile = {
   ],
   typeImports: [
     ['OarInstance', '../oar'],
+    ['ItemEntity', '@dontstarve-web/inventory'],
     ['EquipmentOwner', '@dontstarve-web/signals'],
     ['FiniteUsesDoer', '../../../componets/src/finiteuses'],
     ['FiniteUsesInst', '../../../componets/src/finiteuses'],
@@ -93,6 +94,9 @@ function config(snapshot) {
   );
   const maxUses = args(master, 'components.finiteuses', 'SetMaxUses')[0];
   const initialUses = args(master, 'components.finiteuses', 'SetUses')[0];
+  if (initialUses !== maxUses) {
+    throw new Error('Expected a new wooden oar to start at full durability');
+  }
   const consumption = Object.fromEntries(
     ops(master, 'components.finiteuses', 'SetConsumption').map(({ args: [action, uses] }) => {
       if (action?.kind !== 'symbol' || !action.name.startsWith('ACTIONS.')) {
@@ -160,7 +164,7 @@ function config(snapshot) {
 function signatures(snapshot) {
   return emitPrefabSignatures([snapshot], {
     registrations: [
-      { target: 'components.finiteuses', name: 'SetOnFinished', parameters: ['OarInstance'], returnType: 'void' },
+      { target: 'components.finiteuses', name: 'SetOnFinished', parameters: ['ItemEntity'], returnType: 'boolean' },
       {
         target: 'components.finiteuses',
         name: 'SetModifyUseConsumption',
@@ -176,10 +180,10 @@ function signatures(snapshot) {
         returnType: 'OarInstance',
       },
       onequip: {
-        parameters: ['OarInstance', 'EquipmentOwner', 'string', 'string | undefined'],
+        parameters: ['ItemEntity', 'EquipmentOwner', 'string', 'string | undefined'],
         returnType: 'void',
       },
-      onunequip: { parameters: ['OarInstance', 'EquipmentOwner'], returnType: 'void' },
+      onunequip: { parameters: ['ItemEntity', 'EquipmentOwner'], returnType: 'void' },
     },
   });
 }
@@ -190,5 +194,19 @@ export default {
   config,
   signatures,
   catalogSection: 'equipment',
-  catalog: config => ({ oar: { skinArchives: config.skins, maxUses: config.finiteUses.maxUses } }),
+  catalog: config => ({
+    oar: {
+      skinArchives: config.skins,
+      maxUses: config.finiteUses.maxUses,
+      ground: {
+        animationArchive: config.archive,
+        buildArchives: [config.archive],
+        bank: config.bank,
+        animation: config.clips[config.idle].name,
+        loop: config.loop,
+        tags: config.tags,
+        floater: { size: config.floater.size, scale: config.floater.scale },
+      },
+    },
+  }),
 };
