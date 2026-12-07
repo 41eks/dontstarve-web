@@ -35,7 +35,12 @@ export function MakeHauntableLaunchAndDropFirstItem(inst: ItemEntity, scheduler:
 
 /** standardcomponents.lua MakeHauntableLaunch. */
 export function MakeHauntableLaunch(
-  inst: ItemEntity,
+  inst: PrefabInstance & {
+    components: {
+      inventoryitem: { readonly isLanded: boolean; SetLanded(landed: boolean, poll: boolean): void };
+      inventoryphysics?: Pick<import('../../componets/src/inventoryphysics').InventoryPhysics, 'Launch'>;
+    };
+  },
   scheduler: GameTimeScheduler,
   { cooldown, chance, speed, value }: { cooldown: number; chance: number; speed: number; value: number },
 ): void {

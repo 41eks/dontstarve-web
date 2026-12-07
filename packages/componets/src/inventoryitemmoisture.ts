@@ -10,6 +10,11 @@ export class InventoryItemMoisture {
 
   constructor(_inst: object) {}
 
+  MakeMoistureAtLeast(min: number): void {
+    this.moisture = Math.max(this.moisture, min);
+    this.iswet ||= min > 15; // TUNING.MOISTURE_DRY_THRESHOLD
+  }
+
   OnSave(): InventoryItemMoistureSave {
     return {
       ...(this.moisture > 0 ? { moisture: this.moisture } : {}),

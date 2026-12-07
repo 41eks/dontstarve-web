@@ -131,7 +131,13 @@ export function registerScenePrefabs(
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
   const bernieWorld = createBernieWorld(target, services);
   const farmMap = prepareFarmMap(target, services, retain);
-  registerItems(target, services, { moleWorld, lightflierWorld, bernieWorld }, farmMap, reskinEffects);
+  const itemWorld = registerItems(
+    target,
+    services,
+    { moleWorld, lightflierWorld, bernieWorld },
+    farmMap,
+    reskinEffects,
+  );
   registerStaffLights(target, services);
   registerStaffCastingLights(target, services);
   registerBulbPlants(target, services);
@@ -240,8 +246,13 @@ export function registerScenePrefabs(
   });
   registerPrefabFamily(target, seastackRegistration, { scheduler: services.worldState.scheduler });
   registerPrefabFamily(target, oarRegistration, {
-    scheduler: services.worldState.scheduler,
+    scheduler: itemWorld.scheduler,
+    componentUpdates: itemWorld.componentUpdates,
+    fire: services.prefabFire,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
+    map: itemWorld.map,
+    fx: services.worldFx,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerPrefabFamily(target, wasphiveRegistration, {
     scheduler: services.worldState.scheduler,

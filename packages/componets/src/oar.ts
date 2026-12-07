@@ -1,4 +1,10 @@
-/** Construction signature of components/oar.lua. Row and RowFail are outside the world prefab port. */
+/** The force and maximum speed configured by components/oar.lua's owning prefab. */
 export class Oar {
-  constructor(_inst: object) {}
+  force: number;
+  max_velocity: number;
+
+  constructor(_inst: object, force: number, maxVelocity: number) {
+    this.force = force;
+    this.max_velocity = maxVelocity;
+  }
 }

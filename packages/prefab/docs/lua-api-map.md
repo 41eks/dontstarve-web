@@ -120,6 +120,8 @@
 | `trader.acceptnontradable = true`（`alltrader`） | `trader.acceptsNonTradable = true` | `sewing_mannequin.ts`、`sculptingtable.ts` | 拿着任意物品左键点 `alltrader` 由 `USEITEM.inventoryitem` 给出 `GIVE`；`deleteitemonaccept = false` 时 `AcceptGift` 先 `inventory:GiveItem`（满了就掉在地上）再调用 `onaccept` |
 | `talker.fontsize`／`font`／`colour`／`offset` | `Talker` 同名字段 | `sewing_mannequin.ts` | 只保存配置，头顶文字的样式还没用它们 |
 | `inst.components.workable.workleft = n`（直接写字段） | `workable.WriteWorkLeft(n)` | `moon_fissure.ts` | 不钳制、不改 `workable` 开关；`SetWorkLeft` 至少为 1 |
+| 世界实体的 `finiteuses:SetModifyUseConsumption(fn)`、`OnUsedAsItem(action, doer, target)` | `FiniteUses` 同名方法，动作键用 TS 字符串；成功使用后先应用效率倍率，再调用 prefab 注册的倍率回调 | `oar.ts` | 木桨的划船入口尚未接入，组件可结算三种动作的耐久 |
+| `inventoryitem:MakeMoistureAtLeast(min)` | `InventoryItem.MakeMoistureAtLeast(min)` 调实体的同名接口；木桨把它转发给 `InventoryItemMoisture` | `oar.ts`、`floater.ts` | 海面着水走常规落地事件。湿度与湿润状态由组件存档 |
 | `workable:Destroy(destroyer)` | `workable.Destroy(destroyer)` | `nightmaregrowth.ts` | 以剩余的全部工作量调用 `WorkedBy` |
 | `lootdropper:SetLootSetupFn(fn)` | `lootdropper.SetLootSetupFn(fn)` | `support_pillar.ts` | 每次生成掉落前调用，通常在里面 `SetLoot` |
 | `constructionsite:RemoveMaterial`、`DropAllMaterials` | `constructionsite.RemoveMaterial(prefab, num)`、`DropAllMaterials(drop)` | `support_pillar.ts` | 由 prefab 传入的 `drop` 生成掉落物 |

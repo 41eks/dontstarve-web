@@ -11,15 +11,17 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { OAR_ID, OarInstance, oarPrefabs } from '../src/oar';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
+import { FireFxHost } from '../src/treeFire';
 
 const idle = { name: 'idle', loop: false };
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
-function setup(position: Vector3) {
+function setup(position: Vector3, ocean = false) {
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
@@ -28,11 +30,19 @@ function setup(position: Vector3) {
   const tile = new TileTracker(() => position).tile.value;
   const displays = new PrefabDisplayGroup(new Scene());
   const scheduler = new GameTimeScheduler();
+  const componentUpdates = new ComponentUpdates();
+  const fire = FireFxHost.create('/dst/data/anim', componentUpdates);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
     scheduler,
   });
-  const definitions = oarPrefabs({ scheduler });
+  const definitions = oarPrefabs({
+    scheduler,
+    componentUpdates,
+    fire,
+    map: { isOceanAtPoint: () => ocean, isPassableAtPoint: () => true },
+    spawnGroundItem: () => undefined,
+  });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.oars);
@@ -40,6 +50,7 @@ function setup(position: Vector3) {
     awake,
     definitions,
     registry,
+    update: () => componentUpdates.update(0),
     requested: (archive: string) => fetch.mock.calls.some(([url]) => url.endsWith(`/dst/data/anim/${archive}`)),
     oar(id?: string): OarInstance {
       const inst = id === undefined ? [...prefabs.instances(OAR_ID)][0] : prefabs.get(id);
@@ -52,6 +63,8 @@ function setup(position: Vector3) {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
+      fire.dispose();
+      componentUpdates.dispose();
       scheduler.dispose();
     },
   };
@@ -96,6 +109,13 @@ it('restores the imported oar with the Lua bank, non-looping clip, tags, and com
     expect(inst.components.floater).toMatchObject({ size: 'small', xscale: 0.68, do_bank_swap: false });
     expect(inst.components.edible).toMatchObject({ foodtype: 'WOOD', healthvalue: 0, hungervalue: 0 });
     expect(inst.components.weapon).toMatchObject({ damage: 17, attackwear: 25 });
+    expect(inst.components.oar).toMatchObject({ force: 0.3, max_velocity: 2 });
+    expect(inst.components.propagator.flashpoint).toBeGreaterThanOrEqual(5);
+    expect(inst.components.propagator.flashpoint).toBeLessThanOrEqual(10);
+    expect(inst.components.propagator.propagaterange).toBeGreaterThanOrEqual(3);
+    expect(inst.components.propagator.propagaterange).toBeLessThanOrEqual(5);
+    expect(inst.components.propagator.heatoutput).toBeGreaterThanOrEqual(3);
+    expect(inst.components.propagator.heatoutput).toBeLessThanOrEqual(5);
     expect(inst.components.equippable.equipslot).toBe('hand');
     expect(inst.components.burnable.burntime).toBe(10);
     expect(inst.components.fuel.fuelvalue).toBe(45);
@@ -112,9 +132,9 @@ it('restores the imported oar with the Lua bank, non-looping clip, tags, and com
   }
 });
 
-it('restores the declared clip and skin when the oar tile wakes', async () => {
+it('restores a floating oar and its ripples when the tile wakes', async () => {
   const position = new Vector3(3, 0, -6);
-  const world = setup(position);
+  const world = setup(position, true);
   try {
     const record: EntitySaveRecord = {
       id: 'sleeping-oar',
@@ -125,15 +145,41 @@ it('restores the declared clip and skin when the oar tile wakes', async () => {
     await world.registry.restoreAll({ [OAR_ID]: [record] });
     const inst = world.oar(record.id);
     const display = prefabDisplay(inst.transform.model)!;
+    world.update();
     const before = inst.sprite.sprite.value;
+    const effects = [...inst.sprite.fx.value].map(([id, fx]) => {
+      if (!fx.display) {
+        throw new Error(`Expected a display for ${id}`);
+      }
+      return { id, display: fx.display, sprite: fx.sprite, sortLayer: fx.sortLayer };
+    });
+    expect(effects.map(({ id, sortLayer, sprite }) => [id, sortLayer, sprite.sprite.value.clip])).toMatchObject([
+      ['float_fx_front', 2, { name: 'idle_front_small', loop: true }],
+      ['float_fx_back', 0, { name: 'idle_back_small', loop: true }],
+    ]);
+    const effectState = () => effects.map(({ sprite }) => [sprite.sprite.value.status, sprite.loaded]);
     await display.artLoaded();
+    await Promise.all(effects.map(({ display }) => display.artLoaded()));
+    expect(effectState()).toEqual([
+      ['active', true],
+      ['active', true],
+    ]);
     world.awake.set(false);
     await settle();
     expect(inst.status.value).toBe('asleep');
     expect(inst.sprite.loaded).toBe(false);
+    expect(effectState()).toEqual([
+      ['asleep', false],
+      ['asleep', false],
+    ]);
     world.awake.set(true);
     await settle();
     await display.artLoaded();
+    await Promise.all(effects.map(({ display }) => display.artLoaded()));
+    expect(effectState()).toEqual([
+      ['active', true],
+      ['active', true],
+    ]);
     expect(inst.sprite.loaded).toBe(true);
     expect(inst.sprite.sprite.value).toMatchObject({
       status: 'active',
@@ -143,7 +189,10 @@ it('restores the declared clip and skin when the oar tile wakes', async () => {
     });
     expect(world.requested('oar.zip')).toBe(true);
     expect(world.requested('dynamic/oar_swamp.zip')).toBe(true);
-    expect(world.registry.exportRecords()[OAR_ID]).toEqual([record]);
+    expect(world.requested('float_fx.zip')).toBe(true);
+    expect(world.registry.exportRecords()[OAR_ID]).toEqual([
+      { ...record, components: { ...record.components, inventoryitemmoisture: { moisture: 75, wet: true } } },
+    ]);
   } finally {
     world.dispose();
   }
@@ -161,7 +210,8 @@ it('round-trips a c_spawn oar through c_save and rejects c_give', async () => {
     expect((await executeDebugCommand('c_give("oar")', inventory)).ok).toBe(false);
     const inst = first.oar();
     expect(inst.GetPersistData()).toEqual({});
-    inst.components.finiteuses.SetUses(326.5);
+    inst.components.finiteuses.SetUses(339);
+    inst.components.finiteuses.OnUsedAsItem('ROW_FAIL', { hasTag: tag => tag === 'master_crewman' });
     inst.components.inventoryitemmoisture.OnLoad({ moisture: 67, wet: true });
     inst.skinId = 'oar_invisible';
 
@@ -200,6 +250,9 @@ it('round-trips a c_spawn oar through c_save and rejects c_give', async () => {
     expect(second.registry.exportRecords()[OAR_ID]).toEqual(saved);
     await prefabDisplay(loaded.transform.model)!.artLoaded();
     expect(second.requested('dynamic/oar_invisible.zip')).toBe(true);
+    loaded.components.finiteuses.Use(326.5);
+    expect(loaded.isRemoved).toBe(true);
+    expect(second.registry.exportRecords()[OAR_ID] ?? []).toEqual([]);
   } finally {
     first.dispose();
     second.dispose();
