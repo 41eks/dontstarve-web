@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { WalkablePlatform } from '../../componets/src/walkableplatform';
+import { DestroyEntity } from './destroyEntity';
 import type { EntityQuery, PrefabInstance } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
 
@@ -86,25 +87,38 @@ export function GetNearestPlatformInDirection(
 }
 
 /**
- * map.lua Map:IsPassableAtPoint without allow_water: the ground (`isGround`, Map:IsAboveGroundAtPoint or its visual
- * overhang), else whether the nearest registered platform's radius covers the point. Positions are world units.
+ * map.lua Map:IsPassableAtPointWithPlatformRadiusBias without allow_water: the ground (`isGround`: Map:IsAboveGroundAtPoint,
+ * with its visual overhang unless the caller ignores the land overhang), else whether the first registered platform
+ * found within MAX_WALKABLE_PLATFORM_RADIUS + `platform_radius_bias` (DST units) covers the point with its own
+ * platform_radius: the bias only widens or narrows the search, as in the source. Positions are world units.
  */
+export function IsPassableAtPointWithPlatformRadiusBias(
+  sim: EntityQuery,
+  isGround: (x: number, z: number) => boolean,
+  x: number,
+  z: number,
+  platform_radius_bias: number,
+): boolean {
+  if (isGround(x, z)) {
+    return true;
+  }
+  // Only the first platform found is tested, as in the source.
+  const v = platformsNear(sim, x, z, MAX_WALKABLE_PLATFORM_RADIUS + platform_radius_bias)[0];
+  if (v === undefined) {
+    return false;
+  }
+  const r = v.components.walkableplatform.platform_radius * WORLD_SCALE;
+  return (x - v.position.x) ** 2 + (z - v.position.z) ** 2 <= r * r;
+}
+
+/** map.lua Map:IsPassableAtPoint without allow_water: `isGround` is the ground with its visual overhang. */
 export function IsPassableAtPoint(
   sim: EntityQuery,
   isGround: (x: number, z: number) => boolean,
   x: number,
   z: number,
 ): boolean {
-  if (isGround(x, z)) {
-    return true;
-  }
-  // Only the first platform found is tested, as in the source.
-  const v = platformsNear(sim, x, z, MAX_WALKABLE_PLATFORM_RADIUS)[0];
-  if (v === undefined) {
-    return false;
-  }
-  const r = v.components.walkableplatform.platform_radius * WORLD_SCALE;
-  return (x - v.position.x) ** 2 + (z - v.position.z) ** 2 <= r * r;
+  return IsPassableAtPointWithPlatformRadiusBias(sim, isGround, x, z, 0);
 }
 
 /**
@@ -146,4 +160,45 @@ export function PlayerCollisionAllows(
     const r = playerCollisionRadius(v);
     return r !== undefined && inside(v, r);
   });
+}
+
+/** walkableplatform.lua IGNORE_WALKABLE_PLATFORM_TAGS_ON_REMOVE. */
+const IGNORE_WALKABLE_PLATFORM_TAGS_ON_REMOVE = [
+  'ignorewalkableplatforms',
+  'ignorewalkableplatformdrowning',
+  'activeprojectile',
+  'flying',
+  'FX',
+  'DECOR',
+  'INLIMBO',
+  'player',
+] as const;
+
+/**
+ * walkableplatform.lua DestroyObjectsOnPlatform, for the platform `inst`: every unparented entity within its radius
+ * (or a childdeployblocker) that cannot swim or drown falls into the water if it is an item, and is otherwise destroyed
+ * as the platform's DestroyEntity(v, inst, true, true).
+ */
+export function DestroyObjectsOnPlatform(inst: PlatformEntity, excluding?: ReadonlySet<PrefabInstance>): void {
+  const radius = inst.components.walkableplatform.platform_radius * WORLD_SCALE;
+  for (const v of inst.TheSim.FindEntities(inst.position, radius, undefined, IGNORE_WALKABLE_PLATFORM_TAGS_ON_REMOVE)) {
+    const components = v.components as PrefabInstance['components'] & {
+      readonly amphibiouscreature?: unknown;
+      readonly drownable?: unknown;
+      readonly inventoryitem?: { SetLanded(is_landed: boolean, should_poll_for_landing: boolean): void };
+    };
+    if (
+      v !== inst &&
+      (v.parent === undefined || v.hasTag('childdeployblocker')) &&
+      components.amphibiouscreature === undefined &&
+      components.drownable === undefined &&
+      !excluding?.has(v)
+    ) {
+      if (components.inventoryitem !== undefined) {
+        components.inventoryitem.SetLanded(false, true);
+      } else {
+        DestroyEntity(v, inst, true, true);
+      }
+    }
+  }
 }

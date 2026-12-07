@@ -1944,7 +1944,8 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
     if (!Number.isFinite(radius) || radius < 0) {
       throw new RangeError('Invalid entity query radius');
     }
-    if (!Number.isFinite(position.x) || !Number.isFinite(position.y) || !Number.isFinite(position.z)) {
+    // A world being disposed has nothing left to find: removal handlers (a sinking platform's) then touch no entity.
+    if (this.disposed || !Number.isFinite(position.x) || !Number.isFinite(position.y) || !Number.isFinite(position.z)) {
       return [];
     }
     const radiusSquared = radius * radius;
