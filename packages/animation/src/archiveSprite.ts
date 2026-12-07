@@ -443,8 +443,9 @@ function constructArchiveSprite(
   let activeBuilds = artSource ? [artSource.build, ...(artSource.fallbackBuilds ?? [])].map(own) : loadedBuilds();
   let skin: ArchiveSpriteSkin | undefined = own(options.skin ?? sharedSkin);
   const applyOpacity = (opacity: number) => {
+    // The material stays transparent at full opacity: an opaque one joins three's opaque list, which draws before
+    // every transparent mesh, so the turf and ocean drawn after it would cover the sprite.
     for (const material of ownedMaterials) {
-      material.transparent = opacity < 1;
       material.opacity = opacity;
       material.needsUpdate = true;
     }

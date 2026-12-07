@@ -84,6 +84,8 @@ it('shares later-selected clips without prefab clip lists while keeping opacity 
     expect(mesh(first).geometry).toBe(mesh(second).geometry);
     first.setOpacity(1);
     expect(mesh(first).material[0].opacity).toBe(1);
+    // Still drawn among the transparent ground and sprites, in their order, not before them all.
+    expect(mesh(first).material[0].transparent).toBe(true);
     expect(mesh(second).material[0].opacity).toBe(0.8);
     const doneFirst = vi.fn(),
       doneSecond = vi.fn();
