@@ -95,15 +95,13 @@ export const launchHaunt = master => ({
   value: master.tuning.HAUNT_TINY,
 });
 
-function floatingClips(archive, bank, plays, facings) {
+function findClips(archive, bank, plays, facings) {
   const catalog = clipCatalog({ plays, bankClips: bankClips(`anim/${archive}`, bank), facings });
   if (Object.keys(catalog.clipsNotInBank).length || catalog.dynamicClips.length) {
     throw new Error(`Missing clips in ${archive} bank ${bank}`);
   }
   return catalog.clips;
 }
-
-const play = (op, clip) => ({ clip, ...op.source, within: op.name });
 
 /** The floating art: the floating_items bank swap, its frame and symbol, and both ripple effects. */
 export function floatingConfig(recording, floater) {
@@ -112,19 +110,20 @@ export function floatingConfig(recording, floater) {
   if (frame !== Math.abs(floater.bankSwap.floatIndex)) {
     throw new Error('Unexpected item float frame');
   }
+  const play = (op, clip) => ({ clip, ...op.source, within: op.name });
   const archive = 'floating_items.zip';
   const bankChange = ops(recording, 'AnimState', 'SetBankAndPlayAnimation')[0];
-  const clips = floatingClips(archive, bank, [play(bankChange, clip)], facings(recording));
+  const clips = findClips(archive, bank, [play(bankChange, clip)], facings(recording));
   const [symbol, , source, , fallback] = args(recording, 'AnimState', 'OverrideItemSkinSymbol');
   if (source !== floater.bankSwap.symbol || fallback !== floater.bankSwap.build) {
     throw new Error('Floating and held swap builds differ');
   }
 
-  return { archive, bank, clip, symbol, clips, effects: floatEffects(recording) };
+  return { archive, bank, clip, symbol, clips, effects: floatingEffects(recording) };
 }
 
-/** The two parented ripples declared by the source floater, with or without a bank swap. */
-export function floatEffects(recording) {
+/** The two ripples attached to the item by Floater:OnLandedClient, with or without a bank swap. */
+export function floatingEffects(recording) {
   const effects = recording.operations
     .filter(op => op.target === 'global' && op.name === 'SpawnPrefab')
     .map(op => {
@@ -146,10 +145,10 @@ export function floatEffects(recording) {
         tags: firstArgs(calls('inst', 'AddTag')),
         tint: calls('AnimState', 'SetOceanBlendParams')[0].args[0],
         sortLayer: calls('AnimState', 'SetLayer').length ? 0 : 2,
-        clips: floatingClips(
+        clips: findClips(
           archive,
           bank,
-          plays.map(op => play(op, op.args[0])),
+          plays.map(op => ({ clip: op.args[0], ...op.source, within: op.name })),
           facings(recording, entity),
         ),
       };

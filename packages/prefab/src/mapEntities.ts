@@ -1,5 +1,6 @@
 import type { EntityQuery, PrefabInstance } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
+import { IsPassableAtPointWithPlatformRadiusBias } from './walkablePlatformMap';
 import type { TurfMap } from './turfMap';
 import type { ReadonlyVector3 } from './transform';
 
@@ -57,14 +58,29 @@ export function IsGroundTargetBlocked(ents: EntityQuery, pt: ReadonlyVector3, ra
   return false;
 }
 
-/** Map:CanDeployRecipeAtPoint for the ported land recipes. Recipe min_spacing is in DST units. */
+/** TUNING.BOAT.NO_BUILD_BORDER_RADIUS, in DST units: the boat search is narrowed, keeping builds off the rim. */
+const BOAT_NO_BUILD_BORDER_RADIUS = -0.2;
+
+/**
+ * Map:CanDeployRecipeAtPoint for the ported BUILDMODE.LAND recipes (no testfn or overridecandeployrecipeatpointfn):
+ * a land tile, the land overhang excluded, or a walkable platform such as a boat; then IsDeployPointClear, which
+ * ignores the platform itself. Recipe min_spacing is in DST units.
+ */
 export function CanDeployRecipeAtPoint(
   ents: EntityQuery,
-  turf: Pick<TurfMap, 'isPassableAtPoint'>,
+  turf: Pick<TurfMap, 'isLandTileAtPoint'>,
   point: ReadonlyVector3,
   minSpacing = 3.2,
 ): boolean {
-  return turf.isPassableAtPoint(point) && IsDeployPointClear(ents, point, undefined, minSpacing * WORLD_SCALE);
+  return (
+    IsPassableAtPointWithPlatformRadiusBias(
+      ents,
+      (x, z) => turf.isLandTileAtPoint({ x, z }),
+      point.x,
+      point.z,
+      BOAT_NO_BUILD_BORDER_RADIUS,
+    ) && IsDeployPointClear(ents, point, undefined, minSpacing * WORLD_SCALE)
+  );
 }
 
 export type NearOther = (other: PrefabInstance, pt: ReadonlyVector3, minSpacing: number) => boolean;

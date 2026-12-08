@@ -164,6 +164,13 @@ export class Health {
     }
   }
 
+  /** health.lua Kill: all the remaining health as an absorbed-free delta; maxdamagetakenperhit is not ported. */
+  Kill(): void {
+    if (this.currentState.value > 0) {
+      this.DoDelta(-this.currentState.value, undefined, undefined, undefined, undefined, true);
+    }
+  }
+
   /** Positive amounts heal; negative amounts damage after absorption. Returns the applied delta, as in Lua. */
   DoDelta(
     amount: number,

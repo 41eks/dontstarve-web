@@ -133,7 +133,7 @@ def nightlight_fuel(value, context):
 def oar_finite_uses(value, context):
     """finiteuses.lua OnSave and TUNING.BOAT.OARS.BASIC.USES."""
     state = table(value, context, 'finiteuses', ('uses',), ('uses',))
-    if not in_range(state['uses'], 0, 500):
+    if not in_range(state['uses'], 0, DEFINITIONS['equipment']['oar']['maxUses']):
         context.fail('finiteuses.uses', state['uses'])
     context.write('finiteuses', state)
 
@@ -654,7 +654,7 @@ ENTITIES = {
                    skins=building_skins()),
     # oar.lua has no prefab OnSave. InventoryItem enables moisture and FiniteUses saves remaining uses when worn.
     'oar': entity({'inventoryitemmoisture': inventory_item_moisture('source'), 'finiteuses': oar_finite_uses},
-                  skins=set(GROUND_ART['staticItems']['oar']['skinArchives'])),
+                  skins=set(DEFINITIONS['equipment']['oar']['skinArchives'])),
     # nightmarerock.lua has no OnSave; the refresh task derives activation from nearby players.
     'insanityrock': stateless(),
     # mast.lua onsave off any boat: rotation and is_sail_raised, plus upgradeable:OnSave's numupgrades / stage.

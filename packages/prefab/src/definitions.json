@@ -23,6 +23,29 @@
     }
   },
   "equipment": {
+    "oar": {
+      "skinArchives": {
+        "oar_invisible": "dynamic/oar_invisible.zip",
+        "oar_swamp": "dynamic/oar_swamp.zip"
+      },
+      "maxUses": 500,
+      "ground": {
+        "animationArchive": "oar.zip",
+        "buildArchives": [
+          "oar.zip"
+        ],
+        "bank": "oar",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "allow_action_on_impassable"
+        ],
+        "floater": {
+          "size": "small",
+          "scale": 0.68
+        }
+      }
+    },
     "multitool_axe_pickaxe": {
       "skinArchives": {
         "multitool_axe_pickaxe_pickaxeaxe": "dynamic/multitool_axe_pickaxe_pickaxeaxe.zip"

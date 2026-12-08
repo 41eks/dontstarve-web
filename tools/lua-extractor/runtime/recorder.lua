@@ -129,7 +129,7 @@ local component_methods = {
     colouradder = {},
     weapon = { "SetDamage", "SetOnAttack" },
     damagetypebonus = { "AddBonus" },
-    finiteuses = { "SetMaxUses", "SetUses", "SetOnFinished", "SetConsumption" },
+    finiteuses = { "SetMaxUses", "SetUses", "SetOnFinished", "SetConsumption", "SetModifyUseConsumption" },
     tool = { "SetAction", "EnableToughWork" },
     shadowlevel = { "SetDefaultLevel" },
     inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture" },
@@ -201,8 +201,8 @@ local component_methods = {
     boatphysics = { "SetHalting" },
     boatdrifter = {},
     walkingplank = {},
+    edible = {}, oar = {},
 }
-
 -- With scenario.taskHandles, DoTaskInTime and DoPeriodicTask return a handle whose Cancel is recorded. The other
 -- profiles' recordings keep the nil they were written with.
 local function task_handle(entity)

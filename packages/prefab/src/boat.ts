@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DestroyObjectsOnPlatform } from './walkablePlatformMap';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
@@ -264,7 +265,9 @@ function wood_fn(world: BoatWorld, sprites: SpriteResources, platforms: Walkable
   SetGroundLayering(inst, CONFIG);
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
 
-  const walkableplatform = addComponent(inst, 'walkableplatform', WalkablePlatform, platforms);
+  const walkableplatform = addComponent(inst, 'walkableplatform', WalkablePlatform, platforms, () =>
+    DestroyObjectsOnPlatform(inst),
+  );
   walkableplatform.platform_radius = CONFIG.radius;
   addComponent(inst, 'healthsyncer', HealthSyncer).max_health = CONFIG.maxHealth;
   addComponent(inst, 'waterphysics', WaterPhysics).restitution = 0.75;

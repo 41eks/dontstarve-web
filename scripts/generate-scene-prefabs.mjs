@@ -146,11 +146,6 @@ const steps = [
   ),
   family('seastack', 'seastackRegistration', '{ scheduler: services.worldState.scheduler }'),
   family(
-    'oar',
-    'oarRegistration',
-    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent }',
-  ),
-  family(
     'wasphive',
     'wasphiveRegistration',
     '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent }',

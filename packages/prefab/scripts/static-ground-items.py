@@ -66,7 +66,7 @@ def read_static_items(add, items, read):
     art('lavae_egg', 'lavae_egg', 'lavae_egg', 'idle', 'lavae_egg', scale=.75)
     art('tallbirdegg', 'egg', 'tallbird_egg', 'egg', 'tallbirdegg', tags=['cattoy', 'tallbirdegg', 'cookable'])
     art('messagebottle', 'bottle', 'bottle', 'idle', 'messagebottle', tags=['waterproofer', 'mapspotrevealer'])
-    for item in ['oar', 'oar_driftwood', 'malbatross_beak']:
+    for item in ['oar_driftwood', 'malbatross_beak']:
         art(item, item, item, 'idle', 'oar',
             tags=['allow_action_on_impassable'] + (['waterproofer'] if item == 'oar_driftwood' else []))
     for piece in ['bishophead', 'knighthead']:

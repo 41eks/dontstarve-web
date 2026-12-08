@@ -11,7 +11,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
-import { floatEffects, launchHaunt } from './held-item.mjs';
+import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
 const file = 'prefabs/fossil_piece.lua';
@@ -105,7 +105,7 @@ function config(snapshot) {
     tags: tags(client),
     pickupSound: written(client, 'inst', 'pickupsound'),
     floater: { size, verticalOffset, scale },
-    effects: floatEffects(floating),
+    effects: floatingEffects(floating),
     stackSize: written(master, 'components.stackable', 'maxsize'),
     haunt: launchHaunt(master),
     deploy: {

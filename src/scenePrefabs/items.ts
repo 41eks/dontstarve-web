@@ -23,6 +23,7 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'itemSprites'
   | 'prefabBaseUrl'
   | 'groundItems'
+  | 'prefabFire'
   | 'mapHalfSize'
   | 'turfMap'
   | 'isCave'
@@ -46,12 +47,8 @@ export function registerItems(
       .filter(([id]) => !Object.hasOwn(GROUND_ART_DEFINITIONS, id))
       .map(([id, spec]) => [id, { atlas: spec.atlas ?? 'images/inventoryimages.xml', image: spec.icon }]),
   );
-  registerPrefabFamily(
-    target,
-    ITEM_PREFAB_REGISTRATION,
-    createItemWorld(target, services, companions, farmMap, reskinEffects),
-    icons,
-  );
+  const world = createItemWorld(target, services, companions, farmMap, reskinEffects);
+  registerPrefabFamily(target, ITEM_PREFAB_REGISTRATION, world, icons);
 }
 
 /** TheWorld as the item prefabs reach it. */
@@ -65,6 +62,7 @@ function createItemWorld(
     itemSprites,
     prefabBaseUrl,
     groundItems,
+    prefabFire,
     mapHalfSize,
     turfMap,
     isCave,
@@ -95,6 +93,8 @@ function createItemWorld(
     animationBaseUrl: prefabBaseUrl,
     scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
+    fire: prefabFire,
+    getWatchWorldContent: worldState.getWatchWorldContent,
     map: {
       // map.lua IsPassableAtPointWithPlatformRadiusBias: land, the land's overhang, and the ocean when allowed.
       isPassableAtPoint: (point, allowWater) =>

@@ -32,6 +32,7 @@ import { lightbulbPrefabs } from './lightbulb';
 import { lightflierPrefabs } from './lightflier';
 import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
 import { multitoolAxePickaxePrefab } from './multitool_axe_pickaxe';
+import { OAR_ID, oarPrefab } from './oar';
 import { WATERINGCAN_ID, wateringcanPrefab } from './wateringcan';
 import { molePrefabs } from './mole';
 import { declareNightmareTimepieceSprite, NIGHTMARE_TIMEPIECE_ID } from './nightmare_timepiece';
@@ -74,7 +75,7 @@ export function itemPrefabs(
       BOAT_ITEM_ID,
     ]),
     boatItemPrefabs(world),
-    { [WATERINGCAN_ID]: wateringcanPrefab(world) },
+    { [WATERINGCAN_ID]: wateringcanPrefab(world), [OAR_ID]: oarPrefab(world) },
     wallItemPrefabs(world),
     {
       [HEATROCK_ID]: groundItemPrefab(HEATROCK_ID, world, {
@@ -150,6 +151,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'nightsword',
       GLASSCUTTER_CONFIG.prefab,
       WATERINGCAN_ID,
+      OAR_ID,
       MULTITOOL_AXE_PICKAXE_CONFIG.prefab,
       'dreadstone',
       'wagpunk_bits',

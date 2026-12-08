@@ -13,6 +13,32 @@ export interface FiniteUsesSaveData {
   uses: number;
 }
 
+export interface FiniteUsesDoer {
+  hasTag(tag: string): boolean;
+  readonly isRemoved?: boolean;
+  readonly components?: { efficientuser?: { GetMultiplier(action: string): number | undefined } };
+}
+
+export type FiniteUsesModifyConsumptionFn = LuaFn<
+  [uses: number, action: string, doer: FiniteUsesDoer | undefined, target: unknown, item: FiniteUsesInst],
+  number
+>;
+
+/** finiteuses.lua OnUsedAsItem applies the doer's efficiency before the prefab's modifier. */
+export function modifiedUseConsumption(
+  uses: number,
+  action: string,
+  doer: FiniteUsesDoer | undefined,
+  target: unknown,
+  item: FiniteUsesInst,
+  modifier?: FiniteUsesModifyConsumptionFn,
+): number {
+  if (doer && !doer.isRemoved) {
+    uses *= doer.components?.efficientuser?.GetMultiplier(action) ?? 1;
+  }
+  return modifier?.(uses, action, doer, target, item) ?? uses;
+}
+
 export type FiniteUsesOnFinishedFn = LuaFn<[inst: FiniteUsesInst]>;
 
 /** components/finiteuses.lua for world entities: the remaining uses are a private signal with a read-only view. */
@@ -29,6 +55,7 @@ export class FiniteUses implements DerivedTags {
   /** Keep the existing default for callers that always save uses. */
   private doesnotstartfull = true;
   private onfinished?: FiniteUsesOnFinishedFn;
+  private modifyuseconsumption?: FiniteUsesModifyConsumptionFn;
   private readonly inst: FiniteUsesInst;
 
   constructor(inst: FiniteUsesInst) {
@@ -58,6 +85,18 @@ export class FiniteUses implements DerivedTags {
   GetConsumption(action: string): number | undefined {
     return this.consumption.get(action);
   }
+  SetModifyUseConsumption(fn: FiniteUsesModifyConsumptionFn): void {
+    this.modifyuseconsumption = fn;
+  }
+
+  /** BufferedAction's successful use of the item applies the doer's efficiency before the prefab modifier. */
+  OnUsedAsItem(action: string, doer?: FiniteUsesDoer, target?: unknown): void {
+    const uses = this.GetConsumption(action);
+    if (uses !== undefined) {
+      this.Use(modifiedUseConsumption(uses, action, doer, target, this.inst, this.modifyuseconsumption));
+    }
+  }
+
   GetUses(): number {
     return this.currentState.value;
   }
@@ -87,6 +126,15 @@ export class FiniteUses implements DerivedTags {
     this.SetUses(this.currentState.value - amount);
   }
 
+  /** The weapon's durability adapter reports whether a use was available. */
+  use(amount: number): boolean {
+    if (this.GetUses() <= 0) {
+      return false;
+    }
+    this.Use(amount);
+    return true;
+  }
+
   OnSave(): FiniteUsesSaveData | undefined {
     const uses = this.currentState.value;
     return this.doesnotstartfull || uses !== this.totalState.value ? { uses } : undefined;
@@ -110,5 +158,6 @@ export class FiniteUses implements DerivedTags {
     this.tags.dispose();
     this.percent.dispose();
     this.onfinished = undefined;
+    this.modifyuseconsumption = undefined;
   }
 }
