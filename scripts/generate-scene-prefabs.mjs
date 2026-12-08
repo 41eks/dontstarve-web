@@ -27,11 +27,12 @@ const steps = [
   ),
   step('creatures', 'registerMolehills', { result: 'moleWorld' }),
   step('creatures', 'registerLightFlierFlowers', { args: 'target, services, retain', result: 'lightflierWorld' }),
+  step('creatures', 'createRabbitWorld', { args: 'services', result: 'rabbitWorld' }),
   // The item factories use these habitats and share BernieWorld with the active forms.
   step('items', 'createBernieWorld', { result: 'bernieWorld' }),
   step('plants', 'prepareFarmMap', { args: 'target, services, retain', result: 'farmMap' }),
   step('items', 'registerItems', {
-    args: 'target, services, { moleWorld, lightflierWorld, bernieWorld }, farmMap, reskinEffects',
+    args: 'target, services, { moleWorld, lightflierWorld, rabbitWorld, bernieWorld }, farmMap, reskinEffects',
   }),
   step('presentation', 'registerStaffLights'),
   step('presentation', 'registerStaffCastingLights'),

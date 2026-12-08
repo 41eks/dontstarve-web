@@ -42,6 +42,8 @@ export interface GroundItemDefinition {
 /** The transient fx spawner shared with the rest of the scene. */
 export interface GroundFx {
   collapse?: import('./world_fx').WorldFx['collapse'];
+  /** SpawnPrefab('shatter') for the Make*FreezableCharacter items (rabbit). */
+  shatter?: import('./world_fx').WorldFx['shatter'];
   spawn(prefab: import('./world_fx').WorldFxPrefab, position: ReadonlyVector3): void;
 }
 
@@ -82,6 +84,8 @@ export interface ItemPrefabWorld
   physics?: import('cannon-es').World;
   moleWorld?: import('./molehill').MoleHabitat;
   lightflierWorld?: import('./lightflier').LightFlierHabitat;
+  /** The rabbits' walkable ground, pathfinder and camera heading. */
+  rabbitWorld?: import('./rabbit').RabbitWorld;
   fx?: GroundFx;
   /** AllPlayers and SpawnPrefab for the Bernie item's tryreanimate; without it the item never reanimates. */
   bernieWorld?: BernieWorld;

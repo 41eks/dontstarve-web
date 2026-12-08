@@ -24,6 +24,29 @@ const sounds = {
     fadeOut: 0.2,
     spawn: { minSeconds: 0.042, maxSeconds: 0.07, maxSpawned: 1 },
   },
+  // rabbit.lua inst.sounds and SGrabbit hop → dontstarve.fev sounddefs 20, 173, 531, 532 and 32 → rabbit.fsb.
+  'dontstarve/rabbit/scream': { bank: 'rabbit', streams: [5, 6, 7, 8], loop: false, volume: 0.1412537544965744 },
+  'dontstarve/rabbit/scream_short': {
+    bank: 'rabbit',
+    streams: [9, 10, 11, 12],
+    loop: false,
+    volume: 0.1412537544965744,
+  },
+  'dontstarve/rabbit/winterscream': {
+    bank: 'rabbit',
+    streams: [5, 6, 7, 8],
+    loop: false,
+    volume: 0.1412537544965744,
+    pitchOctaves: -0.1041666641831398,
+  },
+  'dontstarve/rabbit/winterscream_short': {
+    bank: 'rabbit',
+    streams: [9, 10, 11, 12],
+    loop: false,
+    volume: 0.1412537544965744,
+    pitchOctaves: -0.1041666641831398,
+  },
+  'dontstarve/rabbit/hop': { bank: 'rabbit', streams: [1, 2, 3, 4], loop: false, volume: 0.10000000149011612 },
   // SGBeefalo.lua → dontstarve.fev → beefalo.fsb (one-based stream IDs).
   'dontstarve/beefalo/walk': { bank: 'beefalo', streams: [60, 61, 62], loop: false, volume: 0.11220184713602066 },
   'dontstarve/beefalo/grunt': { bank: 'beefalo', streams: [56, 57, 58], loop: false, volume: 0.17782793939113617 },
@@ -1368,7 +1391,7 @@ const sounds = {
     streams: [501, 505, 502, 503, 504],
     loop: false,
     volume: 0.2426610141992569,
-    layers: [{ bank: 'grotto_sfx', streams: [340], spawn: { minSeconds: 0, maxSeconds: 0, maxSpawned: 1 } }],
+    layers: [{ bank: 'grotto_sfx', streams: [340] }],
   },
   'grotto/common/nightmare_growth/grow': {
     bank: 'grotto_sfx',

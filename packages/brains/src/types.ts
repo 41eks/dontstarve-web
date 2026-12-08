@@ -14,6 +14,11 @@ export interface BrainEntity extends LocoMotorTarget {
 export interface BrainComponents {
   pickable?: { readonly canBePicked: boolean };
   bait?: import('../../componets/src/bait').Bait;
+  /** edible.lua and eater.lua, which ACTIONS.EAT and the rabbit brain's EatFoodAction read. */
+  edible?: import('../../componets/src/edible').Edible;
+  eater?: Pick<import('../../componets/src/eater').Eater, 'CanEat' | 'Eat'>;
+  /** inventoryitem.owner: IsHeld() is owner ~= nil, which EatFoodAction's validfn tests on its food. */
+  inventoryitem?: { readonly owner?: unknown };
   locomotor?: LocoMotor;
   pollinator?: Pollinator<BrainEntity>;
   knownlocations?: KnownLocations;

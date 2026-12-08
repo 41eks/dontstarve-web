@@ -223,6 +223,28 @@ python3 packages/prefab/scripts/import-stagehand-sounds.py
 ```
 
 
+## Rabbit
+
+`rabbit` records the pristine client constructor and three MasterSim scenarios: seed 42 outside winter (with the
+`attacked` event and `OnLoad`), seed 43 for the second `MakeSmallPropagator` draw, and seed 44 in winter, where
+`OnEntityWake` turns the rabbit white at once, the season's end schedules `BecomeRabbit` and `OnEntitySleep` cancels
+it. `SGrabbit` and its `CommonStates.AddSleepStates` / `AddFrozenStates` clips are scanned for the `rabbit` bank. The
+recorder accepts `AnimState:SetClientsideBuildOverride`, `SetClientSideInventoryImageOverride`, the `cookable` and
+`perishable` setters, `inventoryitem` `SetOnPutInInventoryFn` / `SetOnDroppedFn`, `TheNet:GetServerGameMode`, a
+component's `inst` (which `LootSetupFunction` reads) and `PushEvent` on the entities `FindEntities` returns.
+
+`rabbit.schema.ts` supplies the archive, bank, the normal, winter and beardling builds, four facings, the 30-clip table
+and its `clipSeconds` (the logical AnimState's animover timing), tags, physics, the two sound tables, run speed, diet,
+`inventoryitem` fields, health, perish time, loot, burnable / freezable / propagator / hauntable settings and
+`HAUNT_PANIC_TIME_SMALL`. The beardling and cookable functions are listed by `--unexecuted`.
+
+```sh
+python3 packages/prefab/scripts/import-ground-items.py
+pnpm extract:lua --prefab rabbit
+pnpm extract:lua --prefab rabbit --check
+python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab rabbit
+```
+
 ## Livingtree
 
 The livingtree profile records the client and MasterSim constructors, snow and lunar hail appearance, standing and

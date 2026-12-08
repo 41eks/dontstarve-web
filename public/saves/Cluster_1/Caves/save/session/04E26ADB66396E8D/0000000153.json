@@ -267353,6 +267353,281 @@
           "components": {}
         }
       ],
+      "rabbit": [
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115567",
+          "transform": {
+            "position": [
+              1099.497,
+              0.0,
+              -1557.813
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115569",
+          "transform": {
+            "position": [
+              978.567,
+              0.0,
+              -806.631
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115571",
+          "transform": {
+            "position": [
+              1486.416,
+              0.0,
+              -1951.182
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115573",
+          "transform": {
+            "position": [
+              1251.132,
+              0.0,
+              -1290.222
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115575",
+          "transform": {
+            "position": [
+              -186.414,
+              0.0,
+              139.359
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 5,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115577",
+          "transform": {
+            "position": [
+              1227.156,
+              0.0,
+              -1370.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115579",
+          "transform": {
+            "position": [
+              896.454,
+              0.0,
+              470.646
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115581",
+          "transform": {
+            "position": [
+              1284.171,
+              0.0,
+              -1368.567
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115583",
+          "transform": {
+            "position": [
+              932.67,
+              0.0,
+              -1417.563
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115585",
+          "transform": {
+            "position": [
+              1115.346,
+              0.0,
+              -1372.245
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115587",
+          "transform": {
+            "position": [
+              1264.203,
+              0.0,
+              -1342.155
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115589",
+          "transform": {
+            "position": [
+              1282.587,
+              0.0,
+              -1385.274
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rabbit_id_115591",
+          "transform": {
+            "position": [
+              1066.86,
+              0.0,
+              -1561.95
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        }
+      ],
       "pighead": [
         {
           "id": "dst_04E26ADB66396E8D_pighead_index_000001",

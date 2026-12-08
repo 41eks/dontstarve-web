@@ -58,6 +58,14 @@ export class AnimState {
       this.state.set({ ...current, loop: false });
     }
   }
+  /** AnimState:IsCurrentAnimation(name). */
+  IsCurrentAnimation(name: string): boolean {
+    return this.state.value.name === name;
+  }
+  /** AnimState:AnimDone(): the current clip has finished and nothing queued follows it. */
+  AnimDone(): boolean {
+    return this.playback.done && this.playback.queued === 0;
+  }
   stop(): void {
     this.playback.stop();
   }

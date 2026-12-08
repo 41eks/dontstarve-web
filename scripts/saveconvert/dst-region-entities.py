@@ -82,6 +82,14 @@ def building_skins(upgraded=True):
 
 # --- Rules for saved state that only these prefabs have ---------------------------------------------------------------
 
+def eater_time_since_eat(value, context):
+    """eater.lua OnSave's time_since_eat. The rabbit's eater keeps no such clock (it only refreshes the perish time on
+    eating), so a valid record is dropped."""
+    state = table(value, context, 'eater', ('time_since_eat',), ('time_since_eat',))
+    if not in_range(state['time_since_eat'], 0, math.inf):
+        context.fail('eater.time_since_eat', state['time_since_eat'])
+
+
 # hotspring.lua OnSave's states.
 HOTSPRING_STATES = ('delay_refill', 'glassed', 'isbathbombed', 'empty')
 
@@ -764,6 +772,12 @@ ENTITIES = {
                          'inventoryitemmoisture': inventory_item_moisture('clamped'), 'perishable': perishable(1440),
                          'health': fixed({'health': 1}), 'knownlocations': known_locations(names=(), keep=False)},
                         height='raised'),
+    # rabbit.lua: an inventoryitem prefab saved under its own ID. MakeFeedableSmallLivestock's perishable is paused on
+    # the ground (RABBIT_PERISH_TIME 2400); health is RABBIT_HEALTH 25; knownlocations holds the wander home. The
+    # beardling's forcenightmare timer is not ported, so a saved timer is rejected.
+    'rabbit': entity({'perishable': perishable(2400), 'health': health(25, shape='max'),
+                      'knownlocations': known_locations(names=('home',)), 'eater': eater_time_since_eat,
+                      'inventoryitemmoisture': inventory_item_moisture('clamped')}),
     # stickheads.lua onsave/onload. Workable.savestate is false; awake is rebuilt.
     'pighead': entity({'burnt': flag(('building', 'burnt')), 'workable': workable}, base={'building': {'state': 'idle'}}),
     # archive_props.lua onsave/onloadpostpass; mining work is deliberately not persisted.

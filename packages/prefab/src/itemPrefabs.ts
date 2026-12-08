@@ -35,6 +35,7 @@ import { multitoolAxePickaxePrefab } from './multitool_axe_pickaxe';
 import { OAR_ID, oarPrefab } from './oar';
 import { WATERINGCAN_ID, wateringcanPrefab } from './wateringcan';
 import { molePrefabs } from './mole';
+import { rabbitPrefabs } from './rabbit';
 import { declareNightmareTimepieceSprite, NIGHTMARE_TIMEPIECE_ID } from './nightmare_timepiece';
 import { phonographPrefabs } from './phonograph';
 import { poopPrefabs, POOP_ID } from './poop';
@@ -93,6 +94,7 @@ export function itemPrefabs(
     butterflyPrefabs(world),
     molePrefabs(world),
     lightflierPrefabs(world),
+    rabbitPrefabs(world),
     lightbulbPrefabs(world),
     lanternPrefabs(world),
     phonographPrefabs(world),
@@ -177,6 +179,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'pinecone',
       'acorn',
       'mole',
+      'rabbit',
       'butterfly',
       'butterflywings',
       'butter',

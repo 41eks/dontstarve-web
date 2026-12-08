@@ -560,6 +560,7 @@
     "fireflies",
     "flower",
     "butterfly",
+    "rabbit",
     "pighead",
     "archive_moon_statue",
     "cave_exit",
@@ -1049,6 +1050,10 @@
     "butterfly": {
       "source": 0,
       "imported": 0
+    },
+    "rabbit": {
+      "source": 13,
+      "imported": 13
     },
     "pighead": {
       "source": 6,
@@ -16191,6 +16196,162 @@
         597.33
       ],
       "sourceNode": "CaveExitTask7:BG_71:BGSinkhole"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115567",
+      "prefab": "rabbit",
+      "sourceIndex": 1,
+      "sourceId": 115567,
+      "sourcePosition": [
+        350.499,
+        0,
+        499.271
+      ],
+      "sourceNode": "CentipedeCaveTask:6:VentsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115569",
+      "prefab": "rabbit",
+      "sourceIndex": 2,
+      "sourceId": 115569,
+      "sourcePosition": [
+        310.189,
+        0,
+        248.877
+      ],
+      "sourceNode": "FungalNoiseMeadow:1:SpillagmiteMeadow"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115571",
+      "prefab": "rabbit",
+      "sourceIndex": 3,
+      "sourceId": 115571,
+      "sourcePosition": [
+        479.472,
+        0,
+        630.394
+      ],
+      "sourceNode": "CentipedeCaveTask:BG_65:BGVentsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115573",
+      "prefab": "rabbit",
+      "sourceIndex": 4,
+      "sourceId": 115573,
+      "sourcePosition": [
+        401.044,
+        0,
+        410.074
+      ],
+      "sourceNode": "CentipedeCaveTask:0:VentsRoom_exit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115575",
+      "prefab": "rabbit",
+      "sourceIndex": 5,
+      "sourceId": 115575,
+      "sourcePosition": [
+        -78.138,
+        0,
+        -66.453
+      ],
+      "sourceNode": "MudWorld:4:LightPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115577",
+      "prefab": "rabbit",
+      "sourceIndex": 6,
+      "sourceId": 115577,
+      "sourcePosition": [
+        393.052,
+        0,
+        436.84
+      ],
+      "sourceNode": "CentipedeCaveTask:0:VentsRoom_exit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115579",
+      "prefab": "rabbit",
+      "sourceIndex": 7,
+      "sourceId": 115579,
+      "sourcePosition": [
+        282.818,
+        0,
+        -176.882
+      ],
+      "sourceNode": "Residential:BG_61:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115581",
+      "prefab": "rabbit",
+      "sourceIndex": 8,
+      "sourceId": 115581,
+      "sourcePosition": [
+        412.057,
+        0,
+        436.189
+      ],
+      "sourceNode": "CentipedeCaveTask:0:VentsRoom_exit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115583",
+      "prefab": "rabbit",
+      "sourceIndex": 9,
+      "sourceId": 115583,
+      "sourcePosition": [
+        294.89,
+        0,
+        452.521
+      ],
+      "sourceNode": "CentipedeCaveTask:7:VentsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115585",
+      "prefab": "rabbit",
+      "sourceIndex": 10,
+      "sourceId": 115585,
+      "sourcePosition": [
+        355.782,
+        0,
+        437.415
+      ],
+      "sourceNode": "CentipedeCaveTask:9:VentsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115587",
+      "prefab": "rabbit",
+      "sourceIndex": 11,
+      "sourceId": 115587,
+      "sourcePosition": [
+        405.401,
+        0,
+        427.385
+      ],
+      "sourceNode": "CentipedeCaveTask:0:VentsRoom_exit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115589",
+      "prefab": "rabbit",
+      "sourceIndex": 12,
+      "sourceId": 115589,
+      "sourcePosition": [
+        411.529,
+        0,
+        441.758
+      ],
+      "sourceNode": "CentipedeCaveTask:0:VentsRoom_exit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rabbit_id_115591",
+      "prefab": "rabbit",
+      "sourceIndex": 13,
+      "sourceId": 115591,
+      "sourcePosition": [
+        339.62,
+        0,
+        500.65
+      ],
+      "sourceNode": "CentipedeCaveTask:6:VentsRoom"
     },
     {
       "id": "dst_04E26ADB66396E8D_pighead_index_000001",

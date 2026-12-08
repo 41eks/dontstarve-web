@@ -4971,6 +4971,22 @@
       "skinArchives": {},
       "sinks": true
     },
+    "rabbit": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/rabbit.lua",
+      "name": "兔子",
+      "icon": "rabbit.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "ds_rabbit_basic.zip",
+      "buildArchives": [
+        "rabbit_build.zip"
+      ],
+      "bank": "rabbit",
+      "animation": "idle",
+      "loop": true,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true
+    },
     "butterfly": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/butterfly.lua",
       "name": "蝴蝶",

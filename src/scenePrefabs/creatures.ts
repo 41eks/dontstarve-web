@@ -1,5 +1,6 @@
 import { LIGHTFLIER_FLOWER_ID, lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_flower';
 import { LightFlierHabitat } from '../../packages/prefab/src/lightflier';
+import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
 import { MAX_PHYSICS_FRAME_TIME } from '../physicsTiming';
 import { createMoleHabitat, molehillRegistration, MolehillInstance } from '../../packages/prefab/src/molehill';
 import { TUNING } from '../tuning';
@@ -28,24 +29,16 @@ import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 
-export function registerMolehills(
-  target: ScenePrefabTarget,
-  {
-    worldState,
-    world,
-    inventory,
-    worldFx,
-    groundItems,
-    mapHalfSize,
-    turfMap,
-    pathfinder,
-    view,
-  }: ScenePrefabInputs<
-    'worldState' | 'world' | 'inventory' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'view'
-  >,
+/**
+ * Whether a walking creature (mole, rabbit) can stand at a point: land inside the map, clear of static obstacle
+ * bodies by its 0.5 radius.
+ */
+function groundCreatureWalkable(
+  world: ScenePrefabInputs<'world'>['world'],
+  mapHalfSize: number,
+  turfMap: ScenePrefabInputs<'turfMap'>['turfMap'],
 ) {
-  const { prefabs } = target;
-  const moleWalkable = (point: THREE.Vector3) => {
+  return (point: THREE.Vector3) => {
     const radius = 0.5 * WORLD_SCALE;
     const edge = mapHalfSize - radius;
     return (
@@ -72,6 +65,26 @@ export function registerMolehills(
       )
     );
   };
+}
+
+export function registerMolehills(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    inventory,
+    worldFx,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    view,
+  }: ScenePrefabInputs<
+    'worldState' | 'world' | 'inventory' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'view'
+  >,
+) {
+  const { prefabs } = target;
+  const moleWalkable = groundCreatureWalkable(world, mapHalfSize, turfMap);
   const habitat = createMoleHabitat({
     itemSpecs: SAVE_CATALOG.items,
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -101,6 +114,21 @@ export function registerMolehills(
   });
   registerPrefabFamily(target, molehillRegistration, habitat);
   return habitat;
+}
+
+/** The rabbits' world: the ground they walk, its pathfinder and the camera heading their four-faced art follows. */
+export function createRabbitWorld({
+  world,
+  mapHalfSize,
+  turfMap,
+  pathfinder,
+  view,
+}: ScenePrefabInputs<'world' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'view'>): RabbitWorld {
+  return {
+    cameraHeading: view.cameraHeading,
+    isWalkable: groundCreatureWalkable(world, mapHalfSize, turfMap),
+    pathfinder,
+  };
 }
 
 /** lightflier_flower on the shared manager, and the lightfliers' world: their formations and SpawnPrefab("lightflier"). */

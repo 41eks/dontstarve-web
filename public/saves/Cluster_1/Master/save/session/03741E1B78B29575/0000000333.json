@@ -732980,6 +732980,3979 @@
           }
         }
       ],
+      "rabbit": [
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105652",
+          "transform": {
+            "position": [
+              -202.659,
+              0.0,
+              557.049
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -198.509995,
+                  "y": 0.0,
+                  "z": 595.710022
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105654",
+          "transform": {
+            "position": [
+              -278.523,
+              0.0,
+              603.816
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -267.80999,
+                  "y": 0.0,
+                  "z": 607.470016
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105656",
+          "transform": {
+            "position": [
+              431.157,
+              0.0,
+              -748.911
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 435.720016,
+                  "y": 0.0,
+                  "z": -748.949982
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105658",
+          "transform": {
+            "position": [
+              1245.462,
+              0.0,
+              -1160.553
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1244.039978,
+                  "y": 0.0,
+                  "z": -1157.910004
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105660",
+          "transform": {
+            "position": [
+              462.168,
+              0.0,
+              -827.448
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 451.320007,
+                  "y": 0.0,
+                  "z": -844.109985
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105662",
+          "transform": {
+            "position": [
+              1317.444,
+              0.0,
+              -1113.039
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1315.079956,
+                  "y": 0.0,
+                  "z": -1111.350037
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105664",
+          "transform": {
+            "position": [
+              1638.204,
+              0.0,
+              -517.044
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1640.369934,
+                  "y": 0.0,
+                  "z": -519.11998
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105666",
+          "transform": {
+            "position": [
+              1251.978,
+              0.0,
+              -1300.116
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1254.629974,
+                  "y": 0.0,
+                  "z": -1301.519989
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105668",
+          "transform": {
+            "position": [
+              -775.599,
+              0.0,
+              103.794
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -775.289978,
+                  "y": 0.0,
+                  "z": 104.639997
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105670",
+          "transform": {
+            "position": [
+              1171.479,
+              0.0,
+              -1169.088
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1168.5,
+                  "y": 0.0,
+                  "z": -1168.73996
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105672",
+          "transform": {
+            "position": [
+              1199.016,
+              0.0,
+              -1341.477
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1196.399963,
+                  "y": 0.0,
+                  "z": -1340.01004
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105674",
+          "transform": {
+            "position": [
+              744.759,
+              0.0,
+              -851.697
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 728.519989,
+                  "y": 0.0,
+                  "z": -867.570007
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105676",
+          "transform": {
+            "position": [
+              627.207,
+              0.0,
+              -886.602
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 627.539978,
+                  "y": 0.0,
+                  "z": -883.620026
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105678",
+          "transform": {
+            "position": [
+              947.673,
+              0.0,
+              -1253.769
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 944.940033,
+                  "y": 0.0,
+                  "z": -1252.530029
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105680",
+          "transform": {
+            "position": [
+              1296.096,
+              0.0,
+              -1055.778
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1301.789978,
+                  "y": 0.0,
+                  "z": -1059.179993
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105682",
+          "transform": {
+            "position": [
+              1203.633,
+              0.0,
+              -1102.602
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1206.089996,
+                  "y": 0.0,
+                  "z": -1100.879974
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105684",
+          "transform": {
+            "position": [
+              1756.962,
+              0.0,
+              -349.206
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1758.450073,
+                  "y": 0.0,
+                  "z": -351.810013
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105686",
+          "transform": {
+            "position": [
+              1726.413,
+              0.0,
+              -381.186
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1724.039978,
+                  "y": 0.0,
+                  "z": -379.349991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105688",
+          "transform": {
+            "position": [
+              1325.301,
+              0.0,
+              -1288.902
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1328.070007,
+                  "y": 0.0,
+                  "z": -1287.75
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105690",
+          "transform": {
+            "position": [
+              -1092.444,
+              0.0,
+              19.839
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1084.800018,
+                  "y": 0.0,
+                  "z": 15.420001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105692",
+          "transform": {
+            "position": [
+              -1044.438,
+              0.0,
+              67.668
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1035.780029,
+                  "y": 0.0,
+                  "z": 64.71
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105694",
+          "transform": {
+            "position": [
+              -913.647,
+              0.0,
+              145.332
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -919.26004,
+                  "y": 0.0,
+                  "z": 140.49
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105696",
+          "transform": {
+            "position": [
+              -943.713,
+              0.0,
+              188.793
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -942.899963,
+                  "y": 0.0,
+                  "z": 197.73
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105698",
+          "transform": {
+            "position": [
+              1216.374,
+              0.0,
+              -809.334
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1217.730011,
+                  "y": 0.0,
+                  "z": -812.01004
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105700",
+          "transform": {
+            "position": [
+              455.58,
+              0.0,
+              -712.254
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 461.279984,
+                  "y": 0.0,
+                  "z": -701.36998
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105702",
+          "transform": {
+            "position": [
+              1111.224,
+              0.0,
+              -554.292
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1108.73996,
+                  "y": 0.0,
+                  "z": -533.519989
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105704",
+          "transform": {
+            "position": [
+              1137.756,
+              0.0,
+              -798.87
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1135.5,
+                  "y": 0.0,
+                  "z": -800.850037
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105706",
+          "transform": {
+            "position": [
+              1139.181,
+              0.0,
+              -787.353
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1136.339996,
+                  "y": 0.0,
+                  "z": -786.390015
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105708",
+          "transform": {
+            "position": [
+              -834.378,
+              0.0,
+              69.135
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -835.5,
+                  "y": 0.0,
+                  "z": 66.06
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105710",
+          "transform": {
+            "position": [
+              1252.206,
+              0.0,
+              -810.492
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1254.570007,
+                  "y": 0.0,
+                  "z": -799.199982
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105712",
+          "transform": {
+            "position": [
+              1805.535,
+              0.0,
+              -311.361
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1807.079956,
+                  "y": 0.0,
+                  "z": -308.790001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105714",
+          "transform": {
+            "position": [
+              868.215,
+              0.0,
+              -749.355
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 870.690033,
+                  "y": 0.0,
+                  "z": -751.050018
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105716",
+          "transform": {
+            "position": [
+              1146.3,
+              0.0,
+              -1108.017
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1143.329956,
+                  "y": 0.0,
+                  "z": -1108.440033
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105718",
+          "transform": {
+            "position": [
+              1206.132,
+              0.0,
+              -1203.387
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1203.269989,
+                  "y": 0.0,
+                  "z": -1204.289978
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105720",
+          "transform": {
+            "position": [
+              1181.565,
+              0.0,
+              -1255.806
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1184.160004,
+                  "y": 0.0,
+                  "z": -1254.300018
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105722",
+          "transform": {
+            "position": [
+              1231.527,
+              0.0,
+              -1100.901
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1229.879974,
+                  "y": 0.0,
+                  "z": -1096.949982
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105724",
+          "transform": {
+            "position": [
+              1161.216,
+              0.0,
+              -1255.911
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1158.300018,
+                  "y": 0.0,
+                  "z": -1256.609985
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105726",
+          "transform": {
+            "position": [
+              1021.758,
+              0.0,
+              -1282.599
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1024.079956,
+                  "y": 0.0,
+                  "z": -1280.699982
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105728",
+          "transform": {
+            "position": [
+              1126.491,
+              0.0,
+              -1024.953
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1123.679993,
+                  "y": 0.0,
+                  "z": -1016.730011
+                }
+              ]
+            },
+            "inventoryitemmoisture": {
+              "moisture": 12.47200012207
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105730",
+          "transform": {
+            "position": [
+              -386.052,
+              0.0,
+              1209.9
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -388.38002,
+                  "y": 0.0,
+                  "z": 1208.01004
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105732",
+          "transform": {
+            "position": [
+              564.9,
+              0.0,
+              -797.628
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 567.900009,
+                  "y": 0.0,
+                  "z": -797.670044
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105734",
+          "transform": {
+            "position": [
+              580.758,
+              0.0,
+              -874.695
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 581.070007,
+                  "y": 0.0,
+                  "z": -871.710022
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105736",
+          "transform": {
+            "position": [
+              1274.583,
+              0.0,
+              -1294.764
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1275.210022,
+                  "y": 0.0,
+                  "z": -1291.829956
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105738",
+          "transform": {
+            "position": [
+              1327.857,
+              0.0,
+              -1272.105
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1328.370026,
+                  "y": 0.0,
+                  "z": -1275.059967
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105740",
+          "transform": {
+            "position": [
+              1206.87,
+              0.0,
+              -1187.166
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1208.100037,
+                  "y": 0.0,
+                  "z": -1184.429993
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105742",
+          "transform": {
+            "position": [
+              570.183,
+              0.0,
+              -768.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 555.179993,
+                  "y": 0.0,
+                  "z": -764.160004
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105744",
+          "transform": {
+            "position": [
+              1674.792,
+              0.0,
+              -428.682
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1672.200073,
+                  "y": 0.0,
+                  "z": -427.169998
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105746",
+          "transform": {
+            "position": [
+              483.474,
+              0.0,
+              -832.416
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 476.429993,
+                  "y": 0.0,
+                  "z": -832.589996
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105748",
+          "transform": {
+            "position": [
+              803.169,
+              0.0,
+              -1273.83
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 800.970016,
+                  "y": 0.0,
+                  "z": -1275.870026
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105750",
+          "transform": {
+            "position": [
+              641.97,
+              0.0,
+              -898.473
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 644.550018,
+                  "y": 0.0,
+                  "z": -896.940033
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105752",
+          "transform": {
+            "position": [
+              1167.87,
+              0.0,
+              -1213.32
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1167.929993,
+                  "y": 0.0,
+                  "z": -1216.320007
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105754",
+          "transform": {
+            "position": [
+              930.141,
+              0.0,
+              -1207.821
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 927.149963,
+                  "y": 0.0,
+                  "z": -1208.039978
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105756",
+          "transform": {
+            "position": [
+              695.679,
+              0.0,
+              -833.193
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 692.730011,
+                  "y": 0.0,
+                  "z": -832.109985
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105758",
+          "transform": {
+            "position": [
+              1018.056,
+              0.0,
+              -1410.819
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1016.190033,
+                  "y": 0.0,
+                  "z": -1408.469971
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105760",
+          "transform": {
+            "position": [
+              1781.847,
+              0.0,
+              -437.61
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1782.450073,
+                  "y": 0.0,
+                  "z": -440.550018
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105762",
+          "transform": {
+            "position": [
+              1765.539,
+              0.0,
+              -411.294
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1768.530029,
+                  "y": 0.0,
+                  "z": -411.539978
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105764",
+          "transform": {
+            "position": [
+              843.87,
+              0.0,
+              -655.329
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 848.519989,
+                  "y": 0.0,
+                  "z": -656.730011
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105766",
+          "transform": {
+            "position": [
+              -1128.207,
+              0.0,
+              77.145
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1122.899963,
+                  "y": 0.0,
+                  "z": 79.800001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105768",
+          "transform": {
+            "position": [
+              -975.537,
+              0.0,
+              152.985
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -978.51004,
+                  "y": 0.0,
+                  "z": 152.580002
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105770",
+          "transform": {
+            "position": [
+              471.477,
+              0.0,
+              -757.731
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 473.13002,
+                  "y": 0.0,
+                  "z": -750.480011
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105772",
+          "transform": {
+            "position": [
+              -471.024,
+              0.0,
+              -202.731
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -473.400009,
+                  "y": 0.0,
+                  "z": -207.179993
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105774",
+          "transform": {
+            "position": [
+              1135.947,
+              0.0,
+              -822.621
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1132.980011,
+                  "y": 0.0,
+                  "z": -822.179993
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105776",
+          "transform": {
+            "position": [
+              -371.808,
+              0.0,
+              -219.426
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -376.439987,
+                  "y": 0.0,
+                  "z": -222.360008
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105778",
+          "transform": {
+            "position": [
+              849.306,
+              0.0,
+              -636.951
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 847.140015,
+                  "y": 0.0,
+                  "z": -627.86998
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105780",
+          "transform": {
+            "position": [
+              1215.207,
+              0.0,
+              -1303.992
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1217.76004,
+                  "y": 0.0,
+                  "z": -1302.420044
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105782",
+          "transform": {
+            "position": [
+              -416.934,
+              0.0,
+              -114.945
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -428.189987,
+                  "y": 0.0,
+                  "z": -111.240005
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105784",
+          "transform": {
+            "position": [
+              1749.234,
+              0.0,
+              -409.512
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1747.079956,
+                  "y": 0.0,
+                  "z": -411.599991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105786",
+          "transform": {
+            "position": [
+              366.588,
+              0.0,
+              -776.418
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 351.599991,
+                  "y": 0.0,
+                  "z": -775.769989
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105788",
+          "transform": {
+            "position": [
+              -371.793,
+              0.0,
+              -131.895
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -367.679993,
+                  "y": 0.0,
+                  "z": -123.330002
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105790",
+          "transform": {
+            "position": [
+              1308.435,
+              0.0,
+              -1119.678
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1313.910004,
+                  "y": 0.0,
+                  "z": -1121.850037
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105792",
+          "transform": {
+            "position": [
+              -222.957,
+              0.0,
+              931.956
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -220.379997,
+                  "y": 0.0,
+                  "z": 930.420044
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105794",
+          "transform": {
+            "position": [
+              -412.566,
+              0.0,
+              -181.05
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -402.63002,
+                  "y": 0.0,
+                  "z": -174.929993
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105796",
+          "transform": {
+            "position": [
+              -395.052,
+              0.0,
+              -204.168
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -391.259995,
+                  "y": 0.0,
+                  "z": -199.889992
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105798",
+          "transform": {
+            "position": [
+              -377.364,
+              0.0,
+              -150.153
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -378.419998,
+                  "y": 0.0,
+                  "z": -147.509995
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105800",
+          "transform": {
+            "position": [
+              -332.055,
+              0.0,
+              -236.319
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -329.009995,
+                  "y": 0.0,
+                  "z": -233.429993
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105802",
+          "transform": {
+            "position": [
+              -124.611,
+              0.0,
+              780.624
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -125.310001,
+                  "y": 0.0,
+                  "z": 788.310013
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105804",
+          "transform": {
+            "position": [
+              -613.986,
+              0.0,
+              20.247
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -616.38002,
+                  "y": 0.0,
+                  "z": 17.859
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105806",
+          "transform": {
+            "position": [
+              -305.46,
+              0.0,
+              -179.403
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -306.030006,
+                  "y": 0.0,
+                  "z": -183.719994
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105808",
+          "transform": {
+            "position": [
+              -345.795,
+              0.0,
+              -194.322
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -353.160004,
+                  "y": 0.0,
+                  "z": -198.419998
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105810",
+          "transform": {
+            "position": [
+              -458.64,
+              0.0,
+              -268.458
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -461.220016,
+                  "y": 0.0,
+                  "z": -257.339996
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105812",
+          "transform": {
+            "position": [
+              -574.896,
+              0.0,
+              169.314
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -579.990005,
+                  "y": 0.0,
+                  "z": 174.75
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105814",
+          "transform": {
+            "position": [
+              -573.393,
+              0.0,
+              -15.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -580.271988,
+                  "y": 0.0,
+                  "z": -14.028002
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105816",
+          "transform": {
+            "position": [
+              -392.307,
+              0.0,
+              -82.257
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -401.519989,
+                  "y": 0.0,
+                  "z": -76.859997
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105818",
+          "transform": {
+            "position": [
+              -652.434,
+              0.0,
+              41.91
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -655.980011,
+                  "y": 0.0,
+                  "z": 39.210001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105820",
+          "transform": {
+            "position": [
+              -379.878,
+              0.0,
+              -312.339
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -366.689987,
+                  "y": 0.0,
+                  "z": -306.870003
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105822",
+          "transform": {
+            "position": [
+              -458.382,
+              0.0,
+              -320.796
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -462.150009,
+                  "y": 0.0,
+                  "z": -315.360008
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105824",
+          "transform": {
+            "position": [
+              -549.318,
+              0.0,
+              9.099
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -547.769989,
+                  "y": 0.0,
+                  "z": 17.040001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105826",
+          "transform": {
+            "position": [
+              -193.443,
+              0.0,
+              -480.111
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -341.580002,
+                  "y": 0.0,
+                  "z": -308.549995
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105828",
+          "transform": {
+            "position": [
+              -422.559,
+              0.0,
+              -348.582
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -411.11998,
+                  "y": 0.0,
+                  "z": -339.720016
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105830",
+          "transform": {
+            "position": [
+              -419.775,
+              0.0,
+              -163.32
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -424.080002,
+                  "y": 0.0,
+                  "z": -160.349991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105832",
+          "transform": {
+            "position": [
+              -376.278,
+              0.0,
+              -241.965
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -390.330002,
+                  "y": 0.0,
+                  "z": -260.849991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105834",
+          "transform": {
+            "position": [
+              -986.793,
+              0.0,
+              -19.974
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -989.789978,
+                  "y": 0.0,
+                  "z": -20.100002
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105836",
+          "transform": {
+            "position": [
+              -870.507,
+              0.0,
+              18.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -871.350037,
+                  "y": 0.0,
+                  "z": 16.11
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105838",
+          "transform": {
+            "position": [
+              -858.063,
+              0.0,
+              37.467
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -856.589996,
+                  "y": 0.0,
+                  "z": 40.08
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105840",
+          "transform": {
+            "position": [
+              -123.048,
+              0.0,
+              772.275
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -126.120003,
+                  "y": 0.0,
+                  "z": 763.410004
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105842",
+          "transform": {
+            "position": [
+              -630.435,
+              0.0,
+              -16.695
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -629.541,
+                  "y": 0.0,
+                  "z": -19.560001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105844",
+          "transform": {
+            "position": [
+              -930.57,
+              0.0,
+              43.212
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -927.839996,
+                  "y": 0.0,
+                  "z": 41.969999
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105846",
+          "transform": {
+            "position": [
+              -1011.708,
+              0.0,
+              -36.789
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1012.469971,
+                  "y": 0.0,
+                  "z": -39.689999
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105848",
+          "transform": {
+            "position": [
+              -999.495,
+              0.0,
+              42.048
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1000.170044,
+                  "y": 0.0,
+                  "z": 44.97
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105852",
+          "transform": {
+            "position": [
+              -525.693,
+              0.0,
+              -337.185
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -522.390015,
+                  "y": 0.0,
+                  "z": -341.070007
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105854",
+          "transform": {
+            "position": [
+              -632.862,
+              0.0,
+              -213.906
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -628.289978,
+                  "y": 0.0,
+                  "z": -188.370003
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105856",
+          "transform": {
+            "position": [
+              -440.193,
+              0.0,
+              -268.074
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -447.449982,
+                  "y": 0.0,
+                  "z": -267.150009
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105858",
+          "transform": {
+            "position": [
+              -594.312,
+              0.0,
+              185.445
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -584.699982,
+                  "y": 0.0,
+                  "z": 212.52
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105860",
+          "transform": {
+            "position": [
+              -367.332,
+              0.0,
+              476.604
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -366.330002,
+                  "y": 0.0,
+                  "z": 460.919998
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105862",
+          "transform": {
+            "position": [
+              -574.092,
+              0.0,
+              689.685
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -571.169998,
+                  "y": 0.0,
+                  "z": 689.009995
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105864",
+          "transform": {
+            "position": [
+              -231.495,
+              0.0,
+              580.242
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -248.730011,
+                  "y": 0.0,
+                  "z": 583.589996
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105866",
+          "transform": {
+            "position": [
+              -234.822,
+              0.0,
+              490.851
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -221.490005,
+                  "y": 0.0,
+                  "z": 497.730011
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105868",
+          "transform": {
+            "position": [
+              -221.499,
+              0.0,
+              655.998
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -232.830002,
+                  "y": 0.0,
+                  "z": 667.5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105870",
+          "transform": {
+            "position": [
+              -196.2,
+              0.0,
+              613.827
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -186.360008,
+                  "y": 0.0,
+                  "z": 607.800018
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105872",
+          "transform": {
+            "position": [
+              -196.665,
+              0.0,
+              648.153
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -187.650009,
+                  "y": 0.0,
+                  "z": 651.11998
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105874",
+          "transform": {
+            "position": [
+              -169.665,
+              0.0,
+              641.208
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -176.30999,
+                  "y": 0.0,
+                  "z": 652.140015
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105876",
+          "transform": {
+            "position": [
+              -147.66,
+              0.0,
+              622.467
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -159.75,
+                  "y": 0.0,
+                  "z": 630.75
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105878",
+          "transform": {
+            "position": [
+              -462.546,
+              0.0,
+              197.265
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -435.449982,
+                  "y": 0.0,
+                  "z": 174.390003
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105880",
+          "transform": {
+            "position": [
+              -434.952,
+              0.0,
+              183.936
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -435.419998,
+                  "y": 0.0,
+                  "z": 186.899998
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105882",
+          "transform": {
+            "position": [
+              -370.128,
+              0.0,
+              413.487
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -367.740005,
+                  "y": 0.0,
+                  "z": 423.900009
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105884",
+          "transform": {
+            "position": [
+              -470.106,
+              0.0,
+              369.456
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -474.419998,
+                  "y": 0.0,
+                  "z": 339.959999
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105886",
+          "transform": {
+            "position": [
+              -314.919,
+              0.0,
+              431.628
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -319.740005,
+                  "y": 0.0,
+                  "z": 424.980011
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105888",
+          "transform": {
+            "position": [
+              -387.756,
+              0.0,
+              457.944
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -389.609985,
+                  "y": 0.0,
+                  "z": 439.5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105890",
+          "transform": {
+            "position": [
+              1228.611,
+              0.0,
+              -1207.221
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1229.25,
+                  "y": 0.0,
+                  "z": -1204.289978
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105892",
+          "transform": {
+            "position": [
+              448.08,
+              0.0,
+              -767.391
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 448.890015,
+                  "y": 0.0,
+                  "z": -773.309967
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105894",
+          "transform": {
+            "position": [
+              601.653,
+              0.0,
+              -707.814
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 592.890015,
+                  "y": 0.0,
+                  "z": -712.740005
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105896",
+          "transform": {
+            "position": [
+              -1039.284,
+              0.0,
+              174.987
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1036.289978,
+                  "y": 0.0,
+                  "z": 175.169998
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105898",
+          "transform": {
+            "position": [
+              755.466,
+              0.0,
+              -662.058
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 763.410004,
+                  "y": 0.0,
+                  "z": -664.830002
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105900",
+          "transform": {
+            "position": [
+              403.659,
+              0.0,
+              -789.387
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 400.740005,
+                  "y": 0.0,
+                  "z": -788.699982
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105902",
+          "transform": {
+            "position": [
+              -407.25,
+              0.0,
+              -334.644
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -413.490005,
+                  "y": 0.0,
+                  "z": -318.80999
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105904",
+          "transform": {
+            "position": [
+              -251.448,
+              0.0,
+              696.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -260.490005,
+                  "y": 0.0,
+                  "z": 702.359985
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105906",
+          "transform": {
+            "position": [
+              -377.718,
+              0.0,
+              495.993
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -377.25,
+                  "y": 0.0,
+                  "z": 487.949982
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rabbit_id_105908",
+          "transform": {
+            "position": [
+              -355.176,
+              0.0,
+              535.416
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -356.550018,
+                  "y": 0.0,
+                  "z": 546.539978
+                }
+              ]
+            }
+          }
+        }
+      ],
       "pighead": [
         {
           "id": "dst_03741E1B78B29575_pighead_index_000001",

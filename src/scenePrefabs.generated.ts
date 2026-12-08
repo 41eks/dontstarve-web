@@ -54,6 +54,7 @@ import { staffProjectileRegistration } from '@dontstarve-web/prefab/staff_projec
 import {
   registerMolehills,
   registerLightFlierFlowers,
+  createRabbitWorld,
   registerBeeQueenHives,
   registerDragonflies,
   registerDragonflySpawners,
@@ -129,9 +130,10 @@ export function registerScenePrefabs(
   });
   const moleWorld = registerMolehills(target, services);
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
+  const rabbitWorld = createRabbitWorld(services);
   const bernieWorld = createBernieWorld(target, services);
   const farmMap = prepareFarmMap(target, services, retain);
-  registerItems(target, services, { moleWorld, lightflierWorld, bernieWorld }, farmMap, reskinEffects);
+  registerItems(target, services, { moleWorld, lightflierWorld, rabbitWorld, bernieWorld }, farmMap, reskinEffects);
   registerStaffLights(target, services);
   registerStaffCastingLights(target, services);
   registerBulbPlants(target, services);

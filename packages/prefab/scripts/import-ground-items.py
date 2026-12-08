@@ -312,6 +312,11 @@ def main():
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.
     add('mole', 'mole', 'mole_build', 'idle_under', 'mole', animation_archive='mole_basic.zip', loop=True)
 
+    # rabbit.lua: the rabbit bank from ds_rabbit_basic.zip with rabbit_build; BecomeWinterRabbit and BecomeBeardling
+    # SetBuild the other two archives the prefab declares. SGrabbit selects the live clips.
+    add('rabbit', 'rabbit', 'rabbit_build', 'idle', 'rabbit', animation_archive='ds_rabbit_basic.zip', loop=True)
+    assets.update(['anim/rabbit_winter_build.zip', 'anim/beard_monster.zip'])
+
     # Live butterflies use this bank/build; SGbutterfly selects the flight clips
     # after OnDropped switches the stategraph to idle.
     add('butterfly', 'butterfly', 'butterfly_basic', 'idle', 'butterfly', loop=True)

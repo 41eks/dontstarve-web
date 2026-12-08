@@ -63,6 +63,8 @@ export class ItemWorldFixture {
     tickingarea?: import('../../packages/signals/src').TileStateQuery,
     physics?: import('cannon-es').World,
     map?: ItemPrefabWorld['map'],
+    getWatchWorldContent?: ItemPrefabWorld['getWatchWorldContent'],
+    rabbitWorld?: ItemPrefabWorld['rabbitWorld'],
   ) {
     this.inventory = inventory;
     this.ownsScheduler = !scheduler;
@@ -98,8 +100,10 @@ export class ItemWorldFixture {
       map,
       physics,
       fx,
+      getWatchWorldContent,
       moleWorld,
       lightflierWorld,
+      rabbitWorld,
       bernieWorld,
       butterflyWorld,
       firefliesWorld,

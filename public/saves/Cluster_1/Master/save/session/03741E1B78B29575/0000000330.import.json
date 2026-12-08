@@ -468,6 +468,7 @@
     "fireflies",
     "flower",
     "butterfly",
+    "rabbit",
     "pighead",
     "archive_moon_statue",
     "cave_exit",
@@ -1051,6 +1052,10 @@
     "butterfly": {
       "source": 0,
       "imported": 0
+    },
+    "rabbit": {
+      "source": 128,
+      "imported": 128
     },
     "pighead": {
       "source": 10,
@@ -23223,6 +23228,1542 @@
         139.74
       ],
       "sourceNode": "Beeeees!:2:FlowerPatch"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105549",
+      "prefab": "rabbit",
+      "sourceIndex": 1,
+      "sourceId": 105549,
+      "sourcePosition": [
+        -79.594,
+        0,
+        -171.055
+      ],
+      "sourceNode": "Make a pick:4:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105551",
+      "prefab": "rabbit",
+      "sourceIndex": 2,
+      "sourceId": 105551,
+      "sourcePosition": [
+        -104.246,
+        0,
+        -183.035
+      ],
+      "sourceNode": "Make a pick:3:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105553",
+      "prefab": "rabbit",
+      "sourceIndex": 3,
+      "sourceId": 105553,
+      "sourcePosition": [
+        129.719,
+        0,
+        267.637
+      ],
+      "sourceNode": "The hunters:BG_20:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105555",
+      "prefab": "rabbit",
+      "sourceIndex": 4,
+      "sourceId": 105555,
+      "sourcePosition": [
+        401.154,
+        0,
+        404.851
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105557",
+      "prefab": "rabbit",
+      "sourceIndex": 5,
+      "sourceId": 105557,
+      "sourcePosition": [
+        140.056,
+        0,
+        293.816
+      ],
+      "sourceNode": "The hunters:BG_20:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105559",
+      "prefab": "rabbit",
+      "sourceIndex": 6,
+      "sourceId": 105559,
+      "sourcePosition": [
+        425.148,
+        0,
+        389.013
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105561",
+      "prefab": "rabbit",
+      "sourceIndex": 7,
+      "sourceId": 105561,
+      "sourcePosition": [
+        532.068,
+        0,
+        190.348
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105563",
+      "prefab": "rabbit",
+      "sourceIndex": 8,
+      "sourceId": 105563,
+      "sourcePosition": [
+        403.326,
+        0,
+        451.372
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105565",
+      "prefab": "rabbit",
+      "sourceIndex": 9,
+      "sourceId": 105565,
+      "sourcePosition": [
+        -272.533,
+        0,
+        -16.598
+      ],
+      "sourceNode": "Great Plains:BG_41:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105567",
+      "prefab": "rabbit",
+      "sourceIndex": 10,
+      "sourceId": 105567,
+      "sourcePosition": [
+        376.493,
+        0,
+        407.696
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105569",
+      "prefab": "rabbit",
+      "sourceIndex": 11,
+      "sourceId": 105569,
+      "sourcePosition": [
+        385.672,
+        0,
+        465.159
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105571",
+      "prefab": "rabbit",
+      "sourceIndex": 12,
+      "sourceId": 105571,
+      "sourcePosition": [
+        234.253,
+        0,
+        301.899
+      ],
+      "sourceNode": "The hunters:BG_16:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105573",
+      "prefab": "rabbit",
+      "sourceIndex": 13,
+      "sourceId": 105573,
+      "sourcePosition": [
+        195.069,
+        0,
+        313.534
+      ],
+      "sourceNode": "The hunters:BG_18:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105575",
+      "prefab": "rabbit",
+      "sourceIndex": 14,
+      "sourceId": 105575,
+      "sourcePosition": [
+        301.891,
+        0,
+        435.923
+      ],
+      "sourceNode": "The hunters:BG_22:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105577",
+      "prefab": "rabbit",
+      "sourceIndex": 15,
+      "sourceId": 105577,
+      "sourcePosition": [
+        418.032,
+        0,
+        369.926
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105579",
+      "prefab": "rabbit",
+      "sourceIndex": 16,
+      "sourceId": 105579,
+      "sourcePosition": [
+        387.211,
+        0,
+        385.534
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105581",
+      "prefab": "rabbit",
+      "sourceIndex": 17,
+      "sourceId": 105581,
+      "sourcePosition": [
+        571.654,
+        0,
+        134.402
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105583",
+      "prefab": "rabbit",
+      "sourceIndex": 18,
+      "sourceId": 105583,
+      "sourcePosition": [
+        561.471,
+        0,
+        145.062
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105585",
+      "prefab": "rabbit",
+      "sourceIndex": 19,
+      "sourceId": 105585,
+      "sourcePosition": [
+        427.767,
+        0,
+        447.634
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105587",
+      "prefab": "rabbit",
+      "sourceIndex": 20,
+      "sourceId": 105587,
+      "sourcePosition": [
+        -378.148,
+        0,
+        11.387
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105589",
+      "prefab": "rabbit",
+      "sourceIndex": 21,
+      "sourceId": 105589,
+      "sourcePosition": [
+        -362.146,
+        0,
+        -4.556
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105591",
+      "prefab": "rabbit",
+      "sourceIndex": 22,
+      "sourceId": 105591,
+      "sourcePosition": [
+        -318.549,
+        0,
+        -30.444
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105593",
+      "prefab": "rabbit",
+      "sourceIndex": 23,
+      "sourceId": 105593,
+      "sourcePosition": [
+        -328.571,
+        0,
+        -44.931
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105595",
+      "prefab": "rabbit",
+      "sourceIndex": 24,
+      "sourceId": 105595,
+      "sourcePosition": [
+        391.458,
+        0,
+        287.778
+      ],
+      "sourceNode": "The hunters:BG_12:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105597",
+      "prefab": "rabbit",
+      "sourceIndex": 25,
+      "sourceId": 105597,
+      "sourcePosition": [
+        137.86,
+        0,
+        255.418
+      ],
+      "sourceNode": "The hunters:BG_20:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105599",
+      "prefab": "rabbit",
+      "sourceIndex": 26,
+      "sourceId": 105599,
+      "sourcePosition": [
+        356.408,
+        0,
+        202.764
+      ],
+      "sourceNode": "The hunters:BG_21:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105601",
+      "prefab": "rabbit",
+      "sourceIndex": 27,
+      "sourceId": 105601,
+      "sourcePosition": [
+        365.252,
+        0,
+        284.29
+      ],
+      "sourceNode": "The hunters:BG_12:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105603",
+      "prefab": "rabbit",
+      "sourceIndex": 28,
+      "sourceId": 105603,
+      "sourcePosition": [
+        365.727,
+        0,
+        280.451
+      ],
+      "sourceNode": "The hunters:BG_12:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105605",
+      "prefab": "rabbit",
+      "sourceIndex": 29,
+      "sourceId": 105605,
+      "sourcePosition": [
+        -292.126,
+        0,
+        -5.045
+      ],
+      "sourceNode": "Great Plains:BG_41:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105607",
+      "prefab": "rabbit",
+      "sourceIndex": 30,
+      "sourceId": 105607,
+      "sourcePosition": [
+        403.402,
+        0,
+        288.164
+      ],
+      "sourceNode": "The hunters:BG_13:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105609",
+      "prefab": "rabbit",
+      "sourceIndex": 31,
+      "sourceId": 105609,
+      "sourcePosition": [
+        587.845,
+        0,
+        121.787
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105611",
+      "prefab": "rabbit",
+      "sourceIndex": 32,
+      "sourceId": 105611,
+      "sourcePosition": [
+        275.405,
+        0,
+        267.785
+      ],
+      "sourceNode": "The hunters:BG_14:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105613",
+      "prefab": "rabbit",
+      "sourceIndex": 33,
+      "sourceId": 105613,
+      "sourcePosition": [
+        368.1,
+        0,
+        387.339
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105615",
+      "prefab": "rabbit",
+      "sourceIndex": 34,
+      "sourceId": 105615,
+      "sourcePosition": [
+        388.044,
+        0,
+        419.129
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105617",
+      "prefab": "rabbit",
+      "sourceIndex": 35,
+      "sourceId": 105617,
+      "sourcePosition": [
+        379.855,
+        0,
+        436.602
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105619",
+      "prefab": "rabbit",
+      "sourceIndex": 36,
+      "sourceId": 105619,
+      "sourcePosition": [
+        396.509,
+        0,
+        384.967
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105621",
+      "prefab": "rabbit",
+      "sourceIndex": 37,
+      "sourceId": 105621,
+      "sourcePosition": [
+        373.072,
+        0,
+        436.637
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105623",
+      "prefab": "rabbit",
+      "sourceIndex": 38,
+      "sourceId": 105623,
+      "sourcePosition": [
+        326.586,
+        0,
+        445.533
+      ],
+      "sourceNode": "The hunters:BG_22:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105625",
+      "prefab": "rabbit",
+      "sourceIndex": 39,
+      "sourceId": 105625,
+      "sourcePosition": [
+        361.497,
+        0,
+        359.651
+      ],
+      "sourceNode": "The hunters:BG_15:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105627",
+      "prefab": "rabbit",
+      "sourceIndex": 40,
+      "sourceId": 105627,
+      "sourcePosition": [
+        -142.684,
+        0,
+        -385.3
+      ],
+      "sourceNode": "Dig that rock:BG_5:BGNoise"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105629",
+      "prefab": "rabbit",
+      "sourceIndex": 41,
+      "sourceId": 105629,
+      "sourcePosition": [
+        174.3,
+        0,
+        283.876
+      ],
+      "sourceNode": "The hunters:BG_18:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105631",
+      "prefab": "rabbit",
+      "sourceIndex": 42,
+      "sourceId": 105631,
+      "sourcePosition": [
+        179.586,
+        0,
+        309.565
+      ],
+      "sourceNode": "The hunters:BG_18:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105633",
+      "prefab": "rabbit",
+      "sourceIndex": 43,
+      "sourceId": 105633,
+      "sourcePosition": [
+        410.861,
+        0,
+        449.588
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105635",
+      "prefab": "rabbit",
+      "sourceIndex": 44,
+      "sourceId": 105635,
+      "sourcePosition": [
+        428.619,
+        0,
+        442.035
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105637",
+      "prefab": "rabbit",
+      "sourceIndex": 45,
+      "sourceId": 105637,
+      "sourcePosition": [
+        388.29,
+        0,
+        413.722
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105639",
+      "prefab": "rabbit",
+      "sourceIndex": 46,
+      "sourceId": 105639,
+      "sourcePosition": [
+        176.061,
+        0,
+        274.13
+      ],
+      "sourceNode": "The hunters:BG_18:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105641",
+      "prefab": "rabbit",
+      "sourceIndex": 47,
+      "sourceId": 105641,
+      "sourcePosition": [
+        544.264,
+        0,
+        160.894
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105643",
+      "prefab": "rabbit",
+      "sourceIndex": 48,
+      "sourceId": 105643,
+      "sourcePosition": [
+        147.158,
+        0,
+        295.472
+      ],
+      "sourceNode": "The hunters:BG_20:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105645",
+      "prefab": "rabbit",
+      "sourceIndex": 49,
+      "sourceId": 105645,
+      "sourcePosition": [
+        253.723,
+        0,
+        442.61
+      ],
+      "sourceNode": "The hunters:BG_22:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105647",
+      "prefab": "rabbit",
+      "sourceIndex": 50,
+      "sourceId": 105647,
+      "sourcePosition": [
+        199.99,
+        0,
+        317.491
+      ],
+      "sourceNode": "The hunters:BG_16:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105649",
+      "prefab": "rabbit",
+      "sourceIndex": 51,
+      "sourceId": 105649,
+      "sourcePosition": [
+        375.29,
+        0,
+        422.44
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105651",
+      "prefab": "rabbit",
+      "sourceIndex": 52,
+      "sourceId": 105651,
+      "sourcePosition": [
+        296.047,
+        0,
+        420.607
+      ],
+      "sourceNode": "The hunters:BG_22:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105653",
+      "prefab": "rabbit",
+      "sourceIndex": 53,
+      "sourceId": 105653,
+      "sourcePosition": [
+        217.893,
+        0,
+        295.731
+      ],
+      "sourceNode": "The hunters:BG_16:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105655",
+      "prefab": "rabbit",
+      "sourceIndex": 54,
+      "sourceId": 105655,
+      "sourcePosition": [
+        325.352,
+        0,
+        488.273
+      ],
+      "sourceNode": "The hunters:BG_22:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105657",
+      "prefab": "rabbit",
+      "sourceIndex": 55,
+      "sourceId": 105657,
+      "sourcePosition": [
+        579.949,
+        0,
+        163.87
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105659",
+      "prefab": "rabbit",
+      "sourceIndex": 56,
+      "sourceId": 105659,
+      "sourcePosition": [
+        574.513,
+        0,
+        155.098
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105661",
+      "prefab": "rabbit",
+      "sourceIndex": 57,
+      "sourceId": 105661,
+      "sourcePosition": [
+        267.29,
+        0,
+        236.443
+      ],
+      "sourceNode": "The hunters:BG_14:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105663",
+      "prefab": "rabbit",
+      "sourceIndex": 58,
+      "sourceId": 105663,
+      "sourcePosition": [
+        -390.069,
+        0,
+        -7.715
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105665",
+      "prefab": "rabbit",
+      "sourceIndex": 59,
+      "sourceId": 105665,
+      "sourcePosition": [
+        -339.179,
+        0,
+        -32.995
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105667",
+      "prefab": "rabbit",
+      "sourceIndex": 60,
+      "sourceId": 105667,
+      "sourcePosition": [
+        143.159,
+        0,
+        270.577
+      ],
+      "sourceNode": "The hunters:BG_20:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105669",
+      "prefab": "rabbit",
+      "sourceIndex": 61,
+      "sourceId": 105669,
+      "sourcePosition": [
+        -171.506,
+        0,
+        86.876
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105671",
+      "prefab": "rabbit",
+      "sourceIndex": 62,
+      "sourceId": 105671,
+      "sourcePosition": [
+        364.649,
+        0,
+        292.207
+      ],
+      "sourceNode": "The hunters:BG_12:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105673",
+      "prefab": "rabbit",
+      "sourceIndex": 63,
+      "sourceId": 105673,
+      "sourcePosition": [
+        -137.936,
+        0,
+        91.142
+      ],
+      "sourceNode": "Great Plains:5:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105675",
+      "prefab": "rabbit",
+      "sourceIndex": 64,
+      "sourceId": 105675,
+      "sourcePosition": [
+        269.102,
+        0,
+        230.317
+      ],
+      "sourceNode": "The hunters:BG_14:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105677",
+      "prefab": "rabbit",
+      "sourceIndex": 65,
+      "sourceId": 105677,
+      "sourcePosition": [
+        391.069,
+        0,
+        452.664
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105679",
+      "prefab": "rabbit",
+      "sourceIndex": 66,
+      "sourceId": 105679,
+      "sourcePosition": [
+        -154.716,
+        0,
+        57.579
+      ],
+      "sourceNode": "Great Plains:4:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105681",
+      "prefab": "rabbit",
+      "sourceIndex": 67,
+      "sourceId": 105681,
+      "sourcePosition": [
+        569.078,
+        0,
+        154.504
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105683",
+      "prefab": "rabbit",
+      "sourceIndex": 68,
+      "sourceId": 105683,
+      "sourcePosition": [
+        108.196,
+        0,
+        276.806
+      ],
+      "sourceNode": "The hunters:BG_20:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105685",
+      "prefab": "rabbit",
+      "sourceIndex": 69,
+      "sourceId": 105685,
+      "sourcePosition": [
+        -136.735,
+        0,
+        60.129
+      ],
+      "sourceNode": "Great Plains:4:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105687",
+      "prefab": "rabbit",
+      "sourceIndex": 70,
+      "sourceId": 105687,
+      "sourcePosition": [
+        422.145,
+        0,
+        391.226
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105689",
+      "prefab": "rabbit",
+      "sourceIndex": 71,
+      "sourceId": 105689,
+      "sourcePosition": [
+        -88.319,
+        0,
+        -292.652
+      ],
+      "sourceNode": "Make a pick:BG_53:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105691",
+      "prefab": "rabbit",
+      "sourceIndex": 72,
+      "sourceId": 105691,
+      "sourcePosition": [
+        -150.233,
+        0,
+        78.551
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105693",
+      "prefab": "rabbit",
+      "sourceIndex": 73,
+      "sourceId": 105693,
+      "sourcePosition": [
+        -145.697,
+        0,
+        85.404
+      ],
+      "sourceNode": "Great Plains:5:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105695",
+      "prefab": "rabbit",
+      "sourceIndex": 74,
+      "sourceId": 105695,
+      "sourcePosition": [
+        -139.946,
+        0,
+        67.418
+      ],
+      "sourceNode": "Great Plains:4:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105697",
+      "prefab": "rabbit",
+      "sourceIndex": 75,
+      "sourceId": 105697,
+      "sourcePosition": [
+        -124.685,
+        0,
+        96.773
+      ],
+      "sourceNode": "Great Plains:5:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105699",
+      "prefab": "rabbit",
+      "sourceIndex": 76,
+      "sourceId": 105699,
+      "sourcePosition": [
+        -55.537,
+        0,
+        -242.208
+      ],
+      "sourceNode": "Make a pick:2:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105701",
+      "prefab": "rabbit",
+      "sourceIndex": 77,
+      "sourceId": 105701,
+      "sourcePosition": [
+        -219.224,
+        0,
+        12.741
+      ],
+      "sourceNode": "Great Plains:BG_40:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105703",
+      "prefab": "rabbit",
+      "sourceIndex": 78,
+      "sourceId": 105703,
+      "sourcePosition": [
+        -115.82,
+        0,
+        77.801
+      ],
+      "sourceNode": "Great Plains:5:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105705",
+      "prefab": "rabbit",
+      "sourceIndex": 79,
+      "sourceId": 105705,
+      "sourcePosition": [
+        -129.265,
+        0,
+        82.774
+      ],
+      "sourceNode": "Great Plains:5:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105707",
+      "prefab": "rabbit",
+      "sourceIndex": 80,
+      "sourceId": 105707,
+      "sourcePosition": [
+        -166.142,
+        0,
+        106.069
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105709",
+      "prefab": "rabbit",
+      "sourceIndex": 81,
+      "sourceId": 105709,
+      "sourcePosition": [
+        -208.074,
+        0,
+        -39.354
+      ],
+      "sourceNode": "Great Plains:BG_39:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105711",
+      "prefab": "rabbit",
+      "sourceIndex": 82,
+      "sourceId": 105711,
+      "sourcePosition": [
+        -207.888,
+        0,
+        23.589
+      ],
+      "sourceNode": "Great Plains:BG_40:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105713",
+      "prefab": "rabbit",
+      "sourceIndex": 83,
+      "sourceId": 105713,
+      "sourcePosition": [
+        -146.322,
+        0,
+        44.071
+      ],
+      "sourceNode": "Great Plains:4:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105715",
+      "prefab": "rabbit",
+      "sourceIndex": 84,
+      "sourceId": 105715,
+      "sourcePosition": [
+        -231.129,
+        0,
+        5.287
+      ],
+      "sourceNode": "Great Plains:BG_40:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105717",
+      "prefab": "rabbit",
+      "sourceIndex": 85,
+      "sourceId": 105717,
+      "sourcePosition": [
+        -140.626,
+        0,
+        122.113
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105719",
+      "prefab": "rabbit",
+      "sourceIndex": 86,
+      "sourceId": 105719,
+      "sourcePosition": [
+        -167.24,
+        0,
+        123.706
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105723",
+      "prefab": "rabbit",
+      "sourceIndex": 87,
+      "sourceId": 105723,
+      "sourcePosition": [
+        -78.481,
+        0,
+        178.037
+      ],
+      "sourceNode": "Beeeees!:BG_57:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105725",
+      "prefab": "rabbit",
+      "sourceIndex": 88,
+      "sourceId": 105725,
+      "sourcePosition": [
+        -154.853,
+        0,
+        134.194
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105727",
+      "prefab": "rabbit",
+      "sourceIndex": 89,
+      "sourceId": 105727,
+      "sourcePosition": [
+        -155.157,
+        0,
+        72.013
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105729",
+      "prefab": "rabbit",
+      "sourceIndex": 90,
+      "sourceId": 105729,
+      "sourcePosition": [
+        -139.426,
+        0,
+        98.655
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105731",
+      "prefab": "rabbit",
+      "sourceIndex": 91,
+      "sourceId": 105731,
+      "sourcePosition": [
+        -342.931,
+        0,
+        24.658
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105733",
+      "prefab": "rabbit",
+      "sourceIndex": 92,
+      "sourceId": 105733,
+      "sourcePosition": [
+        -304.169,
+        0,
+        11.67
+      ],
+      "sourceNode": "Great Plains:COVE_0:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105735",
+      "prefab": "rabbit",
+      "sourceIndex": 93,
+      "sourceId": 105735,
+      "sourcePosition": [
+        -300.021,
+        0,
+        5.511
+      ],
+      "sourceNode": "Great Plains:BG_41:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105737",
+      "prefab": "rabbit",
+      "sourceIndex": 94,
+      "sourceId": 105737,
+      "sourcePosition": [
+        -55.016,
+        0,
+        -239.425
+      ],
+      "sourceNode": "Make a pick:2:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105739",
+      "prefab": "rabbit",
+      "sourceIndex": 95,
+      "sourceId": 105739,
+      "sourcePosition": [
+        -223.936,
+        0,
+        26.734
+      ],
+      "sourceNode": "Great Plains:BG_43:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105741",
+      "prefab": "rabbit",
+      "sourceIndex": 96,
+      "sourceId": 105741,
+      "sourcePosition": [
+        -324.19,
+        0,
+        3.596
+      ],
+      "sourceNode": "Great Plains:BG_41:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105743",
+      "prefab": "rabbit",
+      "sourceIndex": 97,
+      "sourceId": 105743,
+      "sourcePosition": [
+        -351.236,
+        0,
+        30.263
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105745",
+      "prefab": "rabbit",
+      "sourceIndex": 98,
+      "sourceId": 105745,
+      "sourcePosition": [
+        -347.165,
+        0,
+        3.984
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105747",
+      "prefab": "rabbit",
+      "sourceIndex": 99,
+      "sourceId": 105747,
+      "sourcePosition": [
+        -234.998,
+        0,
+        105.7
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105749",
+      "prefab": "rabbit",
+      "sourceIndex": 100,
+      "sourceId": 105749,
+      "sourcePosition": [
+        -188.562,
+        0,
+        129.948
+      ],
+      "sourceNode": "Great Plains:BG_46:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105751",
+      "prefab": "rabbit",
+      "sourceIndex": 101,
+      "sourceId": 105751,
+      "sourcePosition": [
+        -229.913,
+        0,
+        87.172
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105753",
+      "prefab": "rabbit",
+      "sourceIndex": 102,
+      "sourceId": 105753,
+      "sourcePosition": [
+        -160.503,
+        0,
+        105.415
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105755",
+      "prefab": "rabbit",
+      "sourceIndex": 103,
+      "sourceId": 105755,
+      "sourcePosition": [
+        -210.795,
+        0,
+        -43.052
+      ],
+      "sourceNode": "Great Plains:BG_39:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105757",
+      "prefab": "rabbit",
+      "sourceIndex": 104,
+      "sourceId": 105757,
+      "sourcePosition": [
+        -135.092,
+        0,
+        -140.755
+      ],
+      "sourceNode": "Make a pick:5:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105759",
+      "prefab": "rabbit",
+      "sourceIndex": 105,
+      "sourceId": 105759,
+      "sourcePosition": [
+        -205.364,
+        0,
+        -211.895
+      ],
+      "sourceNode": "Dig that rock:BG_6:BGNoise"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105761",
+      "prefab": "rabbit",
+      "sourceIndex": 106,
+      "sourceId": 105761,
+      "sourcePosition": [
+        -93.624,
+        0,
+        -176.948
+      ],
+      "sourceNode": "Make a pick:4:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105763",
+      "prefab": "rabbit",
+      "sourceIndex": 107,
+      "sourceId": 105763,
+      "sourcePosition": [
+        -89.363,
+        0,
+        -145.103
+      ],
+      "sourceNode": "Make a pick:BG_47:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105765",
+      "prefab": "rabbit",
+      "sourceIndex": 108,
+      "sourceId": 105765,
+      "sourcePosition": [
+        -89.919,
+        0,
+        -202.228
+      ],
+      "sourceNode": "Make a pick:3:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105767",
+      "prefab": "rabbit",
+      "sourceIndex": 109,
+      "sourceId": 105767,
+      "sourcePosition": [
+        -77.613,
+        0,
+        -189.254
+      ],
+      "sourceNode": "Make a pick:3:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105769",
+      "prefab": "rabbit",
+      "sourceIndex": 110,
+      "sourceId": 105769,
+      "sourcePosition": [
+        -80.258,
+        0,
+        -200.063
+      ],
+      "sourceNode": "Make a pick:3:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105771",
+      "prefab": "rabbit",
+      "sourceIndex": 111,
+      "sourceId": 105771,
+      "sourcePosition": [
+        -70.128,
+        0,
+        -194.418
+      ],
+      "sourceNode": "Make a pick:3:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105773",
+      "prefab": "rabbit",
+      "sourceIndex": 112,
+      "sourceId": 105773,
+      "sourcePosition": [
+        -64.413,
+        0,
+        -188.362
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105775",
+      "prefab": "rabbit",
+      "sourceIndex": 113,
+      "sourceId": 105775,
+      "sourcePosition": [
+        -165.001,
+        0,
+        -46.586
+      ],
+      "sourceNode": "Make a pick:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105777",
+      "prefab": "rabbit",
+      "sourceIndex": 114,
+      "sourceId": 105777,
+      "sourcePosition": [
+        -157.408,
+        0,
+        -40.544
+      ],
+      "sourceNode": "Make a pick:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105779",
+      "prefab": "rabbit",
+      "sourceIndex": 115,
+      "sourceId": 105779,
+      "sourcePosition": [
+        -138.771,
+        0,
+        -119.448
+      ],
+      "sourceNode": "Make a pick:5:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105781",
+      "prefab": "rabbit",
+      "sourceIndex": 116,
+      "sourceId": 105781,
+      "sourcePosition": [
+        -168.607,
+        0,
+        -103.983
+      ],
+      "sourceNode": "Make a pick:BG_51:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105783",
+      "prefab": "rabbit",
+      "sourceIndex": 117,
+      "sourceId": 105783,
+      "sourcePosition": [
+        -120.219,
+        0,
+        -127.911
+      ],
+      "sourceNode": "Make a pick:5:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105785",
+      "prefab": "rabbit",
+      "sourceIndex": 118,
+      "sourceId": 105785,
+      "sourcePosition": [
+        -142.095,
+        0,
+        -134.645
+      ],
+      "sourceNode": "Make a pick:5:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105787",
+      "prefab": "rabbit",
+      "sourceIndex": 119,
+      "sourceId": 105787,
+      "sourcePosition": [
+        395.537,
+        0,
+        420.407
+      ],
+      "sourceNode": "The hunters:BG_23:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105789",
+      "prefab": "rabbit",
+      "sourceIndex": 120,
+      "sourceId": 105789,
+      "sourcePosition": [
+        135.36,
+        0,
+        273.797
+      ],
+      "sourceNode": "The hunters:BG_20:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105791",
+      "prefab": "rabbit",
+      "sourceIndex": 121,
+      "sourceId": 105791,
+      "sourcePosition": [
+        186.551,
+        0,
+        253.938
+      ],
+      "sourceNode": "The hunters:BG_18:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105793",
+      "prefab": "rabbit",
+      "sourceIndex": 122,
+      "sourceId": 105793,
+      "sourcePosition": [
+        -360.428,
+        0,
+        -40.329
+      ],
+      "sourceNode": "Great Plains:BG_38:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105795",
+      "prefab": "rabbit",
+      "sourceIndex": 123,
+      "sourceId": 105795,
+      "sourcePosition": [
+        237.822,
+        0,
+        238.686
+      ],
+      "sourceNode": "The hunters:BG_17:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105797",
+      "prefab": "rabbit",
+      "sourceIndex": 124,
+      "sourceId": 105797,
+      "sourcePosition": [
+        120.553,
+        0,
+        281.129
+      ],
+      "sourceNode": "The hunters:BG_20:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_105799",
+      "prefab": "rabbit",
+      "sourceIndex": 125,
+      "sourceId": 105799,
+      "sourcePosition": [
+        -149.75,
+        0,
+        129.548
+      ],
+      "sourceNode": "Great Plains:6:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_142648",
+      "prefab": "rabbit",
+      "sourceIndex": 126,
+      "sourceId": 142648,
+      "sourcePosition": [
+        -97.816,
+        0,
+        -214.01
+      ],
+      "sourceNode": "Make a pick:3:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_142663",
+      "prefab": "rabbit",
+      "sourceIndex": 127,
+      "sourceId": 142663,
+      "sourcePosition": [
+        -140.478,
+        0,
+        -146.16
+      ],
+      "sourceNode": "Make a pick:BG_48:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rabbit_id_142686",
+      "prefab": "rabbit",
+      "sourceIndex": 128,
+      "sourceId": 142686,
+      "sourcePosition": [
+        -133.04,
+        0,
+        -162.316
+      ],
+      "sourceNode": "Make a pick:BG_48:BGGrass"
     },
     {
       "id": "dst_03741E1B78B29575_pighead_index_000001",

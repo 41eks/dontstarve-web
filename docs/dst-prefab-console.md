@@ -2,6 +2,8 @@
 
 木桨 `oar` 的原版入口是 `prefabs/oar.lua:oar`。项目通过 `c_spawn("oar")` 在玩家脚点生成木桨，通过 `c_give("oar", count)` 发到玩家物品栏，`count` 默认为 1。每把木桨占一个槽，可装备到手部。地面、物品栏和手部的木桨共用 prefab 注册。`c_save()` 保留 ID、地面位置或所在槽、剩余耐久、湿度和 `skinname`。读档播放一次 `idle`，落在无遮挡的海面时显示前后两层循环水波。默认存档地表导入 8 把，洞穴 0 把。
 
+2026-12-08 补充 `rabbit`。原版 `prefabs/rabbit.lua` 用 `Prefab("rabbit", fn, assets, prefabs)` 注册兔子；`fn` 添加 `inventoryitem`（`canbepickedup = false`、`canbepickedupalive = true`），所以原版 `c_spawn("rabbit")` 生成地面上的兔子，`c_give("rabbit")` 直接放进物品栏。项目两个命令都支持，每只占一格；地面、物品栏与读档共用 `rabbit.ts` 的 item prefab。`c_save()` 保留 ID、位置或所在槽、`health`、`perishable`（地面暂停、持有时饿死）和 `knownlocations.home`。`Cluster_65` 地表快照 `0000000333` 有 128 个、洞穴快照 `0000000154` 有 13 个，全部导入。兔人化（`shadow_trap` 的 `ms_forcenightmarestate`、疯狂视角的 `beard_monster`）、烹饪、溺水和 `rabbithole` 未移植。
+
 2026-12-01 补充 `evergreen_sparse`。原版 `prefabs/evergreens.lua` 用 `tree(name, "sparse", stage)` 注册四个世界 ID。`c_spawn("evergreen_sparse")` 随机选 1～3 阶段，`evergreen_sparse_short`、`evergreen_sparse_normal`、`evergreen_sparse_tall` 指定阶段，`SetPrefabName` 将四者统一为 `evergreen_sparse` 入档。没有 `inventoryitem`，`c_give("evergreen_sparse")` 会拒绝。`c_save()` 保存位置、阶段、树桩／烧毁状态、腐朽计时和月雹积层。最新源档地表导入 402/402，洞穴 0/0。
 
 2026-12-01 补充 `pinecone_sapling`。原版 `prefabs/planted_tree.lua:183` 用 `sapling_fn` 注册世界实体，支持 `c_spawn("pinecone_sapling")`，构造函数没有 `inventoryitem`，所以 `c_give("pinecone_sapling")` 会拒绝。松果可用 `c_give("pinecone", count)` 入栏，在光标槽右键部署成幼苗。`c_save()` 保留幼苗的位置、ID 和 `timer.grow` 的剩余时间、初始时长、暂停状态。最新源档地表导入 1/1，洞穴 0/0。
@@ -143,6 +145,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `moon_tree_blossom` | 可生成 | 可入栏 | `prefabs/moontree_blossom.lua` 的 `inventoryitem` 分支 |
 | `moonbutterflywings` | 可生成 | 可入栏 | `prefabs/moonbutterflywings.lua` 的 `inventoryitem` 分支 |
 | `mole` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/mole.lua` 的 `inventoryitem`、`MakeFeedableSmallLivestock`；地下不可拾取，锤击击晕后可拾取 |
+| `rabbit` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/rabbit.lua` 的 `inventoryitem`、`MakeFeedableSmallLivestock`；地面不可直接拾取，被丢下进入 `stunned` 后可拾取；冬季换 `rabbit_winter_build` |
 | `molehill` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/molehill.lua`：单子代 `spawner`、50 槽 inventory、1 次 DIG |
 | `lightflier` | 可生成 | 可入栏，地面需虫网捕获 | `prefabs/lightflier.lua`：`inventoryitem`、`workable NET`、`MakeFeedableSmallLivestock`；堆叠 40，饥饿产生荧光果 |
 | `lightflier_flower` | 可生成 | 无 inventoryitem | `prefabs/lightflier_flower.lua`：nil-product `pickable`、`childspawner`；采摘释放光虫，回巢恢复花 |

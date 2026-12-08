@@ -30,6 +30,10 @@ export class AnimationPlayback<Clip extends PlaybackClip> {
   get done(): boolean {
     return this.completed;
   }
+  /** The clips pushed after the current one that have not started. */
+  get queued(): number {
+    return this.queue.length;
+  }
   on<Event extends keyof PlaybackEvents<Clip>>(
     event: Event,
     listener: (clip: PlaybackEvents<Clip>[Event]) => void,

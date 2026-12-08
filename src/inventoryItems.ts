@@ -1,6 +1,7 @@
 import { configureRuinsRelicItem, isRelicItem } from '@dontstarve-web/prefab/ruinsrelic';
 import { configureLightFlierEntity, LIGHTFLIER_PERISH_TIME } from '../packages/prefab/src/lightflier';
 import { configureMoleEntity, MOLE_PERISH_TIME } from '../packages/prefab/src/mole';
+import { configureRabbitEntity, RABBIT_ID, RABBIT_PERISH_TIME } from '../packages/prefab/src/rabbit';
 import { configureMoleBaitEntity } from '../packages/prefab/src/molebait';
 import { configureRockAvocadoFruitEntity } from '../packages/prefab/src/rock_avocado_fruit';
 import { configureButterflyEntity, configureMoonButterflyEntity } from '../packages/prefab/src/butterfly';
@@ -125,33 +126,35 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                       ? configureMoleEntity
                       : itemId === 'lightflier'
                         ? configureLightFlierEntity
-                        : itemId === 'backpack'
-                          ? configureBackpackEntity
-                          : itemId === ARMORSNURTLESHELL_ID
-                            ? configureArmorSnurtleshellEntity
-                            : itemId === AMULET_ID
-                              ? configureAmuletEntity
-                              : itemId === LIGHTBULB_ID
-                                ? configureLightbulbEntity
-                                : itemId === HEATROCK_ID
-                                  ? configureHeatRockEntity
-                                  : itemId === NIGHTMARE_TIMEPIECE_ID
-                                    ? configureNightmareTimepieceEntity
-                                    : itemId === RAZOR_ID
-                                      ? configureRazorEntity
-                                      : itemId === PANFLUTE_ID
-                                        ? configurePanfluteEntity
-                                        : itemId === PHONOGRAPH_ID
-                                          ? configurePhonographEntity
-                                          : itemId === 'moonrocknugget'
-                                            ? configureMoonrockNugget
-                                            : itemId === ICE_ID
-                                              ? configureIceEntity
-                                              : handEquipment
-                                                ? configureEquipmentEntity
-                                                : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                  ? configureBurnableItemEntity
-                                                  : undefined,
+                        : itemId === RABBIT_ID
+                          ? configureRabbitEntity
+                          : itemId === 'backpack'
+                            ? configureBackpackEntity
+                            : itemId === ARMORSNURTLESHELL_ID
+                              ? configureArmorSnurtleshellEntity
+                              : itemId === AMULET_ID
+                                ? configureAmuletEntity
+                                : itemId === LIGHTBULB_ID
+                                  ? configureLightbulbEntity
+                                  : itemId === HEATROCK_ID
+                                    ? configureHeatRockEntity
+                                    : itemId === NIGHTMARE_TIMEPIECE_ID
+                                      ? configureNightmareTimepieceEntity
+                                      : itemId === RAZOR_ID
+                                        ? configureRazorEntity
+                                        : itemId === PANFLUTE_ID
+                                          ? configurePanfluteEntity
+                                          : itemId === PHONOGRAPH_ID
+                                            ? configurePhonographEntity
+                                            : itemId === 'moonrocknugget'
+                                              ? configureMoonrockNugget
+                                              : itemId === ICE_ID
+                                                ? configureIceEntity
+                                                : handEquipment
+                                                  ? configureEquipmentEntity
+                                                  : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                    ? configureBurnableItemEntity
+                                                    : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(itemId === OAR_ID ? { equippable: 'hand', maxUses: OAR_MAX_USES, useStep: OAR_USE_STEP } : {}),
@@ -168,6 +171,7 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
             : {}),
           ...(itemId === PHONOGRAPH_ID ? { holds: { itemId: RECORD_ID, slots: 1 } } : {}),
           ...(itemId === 'butterfly' ? { creatureState: 'butterfly' as const } : {}),
+          ...(itemId === RABBIT_ID ? { perishTime: RABBIT_PERISH_TIME, creatureState: 'rabbit' as const } : {}),
           ...(itemId === 'farm_plow_item' ? { maxUses: 4 } : {}),
           ...(itemId === AMULET_ID ? { equippable: 'body', maxUses: REDAMULET_USES } : {}),
           ...(itemId === PANFLUTE_ID ? { maxUses: PANFLUTE_USES } : {}),

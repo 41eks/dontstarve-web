@@ -132,7 +132,7 @@ local component_methods = {
     finiteuses = { "SetMaxUses", "SetUses", "SetOnFinished", "SetConsumption", "SetModifyUseConsumption" },
     tool = { "SetAction", "EnableToughWork" },
     shadowlevel = { "SetDefaultLevel" },
-    inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture" },
+    inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture", "SetOnPutInInventoryFn", "SetOnDroppedFn" },
     equippable = { "SetOnEquip", "SetOnUnequip" },
     floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat" },
     bloomer = {},
@@ -148,7 +148,7 @@ local component_methods = {
     deployable = { "SetDeployMode", "SetDeploySpacing" },
     fuel = {},
     stackable = {},
-    tradable = {}, -- fossil_piece.lua.
+    tradable = {}, cookable = { "SetOnCookedFn" }, perishable = { "SetPerishTime", "StopPerishing", "StartPerishing", "SetOnPerishFn", "SetPercent" }, -- fossil_piece.lua; rabbit.lua.
     deployhelper = {},
     constructionsite = { "SetConstructionPrefab", "SetOnConstructedFn", "Enable", "Disable", "ForceStopConstruction", "DropAllMaterials" },
     -- birdcage.lua.
@@ -273,7 +273,7 @@ local function create_entity()
     local fields = { components = components, GUID = entity }
     local methods = recorded_methods(entity, "inst", {
         "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial", "SetPrefabNameOverride",
-        "AddPlatformFollower",
+        "AddPlatformFollower", "SetClientSideInventoryImageOverride",
     })
     methods.SetPhysicsRadiusOverride = physics_radius_override(entity, fields)
     methods.WatchWorldState = function(_, name, callback)
@@ -600,7 +600,7 @@ local function create_entity()
             if value == "nil" then value = nil end
             component_calls[method] = function() return value end
         end
-        local component = components[name] or proxy(entity, target, {}, component_calls)
+        local component = components[name] or proxy(entity, target, { inst = self }, component_calls)
         for field, value in pairs(scenario.componentFields and scenario.componentFields[name] or {}) do
             proxy_values[component][field] = value
         end
@@ -622,7 +622,7 @@ local function create_entity()
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
-            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "SetInheritsSortKey",
+            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "SetInheritsSortKey", "SetClientsideBuildOverride",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
         PhysicsWaker = { "SetTimeBetweenWakeTests" },
@@ -726,7 +726,7 @@ local api = {
                         IsVisible = function() return not state.hidden end,
                         GetParent = function() return state.parented and {} or nil end,
                     },
-                }, { IsValid = function() return true end })
+                }, { IsValid = function() return true end, PushEvent = function(_, name, data) record(id, "inst", "call", "PushEvent", name, data) end })
             end
             return entities
         end
