@@ -30,7 +30,7 @@ function molehill(inst: unknown): MolehillInstance {
 }
 import { configureMoleBaitEntity } from '../src/molebait';
 import { StealMoleBaitAction } from '../../stategraphs/src/moleactions';
-import { CreateBufferedAction } from '../../brains/src/bufferedaction';
+import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
 import { Combat } from '../../componets/src/combat';
 import { Weapon } from '../../componets/src/weapon';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';

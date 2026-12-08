@@ -1,6 +1,6 @@
 import { BehaviourNode, READY, RUNNING } from './behaviourtree';
 import { DEGREES, RADIANS } from './simutil';
-import type { BrainEntity, BrainInst } from '../../brains/src/types';
+import type { BrainEntity, BrainInst } from './types';
 
 export interface ElectricField {
   readonly fences: readonly BrainEntity[];

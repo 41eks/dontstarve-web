@@ -1,6 +1,6 @@
 import { BehaviourNode, READY, RUNNING } from './behaviourtree';
 import { DEGREES, FindWalkableOffset, FunctionOrValue, PI2, distsq } from './simutil';
-import type { BrainInst, Vec3 } from '../../brains/src/types';
+import type { BrainInst, Vec3 } from './types';
 
 export interface WanderTimes {
   minwalktime?: number;

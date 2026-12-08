@@ -252,7 +252,7 @@ export class FiniteUsesComponent implements DerivedTags {
 export interface ItemComponents {
   locomotor?: import('../../componets/src/locomotor').LocoMotor;
   knownlocations?: import('../../componets/src/knownlocations').KnownLocations;
-  pollinator?: import('../../componets/src/pollinator').Pollinator<import('../../brains/src/types').BrainEntity>;
+  pollinator?: import('../../componets/src/pollinator').Pollinator<import('../../behaviours/src/types').BrainEntity>;
   farmplantable?: import('../../componets/src/farmplantable').FarmPlantable;
   eater?: import('../../componets/src/eater').Eater;
   edible?: import('../../componets/src/edible').Edible;

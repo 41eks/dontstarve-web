@@ -1,5 +1,5 @@
 import { BT, type BehaviourContext } from '../../behaviours/src/behaviourtree';
-import type { BrainInst } from './types';
+import type { BrainInst } from '../../behaviours/src/types';
 
 /**
  * scripts/brain.lua with BrainWrangler folded in: the owning entity calls `tick(now)` every frame and

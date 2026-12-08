@@ -30,7 +30,7 @@ import { Sleeper } from '../../componets/src/sleeper';
 import { Timer } from '../../componets/src/timer';
 import { Freezable } from '../../componets/src/freezable';
 import { RabbitBrain, type RabbitBrainInst } from '../../brains/src/rabbitbrain';
-import type { BrainEntity, BrainWorld } from '../../brains/src/types';
+import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { RabbitStateGraph, type RabbitStateInst } from '../../stategraphs/src/SGrabbit';
 import { RABBIT_CONFIG } from './generated/rabbit.schema';
 import type * as RabbitLua from './generated/rabbit.schema';

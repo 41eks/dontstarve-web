@@ -13,8 +13,8 @@ import { PanicTrigger, ElectricFencePanicTrigger } from './braincommon';
 import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
 import { DoAction } from '../../behaviours/src/doaction';
-import { CreateBufferedAction } from './bufferedaction';
-import type { BrainComponents, BrainEntity, BrainInst } from './types';
+import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
+import type { BrainComponents, BrainEntity, BrainInst } from '../../behaviours/src/types';
 
 /** lightflier_flower.lua as the brain reads it: its childspawner, burnable, pickable and _lightflier_returning_home. */
 export interface LightFlierBrainHome extends BrainEntity {

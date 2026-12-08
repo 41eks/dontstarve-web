@@ -35,7 +35,7 @@ import { Workable } from '../../componets/src/workable';
 import { LocoMotor, type LocoMotorInst } from '../../componets/src/locomotor';
 import { LightFlierBrain, SetFormationActive, type LightFlierBrainInst } from '../../brains/src/lightflierbrain';
 import { LightFlierStateGraph, type LightFlierStateInst } from '../../stategraphs/src/SGlightflier';
-import type { BrainEntity, BrainWorld } from '../../brains/src/types';
+import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, dropStackIndividually, type ItemPrefabDefinition } from './groundItems';
 import type { LightFlierFlowerInstance } from './lightflier_flower';

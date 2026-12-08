@@ -1,6 +1,6 @@
 import { BehaviourNode, FAILED, READY, RUNNING } from './behaviourtree';
-import { CreateBufferedAction } from '../../brains/src/bufferedaction';
-import type { BrainEntity, BrainInst } from '../../brains/src/types';
+import { CreateBufferedAction } from './bufferedaction';
+import type { BrainEntity, BrainInst } from './types';
 
 const SEE_DIST = 30;
 const FINDFLOWER_MUST_TAGS = ['pollinator'];

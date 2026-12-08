@@ -29,7 +29,7 @@ import { Brain } from '../../brains/src/brain';
 import { ButterflyBrain } from '../../brains/src/butterflybrain';
 import { MoonButterflyBrain } from '../../brains/src/moonbutterflybrain';
 import { RADIANS } from '../../behaviours/src/simutil';
-import type { BrainEntity, BrainInst, BrainWorld } from '../../brains/src/types';
+import type { BrainEntity, BrainInst, BrainWorld } from '../../behaviours/src/types';
 import {
   MOONBUTTERFLY_PERISH_INV_MODIFIER,
   MOONBUTTERFLY_PERISH_TIME,

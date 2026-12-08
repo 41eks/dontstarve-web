@@ -4,7 +4,7 @@ import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
 import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
 import { RUN_AWAY_PARAMS } from './butterflybrain';
-import type { BrainInst } from './types';
+import type { BrainInst } from '../../behaviours/src/types';
 
 const RUN_AWAY_DIST = 5;
 const STOP_RUN_AWAY_DIST = 10;

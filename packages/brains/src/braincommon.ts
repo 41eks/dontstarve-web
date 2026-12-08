@@ -1,7 +1,7 @@
 import { WhileNode, type BehaviourNode } from '../../behaviours/src/behaviourtree';
 import { AvoidElectricFence } from '../../behaviours/src/avoidelectricfence';
 import { Panic } from '../../behaviours/src/panic';
-import type { BrainInst } from './types';
+import type { BrainInst } from '../../behaviours/src/types';
 
 /** brains/braincommon.lua: only the panic triggers shared by the ported brains. */
 export function ShouldTriggerPanic(inst: Pick<BrainInst, 'components'>): boolean {

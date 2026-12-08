@@ -1,4 +1,4 @@
-import type { BrainWorld, Vec3 } from '../../brains/src/types';
+import type { BrainWorld, Vec3 } from './types';
 
 export const DEGREES = Math.PI / 180;
 export const RADIANS = 180 / Math.PI;

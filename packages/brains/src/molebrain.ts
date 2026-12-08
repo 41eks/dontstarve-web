@@ -5,8 +5,8 @@ import { PanicTrigger, ElectricFencePanicTrigger } from './braincommon';
 import { DoAction } from '../../behaviours/src/doaction';
 import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
-import type { BrainComponents, BrainEntity, BrainInst } from './types';
-import { CreateBufferedAction } from './bufferedaction';
+import type { BrainComponents, BrainEntity, BrainInst } from '../../behaviours/src/types';
+import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
 import {
   IsMoleBait,
   MakeMoleHillAction,

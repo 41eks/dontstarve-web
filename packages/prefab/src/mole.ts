@@ -24,7 +24,7 @@ import { AnimState } from '../../componets/src/animstate';
 import type { EntityTask } from './prefabInstance';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { MoleBrain, type MoleBrainInst } from '../../brains/src/molebrain';
-import type { BrainEntity, BrainWorld } from '../../brains/src/types';
+import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { MoleStateGraph, type MoleStateInst } from '../../stategraphs/src/SGmole';
 import type { MolehillInstance } from './molehill';
 import type { ItemPrefabWorld } from './groundPrefab';

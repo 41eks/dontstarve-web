@@ -5,8 +5,8 @@ import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
 import { DoAction } from '../../behaviours/src/doaction';
 import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
-import { CreateBufferedAction } from './bufferedaction';
-import type { BrainEntity, BrainInst } from './types';
+import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
+import type { BrainEntity, BrainInst } from '../../behaviours/src/types';
 
 const { brain } = RABBIT_CONFIG;
 

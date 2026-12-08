@@ -4,7 +4,7 @@ import { PanicTrigger } from './braincommon';
 import { FaceEntity, type FaceEntityInst } from '../../behaviours/src/faceentity';
 import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
-import type { BrainEntity } from './types';
+import type { BrainEntity } from '../../behaviours/src/types';
 
 /** lightninggoatbrain.lua, in DST units. */
 const WANDER_DIST_DAY = 20;

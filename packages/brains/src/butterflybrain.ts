@@ -1,12 +1,12 @@
 import { BT, IfNode, PriorityNode } from '../../behaviours/src/behaviourtree';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
-import { CreateBufferedAction } from './bufferedaction';
+import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
 import { DoAction } from '../../behaviours/src/doaction';
 import { FindFlower } from '../../behaviours/src/findflower';
 import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
-import type { BrainEntity, BrainInst, Vec3 } from './types';
+import type { BrainEntity, BrainInst, Vec3 } from '../../behaviours/src/types';
 
 const RUN_AWAY_DIST = 5;
 const STOP_RUN_AWAY_DIST = 10;

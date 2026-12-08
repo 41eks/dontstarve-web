@@ -1,5 +1,5 @@
 import { BufferedAction } from './bufferedaction';
-import type { BrainComponents, BrainEntity } from '../../brains/src/types';
+import type { BrainComponents, BrainEntity } from '../../behaviours/src/types';
 import type { Vector3 } from 'three';
 
 export type MoleAction = 'GOHOME' | 'STEALMOLEBAIT' | 'MAKEMOLEHILL' | 'MOLEPEEK';
