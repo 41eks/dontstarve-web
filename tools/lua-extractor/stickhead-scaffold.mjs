@@ -1,4 +1,11 @@
-import { localFunctionNodes, luaParameterNames, parseLuaSource, returnsValue } from './lua-source.mjs';
+import {
+  localFunctionNodes,
+  luaFunctionName,
+  luaFunctionNames,
+  luaParameterNames,
+  parseLuaSource,
+  returnsValue,
+} from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
 function alwaysReturns(statements) {
@@ -65,8 +72,54 @@ export function emitStickHeadScaffold(
     );
   }
 
-  const { body, parameters, loc } = nodes[index];
   const { exportName, parameterNames } = names[index];
+  const signature = `import type { ${exportName} as LuaSignature } from './${schema}.schema';`;
+  return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, unexecuted);
+}
+
+/** A scaffold for a declared SG or brain callback identified by name or source position. */
+export function emitSourceScaffold(source, file, selector) {
+  const parsed = parseLuaSource(source);
+  const nodes = parsed.filter(node => node.type === 'FunctionDeclaration');
+  const names = luaFunctionNames(
+    source,
+    parsed.find(node => node.type === 'Chunk'),
+  );
+  const location = /^@(\d+)(?::(\d+))?$/.exec(selector);
+  const matches = nodes.filter(node => {
+    if (!location) {
+      return luaFunctionName(source, node, names) === selector;
+    }
+    const { line, column } = node.loc.start;
+    return line === Number(location[1]) && (!location[2] || column + 1 === Number(location[2]));
+  });
+  if (matches.length !== 1) {
+    const positions = matches.map(({ loc: { start } }) => `@${start.line}:${start.column + 1}`).join(', ');
+    throw new Error(
+      matches.length
+        ? `Ambiguous callback ${file}#${selector}: use ${positions}`
+        : `No callback ${file}#${selector}. Use its Lua name or @line:column.`,
+    );
+  }
+  const [node] = matches;
+  const hasReceiver = node.identifier?.indexer === ':';
+  const parameters = hasReceiver ? [{ type: 'Identifier', name: 'self' }, ...node.parameters] : node.parameters;
+  const declaration = { ...node, parameters };
+  const { loc } = node;
+  const name = location ? `callback_L${loc.start.line}C${loc.start.column + 1}` : selector.replace(/[^\w]/g, '_');
+  const [{ exportName, parameterNames }] = prefabFunctionNames(
+    [{ name, parameters: luaParameterNames(declaration), startLine: loc.start.line, startColumn: loc.start.column }],
+    [['LuaSignature']],
+  );
+  const args = parameterNames.map((name, i) =>
+    parameters[i].type === 'VarargLiteral' ? `...${name}: unknown[]` : `${name}: unknown`,
+  );
+  const signature = `type LuaSignature = (${args.join(', ')}) => ${returnsValue(node.body) ? 'unknown' : 'void'};`;
+  return emitFunctionScaffold(source, file, declaration, exportName, parameterNames, signature, []);
+}
+
+function emitFunctionScaffold(source, file, node, exportName, parameterNames, signature, unexecuted) {
+  const { body, parameters, loc } = node;
   const occupiedNames = new Set([exportName, ...parameterNames]);
   let todo = 'TODO';
   while (occupiedNames.has(todo)) {
@@ -126,7 +179,7 @@ export function emitStickHeadScaffold(
   const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
   const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
   return `// Scaffold from ${file}:${loc.start.line}.${header.length ? '\n' + header.join('\n') : ''}
-import type { ${exportName} as LuaSignature } from './${schema}.schema';
+${signature}
 
 ${helper}
 export const ${exportName}: LuaSignature = (${args.join(', ')}) => {

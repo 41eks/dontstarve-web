@@ -8,7 +8,7 @@ import { format } from 'prettier';
 import { recordPrefab } from './record.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
-import { emitStickHeadScaffold } from './stickhead-scaffold.mjs';
+import { emitSourceScaffold, emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 import { emitStickHeadSignatures } from './stickhead-signatures.mjs';
 
 const { values } = parseArgs({
@@ -17,6 +17,7 @@ const { values } = parseArgs({
     'source-root': { type: 'string', default: process.env.DST_LUA_ROOT },
     check: { type: 'boolean' },
     'callback-source': { type: 'boolean' },
+    declarations: { type: 'boolean' },
     scaffold: { type: 'string' },
     unexecuted: { type: 'boolean' },
     prefab: { type: 'string' },
@@ -152,11 +153,17 @@ async function main() {
     throw new Error('Pass --source-root <DST scripts directory> or set DST_LUA_ROOT');
   }
   const scaffold = values.scaffold !== undefined;
-  const printed = [values['callback-source'], scaffold, values.unexecuted, values['sound-emitter']].filter(
-    Boolean,
-  ).length;
+  const printed = [
+    values['callback-source'],
+    values.declarations,
+    scaffold,
+    values.unexecuted,
+    values['sound-emitter'],
+  ].filter(Boolean).length;
   if (printed + (values.check ? 1 : 0) > 1) {
-    throw new Error('Use only one of --check, --callback-source, --scaffold, --unexecuted and --sound-emitter');
+    throw new Error(
+      'Use only one of --check, --callback-source, --declarations, --scaffold, --unexecuted and --sound-emitter',
+    );
   }
   if (values['sound-emitter']) {
     const prefab = values.prefab;
@@ -186,6 +193,27 @@ async function main() {
   if (values.prefab !== undefined && values.prefab !== 'pighead' && !Object.hasOwn(PROFILES, values.prefab)) {
     throw new Error(`Unsupported prefab: ${values.prefab}`);
   }
+  if (values.declarations && !values.prefab) {
+    throw new Error('Pass --prefab <prefab id> with --declarations');
+  }
+  if (scaffold && values.scaffold.includes('#')) {
+    const [file, selector, ...extra] = values.scaffold.split('#');
+    const graphOrBrainSource =
+      /^(?:(?:stategraphs|brains|behaviours)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree)\.lua$/;
+    if (!graphOrBrainSource.test(file) || !selector || extra.length) {
+      throw new Error('Expected --scaffold <SG or brain source file>.lua#<name or @line:column>');
+    }
+    const source = await readFile(resolve(values['source-root'], file), 'utf8');
+    process.stdout.write(
+      await format(emitSourceScaffold(source, file, selector), {
+        parser: 'typescript',
+        singleQuote: true,
+        printWidth: 120,
+        arrowParens: 'avoid',
+      }),
+    );
+    return;
+  }
   // Generation and --check cover every snapshot unless --prefab names one: the profiles share the recorder and
   // sandbox runtime, so a change made for one prefab can move another's snapshot. The printing modes take one prefab.
   const prefabs = values.prefab ? [values.prefab] : printed ? ['pighead'] : ['pighead', ...Object.keys(PROFILES)];
@@ -204,9 +232,18 @@ async function extract(prefab, scaffold) {
   const profile = generated?.profile ?? { file: 'prefabs/stickheads.lua' };
   const constant = `${prefab.toUpperCase()}_CONFIG`;
   const { file } = profile;
-  if (scaffold || values.unexecuted) {
+  if (scaffold || values.unexecuted || values.declarations) {
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
-    const { unexecuted } = await checkedSnapshot(prefab, file, source);
+    const { unexecuted, declarations } = await checkedSnapshot(prefab, file, source);
+    if (values.declarations) {
+      if (!declarations) {
+        throw new Error(
+          `No declarations recorded for ${prefab}. Enable declarations in a profile scenario and regenerate.`,
+        );
+      }
+      process.stdout.write(JSON.stringify(declarations, null, 2) + '\n');
+      return;
+    }
     if (values.unexecuted) {
       for (const region of unexecuted) {
         const { kind, clause, name, within, startLine, endLine, indeterminate, text } = region;

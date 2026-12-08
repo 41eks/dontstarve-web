@@ -1,4 +1,4 @@
-return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_requires, extra_stubs, prefab_files)
+return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_requires, extra_stubs, prefab_files, declaration_source)
     local env = {
         assert = assert, error = error, ipairs = ipairs, next = next, pairs = pairs,
         pcall = pcall, select = select, tonumber = tonumber, tostring = tostring, type = type,
@@ -41,7 +41,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             loaded[name] = true
             loaded[name] = load_source(name .. ".lua")() or true
         end
-        return loaded[name]
+        return recorder.loadedModule(name, loaded[name])
     end
     -- A profile can stub a source module the prefab file requires at its top level but whose data the recording does not
     -- need (tentacle_pillar.lua's map/object_layout). The stub source is loaded in the sandbox env and cached as required.
@@ -335,6 +335,9 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 childSkins = child_skins,
                 tuning = tuning,
                 constants = constants,
+                stategraphs = scenario.declarations and assert(load(declaration_source, "@stategraph-declarations.lua"))()(
+                    env, recorder.operations
+                ) or nil,
             }
         end
     end

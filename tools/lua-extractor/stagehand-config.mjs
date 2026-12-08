@@ -20,6 +20,7 @@ const profile = {
     { name: 'client', master: false, seed: 42 },
     {
       name: 'master-day',
+      declarations: true,
       master: true,
       seed: 42,
       skins: true,

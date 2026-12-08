@@ -108,6 +108,10 @@
       "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
     },
     {
+      "path": "stategraph.lua",
+      "sha256": "3a392fc733ca4b90760bfba2f44c60048e6473898931704cec77e3a104de8253"
+    },
+    {
       "path": "stategraphs/SGstagehand.lua",
       "sha256": "a46ae76751a86f9bad4443c677e0380900ea1f115e89816e55017eabd9f35913"
     },
@@ -428,6 +432,1676 @@
       "within": "main chunk"
     }
   ],
+  "declarations": {
+    "stategraphs": [
+      {
+        "scenario": "master-day",
+        "graphs": [
+          {
+            "actions": [],
+            "declaration": "sandbox.lua:42",
+            "events": [
+              {
+                "callback": {
+                  "endColumn": 71,
+                  "endLine": 22,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 26,
+                  "startLine": 22
+                },
+                "declaration": "stategraphs/SGstagehand.lua:22",
+                "name": "death"
+              },
+              {
+                "callback": {
+                  "endColumn": 7,
+                  "endLine": 39,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 29,
+                  "startLine": 25
+                },
+                "declaration": "stategraphs/SGstagehand.lua:25",
+                "name": "locomote"
+              },
+              {
+                "callback": {
+                  "endColumn": 79,
+                  "endLine": 24,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 29,
+                  "startLine": 24
+                },
+                "declaration": "stategraphs/SGstagehand.lua:24",
+                "name": "onignite"
+              },
+              {
+                "callback": {
+                  "endColumn": 3,
+                  "endLine": 18,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "name": "onworked",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 0,
+                  "startLine": 3
+                },
+                "declaration": "stategraphs/SGstagehand.lua:23",
+                "name": "worked"
+              }
+            ],
+            "file": "stategraphs/SGstagehand.lua",
+            "initialState": "initialstate",
+            "name": "stagehand",
+            "states": [
+              {
+                "declaration": "stategraphs/SGstagehand.lua:61",
+                "events": [],
+                "name": "death",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 76,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 65
+                },
+                "tags": [
+                  "busy"
+                ],
+                "timeline": []
+              },
+              {
+                "declaration": "stategraphs/SGstagehand.lua:235",
+                "events": [
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 263,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 37,
+                      "startLine": 259
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:259",
+                    "name": "animover"
+                  }
+                ],
+                "name": "extinguish",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 247,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 239
+                },
+                "tags": [
+                  "busy"
+                ],
+                "timeline": [
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 253,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 251
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:251",
+                    "frame": 20,
+                    "seconds": 0.6666666666666666
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 96,
+                      "endLine": 254,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 254
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:254",
+                    "frame": 28,
+                    "seconds": 0.9333333333333333
+                  }
+                ]
+              },
+              {
+                "declaration": "stategraphs/SGstagehand.lua:267",
+                "events": [
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 311,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 42,
+                      "startLine": 307
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:307",
+                    "name": "animqueueover"
+                  }
+                ],
+                "name": "giveup",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 282,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 271
+                },
+                "onexit": {
+                  "endColumn": 11,
+                  "endLine": 317,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 17,
+                  "startLine": 314
+                },
+                "tags": [
+                  "busy",
+                  "givingup"
+                ],
+                "timeline": [
+                  {
+                    "callback": {
+                      "endColumn": 145,
+                      "endLine": 296,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 32,
+                      "startLine": 296
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:296",
+                    "frame": 6,
+                    "seconds": 0.2
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 142,
+                      "endLine": 286,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 286
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:286",
+                    "frame": 10,
+                    "seconds": 0.3333333333333333
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 301,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 297
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:297",
+                    "frame": 14,
+                    "seconds": 0.4666666666666667
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 136,
+                      "endLine": 287,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 287
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:287",
+                    "frame": 15,
+                    "seconds": 0.5
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 140,
+                      "endLine": 302,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 302
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:302",
+                    "frame": 28,
+                    "seconds": 0.9333333333333333
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 142,
+                      "endLine": 288,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 288
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:288",
+                    "frame": 31,
+                    "seconds": 1.0333333333333332
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 293,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 38,
+                      "startLine": 289
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:289",
+                    "frame": 45,
+                    "seconds": 1.5
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 141,
+                      "endLine": 294,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 38,
+                      "startLine": 294
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:294",
+                    "frame": 59,
+                    "seconds": 1.9666666666666666
+                  }
+                ]
+              },
+              {
+                "declaration": "stategraphs/SGstagehand.lua:147",
+                "events": [
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 168,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 37,
+                      "startLine": 164
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:164",
+                    "name": "animover"
+                  }
+                ],
+                "name": "hide",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 154,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 151
+                },
+                "tags": [
+                  "busy"
+                ],
+                "timeline": [
+                  {
+                    "callback": {
+                      "endColumn": 102,
+                      "endLine": 158,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 158
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:158",
+                    "frame": 10,
+                    "seconds": 0.3333333333333333
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 96,
+                      "endLine": 159,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 159
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:159",
+                    "frame": 15,
+                    "seconds": 0.5
+                  }
+                ]
+              },
+              {
+                "declaration": "stategraphs/SGstagehand.lua:201",
+                "events": [
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 231,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 37,
+                      "startLine": 227
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:227",
+                    "name": "animover"
+                  }
+                ],
+                "name": "hit",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 209,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 205
+                },
+                "tags": [
+                  "busy"
+                ],
+                "timeline": [
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 217,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 32,
+                      "startLine": 213
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:213",
+                    "frame": 0,
+                    "seconds": 0
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 222,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 32,
+                      "startLine": 218
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:218",
+                    "frame": 3,
+                    "seconds": 0.1
+                  }
+                ]
+              },
+              {
+                "declaration": "stategraphs/SGstagehand.lua:79",
+                "events": [
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 102,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 37,
+                      "startLine": 98
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:98",
+                    "name": "animover"
+                  }
+                ],
+                "name": "idle",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 94,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 83
+                },
+                "tags": [
+                  "canrotate",
+                  "idle"
+                ],
+                "timeline": []
+              },
+              {
+                "declaration": "stategraphs/SGstagehand.lua:106",
+                "events": [
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 143,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 37,
+                      "startLine": 139
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:139",
+                    "name": "animover"
+                  }
+                ],
+                "name": "idle_hiding",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 135,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 110
+                },
+                "tags": [
+                  "hiding",
+                  "idle"
+                ],
+                "timeline": []
+              },
+              {
+                "declaration": "stategraphs/SGstagehand.lua:51",
+                "events": [],
+                "name": "initialstate",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 58,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 54
+                },
+                "tags": [],
+                "timeline": []
+              },
+              {
+                "declaration": "stategraphs/SGstagehand.lua:172",
+                "events": [
+                  {
+                    "callback": {
+                      "endColumn": 15,
+                      "endLine": 197,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 37,
+                      "startLine": 191
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:191",
+                    "name": "animover"
+                  }
+                ],
+                "name": "standup",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 179,
+                  "file": "stategraphs/SGstagehand.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 176
+                },
+                "tags": [
+                  "busy"
+                ],
+                "timeline": [
+                  {
+                    "callback": {
+                      "endColumn": 95,
+                      "endLine": 183,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 32,
+                      "startLine": 183
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:183",
+                    "frame": 2,
+                    "seconds": 0.06666666666666667
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 102,
+                      "endLine": 184,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 184
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:184",
+                    "frame": 11,
+                    "seconds": 0.36666666666666664
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 101,
+                      "endLine": 185,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 185
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:185",
+                    "frame": 12,
+                    "seconds": 0.4
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 101,
+                      "endLine": 186,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 33,
+                      "startLine": 186
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:186",
+                    "frame": 22,
+                    "seconds": 0.7333333333333333
+                  }
+                ]
+              },
+              {
+                "declaration": "stategraphs/commonstates.lua:706",
+                "events": [],
+                "name": "walk",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 721,
+                  "file": "stategraphs/commonstates.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 710
+                },
+                "ontimeout": {
+                  "endColumn": 3,
+                  "endLine": 675,
+                  "file": "stategraphs/commonstates.lua",
+                  "kind": "graphCallback",
+                  "name": "walkontimeout",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 0,
+                  "startLine": 673
+                },
+                "tags": [
+                  "canrotate",
+                  "moving"
+                ],
+                "timeline": [
+                  {
+                    "callback": {
+                      "endColumn": 96,
+                      "endLine": 330,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 28,
+                      "startLine": 330
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:330",
+                    "frame": 0,
+                    "seconds": 0
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 96,
+                      "endLine": 331,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 28,
+                      "startLine": 331
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:331",
+                    "frame": 6,
+                    "seconds": 0.2
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 97,
+                      "endLine": 332,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 29,
+                      "startLine": 332
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:332",
+                    "frame": 12,
+                    "seconds": 0.4
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 97,
+                      "endLine": 333,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 29,
+                      "startLine": 333
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:333",
+                    "frame": 17,
+                    "seconds": 0.5666666666666667
+                  }
+                ]
+              },
+              {
+                "declaration": "stategraphs/commonstates.lua:678",
+                "events": [
+                  {
+                    "callback": {
+                      "endColumn": 3,
+                      "endLine": 671,
+                      "file": "stategraphs/commonstates.lua",
+                      "kind": "graphCallback",
+                      "name": "walkonanimover",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 0,
+                      "startLine": 667
+                    },
+                    "declaration": "stategraphs/commonstates.lua:702",
+                    "name": "animover"
+                  }
+                ],
+                "name": "walk_start",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 692,
+                  "file": "stategraphs/commonstates.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 682
+                },
+                "tags": [
+                  "canrotate",
+                  "moving"
+                ],
+                "timeline": [
+                  {
+                    "callback": {
+                      "endColumn": 96,
+                      "endLine": 325,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 28,
+                      "startLine": 325
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:325",
+                    "frame": 6,
+                    "seconds": 0.2
+                  }
+                ]
+              },
+              {
+                "declaration": "stategraphs/commonstates.lua:732",
+                "events": [
+                  {
+                    "callback": {
+                      "endColumn": 3,
+                      "endLine": 557,
+                      "file": "stategraphs/commonstates.lua",
+                      "kind": "graphCallback",
+                      "name": "idleonanimover",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 0,
+                      "startLine": 553
+                    },
+                    "declaration": "stategraphs/commonstates.lua:756",
+                    "name": "animqueueover"
+                  }
+                ],
+                "name": "walk_stop",
+                "onenter": {
+                  "endColumn": 11,
+                  "endLine": 746,
+                  "file": "stategraphs/commonstates.lua",
+                  "kind": "graphCallback",
+                  "parameters": [
+                    "inst"
+                  ],
+                  "startColumn": 18,
+                  "startLine": 736
+                },
+                "tags": [
+                  "canrotate"
+                ],
+                "timeline": [
+                  {
+                    "callback": {
+                      "endColumn": 96,
+                      "endLine": 338,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 28,
+                      "startLine": 338
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:338",
+                    "frame": 0,
+                    "seconds": 0
+                  },
+                  {
+                    "callback": {
+                      "endColumn": 96,
+                      "endLine": 339,
+                      "file": "stategraphs/SGstagehand.lua",
+                      "kind": "graphCallback",
+                      "parameters": [
+                        "inst"
+                      ],
+                      "startColumn": 28,
+                      "startLine": 339
+                    },
+                    "declaration": "stategraphs/SGstagehand.lua:339",
+                    "frame": 5,
+                    "seconds": 0.16666666666666666
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "brains": {
+      "roots": [
+        "brains/stagehandbrain.lua"
+      ],
+      "modules": [
+        {
+          "file": "brains/stagehandbrain.lua",
+          "dependencies": [
+            "behaviours/findclosest.lua",
+            "behaviours/standstill.lua",
+            "brains/braincommon.lua"
+          ],
+          "callbacks": [
+            {
+              "name": "SafeLightDist",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "file": "brains/stagehandbrain.lua",
+              "startLine": 11,
+              "startColumn": 0,
+              "endLine": 19,
+              "endColumn": 3
+            },
+            {
+              "name": "StagehandBrain:OnStart",
+              "parameters": [],
+              "file": "brains/stagehandbrain.lua",
+              "startLine": 21,
+              "startColumn": 0,
+              "endLine": 31,
+              "endColumn": 3
+            }
+          ],
+          "trees": [
+            {
+              "onStart": {
+                "name": "StagehandBrain:OnStart",
+                "parameters": [],
+                "file": "brains/stagehandbrain.lua",
+                "startLine": 21,
+                "startColumn": 0,
+                "endLine": 31,
+                "endColumn": 3
+              },
+              "root": {
+                "call": "PriorityNode",
+                "file": "brains/stagehandbrain.lua",
+                "startLine": 23,
+                "startColumn": 8,
+                "endLine": 28,
+                "endColumn": 13,
+                "arguments": [
+                  {
+                    "entries": [
+                      {
+                        "value": {
+                          "call": "BrainCommon.PanicTrigger",
+                          "file": "brains/stagehandbrain.lua",
+                          "startLine": 24,
+                          "startColumn": 3,
+                          "endLine": 24,
+                          "endColumn": 38,
+                          "arguments": [
+                            {
+                              "expression": "self.inst"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "value": {
+                          "call": "WhileNode",
+                          "file": "brains/stagehandbrain.lua",
+                          "startLine": 25,
+                          "startColumn": 12,
+                          "endLine": 26,
+                          "endColumn": 114,
+                          "arguments": [
+                            {
+                              "callback": {
+                                "name": "function@25",
+                                "parameters": [],
+                                "file": "brains/stagehandbrain.lua",
+                                "startLine": 25,
+                                "startColumn": 22,
+                                "endLine": 25,
+                                "endColumn": 93
+                              }
+                            },
+                            {
+                              "expression": "\"IsNight\""
+                            },
+                            {
+                              "call": "FindClosest",
+                              "file": "brains/stagehandbrain.lua",
+                              "startLine": 26,
+                              "startColumn": 16,
+                              "endLine": 26,
+                              "endColumn": 113,
+                              "arguments": [
+                                {
+                                  "expression": "self.inst"
+                                },
+                                {
+                                  "expression": "SEE_LIGHT_DIST"
+                                },
+                                {
+                                  "callback": {
+                                    "name": "SafeLightDist",
+                                    "parameters": [
+                                      "inst",
+                                      "target"
+                                    ],
+                                    "file": "brains/stagehandbrain.lua",
+                                    "startLine": 11,
+                                    "startColumn": 0,
+                                    "endLine": 19,
+                                    "endColumn": 3
+                                  }
+                                },
+                                {
+                                  "entries": [
+                                    {
+                                      "value": {
+                                        "expression": "\"fire\""
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "expression": "nil"
+                                },
+                                {
+                                  "entries": [
+                                    {
+                                      "value": {
+                                        "expression": "\"campfire\""
+                                      }
+                                    },
+                                    {
+                                      "value": {
+                                        "expression": "\"lighter\""
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "value": {
+                          "call": "StandStill",
+                          "file": "brains/stagehandbrain.lua",
+                          "startLine": 27,
+                          "startColumn": 12,
+                          "endLine": 27,
+                          "endColumn": 33,
+                          "arguments": [
+                            {
+                              "expression": "self.inst"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "expression": "1"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "file": "behaviours/findclosest.lua",
+          "dependencies": [],
+          "callbacks": [
+            {
+              "name": "FindClosest:DBString",
+              "parameters": [],
+              "file": "behaviours/findclosest.lua",
+              "startLine": 15,
+              "startColumn": 0,
+              "endLine": 17,
+              "endColumn": 3
+            },
+            {
+              "name": "FindClosest:Visit",
+              "parameters": [],
+              "file": "behaviours/findclosest.lua",
+              "startLine": 19,
+              "startColumn": 0,
+              "endLine": 79,
+              "endColumn": 3
+            },
+            {
+              "name": "FindClosest:PickTarget",
+              "parameters": [],
+              "file": "behaviours/findclosest.lua",
+              "startLine": 81,
+              "startColumn": 0,
+              "endLine": 87,
+              "endColumn": 3
+            }
+          ]
+        },
+        {
+          "file": "behaviours/standstill.lua",
+          "dependencies": [],
+          "callbacks": [
+            {
+              "name": "StandStill:Visit",
+              "parameters": [],
+              "file": "behaviours/standstill.lua",
+              "startLine": 10,
+              "startColumn": 0,
+              "endLine": 31,
+              "endColumn": 3
+            }
+          ]
+        },
+        {
+          "file": "brains/braincommon.lua",
+          "dependencies": [
+            "behaviours/wander.lua",
+            "behaviours/panic.lua",
+            "behaviours/avoidelectricfence.lua"
+          ],
+          "callbacks": [
+            {
+              "name": "OnSaltlickPlaced",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 9,
+              "startColumn": 0,
+              "endLine": 12,
+              "endColumn": 3
+            },
+            {
+              "name": "FindSaltlick",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 17,
+              "startColumn": 0,
+              "endLine": 35,
+              "endColumn": 3
+            },
+            {
+              "name": "WanderFromSaltlickDistFn",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 37,
+              "startColumn": 0,
+              "endLine": 43,
+              "endColumn": 3
+            },
+            {
+              "name": "ShouldSeekSalt",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 45,
+              "startColumn": 0,
+              "endLine": 49,
+              "endColumn": 3
+            },
+            {
+              "name": "AnchorToSaltlick",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 51,
+              "startColumn": 0,
+              "endLine": 79,
+              "endColumn": 3
+            },
+            {
+              "name": "ShouldTriggerPanic",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 86,
+              "startColumn": 0,
+              "endLine": 89,
+              "endColumn": 3
+            },
+            {
+              "name": "ShouldAvoidElectricFence",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 99,
+              "startColumn": 0,
+              "endLine": 101,
+              "endColumn": 3
+            },
+            {
+              "name": "ShouldTriggerPanicShadowCreature",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 114,
+              "startColumn": 0,
+              "endLine": 116,
+              "endColumn": 3
+            },
+            {
+              "name": "PanicWhenScared",
+              "parameters": [
+                "inst",
+                "loseloyaltychance",
+                "chatty"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 125,
+              "startColumn": 0,
+              "endLine": 179,
+              "endColumn": 3
+            },
+            {
+              "name": "IsUnderIpecacsyrupEffect",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 185,
+              "startColumn": 0,
+              "endLine": 187,
+              "endColumn": 3
+            },
+            {
+              "name": "GetLeader",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 208,
+              "startColumn": 0,
+              "endLine": 210,
+              "endColumn": 3
+            },
+            {
+              "name": "IsDeciduousTreeMonster",
+              "parameters": [
+                "guy"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 214,
+              "startColumn": 0,
+              "endLine": 216,
+              "endColumn": 3
+            },
+            {
+              "name": "FindDeciduousTreeMonster",
+              "parameters": [
+                "inst",
+                "finddist"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 218,
+              "startColumn": 0,
+              "endLine": 220,
+              "endColumn": 3
+            },
+            {
+              "name": "IsDigValid",
+              "parameters": [
+                "guy",
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 224,
+              "startColumn": 0,
+              "endLine": 226,
+              "endColumn": 3
+            },
+            {
+              "name": "CollectTillSites",
+              "parameters": [
+                "inst",
+                "digsites",
+                "tile"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 228,
+              "startColumn": 0,
+              "endLine": 246,
+              "endColumn": 3
+            },
+            {
+              "name": "FindTillPosition",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 248,
+              "startColumn": 0,
+              "endLine": 283,
+              "endColumn": 3
+            },
+            {
+              "name": "NodeAssistLeaderDoAction",
+              "parameters": [
+                "self",
+                "parameters"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 413,
+              "startColumn": 0,
+              "endLine": 441,
+              "endColumn": 3
+            },
+            {
+              "name": "Unignore",
+              "parameters": [
+                "inst",
+                "sometarget",
+                "ignorethese"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 449,
+              "startColumn": 0,
+              "endLine": 451,
+              "endColumn": 3
+            },
+            {
+              "name": "IgnoreThis",
+              "parameters": [
+                "sometarget",
+                "ignorethese",
+                "leader",
+                "worker"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 452,
+              "startColumn": 0,
+              "endLine": 460,
+              "endColumn": 3
+            },
+            {
+              "name": "PickUpAction",
+              "parameters": [
+                "inst",
+                "pickup_range",
+                "pickup_range_local",
+                "furthestfirst",
+                "positionoverride",
+                "ignorethese",
+                "wholestacks",
+                "allowpickables",
+                "custom_pickup_filter",
+                "itemoverridefn"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 462,
+              "startColumn": 0,
+              "endLine": 518,
+              "endColumn": 3
+            },
+            {
+              "name": "GiveAction",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 520,
+              "startColumn": 0,
+              "endLine": 550,
+              "endColumn": 3
+            },
+            {
+              "name": "DropAction",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 552,
+              "startColumn": 0,
+              "endLine": 562,
+              "endColumn": 3
+            },
+            {
+              "name": "AlwaysTrue",
+              "parameters": [],
+              "file": "brains/braincommon.lua",
+              "startLine": 564,
+              "startColumn": 0,
+              "endLine": 564,
+              "endColumn": 43
+            },
+            {
+              "name": "NodeAssistLeaderPickUps",
+              "parameters": [
+                "self",
+                "parameters"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 565,
+              "startColumn": 0,
+              "endLine": 614,
+              "endColumn": 3
+            },
+            {
+              "name": "IsPossessableChassisValid",
+              "parameters": [
+                "guy",
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 623,
+              "startColumn": 0,
+              "endLine": 625,
+              "endColumn": 3
+            },
+            {
+              "name": "SelectPossessableChassis",
+              "parameters": [
+                "self"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 627,
+              "startColumn": 0,
+              "endLine": 630,
+              "endColumn": 3
+            },
+            {
+              "name": "CheckPossessableChassis",
+              "parameters": [
+                "self"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 632,
+              "startColumn": 0,
+              "endLine": 634,
+              "endColumn": 3
+            },
+            {
+              "name": "GetPossessableChassisPos",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 636,
+              "startColumn": 0,
+              "endLine": 642,
+              "endColumn": 3
+            },
+            {
+              "name": "PossessChassis",
+              "parameters": [
+                "self",
+                "update_rate"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 646,
+              "startColumn": 0,
+              "endLine": 656,
+              "endColumn": 3
+            }
+          ]
+        },
+        {
+          "file": "behaviours/wander.lua",
+          "dependencies": [],
+          "callbacks": [
+            {
+              "name": "Wander:Visit",
+              "parameters": [],
+              "file": "behaviours/wander.lua",
+              "startLine": 43,
+              "startColumn": 0,
+              "endLine": 70,
+              "endColumn": 3
+            },
+            {
+              "name": "tostring_float",
+              "parameters": [
+                "f"
+              ],
+              "file": "behaviours/wander.lua",
+              "startLine": 72,
+              "startColumn": 0,
+              "endLine": 74,
+              "endColumn": 3
+            },
+            {
+              "name": "Wander:DBString",
+              "parameters": [],
+              "file": "behaviours/wander.lua",
+              "startLine": 76,
+              "startColumn": 0,
+              "endLine": 84,
+              "endColumn": 3
+            },
+            {
+              "name": "Wander:GetHomePos",
+              "parameters": [],
+              "file": "behaviours/wander.lua",
+              "startLine": 86,
+              "startColumn": 0,
+              "endLine": 88,
+              "endColumn": 3
+            },
+            {
+              "name": "Wander:GetDistFromHomeSq",
+              "parameters": [],
+              "file": "behaviours/wander.lua",
+              "startLine": 90,
+              "startColumn": 0,
+              "endLine": 93,
+              "endColumn": 3
+            },
+            {
+              "name": "Wander:IsFarFromHome",
+              "parameters": [],
+              "file": "behaviours/wander.lua",
+              "startLine": 95,
+              "startColumn": 0,
+              "endLine": 98,
+              "endColumn": 3
+            },
+            {
+              "name": "Wander:GetMaxDistSq",
+              "parameters": [],
+              "file": "behaviours/wander.lua",
+              "startLine": 100,
+              "startColumn": 0,
+              "endLine": 103,
+              "endColumn": 3
+            },
+            {
+              "name": "Wander:Wait",
+              "parameters": [
+                "t"
+              ],
+              "file": "behaviours/wander.lua",
+              "startLine": 105,
+              "startColumn": 0,
+              "endLine": 108,
+              "endColumn": 3
+            },
+            {
+              "name": "Wander:PickNewDirection",
+              "parameters": [],
+              "file": "behaviours/wander.lua",
+              "startLine": 110,
+              "startColumn": 0,
+              "endLine": 194,
+              "endColumn": 3
+            },
+            {
+              "name": "Wander:HoldPosition",
+              "parameters": [],
+              "file": "behaviours/wander.lua",
+              "startLine": 196,
+              "startColumn": 0,
+              "endLine": 200,
+              "endColumn": 3
+            }
+          ]
+        },
+        {
+          "file": "behaviours/panic.lua",
+          "dependencies": [],
+          "callbacks": [
+            {
+              "name": "Panic:Visit",
+              "parameters": [],
+              "file": "behaviours/panic.lua",
+              "startLine": 7,
+              "startColumn": 0,
+              "endLine": 17,
+              "endColumn": 3
+            },
+            {
+              "name": "Panic:PickNewDirection",
+              "parameters": [],
+              "file": "behaviours/panic.lua",
+              "startLine": 19,
+              "startColumn": 0,
+              "endLine": 22,
+              "endColumn": 3
+            }
+          ]
+        },
+        {
+          "file": "behaviours/avoidelectricfence.lua",
+          "dependencies": [],
+          "callbacks": [
+            {
+              "name": "onelectrocute",
+              "parameters": [
+                "inst"
+              ],
+              "file": "behaviours/avoidelectricfence.lua",
+              "startLine": 1,
+              "startColumn": 0,
+              "endLine": 3,
+              "endColumn": 3
+            },
+            {
+              "name": "AvoidElectricFence:OnStop",
+              "parameters": [],
+              "file": "behaviours/avoidelectricfence.lua",
+              "startLine": 22,
+              "startColumn": 0,
+              "endLine": 25,
+              "endColumn": 3
+            },
+            {
+              "name": "GetOtherFields",
+              "parameters": [
+                "fences"
+              ],
+              "file": "behaviours/avoidelectricfence.lua",
+              "startLine": 27,
+              "startColumn": 0,
+              "endLine": 29,
+              "endColumn": 3
+            },
+            {
+              "name": "AvoidElectricFence:GetRunAngle",
+              "parameters": [
+                "field"
+              ],
+              "file": "behaviours/avoidelectricfence.lua",
+              "startLine": 32,
+              "startColumn": 0,
+              "endLine": 57,
+              "endColumn": 3
+            },
+            {
+              "name": "AvoidElectricFence:Visit",
+              "parameters": [],
+              "file": "behaviours/avoidelectricfence.lua",
+              "startLine": 59,
+              "startColumn": 0,
+              "endLine": 71,
+              "endColumn": 3
+            },
+            {
+              "name": "AvoidElectricFence:__tostring",
+              "parameters": [],
+              "file": "behaviours/avoidelectricfence.lua",
+              "startLine": 73,
+              "startColumn": 0,
+              "endLine": 75,
+              "endColumn": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
   "recordings": [
     {
       "scenario": {
@@ -791,6 +2465,7 @@
     {
       "scenario": {
         "name": "master-day",
+        "declarations": true,
         "master": true,
         "seed": 42,
         "skins": true,
@@ -1728,7 +3403,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/stagehandbrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -3083,7 +4760,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/stagehandbrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -4150,7 +5829,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/stagehandbrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",

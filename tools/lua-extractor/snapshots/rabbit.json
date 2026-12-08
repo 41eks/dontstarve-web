@@ -2222,7 +2222,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/rabbitbrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -4066,7 +4068,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/rabbitbrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -5876,7 +5880,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/rabbitbrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",

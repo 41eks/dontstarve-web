@@ -8,7 +8,7 @@ pnpm extract:lua --check
 node tools/lua-extractor/pighead.mjs --callback-source
 ```
 
-Without `--prefab`, generation and `--check` run every profile, pighead first and then each generated schema profile below. All profiles share `runtime/recorder.lua` and `runtime/sandbox.lua`, so after changing either one, run `pnpm extract:lua --check` without `--prefab`: a change made for one prefab can make another prefab's snapshot out of date. A failing profile does not stop the others, and the run exits non-zero. `--prefab <id>` limits the run to one profile. `--callback-source`, `--scaffold` and `--unexecuted` print the output for one prefab, `--prefab` or pighead.
+Without `--prefab`, generation and `--check` run every profile, pighead first and then each generated schema profile below. All profiles share `runtime/recorder.lua` and `runtime/sandbox.lua`, so after changing either one, run `pnpm extract:lua --check` without `--prefab`: a change made for one prefab can make another prefab's snapshot out of date. A failing profile does not stop the others, and the run exits non-zero. `--prefab <id>` limits the run to one profile. `--callback-source`, `--scaffold` and `--unexecuted` print the output for one prefab, `--prefab` or pighead. `--declarations` takes an explicit prefab.
 
 ## Add a profile
 
@@ -50,6 +50,42 @@ node tools/lua-extractor/pighead.mjs --scaffold OnFullMoon
 The command reads the Lua source and the checked-in snapshot, and prints TypeScript. The AST preserves the `if`/`elseif`/`else` structure and returns. Each condition, statement, or return value has a numbered `TODO` and its Lua source above it. A multiline Lua statement gets a single placeholder with the full line range. Other compound statements get one placeholder for the block.
 
 The scaffold imports the generated signature from `./stickheads.schema`. When using the output as a file, place it beside that schema or adjust the import. Run the normal generation command first when the Lua declaration has changed. The placeholders throw with the Lua location so incomplete code fails immediately if invoked.
+
+## Stategraph and brain declarations
+
+Set `declarations: true` on a representative scenario in a prefab profile. Generation writes the declarations to
+`snapshots/<prefab>.json`. `--declarations` prints that part of the checked-in snapshot. Each recorded `SetBrain`
+also identifies the Lua module returned by `require` when the class came from a `brains/` module.
+
+```sh
+pnpm extract:lua --prefab stagehand
+pnpm extract:lua --prefab stagehand --declarations
+pnpm extract:lua --prefab stagehand --check
+```
+
+The original Lua stategraph constructors build the graph, including states added by `CommonStates`. The output gives
+the initial state, tags, lifecycle callbacks, events, action destinations and timelines for each opted-in scenario.
+Timeline entries carry seconds and, when aligned to `FRAMES`, an integer frame. Callback locations point to the file
+that defines them, including shared helpers. No stategraph instance or entity callback runs in this mode.
+
+Brain declarations come from the recorded module and its literal `brains/` and `behaviours/` dependencies. Each
+`BT(inst, root)` in `OnStart` supplies a tree expression with the original argument and child order. The scanner
+expands unique local bindings and retains other computed arguments as source expressions. Loading a dependency or
+listing a node adds no execution coverage. The prefab coverage reported by `--unexecuted` keeps its current scope.
+
+For SG callbacks, brain methods and behaviour methods, use `<relative Lua file>#<Lua name>` or
+`<relative Lua file>#@<line>:<column>`. The source position selector also covers anonymous timeline callbacks and
+shared callbacks listed in the JSON. Lines in the snapshot are one-based and columns are zero-based. Pass the listed
+column plus one to the selector. If several callbacks share a Lua line, the snapshot reports the candidate columns.
+These scaffolds infer arity and the implicit `self` argument of a Lua method, with
+`unknown` parameter types for the TS port to fill in.
+
+```sh
+pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#idle.onenter'
+pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#@158'
+pnpm extract:lua --scaffold 'brains/stagehandbrain.lua#StagehandBrain:OnStart'
+pnpm extract:lua --scaffold 'behaviours/wander.lua#Wander:Visit'
+```
 
 ## Lua no scenario ran
 

@@ -6466,7 +6466,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/beefalobrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -10356,7 +10358,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/beefalobrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -14317,7 +14321,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/beefalobrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -18136,7 +18142,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/beefalobrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -21859,7 +21867,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/beefalobrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -25840,7 +25850,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/beefalobrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",
@@ -29636,7 +29648,9 @@
           "target": "inst"
         },
         {
-          "args": [],
+          "args": [
+            "brains/beefalobrain.lua"
+          ],
           "entity": 1,
           "kind": "call",
           "name": "SetBrain",

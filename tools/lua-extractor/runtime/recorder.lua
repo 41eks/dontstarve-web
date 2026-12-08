@@ -13,7 +13,7 @@ local next_entity = 0
 -- Where the recorded entity stands: scenario.position, or a `position` step.
 local position = scenario.position or { 0, 0, 0 }
 local lunar_hail_workable = false
-
+local brain_modules = {}
 local function location(info)
     return {
         file = assert(info.source:match("^@(.+)$"), "expected a named Lua source"),
@@ -326,7 +326,7 @@ local function create_entity()
     methods.SetBrain = function(_, brain)
         -- The brain class is a Lua table with cycles. Its Lua entry is already loaded by the profile.
         assert(type(brain) == "table", "expected a brain class")
-        record(entity, "inst", "call", "SetBrain")
+        record(entity, "inst", "call", "SetBrain", table.unpack(brain_modules[brain] or {}))
     end
     methods.RemoveTag = function(_, tag)
         record(entity, "inst", "call", "RemoveTag", tag)
@@ -893,6 +893,14 @@ stackable_methods = function(entity, target)
             return create_entity()
         end,
     }
+end
+
+-- The class table may contain cycles. Record the module identity handed to SetBrain instead.
+api.loadedModule = function(name, value)
+    if name:match("^brains/") and type(value) == "table" and brain_modules[value] == nil then
+        brain_modules[value] = { name .. ".lua" }
+    end
+    return value
 end
 
 return api

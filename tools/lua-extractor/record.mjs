@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 
 import { LuaFactory } from 'wasmoon';
 
+import { readBrainDeclarations } from './brain-declarations.mjs';
 import { scanClipPlays } from './clip-scan.mjs';
 
 import {
@@ -14,7 +15,7 @@ import {
   unexecutedRegions,
 } from './lua-source.mjs';
 
-const runtime = ['recorder.lua', 'sandbox.lua'].map(file =>
+const runtime = ['recorder.lua', 'sandbox.lua', 'stategraph-declarations.lua'].map(file =>
   readFileSync(new URL('runtime/' + file, import.meta.url), 'utf8'),
 );
 const defaultScenarios = [
@@ -93,6 +94,10 @@ function locateCallback(callback, readSource, sourceNodes) {
   const matches = getSourceNodes(file, readSource, sourceNodes).filter(
     node => node.type === 'FunctionDeclaration' && node.loc.start.line === startLine && node.loc.end.line === endLine,
   );
+  if (callback.kind === 'graphCallback' && matches.length > 1) {
+    // debug.getinfo only provides line numbers. Keep candidate columns when several functions share them.
+    return { ...callback, columns: matches.map(match => match.loc.start.column).sort((a, b) => a - b) };
+  }
   if (matches.length !== 1) {
     throw new Error(`Expected one callback declaration at ${file}:${startLine}-${endLine}, found ${matches.length}`);
   }
@@ -126,6 +131,7 @@ export async function recordPrefab(
 
   const factory = new LuaFactory();
   const recordings = [];
+  const stategraphDeclarations = [];
   // The prefab file's executed lines and entered functions (by linedefined), over every scenario.
   const executedLines = new Set();
   const enteredFunctions = new Set();
@@ -138,6 +144,7 @@ export async function recordPrefab(
       lua.global.set('scenario', scenario);
       lua.global.set('recorderSource', runtime[0]);
       lua.global.set('sandboxSource', runtime[1]);
+      lua.global.set('declarationSource', runtime[2]);
       lua.global.set('extraRequires', requires);
       lua.global.set('extraStubs', stubs);
       lua.global.set('prefabFiles', prefabFiles);
@@ -158,7 +165,7 @@ export async function recordPrefab(
           end
         end, "cl")
         local ok, result = pcall(
-          record, recorder, readSource, prefabFile, prefabId, scenario, extraRequires, extraStubs, prefabFiles
+          record, recorder, readSource, prefabFile, prefabId, scenario, extraRequires, extraStubs, prefabFiles, declarationSource
         )
         debug.sethook()
         if not ok then
@@ -182,9 +189,9 @@ export async function recordPrefab(
       }
       const observed = JSON.parse(
         JSON.stringify(result, (key, value) => {
-          if (value?.kind === 'callback') {
+          if (value?.kind === 'callback' || value?.kind === 'graphCallback') {
             value = locateCallback(value, readSource, sourceNodes);
-            if (includeCallbackSource) {
+            if (includeCallbackSource && value.startColumn !== undefined) {
               const lines = readSource(value.file).split(/\r\n|\n\r|[\n\r]/);
               const slice = lines.slice(value.startLine - 1, value.endLine);
               slice[slice.length - 1] = slice.at(-1).slice(0, value.endColumn);
@@ -226,7 +233,22 @@ export async function recordPrefab(
           return value;
         }),
       );
-      recordings.push({ scenario, ...observed });
+      const { stategraphs, ...trace } = observed;
+      if (stategraphs?.length) {
+        const graphs = stategraphs.map(graph => ({
+          ...graph,
+          events: Object.values(graph.events),
+          actions: Object.values(graph.actions),
+          states: Object.values(graph.states).map(state => ({
+            ...state,
+            events: Object.values(state.events),
+            tags: Object.values(state.tags),
+            timeline: Object.values(state.timeline),
+          })),
+        }));
+        stategraphDeclarations.push({ scenario: scenario.name, graphs });
+      }
+      recordings.push({ scenario, ...trace });
     } catch (error) {
       throw new Error(`${prefab} (${scenario.name}): ${error.message}`, { cause: error });
     } finally {
@@ -242,6 +264,20 @@ export async function recordPrefab(
     clipDomains?.(readSource(file)),
     prefabFiles,
   );
+  let declarations;
+  if (scenarios.some(scenario => scenario.declarations)) {
+    const brainModules = new Set(
+      recordings.flatMap(({ operations }) =>
+        operations.flatMap(op =>
+          op.target === 'inst' && op.name === 'SetBrain' && typeof op.args[0] === 'string' ? [op.args[0]] : [],
+        ),
+      ),
+    );
+    declarations = {
+      stategraphs: stategraphDeclarations,
+      brains: readBrainDeclarations([...brainModules], readSource),
+    };
+  }
   // After every scan, so each file a scan read is an input.
   const inputs = [...sources.keys()].sort().map(path => ({
     path,
@@ -255,6 +291,7 @@ export async function recordPrefab(
     localFunctions: listLocalFunctions(file, readSource, sourceNodes),
     unexecuted,
     clipPlays,
+    ...(declarations ? { declarations } : {}),
     recordings,
   };
 }
