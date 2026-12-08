@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
+import { PrefabDisplayGroup, SpriteState, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -9,20 +9,23 @@ import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
+import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { STAGEHAND_CONFIG as CONFIG } from '../src/generated/stagehand.schema';
-import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
+import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { stagehandPrefabs, StagehandInstance, STAGEHAND_ART, STAGEHAND_ID as ID } from '../src/stagehand';
+import { WORLD_SCALE } from '../src/tile';
 import { FireFxHost } from '../src/treeFire';
 import { importedSave } from '../../../tests/fixtures/importedSave';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
+import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 
 const readSave = async (file: string) =>
   JSON.parse(await readFile(new URL(`../../../public/saves/${file}`, import.meta.url), 'utf8'));
 const HIDING = { name: CONFIG.clips.idle_loop_01.name, loop: false };
 
-function setup(position: Vector3) {
+function setup(position: Vector3, getLightLevel = () => 1) {
   vi.stubGlobal('window', new EventTarget());
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -35,13 +38,24 @@ function setup(position: Vector3) {
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
   const scheduler = new GameTimeScheduler();
+  const componentUpdates = new ComponentUpdates();
+  const world = bindTestWorld(scheduler);
   const fire = FireFxHost.create('/dst/data/anim');
   const spawnCampfire = vi.spyOn(fire, 'spawnCampfire');
   const spawnLoot = vi.fn(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
-  prefabs.register(stagehandPrefabs({ scheduler, fire, getLightLevel: () => 1, spawnLoot }));
+  prefabs.register(
+    stagehandPrefabs({
+      scheduler,
+      fire,
+      getLightLevel,
+      spawnLoot,
+      componentUpdates,
+      getWatchWorldContent: world.getWatchWorldContent,
+    }),
+  );
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.stagehand);
   const stagehand = () => {
@@ -54,7 +68,13 @@ function setup(position: Vector3) {
 
   return {
     registry,
+    prefabs,
+    world,
     scheduler,
+    update(dt: number) {
+      scheduler.advance(dt);
+      componentUpdates.update(dt);
+    },
     stagehand,
     awake,
     spawnCampfire,
@@ -65,13 +85,18 @@ function setup(position: Vector3) {
       prefabs.dispose();
       fire.dispose();
       displays.dispose();
+      componentUpdates.dispose();
+      world.unbind();
       scheduler.dispose();
       unbindGrid();
     },
   };
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 it('restores the imported stagehand and requests its declared bank, snow and skin archives', async () => {
   const [record] = importedSave('Master').world.entities[ID];
@@ -243,5 +268,131 @@ it('round-trips the real c_spawn and c_save path, retaining only the source pers
     expect(second.registry.exportRecords()[ID]).toEqual(records);
   } finally {
     second.dispose();
+  }
+});
+
+type ReplayStep = { advance: number } | { event: 'worked' | 'animover' } | { animationDone: 'animover' };
+interface LuaReplayRecording {
+  scenario: {
+    name: string;
+    state?: { isnight: boolean };
+    replay?: {
+      startTick: number;
+      inLight?: boolean;
+      entities?: { id: string; position: [number, number, number]; tags: string[]; lightRadius?: number }[];
+      steps: ReplayStep[];
+    };
+  };
+  replay?: {
+    secondsPerTick: number;
+    operations: { tick: number; kind: string; target: string; name: string; args: unknown[] }[];
+  };
+}
+
+it.each(['master-day', 'master-night-standing'])('matches the original Lua stagehand replay in %s', async name => {
+  const snapshot: { recordings: LuaReplayRecording[] } = JSON.parse(
+    await readFile(new URL('../../../tools/lua-extractor/snapshots/stagehand.json', import.meta.url), 'utf8'),
+  );
+  const recording = snapshot.recordings.find(({ scenario }) => scenario.name === name);
+  const input = recording?.scenario.replay;
+  const reference = recording?.replay;
+  if (!input || !reference) {
+    throw new Error(`Missing Stagehand replay ${name}`);
+  }
+  const { operations, secondsPerTick } = reference;
+  const context = setup(new Vector3(), () => (input.inLight ? 1 : 0));
+  const targets: PrefabInstance[] = [];
+  try {
+    // Both night poses and the selector's wakeup offset are random in Lua. Use a draw in the recorded pose's range.
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    context.world.cycle.set(recording.scenario.state?.isnight ? 'night' : 'day');
+    context.scheduler.advance(input.startTick * secondsPerTick);
+    for (const entity of input.entities ?? []) {
+      const target = new PrefabInstance(entity.id, new SpriteState({ name: HIDING.name, none: true }));
+      target.setPosition(...new Vector3(...entity.position).multiplyScalar(WORLD_SCALE).toArray());
+      for (const tag of entity.tags) {
+        target.addTag(tag);
+      }
+      if (entity.lightRadius !== undefined) {
+        target.light.set({ radius: entity.lightRadius * WORLD_SCALE, colour: [1, 1, 1], intensity: 1, falloff: 1 });
+      }
+      targets.push(target);
+      context.prefabs.track(target);
+    }
+    expect(await context.registry.spawn(ID)).toBe(true);
+    const inst = context.stagehand();
+    const { name: initialClip, loop: initialLoop } = inst.animstate.animation.value;
+    const initialState = inst.sg.stateName;
+    const transition = vi.spyOn(inst.sg, 'goToState');
+    const play = vi.spyOn(inst.animstate, 'PlayAnimation');
+    const sound = vi.spyOn(inst.SoundEmitter, 'PlaySound').mockImplementation(() => undefined);
+    const goToPoint = vi.spyOn(inst.components.locomotor, 'GoToPoint');
+    const stop = vi.spyOn(inst.components.locomotor, 'Stop');
+
+    let tick = 0;
+    for (const step of input.steps) {
+      if ('advance' in step) {
+        for (let i = 0; i < step.advance; i++) {
+          context.update(secondsPerTick);
+          if (++tick === 1) {
+            const root = inst.brain?.bt?.root;
+            expect(root).toBeDefined();
+            for (const operation of operations.filter(op => op.tick === tick && op.kind === 'visit')) {
+              const [{ path, after }] = operation.args as [{ path: string; after: string }];
+              const node = path
+                .split('.')
+                .slice(1)
+                .reduce((parent, ordinal) => parent?.children?.[Number(ordinal) - 1], root);
+              expect([node?.name, node?.lastresult]).toEqual([operation.name, after]);
+            }
+          }
+        }
+      } else if ('animationDone' in step) {
+        // The recording explicitly completes the clip at the next tick. Finish it through the real AnimState timer.
+        inst.animstate.SetTime(inst.animstate.length - secondsPerTick / 2);
+      } else if (step.event === 'worked') {
+        expect(inst.components.workable.WorkedBy({}, 1)).toBe(true);
+      } else {
+        expect(inst.animstate.AnimDone()).toBe(false);
+        const state = inst.sg.stateName;
+        inst.PushEvent(step.event);
+        expect(inst.sg.stateName).toBe(state);
+      }
+    }
+
+    expect([initialState, ...transition.mock.calls.map(([state]) => state)]).toEqual(
+      operations.filter(op => op.kind === 'transition' && op.name !== 'initialstate').map(op => op.name),
+    );
+    expect([[initialClip, initialLoop], ...play.mock.calls.map(([clip, loop]) => [clip, loop])]).toEqual(
+      operations
+        .filter(op => op.target === 'AnimState' && op.name === 'PlayAnimation')
+        .map(({ args: [clip, loop] }) => [clip, loop === true]),
+    );
+    expect(sound.mock.calls.map(([event]) => event)).toEqual(
+      operations.filter(op => op.target === 'SoundEmitter').map(({ args: [event] }) => event),
+    );
+    const request = operations.find(op => op.target === 'components.locomotor' && op.name === 'GoToPoint');
+    if (request) {
+      const [destination, , run] = request.args as [{ x: number; y: number; z: number }, unknown, boolean];
+      const [point, action, shouldRun] = goToPoint.mock.calls[0];
+      expect(point?.x).toBeCloseTo(destination.x * WORLD_SCALE);
+      expect(point?.y).toBeCloseTo(destination.y * WORLD_SCALE);
+      expect(point?.z).toBeCloseTo(destination.z * WORLD_SCALE);
+      expect(action).toBeUndefined();
+      expect(shouldRun).toBe(run);
+      expect(stop).not.toHaveBeenCalled();
+      expect(inst.hasTag(CONFIG.physics.blocker)).toBe(false);
+    } else {
+      expect(goToPoint).not.toHaveBeenCalled();
+      expect(stop).toHaveBeenCalledTimes(
+        operations.filter(op => op.target === 'components.locomotor' && op.name === 'Stop').length,
+      );
+      expect(inst.hasTag(CONFIG.physics.blocker)).toBe(true);
+    }
+  } finally {
+    for (const target of targets) {
+      target.remove();
+    }
+    context.dispose();
   }
 });

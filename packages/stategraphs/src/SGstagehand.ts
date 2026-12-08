@@ -69,8 +69,16 @@ function sounds(event: Sound, ...frames: number[]) {
   return frames.map(frame => TimeEvent<StagehandStateInst, Name>(frame * FRAMES, sg => sound(sg, event)));
 }
 
-const onIdle = EventHandler<StagehandStateInst, Name>('animover', sg => sg.goToState('idle'));
-const onQueueIdle = EventHandler<StagehandStateInst, Name>('animqueueover', sg => sg.goToState('idle'));
+function onAnimationDone(event: 'animover' | 'animqueueover', fn: (sg: Graph) => void) {
+  return EventHandler<StagehandStateInst, Name>(event, sg => {
+    if (sg.context.animstate.AnimDone()) {
+      fn(sg);
+    }
+  });
+}
+
+const onIdle = onAnimationDone('animover', sg => sg.goToState('idle'));
+const onQueueIdle = onAnimationDone('animqueueover', sg => sg.goToState('idle'));
 const state = State<StagehandStateInst, Name>;
 
 /** SGstagehand.lua, with the default branch of CommonStates.AddWalkStates. */
@@ -180,7 +188,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
       },
       timeline: [...sounds('hit', 2), ...sounds('awake_pre', 11), ...sounds('footstep', 12, 22)],
       events: [
-        EventHandler('animover', sg => {
+        onAnimationDone('animover', sg => {
           mem.is_hiding = false;
           inst.ChangePhysics(inst, true);
           sg.goToState(inst.components.locomotor.WantsToMoveForward() ? 'walk_start' : 'idle');
@@ -258,7 +266,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
         play(inst, clips.walk_pre.name);
       },
       timeline: sounds('footstep', 6),
-      events: [EventHandler('animover', sg => sg.goToState('walk'))],
+      events: [onAnimationDone('animover', sg => sg.goToState('walk'))],
     }),
     state({
       name: 'walk',

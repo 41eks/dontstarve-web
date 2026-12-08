@@ -119,9 +119,11 @@ timeline execution, behaviour visits with before/after status and chosen target,
 and executed lines under the replay hook, including shared callbacks. The prefab's `--unexecuted` report continues
 to cover its original recording phase.
 
-Stagehand replays cover the daytime stop and hammer-hit states, and nighttime campfire selection, standup and
-walking. The extractor tests also exercise the original `DoAction` and `BufferedAction` against a small fixture
-graph. Set `DST_LUA_ROOT` when running those tests.
+Stagehand replays cover the daytime stop and hammer-hit states, nighttime campfire selection and walking, and
+animation events sent before the current clip finishes. The Stagehand Vitest uses the checked-in snapshot to run
+the same steps through the TypeScript prefab and compare state transitions, node results, movement requests,
+clip playback and sound order. The extractor tests also exercise the original `DoAction` and `BufferedAction`
+against a small fixture graph. Set `DST_LUA_ROOT` when running the extractor tests.
 
 ## Lua no scenario ran
 

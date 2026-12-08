@@ -1,5 +1,5 @@
 import type { LocoMotor } from '../../../componets/src/locomotor';
-import { BehaviourNode, RUNNING } from '../behaviourtree';
+import { BehaviourNode, READY, RUNNING } from '../behaviourtree';
 
 /** The unconditional branch of behaviours/standstill.lua. */
 export class StandStill extends BehaviourNode {
@@ -10,8 +10,13 @@ export class StandStill extends BehaviourNode {
   }
 
   override Visit(): void {
-    this.status = RUNNING;
-    this.inst.components.locomotor.Stop();
-    this.Sleep(0.5);
+    if (this.status === READY) {
+      this.status = RUNNING;
+      this.inst.components.locomotor.Stop();
+    }
+    if (this.status === RUNNING) {
+      this.inst.components.locomotor.Stop();
+      this.Sleep(0.5);
+    }
   }
 }

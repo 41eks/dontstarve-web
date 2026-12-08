@@ -2504,7 +2504,13 @@
               "event": "worked"
             },
             {
-              "advance": 6
+              "advance": 2
+            },
+            {
+              "event": "animover"
+            },
+            {
+              "advance": 4
             },
             {
               "animationDone": "animover"
@@ -4941,6 +4947,32 @@
             "tick": 4
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "animover",
+            "source": {
+              "file": "replay.lua",
+              "line": 291
+            },
+            "target": "inst",
+            "tick": 4
+          },
+          {
+            "args": [
+              "hit"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animover",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 227
+            },
+            "target": "sg",
+            "tick": 5
+          },
+          {
             "args": [
               {
                 "frame": 3,
@@ -6265,13 +6297,25 @@
           ],
           "steps": [
             {
-              "advance": 25
+              "advance": 3
+            },
+            {
+              "event": "animover"
+            },
+            {
+              "advance": 22
             },
             {
               "animationDone": "animover"
             },
             {
-              "advance": 9
+              "advance": 3
+            },
+            {
+              "event": "animover"
+            },
+            {
+              "advance": 6
             },
             {
               "animationDone": "animover"
@@ -8743,6 +8787,18 @@
             "tick": 3
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "animover",
+            "source": {
+              "file": "replay.lua",
+              "line": 291
+            },
+            "target": "inst",
+            "tick": 3
+          },
+          {
             "args": [
               {
                 "frame": 2,
@@ -8771,6 +8827,20 @@
               "line": 183
             },
             "target": "SoundEmitter",
+            "tick": 4
+          },
+          {
+            "args": [
+              "standup"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animover",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 191
+            },
+            "target": "sg",
             "tick": 4
           },
           {
@@ -11410,6 +11480,32 @@
             },
             "target": "components.locomotor",
             "tick": 28
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "animover",
+            "source": {
+              "file": "replay.lua",
+              "line": 291
+            },
+            "target": "inst",
+            "tick": 28
+          },
+          {
+            "args": [
+              "walk_start"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animover",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 667
+            },
+            "target": "sg",
+            "tick": 29
           },
           {
             "args": [
