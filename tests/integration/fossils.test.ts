@@ -4,8 +4,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { inventorySlotAddress } from '../../packages/inventory/src';
 import type { SavedTransform } from '../../packages/prefab/src/saveRecord';
-import { prefabDisplay } from '../../packages/display/src';
+import { prefabDisplay, SpriteResources } from '../../packages/display/src';
 import { createDeployMap } from '../../packages/prefab/src/deployMap';
+import { prefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { TurfMap } from '../../packages/prefab/src/turfMap';
 import { FOSSIL_PIECE_CONFIG as PIECE, FossilPieceInstance } from '../../packages/prefab/src/fossil_piece';
 import { FOSSIL_STALKER_CONFIG as MOUND, FossilStalkerInstance } from '../../packages/prefab/src/fossil_stalker';
@@ -93,10 +94,14 @@ async function setup() {
   };
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 it('restores both fossil poses, then reloads their art and the parented ripples after tile sleep', async () => {
   const context = await setup();
+  const archives = vi.spyOn(SpriteResources.prototype, 'archive');
   try {
     await context.registry.restoreAll({
       [PIECE.prefab]: [{ id: 'saved:piece', transform, components: { fossiltype: 4, stackable: { stack: 3 } } }],
@@ -128,11 +133,29 @@ it('restores both fossil poses, then reloads their art and the parented ripples 
     floater.BindWorld({ isOceanAtPoint: () => true });
     floater.OnLandedServer();
     const ripples = [...piece.sprite.peekFx().values()];
+    const children = ripples.map(({ display }) => {
+      const child = display && prefabInstance(display.model);
+      if (!child) {
+        throw new Error('Expected a ripple child entity');
+      }
+      return child;
+    });
+    expect(children.map(child => child.listTags())).toEqual(
+      PIECE.effects.map(effect => expect.arrayContaining([...effect.tags])),
+    );
+    expect(children.every(child => !child.persists)).toBe(true);
     expect(ripples.map(ripple => ripple.sprite.sprite.value.clip)).toEqual(
       PIECE.effects.map(effect => expect.objectContaining({ name: effect.clip, loop: true })),
     );
     await vi.waitFor(() => expect(pieceDisplay.fxRenderEntries.value).toHaveLength(2));
     await vi.waitFor(() => expect(mound.sprite.loaded).toBe(true));
+    expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
+      expect.arrayContaining(
+        [PIECE, MOUND, ...PIECE.effects].map(({ archive, bank }) =>
+          expect.objectContaining({ animationArchive: archive, buildArchives: [archive], bank }),
+        ),
+      ),
+    );
     expect(context.fetch.mock.calls.flat()).toEqual(
       expect.arrayContaining([
         `/dst/data/anim/${PIECE.archive}`,
@@ -142,11 +165,11 @@ it('restores both fossil poses, then reloads their art and the parented ripples 
     );
     await context.area.visit(new Vector3(250, 0, 250));
     await vi.waitFor(() => expect([piece.status.value, mound.status.value]).toEqual(['asleep', 'asleep']));
-    expect(ripples.map(ripple => ripple.sprite.sprite.value.status)).toEqual(['asleep', 'asleep']);
+    expect(children.map(child => child.status.value)).toEqual(['asleep', 'asleep']);
     await vi.waitFor(() => expect(pieceDisplay.fxRenderEntries.value).toHaveLength(0));
     await context.area.visit(position);
     await vi.waitFor(() => expect([piece.status.value, mound.status.value]).toEqual(['active', 'active']));
-    expect(ripples.map(ripple => ripple.sprite.sprite.value.status)).toEqual(['active', 'active']);
+    expect(children.map(child => child.status.value)).toEqual(['active', 'active']);
     await vi.waitFor(() => expect(pieceDisplay.fxRenderEntries.value).toHaveLength(2));
     expectPose();
   } finally {
