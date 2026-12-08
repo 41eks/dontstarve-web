@@ -56,7 +56,11 @@ export interface WalkablePlatformInst extends Platform {
   onRemove(fn: () => void): void;
   /** Transform:GetWorldPosition, in world units. */
   getPosition(): { readonly x: number; readonly z: number };
+  PushEvent(name: 'onsink'): void;
 }
+
+/** DestroyObjectsOnPlatform(excluding): what stands within the platform's radius is destroyed or falls. */
+export type DestroyObjectsOnPlatform = (platform: WalkablePlatform) => void;
 
 /** walkableplatform.lua GetEmbarkPosition: embark_distance_from_edge, in DST units. */
 const EMBARK_DISTANCE_FROM_EDGE = 0.5;
@@ -79,9 +83,13 @@ export class WalkablePlatform {
   /** SetEntitiesOnPlatform's isfull; nothing stands on a platform in this port, so it is never full. */
   private readonly isfull?: boolean;
 
-  constructor(inst: WalkablePlatformInst, manager: WalkablePlatformManager) {
+  private readonly destroyObjects?: DestroyObjectsOnPlatform;
+
+  /** `destroyObjects` is the world's DestroyObjectsOnPlatform, which needs TheSim and DestroyEntity. */
+  constructor(inst: WalkablePlatformInst, manager: WalkablePlatformManager, destroyObjects?: DestroyObjectsOnPlatform) {
     this.inst = inst;
     this.manager = manager;
+    this.destroyObjects = destroyObjects;
     inst.addTag('walkableplatform');
     inst.onRemove(() => this.OnRemoveEntity());
   }
@@ -127,7 +135,13 @@ export class WalkablePlatform {
     return this.uid as number;
   }
 
+  /**
+   * OnRemoveEntity: the platform sinks. Nothing is tracked on the platform, so no entity on it gets `onsink`; the
+   * platform pushes its own, then destroys what stands within its radius. The player collision is not an entity here.
+   */
   OnRemoveEntity(): void {
+    this.inst.PushEvent('onsink');
+    this.destroyObjects?.(this);
     if (this.uid !== undefined) {
       this.manager.UnregisterPlatform(this.inst);
     }
