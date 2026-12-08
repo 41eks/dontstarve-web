@@ -1,5 +1,5 @@
 import { Brain } from './brain';
-import { BT, PriorityNode, SequenceNode } from './behaviourtree';
+import { BT, PriorityNode, SequenceNode } from '../../behaviours/src/behaviourtree';
 import { PanicTrigger } from './braincommon';
 import { FaceEntity, type FaceEntityInst } from '../../behaviours/src/faceentity';
 import { RunAway } from '../../behaviours/src/runaway';

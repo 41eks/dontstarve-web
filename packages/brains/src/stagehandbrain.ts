@@ -2,7 +2,7 @@ import type { StagehandInstance } from '../../prefab/src/stagehand';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { InventoryItem } from '../../componets/src/inventoryitem';
 import { WORLD_SCALE } from '../../prefab/src/tile';
-import { BT, PriorityNode, WhileNode } from './behaviourtree';
+import { BT, PriorityNode, WhileNode } from '../../behaviours/src/behaviourtree';
 import { FindClosest } from '../../behaviours/src/findclosest';
 import { StandStill } from '../../behaviours/src/standstill';
 import { Brain } from './brain';

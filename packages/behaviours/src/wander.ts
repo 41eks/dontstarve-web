@@ -1,5 +1,5 @@
-import { BehaviourNode, READY, RUNNING } from '../../brains/src/behaviourtree';
-import { DEGREES, FindWalkableOffset, FunctionOrValue, PI2, distsq } from '../../brains/src/simutil';
+import { BehaviourNode, READY, RUNNING } from './behaviourtree';
+import { DEGREES, FindWalkableOffset, FunctionOrValue, PI2, distsq } from './simutil';
 import type { BrainInst, Vec3 } from '../../brains/src/types';
 
 export interface WanderTimes {

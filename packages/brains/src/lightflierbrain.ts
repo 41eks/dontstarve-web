@@ -1,5 +1,13 @@
 import { Brain } from './brain';
-import { BT, PriorityNode, WhileNode, ActionNode, EventNode, ParallelNode, WaitNode } from './behaviourtree';
+import {
+  BT,
+  PriorityNode,
+  WhileNode,
+  ActionNode,
+  EventNode,
+  ParallelNode,
+  WaitNode,
+} from '../../behaviours/src/behaviourtree';
 import { Panic } from '../../behaviours/src/panic';
 import { PanicTrigger, ElectricFencePanicTrigger } from './braincommon';
 import { RunAway } from '../../behaviours/src/runaway';

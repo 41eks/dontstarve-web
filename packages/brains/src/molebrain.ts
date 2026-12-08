@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { BT, EventNode, PriorityNode, WhileNode } from './behaviourtree';
+import { BT, EventNode, PriorityNode, WhileNode } from '../../behaviours/src/behaviourtree';
 import { Brain } from './brain';
 import { PanicTrigger, ElectricFencePanicTrigger } from './braincommon';
 import { DoAction } from '../../behaviours/src/doaction';

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FindValidPositionByFan } from '../packages/brains/src/simutil';
+import { FindValidPositionByFan } from '../packages/behaviours/src/simutil';
 import type { WorldMigrator } from '../packages/componets/src/worldmigrator';
 import { PrefabInstance } from '../packages/prefab/src/prefabInstance';
 import { WORLD_SCALE } from '../packages/prefab/src/tile';

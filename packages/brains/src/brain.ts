@@ -1,4 +1,4 @@
-import { BT, type BehaviourContext } from './behaviourtree';
+import { BT, type BehaviourContext } from '../../behaviours/src/behaviourtree';
 import type { BrainInst } from './types';
 
 /**

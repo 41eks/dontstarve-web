@@ -7,7 +7,7 @@ import { GetTaskRemaining, PrefabInstance } from '../src/prefabInstance';
 import type { PrefabWorldContext } from '../src/worldContext';
 import { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import { Brain } from '../../brains/src/brain';
-import type { BehaviourContext } from '../../brains/src/behaviourtree';
+import type { BehaviourContext } from '../../behaviours/src/behaviourtree';
 import { addComponent } from '../src/components';
 import { Workable } from '../../componets/src/workable';
 import { testItem } from '../../../tests/fixtures/testInventory';

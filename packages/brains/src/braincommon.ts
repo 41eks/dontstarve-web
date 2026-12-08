@@ -1,4 +1,4 @@
-import { WhileNode, type BehaviourNode } from './behaviourtree';
+import { WhileNode, type BehaviourNode } from '../../behaviours/src/behaviourtree';
 import { AvoidElectricFence } from '../../behaviours/src/avoidelectricfence';
 import { Panic } from '../../behaviours/src/panic';
 import type { BrainInst } from './types';

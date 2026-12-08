@@ -1,4 +1,4 @@
-import { BehaviourNode, FAILED, READY, RUNNING } from '../../brains/src/behaviourtree';
+import { BehaviourNode, FAILED, READY, RUNNING } from './behaviourtree';
 import { CreateBufferedAction } from '../../brains/src/bufferedaction';
 import type { BrainEntity, BrainInst } from '../../brains/src/types';
 

@@ -1,4 +1,4 @@
-import { BT, IfNode, PriorityNode } from './behaviourtree';
+import { BT, IfNode, PriorityNode } from '../../behaviours/src/behaviourtree';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
 import { CreateBufferedAction } from './bufferedaction';

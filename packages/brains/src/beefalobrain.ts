@@ -1,5 +1,5 @@
 import { Brain } from './brain';
-import { BT, PriorityNode } from './behaviourtree';
+import { BT, PriorityNode } from '../../behaviours/src/behaviourtree';
 import { FaceEntity, type FaceEntityInst } from '../../behaviours/src/faceentity';
 import { Wander } from '../../behaviours/src/wander';
 

@@ -1,4 +1,4 @@
-export * from './behaviourtree';
+export * from '../../behaviours/src/behaviourtree';
 export { Brain } from './brain';
 export {
   BernieBrain,

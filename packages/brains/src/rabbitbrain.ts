@@ -1,5 +1,5 @@
 import { RABBIT_CONFIG } from '../../prefab/src/generated/rabbit.schema';
-import { BT, EventNode, PriorityNode, WhileNode } from './behaviourtree';
+import { BT, EventNode, PriorityNode, WhileNode } from '../../behaviours/src/behaviourtree';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
 import { DoAction } from '../../behaviours/src/doaction';

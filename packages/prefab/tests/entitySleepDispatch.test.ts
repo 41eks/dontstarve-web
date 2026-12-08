@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
 import type { Brain } from '../../brains/src/brain';
-import type { BehaviourContext } from '../../brains/src/behaviourtree';
+import type { BehaviourContext } from '../../behaviours/src/behaviourtree';
 import { addComponent } from '../src/components';
 import { PrefabInstance } from '../src/prefabInstance';
 import { evergreenPrefabs } from '../src/evergreens';

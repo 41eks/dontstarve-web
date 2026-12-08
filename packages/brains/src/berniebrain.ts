@@ -1,4 +1,4 @@
-import { ActionNode, BT, IfNode, PriorityNode, type BehaviourContext } from './behaviourtree';
+import { ActionNode, BT, IfNode, PriorityNode, type BehaviourContext } from '../../behaviours/src/behaviourtree';
 import { Brain } from './brain';
 import type { Vector3 } from 'three';
 

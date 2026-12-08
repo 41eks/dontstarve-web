@@ -36,7 +36,7 @@ import { bindPhysics, type PhysicsBinding } from '../../componets/src/physicsBin
 import { PhysicsState } from '../../componets/src/physicsState';
 import type { TileTracker } from '../../componets/src/tileManager';
 import type { Brain } from '../../brains/src/brain';
-import type { BehaviourContext } from '../../brains/src/behaviourtree';
+import type { BehaviourContext } from '../../behaviours/src/behaviourtree';
 import type { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import type { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import type { ComponentActionEntity } from '../../stategraphs/src/componentactions';
