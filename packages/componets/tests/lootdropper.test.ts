@@ -51,3 +51,44 @@ it('drops through the owning component and keeps source loot events on the spawn
   expect(lootEvent).toHaveBeenCalledWith('on_loot_dropped', { dropper: inst });
   expect(PushEvent).toHaveBeenCalledTimes(3);
 });
+
+it('draws numrandomloot weighted picks, which SetLoot clears, and names the valid killer or worker as lucky user', () => {
+  let haunted = false,
+    killerValid = true;
+  const killer = { IsValid: () => killerValid },
+    worker = {};
+  const inst = {
+    getPosition: () => new Vector3(),
+    components: {
+      health: { causeofdeath: killer },
+      workable: { lastworker: worker },
+      hauntable: { IsHaunted: () => haunted },
+    },
+  };
+  const loot = new LootDropper(inst, () => undefined);
+  // rabbit.lua SetBeardlingLoot: beardhair .5, monstermeat 1, nightmarefuel 1 over a total weight of 2.5.
+  loot.SetLoot(undefined);
+  loot.AddRandomLoot('beardhair', 0.5);
+  loot.AddRandomLoot('monstermeat', 1);
+  loot.AddRandomLoot('nightmarefuel', 1);
+  loot.AddRandomHauntedLoot('redgem', 1);
+  expect(loot.GenerateLoot(() => 0)).toEqual([]);
+  loot.numrandomloot = 1;
+  expect(loot.GenerateLoot(() => 0.2)).toEqual(['beardhair']);
+  expect(loot.GenerateLoot(() => 0.6)).toEqual(['monstermeat']);
+  expect(loot.GenerateLoot(() => 0.61)).toEqual(['nightmarefuel']);
+  loot.numrandomloot = 2;
+  expect(loot.GenerateLoot(() => 0.99)).toEqual(['nightmarefuel', 'nightmarefuel']);
+  loot.chancerandomloot = 0.5;
+  expect(loot.GenerateLoot(() => 0.51)).toEqual([]);
+  haunted = true;
+  expect(loot.GenerateLoot(() => 0.5)).toEqual(['redgem', 'redgem']);
+
+  expect(loot.GetLuckyUser()).toBe(killer);
+  killerValid = false;
+  expect(loot.GetLuckyUser()).toBe(worker);
+
+  loot.AddChanceLoot('gears', 1);
+  loot.SetLoot(['smallmeat']);
+  expect(loot.GenerateLoot(() => 0)).toEqual(['smallmeat']);
+});

@@ -126,6 +126,7 @@
 | `inventoryitem:MakeMoistureAtLeast(min)` | `InventoryItem.MakeMoistureAtLeast(min)` 调实体的同名接口；木桨把它转发给 `InventoryItemMoisture` | `oar.ts`、`floater.ts` | 海面着水走常规落地事件。湿度与湿润状态由组件存档 |
 | `workable:Destroy(destroyer)` | `workable.Destroy(destroyer)` | `nightmaregrowth.ts` | 以剩余的全部工作量调用 `WorkedBy` |
 | `lootdropper:SetLootSetupFn(fn)` | `lootdropper.SetLootSetupFn(fn)` | `support_pillar.ts` | 每次生成掉落前调用，通常在里面 `SetLoot` |
+| `lootdropper:AddRandomLoot(prefab, weight)`、`numrandomloot`、`chancerandomloot`、`AddRandomHauntedLoot`、`ClearRandomLoot`、`GetLuckyUser()`、`GetChance(chance)` | 同名方法和字段 | `packages/componets/src/lootdropper.ts` | 与 Lua 一样，`SetLoot` 也会清空几率掉落和随机掉落；`SetLoot(undefined)` 表示没有固定掉落。`GetLuckyUser` 依次取仍有效的 `health.causeofdeath` 和 `workable.lastworker`。没有幸运值，所以 `GetChance` 原样返回概率 |
 | `constructionsite:RemoveMaterial`、`DropAllMaterials` | `constructionsite.RemoveMaterial(prefab, num)`、`DropAllMaterials(drop)` | `support_pillar.ts` | 由 prefab 传入的 `drop` 生成掉落物 |
 | 组件回调（`SetOnFinishCallback` 等） | 同名方法 | `chesspieces.ts` | 回调写在所属 prefab 模块 |
 | `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()` | `tentacle_pillar.ts`、`fence.ts` | `SetTarget` 的事件未移植，清空目标用 `DropTarget()` |

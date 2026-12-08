@@ -7,12 +7,26 @@ export interface LootRecipe {
 export interface LootInst {
   readonly prefab?: string;
   hasTag?(tag: string): boolean;
-  readonly components?: { finiteuses?: { GetUses?(): number; GetPercent?(): number } };
+  readonly components?: {
+    finiteuses?: { GetUses?(): number; GetPercent?(): number };
+    health?: { readonly causeofdeath?: LuckyUser };
+    workable?: { readonly lastworker?: LuckyUser };
+    hauntable?: { IsHaunted(): boolean };
+  };
   getPosition(): ReadonlyVector3;
   PushEvent?(name: string, data: unknown): void;
 }
 export interface LootEntity {
   PushEvent(name: string, data: unknown): void;
+}
+/** GetLuckyUser's result: the killer or the last worker. */
+export interface LuckyUser {
+  /** EntityScript:IsValid; entities without it are treated as valid. */
+  IsValid?(): boolean;
+}
+interface WeightedLoot {
+  readonly prefab: string;
+  readonly weight: number;
 }
 export type ChanceLootTable = readonly (readonly [prefab: string, chance: number])[];
 const sharedLootTables = new Map<string, ChanceLootTable>();
@@ -34,7 +48,17 @@ export class LootDropper {
   y_speed?: number;
   private lootsetupfn?: (lootdropper: LootDropper) => void;
   private chanceLootTable?: string;
-  private loot: readonly string[] = [];
+  private loot?: readonly string[];
+  /** numrandomloot: how many PickRandomLoot draws GenerateLoot makes; SetLoot and ClearRandomLoot reset it. */
+  numrandomloot?: number;
+  /** chancerandomloot: the chance of making the random draws at all; nil is 1. */
+  chancerandomloot?: number;
+  /**
+   * randomloot / randomhauntedloot. Lua's totalrandomweight / totalhauntedrandomweight are kept but never read:
+   * PickRandomLoot sums the table again, so they are not ported.
+   */
+  private randomloot?: WeightedLoot[];
+  private randomhauntedloot?: WeightedLoot[];
   private chanceLoot: { prefab: string; chance: number }[] = [];
   readonly inst: LootInst;
   private readonly spawn: LootSpawn;
@@ -53,8 +77,55 @@ export class LootDropper {
   ClearChanceLoot(): void {
     this.chanceLoot = [];
   }
-  SetLoot(loot: readonly string[]): void {
-    this.loot = [...loot];
+  /** SetLoot also clears the chance and random loot, as in Lua; nil drops no fixed loot. */
+  SetLoot(loot: readonly string[] | undefined): void {
+    this.loot = loot && [...loot];
+    this.chanceLoot = [];
+    this.randomloot = undefined;
+    this.numrandomloot = undefined;
+  }
+  AddRandomLoot(prefab: string, weight: number): void {
+    this.randomloot ??= [];
+    this.randomloot.push({ prefab, weight });
+  }
+  ClearRandomLoot(): void {
+    this.randomloot = undefined;
+    this.numrandomloot = undefined;
+  }
+  /** AddRandomHauntedLoot: replaces the random loot table while haunted. */
+  AddRandomHauntedLoot(prefab: string, weight: number): void {
+    this.randomhauntedloot ??= [];
+    this.randomhauntedloot.push({ prefab, weight });
+  }
+  GetRandomLootTable(): readonly WeightedLoot[] | undefined {
+    return this.inst.components?.hauntable?.IsHaunted() ? this.randomhauntedloot : this.randomloot;
+  }
+  /** PickRandomLoot: one weighted draw over the table's summed weights (WeightedRandomLootTotal). */
+  PickRandomLoot(random = Math.random): string | undefined {
+    const randomloot = this.GetRandomLootTable();
+    if (!randomloot) {
+      return undefined;
+    }
+    let rnd = random() * randomloot.reduce((total, { weight }) => total + weight, 0);
+    for (const { prefab, weight } of randomloot) {
+      rnd -= weight;
+      if (rnd <= 0) {
+        return prefab;
+      }
+    }
+    return undefined;
+  }
+  /** GetLuckyUser: the valid killer, else the valid last worker. */
+  GetLuckyUser(): LuckyUser | undefined {
+    const valid = (user: LuckyUser | undefined) => (user && user.IsValid?.() !== false ? user : undefined);
+    return valid(this.inst.components?.health?.causeofdeath) ?? valid(this.inst.components?.workable?.lastworker);
+  }
+  /**
+   * GetChance: a chance below 1 goes through GetEntityLuckChance(GetLuckyUser(), chance, LuckFormulas.LootDropperChance).
+   * This project has no luck stat, under which the formula returns the chance unchanged.
+   */
+  GetChance(chance: number): number {
+    return chance;
   }
   /** SetLootSetupFn: runs before each roll, usually to SetLoot. */
   SetLootSetupFn(fn: ((lootdropper: LootDropper) => void) | undefined): void {
@@ -62,13 +133,24 @@ export class LootDropper {
   }
   GenerateLoot(random = Math.random): string[] {
     this.lootsetupfn?.(this);
-    const loot = [
-      ...this.chanceLoot.filter(({ chance }) => chance >= 1 || random() <= chance).map(({ prefab }) => prefab),
+    const loot: string[] = [];
+    if (this.numrandomloot !== undefined && random() <= this.GetChance(this.chancerandomloot ?? 1)) {
+      for (let k = 0; k < this.numrandomloot; k++) {
+        const prefab = this.PickRandomLoot(random);
+        if (prefab !== undefined) {
+          loot.push(prefab);
+        }
+      }
+    }
+    loot.push(
+      ...this.chanceLoot
+        .filter(({ chance }) => chance >= 1 || random() <= this.GetChance(chance))
+        .map(({ prefab }) => prefab),
       ...(sharedLootTables.get(this.chanceLootTable ?? '') ?? [])
-        .filter(([, chance]) => chance >= 1 || random() <= chance)
+        .filter(([, chance]) => chance >= 1 || random() <= this.GetChance(chance))
         .map(([prefab]) => prefab),
-      ...this.loot,
-    ];
+      ...(this.loot ?? []),
+    );
     const burnt = this.inst.hasTag?.('burnt') === true;
     if (this.droprecipeloot && this.recipes && this.inst.prefab) {
       for (const { itemId, count } of GetRecipeLoot(

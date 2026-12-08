@@ -52,6 +52,8 @@ export interface HealthInst {
 
 export interface HealthAfflicter {
   hasTag(tag: string): boolean;
+  /** EntityScript:IsValid; afflicters without it are treated as valid. */
+  IsValid?(): boolean;
 }
 
 /** tuning.lua MAXIMUM_HEALTH_PENALTY. */
@@ -147,6 +149,9 @@ export class Health {
   }
 
   /** Lua sets the field directly, without clamping, events or ondelta. */
+  /** health.causeofdeath: the afflicter of the hit that first took health to zero. Not saved, as in Lua. */
+  causeofdeath?: HealthAfflicter;
+
   SetCurrentHealth(amount: number): void {
     this.currentState.set(finite(amount, 'health'));
   }
@@ -160,6 +165,7 @@ export class Health {
     this.currentState.set(clamp(finite(value, 'health'), this.GetMaxWithPenalty()));
     // health.lua pushes "death" when health first reaches zero.
     if (old > 0 && this.currentState.value <= 0) {
+      this.causeofdeath = afflicter;
       this.inst.PushEvent?.('death', { cause, afflicter });
     }
   }

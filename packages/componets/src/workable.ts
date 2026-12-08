@@ -27,6 +27,8 @@ export interface WorkableInst extends WorkInst {
 
 export interface Worker {
   hasTag?(tag: string): boolean;
+  /** EntityScript:IsValid; workers without it are treated as valid. */
+  IsValid?(): boolean;
   readonly sg?: { hasStateTag(tag: string): boolean };
   PushEvent?(name: string, data: unknown): void;
   /** Ground position of the worker, e.g. for a tree's fall direction. */
@@ -71,6 +73,8 @@ export class Workable<Inst extends WorkableInst = WorkableInst> implements Deriv
   private onfinish?: WorkableOnFinishFn<Inst>;
   private onload?: WorkableOnLoadFn<Inst>;
   savestate = false;
+  /** workable.lastworker: the worker of the latest WorkedBy, recoiled ones included. Not saved, as in Lua. */
+  lastworker?: Worker;
 
   private readonly inst: Inst;
   private readonly now?: () => number;
@@ -155,6 +159,7 @@ export class Workable<Inst extends WorkableInst = WorkableInst> implements Deriv
     if (this.now) {
       this.lastworktimeState.set(this.now());
     }
+    this.lastworker = worker;
     if (this.ShouldRecoil(worker, tool)) {
       numworks = 0;
     }
