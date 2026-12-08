@@ -1,4 +1,4 @@
-return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_requires, extra_stubs, prefab_files, declaration_source, graph_environment, replay_source, replay_animation_seconds)
+return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_requires, extra_stubs, prefab_files, declaration_source, graph_environment, replay_source, replay_animation_seconds, replay_world, read_action)
     local env = {
         assert = assert, error = error, ipairs = ipairs, next = next, pairs = pairs,
         pcall = pcall, select = select, tonumber = tonumber, tostring = tostring, type = type,
@@ -330,7 +330,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 env, recorder.operations, graph_environment
             ) or nil
             local replay = scenario.replay and assert(load(replay_source, "@replay.lua"))()(
-                env, recorder, entity, scenario, prefab_file, graph_environment, replay_animation_seconds
+                env, recorder, entity, scenario, prefab_file, graph_environment, replay_animation_seconds, replay_world, read_action
             ) or nil
             return {
                 entity = recorder.entityId(entity),

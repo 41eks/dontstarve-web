@@ -310,14 +310,61 @@ component's `inst` (which `LootSetupFunction` reads) and `PushEvent` on the enti
 `rabbit.schema.ts` supplies the archive, bank, the normal, winter and beardling builds, four facings, the 30-clip table
 and its `clipSeconds` (the logical AnimState's animover timing), tags, physics, the two sound tables, run speed, diet,
 `inventoryitem` fields, health, perish time, loot, burnable / freezable / propagator / hauntable settings and
-`HAUNT_PANIC_TIME_SMALL`. The beardling and cookable functions are listed by `--unexecuted`.
+`HAUNT_PANIC_TIME_SMALL`. The schema also takes the brain's distance literals and priority period from
+`rabbitbrain.lua`, and the hunter and bait filters from the recorded native queries.
+
+The food replay places a planted carrot closer than the eligible bait. It records the original `DoAction` request,
+`SGrabbit` eat timeout, `ACTIONS.EAT.fn` from `actions.lua`, and the original `Eater:Eat` removing the fixture food.
+The flee replay covers hunter selection, `run_pre`, an early animation event, looped running and the trapped state.
+The scenarios supply open terrain, a fixed position and animation completion. Food starts within reach. The
+integration test reuses these steps with the actual TypeScript world item and action path.
 
 ```sh
-python3 packages/prefab/scripts/import-ground-items.py
+python3 packages/prefab/scripts/import-ground-items.py --check
 pnpm extract:lua --prefab rabbit
+pnpm extract:lua --prefab rabbit --declarations
+pnpm extract:lua --prefab rabbit --replay
+pnpm extract:lua --prefab rabbit --unexecuted
 pnpm extract:lua --prefab rabbit --check
-python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab rabbit
+python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab rabbit --check
 ```
+
+### Rabbit prefab coverage
+
+The following entries correspond to `--unexecuted` in `prefabs/rabbit.lua`. This list covers constructor and prefab
+callbacks. `--replay` reports stategraph and brain execution separately.
+
+| Lua location and branch | Port status |
+| --- | --- |
+| 50–71 `DoShadowFx` | Pending. The shadow-trap event and beardling FX are missing. |
+| 96–104 `SetBeardlingLoot` | Pending. Insane viewer detection via the sanity replica is missing. |
+| 106–116 `SetForcedBeardlingLoot` | Pending. Forced beardling transformation is missing. |
+| 120–121 `BecomeRabbit` guard | Ported. Forced timer and health checks. |
+| 132–133 `BecomeWinterRabbit` guard | Ported. Forced timer and health checks. |
+| 142–144 `OnEnterLimbo` | Pending. Pausing the forced beardling timer on entry. |
+| 146–148 `OnExitLimbo` | Pending. Resuming the forced beardling timer on exit. |
+| 150–168 `OnTimerDone` | Pending. Timed return from the forced beardling form. |
+| 170–197 `BecomeBeardling` | Pending. Shadow-trap transformation and per-viewer appearance. |
+| 199–204 `OnForceNightmareState` | Pending. The `ms_forcenightmarestate` producer is missing. |
+| 207–209 `OnIsWinter` pending task | Ported. Cancel the previous season task. |
+| 224–226 `OnWake` pending task | Ported. Cancel the pending change before selecting the season build. |
+| 233–234 `OnWake` normal season | Ported. Restore the normal build on wake. |
+| 241–243 `OnSleep` pending task | Ported. Cancel the pending change and unregister the season watcher. |
+| 248–254 `OnLoad` forced timer | Pending. Forced beardling save restoration. |
+| 258–263 `SetBeardlingTrapData` | Pending. Trap data for the unported forced form. |
+| 265–269 `RestoreBeardlingFromTrap` | Pending. Trap restoration of the forced form. |
+| 271–273 `CalcSanityAura` | Normal rabbit returns zero. The beardling and insane-viewer aura branches are pending. |
+| 275–277 `GetCookProductFn` | Pending. Missing `cookable` component. |
+| 279–281 `OnCookedFn` | Pending. Missing `cookable` callback. |
+| 285–286 `LootSetupFunction` forced form | Pending. Forced beardling loot. |
+| 287–288 `LootSetupFunction` viewer | Pending. Sanity replica and beardling loot. |
+| 297–299 `OnAttacked` transformation event | Pending. The forced-form attack signal is missing. |
+| 307–308 `OnAttacked` notification cap | Ported. Send the event to at most five nearby rabbits. |
+| 313–315 `OnDropped` | Ported. Enter `stunned` on drop. |
+| 317–319 `getmurdersound` | Pending. The health death sound callback and viewer-dependent sound are missing. |
+| 321–323 `getincineratesound` | Pending. The incineration sound callback and viewer-dependent sound are missing. |
+| 325–327 `drawimageoverride` | Pending. Inventory image override selected by the viewer's sanity state. |
+| 411–412 Quagmire mode | Outside the DST survival world used here. |
 
 ## Livingtree
 

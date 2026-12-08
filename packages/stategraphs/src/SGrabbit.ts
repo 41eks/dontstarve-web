@@ -1,8 +1,15 @@
+import type { AnimState } from '../../componets/src/animstate';
+import type { LocoMotor } from '../../componets/src/locomotor';
+import type { PhysicsState } from '../../componets/src/physicsState';
+import type { Freezable } from '../../componets/src/freezable';
+import type { Sleeper } from '../../componets/src/sleeper';
+import type { Health } from '../../componets/src/health';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { EventData } from '../../componets/src/entityEvents';
-import type { RABBIT_CONFIG } from '../../prefab/src/generated/rabbit.schema';
+import { RABBIT_CONFIG as CONFIG } from '../../prefab/src/generated/rabbit.schema';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
-import type { SoundEventPath } from '../../prefab/src/sound';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
+import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
 import {
   ActionHandler,
   EventHandler,
@@ -19,7 +26,8 @@ import {
  * TryElectrocuteOnAttacked, OnSink / AddSinkAndWashAshoreStates (no drownable), OnFallInVoid / AddVoidFallStates, and
  * the corpse states and handlers (rabbitcorpse is not ported, so the death state never becomes a corpse).
  */
-export type RabbitStateName =
+type RabbitStateName =
+  | 'init'
   | 'idle'
   | 'look'
   | 'action'
@@ -38,45 +46,46 @@ export type RabbitStateName =
   | 'thaw';
 
 /** The clips of rabbit.lua's bank. */
-export type RabbitClip = keyof typeof RABBIT_CONFIG.clips;
+type RabbitClip = keyof typeof CONFIG.clips;
 
 export interface RabbitStateInst {
-  readonly locomotor: {
-    StopMoving(): void;
-    WalkForward(): void;
-    RunForward(): void;
-    WantsToMoveForward(): boolean;
-    WantsToRun(): boolean;
+  readonly components: {
+    locomotor: LocoMotor;
+    inventoryitem: { IsHeld(): boolean; canbepickedup: boolean };
+    health: Health;
+    sleeper?: Sleeper;
+    freezable: Freezable;
   };
-  /** inst.sounds: rabbit.lua's rabbitsounds or wintersounds. */
-  readonly sounds: { readonly scream: SoundEventPath; readonly hurt: SoundEventPath };
-  readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound' | 'KillSound'>;
-  readonly sleeper?: { IsAsleep(): boolean; WakeUp(): void };
-  readonly freezable?: { IsFrozen(): boolean; IsThawing(): boolean };
-  playAnimation(name: RabbitClip, loop?: boolean): void;
-  pushAnimation(name: RabbitClip, loop?: boolean): void;
-  isCurrentAnimation(name: RabbitClip): boolean;
-  animDone(): boolean;
-  getCurrentAnimationLength(): number;
-  /** Physics:Stop(). */
-  stopPhysics(): void;
-  /** RemovePhysicsColliders(inst). */
-  removePhysicsColliders(): void;
-  performBufferedAction(): void;
-  clearBufferedAction(): void;
-  /** inventoryitem:IsHeld(). */
-  isHeld(): boolean;
-  /** inventoryitem.canbepickedup. */
-  setCanBePickedUp(canbepickedup: boolean): void;
-  isDead(): boolean;
-  /**
-   * death: inst:DropDeathLoot(). health.lua's death event carries no afflicter here, so inst.causeofdeath, which only
-   * LootSetupFunction's unported crazy-guy branch reads, is not set.
-   */
-  dropDeathLoot(): void;
-  /** AnimState:OverrideSymbol("swap_frozen", "frozen", "frozen") / ClearOverrideSymbol("swap_frozen"). */
-  overrideFrozenSymbol(frozen: boolean): void;
+  readonly sounds: typeof CONFIG.sounds | typeof CONFIG.winterSounds;
+  readonly SoundEmitter: SoundEmitter;
+  readonly physics: PhysicsState;
+  readonly animstate: AnimState;
+  readonly AnimState: InstanceAnimState;
+  setMotorSpeed(speed: number): void;
+  PerformBufferedAction(): boolean | undefined;
+  ClearBufferedAction(): void;
+  DropDeathLoot(inst: this): void;
   random(): number;
+}
+
+function play(inst: RabbitStateInst, clip: RabbitClip, loop = false): void {
+  const { name } = CONFIG.clips[clip];
+  inst.animstate.PlayAnimation(name, loop);
+  inst.AnimState.PlayAnimation(name, loop);
+}
+
+function push(inst: RabbitStateInst, clip: RabbitClip, loop: boolean): void {
+  const { name } = CONFIG.clips[clip];
+  inst.animstate.PushAnimation(name, loop);
+  inst.AnimState.PushAnimation(name, loop);
+}
+
+function overrideFrozenSymbol(inst: RabbitStateInst, frozen: boolean): void {
+  if (frozen) {
+    inst.AnimState.OverrideSymbol('swap_frozen', 'frozen.zip', 'frozen');
+  } else {
+    inst.AnimState.ClearOverrideSymbol('swap_frozen');
+  }
 }
 
 interface RabbitSpec {
@@ -95,12 +104,12 @@ const withVariance = (inst: RabbitStateInst, base: number, variance: number) =>
 
 /** commonstates.lua idleonanimover / sleeponanimover. */
 const idleOnAnimOver = Event('animover', sg => {
-  if (sg.context.animDone()) {
+  if (sg.context.animstate.AnimDone()) {
     sg.goToState('idle');
   }
 });
 const sleepOnAnimOver = Event('animover', sg => {
-  if (sg.context.animDone()) {
+  if (sg.context.animstate.AnimDone()) {
     sg.goToState('sleeping');
   }
 });
@@ -118,24 +127,25 @@ const onThaw = (sg: SG) => {
 };
 
 const states: State[] = [
+  { name: 'init', onenter: sg => sg.goToState('idle') },
   {
     name: 'look',
     tags: ['idle', 'canrotate'],
     onenter: sg => {
       const inst = sg.context;
       if (inst.random() > 0.5) {
-        inst.playAnimation('lookup_pre');
-        inst.pushAnimation('lookup_loop', true);
+        play(inst, 'lookup_pre');
+        push(inst, 'lookup_loop', true);
         sg.statemem.lookingup = true;
       } else {
-        inst.playAnimation('lookdown_pre');
-        inst.pushAnimation('lookdown_loop', true);
+        play(inst, 'lookdown_pre');
+        push(inst, 'lookdown_loop', true);
       }
       sg.setTimeout(1 + inst.random());
     },
     ontimeout: sg => {
       sg.statemem.donelooking = true;
-      sg.context.playAnimation(sg.statemem.lookingup ? 'lookup_pst' : 'lookdown_pst');
+      play(sg.context, sg.statemem.lookingup ? 'lookup_pst' : 'lookdown_pst');
     },
     events: [
       Event('animover', sg => {
@@ -150,12 +160,12 @@ const states: State[] = [
     tags: ['idle', 'canrotate'],
     onenter: (sg, playanim) => {
       const inst = sg.context;
-      inst.stopPhysics();
+      inst.setMotorSpeed(0);
       if (playanim) {
-        inst.playAnimation(playanim);
-        inst.pushAnimation('idle', true);
-      } else if (!inst.isCurrentAnimation('idle')) {
-        inst.playAnimation('idle', true);
+        play(inst, playanim);
+        push(inst, 'idle', true);
+      } else if (!inst.animstate.IsCurrentAnimation(CONFIG.clips.idle.name)) {
+        play(inst, 'idle', true);
       }
       sg.setTimeout(1 + inst.random() * 1);
     },
@@ -164,9 +174,9 @@ const states: State[] = [
   {
     name: 'action',
     onenter: sg => {
-      sg.context.stopPhysics();
-      sg.context.playAnimation('idle');
-      sg.context.performBufferedAction();
+      sg.context.setMotorSpeed(0);
+      play(sg.context, 'idle');
+      sg.context.PerformBufferedAction();
     },
     events: [Event('animover', sg => sg.goToState('idle'))],
   },
@@ -174,13 +184,13 @@ const states: State[] = [
     name: 'eat',
     onenter: sg => {
       const inst = sg.context;
-      inst.stopPhysics();
-      inst.playAnimation('rabbit_eat_pre', false);
-      inst.pushAnimation('rabbit_eat_loop', true);
+      inst.setMotorSpeed(0);
+      play(inst, 'rabbit_eat_pre', false);
+      push(inst, 'rabbit_eat_loop', true);
       sg.setTimeout(2 + inst.random() * 4);
     },
     ontimeout: sg => {
-      sg.context.performBufferedAction();
+      sg.context.PerformBufferedAction();
       sg.goToState('idle', 'rabbit_eat_pst');
     },
   },
@@ -189,18 +199,18 @@ const states: State[] = [
     tags: ['moving', 'canrotate', 'hopping'],
     timeline: [
       TimeEvent(5 * FRAMES, sg => {
-        sg.context.stopPhysics();
+        sg.context.setMotorSpeed(0);
         sg.context.SoundEmitter.PlaySound('dontstarve/rabbit/hop');
       }),
     ],
     onenter: sg => {
       const inst = sg.context;
-      inst.playAnimation('walk');
-      inst.locomotor.WalkForward();
+      play(inst, 'walk');
+      inst.components.locomotor.WalkForward();
       sg.setTimeout(2 * inst.random() + 0.5);
     },
     onupdate: sg => {
-      if (!sg.context.locomotor.WantsToMoveForward()) {
+      if (!sg.context.components.locomotor.WantsToMoveForward()) {
         sg.goToState('idle');
       }
     },
@@ -211,15 +221,15 @@ const states: State[] = [
     tags: ['moving', 'running', 'canrotate'],
     onenter: sg => {
       const inst = sg.context;
-      if (!inst.isHeld()) {
+      if (!inst.components.inventoryitem.IsHeld()) {
         inst.SoundEmitter.PlaySound(inst.sounds.scream);
       }
-      inst.playAnimation('run_pre');
-      inst.locomotor.RunForward();
+      play(inst, 'run_pre');
+      inst.components.locomotor.RunForward();
     },
     events: [
       Event('animover', sg => {
-        if (sg.context.animDone()) {
+        if (sg.context.animstate.AnimDone()) {
           sg.goToState('run_loop');
         }
       }),
@@ -230,11 +240,11 @@ const states: State[] = [
     tags: ['moving', 'running', 'canrotate'],
     onenter: sg => {
       const inst = sg.context;
-      if (!inst.isCurrentAnimation('run')) {
-        inst.playAnimation('run', true);
+      if (!inst.animstate.IsCurrentAnimation(CONFIG.clips.run.name)) {
+        play(inst, 'run', true);
       }
-      inst.locomotor.RunForward();
-      sg.setTimeout(inst.getCurrentAnimationLength());
+      inst.components.locomotor.RunForward();
+      sg.setTimeout(inst.animstate.length);
     },
     ontimeout: sg => sg.goToState('run_loop'),
   },
@@ -244,10 +254,10 @@ const states: State[] = [
     onenter: sg => {
       const inst = sg.context;
       inst.SoundEmitter.PlaySound(inst.sounds.scream);
-      inst.playAnimation('death');
-      inst.stopPhysics();
-      inst.removePhysicsColliders();
-      inst.dropDeathLoot();
+      play(inst, 'death');
+      inst.setMotorSpeed(0);
+      RemovePhysicsColliders(inst);
+      inst.DropDeathLoot(inst);
     },
     // CommonHandlers.OnCorpseDeathAnimOver: health.is_corpsing is never set without rabbitcorpse.
   }),
@@ -256,12 +266,14 @@ const states: State[] = [
     tags: ['busy', 'stunned'],
     onenter: sg => {
       const inst = sg.context;
-      inst.stopPhysics();
-      inst.playAnimation('stunned_loop', true);
+      inst.setMotorSpeed(0);
+      play(inst, 'stunned_loop', true);
       sg.setTimeout(withVariance(inst, 6, 2));
-      inst.setCanBePickedUp(true);
+      inst.components.inventoryitem.canbepickedup = true;
     },
-    onexit: sg => sg.context.setCanBePickedUp(false),
+    onexit: sg => {
+      sg.context.components.inventoryitem.canbepickedup = false;
+    },
     ontimeout: sg => sg.goToState('idle'),
   },
   {
@@ -269,9 +281,9 @@ const states: State[] = [
     tags: ['busy', 'trapped', 'noelectrocute'],
     onenter: sg => {
       const inst = sg.context;
-      inst.stopPhysics();
-      inst.clearBufferedAction();
-      inst.playAnimation('stunned_loop', true);
+      inst.setMotorSpeed(0);
+      inst.ClearBufferedAction();
+      play(inst, 'stunned_loop', true);
       sg.setTimeout(1);
     },
     ontimeout: sg => sg.goToState('idle'),
@@ -282,8 +294,8 @@ const states: State[] = [
     onenter: sg => {
       const inst = sg.context;
       inst.SoundEmitter.PlaySound(inst.sounds.hurt);
-      inst.playAnimation('hit');
-      inst.stopPhysics();
+      play(inst, 'hit');
+      inst.setMotorSpeed(0);
     },
     events: [Event('animover', sg => sg.goToState('idle'))],
   },
@@ -292,15 +304,15 @@ const states: State[] = [
     name: 'sleep',
     tags: ['busy', 'sleeping'],
     onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('sleep_pre');
+      sg.context.components.locomotor.StopMoving();
+      play(sg.context, 'sleep_pre');
     },
     events: [sleepOnAnimOver, onWakeUp],
   },
   {
     name: 'sleeping',
     tags: ['busy', 'sleeping'],
-    onenter: sg => sg.context.playAnimation('sleep_loop'),
+    onenter: sg => play(sg.context, 'sleep_loop'),
     events: [sleepOnAnimOver, onWakeUp],
   },
   {
@@ -308,10 +320,10 @@ const states: State[] = [
     tags: ['busy', 'waking'],
     onenter: sg => {
       const inst = sg.context;
-      inst.locomotor.StopMoving();
-      inst.playAnimation('sleep_pst');
-      if (inst.sleeper?.IsAsleep()) {
-        inst.sleeper.WakeUp();
+      inst.components.locomotor.StopMoving();
+      play(inst, 'sleep_pst');
+      if (inst.components.sleeper?.IsAsleep()) {
+        inst.components.sleeper.WakeUp();
       }
     },
     events: [idleOnAnimOver],
@@ -322,22 +334,20 @@ const states: State[] = [
     tags: ['busy', 'frozen'],
     onenter: sg => {
       const inst = sg.context;
-      inst.locomotor.StopMoving();
-      inst.playAnimation('frozen', true);
+      inst.components.locomotor.StopMoving();
+      play(inst, 'frozen', true);
       inst.SoundEmitter.PlaySound('dontstarve/common/freezecreature');
-      inst.overrideFrozenSymbol(true);
-      if (!inst.freezable) {
-        onUnfreeze(sg);
-      } else if (inst.freezable.IsThawing()) {
+      overrideFrozenSymbol(inst, true);
+      if (inst.components.freezable.IsThawing()) {
         onThaw(sg);
-      } else if (!inst.freezable.IsFrozen()) {
+      } else if (!inst.components.freezable.IsFrozen()) {
         onUnfreeze(sg);
       }
     },
     events: [Event('unfreeze', onUnfreeze), Event('onthaw', onThaw)],
     onexit: sg => {
       if (!sg.statemem.thawing) {
-        sg.context.overrideFrozenSymbol(false);
+        overrideFrozenSymbol(sg.context, false);
       }
     },
   },
@@ -346,18 +356,18 @@ const states: State[] = [
     tags: ['busy', 'thawing'],
     onenter: sg => {
       const inst = sg.context;
-      inst.locomotor.StopMoving();
-      inst.playAnimation('frozen_loop_pst', true);
+      inst.components.locomotor.StopMoving();
+      play(inst, 'frozen_loop_pst', true);
       inst.SoundEmitter.PlaySound('dontstarve/common/freezethaw', 'thawing');
-      inst.overrideFrozenSymbol(true);
-      if (!inst.freezable?.IsFrozen()) {
+      overrideFrozenSymbol(inst, true);
+      if (!inst.components.freezable.IsFrozen()) {
         onUnfreeze(sg);
       }
     },
     events: [Event('unfreeze', onUnfreeze)],
     onexit: sg => {
       sg.context.SoundEmitter.KillSound('thawing');
-      sg.context.overrideFrozenSymbol(false);
+      overrideFrozenSymbol(sg.context, false);
     },
   },
 ];
@@ -367,66 +377,50 @@ const actionhandlers = [
   ActionHandler<RabbitStateInst, RabbitStateName, RabbitSpec>('GOHOME', 'action'),
 ];
 
-/** StateGraph("rabbit", states, events, "init", actionhandlers): init enters idle, as the rabbit is never a corpse. */
-export class RabbitStateGraph {
-  readonly sg: SG;
-
-  constructor(inst: RabbitStateInst, scheduler: GameTimeScheduler) {
-    const sg = (this.sg = new StateGraphInstance(inst, states, actionhandlers, scheduler));
-    // CommonHandlers.OnSleep: no drownable, so never sink or abyss_fall; the electrocute states are not ported.
-    sg.listenForEvent('gotosleep', () => {
-      if (!inst.isDead()) {
-        sg.goToState(sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');
+/** StateGraph("rabbit", states, events, "init", actionhandlers). */
+export function RabbitStateGraph(inst: RabbitStateInst, scheduler: GameTimeScheduler): SG {
+  const sg = new StateGraphInstance(inst, states, actionhandlers, scheduler);
+  // CommonHandlers.OnSleep: no drownable, so never sink or abyss_fall; the electrocute states are not ported.
+  sg.listenForEvent('gotosleep', () => {
+    if (!inst.components.health.IsDead()) {
+      sg.goToState(sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');
+    }
+  });
+  // CommonHandlers.OnFreeze.
+  sg.listenForEvent('freeze', () => {
+    if (!inst.components.health.IsDead()) {
+      sg.goToState('frozen');
+    }
+  });
+  sg.listenForEvent('attacked', () => {
+    if (!inst.components.health.IsDead()) {
+      sg.goToState('hit');
+    }
+  });
+  sg.listenForEvent('trapped', () => sg.goToState('trapped'));
+  sg.listenForEvent('locomote', () => {
+    if (!sg.hasStateTag('idle') && !sg.hasStateTag('moving')) {
+      return;
+    }
+    if (!inst.components.locomotor.WantsToMoveForward()) {
+      if (!sg.hasStateTag('idle')) {
+        sg.goToState('idle');
       }
-    });
-    // CommonHandlers.OnFreeze.
-    sg.listenForEvent('freeze', () => {
-      if (!inst.isDead()) {
-        sg.goToState('frozen');
+    } else if (inst.components.locomotor.WantsToRun()) {
+      if (!sg.hasStateTag('running')) {
+        sg.goToState('run');
       }
-    });
-    sg.listenForEvent('attacked', () => {
-      if (!inst.isDead()) {
-        sg.goToState('hit');
-      }
-    });
-    sg.listenForEvent('trapped', () => sg.goToState('trapped'));
-    sg.listenForEvent('locomote', () => {
-      if (!sg.hasStateTag('idle') && !sg.hasStateTag('moving')) {
-        return;
-      }
-      if (!inst.locomotor.WantsToMoveForward()) {
-        if (!sg.hasStateTag('idle')) {
-          sg.goToState('idle');
-        }
-      } else if (inst.locomotor.WantsToRun()) {
-        if (!sg.hasStateTag('running')) {
-          sg.goToState('run');
-        }
-      } else if (!sg.hasStateTag('hopping')) {
-        sg.goToState('hop');
-      }
-    });
-    sg.listenForEvent('stunbomb', () => sg.goToState('stunned'));
-    // CommonHandlers.OnDeath: the rabbit's death state has no "dead" tag, and no file_load corpse state.
-    sg.listenForEvent('death', data => {
-      if (!sg.hasStateTag('dead')) {
-        sg.goToState('death', data);
-      }
-    });
-    sg.goToState('idle');
-  }
-
-  get stateName(): RabbitStateName {
-    return this.sg.stateName;
-  }
-  hasStateTag(tag: string): boolean {
-    return this.sg.hasStateTag(tag);
-  }
-  goToState(name: RabbitStateName): void {
-    this.sg.goToState(name);
-  }
-  update(dt: number): void {
-    this.sg.update(dt);
-  }
+    } else if (!sg.hasStateTag('hopping')) {
+      sg.goToState('hop');
+    }
+  });
+  sg.listenForEvent('stunbomb', () => sg.goToState('stunned'));
+  // CommonHandlers.OnDeath: the rabbit's death state has no "dead" tag, and no file_load corpse state.
+  sg.listenForEvent('death', data => {
+    if (!sg.hasStateTag('dead')) {
+      sg.goToState('death', data);
+    }
+  });
+  sg.goToState('init');
+  return sg;
 }

@@ -56,7 +56,7 @@ local function trace_nodes(node, path, emit)
         local detail = { path = path, before = self.status }
         local entry = emit("brain", "visit", self.name, source, detail)
         visit(self)
-        local target = self.targ or self.target or (self.action and self.action.target)
+        local target = self.targ or self.target or self.hunter or (self.action and self.action.target)
         -- Save the result before BT:Step resets completed children.
         entry.args[1].after = self.status
         entry.args[1].target = type(target) == "table" and target.replayId or nil
@@ -66,7 +66,7 @@ local function trace_nodes(node, path, emit)
     end
 end
 
-local function world_query(env, entities, emit)
+local function world_query(env, entities, emit, make_target)
     local targets = {}
     for _, config in ipairs(entities or {}) do
         local position = env.Vector3(table.unpack(config.position))
@@ -74,7 +74,7 @@ local function world_query(env, entities, emit)
         for _, tag in ipairs(config.tags or {}) do
             tags[tag] = true
         end
-        targets[#targets + 1] = {
+        local target = {
             replayId = config.id,
             components = {},
             GetPosition = function() return position end,
@@ -83,13 +83,14 @@ local function world_query(env, entities, emit)
             IsValid = function() return true end,
             Light = config.lightRadius and { GetCalculatedRadius = function() return config.lightRadius end },
         }
+        targets[#targets + 1] = make_target and make_target(config, target) or target
     end
     return function(_, x, y, z, radius, must, cant, one_of)
         local origin = env.Vector3(x, y, z)
         local matches, distances = {}, {}
         for _, target in ipairs(targets) do
             local distance = origin:DistSq(target:GetPosition())
-            local allowed, any = distance <= radius * radius, not one_of or #one_of == 0
+            local allowed, any = target:IsValid() and distance <= radius * radius, not one_of or #one_of == 0
             for _, tag in ipairs(must or {}) do
                 allowed = allowed and target:HasTag(tag)
             end
@@ -118,7 +119,7 @@ local function world_query(env, entities, emit)
     end
 end
 
-return function(env, recorder, inst, scenario, prefab_file, init_graph_environment, animation_seconds)
+return function(env, recorder, inst, scenario, prefab_file, init_graph_environment, animation_seconds, replay_world, read_action)
     local replay = scenario.replay
     local id, sg_name, brain_module = recorder.entityId(inst)
     for _, op in ipairs(recorder.operations) do
@@ -147,7 +148,6 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
     env.GetTickTime = function() return env.FRAMES end
     env.TheSim.ProfilerPush = function() end
     env.TheSim.ProfilerPop = function() end
-
     local function emit(target, kind, name, source, ...)
         return recorder.recordReplay(inst, target, kind, name, source, ...)
     end
@@ -159,9 +159,9 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
     local operations = recorder.beginReplay({
         tick = function() return tick end,
         -- The native controllers reference their entity and can contain cycles.
-        untracedWrites = { sg = true, brain = true, brainfn = true, bufferedaction = true },
+        untracedWrites = { sg = true, brain = true, brainfn = true, bufferedaction = true, event_listening = true, event_listeners = true },
     })
-
+    inst.sg = nil -- Drop the recorder's stategraph proxy.
     local graph = env.require("stategraphs/" .. sg_name)
     local brain = brain_module and env.require(brain_module:sub(1, -5))
     trace_graph(env, graph, emit)
@@ -174,7 +174,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         return native_transition(self, state, ...)
     end
     local entity = env.EntityScript
-    local moving, animation_done, current_clip = false, false
+    local motion, animation_done, current_clip = { moving = false, running = false }, false
     recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end })
     recorder.extend(inst, { event_listeners = recorder.replayListeners(inst) }, {
         IsInLimbo = entity.IsInLimbo,
@@ -222,24 +222,24 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
     end
     if inst.components.locomotor then
         recorder.extend(inst.components.locomotor, nil, {
-            WantsToMoveForward = function() return moving end,
+            WantsToMoveForward = function() return motion.moving end,
             StopMoving = recorder.replaySink(inst, "components.locomotor", "StopMoving"),
             Stop = function(_, params)
                 emit("components.locomotor", "call", "Stop", from_caller())
-                moving = false
+                motion.moving, motion.running = false, false
                 inst:PushEvent("locomote", params)
             end,
             GoToPoint = function(_, ...)
                 emit("components.locomotor", "call", "GoToPoint", from_caller(), ...)
                 -- Native locomotion usually pushes this from its movement update. There is no pathfinder here.
-                if not moving then
-                    moving = true
+                if not motion.moving then
+                    motion.moving = true
                     inst:PushEvent("locomote")
                 end
             end,
             WalkForward = function(_, direct)
                 emit("components.locomotor", "call", "WalkForward", from_caller(), direct)
-                moving = moving or direct == true
+                motion.moving = motion.moving or direct == true
             end,
             -- A replay action is already within reach. The native entity validates and starts it.
             PushAction = function(_, action, run)
@@ -251,15 +251,15 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
             end,
         })
     end
-    env.TheSim.FindEntities = world_query(env, replay.entities, emit)
-
+    local make_target = replay.world and replay_world(env, recorder, inst, replay, read_action, emit, motion)
+    env.TheSim.FindEntities = world_query(env, replay.entities, emit, make_target)
     local coverage = {}
     local function hook(event, line)
         local info = debug.getinfo(2, "S")
         local file = info.source:match("^@(.+)$")
         if not file or not (file == prefab_file or file:match("^stategraphs/") or file:match("^brains/")
             or file:match("^behaviours/") or file == "stategraph.lua" or file == "brain.lua"
-            or file == "behaviourtree.lua" or file == "entityscript.lua" or file == "bufferedaction.lua") then
+            or file == "behaviourtree.lua" or file == "entityscript.lua" or file == "bufferedaction.lua" or file == "actions.lua" or file == "components/eater.lua" or file == "simutil.lua") then
             return
         end
         local entry = coverage[file] or { lines = {}, functions = {} }
@@ -288,7 +288,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
                 env.BrainManager:Update(env.GetTick())
             end
         elseif step.event then
-            inst:PushEvent(step.event)
+            inst:PushEvent(step.event, step.data)
         elseif step.animationDone then
             animation_done = true
             inst:PushEvent(step.animationDone)

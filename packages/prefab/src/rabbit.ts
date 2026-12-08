@@ -1,7 +1,6 @@
 import { Vector3 } from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import {
-  createEffect,
   createMemo,
   createRenderEffect,
   untrack,
@@ -24,12 +23,11 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor, type LocoMotorInst, type LocoMotorPathfinder } from '../../componets/src/locomotor';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { Propagator } from '../../componets/src/propagator';
+import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Timer } from '../../componets/src/timer';
 import { Freezable } from '../../componets/src/freezable';
-import type { EntityEventData } from '../../componets/src/entityEvents';
 import { RabbitBrain, type RabbitBrainInst } from '../../brains/src/rabbitbrain';
 import type { BrainEntity, BrainWorld } from '../../brains/src/types';
 import { RabbitStateGraph, type RabbitStateInst } from '../../stategraphs/src/SGrabbit';
@@ -38,12 +36,7 @@ import type * as RabbitLua from './generated/rabbit.schema';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { groundLootSpawner } from './groundPrefab';
-import {
-  MakeCharacterPhysics,
-  MakeTinyFreezableCharacter,
-  RemovePhysicsColliders,
-  WORLD_SCALE,
-} from './standardcomponents';
+import { MakeCharacterPhysics, MakeTinyFreezableCharacter, WORLD_SCALE } from './standardcomponents';
 
 const CONFIG = RABBIT_CONFIG;
 export const RABBIT_ID = CONFIG.prefab;
@@ -86,21 +79,22 @@ type RabbitComponents = ItemEntity['components'] & {
  * clientside build and image overrides, which need the sanity replica's insanity mode), cookable, drownable,
  * health.murdersound / incineratesound, DynamicShadow:SetSize (no prefab ports it) and the quagmire branch.
  */
-export class RabbitInstance extends ItemEntity implements RabbitBrainInst, LocoMotorInst {
+export class RabbitInstance extends ItemEntity implements RabbitBrainInst, RabbitStateInst, LocoMotorInst {
   declare readonly components: RabbitComponents;
   declare brain: RabbitBrain | undefined;
   world!: BrainWorld & { readonly isSpring: boolean };
-  locomotor!: LocoMotor;
-  stategraph!: RabbitStateGraph;
+  declare sg: ReturnType<typeof RabbitStateGraph>;
+  declare SoundEmitter: import('./soundEmitter').SoundEmitter;
+  DropDeathLoot!: (inst: RabbitInstance) => void;
   animstate!: AnimState;
   rabbitWorld?: RabbitWorld;
-  scheduler?: import('../../componets/src/gameTimeScheduler').GameTimeScheduler;
   /** inst.sounds: rabbitsounds or wintersounds, which IsNormalRabbit / IsWinterRabbit compare. */
-  sounds: RabbitSounds | undefined;
+  sounds: RabbitSounds = CONFIG.sounds;
   /** inst.task: OnIsWinter's DoTaskInTime(math.random() * .5, BecomeRabbit / BecomeWinterRabbit). */
   task: EntityTask | undefined;
   /** WatchWorldState("iswinter", OnIsWinter) while awake. */
   stopWatchingWinter?: () => void;
+  getWatchWorldContent?: GetWatchWorldContent;
   erosion?: ErodeAway;
   erosionAmount = 0;
   /** Physics:SetMotorVel's speed along the heading. */
@@ -117,7 +111,7 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, LocoM
   }
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
   getTime(): number {
-    return this.scheduler?.now ?? 0;
+    return this.GetTime();
   }
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
@@ -229,23 +223,22 @@ function WatchWinter(inst: RabbitInstance, watch: GetWatchWorldContent): Readonl
   return iswinter;
 }
 
-function makeOnWake(watch: GetWatchWorldContent | undefined): RabbitLua.OnWake {
-  return inst => {
-    inst.stopWatchingWinter?.();
-    const iswinter = watch ? WatchWinter(inst, watch).value : false;
-    inst.task?.Cancel();
-    inst.task = undefined;
-    if (!IsForcedNightmare(inst)) {
-      if (iswinter) {
-        if (!IsWinterRabbit(inst)) {
-          BecomeWinterRabbit(inst);
-        }
-      } else if (!IsNormalRabbit(inst)) {
-        BecomeRabbit(inst);
+const OnWake: RabbitLua.OnWake = inst => {
+  inst.stopWatchingWinter?.();
+  const watch = inst.getWatchWorldContent;
+  const iswinter = watch ? WatchWinter(inst, watch).value : false;
+  inst.task?.Cancel();
+  inst.task = undefined;
+  if (!IsForcedNightmare(inst)) {
+    if (iswinter) {
+      if (!IsWinterRabbit(inst)) {
+        BecomeWinterRabbit(inst);
       }
+    } else if (!IsNormalRabbit(inst)) {
+      BecomeRabbit(inst);
     }
-  };
-}
+  }
+};
 
 const OnSleep: RabbitLua.OnSleep = inst => {
   inst.stopWatchingWinter?.();
@@ -274,48 +267,7 @@ const OnAttacked: RabbitLua.OnAttacked = inst => {
   }
 };
 
-const OnDropped: RabbitLua.OnDropped = inst => inst.stategraph?.goToState('stunned');
-
-/** SGrabbit's inst: the entity's AnimState, Physics, SoundEmitter, inventoryitem, lootdropper and buffered action. */
-function stateContext(inst: RabbitInstance): RabbitStateInst {
-  return {
-    get locomotor() {
-      return inst.locomotor;
-    },
-    get sounds() {
-      return inst.sounds ?? CONFIG.sounds;
-    },
-    get SoundEmitter() {
-      return inst.AddSoundEmitter();
-    },
-    get sleeper() {
-      return inst.components.sleeper;
-    },
-    get freezable() {
-      return inst.components.freezable;
-    },
-    playAnimation: (name, loop) => inst.animstate.PlayAnimation(CONFIG.clips[name].name, loop),
-    pushAnimation: (name, loop) => inst.animstate.PushAnimation(CONFIG.clips[name].name, loop),
-    isCurrentAnimation: name => inst.animstate.IsCurrentAnimation(CONFIG.clips[name].name),
-    animDone: () => inst.animstate.AnimDone(),
-    getCurrentAnimationLength: () => inst.animstate.length,
-    stopPhysics: () => inst.setMotorSpeed(0),
-    removePhysicsColliders: () => RemovePhysicsColliders(inst),
-    performBufferedAction: () => {
-      inst.PerformBufferedAction();
-    },
-    clearBufferedAction: () => inst.ClearBufferedAction(),
-    isHeld: () => inst.components.inventoryitem.IsHeld(),
-    setCanBePickedUp: canbepickedup => {
-      inst.components.inventoryitem.canbepickedup = canbepickedup;
-    },
-    isDead: () => isDead(inst),
-    dropDeathLoot: () => DropDeathLoot(inst),
-    overrideFrozenSymbol: frozen =>
-      inst.sprite.setSymbolOverride('swap_frozen', frozen ? 'frozen.zip' : undefined, frozen ? 'frozen' : undefined),
-    random: () => inst.random(),
-  };
-}
+const OnDropped: RabbitLua.OnDropped = inst => inst.sg?.goToState('stunned');
 
 /**
  * EntityScript:DropDeathLoot, then health.lua's death: a dead rabbit that is not a corpse erodes after 2 seconds
@@ -367,24 +319,25 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   }
   const scheduler = world.scheduler,
     watch = world.getWatchWorldContent;
-  inst.scheduler = scheduler;
   inst.rabbitWorld = world.rabbitWorld;
+  inst.getWatchWorldContent = watch;
   inst.world = CreateBrainWorld(inst, watch);
   inst.AddSoundEmitter();
   MakeCharacterPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);
   // locomotor must be constructed before the stategraph.
-  inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, {
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
     pathfinder: world.rabbitWorld?.pathfinder,
   });
-  inst.locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
-  inst.locomotor.walkspeed *= WORLD_SCALE;
+  locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
+  locomotor.walkspeed *= WORLD_SCALE;
   inst.animstate = new AnimState(scheduler, RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   if (!inst.worldServices?.scheduler) {
     inst.BindScheduler(scheduler);
   }
-  inst.stategraph = new RabbitStateGraph(stateContext(inst), scheduler);
-  inst.SetStateGraph(() => inst.stategraph.sg);
+  inst.animstate.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
+  inst.DropDeathLoot = DropDeathLoot;
+  inst.SetStateGraph(entity => RabbitStateGraph(entity, scheduler));
   inst.SetBrain(rabbit => new RabbitBrain(rabbit, WORLD_SCALE));
   // The eater, inventoryitem and perishable belong to configureRabbitEntity, which the item metadata applies.
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_inst, observer) => CalcSanityAura(inst, observer);
@@ -406,8 +359,16 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   burnable.SetBurnTime(CONFIG.burnable.burnTime);
   burnable.canlight = false;
   burnable.AddBurnFX('character', { x: 0, y: 0, z: 0.1 }, CONFIG.burnable.symbol);
-  addComponent(inst, 'propagator', Propagator, CONFIG.propagator, () => [], WORLD_SCALE, scheduler, watch).acceptsheat =
-    false;
+  addComponent(
+    inst,
+    'propagator',
+    Propagator,
+    CONFIG.propagator,
+    range => inst.TheSim.FindEntities(inst.position, range, undefined, PROPAGATOR_CANT_TAGS),
+    WORLD_SCALE,
+    scheduler,
+    watch,
+  ).acceptsheat = false;
   const shatter = world.fx?.shatter;
   MakeTinyFreezableCharacter(
     inst,
@@ -419,7 +380,6 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
     // sleeper.watchlight's cave light test is not ported; the default sleep test reads the day phase.
     addComponent(inst, 'sleeper', Sleeper, watch, () => inst.random(), WORLD_SCALE);
   }
-  inst.sounds = undefined;
   inst.task = undefined;
   BecomeRabbit(inst);
   // MakeHauntablePanic(inst)
@@ -431,7 +391,7 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
     hauntable.Panic(CONFIG.hauntPanicTime);
     return true;
   });
-  inst.ListenForEvent('attacked', (_inst, data: EntityEventData['attacked']) => OnAttacked(inst, data));
+  inst.ListenForEvent('attacked', OnAttacked);
   inst.erosion = new ErodeAway(
     scheduler,
     amount => {
@@ -439,7 +399,7 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
     },
     () => inst.remove(),
   );
-  inst.OnEntityWake = makeOnWake(watch);
+  inst.OnEntityWake = OnWake;
   inst.OnEntitySleep = OnSleep;
   inst.OnLoad = OnLoad;
   inst.onRemove(() => {
@@ -463,11 +423,11 @@ export function UpdateRabbit(inst: RabbitInstance, dt: number): void {
   }
   if (!isDead(inst)) {
     inst.brain?.tick(inst.getTime());
-    if (inst.locomotor.isUpdating) {
-      inst.locomotor.update(dt);
+    if (inst.components.locomotor.isUpdating) {
+      inst.components.locomotor.update(dt);
     }
   }
-  inst.stategraph.update(dt);
+  inst.sg.update(dt);
   inst.erosion?.update();
   if (inst.speed > 0) {
     const angle = (inst.rotation * Math.PI) / 180;
@@ -482,7 +442,7 @@ export function UpdateRabbit(inst: RabbitInstance, dt: number): void {
         inst.setPosition(p.x, p.y, p.z);
       }
     } else {
-      inst.locomotor.Stop();
+      inst.components.locomotor.Stop();
     }
   }
 }
@@ -551,8 +511,9 @@ export function rabbitPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
         inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
         inst.AnimState.SetBank(CONFIG.bank);
         inst.AnimState.SetBuild(CONFIG.build);
-        inst.AnimState.PlayAnimation(clip);
+        inst.AnimState.PlayAnimation(clip, CONFIG.initialLoop);
         bindItemWorld(inst, world);
+        MakeRabbit(inst, world);
         return inst;
       },
       // The frozen states' swap_frozen symbol comes from frozen.zip; beard_monster.zip is the unported beardling's.
@@ -565,19 +526,12 @@ export function rabbitPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
         if (!(inst instanceof RabbitInstance)) {
           return;
         }
-        MakeRabbit(inst, world);
         world.configureItem(inst);
         configureRabbitEntity(inst);
         const rabbit = inst,
           sprite = inst.sprite;
-        // The clip and camera heading only shape the drawn rabbit, so their bridges follow it only while it is awake
-        // and resync when it wakes; the animstate's logical completion runs on its own timer.
+        // Camera heading only shapes the drawn rabbit and follows tile activity.
         const awake = createMemo(() => inst.status.get() === 'active');
-        const animation = watchSignal(rabbit.animstate.animation, stop => inst.onRemove(stop), awake);
-        createEffect(() => {
-          const { name, loop } = animation.get();
-          inst.AnimState.PlayAnimation(name, loop);
-        });
         if (world.physics) {
           inst.physics.SetActive(inWorld(rabbit));
           inst.bindPhysics(world.physics, () => inst.getPosition());

@@ -8,6 +8,9 @@ import { SpriteResources } from '../../packages/display/src';
 import type { EntitySaveRecord, SavedTransform } from '../../packages/prefab/src/saveRecord';
 import { RABBIT_CONFIG as CONFIG } from '../../packages/prefab/src/generated/rabbit.schema';
 import { RabbitInstance } from '../../packages/prefab/src/rabbit';
+import { WORLD_SCALE } from '../../packages/prefab/src/tile';
+import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import { SpriteState } from '../../packages/display/src/spriteState';
 import { createSignal } from '../../packages/signals/src';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
@@ -119,8 +122,8 @@ it('loads a saved rabbit idle in the season build, and only rebuilds it when the
     expect(rabbit.components.health.currenthealth).toBe(20);
     expect(rabbit.components.knownlocations.GetLocation('home')).toMatchObject({ x: home.x, y: home.y, z: home.z });
     expect(rabbit.components.perishable.GetPercent()).toBe(1);
-    expect(rabbit.stategraph.stateName).toBe('idle');
-    expect(sprite().clip).toMatchObject({ name: CONFIG.clips.idle.name, loop: true });
+    expect(rabbit.sg.stateName).toBe('idle');
+    expect(sprite().clip).toMatchObject({ name: CONFIG.clips.idle.name, loop: CONFIG.initialLoop });
     // OnEntityWake in winter turns it white at once.
     expect(sprite().source).toMatchObject({ bank: CONFIG.bank, buildArchive: CONFIG.winterBuild });
     expect(rabbit.sounds).toBe(CONFIG.winterSounds);
@@ -168,7 +171,7 @@ it('round-trips a spawned rabbit and a held one through c_save, perishing only w
     expect((await context.command('c_spawn("rabbit"); c_give("rabbit")')).ok).toBe(true);
     const rabbit = context.rabbit();
     expect(rabbit.position.toArray()).toEqual(position.toArray());
-    expect(rabbit.stategraph.stateName).toBe('idle');
+    expect(rabbit.sg.stateName).toBe('idle');
     rabbit.components.health.DoDelta(-5);
     const held = context.inventory.getEntity(inventorySlotAddress(0));
     expect(held).toBeInstanceOf(RabbitInstance);
@@ -203,7 +206,7 @@ it('round-trips a spawned rabbit and a held one through c_save, perishing only w
     const restoredRabbit = restored.rabbit(rabbit.entityId);
     expect(restoredRabbit.position.toArray()).toEqual(position.toArray());
     expect(restoredRabbit.components.health.currenthealth).toBe(CONFIG.health - 5);
-    expect(restoredRabbit.stategraph.stateName).toBe('idle');
+    expect(restoredRabbit.sg.stateName).toBe('idle');
     expect(restoredRabbit.sprite.sprite.value.clip.name).toBe(CONFIG.clips.idle.name);
     const restoredHeld = restored.inventory.getEntity(inventorySlotAddress(0));
     expect(restoredHeld).toBeInstanceOf(RabbitInstance);
@@ -213,6 +216,133 @@ it('round-trips a spawned rabbit and a held one through c_save, perishing only w
     expect(restoredRabbit.components.perishable.timer.value.status).toBe('paused');
   } finally {
     restored.dispose();
+    context.dispose();
+  }
+});
+
+interface RabbitReplay {
+  scenario: {
+    name: string;
+    replay?: {
+      startTick: number;
+      random: number;
+      entities: { id: string; position: [number, number, number]; tags: string[]; food?: boolean }[];
+      steps: ({ advance: number } | { event: string } | { animationDone: 'animover' })[];
+    };
+  };
+  replay?: {
+    secondsPerTick: number;
+    operations: { tick: number; kind: string; target: string; name: string; args: unknown[] }[];
+  };
+}
+
+it.each(['replay-food', 'replay-flee'])('matches the original Lua rabbit graph and brain in %s', async name => {
+  const snapshot: { recordings: RabbitReplay[] } = JSON.parse(
+    await readFile(new URL('../../tools/lua-extractor/snapshots/rabbit.json', import.meta.url), 'utf8'),
+  );
+  const recording = snapshot.recordings.find(({ scenario }) => scenario.name === name);
+  const input = recording?.scenario.replay;
+  const replay = recording?.replay;
+  if (!input || !replay) {
+    throw new Error(`Missing rabbit replay ${name}`);
+  }
+
+  const context = await setup();
+  const targets = new Map<string, PrefabInstance>();
+  try {
+    vi.spyOn(Math, 'random').mockReturnValue(input.random);
+    const { operations, secondsPerTick: dt } = replay;
+    context.world.scheduler.advance(input.startTick * dt);
+    for (const { id, position: at, tags, food } of input.entities) {
+      const point = new Vector3(...at).multiplyScalar(WORLD_SCALE).add(position);
+      const entity = food
+        ? context.world.prefabs.spawn('carrot', point)
+        : new PrefabInstance(id, new SpriteState({ name: CONFIG.clips.idle.name, none: true }));
+      if (!food) {
+        entity.setPosition(point.x, point.y, point.z);
+        context.world.prefabs.track(entity);
+      }
+      for (const tag of tags) {
+        if (!food || !tag.startsWith('edible_')) {
+          entity.addTag(tag);
+        }
+      }
+      targets.set(id, entity);
+    }
+    expect((await context.command('c_spawn("rabbit")')).ok).toBe(true);
+    const rabbit = context.rabbit();
+    await vi.waitFor(() => expect(rabbit.sprite.loaded).toBe(true));
+    const states = [rabbit.sg.stateName];
+    rabbit.sg.onNewState(({ name: state }) => states.push(state));
+    const animations: [string, string, boolean][] = [];
+    const play = rabbit.animstate.PlayAnimation.bind(rabbit.animstate);
+    const push = rabbit.animstate.PushAnimation.bind(rabbit.animstate);
+    vi.spyOn(rabbit.animstate, 'PlayAnimation').mockImplementation((clip, loop = false) => {
+      animations.push(['PlayAnimation', clip, loop]);
+      play(clip, loop);
+    });
+    vi.spyOn(rabbit.animstate, 'PushAnimation').mockImplementation((clip, loop = false) => {
+      animations.push(['PushAnimation', clip, loop]);
+      push(clip, loop);
+    });
+    const intent = vi.spyOn(rabbit.components.locomotor, 'PushAction');
+    const escape = vi.spyOn(rabbit.components.locomotor, 'RunInDirection');
+    const commit = vi.spyOn(rabbit, 'PerformBufferedAction');
+    const attack = operations.find(op => op.kind === 'actionIntent');
+    const settlement = operations.find(op => op.kind === 'actionCommit');
+    const food = attack ? targets.get((attack.args[0] as { target: string }).target) : undefined;
+    const timeout = operations.find(op => op.kind === 'setTimeout' && op.name === 'eat');
+    const firstCommitTick = timeout ? timeout.tick + Math.round(Number(timeout.args[0]) / dt) : undefined;
+    let tick = 0;
+    for (const step of input.steps) {
+      if ('advance' in step) {
+        for (let i = 0; i < step.advance; i++) {
+          tick++;
+          context.world.scheduler.advance(dt);
+          context.world.update(dt);
+          if (food && firstCommitTick !== undefined && tick < firstCommitTick) {
+            expect(food.isRemoved).toBe(false);
+            expect(commit).not.toHaveBeenCalled();
+          }
+        }
+      } else if ('animationDone' in step) {
+        rabbit.animstate.SetTime(rabbit.animstate.length - dt / 2);
+      } else {
+        const state = rabbit.sg.stateName;
+        rabbit.PushEvent(step.event);
+        if (step.event === 'animover') {
+          const handler = operations.find(
+            op => op.tick === tick + 1 && op.kind === 'eventHandler' && op.name === step.event,
+          );
+          expect(state).toBe(handler?.args[0]);
+          expect(rabbit.animstate.AnimDone()).toBe(false);
+          expect(rabbit.sg.stateName).toBe(state);
+        }
+      }
+    }
+    expect(states).toEqual(operations.filter(op => op.kind === 'transition' && op.name !== 'init').map(op => op.name));
+    expect(animations).toEqual(
+      operations
+        .filter(op => op.target === 'AnimState' && ['PlayAnimation', 'PushAnimation'].includes(op.name))
+        .map(({ name: method, args: [clip, loop] }) => [method, clip, loop === true]),
+    );
+    if (food && settlement) {
+      const [action] = intent.mock.calls[0];
+      expect(action?.action).toBe(settlement.name.replace('ACTIONS.', ''));
+      expect(action?.target).toBe(food);
+      expect(commit).toHaveBeenCalledTimes(1);
+      expect(food.isRemoved).toBe(true);
+      expect(targets.get('planted-carrot')?.isRemoved).toBe(false);
+    } else {
+      const run = operations.find(op => op.target === 'components.locomotor' && op.name === 'RunInDirection');
+      expect(escape.mock.calls[0]?.[0]).toBeCloseTo(Number(run?.args[0]));
+      expect(intent).not.toHaveBeenCalled();
+      expect(rabbit.sg.hasStateTag('trapped')).toBe(true);
+    }
+  } finally {
+    for (const entity of targets.values()) {
+      entity.remove();
+    }
     context.dispose();
   }
 });

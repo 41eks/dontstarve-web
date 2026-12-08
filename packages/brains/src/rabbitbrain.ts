@@ -1,19 +1,14 @@
+import { RABBIT_CONFIG } from '../../prefab/src/generated/rabbit.schema';
 import { BT, EventNode, PriorityNode, WhileNode } from './behaviourtree';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
 import { DoAction } from './behaviours/doaction';
-import { RunAway, type RunAwayHunterParams } from './behaviours/runaway';
+import { RunAway } from './behaviours/runaway';
 import { Wander } from './behaviours/wander';
 import { CreateBufferedAction } from './bufferedaction';
 import type { BrainEntity, BrainInst } from './types';
 
-const STOP_RUN_DIST = 10;
-const SEE_PLAYER_DIST = 5;
-const AVOID_PLAYER_DIST = 3;
-const AVOID_PLAYER_STOP = 6;
-const SEE_BAIT_DIST = 20;
-const MAX_WANDER_DIST = 20;
-const FINDFOOD_CANT_TAGS = ['INLIMBO', 'outofreach'];
+const { brain } = RABBIT_CONFIG;
 
 export interface RabbitBrainInst extends BrainInst {
   readonly sg?: { hasStateTag(tag: string): boolean };
@@ -39,7 +34,7 @@ function GoHomeAction(inst: RabbitBrainInst, unit: number) {
 function EatFoodAction(inst: RabbitBrainInst, unit: number) {
   const target = inst.world.findEntity(
     inst,
-    SEE_BAIT_DIST * unit,
+    brain.bait.see * unit,
     item =>
       !!inst.components.eater?.CanEat(item) &&
       item.components.bait !== undefined &&
@@ -47,7 +42,7 @@ function EatFoodAction(inst: RabbitBrainInst, unit: number) {
       inst.isOnPassablePoint(item) &&
       inst.isOnSamePlatform(item),
     undefined,
-    FINDFOOD_CANT_TAGS,
+    brain.bait.notags,
   );
   if (target) {
     return CreateBufferedAction(
@@ -62,25 +57,18 @@ function EatFoodAction(inst: RabbitBrainInst, unit: number) {
   return undefined;
 }
 
-const HunterParams: RunAwayHunterParams = {
-  tags: ['scarytoprey'],
-  notags: ['INLIMBO', 'NOCLICK', 'rabbitdisguise'],
-};
-
 /**
  * brains/rabbitbrain.lua. The second RunAway's runhome argument only matters with a homeseeker home (runaway.lua
  * ShouldGoHome), which the unported rabbithole would give; the port's RunAway has no runhome parameter.
  */
-export class RabbitBrain extends Brain {
-  private readonly rabbit: RabbitBrainInst;
+export class RabbitBrain extends Brain<RabbitBrainInst> {
   private readonly unit: number;
   constructor(inst: RabbitBrainInst, unit = 1) {
     super(inst);
-    this.rabbit = inst;
     this.unit = unit;
   }
   protected override OnStart(): void {
-    const inst = this.rabbit,
+    const inst = this.inst,
       unit = this.unit;
     const gohome = () => GoHomeAction(inst, unit);
     this.bt = new BT(
@@ -89,15 +77,15 @@ export class RabbitBrain extends Brain {
         [
           PanicTrigger(inst),
           ElectricFencePanicTrigger(inst),
-          new RunAway(inst, HunterParams, AVOID_PLAYER_DIST * unit, AVOID_PLAYER_STOP * unit),
-          new RunAway(inst, HunterParams, SEE_PLAYER_DIST * unit, STOP_RUN_DIST * unit),
+          new RunAway(inst, brain.hunter, brain.nearHunter.see * unit, brain.nearHunter.safe * unit),
+          new RunAway(inst, brain.hunter, brain.farHunter.see * unit, brain.farHunter.safe * unit),
           new EventNode(inst, 'gohome', new DoAction(inst, gohome, 'go home', true)),
           WhileNode(() => !inst.world.isDay, 'IsNight', new DoAction(inst, gohome, 'go home', true)),
           WhileNode(() => inst.world.isSpring, 'IsSpring', new DoAction(inst, gohome, 'go home', true)),
           new DoAction(inst, () => EatFoodAction(inst, unit)),
-          new Wander(inst, () => inst.components.knownlocations?.GetLocation('home'), MAX_WANDER_DIST * unit),
+          new Wander(inst, () => inst.components.knownlocations?.GetLocation('home'), brain.wanderDistance * unit),
         ],
-        0.25,
+        brain.period,
       ),
     );
   }

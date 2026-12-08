@@ -1,0 +1,109 @@
+-- Engine boundaries for open ground and fixture food. AI, graph, action and eater logic use the source modules.
+return function(env, recorder, inst, replay, read_action, emit, motion)
+    env.require("simutil")
+    env.math.atan2 = env.math.atan
+    env.IsTeleportingPermittedFromPointToPoint = function() return true end
+    env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end }
+    env.TheWorld.Pathfinder.IsClear = function() return true end
+    if replay.random ~= nil then
+        local seeded_random = env.math.random
+        env.math.random = function(...)
+            if select("#", ...) == 0 then
+                return replay.random
+            end
+            return seeded_random(...)
+        end
+    end
+    for _, action in ipairs(replay.actions or {}) do
+        assert(load(read_action(action), "@actions.lua", "t", env))()
+    end
+
+    local set_timeout = env.StateGraphInstance.SetTimeout
+    env.StateGraphInstance.SetTimeout = function(self, seconds)
+        local caller = debug.getinfo(2, "Sl")
+        emit("sg", "setTimeout", self.currentstate.name,
+            { file = caller.source:sub(2), line = caller.currentline }, seconds)
+        return set_timeout(self, seconds)
+    end
+
+    local entity = env.EntityScript
+    recorder.extend(inst, nil, {
+        ListenForEvent = entity.ListenForEvent,
+        RemoveEventCallback = entity.RemoveEventCallback,
+        GetAngleToPoint = entity.GetAngleToPoint,
+        ClearBufferedAction = entity.ClearBufferedAction,
+    })
+    if inst.components.health then
+        recorder.extend(inst.components.health, nil, { GetLunarBurnFlags = function() return 0 end })
+    end
+    if inst.components.inventoryitem then
+        recorder.extend(inst.components.inventoryitem, nil, { IsHeld = function(self) return self.owner ~= nil end })
+    end
+    if inst.components.knownlocations then
+        recorder.extend(inst.components.knownlocations, nil, { GetLocation = function() return nil end })
+    end
+    if inst.components.eater then
+        local eater = env.require("components/eater")(inst)
+        local diet
+        for _, op in ipairs(recorder.operations) do
+            if op.entity == recorder.entityId(inst) and op.target == "components.eater" and op.name == "SetDiet" then
+                diet = op.args
+            end
+        end
+        eater:SetDiet(table.unpack((assert(diet, "Missing recorded eater diet"))))
+        inst.components.eater = eater
+    end
+    if inst.components.locomotor then
+        local goto_point = inst.components.locomotor.GoToPoint
+        local function direction(name, run)
+            return function(_, angle)
+                local caller = debug.getinfo(2, "Sl")
+                emit("components.locomotor", "call", name,
+                    { file = caller.source:sub(2), line = caller.currentline }, angle)
+                local changed = not motion.moving or motion.running ~= run
+                motion.moving, motion.running = true, run
+                if changed then
+                    inst:PushEvent("locomote")
+                end
+            end
+        end
+        recorder.extend(inst.components.locomotor, nil, {
+            WantsToRun = function() return motion.running end,
+            IsAquatic = function() return false end,
+            CanPathfindOnWater = function() return false end,
+            GoToPoint = function(self, point, action, run)
+                motion.running = run == true
+                return goto_point(self, point, action, run)
+            end,
+            RunForward = recorder.replaySink(inst, "components.locomotor", "RunForward"),
+            RunInDirection = direction("RunInDirection", true),
+            WalkInDirection = direction("WalkInDirection", false),
+        })
+    end
+
+    return function(config, target)
+        local valid = true
+        target.IsValid = function() return valid end
+        target.IsOnPassablePoint = function() return true end
+        target.GetCurrentPlatform = function() return nil end
+        target.PushEvent = function(_, name)
+            local caller = debug.getinfo(2, "Sl")
+            emit("target", "event", name, { file = caller.source:sub(2), line = caller.currentline }, config.id)
+        end
+        target.entity = { IsVisible = function() return valid end, IsValid = target.IsValid }
+        if config.food then
+            target.components.bait = {}
+            target.components.edible = {
+                healthvalue = 0,
+                GetHealth = function() return 0 end,
+                OnEaten = function() end,
+                HandleEatRemove = function()
+                    valid = false
+                    local caller = debug.getinfo(2, "Sl")
+                    emit("target", "remove", config.id, { file = caller.source:sub(2), line = caller.currentline })
+                end,
+            }
+        end
+        return target
+    end
+end

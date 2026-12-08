@@ -2,7 +2,7 @@
 
 木桨 `oar` 的原版入口是 `prefabs/oar.lua:oar`。项目通过 `c_spawn("oar")` 在玩家脚点生成木桨，通过 `c_give("oar", count)` 发到玩家物品栏，`count` 默认为 1。每把木桨占一个槽，可装备到手部。地面、物品栏和手部的木桨共用 prefab 注册。`c_save()` 保留 ID、地面位置或所在槽、剩余耐久、湿度和 `skinname`。读档播放一次 `idle`，落在无遮挡的海面时显示前后两层循环水波。默认存档地表导入 8 把，洞穴 0 把。
 
-2026-12-08 补充 `rabbit`。原版 `prefabs/rabbit.lua` 用 `Prefab("rabbit", fn, assets, prefabs)` 注册兔子；`fn` 添加 `inventoryitem`（`canbepickedup = false`、`canbepickedupalive = true`），所以原版 `c_spawn("rabbit")` 生成地面上的兔子，`c_give("rabbit")` 直接放进物品栏。项目两个命令都支持，每只占一格；地面、物品栏与读档共用 `rabbit.ts` 的 item prefab。`c_save()` 保留 ID、位置或所在槽、`health`、`perishable`（地面暂停、持有时饿死）和 `knownlocations.home`。`Cluster_65` 地表快照 `0000000333` 有 128 个、洞穴快照 `0000000154` 有 13 个，全部导入。兔人化（`shadow_trap` 的 `ms_forcenightmarestate`、疯狂视角的 `beard_monster`）、烹饪、溺水和 `rabbithole` 未移植。
+2026-12-08 补充 `rabbit`。原版 `prefabs/rabbit.lua` 用 `Prefab("rabbit", fn, assets, prefabs)` 注册兔子；`fn` 添加 `inventoryitem`（`canbepickedup = false`、`canbepickedupalive = true`），所以原版 `c_spawn("rabbit")` 生成地面上的兔子，`c_give("rabbit")` 直接放进物品栏。项目两个命令都支持，每只占一格；地面、物品栏与读档共用 `rabbit.ts` 的 item prefab。已生成的兔子会寻找地面蔬菜诱饵，在 `SGrabbit` 的 `eat` 状态超时后才吃掉它。`c_save()` 保留 ID、位置或所在槽、`health`、`perishable`（地面暂停、持有时饿死）和 `knownlocations.home`。`Cluster_65` 地表快照 `0000000333` 有 128 个、洞穴快照 `0000000154` 有 13 个，全部导入。兔人化（`shadow_trap` 的 `ms_forcenightmarestate`、疯狂视角的 `beard_monster`）、烹饪、溺水和 `rabbithole` 未移植。
 
 2026-12-01 补充 `evergreen_sparse`。原版 `prefabs/evergreens.lua` 用 `tree(name, "sparse", stage)` 注册四个世界 ID。`c_spawn("evergreen_sparse")` 随机选 1～3 阶段，`evergreen_sparse_short`、`evergreen_sparse_normal`、`evergreen_sparse_tall` 指定阶段，`SetPrefabName` 将四者统一为 `evergreen_sparse` 入档。没有 `inventoryitem`，`c_give("evergreen_sparse")` 会拒绝。`c_save()` 保存位置、阶段、树桩／烧毁状态、腐朽计时和月雹积层。最新源档地表导入 402/402，洞穴 0/0。
 

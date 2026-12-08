@@ -1,5 +1,6 @@
 import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
+import { Bait } from '../../componets/src/bait';
 import { Edible } from '../../componets/src/edible';
 import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
 
@@ -183,7 +184,14 @@ export const VEGGIE_PERISH_TIMES = Object.fromEntries(Object.entries(ITEMS).map(
 /** veggies.lua's edible component belongs to the food inst, including food offered to livestock. */
 export function configureVeggieEntity(entity: ItemEntity): void {
   const values = ITEMS[entity.prefab];
-  if (!values || entity.components.edible) {
+  if (!values) {
+    return;
+  }
+  // prefabs/veggies.lua's raw, cooked, seed and dried constructors all add bait.
+  if (!entity.components.bait) {
+    addComponent(entity, 'bait', Bait);
+  }
+  if (entity.components.edible) {
     return;
   }
   const edible = addComponent(entity, 'edible', Edible, () => entity.components.perishable.stage.value);

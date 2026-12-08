@@ -279,6 +279,7 @@ async function extract(prefab, scaffold) {
     prefabFiles: profile.prefabFiles,
     clipDomains: profile.clipDomains,
     replayAnimationSeconds: profile.replayAnimationSeconds?.(),
+    brainConstants: profile.brainConstants,
     includeCallbackSource: values['callback-source'],
   });
   const json = JSON.stringify(snapshot, null, 2) + '\n';

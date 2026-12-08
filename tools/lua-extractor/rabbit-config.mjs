@@ -21,8 +21,16 @@ const lootdropper = "RabbitInstance['components']['lootdropper']";
 const master = (name, seed, options = {}) => ({ name, master: true, seed, stategraph: true, ...options });
 const profile = {
   file: 'prefabs/rabbit.lua',
-  requires: ['util'],
-  stubs: { 'brains/rabbitbrain': 'return {}' },
+  requires: ['class', 'brain', 'behaviourtree', 'util'],
+  brainConstants: [
+    'STOP_RUN_DIST',
+    'SEE_PLAYER_DIST',
+    'AVOID_PLAYER_DIST',
+    'AVOID_PLAYER_STOP',
+    'SEE_BAIT_DIST',
+    'MAX_WANDER_DIST',
+  ],
+  replayAnimationSeconds: () => clipSeconds(bankClips('anim/ds_rabbit_basic.zip', 'rabbit'), 'rabbit'),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     master('master', 42, {
@@ -51,6 +59,39 @@ const profile = {
         { call: ['OnEntitySleep'] },
       ],
     }),
+    master('replay-food', 45, {
+      declarations: true,
+      state: { isday: true },
+      replay: {
+        world: true,
+        random: 0.5,
+        startTick: 90,
+        actions: ['EAT'],
+        entities: [
+          { id: 'planted-carrot', position: [0.2, 0, 0], tags: ['edible_VEGGIE', 'planted'], food: true },
+          { id: 'bait', position: [0.5, 0, 0], tags: ['edible_VEGGIE'], food: true },
+        ],
+        steps: [{ advance: 125 }],
+      },
+    }),
+    master('replay-flee', 46, {
+      state: { isday: true },
+      replay: {
+        world: true,
+        random: 0.5,
+        startTick: 90,
+        entities: [{ id: 'hunter', position: [2, 0, 0], tags: ['scarytoprey'] }],
+        steps: [
+          { advance: 2 },
+          { event: 'animover' },
+          { advance: 1 },
+          { animationDone: 'animover' },
+          { advance: 3 },
+          { event: 'trapped' },
+          { advance: 3 },
+        ],
+      },
+    }),
   ],
   typeImports: [
     [instance, '../rabbit'],
@@ -68,7 +109,25 @@ function seasonBuild(recording, build) {
 }
 
 function config(snapshot) {
-  const [client, master, seed, winter] = snapshot.recordings;
+  const [client, master, seed, winter, food] = snapshot.recordings;
+  const brain = snapshot.declarations.brains;
+  const distances = snapshot.declarations.brainConstants;
+  const root = brain.modules.find(module => module.file === 'brains/rabbitbrain.lua').trees[0].root;
+  const period = Number(root.arguments[1].expression);
+  const queries = ops(food.replay, 'TheSim', 'FindEntities', { kind: 'query', entity: food.entity }).map(
+    op => op.args[0],
+  );
+  const hunter = queries.find(query => query.radius === distances.AVOID_PLAYER_DIST);
+  const bait = queries.find(query => query.radius === distances.SEE_BAIT_DIST);
+  if (
+    root.call !== 'PriorityNode' ||
+    !(period > 0) ||
+    !hunter?.must?.length ||
+    !hunter.cant?.length ||
+    !bait?.cant?.length
+  ) {
+    throw new Error('Missing rabbit brain priorities or query filters');
+  }
   const [bank] = args(client, 'AnimState', 'SetBank');
   const [build] = args(client, 'AnimState', 'SetBuild');
   const [initialClip, initialLoop] = args(client, 'AnimState', 'PlayAnimation');
@@ -115,6 +174,7 @@ function config(snapshot) {
     winterBuild: `${winterBuild}.zip`,
     beardBuild: `${beardBuild}.zip`,
     initialClip,
+    initialLoop: initialLoop === true,
     facings: 4,
     ...clipCatalog({ plays: snapshot.clipPlays, bankClips: bank_clips, facings: 4 }),
     clipSeconds: clipSeconds(new Map([...bank_clips].sort(([a], [b]) => a.localeCompare(b))), 'rabbit'),
@@ -126,6 +186,14 @@ function config(snapshot) {
     sounds: sounds[1],
     winterSounds: winterSounds[2],
     runspeed: written(master, 'components.locomotor', 'runspeed'),
+    brain: {
+      period,
+      nearHunter: { see: distances.AVOID_PLAYER_DIST, safe: distances.AVOID_PLAYER_STOP },
+      farHunter: { see: distances.SEE_PLAYER_DIST, safe: distances.STOP_RUN_DIST },
+      hunter: { tags: hunter.must, notags: hunter.cant },
+      bait: { see: distances.SEE_BAIT_DIST, notags: bait.cant },
+      wanderDistance: distances.MAX_WANDER_DIST,
+    },
     diet: args(master, 'components.eater', 'SetDiet'),
     inventoryitem: {
       canbepickedup: pickedUp,

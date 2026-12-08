@@ -9,6 +9,7 @@ import { scanClipPlays } from './clip-scan.mjs';
 
 import {
   localFunctionNodes,
+  luaText,
   luaParameterNames,
   parseLuaSource,
   returnsValue,
@@ -21,6 +22,7 @@ const runtime = [
   'stategraph-declarations.lua',
   'graph-environment.lua',
   'replay.lua',
+  'replay-world.lua',
 ].map(file => readFileSync(new URL(`runtime/${file}`, import.meta.url), 'utf8'));
 const defaultScenarios = [
   { name: 'client', master: false, fullMoon: false, seed: 42 },
@@ -108,6 +110,24 @@ function locateCallback(callback, readSource, sourceNodes) {
   return { ...callback, ...describeFunction(matches[0], file) };
 }
 
+/** Read the original assignment without executing the unrelated action registrations. Keep its Lua line numbers. */
+function replayAction(name, readSource, sourceNodes) {
+  const file = 'actions.lua';
+  const source = readSource(file);
+  const chunk = getSourceNodes(file, readSource, sourceNodes).find(node => node.type === 'Chunk');
+  const assignments = chunk.body.filter(
+    node =>
+      node.type === 'AssignmentStatement' &&
+      node.variables.length === 1 &&
+      luaText(source, node.variables[0]) === `ACTIONS.${name}.fn` &&
+      node.init[0]?.type === 'FunctionDeclaration',
+  );
+  if (assignments.length !== 1) {
+    throw new Error(`Expected one ACTIONS.${name}.fn in ${file}, found ${assignments.length}`);
+  }
+  return '\n'.repeat(assignments[0].loc.start.line - 1) + luaText(source, assignments[0]);
+}
+
 export async function recordPrefab(
   sourceRoot,
   file,
@@ -120,6 +140,7 @@ export async function recordPrefab(
     prefabFiles = [],
     clipDomains,
     replayAnimationSeconds = {},
+    brainConstants = [],
   } = {},
 ) {
   const sources = new Map();
@@ -156,6 +177,11 @@ export async function recordPrefab(
       lua.global.set('declarationSource', runtime[2]);
       lua.global.set('graphEnvironmentSource', runtime[3]);
       lua.global.set('replaySource', runtime[4]);
+      lua.global.set('replayWorldSource', runtime[5]);
+      lua.global.set('readReplayAction', name => {
+        loadedFiles.add('actions.lua');
+        return replayAction(name, readSource, sourceNodes);
+      });
       lua.global.set('replayAnimationSeconds', replayAnimationSeconds);
       lua.global.set('extraRequires', requires);
       lua.global.set('extraStubs', stubs);
@@ -178,7 +204,8 @@ export async function recordPrefab(
         end, "cl")
         local ok, result = pcall(
           record, recorder, readSource, prefabFile, prefabId, scenario, extraRequires, extraStubs, prefabFiles, declarationSource,
-          assert(load(graphEnvironmentSource, "@graph-environment.lua"))(), replaySource, replayAnimationSeconds
+          assert(load(graphEnvironmentSource, "@graph-environment.lua"))(), replaySource, replayAnimationSeconds,
+          assert(load(replayWorldSource, "@replay-world.lua"))(), readReplayAction
         )
         debug.sethook()
         if not ok then
@@ -295,6 +322,26 @@ export async function recordPrefab(
       stategraphs: stategraphDeclarations,
       brains: readBrainDeclarations([...brainModules], readSource),
     };
+    if (brainConstants.length) {
+      const [module] = brainModules;
+      if (brainModules.size !== 1) {
+        throw new Error('Choose one brain module for the requested constants');
+      }
+      const chunk = getSourceNodes(module, readSource, sourceNodes).find(node => node.type === 'Chunk');
+      declarations.brainConstants = Object.fromEntries(
+        brainConstants.map(name => {
+          const values = chunk.body.flatMap(node =>
+            node.type === 'LocalStatement'
+              ? node.variables.flatMap((variable, i) => (variable.name === name ? [node.init[i]] : []))
+              : [],
+          );
+          if (values.length !== 1 || values[0]?.type !== 'NumericLiteral') {
+            throw new Error(`Expected one numeric ${name} in ${module}`);
+          }
+          return [name, values[0].value];
+        }),
+      );
+    }
   }
   // After every scan, so each file a scan read is an input.
   const inputs = [...sources.keys()].sort().map(path => ({

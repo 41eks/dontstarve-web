@@ -103,6 +103,7 @@ export const RABBIT_CONFIG = {
   winterBuild: 'rabbit_winter_build.zip',
   beardBuild: 'beard_monster.zip',
   initialClip: 'idle',
+  initialLoop: false,
   facings: 4,
   clips: {
     corpse: {
@@ -364,6 +365,26 @@ export const RABBIT_CONFIG = {
     scream: 'dontstarve/rabbit/winterscream',
   },
   runspeed: 5,
+  brain: {
+    period: 0.25,
+    nearHunter: {
+      see: 3,
+      safe: 6,
+    },
+    farHunter: {
+      see: 5,
+      safe: 10,
+    },
+    hunter: {
+      tags: ['scarytoprey'],
+      notags: ['INLIMBO', 'NOCLICK', 'rabbitdisguise'],
+    },
+    bait: {
+      see: 20,
+      notags: ['INLIMBO', 'outofreach'],
+    },
+    wanderDistance: 20,
+  },
   diet: [['VEGGIE'], ['VEGGIE']],
   inventoryitem: {
     canbepickedup: false,
