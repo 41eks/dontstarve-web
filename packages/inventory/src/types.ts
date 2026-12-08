@@ -134,6 +134,8 @@ export interface InventoryRecipeDefinition {
   readonly buildDistance?: number;
   /** Must be present in accessible slots, but are not consumed. */
   readonly requiredItems?: readonly string[];
+  /** recipes.lua's level, named by its constants.lua TECH entry (NONE when absent). */
+  readonly tech?: string;
 }
 
 export type InventoryListener = (changedSlots: readonly SlotAddress[]) => void;

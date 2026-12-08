@@ -11,12 +11,26 @@ import {
 import type { Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { PrototyperDoer, PrototyperInst } from './prototyper';
-import { CreateTechTree } from './techtree';
+import { CanPrototypeRecipe, CreateTechTree, TECH } from './techtree';
 import type { InventoryRecipeDefinition } from '../../inventory/src/types';
 import { InventoryStore } from '../../inventory/src/store';
 import { createBufferedAction, type PlayerActionDoer } from '../../stategraphs/src/actionfns';
 
 type BuildRecipe = Pick<InventoryRecipeDefinition, 'productId' | 'buffered' | 'minSpacing' | 'buildDistance'>;
+
+/** A crafted recipe: its name and `tech`, the constants.lua TECH entry recipes.lua gives it (NONE when absent). */
+export interface BuilderRecipe {
+  readonly name: string;
+  readonly tech?: string;
+}
+
+function recipeLevel(recipe: BuilderRecipe) {
+  const level = TECH[recipe.tech ?? 'NONE'];
+  if (!level) {
+    throw new Error(`Recipe ${recipe.name} names an unknown TECH.${recipe.tech}`);
+  }
+  return level;
+}
 
 interface BuildProduct {
   setRotation(rotation: number): void;
@@ -166,6 +180,26 @@ export class Builder {
     product.setRotation(rotation);
     product.PushEvent('onbuilt', undefined);
     return true;
+  }
+
+  /** builder.lua ActivateCurrentResearchMachine(recipe). */
+  ActivateCurrentResearchMachine(recipe: BuilderRecipe): void {
+    const station = this.current;
+    if (station?.components.prototyper && !station.isRemoved) {
+      station.components.prototyper.Activate(this.inst, recipe);
+    }
+  }
+
+  /**
+   * builder.lua TryActivateCurrentResearchMachineOnFreeBuild(self, recipe), the branch MakeRecipeFromMenu's success
+   * action and BufferBuild take in free-build mode: this project crafts every recipe without learning it, so free-build
+   * prototyping is its path. No recipe is ever learned (`self.recipes` stays empty), and `craftingstation` is not
+   * ported, so the station's tech must cover the recipe's level.
+   */
+  TryActivateCurrentResearchMachineOnFreeBuild(recipe: BuilderRecipe): void {
+    if (this.current?.components.prototyper && CanPrototypeRecipe(recipeLevel(recipe), this.techTrees.value)) {
+      this.ActivateCurrentResearchMachine(recipe);
+    }
   }
 
   private eligible(station: PrototyperInst): boolean {

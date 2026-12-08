@@ -284,6 +284,32 @@ const sounds = {
     pitchOctaves: -0.25,
     fadeOut: 0.555,
   },
+  // magicprototyper.lua onactivate / doonact → dontstarve.fev sounddefs 620/618/945/947; file_index + 1.
+  'dontstarve/common/researchmachine_lvl3_run': {
+    bank: 'common',
+    streams: [253],
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'dontstarve/common/researchmachine_lvl3_ding': {
+    bank: 'common',
+    streams: [250],
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'dontstarve/common/researchmachine_lvl4_run': {
+    bank: 'common',
+    streams: [214],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'dontstarve/common/researchmachine_lvl4_ding': {
+    bank: 'common',
+    streams: [250],
+    loop: false,
+    volume: 0.7079457640647888,
+    pitchOctaves: 0.25,
+  },
   // rock_avocado_bush.lua picksound → dontstarve.fev sounddef 86 → wilson file_index 19–21.
   'dontstarve/wilson/harvest_berries': {
     bank: 'wilson',

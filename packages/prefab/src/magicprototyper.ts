@@ -1,12 +1,14 @@
+import * as THREE from 'three';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import { Workable } from '../../componets/src/workable';
 import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
 import { SpriteState } from '@dontstarve-web/display';
-import { PrefabInstance } from './prefabInstance';
+import { PrefabInstance, type EntityTask } from './prefabInstance';
+import { animationTiming } from './animationTimings';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, SaveBuilding, type BuildingDeclaration } from './building';
-import { Prototyper } from '../../componets/src/prototyper';
+import { Prototyper, type PrototyperDoer } from '../../componets/src/prototyper';
 import { CreateTechTree, type TechTree } from '../../componets/src/techtree';
 import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt, WORLD_SCALE } from './standardcomponents';
 import type { EntityPersistData } from './saveRecord';
@@ -14,7 +16,23 @@ import { PlaySound } from './sound';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 
+const FRAMES = 1 / 30;
+
 export type MagicPrototyperId = 'researchlab3' | 'researchlab4';
+
+/** TUNING.MAGIC_PROTOTYPER_SPAWN_RABBIT_CHANCE and MAGIC_PROTOTYPER_MAXWELL_SPAWN_RABBIT_CHANCE. */
+const MAGIC_PROTOTYPER_SPAWN_RABBIT_CHANCE = 0.1;
+const MAGIC_PROTOTYPER_MAXWELL_SPAWN_RABBIT_CHANCE = 0.25;
+
+/** A station with createmachine's activation state. */
+export class MagicPrototyperInstance extends PrefabInstance {
+  /** inst._activecount: activations whose doonact has not run yet. */
+  _activecount = 0;
+  /** inst._activetask: doneact after the use animation. */
+  _activetask?: EntityTask;
+}
+
+type OnAct = (inst: MagicPrototyperInstance, doer: PrototyperDoer) => void;
 
 function onhammered(inst: PrefabInstance): void {
   if (inst.components.burnable?.IsBurning()) {
@@ -34,6 +52,41 @@ function onhit(inst: PrefabInstance): void {
   inst.sprite.pushAnimation(on ? 'proximity_loop' : 'idle', on);
 }
 
+/**
+ * magicprototyper.lua spawnrabbits. TryLuckRoll(doer, chance, LuckFormulas.LootDropperChance) is the plain chance: this
+ * project has no luck stat.
+ */
+function spawnrabbits(inst: MagicPrototyperInstance, doer: PrototyperDoer): void {
+  const rabbitChance = doer.hasTag('magician')
+    ? MAGIC_PROTOTYPER_MAXWELL_SPAWN_RABBIT_CHANCE
+    : MAGIC_PROTOTYPER_SPAWN_RABBIT_CHANCE;
+  if (!inst.hasTag('burnt') && Math.random() <= rabbitChance) {
+    const spawnPrefab = inst.worldServices?.spawnPrefab;
+    if (!spawnPrefab) {
+      throw new Error(`${inst.prefab} has no world to spawn a rabbit in`);
+    }
+    const { x, y, z } = inst.position;
+    spawnPrefab('rabbit', new THREE.Vector3(x, y, z));
+  }
+}
+
+/** magicprototyper.lua doonact. */
+function doonact(
+  inst: MagicPrototyperInstance,
+  soundprefix: 'lvl3' | 'lvl4',
+  onact: OnAct | undefined,
+  doer: PrototyperDoer,
+) {
+  onact?.(inst, doer);
+  if (inst._activecount > 1) {
+    inst._activecount -= 1;
+  } else {
+    inst._activecount = 0;
+    inst.SoundEmitter!.KillSound('sound');
+  }
+  inst.SoundEmitter!.PlaySound(`dontstarve/common/researchmachine_${soundprefix}_ding`);
+}
+
 /** onsave/onload, with the skin the building save shape keeps beside data.burnt. */
 function onsave(inst: PrefabInstance, data: EntityPersistData): void {
   SaveBuilding(inst, data);
@@ -45,8 +98,8 @@ function onload(inst: PrefabInstance, data: EntityPersistData): void {
 }
 
 /**
- * magicprototyper.lua createmachine(level, name, soundprefix, sounddelay, techtree, mergeanims, onact). The use animation,
- * its sounds, onact (spawnrabbits) and the delayed place sound are not ported.
+ * magicprototyper.lua createmachine(level, name, soundprefix, sounddelay, techtree, mergeanims, onact). The delayed place
+ * sound is not ported.
  */
 function createmachine(
   level: 3 | 4,
@@ -54,11 +107,12 @@ function createmachine(
   soundprefix: 'lvl3' | 'lvl4',
   techtree: Readonly<TechTree>,
   mergeanims: boolean,
+  onact?: OnAct,
 ) {
   const declaration: BuildingDeclaration = definitions.animatedBuildings[name];
 
-  function onturnon(inst: PrefabInstance): void {
-    if (inst.hasTag('burnt')) {
+  function onturnon(inst: MagicPrototyperInstance): void {
+    if (inst._activetask !== undefined || inst.hasTag('burnt')) {
       return;
     }
     const anim = inst.sprite;
@@ -85,8 +139,8 @@ function createmachine(
     }
   }
 
-  function onturnoff(inst: PrefabInstance): void {
-    if (inst.hasTag('burnt')) {
+  function onturnoff(inst: MagicPrototyperInstance): void {
+    if (inst._activetask !== undefined || inst.hasTag('burnt')) {
       return;
     }
     if (mergeanims) {
@@ -94,6 +148,34 @@ function createmachine(
     }
     inst.sprite.pushAnimation('idle', false);
     inst.SoundEmitter!.KillSound('idlesound');
+  }
+
+  function doneact(inst: MagicPrototyperInstance): void {
+    inst._activetask = undefined;
+    if (!inst.hasTag('burnt')) {
+      if (inst.components.prototyper!.on) {
+        onturnon(inst);
+      } else {
+        onturnoff(inst);
+      }
+    }
+  }
+
+  function onactivate(inst: MagicPrototyperInstance, doer: PrototyperDoer): void {
+    if (inst.hasTag('burnt')) {
+      return;
+    }
+    inst.sprite.playOnce('use');
+    inst.sprite.pushAnimation('idle', false);
+    if (!inst.SoundEmitter!.PlayingSound('sound')) {
+      inst.SoundEmitter!.PlaySound(`dontstarve/common/researchmachine_${soundprefix}_run`, 'sound');
+    }
+    inst._activecount += 1;
+    inst.DoTaskInTime(1.5, () => doonact(inst, soundprefix, onact, doer));
+    inst._activetask?.Cancel();
+    // GetCurrentAnimationLength of the use clip just played, from the source anim.bin.
+    const use = animationTiming(declaration.archive, 'use');
+    inst._activetask = inst.DoTaskInTime(use.frames / use.frameRate + 2 * FRAMES, doneact);
   }
 
   function onbuilt(inst: PrefabInstance): void {
@@ -106,7 +188,7 @@ function createmachine(
     if (!fire || !scheduler) {
       throw new Error(`A ${name} needs the world's fire effects and scheduler`);
     }
-    const inst = new PrefabInstance(name, new SpriteState({ name: 'idle', billboard: true }));
+    const inst = new MagicPrototyperInstance(name, new SpriteState({ name: 'idle', billboard: true }));
     inst.BindWorld(world);
     inst.AddSoundEmitter();
     inst.minimap.SetPriority(5);
@@ -117,6 +199,7 @@ function createmachine(
     prototyper.onturnon = onturnon;
     prototyper.onturnoff = onturnoff;
     prototyper.trees = CreateTechTree(techtree);
+    prototyper.onactivate = onactivate;
 
     inst.ListenForEvent('onbuilt', () => onbuilt(inst));
 
@@ -163,5 +246,5 @@ function createmachine(
 /** TUNING.PROTOTYPER_TREES.SHADOWMANIPULATOR / PRESTIHATITATOR. */
 export const MAGIC_PROTOTYPERS = {
   researchlab3: createmachine(3, 'researchlab3', 'lvl3', { MAGIC: 3 }, true),
-  researchlab4: createmachine(4, 'researchlab4', 'lvl4', { MAGIC: 2 }, false),
+  researchlab4: createmachine(4, 'researchlab4', 'lvl4', { MAGIC: 2 }, false, spawnrabbits),
 } as const;

@@ -7,6 +7,10 @@ import { CreateTechTree, type TechTree } from './techtree';
 export interface PrototyperDoer extends WorkableInst {
   getPosition(): Vector3;
 }
+/** The recipe Builder:ActivateCurrentResearchMachine hands the station. */
+export interface PrototyperRecipe {
+  readonly name: string;
+}
 export interface PrototyperInst extends PrototyperDoer {
   readonly components: { prototyper?: Prototyper };
 }
@@ -39,6 +43,7 @@ export class Prototyper<Inst extends PrototyperInst = PrototyperInst> {
   onturnonfordoer?: LuaFn<[inst: Inst, doer: PrototyperDoer]>;
   onturnofffordoer?: LuaFn<[inst: Inst, doer: PrototyperDoer]>;
   canuseprototyperfn?: LuaFn<[inst: Inst, doer: PrototyperDoer], boolean>;
+  onactivate?: LuaFn<[inst: Inst, doer: PrototyperDoer, recipe: PrototyperRecipe]>;
   private readonly doers = new Map<PrototyperDoer, () => void>();
   private active = false;
   private disposed = false;
@@ -91,6 +96,11 @@ export class Prototyper<Inst extends PrototyperInst = PrototyperInst> {
   }
   GetTechTrees(): TechTree {
     return { ...this.trees };
+  }
+
+  /** prototyper.lua Activate(doer, recipe); the craftingstation branch is not ported. */
+  Activate(doer: PrototyperDoer, recipe: PrototyperRecipe): void {
+    this.onactivate?.(this.inst, doer, recipe);
   }
 
   OnRemoveFromEntity(): void {

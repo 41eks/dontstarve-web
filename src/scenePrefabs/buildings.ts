@@ -68,6 +68,8 @@ export function registerBuildings(
       perishClock: worldState.perishClock,
       secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
       fx: worldFx,
+      // SpawnPrefab of a world prefab a building makes (researchlab4's rabbit).
+      spawnPrefab: (id, position) => prefabs.spawn(id, position),
       spawnItem: state => {
         const entity = inventory.entities.create(state);
         inventory.configureItem(entity);

@@ -109,6 +109,16 @@ symbol，炼金打印舱的 `researchlab2_pod_fx` 动画层合并到同一帧几
 世界 fx（`WorldContext.fx.collapse`）更新、排序和释放，不写入存档。皮肤切换保留剩余锤击次数，
 读档则按 Lua 默认恢复 4 次。其他建筑继续使用原有受击反馈。
 
+`researchlab3` / `researchlab4` 的 `onactivate` 已移植：制作时若玩家的当前科技站是它们，`Builder.TryActivateCurrentResearchMachineOnFreeBuild`
+按 `builder.lua` 的 free-build 分支（本项目不学习配方，任何配方都可直接制作，相当于原版的 `freebuildmode`）判断
+`CanPrototypeRecipe(recipe.level, accessible_tech_trees)`，配方等级取自 `recipes.json` 的 `tech`（`constants.lua` 的 `TECH`）；
+满足时调用 `Prototyper.Activate`。普通配方在 BUILD 完成时触发，带 placer 的配方在付款缓冲时触发，与 `MakeRecipeFromMenu`／`BufferBuild` 一致。
+`onactivate` 播放 `use` 后排队 `idle`，播放 `researchmachine_lvl3_run`／`lvl4_run`（`sound` 名），1.5 秒后执行 `doonact`：
+`researchlab4` 的 `spawnrabbits` 以 10%（带 `magician` 标签为 25%，`TryLuckRoll` 无幸运值即普通概率）在机器位置生成 `rabbit`，
+烧毁后不生成；随后停止 `sound` 并播放 `_ding`。`use` 长度（`animationTimings.json`）加 2 帧后 `doneact` 按是否仍开启回到
+`proximity_loop` 或 `idle`，期间 `onturnon`／`onturnoff` 不改动画。未移植：`craftingstation`、学习配方（`builder.recipes`、
+`UnlockRecipe`）与非 free-build 分支、`researchlab`／`researchlab2` 的 `onactivate`。
+
 皮肤 build `.zip` 与贴图 `.dyn` 保留在 `public/dst/data/anim/dynamic/` 下。
 build 从 DST `databundles/anim_dynamic.zip` 提取，`.dyn` 文件原样复制，运行时解码。
 可通过 `python3 packages/prefab/scripts/import-building-skins.py` 重新同步，或用

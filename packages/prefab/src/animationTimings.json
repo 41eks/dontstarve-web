@@ -3520,5 +3520,99 @@
       "frameRate": 30.0,
       "frames": 49
     }
+  ],
+  "researchlab3.zip": [
+    {
+      "name": "researchlab3",
+      "bank": 1757049089,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "idle",
+      "bank": 1757049089,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "proximity_loop",
+      "bank": 1757049089,
+      "frameRate": 30.0,
+      "frames": 56
+    },
+    {
+      "name": "use",
+      "bank": 1757049089,
+      "frameRate": 30.0,
+      "frames": 80
+    },
+    {
+      "name": "place",
+      "bank": 1757049089,
+      "frameRate": 30.0,
+      "frames": 28
+    },
+    {
+      "name": "hit",
+      "bank": 1757049089,
+      "frameRate": 30.0,
+      "frames": 14
+    },
+    {
+      "name": "burnt",
+      "bank": 1757049089,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "proximity_pst",
+      "bank": 1757049089,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "proximity_pre",
+      "bank": 1757049089,
+      "frameRate": 30.0,
+      "frames": 7
+    }
+  ],
+  "researchlab4.zip": [
+    {
+      "name": "idle",
+      "bank": 1757049090,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "use",
+      "bank": 1757049090,
+      "frameRate": 30.0,
+      "frames": 68
+    },
+    {
+      "name": "proximity_loop",
+      "bank": 1757049090,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "hit",
+      "bank": 1757049090,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "burnt",
+      "bank": 1757049090,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "place",
+      "bank": 1757049090,
+      "frameRate": 30.0,
+      "frames": 24
+    }
   ]
 }

@@ -400,13 +400,30 @@ gameUi.crafting.addEventListener('game:craft-request', event => {
 
   const make = () =>
     inventory.craft(recipe, skinId, inventoryReceiveEffect(gameUi, screenProjection.GetScreenPos(player.position)));
+  // Free-build prototyping: MakeRecipe's success action, or BufferBuild once the build is paid.
+  const prototype = () =>
+    playerInstance.components.builder?.TryActivateCurrentResearchMachineOnFreeBuild({
+      name: recipeId,
+      tech: recipe.tech,
+    });
   if (!recipe.buffered) {
     // builder:MakeRecipe: dolongaction makes the product. Deployable items go into inventory.
-    playBuild(playerInstance, make);
+    playBuild(playerInstance, () => {
+      const built = make();
+      if (built) {
+        prototype();
+      }
+      return built;
+    });
     return;
   }
   // builder:BufferBuild buffers a placer's build at once; the placer's BUILD makes it.
-  if ((inventory.isBuffered(recipeId) || make()) && isManagedBuildingId(recipeId)) {
+  let buffered = inventory.isBuffered(recipeId);
+  if (!buffered && make()) {
+    buffered = true;
+    prototype();
+  }
+  if (buffered && isManagedBuildingId(recipeId)) {
     void buildingPlacement.begin(recipeId, inventory.bufferedSkin(recipeId)).catch((error: unknown) => {
       console.error(`Unable to start ${recipeId} placement`, error);
     });

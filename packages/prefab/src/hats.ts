@@ -169,6 +169,7 @@ export const HAT_RECIPES: Readonly<Record<string, InventoryRecipeDefinition>> = 
           productCount: config.numtogive ?? 1,
           ingredients,
           buffered: false,
+          tech: source.tech,
           ...(requiredItems.length ? { requiredItems } : {}),
         },
       ],

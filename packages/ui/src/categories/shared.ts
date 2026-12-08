@@ -19,6 +19,7 @@ interface SourceIngredient {
 interface SourceRecipe {
   readonly name: string;
   readonly ingredients: readonly SourceIngredient[];
+  readonly tech: string;
   readonly config: Readonly<Record<string, unknown>>;
 }
 
@@ -81,6 +82,7 @@ function createInventoryRecipe(source: SourceRecipe): InventoryRecipeDefinition 
     buffered: typeof source.config.placer === 'string',
     minSpacing: typeof source.config.min_spacing === 'number' ? source.config.min_spacing : undefined,
     buildDistance: typeof source.config.build_distance === 'number' ? source.config.build_distance : undefined,
+    tech: source.tech,
     ...(requiredItems.length ? { requiredItems } : {}),
   };
 }
