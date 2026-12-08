@@ -207,6 +207,8 @@ export interface EntityPersistData {
   /** atrium_overgrowth.lua rune_onsave. */
   atriumOvergrowth?: import('./atrium_overgrowth').AtriumOvergrowthSaveState;
   /** atrium_rubble.lua OnSave. */
+  fossiltype?: import('./fossil_piece').FossilType;
+  fossilStalker?: import('./fossil_stalker').FossilStalkerSaveState;
   atriumRubble?: import('./atrium_rubble').AtriumRubbleSaveState;
   /** mast.lua onsave of mast_malbatross, and its skin. */
   mastMalbatross?: import('./mast_malbatross').MastMalbatrossSaveState;

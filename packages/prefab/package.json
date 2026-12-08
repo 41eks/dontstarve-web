@@ -50,6 +50,8 @@
     "./armorsnurtleshell": "./src/armorsnurtleshell.ts",
     "./amulet": "./src/amulet.ts",
     "./equipmentVisual": "./src/equipmentVisual.ts",
+    "./fossil_piece": "./src/fossil_piece.ts",
+    "./fossil_stalker": "./src/fossil_stalker.ts",
     "./stalagmite": "./src/stalagmite.ts",
     "./rocks": "./src/rocks.ts",
     "./cavein_boulder": "./src/cavein_boulder.ts",

@@ -1,0 +1,7555 @@
+{
+  "version": 1,
+  "prefab": "fossil_stalker",
+  "file": "prefabs/fossil_mound.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "mathutil.lua",
+      "sha256": "7e2555d46df9f643167848edb2662d95e9e28ed2c6a038b9ca89ebe303314b92"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/fossil_mound.lua",
+      "sha256": "b8897d329241e746b260f3f1bab0a82c293c4e86520af529417b10661dd90c4e"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "ActiveStargate",
+      "parameters": [
+        "gate"
+      ],
+      "startLine": 21,
+      "endLine": 23,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "ItemTradeTest",
+      "parameters": [
+        "inst",
+        "item",
+        "giver"
+      ],
+      "startLine": 28,
+      "endLine": 43,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "OnAccept",
+      "parameters": [
+        "inst",
+        "giver",
+        "item"
+      ],
+      "startLine": 45,
+      "endLine": 75,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "CountAllEntities",
+      "parameters": [
+        "inst",
+        "range",
+        "tags"
+      ],
+      "startLine": 77,
+      "endLine": 84,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "UpdateFossileMound",
+      "parameters": [
+        "inst",
+        "size",
+        "checkforwrong"
+      ],
+      "startLine": 86,
+      "endLine": 111,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "lootsetfn",
+      "parameters": [
+        "lootdropper"
+      ],
+      "startLine": 113,
+      "endLine": 119,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "onworked",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 121,
+      "endLine": 129,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "onrepaired",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 131,
+      "endLine": 134,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "getstatus",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 136,
+      "endLine": 140,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "onsave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 142,
+      "endLine": 145,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "onload",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 147,
+      "endLine": 153,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "makemound",
+      "parameters": [
+        "name"
+      ],
+      "startLine": 155,
+      "endLine": 221,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fossil_mound.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 156,
+      "endLine": 218,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 220
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "ActiveStargate",
+      "startLine": 21,
+      "endLine": 23,
+      "text": "local function ActiveStargate(gate)"
+    },
+    {
+      "kind": "function",
+      "name": "ItemTradeTest",
+      "startLine": 28,
+      "endLine": 43,
+      "text": "local function ItemTradeTest(inst, item, giver)"
+    },
+    {
+      "kind": "function",
+      "name": "OnAccept",
+      "startLine": 45,
+      "endLine": 75,
+      "text": "local function OnAccept(inst, giver, item)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "UpdateFossileMound",
+      "startLine": 92,
+      "endLine": 93,
+      "text": "if CountAllEntities(inst, ATRIUM_RANGE, SHADOWHEART_TAGS) > 0 then"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "1_1",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "1_2",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "1_3",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "1_4",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "1_5",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "2_5",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "3_5",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "1_6",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "2_6",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "3_6",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "1_7",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "2_7",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "3_7",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "1_8",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "2_8",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "3_8",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 104,
+      "within": "UpdateFossileMound",
+      "ran": true
+    },
+    {
+      "clip": "1_1",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fossil_mound.lua",
+      "line": 170,
+      "within": "fn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/fossil_stalker.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 161
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 162
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.45
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPhysicsRadiusOverride",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.45,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 169
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 170
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_8"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FOSSILSTALKER"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 179
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 181
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "fossil_piece",
+        "collapse_small",
+        "stalker",
+        "stalker_forest",
+        "stalker_atrium",
+        "stalker_npc"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-repair-42",
+        "master": true,
+        "seed": 42,
+        "steps": [
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "save": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fossil_stalker.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 161
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 162
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.45
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPhysicsRadiusOverride",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.45,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 169
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 170
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_8"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FOSSILSTALKER"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 179
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 181
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 140,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 188
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 190
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "lootsetfn",
+              "parameters": [
+                "lootdropper"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLootSetupFn",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 191
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 193
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 194
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 195
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 196
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 129,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onworked",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 197
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "savestate",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 198
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 200
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fossil"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 201
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onrepaired",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 131
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 202
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "noannounce",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 203
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 205
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 43,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "ItemTradeTest",
+              "parameters": [
+                "inst",
+                "item",
+                "giver"
+              ],
+              "startColumn": 0,
+              "startLine": 28
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 206
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 75,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "OnAccept",
+              "parameters": [
+                "inst",
+                "giver",
+                "item"
+              ],
+              "startColumn": 0,
+              "startLine": 45
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 207
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 145,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onsave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 142
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 214
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 153,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onload",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 147
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 136
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_3"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_4"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 98
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_5"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_6"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_7"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_8"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 107
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "COMPLETE"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 136
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "moundsize": 8
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 142
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "fossil_piece",
+        "collapse_small",
+        "stalker",
+        "stalker_forest",
+        "stalker_atrium",
+        "stalker_npc"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-repair-50",
+        "master": true,
+        "seed": 50,
+        "steps": [
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "save": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fossil_stalker.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 161
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 162
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.45
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPhysicsRadiusOverride",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.45,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 169
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 170
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_8"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FOSSILSTALKER"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 179
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 181
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 140,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 188
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 190
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "lootsetfn",
+              "parameters": [
+                "lootdropper"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLootSetupFn",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 191
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 193
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 194
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 195
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 196
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 129,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onworked",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 197
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "savestate",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 198
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 200
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fossil"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 201
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onrepaired",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 131
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 202
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "noannounce",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 203
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 205
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 43,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "ItemTradeTest",
+              "parameters": [
+                "inst",
+                "item",
+                "giver"
+              ],
+              "startColumn": 0,
+              "startLine": 28
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 206
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 75,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "OnAccept",
+              "parameters": [
+                "inst",
+                "giver",
+                "item"
+              ],
+              "startColumn": 0,
+              "startLine": 45
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 207
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 145,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onsave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 142
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 214
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 153,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onload",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 147
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 136
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_3"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_4"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 98
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_5"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_6"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_7"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_8"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 107
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "COMPLETE"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 136
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "moundsize": 8
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 142
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "fossil_piece",
+        "collapse_small",
+        "stalker",
+        "stalker_forest",
+        "stalker_atrium",
+        "stalker_npc"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-repair-11",
+        "master": true,
+        "seed": 11,
+        "steps": [
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "save": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fossil_stalker.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 161
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 162
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.45
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPhysicsRadiusOverride",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.45,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 169
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 170
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_8"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FOSSILSTALKER"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 179
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 181
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 140,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 188
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 190
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "lootsetfn",
+              "parameters": [
+                "lootdropper"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLootSetupFn",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 191
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 193
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 194
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 195
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 196
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 129,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onworked",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 197
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "savestate",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 198
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 200
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fossil"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 201
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onrepaired",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 131
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 202
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "noannounce",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 203
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 205
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 43,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "ItemTradeTest",
+              "parameters": [
+                "inst",
+                "item",
+                "giver"
+              ],
+              "startColumn": 0,
+              "startLine": 28
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 206
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 75,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "OnAccept",
+              "parameters": [
+                "inst",
+                "giver",
+                "item"
+              ],
+              "startColumn": 0,
+              "startLine": 45
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 207
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 145,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onsave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 142
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 214
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 153,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onload",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 147
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 136
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_3"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_4"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 98
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "2_5"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "2_6"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "2_7"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "2_8"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 107
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "FUNNY"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 136
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "form": 2,
+              "moundsize": 8
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 142
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "fossil_piece",
+        "collapse_small",
+        "stalker",
+        "stalker_forest",
+        "stalker_atrium",
+        "stalker_npc"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-repair-9",
+        "master": true,
+        "seed": 9,
+        "steps": [
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "repairable",
+              "onrepaired",
+              "self"
+            ]
+          },
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "save": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fossil_stalker.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 161
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 162
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.45
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPhysicsRadiusOverride",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.45,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 169
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 170
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_8"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FOSSILSTALKER"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 179
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 181
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 140,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 188
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 190
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "lootsetfn",
+              "parameters": [
+                "lootdropper"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLootSetupFn",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 191
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 193
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 194
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 195
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 196
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 129,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onworked",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 197
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "savestate",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 198
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 200
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fossil"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 201
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onrepaired",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 131
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 202
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "noannounce",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 203
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 205
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 43,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "ItemTradeTest",
+              "parameters": [
+                "inst",
+                "item",
+                "giver"
+              ],
+              "startColumn": 0,
+              "startLine": 28
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 206
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 75,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "OnAccept",
+              "parameters": [
+                "inst",
+                "giver",
+                "item"
+              ],
+              "startColumn": 0,
+              "startLine": 45
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 207
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 145,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onsave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 142
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 214
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 153,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onload",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 147
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 136
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_3"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_4"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 98
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "3_5"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "3_6"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "3_7"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "3_8"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 107
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/fossil/repair"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 133
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 131
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "FUNNY"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 136
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "form": 3,
+              "moundsize": 8
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 142
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "fossil_piece",
+        "collapse_small",
+        "stalker",
+        "stalker_forest",
+        "stalker_atrium",
+        "stalker_npc"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-load-and-hammer",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "steps": [
+          {
+            "call": [
+              "OnLoad",
+              {
+                "moundsize": 8,
+                "form": 1
+              }
+            ]
+          },
+          {
+            "returns": [
+              "inspectable",
+              "getstatus"
+            ]
+          },
+          {
+            "call": [
+              "OnLoad",
+              {
+                "moundsize": 6,
+                "wrong": true
+              }
+            ]
+          },
+          {
+            "save": true
+          },
+          {
+            "run": [
+              "lootdropper",
+              "SetLootSetupFn",
+              "lootdropper"
+            ]
+          },
+          {
+            "work": [
+              "SetOnWorkCallback",
+              5,
+              1
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fossil_stalker.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 160
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 161
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 162
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 164
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.45
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPhysicsRadiusOverride",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.45,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 168
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fossil_stalker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 169
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 170
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "1_8"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FOSSILSTALKER"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 179
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 181
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 140,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 188
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 190
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 119,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "lootsetfn",
+              "parameters": [
+                "lootdropper"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLootSetupFn",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 191
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 193
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 194
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 195
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 196
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 129,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onworked",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 197
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "savestate",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 198
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 200
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fossil"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 201
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onrepaired",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 131
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 202
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "noannounce",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 203
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 205
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 43,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "ItemTradeTest",
+              "parameters": [
+                "inst",
+                "item",
+                "giver"
+              ],
+              "startColumn": 0,
+              "startLine": 28
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 206
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 75,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "OnAccept",
+              "parameters": [
+                "inst",
+                "giver",
+                "item"
+              ],
+              "startColumn": 0,
+              "startLine": 45
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 207
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 145,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onsave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 142
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 214
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 153,
+              "file": "prefabs/fossil_mound.lua",
+              "kind": "callback",
+              "name": "onload",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 147
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 215
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 150
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "1_8"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 107
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "COMPLETE"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 136
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "form",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 150
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "moundsize",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 103
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "2_6"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 104
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Disable",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 109
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "form": 2,
+              "moundsize": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 142
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            [
+              "fossil_piece",
+              "fossil_piece",
+              "fossil_piece",
+              "fossil_piece",
+              "fossil_piece",
+              "fossil_piece"
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLoot",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 118
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetLootSetupFn",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 113
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 868
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "collapse_small",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 123
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 124
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "rock"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetMaterial",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 125
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 127
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/fossil_mound.lua",
+            "line": 128
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "fossil_piece",
+        "collapse_small",
+        "stalker",
+        "stalker_forest",
+        "stalker_atrium",
+        "stalker_npc"
+      ]
+    }
+  ]
+}

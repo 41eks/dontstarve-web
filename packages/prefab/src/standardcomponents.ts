@@ -7,7 +7,8 @@ import { Hauntable, HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import { releaseBuildingContainer } from './containers';
-import type { PrefabInstance } from './prefabInstance';
+import type { EntityTask, PrefabInstance } from './prefabInstance';
+import { WORLD_SCALE } from './tile';
 import type { EntityPersistData } from './saveRecord';
 import type { SpawnGroundItem } from './groundPrefab';
 import type { ReadonlyVector3 } from './transform';
@@ -243,6 +244,55 @@ export function MakeObstaclePhysics(inst: PhysicsEntity, rad: number, height = 2
   phys.SetCollisionMask(COLLISION.ITEMS, COLLISION.CHARACTERS, COLLISION.GIANTS);
   phys.SetCapsule(rad, height);
   return phys;
+}
+
+const placedObjectTasks = new WeakMap<PrefabInstance, EntityTask>();
+
+/** standardcomponents.lua PreventCharacterCollisionsWithPlacedObjects. */
+export function PreventCharacterCollisionsWithPlacedObjects(inst: PrefabInstance, height: number): void {
+  const fullRadius = inst.physicsRadiusOverride;
+  if (fullRadius === undefined) {
+    return;
+  }
+
+  const physics = inst.physics;
+  physics.ClearCollidesWith(COLLISION.CHARACTERS);
+  placedObjectTasks.get(inst)?.Cancel();
+  let currentRadius = fullRadius;
+  let characterPassthrough = true;
+  const update = () => {
+    let radius = fullRadius;
+    for (const character of inst.TheSim.FindEntities(
+      inst.position,
+      2 * WORLD_SCALE,
+      ['character', 'locomotor'],
+      ['INLIMBO'],
+    )) {
+      if (character.IsVisible()) {
+        const clearance = (inst.position.distanceTo(character.position) - character.getPhysicsRadius()) / WORLD_SCALE;
+        radius = Math.min(radius, clearance);
+        if (radius <= 0) {
+          return;
+        }
+      }
+    }
+    if (radius !== currentRadius) {
+      currentRadius = radius;
+      physics.SetCapsule(radius, height);
+      physics.Teleport();
+    }
+    if (characterPassthrough) {
+      characterPassthrough = false;
+      physics.CollidesWith(COLLISION.CHARACTERS);
+    }
+    if (radius >= fullRadius) {
+      task.Cancel();
+      placedObjectTasks.delete(inst);
+    }
+  };
+  const task = inst.DoPeriodicTask(0.5, update);
+  placedObjectTasks.set(inst, task);
+  update();
 }
 
 /**

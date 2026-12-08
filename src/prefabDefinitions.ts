@@ -1,3 +1,4 @@
+import { fossilStalkerRegistration, FOSSIL_STALKER_CONFIG } from '@dontstarve-web/prefab/fossil_stalker';
 import { groundItemRegistration } from '@dontstarve-web/prefab/itemPrefabs';
 import { definePrefabIds, type PrefabIds } from '@dontstarve-web/prefab/prefabRegistration';
 import { moonTreeRegistration } from '@dontstarve-web/prefab/moontree';
@@ -700,6 +701,36 @@ const boat: PrefabComponentParser = (value, path, context) => {
   }
   return components;
 };
+/** fossil_mound.lua saves its size and form separately from workable's component record. */
+const fossilStalker: PrefabComponentParser = (value, path) => {
+  const { fossilStalker: state, workable } = object(value, path, ['fossilStalker', 'workable']);
+  const result: EntityPersistData = {};
+  const { min, max } = FOSSIL_STALKER_CONFIG.size;
+  if (workable !== undefined) {
+    const at = `${path}.workable`;
+    const work = object(workable, at, ['maxwork', 'workleft']);
+    result.workable = {
+      workleft: number(work.workleft, `${at}.workleft`, 0, max),
+      maxwork: number(work.maxwork, `${at}.maxwork`, max, max),
+    };
+  }
+  if (state !== undefined) {
+    const at = `${path}.fossilStalker`;
+    const { moundsize, form, wrong } = object(state, at, ['moundsize', 'form', 'wrong']);
+    if (wrong !== undefined && typeof wrong !== 'boolean') {
+      fail(`${at}.wrong`, 'expected boolean');
+    }
+    result.fossilStalker = {
+      ...(moundsize === undefined ? {} : { moundsize: integer(moundsize, `${at}.moundsize`, min, max) }),
+      ...(form === undefined
+        ? {}
+        : { form: integer(form, `${at}.form`, FOSSIL_STALKER_CONFIG.initialForm, FOSSIL_STALKER_CONFIG.maxForm) }),
+      ...(wrong === undefined ? {} : { wrong }),
+    };
+  }
+  return result;
+};
+
 const atriumRubble: PrefabComponentParser = (value, path) => {
   const { atriumRubble: state } = object(value, path, ['atriumRubble']);
   if (state === undefined) {
@@ -1448,6 +1479,9 @@ const WORLD_PREFAB_DEFINITIONS = {
     atriumOvergrowth,
     ATRIUM_OVERGROWTH_ARCHIVES,
   ),
+  fossilStalkers: describePrefabs(fossilStalkerRegistration.families.fossilStalkers, fossilStalker, [
+    FOSSIL_STALKER_CONFIG.archive,
+  ]),
   atriumRubbles: describePrefabs(atriumRubbleRegistration.families.atriumRubbles, atriumRubble, ATRIUM_RUBBLE_ARCHIVES),
   chessJunk: describePrefabs(
     chessJunkRegistration.families.chessJunk,

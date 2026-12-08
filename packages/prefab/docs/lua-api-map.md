@@ -171,6 +171,7 @@
 | `AnimState:SetRayTestOnBB(true)`（运行中） | 写 `inst.rayTestOnBB`，鼠标查询取实例声明 | `livingtree.ts` | 固定值也可由 `PrefabEntityDefinition.rayTestOnBB` 声明 |
 | `ShakeAllCameras(CAMERASHAKE.FULL, duration, speed, scale, inst, radius)` | 由 prefab 调注入的镜头服务，应用层 `FollowCameraController.shakeFullAt` 计算本地玩家距离衰减和偏移 | `livingtree.ts` | 仅移植当前使用的 FULL 模式 |
 | `inst.Physics:SetCylinder` 等 | `inst.physics` 同名方法 | `atrium_pillar.ts` | `SetCylinder` 实际是 capsule 近似 |
+| `PreventCharacterCollisionsWithPlacedObjects(inst)`、`Physics:ClearCollidesWith(group)` | `standardcomponents.ts` 的同名函数；`inst.physics.ClearCollidesWith(group)` 清除单个碰撞组 | `fossil_piece.ts` | 放置后按可见角色的距离暂时缩小碰撞体，调度器每 0.5 秒检查，恢复到原半径时结束。 |
 | `Physics:CollidesWith(group)` | `inst.physics.CollidesWith(group)` | `stagehand.ts` | 把组的位加入现有 mask；`SetCollisionMask` 替换整个 mask |
 | `inst:IsInLight()`（无 LightWatcher） | 使用世界注入的点光照查询，按 `EntityScript` 的 0.1、0.05 双阈值更新 `inst.inLight` | `stagehand.ts` | 光照值来自项目的场景光照 |
 | `MiniMapEntity:SetIcon` | 定义的 `minimapIcon` | `archive_pillar.ts` | |

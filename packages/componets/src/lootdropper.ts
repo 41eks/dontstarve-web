@@ -36,7 +36,7 @@ export class LootDropper {
   private chanceLootTable?: string;
   private loot: readonly string[] = [];
   private chanceLoot: { prefab: string; chance: number }[] = [];
-  private readonly inst: LootInst;
+  readonly inst: LootInst;
   private readonly spawn: LootSpawn;
   private readonly recipes?: ReadonlyMap<string, LootRecipe>;
   constructor(inst: LootInst, spawn: LootSpawn, recipes?: ReadonlyMap<string, LootRecipe>) {

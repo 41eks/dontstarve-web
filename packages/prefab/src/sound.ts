@@ -115,6 +115,15 @@ const sounds = {
     loop: false,
     volume: 0.5623413324356079,
   },
+  // fossil_mound.lua and fossil_piece.lua → dontstarve.fev sounddef 2301.
+  'dontstarve/creatures/together/fossil/repair': {
+    bank: 'sfx',
+    streams: [753, 757, 758, 759, 760, 761, 762, 763, 764, 754, 755, 756],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: -0.1666666716337204,
+    playMode: 'randomNoRepeat',
+  },
   // SGstagehand.lua → dontstarve.fev sounddefs 1361, 1362 and 2415+2188+2416.
   'dontstarve/creatures/together/stagehand/hit': {
     bank: 'sfx',

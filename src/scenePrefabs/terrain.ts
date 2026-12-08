@@ -6,7 +6,8 @@ import { GROUND_ART_DEFINITIONS } from '@dontstarve-web/prefab/groundItems';
 import { moonglassRockRegistration, rockRegistration } from '@dontstarve-web/prefab/rocks';
 import { caveinBoulderRegistration } from '@dontstarve-web/prefab/cavein_boulder';
 import { moonrockseedRegistration } from '@dontstarve-web/prefab/moonrockseed';
-import type { SpawnGroundItem } from '@dontstarve-web/prefab/groundPrefab';
+import { groundLootSpawner, type SpawnGroundItem } from '@dontstarve-web/prefab/groundPrefab';
+import { fossilStalkerRegistration } from '@dontstarve-web/prefab/fossil_stalker';
 import { caveHoleRegistration } from '@dontstarve-web/prefab/cave_hole';
 import { moonFissureRegistration } from '@dontstarve-web/prefab/moon_fissure';
 import { watertreePillarRegistration } from '@dontstarve-web/prefab/watertree_pillar';
@@ -46,6 +47,25 @@ export function registerStalagmites(
           })
         : undefined;
     },
+  });
+}
+
+export function registerFossilStalkers(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    groundItems,
+    worldFx,
+  }: {
+    worldState: Pick<ScenePrefabInputs<'worldState'>['worldState'], 'scheduler'>;
+    groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'>;
+    worldFx: Pick<ScenePrefabInputs<'worldFx'>['worldFx'], 'collapse'>;
+  },
+) {
+  registerPrefabFamily(target, fossilStalkerRegistration, {
+    scheduler: worldState.scheduler,
+    spawnLoot: groundLootSpawner(groundItems),
+    fx: worldFx,
   });
 }
 

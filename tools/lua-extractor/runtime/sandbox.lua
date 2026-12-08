@@ -17,7 +17,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
         },
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
         TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return false end }, net_tinybyte = recorder.netVariable, net_bool = recorder.netVariable, ErodeAway = recorder.globalCall("ErodeAway"),
-        ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities) },
+        ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities), CountEntities = function() return 0 end },
         TheWorld = setmetatable({ ismastersim = scenario.master, components = scenario.worldComponents, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Map = recorder.map, Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end } }),
         CreateEntity = recorder.createEntity,
         SetSharedLootTable = recorder.setSharedLootTable,

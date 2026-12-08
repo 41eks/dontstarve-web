@@ -327,6 +327,16 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
   return services;
 }
 
+type RecordedFloatEffect = Omit<FloatEffectDefinition, 'clip'> & {
+  readonly clip: string;
+  readonly clips: Readonly<Record<string, { readonly name: string }>>;
+};
+
+/** Resolve the ripples' clip names against their respective recorded banks. */
+export function recordedFloatEffects(effects: readonly RecordedFloatEffect[]): readonly FloatEffectDefinition[] {
+  return effects.map(({ clips, ...effect }) => ({ ...effect, clip: clips[effect.clip]!.name }));
+}
+
 /** A recorded item's floating presentation in its schema: the floating_item bank swap and the float effects. */
 export interface RecordedFloating {
   readonly floating: {
@@ -334,10 +344,7 @@ export interface RecordedFloating {
     readonly clip: string;
     readonly symbol: string;
     readonly clips: Readonly<Record<string, { readonly name: string }>>;
-    readonly effects: readonly (Omit<FloatEffectDefinition, 'clip'> & {
-      readonly clip: string;
-      readonly clips: Readonly<Record<string, { readonly name: string }>>;
-    })[];
+    readonly effects: readonly RecordedFloatEffect[];
   };
   readonly skins: Readonly<Record<string, string>>;
 }
@@ -351,7 +358,7 @@ export function recordedFloatingArt({
   return {
     floating: { bank, clip: clips[clip].name, symbol },
     skinArchives: skins,
-    effects: effects.map(({ clips: effectClips, ...effect }) => ({ ...effect, clip: effectClips[effect.clip].name })),
+    effects: recordedFloatEffects(effects),
   };
 }
 
@@ -362,7 +369,10 @@ export function recordedFloatingArt({
 export function bindItemWorld(
   inst: ItemEntity,
   world: ItemPrefabWorld,
-  floatingArt?: Pick<FloaterSwapData, 'floating' | 'skinArchives'> & { effects: readonly FloatEffectDefinition[] },
+  floatingArt?: Pick<FloaterSwapData, 'floating' | 'skinArchives'> & {
+    effects: readonly FloatEffectDefinition[];
+    floater?: ItemFloater;
+  },
 ): void {
   addComponent(inst, 'inventoryphysics', InventoryPhysics, world.componentUpdates, TILE_SIZE / 4);
   inst.BindWorld(itemWorldServices(world));
@@ -379,8 +389,9 @@ export function bindItemWorld(
   if (definition?.sinks) {
     inst.components.inventoryitem.SetSinks(true);
   }
-  if (definition?.floater) {
-    const { size, verticalOffset, scale, bankSwap } = definition.floater;
+  const floatSettings = floatingArt?.floater ?? definition?.floater;
+  if (floatSettings) {
+    const { size, verticalOffset, scale, bankSwap } = floatSettings;
     const floater = MakeInventoryFloatable(
       inst,
       size,

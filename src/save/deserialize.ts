@@ -1,3 +1,4 @@
+import { FOSSIL_PIECE_CONFIG } from '@dontstarve-web/prefab/fossil_piece';
 import type { InventoryItemSpec, InventoryRecipeDefinition, InventorySkinSpec } from '@dontstarve-web/inventory';
 import type { SaveDocument } from './types';
 import type { BuildingContainerDefinition } from '@dontstarve-web/prefab/containers';
@@ -43,6 +44,7 @@ const ITEM_RECORDS = [
   'knownlocations',
   'needs_home_time',
   'groundVariant',
+  'fossiltype',
 ] as const;
 /** inventory.lua's EQUIPSLOTS names, by the equip kind of the item each takes. */
 const EQUIP_SLOTS: Readonly<Record<string, string>> = { hands: 'hand', body: 'body', head: 'head' };
@@ -527,6 +529,13 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
         `${path}.groundVariant`,
         Object.keys(GROUND_ART_VARIANTS[prefab] ?? {}),
       );
+    }
+    if (has('fossiltype', prefab === FOSSIL_PIECE_CONFIG.prefab)) {
+      const fossiltype = FOSSIL_PIECE_CONFIG.types.find(type => type === o.fossiltype);
+      if (fossiltype === undefined) {
+        fail(`${path}.fossiltype`, `expected one of ${FOSSIL_PIECE_CONFIG.types.join(', ')}`);
+      }
+      data.fossiltype = fossiltype;
     }
     if (o.torch !== undefined) {
       if (object(o.torch, `${path}.torch`, ['lit']).lit !== true) {

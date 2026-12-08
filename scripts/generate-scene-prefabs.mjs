@@ -37,6 +37,7 @@ const steps = [
   step('presentation', 'registerStaffCastingLights'),
   step('plants', 'registerBulbPlants'),
   step('terrain', 'registerStalagmites'),
+  step('terrain', 'registerFossilStalkers'),
   step('terrain', 'registerRocks'),
   step('terrain', 'registerMoonglassRocks'),
   step('terrain', 'registerCaveHoles'),

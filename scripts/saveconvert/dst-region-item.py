@@ -75,6 +75,10 @@ def item_components(
         elif component == 'perishable' and 'perishTime' in spec and value.get('time') is not None:
             # perishremainingtime, bounded by the project's perishable:SetPerishTime.
             components['perishable'] = {'time': min(value['time'], spec['perishTime']), **({'paused': True} if value.get('paused') else {})}
+        elif component == 'fossiltype' and prefab == 'fossil_piece':
+            if type(value) is not int or not 1 <= value <= 4:
+                raise ValueError(f'{path}: invalid fossil_piece fossiltype {value}')
+            components['fossiltype'] = value
         elif component == 'inventoryitemmoisture':
             moisture = {**({'moisture': min(max(value['moisture'], 0), 100)} if value.get('moisture') else {}),
                         **({'wet': True} if value.get('wet') else {})}
@@ -84,6 +88,8 @@ def item_components(
             slots = convert_slots(value.get('items', {}), f'{path}.container', spec['containerSlots'],
                                   entity_id, catalog, report)
             components['container'] = cast(JsonValue, slots)
+        elif prefab == 'fossil_piece':
+            raise ValueError(f'{path}: unsupported fossil_piece save field {component}')
         else:
             dropped.append(component)
     return components, dropped

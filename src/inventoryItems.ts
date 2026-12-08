@@ -27,6 +27,7 @@ import { BURNABLE_ITEM_DEFINITIONS, configureBurnableItemEntity } from '@dontsta
 import { TORCH_FUEL } from '@dontstarve-web/prefab/torch';
 import { LIGHT_STAFF_USES, isLightStaff } from '@dontstarve-web/prefab/staff';
 import { configureTradableEntity, hasTradableGoldValue } from '@dontstarve-web/prefab/tradable';
+import { FOSSIL_PIECE_CONFIG } from '@dontstarve-web/prefab/fossil_piece';
 import { configureMoonrockNugget } from '../packages/prefab/src/moonrocknugget';
 import { configureHeatRockEntity, HEATROCK_FUEL, HEATROCK_ID } from '@dontstarve-web/prefab/heatrock';
 import { configureNightmareTimepieceEntity, NIGHTMARE_TIMEPIECE_ID } from '@dontstarve-web/prefab/nightmare_timepiece';
@@ -107,7 +108,12 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
         itemId,
         {
           ...display,
-          maxStack: isRelicItem(itemId) ? 1 : inventoryItemMaxStack(itemId),
+          maxStack:
+            itemId === FOSSIL_PIECE_CONFIG.prefab
+              ? FOSSIL_PIECE_CONFIG.stackSize
+              : isRelicItem(itemId)
+                ? 1
+                : inventoryItemMaxStack(itemId),
           configureEntity: withTradable(
             itemId,
             isRelicItem(itemId)

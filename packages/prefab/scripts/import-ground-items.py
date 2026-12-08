@@ -154,6 +154,12 @@ def main():
     # Shared constructors use arguments or select an idle pose after SetPristine.
     add('rocks', 'rocks', 'rocks', 'f1', 'inv_rocks')
     add('ice', 'ice', 'ice', 'f1', 'inv_rocks_ice')
+    # fossil_piece.lua sets the client pose through SetFossilType. The generated schema supplies the runtime poses.
+    fossil_piece = read('fossil_piece')
+    fossil_bank = re.search(r'SetBank\("([^"]+)"\)', fossil_piece)[1]
+    fossil_build = re.search(r'SetBuild\("([^"]+)"\)', fossil_piece)[1]
+    fossil_type = re.search(r'SetFossilType\(inst, (\d+)\)', fossil_piece)[1]
+    add('fossil_piece', fossil_bank, fossil_build, 'f' + fossil_type, 'fossil_piece')
     add('marble', 'marble', 'marble', 'anim', 'inv_marble')
     # cactus.lua cactusflowerfn shares the file with the cactus plants: SetBank("cactusflower"), SetBuild("cactus_flower").
     add('cactus_flower', 'cactusflower', 'cactus_flower', 'idle', 'cactus')

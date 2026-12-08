@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 ASSETS = {
+    'fossil_stalker': ['fossil_stalker.zip'],
     'livingtree': ['evergreen_living_wood.zip'],
     'rocks': ['rock.zip', 'rock2.zip', 'rock_flintless.zip', 'rock7.zip', 'moonrock_shell.zip',
               'moonglass_rock.zip', 'moonglass_rock2.zip', 'moonglass_rock3.zip', 'moonglass_rock4.zip'],
@@ -78,12 +79,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=Path('/data/copy/AssetArchive-Dev/data/DST/data'))
     parser.add_argument('--check', action='store_true')
-    parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant'])
+    parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}
     for prefab, archives in selected.items():
-        lua = (args.source / f'databundles/scripts_unpacked/scripts/prefabs/{prefab}.lua').read_text()
+        lua_name = 'fossil_mound' if prefab == 'fossil_stalker' else prefab
+        lua = (args.source / f'databundles/scripts_unpacked/scripts/prefabs/{lua_name}.lua').read_text()
         for archive in archives:
             relative = Path('anim') / archive
             # pillar.lua's makeassetlist builds each path from the name its pillar() call passes.

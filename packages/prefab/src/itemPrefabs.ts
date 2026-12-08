@@ -12,6 +12,7 @@ import { foods } from '../../componets/src/preparedfoods';
 import { BERNIE_ITEM_ID, bernieItemPrefabs } from './bernie';
 import { BURNABLE_ITEM_DEFINITIONS, burnableItemPrefabs } from './burnableItems';
 import { butterflyPrefabs } from './butterfly';
+import { fossilPiecePrefab, FOSSIL_PIECE_CONFIG } from './fossil_piece';
 import { firefliesPrefabs } from './fireflies';
 import {
   GROUND_ART_DEFINITIONS,
@@ -60,6 +61,7 @@ export function itemPrefabs(
   return Object.assign(
     prefabs,
     {
+      [FOSSIL_PIECE_CONFIG.prefab]: fossilPiecePrefab(world),
       [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
       [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
     },
@@ -155,6 +157,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'marble',
       'marblebean',
       'moonrocknugget',
+      FOSSIL_PIECE_CONFIG.prefab,
       'moonglass',
       'hammer',
       'axe',

@@ -8,7 +8,7 @@ local engine_callbacks, float_settings, item_skins = {}, {}, {}
 local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {}
 local world_watchers = {}
 local component_callbacks, entity_fields = {}, {}
-local vector3
+local vector3, physics_radius_override, stackable_methods
 local next_entity = 0
 -- Where the recorded entity stands: scenario.position, or a `position` step.
 local position = scenario.position or { 0, 0, 0 }
@@ -102,7 +102,7 @@ local component_methods = {
     locomotor = { "SetTriggersCreep" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
     inspectable = {},
-    workable = { "SetWorkAction", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork" },
+    workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork" },
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" },
     propagator = { "SetOnFlashPoint" },
@@ -145,10 +145,10 @@ local component_methods = {
     -- walls.lua.
     repairable = {},
     repairer = {},
-    deployable = { "SetDeployMode" },
+    deployable = { "SetDeployMode", "SetDeploySpacing" },
     fuel = {},
     stackable = {},
-    -- support_pillar.lua.
+    tradable = {}, -- fossil_piece.lua.
     deployhelper = {},
     constructionsite = { "SetConstructionPrefab", "SetOnConstructedFn", "Enable", "Disable", "ForceStopConstruction", "DropAllMaterials" },
     -- birdcage.lua.
@@ -275,7 +275,7 @@ local function create_entity()
         "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial", "SetPrefabNameOverride",
         "AddPlatformFollower",
     })
-
+    methods.SetPhysicsRadiusOverride = physics_radius_override(entity, fields)
     methods.WatchWorldState = function(_, name, callback)
         record(entity, "inst", "call", "WatchWorldState", name, callback)
         local watchers = world_watchers[entity] or {}
@@ -344,7 +344,7 @@ local function create_entity()
         local names = assert(component_methods[name], "unsupported component: " .. name)
         record(entity, "inst", "call", "AddComponent", name)
         local target = "components." .. name
-        local component_calls = recorded_methods(entity, target, names)
+        local component_calls = name == "stackable" and stackable_methods(entity, target) or recorded_methods(entity, target, names)
         if name == "workable" then
             local callbacks = {}
             work_callbacks[entity] = callbacks
@@ -628,7 +628,7 @@ local function create_entity()
         PhysicsWaker = { "SetTimeBetweenWakeTests" },
         DynamicShadow = { "SetSize" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
-        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh" },
+        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh" },
         SoundEmitter = { "PlaySound", "PlaySoundWithParams" },
         Network = {},
     }
@@ -692,7 +692,7 @@ end
 
 local resolve_prefab
 
-return {
+local api = {
     operations = operations,
     setVector3 = function(constructor)
         vector3 = constructor
@@ -876,3 +876,23 @@ return {
         return assert(proxies[entity], "constructor did not return a recorded entity").entity
     end,
 }
+
+-- EntityScript:SetPhysicsRadiusOverride writes the field MakeObstaclePhysics reads.
+physics_radius_override = function(entity, fields)
+    return function(_, radius)
+        record(entity, "inst", "call", "SetPhysicsRadiusOverride", radius)
+        fields.physicsradiusoverride = radius
+    end
+end
+
+-- stackable:Get() gives the deploy callback one entity that it can remove.
+stackable_methods = function(entity, target)
+    return {
+        Get = function()
+            record(entity, target, "call", "Get")
+            return create_entity()
+        end,
+    }
+end
+
+return api

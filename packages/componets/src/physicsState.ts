@@ -112,6 +112,9 @@ export class PhysicsState {
   CollidesWith(group: number): void {
     this.write({ mask: (this.state.value?.mask ?? 0) | group });
   }
+  ClearCollidesWith(group: number): void {
+    this.write({ mask: (this.state.value?.mask ?? 0) & ~group });
+  }
   ClearCollisionMask(): void {
     this.write({ mask: 0 });
   }

@@ -230,6 +230,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `feather_canary` | 可生成 | 可入栏 | `prefabs/feathers.lua:47` |
 | `torch` | 可生成 | 可入栏 | `prefabs/torch.lua:445` |
 | `backpack` | 可生成；项目支持 `c_spawn("backpack")` | 特殊持有，不能进普通格 | `prefabs/backpack.lua:268`；地面地图图标为 `backpack.png`，拾取／装备后隐藏；`c_save()` 与读档保留身份、位置和容器状态 |
+| `fossil_piece` | `c_spawn("fossil_piece")` 在脚点生成一种随机碎片 | `c_give("fossil_piece", count)`，默认 1、每堆最多 40 | `prefabs/fossil_piece.lua:77`；地上和入栏后的 `fossiltype` 均写入 `c_save()` |
 | `krampus_sack` | 可生成；项目支持 `c_spawn("krampus_sack")` | 源 `cangoincontainer = false`，是身体装备；项目支持 `c_give("krampus_sack", count)` | `prefabs/krampus_sack.lua:68`、`containers.lua:1061`。容器由 2 列 × 7 行组成，内含物品按 `container.items` 的一基格号保存，皮肤按 `skinname` 保存 |
 | `amulet` | 可生成；`c_spawn("amulet")` | 可入栏（`c_give("amulet")`），装备于身体槽 | `prefabs/amulet.lua` 的红色护符；地面 `amulets/redamulet`，穿戴 `torso_amulets` 的 `redamulet`（皮肤 `amulet_red_heart` / `occulteye` / `relic` / `rose`）；幽灵作祟后经 `respawnfromghost` 进入 `amulet_rebirth`，护符被消耗 |
 | `armorsnurtleshell` | 可生成；`c_spawn("armorsnurtleshell")` | 可入栏（`c_give("armorsnurtleshell")`），装备于身体槽 | `prefabs/armor_snurtleshell.lua`；地面与穿戴均为 `armor_slurtleshell` build（`swap_body_tall`），缩壳动画在 `player_slurtle_armor.zip`；穿上后右键物品槽触发 `USEITEM`，播放 `shell_enter` → `shell_idle`，`blocked` 事件播放 `shell_hit` |
@@ -559,6 +560,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `toadstool_dark` | 可生成 | 不能入栏 | `prefabs/toadstool.lua` |
 | `glommer` | 可生成 | 不能入栏 | `prefabs/glommer.lua` |
 | `statueglommer` | 可生成 | 不能入栏 | `prefabs/statueglommer.lua` |
+| `fossil_stalker` | `c_spawn("fossil_stalker")` 在脚点生成一份化石堆 | `c_give("fossil_stalker")` 会被拒绝 | `prefabs/fossil_mound.lua:223`；可追加碎片和锤掉，`c_save()` 保留 ID、位置、形态、尺寸和工作量 |
 | `atrium_fence` | 可生成，`c_spawn("atrium_fence")` | 不能入栏，`c_give` 会拒绝 | `prefabs/atrium_fence.lua`，`c_save()` 保留 ID、位置和 `fenceid` |
 | `atrium_gate` | 可生成 | 不能入栏 | `prefabs/atrium_gate.lua` |
 | `atrium_statue` | 可生成 | 不能入栏 | `prefabs/atrium_statue.lua` |

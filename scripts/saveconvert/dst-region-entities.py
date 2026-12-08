@@ -617,6 +617,18 @@ ENTITIES = {
     'atrium_statue': stateless(),
     # atrium_overgrowth.lua rune_onsave: storyprogress is written once an inspection assigned it.
     'atrium_overgrowth': entity({'storyprogress': integer(1, 5, ('atriumOvergrowth', 'storyprogress'))}),
+    # fossil_piece.lua always saves its type. The mound's legacy wrong flag maps to form 2 in OnLoad.
+    'fossil_piece': entity({
+        'stackable': stackable(40),
+        'inventoryitemmoisture': inventory_item_moisture('source'),
+        'fossiltype': integer(1, 4, 'fossiltype'),
+    }, required=('fossiltype',), height='raised'),
+    'fossil_stalker': entity({
+        'workable': work_left(8, maxwork=8, require_maxwork=True, keep='source'),
+        'moundsize': integer(1, 8, ('fossilStalker', 'moundsize')),
+        'form': integer(1, 3, ('fossilStalker', 'form')),
+        'wrong': boolean(('fossilStalker', 'wrong')),
+    }),
     # atrium_rubble.lua always saves animid and saves storyprogress once getstatus or OnLoad assigned it.
     'atrium_rubble': entity({'animid': integer(1, 2, ('atriumRubble', 'animid')),
                              'storyprogress': integer(1, 5, ('atriumRubble', 'storyprogress'))}, required=('animid',)),

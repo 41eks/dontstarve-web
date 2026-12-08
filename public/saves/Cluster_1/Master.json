@@ -699317,6 +699317,24 @@
           }
         }
       ],
+      "fossil_piece": [
+        {
+          "id": "dst_03741E1B78B29575_fossil_piece_id_111974",
+          "transform": {
+            "position": [
+              1288.074,
+              0.0,
+              972.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 8
+            }
+          }
+        }
+      ],
       "wormhole": [
         {
           "id": "dst_03741E1B78B29575_wormhole_id_108663",

@@ -254627,6 +254627,24 @@
           "components": {}
         }
       ],
+      "fossil_piece": [
+        {
+          "id": "dst_04E26ADB66396E8D_fossil_piece_id_107191",
+          "transform": {
+            "position": [
+              540.636,
+              0.0,
+              1672.53
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 8
+            }
+          }
+        }
+      ],
       "atrium_rubble": [
         {
           "id": "dst_04E26ADB66396E8D_atrium_rubble_id_113061",
