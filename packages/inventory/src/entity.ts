@@ -78,6 +78,10 @@ export class StackableComponent {
   set count(value: number) {
     this.state.set(value);
   }
+  /** stackable.lua StackSize. */
+  StackSize(): number {
+    return this.state.value;
+  }
   /** stackable.lua CanStackWith: the receiving prefab may further restrict compatible items. */
   CanStackWith(item: ItemEntity): boolean {
     const inst = this.entity;

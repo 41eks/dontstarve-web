@@ -15,6 +15,7 @@ import type { EntityTask } from './prefabInstance';
 import { AnimState } from '../../componets/src/animstate';
 import { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
+import { Cookable } from '../../componets/src/cookable';
 import { Eater } from '../../componets/src/eater';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -36,6 +37,7 @@ import type * as RabbitLua from './generated/rabbit.schema';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { groundLootSpawner } from './groundPrefab';
+import { spawnWorldItem } from './worldContext';
 import { MakeCharacterPhysics, MakeTinyFreezableCharacter, WORLD_SCALE } from './standardcomponents';
 
 const CONFIG = RABBIT_CONFIG;
@@ -71,13 +73,20 @@ type RabbitComponents = ItemEntity['components'] & {
   inspectable: Inspectable;
   sleeper?: Sleeper;
   hauntable: Hauntable;
+  cookable: Cookable<RabbitInstance, unknown, RabbitObserver | undefined>;
 };
+
+/** IsCrazyGuy's guy: a chef, murderer or incinerating doer, read through its sanity. */
+export interface RabbitObserver {
+  hasTag(tag: string): boolean;
+  readonly components: { readonly sanity?: { IsInsanityMode(): boolean; GetPercent(): number } };
+}
 
 /**
  * rabbit.lua's inst: an inventory item whose stategraph (SGrabbit.lua) and brain (rabbitbrain.lua) are its own.
  * Not ported: the beardling (shadow_trap's ms_forcenightmarestate, the forcenightmare timer and the insane observer's
- * clientside build and image overrides, which need the sanity replica's insanity mode), cookable, drownable,
- * health.murdersound / incineratesound, DynamicShadow:SetSize (no prefab ports it) and the quagmire branch.
+ * clientside build and image overrides), the beardling loot and sanity aura, drownable, DynamicShadow:SetSize (no
+ * prefab ports it) and the quagmire branch.
  */
 export class RabbitInstance extends ItemEntity implements RabbitBrainInst, RabbitStateInst, LocoMotorInst {
   declare readonly components: RabbitComponents;
@@ -90,6 +99,8 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   rabbitWorld?: RabbitWorld;
   /** inst.sounds: rabbitsounds or wintersounds, which IsNormalRabbit / IsWinterRabbit compare. */
   sounds: RabbitSounds = CONFIG.sounds;
+  /** inst.incineratesound: getincineratesound, which an incinerator plays for the rabbit. */
+  incineratesound?: RabbitLua.getincineratesound;
   /** inst.task: OnIsWinter's DoTaskInTime(math.random() * .5, BecomeRabbit / BecomeWinterRabbit). */
   task: EntityTask | undefined;
   /** WatchWorldState("iswinter", OnIsWinter) while awake. */
@@ -157,6 +168,20 @@ function syncMotor(inst: RabbitInstance): void {
 
 const IsNormalRabbit: RabbitLua.IsNormalRabbit = inst => inst.sounds === CONFIG.sounds;
 const IsWinterRabbit: RabbitLua.IsWinterRabbit = inst => inst.sounds === CONFIG.winterSounds;
+
+/**
+ * IsCrazyGuy: an insane guy at or below the beardling sanity, which is lower for dappereffects. Lua reads the sanity
+ * replica's GetPercentNetworked; on the master that is the sanity component's percent.
+ */
+const IsCrazyGuy: RabbitLua.IsCrazyGuy = guy => {
+  const sanity = guy?.components.sanity;
+  return (
+    sanity !== undefined &&
+    sanity.IsInsanityMode() &&
+    sanity.GetPercent() <=
+      (guy!.hasTag('dappereffects') ? CONFIG.tuning.DAPPER_BEARDLING_SANITY : CONFIG.tuning.BEARDLING_SANITY)
+  );
+};
 /** The forcenightmare timer is only started by shadow_trap's ms_forcenightmarestate, which is not ported. */
 const IsForcedNightmare: RabbitLua.IsForcedNightmare = inst => inst.components.timer.TimerExists('forcenightmare');
 
@@ -253,6 +278,12 @@ const OnLoad: RabbitLua.OnLoad = () => {};
 /** CalcSanityAura: the beardling's -SANITYAURA_MED needs the forcenightmare timer or an insane observer. */
 const CalcSanityAura: RabbitLua.CalcSanityAura = () => 0;
 
+const GetCookProductFn: RabbitLua.GetCookProductFn = (inst, _cooker, chef) =>
+  IsForcedNightmare(inst) || IsCrazyGuy(chef) ? 'cookedmonstermeat' : 'cookedsmallmeat';
+
+const OnCookedFn: RabbitLua.OnCookedFn = (inst, _cooker, chef) =>
+  inst.SoundEmitter.PlaySound(IsForcedNightmare(inst) || IsCrazyGuy(chef) ? CONFIG.beardSounds.hurt : inst.sounds.hurt);
+
 const RABBIT_MUST_TAGS = ['rabbit'];
 const RABBIT_CANT_TAGS = ['INLIMBO'];
 const OnAttacked: RabbitLua.OnAttacked = inst => {
@@ -268,6 +299,12 @@ const OnAttacked: RabbitLua.OnAttacked = inst => {
 };
 
 const OnDropped: RabbitLua.OnDropped = inst => inst.sg?.goToState('stunned');
+
+const getmurdersound: RabbitLua.getmurdersound = (inst, doer) =>
+  IsForcedNightmare(inst) || IsCrazyGuy(doer) ? CONFIG.beardSounds.hurt : inst.sounds.hurt;
+
+const getincineratesound: RabbitLua.getincineratesound = (inst, doer) =>
+  IsForcedNightmare(inst) || IsCrazyGuy(doer) ? CONFIG.beardSounds.scream : inst.sounds.scream;
 
 /**
  * EntityScript:DropDeathLoot, then health.lua's death: a dead rabbit that is not a corpse erodes after 2 seconds
@@ -341,9 +378,19 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   inst.SetBrain(rabbit => new RabbitBrain(rabbit, WORLD_SCALE));
   // The eater, inventoryitem and perishable belong to configureRabbitEntity, which the item metadata applies.
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_inst, observer) => CalcSanityAura(inst, observer);
+  // The product is SpawnPrefab'd in the rabbit's world; the cooker that places or gives it is not ported.
+  const cookable = addComponent(
+    inst,
+    'cookable',
+    Cookable<RabbitInstance, unknown, RabbitObserver | undefined>,
+    prefab => spawnWorldItem(inst, { itemId: prefab, count: 1 }),
+  );
+  cookable.product = GetCookProductFn;
+  cookable.SetOnCookedFn(OnCookedFn);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'timer', Timer, scheduler);
-  addComponent(inst, 'health', Health, CONFIG.health, scheduler);
+  addComponent(inst, 'health', Health, CONFIG.health, scheduler).murdersound = getmurdersound;
+  inst.incineratesound = getincineratesound;
   const lootdropper = addComponent(
     inst,
     'lootdropper',

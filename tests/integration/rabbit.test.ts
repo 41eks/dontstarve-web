@@ -23,7 +23,10 @@ import { serializeSave } from '../../src/save/serialize';
 import { ItemWorldFixture } from '../fixtures/itemWorldFixture';
 import { createPickupInventory } from '../fixtures/pickupFixture';
 import { createTestArea } from '../fixtures/tileMapFixture';
+import { testPlayer } from '../fixtures/testPlayer';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
+import { addComponent } from '../../packages/prefab/src/components';
+import { Sanity } from '../../packages/componets/src/sanity';
 
 const position = new Vector3(3, 0, -6);
 const transform: SavedTransform = { position: [3, 0, -6], rotationY: 0 };
@@ -343,6 +346,37 @@ it.each(['replay-food', 'replay-flee'])('matches the original Lua rabbit graph a
     for (const entity of targets.values()) {
       entity.remove();
     }
+    context.dispose();
+  }
+});
+
+it('cooks, murders and incinerates as a beardling for an insane doer at or below the beardling sanity', async () => {
+  const context = await setup();
+  try {
+    expect((await context.command('c_spawn("rabbit")')).ok).toBe(true);
+    const rabbit = context.rabbit();
+    const doer = testPlayer();
+    const sanity = addComponent(doer, 'sanity', Sanity, 200);
+    const { cookable, health } = rabbit.components;
+    const callbacks = () => [
+      typeof cookable.product === 'function' && cookable.product(rabbit, undefined, doer),
+      typeof health.murdersound === 'function' && health.murdersound(rabbit, doer),
+      rabbit.incineratesound?.(rabbit, doer),
+    ];
+    expect(rabbit.hasTag('cookable')).toBe(true);
+    sanity.SetPercent(CONFIG.tuning.BEARDLING_SANITY + 0.05);
+    expect(callbacks()).toEqual(['cookedsmallmeat', CONFIG.sounds.hurt, CONFIG.sounds.scream]);
+    sanity.SetPercent(CONFIG.tuning.BEARDLING_SANITY);
+    expect(callbacks()).toEqual(['cookedmonstermeat', CONFIG.beardSounds.hurt, CONFIG.beardSounds.scream]);
+    // Cook runs OnCookedFn, then SpawnPrefabs the product in the rabbit's world.
+    const play = vi.spyOn(rabbit.SoundEmitter, 'PlaySound');
+    const product = cookable.Cook(undefined, doer);
+    expect(play).toHaveBeenCalledWith(CONFIG.beardSounds.hurt);
+    expect(product).toMatchObject({ prefab: 'cookedmonstermeat' });
+    // dappereffects lowers the threshold to DAPPER_BEARDLING_SANITY.
+    doer.addTag('dappereffects');
+    expect(callbacks()).toEqual(['cookedsmallmeat', CONFIG.sounds.hurt, CONFIG.sounds.scream]);
+  } finally {
     context.dispose();
   }
 });

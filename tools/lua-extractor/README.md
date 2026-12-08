@@ -299,18 +299,20 @@ python3 packages/prefab/scripts/import-stagehand-sounds.py
 
 ## Rabbit
 
-`rabbit` records the pristine client constructor and three MasterSim scenarios: seed 42 outside winter (with the
-`attacked` event and `OnLoad`), seed 43 for the second `MakeSmallPropagator` draw, and seed 44 in winter, where
+`rabbit` records the pristine client constructor and four MasterSim scenarios: seed 42 outside winter (with the
+`attacked` event and `OnLoad`), seed 43 for the second `MakeSmallPropagator` draw, seed 44 in winter, where
 `OnEntityWake` turns the rabbit white at once, the season's end schedules `BecomeRabbit` and `OnEntitySleep` cancels
-it. `SGrabbit` and its `CommonStates.AddSleepStates` / `AddFrozenStates` clips are scanned for the `rabbit` bank. The
+it, and seed 47, where `restoredatafromtrap` with a `beardlingtime` runs `BecomeBeardling` and writes `beardsounds`.
+`SGrabbit` and its `CommonStates.AddSleepStates` / `AddFrozenStates` clips are scanned for the `rabbit` bank. The
 recorder accepts `AnimState:SetClientsideBuildOverride`, `SetClientSideInventoryImageOverride`, the `cookable` and
 `perishable` setters, `inventoryitem` `SetOnPutInInventoryFn` / `SetOnDroppedFn`, `TheNet:GetServerGameMode`, a
-component's `inst` (which `LootSetupFunction` reads) and `PushEvent` on the entities `FindEntities` returns.
+component's `inst` (which `LootSetupFunction` reads), `PushEvent` on the entities `FindEntities` returns, the timer's
+`GetTimeLeft` and the entity's `IsInLimbo`.
 
 `rabbit.schema.ts` supplies the archive, bank, the normal, winter and beardling builds, four facings, the 30-clip table
-and its `clipSeconds` (the logical AnimState's animover timing), tags, physics, the two sound tables, run speed, diet,
-`inventoryitem` fields, health, perish time, loot, burnable / freezable / propagator / hauntable settings and
-`HAUNT_PANIC_TIME_SMALL`. The schema also takes the brain's distance literals and priority period from
+and its `clipSeconds` (the logical AnimState's animover timing), tags, physics, the normal, winter and beardling sound
+tables, run speed, diet, `inventoryitem` fields, health, perish time, loot, burnable / freezable / propagator /
+hauntable settings, `HAUNT_PANIC_TIME_SMALL` and `BEARDLING_SANITY` / `DAPPER_BEARDLING_SANITY` for `IsCrazyGuy`. The schema also takes the brain's distance literals and priority period from
 `rabbitbrain.lua`, and the hunter and bait filters from the recorded native queries.
 
 The food replay places a planted carrot closer than the eligible bait. It records the original `DoAction` request,
@@ -344,7 +346,9 @@ callbacks. `--replay` reports stategraph and brain execution separately.
 | 142–144 `OnEnterLimbo` | Pending. Pausing the forced beardling timer on entry. |
 | 146–148 `OnExitLimbo` | Pending. Resuming the forced beardling timer on exit. |
 | 150–168 `OnTimerDone` | Pending. Timed return from the forced beardling form. |
-| 170–197 `BecomeBeardling` | Pending. Shadow-trap transformation and per-viewer appearance. |
+| 171–173 `BecomeBeardling` pending task | Pending. `BecomeBeardling` itself is not ported; seed 47 only records `beardsounds`. |
+| 177–178 `BecomeBeardling` dead guard | Pending. As above. |
+| 181–185 `BecomeBeardling` running timer | Pending. As above. |
 | 199–204 `OnForceNightmareState` | Pending. The `ms_forcenightmarestate` producer is missing. |
 | 207–209 `OnIsWinter` pending task | Ported. Cancel the previous season task. |
 | 224–226 `OnWake` pending task | Ported. Cancel the pending change before selecting the season build. |
@@ -352,17 +356,16 @@ callbacks. `--replay` reports stategraph and brain execution separately.
 | 241–243 `OnSleep` pending task | Ported. Cancel the pending change and unregister the season watcher. |
 | 248–254 `OnLoad` forced timer | Pending. Forced beardling save restoration. |
 | 258–263 `SetBeardlingTrapData` | Pending. Trap data for the unported forced form. |
-| 265–269 `RestoreBeardlingFromTrap` | Pending. Trap restoration of the forced form. |
 | 271–273 `CalcSanityAura` | Normal rabbit returns zero. The beardling and insane-viewer aura branches are pending. |
-| 275–277 `GetCookProductFn` | Pending. Missing `cookable` component. |
-| 279–281 `OnCookedFn` | Pending. Missing `cookable` callback. |
+| 275–277 `GetCookProductFn` | Ported. `IsCrazyGuy(chef)` reads the chef's sanity component; no cooker calls `Cook` yet. |
+| 279–281 `OnCookedFn` | Ported. Plays the beardling or own hurt sound. |
 | 285–286 `LootSetupFunction` forced form | Pending. Forced beardling loot. |
 | 287–288 `LootSetupFunction` viewer | Pending. Sanity replica and beardling loot. |
 | 297–299 `OnAttacked` transformation event | Pending. The forced-form attack signal is missing. |
 | 307–308 `OnAttacked` notification cap | Ported. Send the event to at most five nearby rabbits. |
 | 313–315 `OnDropped` | Ported. Enter `stunned` on drop. |
-| 317–319 `getmurdersound` | Pending. The health death sound callback and viewer-dependent sound are missing. |
-| 321–323 `getincineratesound` | Pending. The incineration sound callback and viewer-dependent sound are missing. |
+| 317–319 `getmurdersound` | Ported as `health.murdersound`; the incinerator plays it. The MURDER action is not ported. |
+| 321–323 `getincineratesound` | Ported as `inst.incineratesound`, which the incinerator plays before `murdersound`. |
 | 325–327 `drawimageoverride` | Pending. Inventory image override selected by the viewer's sanity state. |
 | 411–412 Quagmire mode | Outside the DST survival world used here. |
 

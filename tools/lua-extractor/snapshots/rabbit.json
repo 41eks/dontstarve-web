@@ -661,11 +661,28 @@
       "text": "local function OnTimerDone(inst, data)"
     },
     {
-      "kind": "function",
-      "name": "BecomeBeardling",
-      "startLine": 170,
-      "endLine": 197,
-      "text": "local function BecomeBeardling(inst, duration)"
+      "kind": "branch",
+      "clause": "if",
+      "within": "BecomeBeardling",
+      "startLine": 171,
+      "endLine": 173,
+      "text": "if inst.task ~= nil then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "BecomeBeardling",
+      "startLine": 177,
+      "endLine": 178,
+      "text": "if inst.components.health:IsDead() then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "BecomeBeardling",
+      "startLine": 181,
+      "endLine": 185,
+      "text": "if t ~= nil then"
     },
     {
       "kind": "function",
@@ -720,13 +737,6 @@
       "startLine": 258,
       "endLine": 263,
       "text": "local function SetBeardlingTrapData(inst)"
-    },
-    {
-      "kind": "function",
-      "name": "RestoreBeardlingFromTrap",
-      "startLine": 265,
-      "endLine": 269,
-      "text": "local function RestoreBeardlingFromTrap(inst, data)"
     },
     {
       "kind": "function",
@@ -4209,7 +4219,9 @@
           "RABBIT_RUN_SPEED",
           "RABBIT_PERISH_TIME",
           "HAUNT_COOLDOWN_MEDIUM",
-          "HAUNT_PANIC_TIME_SMALL"
+          "HAUNT_PANIC_TIME_SMALL",
+          "BEARDLING_SANITY",
+          "DAPPER_BEARDLING_SANITY"
         ],
         "findEntities": [
           {},
@@ -6063,6 +6075,8 @@
         "rabbitcorpse"
       ],
       "tuning": {
+        "BEARDLING_SANITY": 0.4,
+        "DAPPER_BEARDLING_SANITY": 0.3,
         "HAUNT_COOLDOWN_MEDIUM": 5,
         "HAUNT_PANIC_TIME_SMALL": 3,
         "RABBIT_HEALTH": 25,
@@ -9894,6 +9908,1930 @@
           "source": {
             "file": "prefabs/rabbit.lua",
             "line": 240
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "smallmeat",
+        "cookedsmallmeat",
+        "cookedmonstermeat",
+        "beardhair",
+        "monstermeat",
+        "nightmarefuel",
+        "shadow_despawn",
+        "statue_transition_2",
+        "rabbitcorpse"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-beardling",
+        "master": true,
+        "seed": 47,
+        "stategraph": true,
+        "steps": [
+          {
+            "call": [
+              "restoredatafromtrap",
+              {
+                "beardlingtime": 10
+              }
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/ds_rabbit_basic.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/rabbit_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/beard_monster.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/rabbit_winter_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "sound/rabbit.fsb",
+          "type": "SOUND"
+        },
+        {
+          "path": "beard_monster",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "rabbit",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "rabbit_winter",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 332
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 333
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 334
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddDynamicShadow",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 335
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 336
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 404
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 405
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 406
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 407
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 408
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 409
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 416
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 340
+          },
+          "target": "DynamicShadow"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFourFaced",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 341
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "rabbit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 343
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "rabbit_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 344
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 345
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animal"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 347
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "prey"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 348
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "rabbit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 349
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "smallcreature"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 350
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "canbetrapped"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 351
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "cattoy"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 352
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "catfood"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 353
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "stunnedbybomb"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 354
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "cookable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 357
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "insane",
+            "rabbit_build",
+            "beard_monster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetClientsideBuildOverride",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 359
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "insane",
+            "rabbit_winter_build",
+            "beard_monster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetClientsideBuildOverride",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 360
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "insane",
+            "rabbit.tex",
+            "beard_monster.tex"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetClientSideInventoryImageOverride",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 362
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "insane",
+            "rabbit_winter.tex",
+            "beard_monster.tex"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetClientSideInventoryImageOverride",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 363
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "show_spoilage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 969
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "small_livestock"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1020
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 367
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "locomotor"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 373
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "runspeed",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 374
+          },
+          "target": "components.locomotor"
+        },
+        {
+          "args": [
+            "drownable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 376
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SGrabbit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetStateGraph",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 378
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "brains/rabbitbrain.lua"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBrain",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 380
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "eater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 382
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            [
+              "VEGGIE"
+            ],
+            [
+              "VEGGIE"
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDiet",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 383
+          },
+          "target": "components.eater"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 385
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nobounce",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 386
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canbepickedup",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 387
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canbepickedupalive",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 388
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "rabbitdisguise"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "grabbableoverridetag",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 389
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 390
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "sanityaura"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 392
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 273,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "CalcSanityAura",
+              "parameters": [
+                "inst",
+                "observer"
+              ],
+              "startColumn": 0,
+              "startLine": 271
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "aurafn",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 393
+          },
+          "target": "components.sanityaura"
+        },
+        {
+          "args": [
+            "cookable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 395
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 277,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "GetCookProductFn",
+              "parameters": [
+                "inst",
+                "cooker",
+                "chef"
+              ],
+              "startColumn": 0,
+              "startLine": 275
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "product",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 396
+          },
+          "target": "components.cookable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 281,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "OnCookedFn",
+              "parameters": [
+                "inst",
+                "cooker",
+                "chef"
+              ],
+              "startColumn": 0,
+              "startLine": 279
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnCookedFn",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 397
+          },
+          "target": "components.cookable"
+        },
+        {
+          "args": [
+            "knownlocations"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 399
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "timer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 400
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 402
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            25
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxHealth",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 403
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 319,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "getmurdersound",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 317
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "murdersound",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 404
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 323,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "getincineratesound",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 321
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "incineratesound",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 405
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 407
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 292,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "LootSetupFunction",
+              "parameters": [
+                "lootdropper"
+              ],
+              "startColumn": 0,
+              "startLine": 283
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLootSetupFn",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 408
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            [
+              "smallmeat"
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLoot",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 92
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 414
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chest"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hiteffectsymbol",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 415
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 246
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 247
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 248
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canlight",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 249
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "character_fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0.1
+            },
+            "chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 250
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.1714136450431365
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.31254976982981
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.016396286129623
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 253
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "freezable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 329
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetShatterFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 330
+          },
+          "target": "components.freezable"
+        },
+        {
+          "args": [
+            "shatter",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddShatterFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 331
+          },
+          "target": "components.freezable"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 421
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "sleeper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 422
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "watchlight",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 423
+          },
+          "target": "components.sleeper"
+        },
+        {
+          "args": [
+            "tradable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 424
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "sounds",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 426
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "task",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 427
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "task",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 119
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "rabbit_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 123
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "rabbit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 125
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            {
+              "hurt": "dontstarve/rabbit/scream_short",
+              "scream": "dontstarve/rabbit/scream"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "sounds",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 127
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1340
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "panicable",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1341
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1342
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1356,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1343
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1343
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "attacked",
+            {
+              "endColumn": 3,
+              "endLine": 311,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "OnAttacked",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 296
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 432
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "has_nightmare_state",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 435
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ms_forcenightmarestate",
+            {
+              "endColumn": 3,
+              "endLine": 204,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "OnForceNightmareState",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 199
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 436
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "show_spoilage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 969
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "small_livestock"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1020
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 927,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "oneat",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 923
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnEatFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1030
+          },
+          "target": "components.eater"
+        },
+        {
+          "args": [
+            "show_spoilage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 969
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "perishable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 976
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2400
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 977
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "StopPerishing",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 978
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 966,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "onperish",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 929
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnPerishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 979
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 986,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 56,
+              "startLine": 981
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnPutInInventoryFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 981
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 993,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 49,
+              "startLine": 988
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnDroppedFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 988
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 327,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "drawimageoverride",
+              "parameters": [
+                "inst",
+                "canvas",
+                "viewer"
+              ],
+              "startColumn": 0,
+              "startLine": 325
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "drawimageoverride",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 440
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 263,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "SetBeardlingTrapData",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 258
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "settrapdata",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 441
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 269,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "RestoreBeardlingFromTrap",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 265
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "restoredatafromtrap",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 442
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 237,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "OnWake",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 222
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnEntityWake",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 444
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 245,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "OnSleep",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 239
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnEntitySleep",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 445
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 256,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 247
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 446
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "forcenightmare",
+            10
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "StartTimer",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 187
+          },
+          "target": "components.timer"
+        },
+        {
+          "args": [
+            "beard_monster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 189
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "beard_monster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 191
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            {
+              "hurt": "dontstarve/rabbit/beardscream_short",
+              "scream": "dontstarve/rabbit/beardscream"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "sounds",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 193
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "timerdone",
+            {
+              "endColumn": 3,
+              "endLine": 168,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "OnTimerDone",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 150
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 194
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "enterlimbo",
+            {
+              "endColumn": 3,
+              "endLine": 144,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "OnEnterLimbo",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 142
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "exitlimbo",
+            {
+              "endColumn": 3,
+              "endLine": 148,
+              "file": "prefabs/rabbit.lua",
+              "kind": "callback",
+              "name": "OnExitLimbo",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 146
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbit.lua",
+            "line": 196
           },
           "target": "inst"
         }

@@ -26,6 +26,14 @@ const sounds = {
   },
   // rabbit.lua inst.sounds and SGrabbit hop → dontstarve.fev sounddefs 20, 173, 531, 532 and 32 → rabbit.fsb.
   'dontstarve/rabbit/scream': { bank: 'rabbit', streams: [5, 6, 7, 8], loop: false, volume: 0.1412537544965744 },
+  // rabbit.lua beardsounds → sounddefs 1899 and 1900, the same rabbit.fsb waveforms as scream and scream_short.
+  'dontstarve/rabbit/beardscream': { bank: 'rabbit', streams: [5, 6, 7, 8], loop: false, volume: 0.1412537544965744 },
+  'dontstarve/rabbit/beardscream_short': {
+    bank: 'rabbit',
+    streams: [9, 10, 11, 12],
+    loop: false,
+    volume: 0.1412537544965744,
+  },
   'dontstarve/rabbit/scream_short': {
     bank: 'rabbit',
     streams: [9, 10, 11, 12],

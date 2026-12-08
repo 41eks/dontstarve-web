@@ -46,9 +46,9 @@ EVENTS_BY_PREFAB = {
     ),),
     # SGwilson.lua's hop states: hop_loop's jump and hop_land_sound.
     'boathop': (('turnoftides', ('common/together/boat/jump', 'common/together/boat/jump_on')),),
-    # rabbit.lua rabbitsounds / wintersounds (played by SGrabbit run, death and hit) and SGrabbit hop.
+    # rabbit.lua rabbitsounds / wintersounds / beardsounds (played by SGrabbit run, death and hit) and SGrabbit hop.
     'rabbit': (('dontstarve', tuple(f'rabbit/{event}' for event in (
-        'scream', 'scream_short', 'winterscream', 'winterscream_short', 'hop'))),),
+        'scream', 'scream_short', 'winterscream', 'winterscream_short', 'beardscream', 'beardscream_short', 'hop'))),),
     # magicprototyper.lua onactivate's run loop and doonact's ding.
     'magicprototyper': (('dontstarve', tuple(f'common/researchmachine_lvl{level}_{event}'
                                              for level in (3, 4) for event in ('run', 'ding'))),),

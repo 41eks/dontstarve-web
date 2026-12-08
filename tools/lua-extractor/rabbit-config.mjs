@@ -18,6 +18,8 @@ import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
 const instance = 'RabbitInstance';
 const lootdropper = "RabbitInstance['components']['lootdropper']";
+/** IsCrazyGuy's guy: a chef, murderer or incinerating doer, which may be absent. */
+const crazyGuy = 'RabbitObserver | undefined';
 const master = (name, seed, options = {}) => ({ name, master: true, seed, stategraph: true, ...options });
 const profile = {
   file: 'prefabs/rabbit.lua',
@@ -41,6 +43,8 @@ const profile = {
         'RABBIT_PERISH_TIME',
         'HAUNT_COOLDOWN_MEDIUM',
         'HAUNT_PANIC_TIME_SMALL',
+        'BEARDLING_SANITY',
+        'DAPPER_BEARDLING_SANITY',
       ],
       // OnAttacked sends the rabbits around it home; OnLoad without the forcenightmare timer leaves it a rabbit.
       findEntities: [{}, {}],
@@ -59,6 +63,8 @@ const profile = {
         { call: ['OnEntitySleep'] },
       ],
     }),
+    // A trap's beardlingtime makes restoredatafromtrap run BecomeBeardling, which writes beardsounds.
+    master('master-beardling', 47, { steps: [{ call: ['restoredatafromtrap', { beardlingtime: 10 }] }] }),
     master('replay-food', 45, {
       declarations: true,
       state: { isday: true },
@@ -95,6 +101,7 @@ const profile = {
   ],
   typeImports: [
     [instance, '../rabbit'],
+    ['RabbitObserver', '../rabbit'],
     ['EntityEventData', '../../../componets/src/entityEvents'],
   ],
 };
@@ -109,7 +116,7 @@ function seasonBuild(recording, build) {
 }
 
 function config(snapshot) {
-  const [client, master, seed, winter, food] = snapshot.recordings;
+  const [client, master, seed, winter, beardling, food] = snapshot.recordings;
   const brain = snapshot.declarations.brains;
   const distances = snapshot.declarations.brainConstants;
   const root = brain.modules.find(module => module.file === 'brains/rabbitbrain.lua').trees[0].root;
@@ -156,6 +163,11 @@ function config(snapshot) {
   if (sounds.length !== 2 || sounds[0]?.kind !== 'nil' || winterSounds.length !== 4) {
     throw new Error(`Unexpected rabbit sound assignments ${JSON.stringify([sounds, winterSounds])}`);
   }
+  // BecomeBeardling's inst.sounds = beardsounds, after the construction's nil and BecomeRabbit.
+  const beardSounds = ops(beardling, 'inst', 'sounds', { kind: 'write' }).map(op => op.args[0]);
+  if (beardSounds.length !== 3) {
+    throw new Error(`Unexpected beardling sound assignments ${JSON.stringify(beardSounds)}`);
+  }
   const [pickedUp, pickedUpAlive, override, nobounce] = [
     'canbepickedup',
     'canbepickedupalive',
@@ -185,6 +197,7 @@ function config(snapshot) {
     components: firstArgs(ops(master, 'inst', 'AddComponent')),
     sounds: sounds[1],
     winterSounds: winterSounds[2],
+    beardSounds: beardSounds[2],
     runspeed: written(master, 'components.locomotor', 'runspeed'),
     brain: {
       period,
@@ -220,7 +233,12 @@ function config(snapshot) {
     },
     // MakeHauntablePanic without a panictime panics for HAUNT_PANIC_TIME_SMALL.
     hauntPanicTime: tuning.HAUNT_PANIC_TIME_SMALL,
-    tuning: { RABBIT_PERISH_TIME: tuning.RABBIT_PERISH_TIME, RABBIT_RUN_SPEED: tuning.RABBIT_RUN_SPEED },
+    tuning: {
+      RABBIT_PERISH_TIME: tuning.RABBIT_PERISH_TIME,
+      RABBIT_RUN_SPEED: tuning.RABBIT_RUN_SPEED,
+      BEARDLING_SANITY: tuning.BEARDLING_SANITY,
+      DAPPER_BEARDLING_SANITY: tuning.DAPPER_BEARDLING_SANITY,
+    },
   };
 }
 
@@ -240,6 +258,11 @@ function signatures(snapshot) {
       OnAttacked: { parameters: [instance, "EntityEventData['attacked']"], returnType: 'void' },
       OnDropped: { parameters: [instance], returnType: 'void' },
       CalcSanityAura: { parameters: [instance, 'unknown'], returnType: 'number' },
+      IsCrazyGuy: { parameters: [crazyGuy], returnType: 'boolean' },
+      GetCookProductFn: { parameters: [instance, 'unknown', crazyGuy], returnType: 'string' },
+      OnCookedFn: { parameters: [instance, 'unknown', crazyGuy], returnType: 'void' },
+      getmurdersound: { parameters: [instance, crazyGuy], returnType: 'string' },
+      getincineratesound: { parameters: [instance, crazyGuy], returnType: 'string' },
       fn: { parameters: [], returnType: instance },
     },
     registrations: [

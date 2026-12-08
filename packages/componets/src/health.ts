@@ -148,10 +148,15 @@ export class Health {
     this.ForceUpdateHUD(true);
   }
 
-  /** Lua sets the field directly, without clamping, events or ondelta. */
   /** health.causeofdeath: the afflicter of the hit that first took health to zero. Not saved, as in Lua. */
   causeofdeath?: HealthAfflicter;
+  /**
+   * health.murdersound: what the MURDER action and the incinerator play for this creature, or a function of
+   * (inst, doer) that returns it.
+   */
+  murdersound?: string | LuaFn<[inst: HealthInst, doer: unknown], string>;
 
+  /** Lua sets the field directly, without clamping, events or ondelta. */
   SetCurrentHealth(amount: number): void {
     this.currentState.set(finite(amount, 'health'));
   }

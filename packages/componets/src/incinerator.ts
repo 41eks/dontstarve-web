@@ -1,15 +1,32 @@
 import type { LuaFn } from './luaFn';
 
+/** A sound path, or a function of (item, doer) that returns one, as FunctionOrValue reads it. */
+type ItemSound = string | LuaFn<[item: IncineratorItem, doer: unknown], string>;
+
 /** An item in the incinerator's container, as ShouldIncinerateItem and OnPreDestroyItemCallbackFn read it. */
 export interface IncineratorItem {
   readonly prefab: string;
   hasTag(tag: string): boolean;
-  readonly components: { readonly container?: { IsEmpty(): boolean } };
+  /** item.incineratesound. */
+  readonly incineratesound?: ItemSound;
+  readonly components: {
+    readonly container?: { IsEmpty(): boolean };
+    readonly health?: { readonly murdersound?: ItemSound };
+    readonly murderable?: { readonly murdersound?: ItemSound };
+    readonly stackable?: { StackSize(): number };
+    readonly combat?: object;
+  };
   PushEvent?(name: string, data?: unknown): void;
 }
 
-/** The entity with the incinerator: its container destroys the contents. */
+/** The incinerating doer, which hears what it murdered. */
+export interface IncineratorDoer {
+  PushEvent?(name: string, data?: unknown): void;
+}
+
+/** The entity with the incinerator: its container destroys the contents, and its emitter plays their death sounds. */
 export interface IncineratorInst<Item extends IncineratorItem = IncineratorItem> {
+  readonly SoundEmitter?: { PlaySound(path: string): void };
   readonly components: {
     readonly container?: {
       DestroyContentsConditionally(
@@ -22,16 +39,13 @@ export interface IncineratorInst<Item extends IncineratorItem = IncineratorItem>
 
 export type ShouldIncinerateItemFn<Inst, Item> = LuaFn<[inst: Inst, item: Item], boolean>;
 
-/**
- * incinerator.lua. OnPreDestroyItemCallbackFn's incineratesound / murdersound and the doer's murdered / killed events are
- * not ported: no item that can go in a container has a health or murderable component here.
- */
+/** incinerator.lua. */
 export class Incinerator<Inst extends IncineratorInst<Item>, Item extends IncineratorItem = IncineratorItem> {
   readonly inst: Inst;
   onincineratefn?: LuaFn<[inst: Inst], void>;
   shouldincinerateitemfn?: ShouldIncinerateItemFn<Inst, Item>;
   /** Set only while Incinerate runs, as OnPreDestroyItemCallbackFn reads it. */
-  incinerate_doer?: object;
+  incinerate_doer?: IncineratorDoer;
 
   constructor(inst: Inst) {
     this.inst = inst;
@@ -44,12 +58,28 @@ export class Incinerator<Inst extends IncineratorInst<Item>, Item extends Incine
     this.shouldincinerateitemfn = fn;
   }
 
-  /** Incinerator.OnPreDestroyItemCallbackFn: the item hears it is incinerated, and by whom. */
+  /**
+   * Incinerator.OnPreDestroyItemCallbackFn: the incinerator plays the item's incinerate or murder sound, the item hears
+   * it is incinerated, and a doer hears it murdered a living item (and killed one with combat).
+   */
   private OnPreDestroyItemCallbackFn(item: Item): void {
-    item.PushEvent?.('onincinerated', { incinerator: this.inst, doer: this.incinerate_doer });
+    const doer = this.incinerate_doer;
+    const { health, murderable, stackable, combat } = item.components;
+    const sound = item.incineratesound ?? health?.murdersound ?? murderable?.murdersound;
+    if (sound !== undefined) {
+      this.inst.SoundEmitter!.PlaySound(typeof sound === 'string' ? sound : sound(item, doer));
+    }
+    item.PushEvent?.('onincinerated', { incinerator: this.inst, doer });
+    if (doer && (health || murderable)) {
+      const stackmult = stackable?.StackSize() ?? 1;
+      doer.PushEvent?.('murdered', { victim: item, stackmult, incinerated: true });
+      if (combat) {
+        doer.PushEvent?.('killed', { victim: item, stackmult, incinerated: true });
+      }
+    }
   }
 
-  Incinerate(doer?: object): boolean {
+  Incinerate(doer?: IncineratorDoer): boolean {
     const container = this.inst.components.container;
     if (!container) {
       return false;

@@ -316,7 +316,7 @@ local function create_entity()
         return task_handle(entity)
     end
     methods.IsValid = function() return true end
-    methods.IsAsleep = function() return scenario.asleep == true end
+    methods.IsAsleep = function() return scenario.asleep == true end; methods.IsInLimbo = function() return false end
     methods.GetPosition = function() return vector3(table.unpack(position)) end
     methods.GetCurrentPlatform = function() return nil end
     methods.RemoveComponent = function(_, name)
@@ -366,10 +366,10 @@ local function create_entity()
             end
         elseif name == "timer" then
             local timers = {}
-            component_calls.TimerExists = function(_, timer) return timers[timer] == true end
+            component_calls.TimerExists = function(_, timer) return timers[timer] ~= nil end; component_calls.GetTimeLeft = function(_, timer) return timers[timer] end
             component_calls.StartTimer = function(_, timer, seconds)
                 record(entity, target, "call", "StartTimer", timer, seconds)
-                timers[timer] = true
+                timers[timer] = seconds
             end
             component_calls.StopTimer = function(_, timer)
                 record(entity, target, "call", "StopTimer", timer)
