@@ -44,12 +44,20 @@
       "sha256": "265b256ee71b9fbb387fff33a220934b8b54168e659943f55c8c944776957e43"
     },
     {
+      "path": "bufferedaction.lua",
+      "sha256": "65d2e8b96bc99bd2df05068945e18031fa6bd0cb87d83e11c0d3b7d165431f4b"
+    },
+    {
       "path": "class.lua",
       "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
     },
     {
       "path": "clothing.lua",
       "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "componentactions.lua",
+      "sha256": "0e6b5ac4cb0ac62642027901910ca64d6ccabb6b7da0c1e7601b64b4bad1a776"
     },
     {
       "path": "constants.lua",
@@ -66,6 +74,18 @@
     {
       "path": "entitlementlookups.lua",
       "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "entityreplica.lua",
+      "sha256": "109dccc3f0754d68834f32bbada02b510f3a9c906a9a24bc68c9e47a50407750"
+    },
+    {
+      "path": "entityscript.lua",
+      "sha256": "5884ee088475e9b89b82ae6dc33a747481aa38d9b052388fc58c9ac7d24851d7"
+    },
+    {
+      "path": "entityscriptproxy.lua",
+      "sha256": "8380a1269a211dbe3bbef044a79850cf4e7a4a54b58c85792b983a0ddd47bcdd"
     },
     {
       "path": "idleanimations_items.lua",
@@ -134,6 +154,10 @@
     {
       "path": "vector3.lua",
       "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    },
+    {
+      "path": "vecutil.lua",
+      "sha256": "b6ef8870069f115042a3f091569719f6863da3f343aac61798eaddd2c762e048"
     }
   ],
   "localFunctions": [
@@ -2469,6 +2493,27 @@
         "master": true,
         "seed": 42,
         "skins": true,
+        "replay": {
+          "startTick": 90,
+          "inLight": true,
+          "steps": [
+            {
+              "advance": 2
+            },
+            {
+              "event": "worked"
+            },
+            {
+              "advance": 6
+            },
+            {
+              "animationDone": "animover"
+            },
+            {
+              "advance": 2
+            }
+          ]
+        },
         "tuning": [
           "SEG_TIME",
           "LUNARHAIL_BUILDUP_DECAY_TICK_TIME",
@@ -3819,6 +3864,1296 @@
         "LUNARHAIL_BUILDUP_DECAY_RATE": 0.0020833333333333333,
         "LUNARHAIL_BUILDUP_DECAY_TICK_TIME": 4.5,
         "SEG_TIME": 30
+      },
+      "replay": {
+        "coverage": [
+          {
+            "enteredFunctions": [
+              3
+            ],
+            "executedLines": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "file": "behaviours/findclosest.lua"
+          },
+          {
+            "enteredFunctions": [
+              1
+            ],
+            "executedLines": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "file": "behaviours/panic.lua"
+          },
+          {
+            "enteredFunctions": [
+              2,
+              10
+            ],
+            "executedLines": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              12,
+              13,
+              14,
+              15,
+              21,
+              22,
+              24,
+              28,
+              31
+            ],
+            "file": "behaviours/standstill.lua"
+          },
+          {
+            "enteredFunctions": [
+              12,
+              20,
+              37,
+              54,
+              97,
+              101,
+              117,
+              152,
+              161,
+              171,
+              202,
+              207,
+              533,
+              541,
+              582,
+              644,
+              649,
+              661,
+              771
+            ],
+            "executedLines": [
+              13,
+              14,
+              15,
+              22,
+              23,
+              24,
+              26,
+              27,
+              38,
+              42,
+              55,
+              56,
+              57,
+              58,
+              59,
+              62,
+              63,
+              65,
+              66,
+              67,
+              68,
+              70,
+              98,
+              99,
+              103,
+              104,
+              105,
+              106,
+              109,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              128,
+              131,
+              133,
+              134,
+              137,
+              153,
+              154,
+              155,
+              156,
+              157,
+              159,
+              162,
+              164,
+              165,
+              166,
+              167,
+              169,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              180,
+              203,
+              204,
+              205,
+              208,
+              211,
+              213,
+              534,
+              535,
+              536,
+              537,
+              539,
+              542,
+              544,
+              549,
+              550,
+              551,
+              552,
+              557,
+              584,
+              585,
+              586,
+              589,
+              591,
+              592,
+              596,
+              597,
+              598,
+              600,
+              601,
+              603,
+              606,
+              607,
+              608,
+              609,
+              612,
+              613,
+              614,
+              615,
+              620,
+              621,
+              638,
+              645,
+              646,
+              650,
+              651,
+              659,
+              662,
+              663,
+              664,
+              666,
+              667,
+              670,
+              671,
+              672,
+              673,
+              674,
+              772,
+              774,
+              776
+            ],
+            "file": "behaviourtree.lua"
+          },
+          {
+            "enteredFunctions": [
+              39,
+              68,
+              100,
+              106,
+              159,
+              190,
+              206,
+              228,
+              261
+            ],
+            "executedLines": [
+              41,
+              43,
+              44,
+              45,
+              48,
+              50,
+              51,
+              54,
+              69,
+              70,
+              72,
+              74,
+              75,
+              77,
+              78,
+              79,
+              83,
+              86,
+              102,
+              103,
+              104,
+              123,
+              124,
+              135,
+              136,
+              137,
+              138,
+              139,
+              141,
+              142,
+              143,
+              144,
+              146,
+              147,
+              148,
+              149,
+              150,
+              157,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166,
+              167,
+              168,
+              191,
+              192,
+              207,
+              209,
+              210,
+              212,
+              213,
+              214,
+              216,
+              221,
+              226,
+              229,
+              233,
+              234,
+              236,
+              262,
+              264,
+              267
+            ],
+            "file": "brain.lua"
+          },
+          {
+            "enteredFunctions": [
+              86,
+              92,
+              93
+            ],
+            "executedLines": [
+              87,
+              88,
+              93
+            ],
+            "file": "brains/braincommon.lua"
+          },
+          {
+            "enteredFunctions": [
+              7,
+              21,
+              25
+            ],
+            "executedLines": [
+              8,
+              9,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              30,
+              31
+            ],
+            "file": "brains/stagehandbrain.lua"
+          },
+          {
+            "enteredFunctions": [
+              62,
+              338,
+              1103,
+              1148,
+              1286
+            ],
+            "executedLines": [
+              63,
+              64,
+              65,
+              66,
+              69,
+              71,
+              72,
+              340,
+              1104,
+              1106,
+              1107,
+              1110,
+              1111,
+              1112,
+              1113,
+              1114,
+              1117,
+              1149,
+              1152,
+              1153,
+              1154,
+              1155,
+              1156,
+              1157,
+              1158,
+              1161,
+              1287,
+              1288,
+              1289,
+              1304,
+              1305,
+              1307,
+              1308,
+              1312,
+              1313,
+              1315
+            ],
+            "file": "entityscript.lua"
+          },
+          {
+            "enteredFunctions": [
+              29,
+              41
+            ],
+            "executedLines": [
+              31,
+              42,
+              49,
+              59
+            ],
+            "file": "prefabs/stagehand.lua"
+          },
+          {
+            "enteredFunctions": [
+              13,
+              27,
+              39,
+              47,
+              59,
+              105,
+              109,
+              148,
+              264,
+              332,
+              392,
+              401,
+              463,
+              473,
+              490,
+              529,
+              616,
+              646,
+              718
+            ],
+            "executedLines": [
+              14,
+              15,
+              16,
+              19,
+              21,
+              22,
+              25,
+              28,
+              29,
+              31,
+              40,
+              41,
+              42,
+              48,
+              49,
+              51,
+              60,
+              61,
+              62,
+              64,
+              65,
+              67,
+              68,
+              69,
+              71,
+              73,
+              106,
+              107,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              118,
+              119,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              128,
+              129,
+              130,
+              132,
+              133,
+              134,
+              139,
+              142,
+              143,
+              145,
+              146,
+              149,
+              150,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157,
+              265,
+              266,
+              267,
+              268,
+              271,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              393,
+              396,
+              398,
+              399,
+              402,
+              464,
+              465,
+              466,
+              467,
+              468,
+              471,
+              474,
+              476,
+              477,
+              478,
+              479,
+              480,
+              484,
+              487,
+              488,
+              491,
+              492,
+              494,
+              530,
+              532,
+              538,
+              550,
+              551,
+              552,
+              553,
+              554,
+              555,
+              556,
+              558,
+              559,
+              560,
+              561,
+              563,
+              565,
+              569,
+              570,
+              579,
+              580,
+              581,
+              582,
+              584,
+              585,
+              590,
+              591,
+              594,
+              596,
+              597,
+              598,
+              599,
+              600,
+              617,
+              647,
+              651,
+              652,
+              655,
+              668,
+              670,
+              671,
+              672,
+              673,
+              676,
+              677,
+              678,
+              681,
+              687,
+              690,
+              719,
+              720,
+              721,
+              723,
+              725,
+              727,
+              728,
+              729,
+              733,
+              737,
+              739,
+              740,
+              742
+            ],
+            "file": "stategraph.lua"
+          },
+          {
+            "enteredFunctions": [
+              3,
+              25,
+              54,
+              83,
+              110,
+              205,
+              213,
+              218,
+              227
+            ],
+            "executedLines": [
+              4,
+              5,
+              8,
+              9,
+              13,
+              14,
+              15,
+              17,
+              18,
+              26,
+              27,
+              28,
+              29,
+              30,
+              32,
+              39,
+              55,
+              56,
+              57,
+              58,
+              84,
+              86,
+              87,
+              94,
+              111,
+              116,
+              118,
+              125,
+              133,
+              135,
+              206,
+              207,
+              208,
+              209,
+              214,
+              217,
+              219,
+              220,
+              222,
+              228,
+              229,
+              231
+            ],
+            "file": "stategraphs/SGstagehand.lua"
+          }
+        ],
+        "endTick": 10,
+        "operations": [
+          {
+            "args": [
+              {
+                "tags": []
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "initialstate",
+            "source": {
+              "file": "entityscript.lua",
+              "line": 1157
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "initialstate",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 54
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [
+              "blocker"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "HasTag",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 49
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [
+              {
+                "from": "initialstate",
+                "tags": [
+                  "hiding",
+                  "idle"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "idle_hiding",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 57
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "idle_hiding",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 110
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "Stop",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 116
+            },
+            "target": "Physics",
+            "tick": 0
+          },
+          {
+            "args": [
+              "idle_loop_01"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 133
+            },
+            "target": "AnimState",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "entity": 1,
+            "kind": "write",
+            "name": "_braindisabled",
+            "source": {
+              "file": "entityscript.lua",
+              "line": 1106
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "READY",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.1.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "PanicTrigger",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "READY",
+                "path": "1.3"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "StandStill",
+            "source": {
+              "file": "behaviours/standstill.lua",
+              "line": 10
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "Stop",
+            "source": {
+              "file": "behaviours/standstill.lua",
+              "line": 15
+            },
+            "target": "components.locomotor",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "locomote",
+            "source": {
+              "file": "replay.lua",
+              "line": 230
+            },
+            "target": "inst",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "Stop",
+            "source": {
+              "file": "behaviours/standstill.lua",
+              "line": 24
+            },
+            "target": "components.locomotor",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "locomote",
+            "source": {
+              "file": "replay.lua",
+              "line": 230
+            },
+            "target": "inst",
+            "tick": 1
+          },
+          {
+            "args": [
+              "stagehand"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 25
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
+            "args": [
+              "stagehand"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 25
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "worked",
+            "source": {
+              "file": "replay.lua",
+              "line": 291
+            },
+            "target": "inst",
+            "tick": 2
+          },
+          {
+            "args": [
+              "stagehand"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "worked",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 3
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [
+              {
+                "from": "idle_hiding",
+                "tags": [
+                  "busy"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "hit",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 15
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "hit",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 205
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "Stop",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 206
+            },
+            "target": "Physics",
+            "tick": 3
+          },
+          {
+            "args": [
+              "hit"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 207
+            },
+            "target": "AnimState",
+            "tick": 3
+          },
+          {
+            "args": [
+              "dontstarve/creatures/together/stagehand/hit"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 208
+            },
+            "target": "SoundEmitter",
+            "tick": 3
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 3
+          },
+          {
+            "args": [
+              {
+                "frame": 0,
+                "seconds": 0
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "hit",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 213
+            },
+            "target": "sg",
+            "tick": 4
+          },
+          {
+            "args": [
+              {
+                "frame": 3,
+                "seconds": 0.1
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "hit",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 218
+            },
+            "target": "sg",
+            "tick": 7
+          },
+          {
+            "args": [
+              "dontstarve/creatures/together/stagehand/hit"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 220
+            },
+            "target": "SoundEmitter",
+            "tick": 7
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "animover",
+            "source": {
+              "file": "replay.lua",
+              "line": 294
+            },
+            "target": "inst",
+            "tick": 8
+          },
+          {
+            "args": [
+              "hit"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animover",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 227
+            },
+            "target": "sg",
+            "tick": 9
+          },
+          {
+            "args": [
+              {
+                "from": "hit",
+                "tags": [
+                  "canrotate",
+                  "idle"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 229
+            },
+            "target": "sg",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 83
+            },
+            "target": "sg",
+            "tick": 9
+          },
+          {
+            "args": [
+              {
+                "from": "idle",
+                "tags": [
+                  "hiding",
+                  "idle"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "idle_hiding",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 87
+            },
+            "target": "sg",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "idle_hiding",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 110
+            },
+            "target": "sg",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "Stop",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 116
+            },
+            "target": "Physics",
+            "tick": 9
+          },
+          {
+            "args": [
+              "idle_loop_01"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 133
+            },
+            "target": "AnimState",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 9
+          }
+        ],
+        "secondsPerTick": 0.03333333333333333,
+        "loadedFiles": [
+          "beefalo_clothing.lua",
+          "behaviours/avoidelectricfence.lua",
+          "behaviours/findclosest.lua",
+          "behaviours/panic.lua",
+          "behaviours/standstill.lua",
+          "behaviours/wander.lua",
+          "behaviourtree.lua",
+          "brain.lua",
+          "brains/braincommon.lua",
+          "brains/stagehandbrain.lua",
+          "bufferedaction.lua",
+          "class.lua",
+          "clothing.lua",
+          "componentactions.lua",
+          "constants.lua",
+          "easing.lua",
+          "emote_items.lua",
+          "entitlementlookups.lua",
+          "entityreplica.lua",
+          "entityscript.lua",
+          "entityscriptproxy.lua",
+          "idleanimations_items.lua",
+          "item_blacklist.lua",
+          "misc_items.lua",
+          "prefabs/fertilizer_nutrient_defs.lua",
+          "prefabs/skinprefabs.lua",
+          "prefabs/stagehand.lua",
+          "prefabs/waxed_plant_common.lua",
+          "prefabskin.lua",
+          "prefabskins.lua",
+          "standardcomponents.lua",
+          "stategraph.lua",
+          "stategraphs/SGstagehand.lua",
+          "stategraphs/commonstates.lua",
+          "techtree.lua",
+          "tuning.lua",
+          "util.lua",
+          "vector3.lua",
+          "vecutil.lua"
+        ]
       }
     },
     {
@@ -4899,7 +6234,53 @@
             "ChangePhysics",
             true
           ]
-        ]
+        ],
+        "replay": {
+          "startTick": 90,
+          "entities": [
+            {
+              "id": "torch",
+              "position": [
+                5,
+                0,
+                0
+              ],
+              "tags": [
+                "fire"
+              ]
+            },
+            {
+              "id": "campfire",
+              "position": [
+                10,
+                0,
+                0
+              ],
+              "tags": [
+                "fire",
+                "campfire"
+              ],
+              "lightRadius": 4
+            }
+          ],
+          "steps": [
+            {
+              "advance": 25
+            },
+            {
+              "animationDone": "animover"
+            },
+            {
+              "advance": 9
+            },
+            {
+              "animationDone": "animover"
+            },
+            {
+              "advance": 3
+            }
+          ]
+        }
       },
       "assets": [
         {
@@ -6016,7 +7397,5116 @@
       "prefabDependencies": [
         "campfirefire",
         "endtable_blueprint"
-      ]
+      ],
+      "replay": {
+        "coverage": [
+          {
+            "enteredFunctions": [
+              3,
+              19,
+              81
+            ],
+            "executedLines": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              20,
+              21,
+              22,
+              25,
+              26,
+              29,
+              32,
+              33,
+              34,
+              38,
+              42,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              59,
+              62,
+              67,
+              70,
+              71,
+              75,
+              79,
+              82,
+              83,
+              84,
+              86,
+              87
+            ],
+            "file": "behaviours/findclosest.lua"
+          },
+          {
+            "enteredFunctions": [
+              1
+            ],
+            "executedLines": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "file": "behaviours/panic.lua"
+          },
+          {
+            "enteredFunctions": [
+              2
+            ],
+            "executedLines": [
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "file": "behaviours/standstill.lua"
+          },
+          {
+            "enteredFunctions": [
+              12,
+              20,
+              37,
+              54,
+              101,
+              117,
+              152,
+              161,
+              171,
+              202,
+              207,
+              533,
+              541,
+              582,
+              644,
+              649,
+              661,
+              771
+            ],
+            "executedLines": [
+              13,
+              14,
+              15,
+              22,
+              23,
+              24,
+              26,
+              27,
+              38,
+              42,
+              55,
+              56,
+              57,
+              58,
+              59,
+              62,
+              63,
+              65,
+              66,
+              67,
+              68,
+              70,
+              103,
+              104,
+              111,
+              114,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              128,
+              131,
+              133,
+              134,
+              137,
+              153,
+              154,
+              155,
+              156,
+              157,
+              159,
+              162,
+              163,
+              164,
+              165,
+              166,
+              167,
+              169,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              180,
+              203,
+              204,
+              205,
+              208,
+              209,
+              211,
+              213,
+              534,
+              535,
+              536,
+              537,
+              539,
+              542,
+              544,
+              549,
+              550,
+              551,
+              552,
+              557,
+              584,
+              585,
+              586,
+              589,
+              591,
+              592,
+              596,
+              597,
+              598,
+              600,
+              601,
+              603,
+              606,
+              607,
+              608,
+              609,
+              612,
+              613,
+              614,
+              615,
+              618,
+              620,
+              621,
+              626,
+              627,
+              628,
+              629,
+              630,
+              631,
+              638,
+              645,
+              646,
+              650,
+              651,
+              652,
+              653,
+              654,
+              655,
+              657,
+              659,
+              662,
+              663,
+              664,
+              666,
+              667,
+              670,
+              671,
+              672,
+              673,
+              674,
+              678,
+              679,
+              681,
+              683,
+              685,
+              688,
+              690,
+              772,
+              774,
+              776
+            ],
+            "file": "behaviourtree.lua"
+          },
+          {
+            "enteredFunctions": [
+              100,
+              106,
+              159,
+              190,
+              206,
+              228,
+              261
+            ],
+            "executedLines": [
+              102,
+              103,
+              104,
+              123,
+              124,
+              135,
+              136,
+              137,
+              138,
+              139,
+              141,
+              142,
+              143,
+              144,
+              146,
+              147,
+              148,
+              149,
+              157,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166,
+              167,
+              168,
+              191,
+              192,
+              207,
+              209,
+              210,
+              212,
+              213,
+              214,
+              216,
+              221,
+              226,
+              229,
+              233,
+              234,
+              236,
+              262,
+              264,
+              267
+            ],
+            "file": "brain.lua"
+          },
+          {
+            "enteredFunctions": [
+              86,
+              92,
+              93
+            ],
+            "executedLines": [
+              87,
+              88,
+              93
+            ],
+            "file": "brains/braincommon.lua"
+          },
+          {
+            "enteredFunctions": [
+              7,
+              11,
+              21,
+              25
+            ],
+            "executedLines": [
+              8,
+              9,
+              12,
+              15,
+              16,
+              17,
+              18,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              30,
+              31
+            ],
+            "file": "brains/stagehandbrain.lua"
+          },
+          {
+            "enteredFunctions": [
+              62,
+              338,
+              1103,
+              1148,
+              1286,
+              1375
+            ],
+            "executedLines": [
+              63,
+              64,
+              65,
+              66,
+              69,
+              71,
+              72,
+              340,
+              1104,
+              1106,
+              1107,
+              1110,
+              1111,
+              1112,
+              1113,
+              1114,
+              1117,
+              1149,
+              1152,
+              1153,
+              1154,
+              1155,
+              1156,
+              1157,
+              1158,
+              1161,
+              1287,
+              1288,
+              1289,
+              1304,
+              1305,
+              1307,
+              1308,
+              1312,
+              1313,
+              1315,
+              1376,
+              1379,
+              1380,
+              1381,
+              1382,
+              1383,
+              1384
+            ],
+            "file": "entityscript.lua"
+          },
+          {
+            "enteredFunctions": [
+              29,
+              41
+            ],
+            "executedLines": [
+              31,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              59
+            ],
+            "file": "prefabs/stagehand.lua"
+          },
+          {
+            "enteredFunctions": [
+              13,
+              27,
+              33,
+              39,
+              47,
+              59,
+              105,
+              109,
+              148,
+              264,
+              332,
+              392,
+              401,
+              463,
+              473,
+              490,
+              529,
+              616,
+              641,
+              646,
+              718
+            ],
+            "executedLines": [
+              14,
+              15,
+              16,
+              19,
+              21,
+              22,
+              25,
+              28,
+              29,
+              31,
+              34,
+              35,
+              37,
+              40,
+              41,
+              42,
+              48,
+              49,
+              51,
+              60,
+              61,
+              62,
+              64,
+              65,
+              67,
+              68,
+              69,
+              71,
+              73,
+              106,
+              107,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              118,
+              119,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              128,
+              129,
+              130,
+              132,
+              133,
+              134,
+              139,
+              142,
+              143,
+              145,
+              146,
+              149,
+              150,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157,
+              265,
+              266,
+              267,
+              268,
+              271,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              393,
+              396,
+              398,
+              399,
+              402,
+              464,
+              465,
+              466,
+              467,
+              468,
+              471,
+              474,
+              476,
+              477,
+              478,
+              479,
+              480,
+              484,
+              487,
+              488,
+              491,
+              492,
+              494,
+              530,
+              532,
+              538,
+              550,
+              551,
+              552,
+              553,
+              554,
+              555,
+              556,
+              558,
+              559,
+              560,
+              561,
+              563,
+              565,
+              569,
+              570,
+              579,
+              580,
+              581,
+              582,
+              584,
+              585,
+              590,
+              591,
+              594,
+              596,
+              597,
+              598,
+              599,
+              600,
+              617,
+              642,
+              643,
+              644,
+              647,
+              651,
+              652,
+              655,
+              656,
+              657,
+              668,
+              670,
+              671,
+              672,
+              673,
+              676,
+              677,
+              678,
+              681,
+              687,
+              690,
+              719,
+              720,
+              721,
+              723,
+              725,
+              727,
+              728,
+              729,
+              733,
+              737,
+              739,
+              740,
+              742
+            ],
+            "file": "stategraph.lua"
+          },
+          {
+            "enteredFunctions": [
+              25,
+              54,
+              110,
+              176,
+              183,
+              184,
+              185,
+              186,
+              191,
+              325,
+              330
+            ],
+            "executedLines": [
+              26,
+              27,
+              28,
+              29,
+              30,
+              32,
+              33,
+              34,
+              39,
+              55,
+              56,
+              57,
+              58,
+              111,
+              116,
+              118,
+              125,
+              126,
+              127,
+              128,
+              129,
+              131,
+              135,
+              177,
+              178,
+              179,
+              183,
+              184,
+              185,
+              186,
+              192,
+              193,
+              194,
+              195,
+              197,
+              325,
+              330
+            ],
+            "file": "stategraphs/SGstagehand.lua"
+          },
+          {
+            "enteredFunctions": [
+              560,
+              667,
+              682,
+              710
+            ],
+            "executedLines": [
+              561,
+              562,
+              563,
+              668,
+              669,
+              671,
+              683,
+              686,
+              689,
+              691,
+              692,
+              711,
+              714,
+              719,
+              720,
+              721
+            ],
+            "file": "stategraphs/commonstates.lua"
+          }
+        ],
+        "endTick": 37,
+        "operations": [
+          {
+            "args": [
+              {
+                "tags": []
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "initialstate",
+            "source": {
+              "file": "entityscript.lua",
+              "line": 1157
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "initialstate",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 54
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [
+              "blocker"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "HasTag",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 49
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [
+              "blocker"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "AddTag",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 50
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [
+              0
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "SetMass",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 51
+            },
+            "target": "Physics",
+            "tick": 0
+          },
+          {
+            "args": [
+              512
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "SetCollisionGroup",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 52
+            },
+            "target": "Physics",
+            "tick": 0
+          },
+          {
+            "args": [
+              256,
+              1024,
+              16384
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "SetCollisionMask",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 53
+            },
+            "target": "Physics",
+            "tick": 0
+          },
+          {
+            "args": [
+              {
+                "from": "initialstate",
+                "tags": [
+                  "hiding",
+                  "idle"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "idle_hiding",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 57
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "idle_hiding",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 110
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "Stop",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 116
+            },
+            "target": "Physics",
+            "tick": 0
+          },
+          {
+            "args": [
+              "idle_loop_01"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 127
+            },
+            "target": "AnimState",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "entity": 1,
+            "kind": "write",
+            "name": "_braindisabled",
+            "source": {
+              "file": "entityscript.lua",
+              "line": 1106
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "READY",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.1.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "PanicTrigger",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "READY",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "READY",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "matches": [
+                  "campfire"
+                ],
+                "must": [
+                  "fire"
+                ],
+                "oneOf": [
+                  "campfire",
+                  "lighter"
+                ],
+                "radius": 50
+              }
+            ],
+            "entity": 1,
+            "kind": "query",
+            "name": "FindEntities",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 83
+            },
+            "target": "TheSim",
+            "tick": 1
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "locomote",
+            "source": {
+              "file": "replay.lua",
+              "line": 237
+            },
+            "target": "inst",
+            "tick": 1
+          },
+          {
+            "args": [
+              "stagehand"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 25
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "from": "idle_hiding",
+                "tags": [
+                  "busy"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "standup",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 34
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "standup",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 176
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "Stop",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 177
+            },
+            "target": "Physics",
+            "tick": 2
+          },
+          {
+            "args": [
+              "awake_pre"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 178
+            },
+            "target": "AnimState",
+            "tick": 2
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 3
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 3
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 3
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 3
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 3
+          },
+          {
+            "args": [
+              {
+                "frame": 2,
+                "seconds": 0.06666666666666667
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "standup",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 183
+            },
+            "target": "sg",
+            "tick": 4
+          },
+          {
+            "args": [
+              "dontstarve/creatures/together/stagehand/hit"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 183
+            },
+            "target": "SoundEmitter",
+            "tick": 4
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 4
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 4
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 4
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 4
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 4
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 5
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 5
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 5
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 5
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 5
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 6
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 6
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 6
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 6
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 6
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 7
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 7
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 7
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 7
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 7
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 8
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 8
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 8
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 8
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 8
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 9
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 9
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 9
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 9
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 9
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 10
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 10
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 10
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 10
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 10
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 11
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 11
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 11
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 11
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 11
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 12
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 12
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 12
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 12
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 12
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "frame": 11,
+                "seconds": 0.36666666666666664
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "standup",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 184
+            },
+            "target": "sg",
+            "tick": 14
+          },
+          {
+            "args": [
+              "dontstarve/creatures/together/stagehand/awake_pre"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 184
+            },
+            "target": "SoundEmitter",
+            "tick": 14
+          },
+          {
+            "args": [
+              {
+                "frame": 12,
+                "seconds": 0.4
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "standup",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 185
+            },
+            "target": "sg",
+            "tick": 14
+          },
+          {
+            "args": [
+              "dontstarve/creatures/together/stagehand/footstep"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 185
+            },
+            "target": "SoundEmitter",
+            "tick": 14
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 14
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 14
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 14
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 14
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 14
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 15
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 15
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 15
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 15
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 15
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 16
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 16
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 16
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 16
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 16
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 17
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 17
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 17
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 17
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 17
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 18
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 18
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 18
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 18
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 18
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 19
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 19
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 19
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 19
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 19
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 20
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 20
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 20
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 20
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 20
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 21
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 21
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 21
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 21
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 21
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 22
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 22
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 22
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 22
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 22
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 23
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 23
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 23
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 23
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 23
+          },
+          {
+            "args": [
+              {
+                "frame": 22,
+                "seconds": 0.7333333333333333
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "standup",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 186
+            },
+            "target": "sg",
+            "tick": 24
+          },
+          {
+            "args": [
+              "dontstarve/creatures/together/stagehand/footstep"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 186
+            },
+            "target": "SoundEmitter",
+            "tick": 24
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 24
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 24
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 24
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 24
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 24
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 25
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 25
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 25
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 25
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 25
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "animover",
+            "source": {
+              "file": "replay.lua",
+              "line": 294
+            },
+            "target": "inst",
+            "tick": 25
+          },
+          {
+            "args": [
+              "standup"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animover",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 191
+            },
+            "target": "sg",
+            "tick": 26
+          },
+          {
+            "args": [
+              "blocker"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "HasTag",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 43
+            },
+            "target": "inst",
+            "tick": 26
+          },
+          {
+            "args": [
+              "blocker"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "RemoveTag",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 44
+            },
+            "target": "inst",
+            "tick": 26
+          },
+          {
+            "args": [
+              100
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "SetMass",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 45
+            },
+            "target": "Physics",
+            "tick": 26
+          },
+          {
+            "args": [
+              1024
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "SetCollisionGroup",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 46
+            },
+            "target": "Physics",
+            "tick": 26
+          },
+          {
+            "args": [
+              224
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "CollidesWith",
+            "source": {
+              "file": "prefabs/stagehand.lua",
+              "line": 47
+            },
+            "target": "Physics",
+            "tick": 26
+          },
+          {
+            "args": [
+              {
+                "from": "standup",
+                "tags": [
+                  "canrotate",
+                  "moving"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "walk_start",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 195
+            },
+            "target": "sg",
+            "tick": 26
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "walk_start",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 682
+            },
+            "target": "sg",
+            "tick": 26
+          },
+          {
+            "args": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "WalkForward",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 689
+            },
+            "target": "components.locomotor",
+            "tick": 26
+          },
+          {
+            "args": [
+              "walk_pre"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 691
+            },
+            "target": "AnimState",
+            "tick": 26
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 26
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 26
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 26
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 26
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 26
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 26
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 27
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 27
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 27
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 27
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 27
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 28
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 28
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 28
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 28
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 28
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 29
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 29
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 29
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 29
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 29
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 30
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 30
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 30
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 30
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 30
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 31
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 31
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 31
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 31
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 31
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 32
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 32
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.1.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "PanicTrigger",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 32
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 32
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 32
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 32
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 32
+          },
+          {
+            "args": [
+              {
+                "frame": 6,
+                "seconds": 0.2
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "walk_start",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 325
+            },
+            "target": "sg",
+            "tick": 33
+          },
+          {
+            "args": [
+              "dontstarve/creatures/together/stagehand/footstep"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 325
+            },
+            "target": "SoundEmitter",
+            "tick": 33
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 33
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 33
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 33
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 33
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 33
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 34
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 34
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 34
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 34
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 34
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "animover",
+            "source": {
+              "file": "replay.lua",
+              "line": 294
+            },
+            "target": "inst",
+            "tick": 34
+          },
+          {
+            "args": [
+              "walk_start"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animover",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 667
+            },
+            "target": "sg",
+            "tick": 35
+          },
+          {
+            "args": [
+              {
+                "from": "walk_start",
+                "tags": [
+                  "canrotate",
+                  "moving"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "walk",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 669
+            },
+            "target": "sg",
+            "tick": 35
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "walk",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 710
+            },
+            "target": "sg",
+            "tick": 35
+          },
+          {
+            "args": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "WalkForward",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 714
+            },
+            "target": "components.locomotor",
+            "tick": 35
+          },
+          {
+            "args": [
+              "walk_loop",
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 719
+            },
+            "target": "AnimState",
+            "tick": 35
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 35
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 35
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 35
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 35
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 35
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 35
+          },
+          {
+            "args": [
+              {
+                "frame": 0,
+                "seconds": 0
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "walk",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 330
+            },
+            "target": "sg",
+            "tick": 36
+          },
+          {
+            "args": [
+              "dontstarve/creatures/together/stagehand/footstep"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGstagehand.lua",
+              "line": 330
+            },
+            "target": "SoundEmitter",
+            "tick": 36
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 36
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 36
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 36
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 36
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 36
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 37
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 37
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "IsNight",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 37
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.2.2",
+                "target": "campfire"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "FindClosest",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 19
+            },
+            "target": "brain",
+            "tick": 37
+          },
+          {
+            "args": [
+              {
+                "x": 6.08,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "kind": "nil"
+              },
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "GoToPoint",
+            "source": {
+              "file": "behaviours/findclosest.lua",
+              "line": 75
+            },
+            "target": "components.locomotor",
+            "tick": 37
+          }
+        ],
+        "secondsPerTick": 0.03333333333333333,
+        "loadedFiles": [
+          "beefalo_clothing.lua",
+          "behaviours/avoidelectricfence.lua",
+          "behaviours/findclosest.lua",
+          "behaviours/panic.lua",
+          "behaviours/standstill.lua",
+          "behaviours/wander.lua",
+          "behaviourtree.lua",
+          "brain.lua",
+          "brains/braincommon.lua",
+          "brains/stagehandbrain.lua",
+          "bufferedaction.lua",
+          "class.lua",
+          "clothing.lua",
+          "componentactions.lua",
+          "constants.lua",
+          "easing.lua",
+          "emote_items.lua",
+          "entitlementlookups.lua",
+          "entityreplica.lua",
+          "entityscript.lua",
+          "entityscriptproxy.lua",
+          "idleanimations_items.lua",
+          "item_blacklist.lua",
+          "misc_items.lua",
+          "prefabs/fertilizer_nutrient_defs.lua",
+          "prefabs/stagehand.lua",
+          "prefabs/waxed_plant_common.lua",
+          "prefabskins.lua",
+          "standardcomponents.lua",
+          "stategraph.lua",
+          "stategraphs/SGstagehand.lua",
+          "stategraphs/commonstates.lua",
+          "techtree.lua",
+          "tuning.lua",
+          "util.lua",
+          "vector3.lua",
+          "vecutil.lua"
+        ]
+      }
     }
   ]
 }

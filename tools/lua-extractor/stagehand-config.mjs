@@ -16,6 +16,7 @@ const instance = 'StagehandInstance';
 const profile = {
   file: 'prefabs/stagehand.lua',
   requires: ['class', 'brain', 'behaviourtree'],
+  replayAnimationSeconds: () => clipSeconds(readClips('anim/stagehand.zip', 'stagehand'), 'stagehand'),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {
@@ -24,6 +25,11 @@ const profile = {
       master: true,
       seed: 42,
       skins: true,
+      replay: {
+        startTick: 90,
+        inLight: true,
+        steps: [{ advance: 2 }, { event: 'worked' }, { advance: 6 }, { animationDone: 'animover' }, { advance: 2 }],
+      },
       tuning: ['SEG_TIME', 'LUNARHAIL_BUILDUP_DECAY_TICK_TIME', 'LUNARHAIL_BUILDUP_DECAY_RATE'],
     },
     {
@@ -40,6 +46,20 @@ const profile = {
       lunarHailWorkable: true,
       state: { isnight: true, isfullmoon: false },
       instanceCalls: [['ChangePhysics', true]],
+      replay: {
+        startTick: 90,
+        entities: [
+          { id: 'torch', position: [5, 0, 0], tags: ['fire'] },
+          { id: 'campfire', position: [10, 0, 0], tags: ['fire', 'campfire'], lightRadius: 4 },
+        ],
+        steps: [
+          { advance: 25 },
+          { animationDone: 'animover' },
+          { advance: 9 },
+          { animationDone: 'animover' },
+          { advance: 3 },
+        ],
+      },
     },
   ],
   typeImports: [

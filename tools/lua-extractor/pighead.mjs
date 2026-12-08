@@ -18,6 +18,7 @@ const { values } = parseArgs({
     check: { type: 'boolean' },
     'callback-source': { type: 'boolean' },
     declarations: { type: 'boolean' },
+    replay: { type: 'boolean' },
     scaffold: { type: 'string' },
     unexecuted: { type: 'boolean' },
     prefab: { type: 'string' },
@@ -156,13 +157,14 @@ async function main() {
   const printed = [
     values['callback-source'],
     values.declarations,
+    values.replay,
     scaffold,
     values.unexecuted,
     values['sound-emitter'],
   ].filter(Boolean).length;
   if (printed + (values.check ? 1 : 0) > 1) {
     throw new Error(
-      'Use only one of --check, --callback-source, --declarations, --scaffold, --unexecuted and --sound-emitter',
+      'Use only one of --check, --callback-source, --declarations, --replay, --scaffold, --unexecuted and --sound-emitter',
     );
   }
   if (values['sound-emitter']) {
@@ -193,8 +195,8 @@ async function main() {
   if (values.prefab !== undefined && values.prefab !== 'pighead' && !Object.hasOwn(PROFILES, values.prefab)) {
     throw new Error(`Unsupported prefab: ${values.prefab}`);
   }
-  if (values.declarations && !values.prefab) {
-    throw new Error('Pass --prefab <prefab id> with --declarations');
+  if ((values.declarations || values.replay) && !values.prefab) {
+    throw new Error(`Pass --prefab <prefab id> with ${values.replay ? '--replay' : '--declarations'}`);
   }
   if (scaffold && values.scaffold.includes('#')) {
     const [file, selector, ...extra] = values.scaffold.split('#');
@@ -232,9 +234,17 @@ async function extract(prefab, scaffold) {
   const profile = generated?.profile ?? { file: 'prefabs/stickheads.lua' };
   const constant = `${prefab.toUpperCase()}_CONFIG`;
   const { file } = profile;
-  if (scaffold || values.unexecuted || values.declarations) {
+  if (scaffold || values.unexecuted || values.declarations || values.replay) {
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
-    const { unexecuted, declarations } = await checkedSnapshot(prefab, file, source);
+    const { unexecuted, declarations, recordings } = await checkedSnapshot(prefab, file, source);
+    if (values.replay) {
+      const replays = recordings.flatMap(({ scenario, replay }) => (replay ? [{ scenario, ...replay }] : []));
+      if (!replays.length) {
+        throw new Error(`No replay recorded for ${prefab}. Add replay steps to a profile scenario and regenerate.`);
+      }
+      process.stdout.write(JSON.stringify(replays, null, 2) + '\n');
+      return;
+    }
     if (values.declarations) {
       if (!declarations) {
         throw new Error(
@@ -268,6 +278,7 @@ async function extract(prefab, scaffold) {
     stubs: profile.stubs,
     prefabFiles: profile.prefabFiles,
     clipDomains: profile.clipDomains,
+    replayAnimationSeconds: profile.replayAnimationSeconds?.(),
     includeCallbackSource: values['callback-source'],
   });
   const json = JSON.stringify(snapshot, null, 2) + '\n';

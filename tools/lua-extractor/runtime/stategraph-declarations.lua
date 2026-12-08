@@ -1,6 +1,6 @@
 -- Evaluate graph declarations with DST's State, ActionHandler, EventHandler and TimeEvent constructors.
 -- No StateGraphInstance is created and none of the entity callbacks run.
-return function(env, operations)
+return function(env, operations, init_graph_environment)
     local modules = {}
     for _, op in ipairs(operations) do
         if op.target == "inst" and op.kind == "call" and op.name == "SetStateGraph" then
@@ -42,18 +42,7 @@ return function(env, operations)
         return result
     end
 
-    env.debug = { getinfo = debug.getinfo }
-    env.ModManager = {
-        GetPostInitData = function() return {} end,
-        GetPostInitFns = function() return {} end,
-    }
-    -- Graph construction needs stable action identities, including actions absent from the prefab recorder.
-    setmetatable(env.ACTIONS, { __index = function(actions, name)
-        local action = { name = "ACTIONS." .. name }
-        rawset(actions, name, action)
-        return action
-    end })
-    env.require("stategraph")
+    init_graph_environment(env)
     -- ActionHandler wraps a literal destination in a closure. Keep the source argument so it stays a literal.
     local action_arguments = {}
     local action_metatable = getmetatable(env.ActionHandler)

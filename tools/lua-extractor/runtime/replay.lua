@@ -1,0 +1,322 @@
+local function location(info, line)
+    return { file = assert(info.source:match("^@(.+)$")), line = line or info.linedefined }
+end
+
+local function sorted_keys(set)
+    local keys = {}
+    for key in pairs(set) do
+        keys[#keys + 1] = key
+    end
+    table.sort(keys)
+    return keys
+end
+
+local function trace_graph(env, graph, emit)
+    local function trace_callback(fn, kind, name, detail)
+        local source = location(debug.getinfo(fn, "S"))
+        return function(...)
+            if detail == nil then
+                emit("sg", kind, name, source)
+            else
+                emit("sg", kind, name, source, detail)
+            end
+            return fn(...)
+        end
+    end
+    local function trace_events(events, state)
+        for name, handler in pairs(events) do
+            handler.fn = trace_callback(handler.fn, "eventHandler", name, state)
+        end
+    end
+    for name, state in pairs(graph.states) do
+        if state.onenter then
+            state.onenter = trace_callback(state.onenter, "enter", name)
+        end
+        if state.onexit then
+            state.onexit = trace_callback(state.onexit, "exit", name)
+        end
+        if state.ontimeout then
+            state.ontimeout = trace_callback(state.ontimeout, "timeout", name)
+        end
+        for _, event in ipairs(state.timeline) do
+            event.fn = trace_callback(event.fn, "timeline", name, {
+                seconds = event.time,
+                frame = event.time / env.FRAMES,
+            })
+        end
+        trace_events(state.events, name)
+    end
+    trace_events(graph.events, graph.name)
+end
+
+local function trace_nodes(node, path, emit)
+    local visit = node.Visit
+    local source = location(debug.getinfo(visit, "S"))
+    node.Visit = function(self)
+        local detail = { path = path, before = self.status }
+        local entry = emit("brain", "visit", self.name, source, detail)
+        visit(self)
+        local target = self.targ or self.target or (self.action and self.action.target)
+        -- Save the result before BT:Step resets completed children.
+        entry.args[1].after = self.status
+        entry.args[1].target = type(target) == "table" and target.replayId or nil
+    end
+    for index, child in ipairs(node.children or {}) do
+        trace_nodes(child, path .. "." .. index, emit)
+    end
+end
+
+local function world_query(env, entities, emit)
+    local targets = {}
+    for _, config in ipairs(entities or {}) do
+        local position = env.Vector3(table.unpack(config.position))
+        local tags = {}
+        for _, tag in ipairs(config.tags or {}) do
+            tags[tag] = true
+        end
+        targets[#targets + 1] = {
+            replayId = config.id,
+            components = {},
+            GetPosition = function() return position end,
+            Transform = { GetWorldPosition = function() return position:Get() end },
+            HasTag = function(_, tag) return tags[tag] == true end,
+            IsValid = function() return true end,
+            Light = config.lightRadius and { GetCalculatedRadius = function() return config.lightRadius end },
+        }
+    end
+    return function(_, x, y, z, radius, must, cant, one_of)
+        local origin = env.Vector3(x, y, z)
+        local matches, distances = {}, {}
+        for _, target in ipairs(targets) do
+            local distance = origin:DistSq(target:GetPosition())
+            local allowed, any = distance <= radius * radius, not one_of or #one_of == 0
+            for _, tag in ipairs(must or {}) do
+                allowed = allowed and target:HasTag(tag)
+            end
+            for _, tag in ipairs(cant or {}) do
+                allowed = allowed and not target:HasTag(tag)
+            end
+            for _, tag in ipairs(one_of or {}) do
+                any = any or target:HasTag(tag)
+            end
+            if allowed and any then
+                distances[target] = distance
+                matches[#matches + 1] = target
+            end
+        end
+        table.sort(matches, function(a, b)
+            return distances[a] == distances[b] and a.replayId < b.replayId or distances[a] < distances[b]
+        end)
+        local ids = {}
+        for i, target in ipairs(matches) do
+            ids[i] = target.replayId
+        end
+        local caller = debug.getinfo(2, "Sl")
+        emit("TheSim", "query", "FindEntities", location(caller, caller.currentline),
+            { radius = radius, must = must, cant = cant, oneOf = one_of, matches = ids })
+        return matches
+    end
+end
+
+return function(env, recorder, inst, scenario, prefab_file, init_graph_environment, animation_seconds)
+    local replay = scenario.replay
+    local id, sg_name, brain_module = recorder.entityId(inst)
+    for _, op in ipairs(recorder.operations) do
+        if op.entity == id and op.target == "inst" and op.kind == "call" then
+            if op.name == "SetStateGraph" then
+                sg_name = op.args[1]
+            elseif op.name == "SetBrain" then
+                brain_module = assert(op.args[1], "Replay needs a recorded brain module")
+            end
+        end
+    end
+    assert(scenario.master and sg_name, "Replay needs a MasterSim entity with a stategraph")
+    init_graph_environment(env)
+    env.require("brain")
+    env.require("behaviourtree")
+    env.table.getn = function(value) return #value end -- Lua 5.1 compatibility for util.lua.
+    env.require("util")
+    env.require("bufferedaction")
+    env.Entity = {} -- entityscript.lua also declares methods on the engine's Entity class.
+    env.require("entityscript")
+
+    local tick = 0
+    local start_tick = replay.startTick or 0
+    env.GetTime = function() return env.GetTick() * env.FRAMES end
+    env.GetTick = function() return start_tick + tick end
+    env.GetTickTime = function() return env.FRAMES end
+    env.TheSim.ProfilerPush = function() end
+    env.TheSim.ProfilerPop = function() end
+
+    local function emit(target, kind, name, source, ...)
+        return recorder.recordReplay(inst, target, kind, name, source, ...)
+    end
+    local function from_caller()
+        local caller = debug.getinfo(3, "Sl")
+        return location(caller, caller.currentline)
+    end
+    local native_transition = env.StateGraphInstance.GoToState
+    local operations = recorder.beginReplay({
+        tick = function() return tick end,
+        -- The native controllers reference their entity and can contain cycles.
+        untracedWrites = { sg = true, brain = true, brainfn = true, bufferedaction = true },
+    })
+
+    local graph = env.require("stategraphs/" .. sg_name)
+    local brain = brain_module and env.require(brain_module:sub(1, -5))
+    trace_graph(env, graph, emit)
+    env.StateGraphInstance.GoToState = function(self, state, ...)
+        local destination = assert(self.sg.states[state], "Unknown state: " .. tostring(state))
+        emit("sg", "transition", state, from_caller(), {
+            from = self.currentstate and self.currentstate.name,
+            tags = sorted_keys(destination.tags),
+        })
+        return native_transition(self, state, ...)
+    end
+    local entity = env.EntityScript
+    local moving, animation_done, current_clip = false, false
+    recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end })
+    recorder.extend(inst, { event_listeners = recorder.replayListeners(inst) }, {
+        IsInLimbo = entity.IsInLimbo,
+        IsInLight = function() return replay.inLight == true end,
+        IsNearPlayer = function() return replay.nearPlayer == true end,
+        IsNear = function(self, target, distance)
+            return self:GetPosition():DistSq(target:GetPosition()) < distance * distance
+        end,
+        GetPositionAdjacentTo = entity.GetPositionAdjacentTo,
+        PushEvent = function(self, event, data)
+            emit("inst", "event", event, from_caller())
+            entity.PushEvent_Internal(self, event, data, false)
+        end,
+        GetBufferedAction = entity.GetBufferedAction,
+        PushBufferedAction = entity.PushBufferedAction,
+        PerformBufferedAction = function(self)
+            local action = self.bufferedaction
+            if action then
+                emit("inst", "actionCommit", action.action.name, from_caller(), action.target and action.target.replayId)
+            end
+            return entity.PerformBufferedAction(self)
+        end,
+        -- Facing has no simulation effect in this recorder.
+        FacePoint = recorder.replaySink(inst, "inst", "FacePoint"),
+    })
+    if inst.AnimState then
+        local play = inst.AnimState.PlayAnimation
+        recorder.extend(inst.AnimState, nil, {
+            PlayAnimation = function(self, clip, ...)
+                current_clip = clip
+                animation_done = false
+                return play(self, clip, ...)
+            end,
+            AnimDone = function() return animation_done end,
+            GetCurrentAnimationLength = function()
+                return assert(animation_seconds[current_clip], "No mirrored duration for " .. tostring(current_clip))
+            end,
+        })
+    end
+    if inst.Physics then
+        recorder.extend(inst.Physics, nil, { Stop = recorder.replaySink(inst, "Physics", "Stop") })
+    end
+    if inst.components.burnable then
+        recorder.extend(inst.components.burnable, nil, { IsBurning = function() return false end })
+    end
+    if inst.components.locomotor then
+        recorder.extend(inst.components.locomotor, nil, {
+            WantsToMoveForward = function() return moving end,
+            StopMoving = recorder.replaySink(inst, "components.locomotor", "StopMoving"),
+            Stop = function(_, params)
+                emit("components.locomotor", "call", "Stop", from_caller())
+                moving = false
+                inst:PushEvent("locomote", params)
+            end,
+            GoToPoint = function(_, ...)
+                emit("components.locomotor", "call", "GoToPoint", from_caller(), ...)
+                -- Native locomotion usually pushes this from its movement update. There is no pathfinder here.
+                if not moving then
+                    moving = true
+                    inst:PushEvent("locomote")
+                end
+            end,
+            WalkForward = function(_, direct)
+                emit("components.locomotor", "call", "WalkForward", from_caller(), direct)
+                moving = moving or direct == true
+            end,
+            -- A replay action is already within reach. The native entity validates and starts it.
+            PushAction = function(_, action, run)
+                emit("components.locomotor", "actionIntent", action.action.name, from_caller(), {
+                    target = action.target and action.target.replayId,
+                    run = run,
+                })
+                inst:PushBufferedAction(action)
+            end,
+        })
+    end
+    env.TheSim.FindEntities = world_query(env, replay.entities, emit)
+
+    local coverage = {}
+    local function hook(event, line)
+        local info = debug.getinfo(2, "S")
+        local file = info.source:match("^@(.+)$")
+        if not file or not (file == prefab_file or file:match("^stategraphs/") or file:match("^brains/")
+            or file:match("^behaviours/") or file == "stategraph.lua" or file == "brain.lua"
+            or file == "behaviourtree.lua" or file == "entityscript.lua" or file == "bufferedaction.lua") then
+            return
+        end
+        local entry = coverage[file] or { lines = {}, functions = {} }
+        coverage[file] = entry
+        if event == "line" then
+            entry.lines[line] = true
+        else
+            entry.functions[info.linedefined] = true
+        end
+    end
+    local previous, mask, count = debug.gethook()
+    debug.sethook(hook, "cl")
+    entity.SetStateGraph(inst, sg_name)
+    if brain then
+        entity.SetBrain(inst, brain)
+        if inst.brain and inst.brain.bt then
+            trace_nodes(inst.brain.bt.root, "1", emit)
+        end
+    end
+    for _, step in ipairs(replay.steps) do
+        if step.advance then
+            assert(math.type(step.advance) == "integer" and step.advance > 0, "Advance requires a positive tick count")
+            for _ = 1, step.advance do
+                tick = tick + 1
+                env.SGManager:Update(env.GetTick())
+                env.BrainManager:Update(env.GetTick())
+            end
+        elseif step.event then
+            inst:PushEvent(step.event)
+        elseif step.animationDone then
+            animation_done = true
+            inst:PushEvent(step.animationDone)
+        else
+            error("Unknown replay step")
+        end
+    end
+    debug.sethook(previous, mask, count)
+
+    local files = {}
+    for _, file in ipairs(sorted_keys(coverage)) do
+        files[#files + 1] = {
+            file = file,
+            executedLines = sorted_keys(coverage[file].lines),
+            enteredFunctions = sorted_keys(coverage[file].functions),
+        }
+    end
+    -- GoToState mirrors tags via pairs. Each transition already includes the sorted state tags.
+    local native_source = debug.getinfo(native_transition, "S")
+    local ordered = {}
+    for _, op in ipairs(operations) do
+        local line = op.source.line
+        local mirrors_tag = (op.name == "AddTag" or op.name == "RemoveTag")
+            and "@" .. op.source.file == native_source.source
+            and line >= native_source.linedefined and line <= native_source.lastlinedefined
+        if not mirrors_tag then
+            ordered[#ordered + 1] = op
+        end
+    end
+    return { secondsPerTick = env.FRAMES, endTick = tick, coverage = files, operations = ordered }
+end

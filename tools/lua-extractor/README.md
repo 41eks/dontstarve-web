@@ -8,7 +8,7 @@ pnpm extract:lua --check
 node tools/lua-extractor/pighead.mjs --callback-source
 ```
 
-Without `--prefab`, generation and `--check` run every profile, pighead first and then each generated schema profile below. All profiles share `runtime/recorder.lua` and `runtime/sandbox.lua`, so after changing either one, run `pnpm extract:lua --check` without `--prefab`: a change made for one prefab can make another prefab's snapshot out of date. A failing profile does not stop the others, and the run exits non-zero. `--prefab <id>` limits the run to one profile. `--callback-source`, `--scaffold` and `--unexecuted` print the output for one prefab, `--prefab` or pighead. `--declarations` takes an explicit prefab.
+Without `--prefab`, generation and `--check` run every profile, pighead first and then each generated schema profile below. All profiles share `runtime/recorder.lua` and `runtime/sandbox.lua`, so after changing either one, run `pnpm extract:lua --check` without `--prefab`: a change made for one prefab can make another prefab's snapshot out of date. A failing profile does not stop the others, and the run exits non-zero. `--prefab <id>` limits the run to one profile. `--callback-source`, `--scaffold` and `--unexecuted` print the output for one prefab, `--prefab` or pighead. `--declarations` and `--replay` take an explicit prefab.
 
 ## Add a profile
 
@@ -86,6 +86,42 @@ pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#@158'
 pnpm extract:lua --scaffold 'brains/stagehandbrain.lua#StagehandBrain:OnStart'
 pnpm extract:lua --scaffold 'behaviours/wander.lua#Wander:Visit'
 ```
+
+## Replay the stategraph and brain
+
+Add `replay` to a MasterSim profile scenario whose constructor sets a stategraph. The recorder finishes the prefab
+scenario, then attaches the recorded graph and brain with the original `EntityScript` methods. Each advancement
+runs the original `SGManager` and then `BrainManager`, in the order used by `update.lua`. The tree uses its actual
+Lua nodes and the seed of the scenario.
+
+```sh
+pnpm extract:lua --prefab stagehand
+pnpm extract:lua --prefab stagehand --replay
+pnpm extract:lua --prefab stagehand --check
+node --test tools/lua-extractor/*.test.mjs
+```
+
+- `startTick` is the elapsed world tick at startup. Trace ticks are relative to it. Each `{ advance: ticks }` drives
+  both managers one tick at a time. A timeline row gives the declared frame and the tick at which Lua invoked it.
+- `{ event: 'worked' }` queues an entity event. `{ animationDone: 'animover' }` also sets the value read by
+  `AnimState:AnimDone()` until the next `PlayAnimation`. The profile can supply `replayAnimationSeconds()` from the
+  mirrored bank when Lua uses `GetCurrentAnimationLength()`.
+- `inLight`, `nearPlayer` and `entities` supply the engine queries used by the pilot. Each candidate gives an ID,
+  position, tags and optional light radius. The query applies the Lua caller's tag filters and sorts by distance.
+- Movement calls record intent and the adapter dispatches `locomote`. Actor positions stay fixed. Animation
+  completion comes from the steps, so a replay does not require a renderer, pathfinding or physics.
+  `PushAction` models an in-range action and routes it through the original buffered action and entity methods.
+  `actionIntent` marks the request and `actionCommit` marks the graph's attempt to perform it.
+
+The snapshot keeps these operations under each recording's `replay`. They cover state transitions, callback and
+timeline execution, behaviour visits with before/after status and chosen target, and engine calls such as
+`AnimState:PlayAnimation`. `loadedFiles` lists every source read by the scenario. `coverage` gives entered functions
+and executed lines under the replay hook, including shared callbacks. The prefab's `--unexecuted` report continues
+to cover its original recording phase.
+
+Stagehand replays cover the daytime stop and hammer-hit states, and nighttime campfire selection, standup and
+walking. The extractor tests also exercise the original `DoAction` and `BufferedAction` against a small fixture
+graph. Set `DST_LUA_ROOT` when running those tests.
 
 ## Lua no scenario ran
 

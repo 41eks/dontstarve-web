@@ -1,6 +1,6 @@
 local scenario = ...
 local operations = {}
-local proxies, proxy_values = {}, {}
+local proxies, proxy_values, proxy_methods, replay_clock = {}, {}, {}
 local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
 -- boatringdata:SetRadius by entity, which boatring:GetRadius reads back (boat.lua OnLoadPostPass).
 local ring_radius = {}
@@ -12,8 +12,7 @@ local vector3, physics_radius_override, stackable_methods
 local next_entity = 0
 -- Where the recorded entity stands: scenario.position, or a `position` step.
 local position = scenario.position or { 0, 0, 0 }
-local lunar_hail_workable = false
-local brain_modules = {}
+local lunar_hail_workable, brain_modules = false, {}
 local function location(info)
     return {
         file = assert(info.source:match("^@(.+)$"), "expected a named Lua source"),
@@ -61,7 +60,7 @@ local function append(entity, target, kind, name, source, ...)
         target = target,
         name = name,
         args = args,
-        source = source,
+        source = source, tick = replay_clock and replay_clock.tick(),
     }
 end
 
@@ -78,14 +77,15 @@ local function proxy(entity, target, values, methods)
             return values[key]
         end,
         __newindex = function(_, key, value)
-            record(entity, target, "write", key, value)
             values[key] = value
+            if replay_clock and target == "inst" and replay_clock.untracedWrites[key] then return end
+            record(entity, target, "write", key, value)
         end,
     })
-    proxies[object], proxy_values[object] = { kind = "reference", entity = entity, target = target }, values
+    proxies[object] = { kind = "reference", entity = entity, target = target }
+    proxy_values[object], proxy_methods[object] = values, methods
     return object
 end
-
 -- These methods are configuration sinks for the pilot. Queries require explicit semantics.
 local function recorded_methods(entity, target, names)
     local methods = {}
@@ -901,6 +901,39 @@ api.loadedModule = function(name, value)
         brain_modules[value] = { name .. ".lua" }
     end
     return value
+end
+
+-- A separate sink keeps execution stimuli and their engine effects out of the constructor recording.
+api.beginReplay = function(clock)
+    operations = {}
+    replay_clock = clock
+    return operations
+end
+
+api.extend = function(object, values, methods)
+    for name, value in pairs(values or {}) do
+        proxy_values[object][name] = value
+    end
+    for name, method in pairs(methods or {}) do
+        proxy_methods[object][name] = method
+    end
+end
+
+api.recordReplay = function(inst, target, kind, name, source, ...)
+    append(api.entityId(inst), target, kind, name, source, ...)
+    return operations[#operations]
+end
+
+api.replaySink = function(inst, target, name)
+    return recorded_methods(api.entityId(inst), target, { name })[name]
+end
+
+api.replayListeners = function(inst)
+    local listeners = {}
+    for name, fn in pairs(event_callbacks[api.entityId(inst)] or {}) do
+        listeners[name] = { [inst] = { fn } }
+    end
+    return listeners
 end
 
 return api

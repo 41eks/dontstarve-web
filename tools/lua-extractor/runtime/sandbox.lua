@@ -1,4 +1,4 @@
-return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_requires, extra_stubs, prefab_files, declaration_source)
+return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_requires, extra_stubs, prefab_files, declaration_source, graph_environment, replay_source, replay_animation_seconds)
     local env = {
         assert = assert, error = error, ipairs = ipairs, next = next, pairs = pairs,
         pcall = pcall, select = select, tonumber = tonumber, tostring = tostring, type = type,
@@ -326,6 +326,12 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 child_skins = child_skins or {}
                 child_skins[name] = record_skins(assert(child, "childSkins prefab not found: " .. name))
             end
+            local graphs = scenario.declarations and assert(load(declaration_source, "@stategraph-declarations.lua"))()(
+                env, recorder.operations, graph_environment
+            ) or nil
+            local replay = scenario.replay and assert(load(replay_source, "@replay.lua"))()(
+                env, recorder, entity, scenario, prefab_file, graph_environment, replay_animation_seconds
+            ) or nil
             return {
                 entity = recorder.entityId(entity),
                 assets = prefab.assets,
@@ -335,9 +341,8 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 childSkins = child_skins,
                 tuning = tuning,
                 constants = constants,
-                stategraphs = scenario.declarations and assert(load(declaration_source, "@stategraph-declarations.lua"))()(
-                    env, recorder.operations
-                ) or nil,
+                stategraphs = graphs,
+                replay = replay,
             }
         end
     end

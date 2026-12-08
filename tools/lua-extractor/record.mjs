@@ -15,9 +15,13 @@ import {
   unexecutedRegions,
 } from './lua-source.mjs';
 
-const runtime = ['recorder.lua', 'sandbox.lua', 'stategraph-declarations.lua'].map(file =>
-  readFileSync(new URL('runtime/' + file, import.meta.url), 'utf8'),
-);
+const runtime = [
+  'recorder.lua',
+  'sandbox.lua',
+  'stategraph-declarations.lua',
+  'graph-environment.lua',
+  'replay.lua',
+].map(file => readFileSync(new URL(`runtime/${file}`, import.meta.url), 'utf8'));
 const defaultScenarios = [
   { name: 'client', master: false, fullMoon: false, seed: 42 },
   { name: 'master', master: true, fullMoon: false, seed: 42 },
@@ -115,6 +119,7 @@ export async function recordPrefab(
     stubs = {},
     prefabFiles = [],
     clipDomains,
+    replayAnimationSeconds = {},
   } = {},
 ) {
   const sources = new Map();
@@ -138,13 +143,20 @@ export async function recordPrefab(
   for (const scenario of scenarios) {
     const lua = await factory.createEngine({ enableProxy: false, injectObjects: false, functionTimeout: 5000 });
     try {
-      lua.global.set('readSource', readSource);
+      const loadedFiles = new Set();
+      lua.global.set('readSource', path => {
+        loadedFiles.add(path);
+        return readSource(path);
+      });
       lua.global.set('prefabFile', file);
       lua.global.set('prefabId', prefab);
       lua.global.set('scenario', scenario);
       lua.global.set('recorderSource', runtime[0]);
       lua.global.set('sandboxSource', runtime[1]);
       lua.global.set('declarationSource', runtime[2]);
+      lua.global.set('graphEnvironmentSource', runtime[3]);
+      lua.global.set('replaySource', runtime[4]);
+      lua.global.set('replayAnimationSeconds', replayAnimationSeconds);
       lua.global.set('extraRequires', requires);
       lua.global.set('extraStubs', stubs);
       lua.global.set('prefabFiles', prefabFiles);
@@ -165,7 +177,8 @@ export async function recordPrefab(
           end
         end, "cl")
         local ok, result = pcall(
-          record, recorder, readSource, prefabFile, prefabId, scenario, extraRequires, extraStubs, prefabFiles, declarationSource
+          record, recorder, readSource, prefabFile, prefabId, scenario, extraRequires, extraStubs, prefabFiles, declarationSource,
+          assert(load(graphEnvironmentSource, "@graph-environment.lua"))(), replaySource, replayAnimationSeconds
         )
         debug.sethook()
         if not ok then
@@ -218,6 +231,7 @@ export async function recordPrefab(
             if (
               key === 'args' ||
               key === 'operations' ||
+              (scenario.replay && ['coverage', 'executedLines', 'enteredFunctions', 'matches', 'tags'].includes(key)) ||
               key === 'assets' ||
               key === 'prefabDependencies' ||
               key === 'spawned' ||
@@ -233,7 +247,7 @@ export async function recordPrefab(
           return value;
         }),
       );
-      const { stategraphs, ...trace } = observed;
+      const { stategraphs, replay, ...trace } = observed;
       if (stategraphs?.length) {
         const graphs = stategraphs.map(graph => ({
           ...graph,
@@ -248,7 +262,11 @@ export async function recordPrefab(
         }));
         stategraphDeclarations.push({ scenario: scenario.name, graphs });
       }
-      recordings.push({ scenario, ...trace });
+      recordings.push({
+        scenario,
+        ...trace,
+        ...(replay ? { replay: { ...replay, loadedFiles: [...loadedFiles].sort() } } : {}),
+      });
     } catch (error) {
       throw new Error(`${prefab} (${scenario.name}): ${error.message}`, { cause: error });
     } finally {
