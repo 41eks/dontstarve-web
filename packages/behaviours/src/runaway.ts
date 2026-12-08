@@ -1,6 +1,6 @@
-import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS } from '../behaviourtree';
-import { DEGREES, FindWalkableOffset, distsq } from '../simutil';
-import type { BrainEntity, BrainInst } from '../types';
+import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS } from '../../brains/src/behaviourtree';
+import { DEGREES, FindWalkableOffset, distsq } from '../../brains/src/simutil';
+import type { BrainEntity, BrainInst } from '../../brains/src/types';
 
 export interface RunAwayHunterParams {
   /** Returns the hunter directly. */

@@ -1,8 +1,8 @@
 import { BT, PriorityNode } from './behaviourtree';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
-import { RunAway } from './behaviours/runaway';
-import { Wander } from './behaviours/wander';
+import { RunAway } from '../../behaviours/src/runaway';
+import { Wander } from '../../behaviours/src/wander';
 import { RUN_AWAY_PARAMS } from './butterflybrain';
 import type { BrainInst } from './types';
 

@@ -1,10 +1,10 @@
 import { Brain } from './brain';
 import { BT, PriorityNode, WhileNode, ActionNode, EventNode, ParallelNode, WaitNode } from './behaviourtree';
-import { Panic } from './behaviours/panic';
+import { Panic } from '../../behaviours/src/panic';
 import { PanicTrigger, ElectricFencePanicTrigger } from './braincommon';
-import { RunAway } from './behaviours/runaway';
-import { Wander } from './behaviours/wander';
-import { DoAction } from './behaviours/doaction';
+import { RunAway } from '../../behaviours/src/runaway';
+import { Wander } from '../../behaviours/src/wander';
+import { DoAction } from '../../behaviours/src/doaction';
 import { CreateBufferedAction } from './bufferedaction';
 import type { BrainComponents, BrainEntity, BrainInst } from './types';
 

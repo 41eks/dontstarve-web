@@ -1,7 +1,7 @@
 import { Brain } from './brain';
 import { BT, PriorityNode } from './behaviourtree';
-import { FaceEntity, type FaceEntityInst } from './behaviours/faceentity';
-import { Wander } from './behaviours/wander';
+import { FaceEntity, type FaceEntityInst } from '../../behaviours/src/faceentity';
+import { Wander } from '../../behaviours/src/wander';
 
 /** beefalobrain.lua's passive wild-adult branch; combat, leaders, domestication and salt are unported. */
 export class BeefaloBrain extends Brain {

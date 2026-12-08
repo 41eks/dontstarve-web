@@ -1,5 +1,5 @@
-import { BehaviourNode, READY, RUNNING } from '../behaviourtree';
-import type { BrainInst } from '../types';
+import { BehaviourNode, READY, RUNNING } from '../../brains/src/behaviourtree';
+import type { BrainInst } from '../../brains/src/types';
 
 /** behaviours/panic.lua: run in a fresh random direction every .25–.5 seconds. */
 export class Panic extends BehaviourNode {

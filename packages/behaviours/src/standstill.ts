@@ -1,5 +1,5 @@
-import type { LocoMotor } from '../../../componets/src/locomotor';
-import { BehaviourNode, READY, RUNNING } from '../behaviourtree';
+import type { LocoMotor } from '../../componets/src/locomotor';
+import { BehaviourNode, READY, RUNNING } from '../../brains/src/behaviourtree';
 
 /** The unconditional branch of behaviours/standstill.lua. */
 export class StandStill extends BehaviourNode {

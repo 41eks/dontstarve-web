@@ -24,7 +24,7 @@ import { LocoMotor } from '../../componets/src/locomotor';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { PeriodicSpawner } from '../../componets/src/periodicspawner';
 import { BeefaloBrain } from '../../brains/src/beefalobrain';
-import type { FaceEntityInst } from '../../brains/src/behaviours/faceentity';
+import type { FaceEntityInst } from '../../behaviours/src/faceentity';
 import type { BrainEntity, BrainWorld } from '../../brains/src/types';
 import { BeefaloStateGraph, type BeefaloStateName } from '../../stategraphs/src/SGBeefalo';
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';

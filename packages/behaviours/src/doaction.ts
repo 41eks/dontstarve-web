@@ -1,7 +1,7 @@
-import type { BufferedAction } from '../../../stategraphs/src/bufferedaction';
-import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS, type BehaviourStatus } from '../behaviourtree';
-import { FunctionOrValue } from '../simutil';
-import type { BrainInst } from '../types';
+import type { BufferedAction } from '../../stategraphs/src/bufferedaction';
+import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS, type BehaviourStatus } from '../../brains/src/behaviourtree';
+import { FunctionOrValue } from '../../brains/src/simutil';
+import type { BrainInst } from '../../brains/src/types';
 
 /** behaviours/doaction.lua: push the buffered action chosen by `getactionfn` and wait for its outcome. */
 export class DoAction extends BehaviourNode {

@@ -23,7 +23,7 @@ import { HerdMember } from '../../componets/src/herdmember';
 import { SaltLicker } from '../../componets/src/saltlicker';
 import { ElectricAttacks } from '../../componets/src/electricattacks';
 import { LightningGoatBrain } from '../../brains/src/lightninggoatbrain';
-import type { FaceEntityInst } from '../../brains/src/behaviours/faceentity';
+import type { FaceEntityInst } from '../../behaviours/src/faceentity';
 import type { BrainEntity, BrainWorld } from '../../brains/src/types';
 import { LightningGoatStateGraph, type LightningGoatSound } from '../../stategraphs/src/SGlightninggoat';
 import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';

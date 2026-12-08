@@ -1,9 +1,9 @@
 import { Brain } from './brain';
 import { BT, PriorityNode, SequenceNode } from './behaviourtree';
 import { PanicTrigger } from './braincommon';
-import { FaceEntity, type FaceEntityInst } from './behaviours/faceentity';
-import { RunAway } from './behaviours/runaway';
-import { Wander } from './behaviours/wander';
+import { FaceEntity, type FaceEntityInst } from '../../behaviours/src/faceentity';
+import { RunAway } from '../../behaviours/src/runaway';
+import { Wander } from '../../behaviours/src/wander';
 import type { BrainEntity } from './types';
 
 /** lightninggoatbrain.lua, in DST units. */

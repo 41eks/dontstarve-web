@@ -2,9 +2,9 @@ import { RABBIT_CONFIG } from '../../prefab/src/generated/rabbit.schema';
 import { BT, EventNode, PriorityNode, WhileNode } from './behaviourtree';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
-import { DoAction } from './behaviours/doaction';
-import { RunAway } from './behaviours/runaway';
-import { Wander } from './behaviours/wander';
+import { DoAction } from '../../behaviours/src/doaction';
+import { RunAway } from '../../behaviours/src/runaway';
+import { Wander } from '../../behaviours/src/wander';
 import { CreateBufferedAction } from './bufferedaction';
 import type { BrainEntity, BrainInst } from './types';
 

@@ -1,6 +1,6 @@
 import type { Vector3 } from 'three';
-import type { LocoMotor } from '../../../componets/src/locomotor';
-import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS } from '../behaviourtree';
+import type { LocoMotor } from '../../componets/src/locomotor';
+import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS } from '../../brains/src/behaviourtree';
 
 interface Target {
   isValid(): boolean;

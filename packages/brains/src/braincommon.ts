@@ -1,6 +1,6 @@
 import { WhileNode, type BehaviourNode } from './behaviourtree';
-import { AvoidElectricFence } from './behaviours/avoidelectricfence';
-import { Panic } from './behaviours/panic';
+import { AvoidElectricFence } from '../../behaviours/src/avoidelectricfence';
+import { Panic } from '../../behaviours/src/panic';
 import type { BrainInst } from './types';
 
 /** brains/braincommon.lua: only the panic triggers shared by the ported brains. */

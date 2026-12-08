@@ -1,5 +1,5 @@
-import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS } from '../behaviourtree';
-import type { BrainEntity, BrainInst, Vec3 } from '../types';
+import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS } from '../../brains/src/behaviourtree';
+import type { BrainEntity, BrainInst, Vec3 } from '../../brains/src/types';
 
 export interface FaceEntityInst extends BrainInst {
   readonly sg?: {
