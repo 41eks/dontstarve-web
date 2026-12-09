@@ -80,6 +80,35 @@ const profile = {
         steps: [{ advance: 125 }],
       },
     }),
+    master('replay-held-bait', 48, {
+      state: { isday: true },
+      replay: {
+        world: true,
+        random: 0.5,
+        startTick: 90,
+        actions: ['EAT'],
+        entities: [{ id: 'bait', position: [0.5, 0, 0], tags: ['edible_VEGGIE'], food: true }],
+        steps: [{ advance: 2 }, { holdTarget: 'bait' }, { advance: 123 }],
+      },
+    }),
+    master('replay-drop-hit', 49, {
+      state: { isday: true },
+      replay: {
+        world: true,
+        random: 0.5,
+        startTick: 90,
+        requires: ['componentutil'],
+        entities: [],
+        steps: [
+          { drop: true },
+          { advance: 2 },
+          { event: 'attacked', data: { damage: 10 } },
+          { advance: 3 },
+          { animationDone: 'animover' },
+          { advance: 2 },
+        ],
+      },
+    }),
     master('replay-flee', 46, {
       state: { isday: true },
       replay: {

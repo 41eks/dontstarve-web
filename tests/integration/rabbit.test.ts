@@ -3,7 +3,7 @@ import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
-import { inventorySlotAddress } from '../../packages/inventory/src';
+import { ItemEntity, inventorySlotAddress } from '../../packages/inventory/src';
 import { SpriteResources } from '../../packages/display/src';
 import type { EntitySaveRecord, SavedTransform } from '../../packages/prefab/src/saveRecord';
 import { RABBIT_CONFIG as CONFIG } from '../../packages/prefab/src/generated/rabbit.schema';
@@ -230,7 +230,13 @@ interface RabbitReplay {
       startTick: number;
       random: number;
       entities: { id: string; position: [number, number, number]; tags: string[]; food?: boolean }[];
-      steps: ({ advance: number } | { event: string } | { animationDone: 'animover' })[];
+      steps: (
+        | { advance: number }
+        | { event: string; data?: unknown }
+        | { animationDone: 'animover' }
+        | { holdTarget: string }
+        | { drop: true }
+      )[];
     };
   };
   replay?: {
@@ -239,7 +245,9 @@ interface RabbitReplay {
   };
 }
 
-it.each(['replay-food', 'replay-flee'])('matches the original Lua rabbit graph and brain in %s', async name => {
+const rabbitReplays = ['replay-food', 'replay-held-bait', 'replay-drop-hit', 'replay-flee'];
+
+it.each(rabbitReplays)('matches the original Lua rabbit graph and brain in %s', async name => {
   const snapshot: { recordings: RabbitReplay[] } = JSON.parse(
     await readFile(new URL('../../tools/lua-extractor/snapshots/rabbit.json', import.meta.url), 'utf8'),
   );
@@ -288,12 +296,18 @@ it.each(['replay-food', 'replay-flee'])('matches the original Lua rabbit graph a
       animations.push(['PushAnimation', clip, loop]);
       push(clip, loop);
     });
+    const sound = vi.spyOn(rabbit.SoundEmitter, 'PlaySound').mockImplementation(() => undefined);
     const intent = vi.spyOn(rabbit.components.locomotor, 'PushAction');
     const escape = vi.spyOn(rabbit.components.locomotor, 'RunInDirection');
     const commit = vi.spyOn(rabbit, 'PerformBufferedAction');
-    const attack = operations.find(op => op.kind === 'actionIntent');
+    const request = operations.find(op => op.kind === 'actionIntent');
     const settlement = operations.find(op => op.kind === 'actionCommit');
-    const food = attack ? targets.get((attack.args[0] as { target: string }).target) : undefined;
+    const pickupFlags = operations
+      .filter(op => op.kind === 'write' && op.target === 'components.inventoryitem' && op.name === 'canbepickedup')
+      .map(op => op.args[0]);
+    const actionFailed = vi.fn();
+    rabbit.ListenForEvent('actionfailed', actionFailed);
+    const food = request ? targets.get((request.args[0] as { target: string }).target) : undefined;
     const timeout = operations.find(op => op.kind === 'setTimeout' && op.name === 'eat');
     const firstCommitTick = timeout ? timeout.tick + Math.round(Number(timeout.args[0]) / dt) : undefined;
     let tick = 0;
@@ -308,11 +322,32 @@ it.each(['replay-food', 'replay-flee'])('matches the original Lua rabbit graph a
             expect(commit).not.toHaveBeenCalled();
           }
         }
+      } else if ('holdTarget' in step) {
+        const item = targets.get(step.holdTarget);
+        if (!(item instanceof ItemEntity)) {
+          throw new Error(`Missing item fixture ${step.holdTarget}`);
+        }
+        expect(rabbit.sg.stateName).toBe('eat');
+        expect(rabbit.bufferedaction?.target).toBe(item);
+        expect(context.inventory.GiveItem(item)).toBe(true);
+        expect(item.components.inventoryitem.IsHeld()).toBe(true);
+      } else if ('drop' in step) {
+        expect(context.inventory.GiveItem(rabbit)).toBe(true);
+        expect(rabbit.components.perishable.timer.value.status).toBe('perishing');
+        context.inventory.DropItem(rabbit, position);
+        expect(rabbit.sg.stateName).toBe('stunned');
+        expect(rabbit.components.perishable.timer.value.status).toBe('paused');
+        expect(rabbit.components.inventoryitem.canbepickedup).toBe(pickupFlags[0]);
+        expect(rabbit.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.stunned_loop.name, loop: true });
       } else if ('animationDone' in step) {
         rabbit.animstate.SetTime(rabbit.animstate.length - dt / 2);
       } else {
         const state = rabbit.sg.stateName;
-        rabbit.PushEvent(step.event);
+        rabbit.PushEvent(step.event, step.data);
+        if (step.event === 'attacked') {
+          expect(rabbit.sg.stateName).toBe('hit');
+          expect(rabbit.components.inventoryitem.canbepickedup).toBe(pickupFlags.at(-1));
+        }
         if (step.event === 'animover') {
           const handler = operations.find(
             op => op.tick === tick + 1 && op.kind === 'eventHandler' && op.name === step.event,
@@ -334,14 +369,28 @@ it.each(['replay-food', 'replay-flee'])('matches the original Lua rabbit graph a
       expect(action?.action).toBe(settlement.name.replace('ACTIONS.', ''));
       expect(action?.target).toBe(food);
       expect(commit).toHaveBeenCalledTimes(1);
-      expect(food.isRemoved).toBe(true);
-      expect(targets.get('planted-carrot')?.isRemoved).toBe(false);
+      expect(food.isRemoved).toBe(operations.some(op => op.kind === 'remove' && op.name === settlement.args[0]));
+      const planted = targets.get('planted-carrot');
+      if (planted) {
+        expect(planted.isRemoved).toBe(false);
+      }
+      if (!food.isRemoved && food instanceof ItemEntity) {
+        expect(food.components.inventoryitem.IsHeld()).toBe(true);
+      }
     } else {
       const run = operations.find(op => op.target === 'components.locomotor' && op.name === 'RunInDirection');
-      expect(escape.mock.calls[0]?.[0]).toBeCloseTo(Number(run?.args[0]));
+      if (run) {
+        expect(escape.mock.calls[0]?.[0]).toBeCloseTo(Number(run.args[0]));
+        expect(rabbit.sg.hasStateTag('trapped')).toBe(true);
+      }
       expect(intent).not.toHaveBeenCalled();
-      expect(rabbit.sg.hasStateTag('trapped')).toBe(true);
     }
+    expect(sound.mock.calls.map(([event]) => event)).toEqual(
+      operations.filter(op => op.target === 'SoundEmitter' && op.name === 'PlaySound').map(op => op.args[0]),
+    );
+    expect(actionFailed).toHaveBeenCalledTimes(
+      operations.filter(op => op.kind === 'event' && op.target === 'inst' && op.name === 'actionfailed').length,
+    );
   } finally {
     for (const entity of targets.values()) {
       entity.remove();

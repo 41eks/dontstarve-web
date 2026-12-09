@@ -174,7 +174,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         return native_transition(self, state, ...)
     end
     local entity = env.EntityScript
-    local motion, animation_done, current_clip = { moving = false, running = false }, false
+    local motion, animation_done, current_clip, make_target, hold_target = { moving = false, running = false }, false
     recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end })
     recorder.extend(inst, { event_listeners = recorder.replayListeners(inst) }, {
         IsInLimbo = entity.IsInLimbo,
@@ -251,7 +251,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
             end,
         })
     end
-    local make_target = replay.world and replay_world(env, recorder, inst, replay, read_action, emit, motion)
+    if replay.world then make_target, hold_target = replay_world(env, recorder, inst, replay, read_action, emit, motion) end
     env.TheSim.FindEntities = world_query(env, replay.entities, emit, make_target)
     local coverage = {}
     local function hook(event, line)
@@ -292,6 +292,11 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         elseif step.animationDone then
             animation_done = true
             inst:PushEvent(step.animationDone)
+        elseif step.holdTarget then
+            assert(hold_target, "Holding replay targets requires the world adapter")(step.holdTarget)
+        elseif step.drop then
+            recorder.runItemCallback(inst, "SetOnDroppedFn")
+            inst:PushEvent("ondropped")
         else
             error("Unknown replay step")
         end

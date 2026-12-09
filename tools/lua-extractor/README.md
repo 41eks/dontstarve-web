@@ -299,7 +299,8 @@ python3 packages/prefab/scripts/import-stagehand-sounds.py
 
 ## Rabbit
 
-`rabbit` records the pristine client constructor and four MasterSim scenarios: seed 42 outside winter (with the
+`rabbit` records the pristine client constructor, four MasterSim construction scenarios and four replays.
+The construction scenarios include seed 42 outside winter (with the
 `attacked` event and `OnLoad`), seed 43 for the second `MakeSmallPropagator` draw, seed 44 in winter, where
 `OnEntityWake` turns the rabbit white at once, the season's end schedules `BecomeRabbit` and `OnEntitySleep` cancels
 it, and seed 47, where `restoredatafromtrap` with a `beardlingtime` runs `BecomeBeardling` and writes `beardsounds`.
@@ -317,9 +318,12 @@ hauntable settings, `HAUNT_PANIC_TIME_SMALL` and `BEARDLING_SANITY` / `DAPPER_BE
 
 The food replay places a planted carrot closer than the eligible bait. It records the original `DoAction` request,
 `SGrabbit` eat timeout, `ACTIONS.EAT.fn` from `actions.lua`, and the original `Eater:Eat` removing the fixture food.
+The held-bait replay changes ownership during `eat`. The original buffered action fails at the timeout and the
+rabbit can resume its wander movement. The drop-and-hit replay invokes the registered inventory callback and
+then pushes `attacked`. It traces both writes to `canbepickedup` as the rabbit enters and exits `stunned`.
 The flee replay covers hunter selection, `run_pre`, an early animation event, looped running and the trapped state.
 The scenarios supply open terrain, a fixed position and animation completion. Food starts within reach. The
-integration test reuses these steps with the actual TypeScript world item and action path.
+integration test reuses these steps with the actual TypeScript inventory, stategraph and action path.
 
 ```sh
 python3 packages/prefab/scripts/import-ground-items.py --check
@@ -363,7 +367,7 @@ callbacks. `--replay` reports stategraph and brain execution separately.
 | 287–288 `LootSetupFunction` viewer | Pending. Sanity replica and beardling loot. |
 | 297–299 `OnAttacked` transformation event | Pending. The forced-form attack signal is missing. |
 | 307–308 `OnAttacked` notification cap | Ported. Send the event to at most five nearby rabbits. |
-| 313–315 `OnDropped` | Ported. Enter `stunned` on drop. |
+| 313–315 `OnDropped` | Ported. The drop-and-hit replay verifies the stunned state and pickup flag. |
 | 317–319 `getmurdersound` | Ported as `health.murdersound`; the incinerator plays it. The MURDER action is not ported. |
 | 321–323 `getincineratesound` | Ported as `inst.incineratesound`, which the incinerator plays before `murdersound`. |
 | 325–327 `drawimageoverride` | Pending. Inventory image override selected by the viewer's sanity state. |

@@ -1,6 +1,10 @@
 -- Engine boundaries for open ground and fixture food. AI, graph, action and eater logic use the source modules.
 return function(env, recorder, inst, replay, read_action, emit, motion)
     env.require("simutil")
+    env.STRINGS = env.STRINGS or { UI = { OPTIONS = {} } } -- componentutil.lua reads UI labels while declaring unrelated placement options.
+    for _, module in ipairs(replay.requires or {}) do
+        env.require(module)
+    end
     env.math.atan2 = env.math.atan
     env.IsTeleportingPermittedFromPointToPoint = function() return true end
     env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end }
@@ -81,7 +85,21 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
         })
     end
 
-    return function(config, target)
+    -- update.lua runs components before stategraphs. Keep forwarding pending movement after a busy state,
+    -- as locomotor.lua's OnUpdate does when its intent and stategraph tags differ.
+    local update_graphs = env.SGManager.Update
+    env.SGManager.Update = function(manager, tick)
+        local sg = inst.sg
+        local moving = sg:HasStateTag("moving")
+        if moving ~= motion.moving or (moving and sg:HasStateTag("running") ~= motion.running) then
+            inst:PushEvent("locomote")
+        end
+        return update_graphs(manager, tick)
+    end
+
+    local targets = {}
+    local function make_target(config, target)
+        targets[config.id] = target
         local valid = true
         target.IsValid = function() return valid end
         target.IsOnPassablePoint = function() return true end
@@ -92,6 +110,11 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
         end
         target.entity = { IsVisible = function() return valid end, IsValid = target.IsValid }
         if config.food then
+            local has_tag = target.HasTag
+            target.HasTag = function(self, tag)
+                return (tag == "INLIMBO" and self.components.inventoryitem:IsHeld()) or has_tag(self, tag)
+            end
+            target.components.inventoryitem = { IsHeld = function(self) return self.owner ~= nil end }
             target.components.bait = {}
             target.components.edible = {
                 healthvalue = 0,
@@ -106,4 +129,11 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
         end
         return target
     end
+    local function hold_target(id)
+        local target = assert(targets[id], "Unknown replay target " .. id)
+        local item = assert(target.components.inventoryitem, "Replay target is not an item: " .. id)
+        item.owner = {}
+    end
+
+    return make_target, hold_target
 end
