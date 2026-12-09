@@ -593,6 +593,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `boat` | 可生成 | 不能入栏 | `prefabs/boat.lua:wood_fn`：船体、船沿 `boatlip` 与木板 `walkingplank` 子实体，`SGboat` 放置、待机与沉没（掉 3 块 `boards`），皮肤与存档；不能上船、划船或转向 |
 | `boat_item` | 可生成 | 可入栏（不可堆叠） | `prefabs/boat.lua:item_fn`：`deployable` 为 `DEPLOYMODE.CUSTOM`（`CanDeployBoatAtPointInWater`），放下后生成 `boat` 并进入 `place`；燃料 `LARGE_FUEL`、`MakeLargeBurnable`；带皮肤的船套件放出对应皮肤的船，木板换成对应的 `walkingplank_*` 皮肤 |
 | `oar` | 可生成 | 可入栏 | `prefabs/oar.lua:oar`：非循环 `idle`，海面水波随实体休眠与唤醒，耐久、湿度和皮肤可往返存档 |
+| `bedroll_straw` | 可生成 | 可入栏（叠 10） | `prefabs/bedroll.lua:bedroll_straw`：单帧 `idle`、燃料 180、小型燃烧与蔓延、作祟抛飞；从物品栏 `SLEEPIN` 进入 `SGwilson` 的 `bedroll` 状态，`onuse` 换上 `swap_bedroll_straw`，醒来按 `onwake` 用掉一卷；数量与湿度可往返存档 |
 | `telebase` | 可生成 | 不能入栏 | `prefabs/telebase.lua:commonfn`：只移植显示、标签、组件与存档；宝石底座 `gemsocket`、传送法杖目的地和全部回调未移植 |
 | `flower` | 可生成 | 不能入栏 | `prefabs/flower.lua:plainfn`：随机 f1–f10／1% rose，无 planted 标记；已接入调试生成及保存恢复 |
 | `evergreen`、`evergreen_short`、`evergreen_normal`、`evergreen_tall` | 可生成 | 不能入栏 | `prefabs/evergreens.lua` normal build：保存名统一为 `evergreen`，四阶段生长，`CHOP` 砍伐、`DIG` 铲树桩；`c_save()` 保留站立树的 `lunarhailbuildup`（按阶段 2／3／4 限定 `workleft`，树桩和烧毁树移除）；松果为单独库存物品 |

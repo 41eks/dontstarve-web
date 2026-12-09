@@ -1,5 +1,6 @@
 import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS, birdPrefabs } from './birds';
+import { BEDROLL_STRAW_ID, bedrollStrawPrefab } from './bedroll';
 import { MUSHROOM_ITEM_IDS } from './food';
 import { FARM_PLOW_ITEM_ID } from './farm_plow';
 import { ROCK_AVOCADO_FRUIT_ID } from './rock_avocado_bush';
@@ -76,7 +77,11 @@ export function itemPrefabs(
       BOAT_ITEM_ID,
     ]),
     boatItemPrefabs(world),
-    { [WATERINGCAN_ID]: wateringcanPrefab(world), [OAR_ID]: oarPrefab(world) },
+    {
+      [WATERINGCAN_ID]: wateringcanPrefab(world),
+      [OAR_ID]: oarPrefab(world),
+      [BEDROLL_STRAW_ID]: bedrollStrawPrefab(world),
+    },
     wallItemPrefabs(world),
     {
       [HEATROCK_ID]: groundItemPrefab(HEATROCK_ID, world, {

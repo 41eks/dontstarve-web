@@ -62,6 +62,11 @@ export interface HeldSlot {
   DropItem?(item: ItemEntity, position?: Vector3): void;
 }
 
+/** The sleeper an item's `onuse` dresses: its AnimState symbol overrides. */
+export interface ItemUseSleeper {
+  readonly AnimState: Pick<import('../../prefab/src/instanceAnimState').InstanceAnimState, 'OverrideSymbol'>;
+}
+
 /** stackable.lua: stack size belongs to the item, independent of its current slot. */
 export class StackableComponent {
   private readonly entity: ItemEntity;
@@ -276,6 +281,8 @@ export interface ItemComponents {
   shadowlevel?: import('../../componets/src/shadowlevel').ShadowLevel;
   fertilizer?: import('../../componets/src/fertilizer').Fertilizer;
   bathbomb?: import('../../componets/src/bathbomb').BathBomb;
+  /** bedroll.lua: the bedroll an inventory SLEEPIN sleeps in. */
+  sleepingbag?: import('../../componets/src/sleepingbag').SleepingBag;
   shaver?: import('../../componets/src/shaver').Shaver;
   deployable?: import('../../componets/src/deployable').Deployable;
   instrument?: ItemRuntimeComponent & { Play(musician: unknown): boolean };
@@ -404,6 +411,11 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
   }
   pickupsound?: string;
   stackable_CanStackWithFn?: (inst: ItemEntity, item: ItemEntity) => boolean;
+  /**
+   * inst.onuse (bedroll.lua): SGwilson's SLEEPIN ActionHandler calls `action.invobject:onuse(inst)` with the sleeper
+   * before it lies down on the item.
+   */
+  onuse?: (inst: ItemEntity, sleeper: ItemUseSleeper) => void;
   spelltype?: string;
   _cached_reskinname?: Map<string, string | undefined>;
   castsound?: import('../../prefab/src/sound').SoundEventPath;

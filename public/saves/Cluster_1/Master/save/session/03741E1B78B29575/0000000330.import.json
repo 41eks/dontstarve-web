@@ -414,6 +414,7 @@
     "trap_starfish",
     "telebase",
     "boat",
+    "bedroll_straw",
     "oar",
     "insanityrock",
     "mast_malbatross",
@@ -568,7 +569,6 @@
     "bathbomb",
     "beardhair",
     "bearger_fur",
-    "bedroll_straw",
     "beefalohat",
     "beefalowool",
     "bird_egg",
@@ -837,6 +837,10 @@
     "boat": {
       "source": 9,
       "imported": 9
+    },
+    "bedroll_straw": {
+      "source": 2,
+      "imported": 2
     },
     "oar": {
       "source": 8,
@@ -1453,10 +1457,6 @@
     "bearger_fur": {
       "source": 3,
       "imported": 3
-    },
-    "bedroll_straw": {
-      "source": 2,
-      "imported": 2
     },
     "beefalohat": {
       "source": 1,
@@ -2623,6 +2623,28 @@
         -613.466
       ],
       "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_bedroll_straw_index_000001",
+      "prefab": "bedroll_straw",
+      "sourceIndex": 1,
+      "sourcePosition": [
+        339.5,
+        0,
+        -88.19
+      ],
+      "sourceNode": "Lightning Bluff:0:LightningBluffOasis"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bedroll_straw_index_000002",
+      "prefab": "bedroll_straw",
+      "sourceIndex": 2,
+      "sourcePosition": [
+        388,
+        0,
+        276.56
+      ],
+      "sourceNode": "The hunters:BG_13:BGSavanna"
     },
     {
       "id": "dst_03741E1B78B29575_oar_id_107482",
@@ -91463,28 +91485,6 @@
       "sourceNode": "For a nice walk:BG_63:BGForest"
     },
     {
-      "id": "dst_03741E1B78B29575_bedroll_straw_index_000001",
-      "prefab": "bedroll_straw",
-      "sourceIndex": 1,
-      "sourcePosition": [
-        339.5,
-        0,
-        -88.19
-      ],
-      "sourceNode": "Lightning Bluff:0:LightningBluffOasis"
-    },
-    {
-      "id": "dst_03741E1B78B29575_bedroll_straw_index_000002",
-      "prefab": "bedroll_straw",
-      "sourceIndex": 2,
-      "sourcePosition": [
-        388,
-        0,
-        276.56
-      ],
-      "sourceNode": "The hunters:BG_13:BGSavanna"
-    },
-    {
       "id": "dst_03741E1B78B29575_beefalohat_index_000001",
       "prefab": "beefalohat",
       "sourceIndex": 1,
@@ -120715,11 +120715,6 @@
     "bearger_fur": {
       "entities": 3,
       "quantity": 3,
-      "sourceComponents": []
-    },
-    "bedroll_straw": {
-      "entities": 2,
-      "quantity": 2,
       "sourceComponents": []
     },
     "beefalohat": {

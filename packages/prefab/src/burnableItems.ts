@@ -16,6 +16,7 @@ import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator
 import type { ItemPrefabWorld } from './groundPrefab';
 import { GROUND_ART_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import { WALLS_CONFIG } from './generated/walls.schema';
+import { BEDROLL_STRAW_CONFIG } from './generated/bedroll_straw.schema';
 import catalog from './groundItems.json' with { type: 'json' };
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { TILE_SIZE } from './tile';
@@ -75,6 +76,12 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   book_rain: { burnTime: 30 * 0.5, tags: [] },
   book_moon: { burnTime: 30 * 0.5, tags: [] },
   wateringcan: { burnTime: 30 * 0.25, tags: [] }, // wateringcan.lua MakeSmallBurnable(inst): SMALL_BURNTIME.
+  // bedroll.lua common_fn: MakeSmallBurnable(inst, TUNING.LONG_BURNABLE), whose tuning is nil, so the default 10 seconds.
+  bedroll_straw: {
+    burnTime: BEDROLL_STRAW_CONFIG.burnable.burnTime,
+    tags: [],
+    fxLevel: BEDROLL_STRAW_CONFIG.burnable.fxLevel,
+  },
   // boat.lua common_item_fn_pst: MakeLargeBurnable (FX level 4, 30 seconds) and MakeLargePropagator.
   boat_item: { burnTime: 30, tags: [], fxLevel: 4, propagatorSize: 'large' },
 };

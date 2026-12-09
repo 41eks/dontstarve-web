@@ -1678,6 +1678,13 @@ const sounds = {
     loop: false,
     volume: 0.2818382978439331,
   },
+  // SGwilson.lua bedroll → dontstarve.fev wilson/use_bedroll (sfx file_index 345).
+  'dontstarve/wilson/use_bedroll': {
+    bank: 'sfx',
+    streams: [345],
+    loop: false,
+    volume: 0.1412537544965744,
+  },
   // SGwilson.lua shave → dontstarve.fev sounddef 82 (sfx/wilson/Shave_1..6.wav) → wilson file_index 87–92.
   'dontstarve/wilson/shave_LP': {
     bank: 'wilson',

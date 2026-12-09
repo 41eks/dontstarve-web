@@ -17,6 +17,7 @@ import { configureFenceItemEntity } from '@dontstarve-web/prefab/fence';
 import { configureFarmPlowItemEntity } from '@dontstarve-web/prefab/farm_plow';
 import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bathbomb';
 import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
+import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
 import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
 import { TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
@@ -109,9 +110,11 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           maxStack:
             itemId === FOSSIL_PIECE_CONFIG.prefab
               ? FOSSIL_PIECE_CONFIG.stackSize
-              : itemId === OAR_ID || isRelicItem(itemId)
-                ? 1
-                : inventoryItemMaxStack(itemId),
+              : itemId === BEDROLL_STRAW_CONFIG.prefab
+                ? BEDROLL_STRAW_CONFIG.stackSize
+                : itemId === OAR_ID || isRelicItem(itemId)
+                  ? 1
+                  : inventoryItemMaxStack(itemId),
           configureEntity: withTradable(
             itemId,
             isRelicItem(itemId)
@@ -150,11 +153,13 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                               ? configureMoonrockNugget
                                               : itemId === ICE_ID
                                                 ? configureIceEntity
-                                                : handEquipment
-                                                  ? configureEquipmentEntity
-                                                  : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                    ? configureBurnableItemEntity
-                                                    : undefined,
+                                                : itemId === BEDROLL_STRAW_CONFIG.prefab
+                                                  ? configureBedrollStrawEntity
+                                                  : handEquipment
+                                                    ? configureEquipmentEntity
+                                                    : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                      ? configureBurnableItemEntity
+                                                      : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(itemId === OAR_ID ? { equippable: 'hand', maxUses: OAR_MAX_USES, useStep: OAR_USE_STEP } : {}),

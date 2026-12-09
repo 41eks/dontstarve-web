@@ -430,9 +430,10 @@ export const ACTION_FNS = {
     },
   },
   SLEEPIN: {
-    // sleepingbag:DoSleep(act.doer) hands the bed to the doer's sleepingbaguser.
+    // The bag is the inventory item slept on (a bedroll), else the target (a tent); sleepingbag:DoSleep(act.doer) hands
+    // it to the doer's sleepingbaguser.
     fn: act => {
-      const bag = components(act).sleepingbag,
+      const bag = act.invobject?.components.sleepingbag ?? components(act).sleepingbag,
         sleeper = playerDoer(act).components.sleepingbaguser;
       if (!bag || !sleeper) {
         return false;
@@ -441,6 +442,10 @@ export const ACTION_FNS = {
       return true;
     },
     validfn: act => {
+      const bedroll = act.invobject?.components.sleepingbag;
+      if (bedroll) {
+        return !bedroll.InUse();
+      }
       const { sleepingbag, finiteuses } = components(act);
       return (
         !!sleepingbag && !sleepingbag.InUse() && !act.target?.hasTag('burnt') && (finiteuses?.GetUses?.() ?? 1) > 0

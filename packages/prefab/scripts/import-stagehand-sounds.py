@@ -51,6 +51,8 @@ EVENTS_BY_PREFAB = {
         'scream', 'scream_short', 'winterscream', 'winterscream_short', 'beardscream', 'beardscream_short', 'hop'))),),
     # birds.lua makebird("canary"): BIRD_SOUNDS takeoff / flyin (SGbird flyaway and glide) and health.murdersound.
     'canary': (('dontstarve', ('birds/takeoff_canary', 'birds/flyin', 'wilson/hit_animal')),),
+    # bedroll.lua: SGwilson's bedroll state plays use_bedroll as the sleeper lies down on the roll.
+    'bedroll_straw': (('dontstarve', ('wilson/use_bedroll',)),),
     # magicprototyper.lua onactivate's run loop and doonact's ding.
     'magicprototyper': (('dontstarve', tuple(f'common/researchmachine_lvl{level}_{event}'
                                              for level in (3, 4) for event in ('run', 'ding'))),),

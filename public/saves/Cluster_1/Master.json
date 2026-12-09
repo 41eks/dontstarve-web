@@ -699851,6 +699851,32 @@
           }
         }
       ],
+      "bedroll_straw": [
+        {
+          "id": "dst_03741E1B78B29575_bedroll_straw_index_000001",
+          "transform": {
+            "position": [
+              1060.5,
+              0.0,
+              318.57
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_bedroll_straw_index_000002",
+          "transform": {
+            "position": [
+              1206.0,
+              0.0,
+              -775.68
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
       "oar": [
         {
           "id": "dst_03741E1B78B29575_oar_id_107416",
@@ -847281,32 +847307,6 @@
               -715.281,
               0.0,
               -578.541
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        }
-      ],
-      "bedroll_straw": [
-        {
-          "id": "dst_03741E1B78B29575_bedroll_straw_index_000001",
-          "transform": {
-            "position": [
-              1060.5,
-              0.0,
-              318.57
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_bedroll_straw_index_000002",
-          "transform": {
-            "position": [
-              1206.0,
-              0.0,
-              -775.68
             ],
             "rotationY": 0
           },

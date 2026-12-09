@@ -12,6 +12,7 @@ export {
   type ItemRuntimeComponent,
   type ItemOwner,
   type HeldSlot,
+  type ItemUseSleeper,
 } from './entity';
 export {
   EQUIPMENT_KINDS,

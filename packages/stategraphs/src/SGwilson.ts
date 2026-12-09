@@ -62,6 +62,7 @@ export type WilsonStateName =
   | 'shave'
   | 'tent'
   | 'wakeup'
+  | 'bedroll'
   | 'play_flute'
   | 'play_strum'
   | 'slip'
@@ -155,6 +156,9 @@ export type WilsonAnimationKey =
   | 'give_pst'
   | 'hit'
   | 'wakeup'
+  | 'bedroll'
+  | 'bedroll_sleep_loop'
+  | 'bedroll_wakeup'
   | 'flute'
   | 'strum_pre'
   | 'strum'
@@ -323,11 +327,16 @@ export interface WilsonStateInst {
   addTag(tag: string): void;
   removeTag(tag: string): void;
   readonly components: {
-    readonly health?: { SetInvincible(invincible: boolean): void };
+    readonly health?: { SetInvincible(invincible: boolean): void; readonly takingfiredamage?: boolean };
     readonly hunger?: { readonly current: number };
+    /** The player's burnable, which bedroll reads; players do not have one yet. */
+    readonly burnable?: { IsBurning(): boolean };
     readonly talker?: { Say(script: string): void };
     /** sleepingbaguser.lua: inst.sleepingbag is the bed the sleeper lies in. */
-    readonly sleepingbaguser?: { readonly bed?: { DoWakeUp(nostatechange?: boolean): void } };
+    readonly sleepingbaguser?: {
+      readonly bed?: { DoWakeUp(nostatechange?: boolean): void };
+      ShouldSleep(): readonly [success: boolean, reason?: string];
+    };
     readonly inventory?: Pick<InventoryStore, 'GetEquippedItem' | 'RemoveItem' | 'FindItem' | 'EquipFromInventory'>;
     /** combat.lua: the attack state's cooldown. */
     readonly combat?: WilsonCombat;
@@ -783,11 +792,103 @@ const states: WilsonState[] = [
     },
   }),
   State({
+    // SGwilson.lua bedroll: the player lies down on the bedroll it uses and sleeps on it until movement, the day, fire
+    // or its bag wakes it. Caves, IsNearDanger and OnSleepIn's _sleepinghandsitem arm swap are not ported.
+    name: 'bedroll',
+    tags: ['bedroll', 'busy', 'nomorph'],
+    onenter: inst => {
+      const { entity } = inst.context;
+      entity.locomotor?.stop();
+      let failreason: string | undefined =
+        clockstate.value.phase === 'day'
+          ? 'ANNOUNCE_NODAYSLEEP'
+          : // You can still sleep if your hunger will bottom out, but not absolutely.
+            (entity.components.hunger?.current ?? 0) < CALORIES_MED
+            ? 'ANNOUNCE_NOHUNGERSLEEP'
+            : undefined;
+      if (failreason === undefined && entity.components.sleepingbaguser) {
+        failreason = entity.components.sleepingbaguser.ShouldSleep()[1];
+      }
+      if (failreason !== undefined) {
+        inst.context.clearBufferedAction();
+        inst.goToState('idle');
+        const script = GetString(entity, failreason);
+        if (script !== undefined) {
+          entity.components.talker?.Say(script);
+        }
+        return;
+      }
+      inst.context.playClips([clip('action_uniqueitem_pre'), clip('bedroll')]);
+      SetSleeperSleepState(entity);
+    },
+    timeline: [
+      TimeEvent(20 * FRAMES, inst => inst.context.entity.SoundEmitter.PlaySound('dontstarve/wilson/use_bedroll')),
+    ],
+    events: [
+      EventHandler('firedamage', inst => {
+        if (inst.hasStateTag('sleeping')) {
+          inst.statemem.iswaking = true;
+          inst.goToState('wakeup');
+        }
+      }),
+      EventHandler('animqueueover', inst => {
+        if (!inst.context.animationDone) {
+          return;
+        }
+        const { entity } = inst.context;
+        if (
+          clockstate.value.phase === 'day' ||
+          entity.components.health?.takingfiredamage ||
+          entity.components.burnable?.IsBurning()
+        ) {
+          inst.context.clearBufferedAction();
+          inst.statemem.iswaking = true;
+          inst.goToState('wakeup');
+        } else if (inst.context.getBufferedAction()) {
+          inst.context.performBufferedAction();
+          entity.controllerEnabled = true;
+          inst.addStateTag('sleeping');
+          inst.addStateTag('silentmorph');
+          inst.removeStateTag('nomorph');
+          inst.removeStateTag('busy');
+          inst.context.playClips([{ ...clip('bedroll_sleep_loop'), loop: true }]);
+        } else {
+          inst.statemem.iswaking = true;
+          inst.goToState('wakeup');
+        }
+      }),
+      // Movement while asleep wakes the sleeper first (Lua: the locomote handler's bedroll/tent branch).
+      EventHandler('locomote', inst => {
+        if (inst.hasStateTag('sleeping')) {
+          inst.context.entity.components.sleepingbaguser?.bed?.DoWakeUp();
+        }
+      }),
+    ],
+    onexit: inst => {
+      const { entity } = inst.context,
+        sleepingbag = entity.components.sleepingbaguser?.bed;
+      if (sleepingbag) {
+        // Interrupted while "sleeping".
+        sleepingbag.DoWakeUp(true);
+        SetSleeperAwakeState(entity);
+      } else if (!inst.statemem.iswaking) {
+        // Interrupted before "sleeping".
+        SetSleeperAwakeState(entity);
+      }
+    },
+  }),
+  State({
     name: 'wakeup',
     tags: ['busy', 'waking', 'nomorph', 'nodangle'],
     onenter: inst => {
       inst.context.entity.controllerEnabled = false;
-      inst.context.playClips([clip('wakeup')]);
+      // A bedroll sleeper gets up from the roll; any other sleeper plays wakeup unless it already is.
+      const current = inst.context.currentAnimation;
+      if (current === 'bedroll' || current === 'bedroll_sleep_loop') {
+        inst.context.playClips([clip('bedroll_wakeup')]);
+      } else if (current !== 'bedroll_wakeup' && current !== 'wakeup') {
+        inst.context.playClips([clip('wakeup')]);
+      }
     },
     events: [
       EventHandler('animover', inst => {
@@ -2686,8 +2787,15 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
   }),
   ActionHandler('LIGHT', 'catchonfire'),
   ActionHandler('SHAVE', 'shave'),
-  // The bedroll branch (action.invobject) is not ported; tents go to the tent state.
-  ActionHandler('SLEEPIN', (_inst, action) => (action.invobject ? null : 'tent')),
+  // A bedroll dresses the sleeper (invobject:onuse) and is slept on in place; a tent is entered.
+  ActionHandler('SLEEPIN', (inst, action) => {
+    const bedroll = action.invobject;
+    if (bedroll) {
+      bedroll.onuse?.(bedroll, inst.context.entity);
+      return 'bedroll';
+    }
+    return 'tent';
+  }),
   ActionHandler('TERRAFORM', 'terraform'),
   ActionHandler('FISH', 'fishing_pre'),
   ActionHandler('EAT', (inst, action) => {
@@ -2982,6 +3090,11 @@ export class WilsonStateGraph {
 
   get animationDone(): boolean {
     return this.playback.done;
+  }
+
+  /** The playing clip's key, as AnimState:IsCurrentAnimation compares it. */
+  get currentAnimation(): WilsonAnimationKey | undefined {
+    return this.playback.current?.key;
   }
 
   /** Browser action ownership is separate from Lua's state tags. */

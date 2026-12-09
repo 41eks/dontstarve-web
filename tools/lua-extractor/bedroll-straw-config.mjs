@@ -44,7 +44,9 @@ const profile = {
   ],
   typeImports: [
     ['ItemEntity', '@dontstarve-web/inventory'],
-    ['PrefabInstance', '../prefabInstance'],
+    ['ItemUseSleeper', '@dontstarve-web/inventory'],
+    ['SleepingBagInst', '../../../componets/src/sleepingbag'],
+    ['SleepingBagSleeper', '../../../componets/src/sleepingbag'],
   ],
 };
 
@@ -157,8 +159,10 @@ function signatures(snapshot) {
     localContracts: {
       common_fn: { parameters: ['string', 'string'], returnType: 'ItemEntity' },
       bedroll_straw: { parameters: [], returnType: 'ItemEntity' },
-      onwake: { parameters: ['ItemEntity', 'PrefabInstance', 'boolean | undefined'], returnType: 'void' },
-      onuse_straw: { parameters: ['ItemEntity', 'PrefabInstance'], returnType: 'void' },
+      // sleepingbag.onwake: the component passes its owner and the sleeper's sleepingbaguser.
+      onwake: { parameters: ['SleepingBagInst', 'SleepingBagSleeper', 'boolean'], returnType: 'void' },
+      // inst.onuse: SGwilson's SLEEPIN ActionHandler passes the bedroll and the player.
+      onuse_straw: { parameters: ['ItemEntity', 'ItemUseSleeper'], returnType: 'void' },
     },
   });
 }

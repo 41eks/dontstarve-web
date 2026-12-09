@@ -668,6 +668,10 @@ ENTITIES = {
                     'walkableplatform': walkable_platform, 'boatphysics': boat_physics, 'hull': boat_hull},
                    skins=building_skins()),
     # oar.lua has no prefab OnSave. InventoryItem enables moisture and FiniteUses saves remaining uses when worn.
+    # bedroll.lua bedroll_straw has no prefab OnSave: stackable (STACK_SIZE_LARGEITEM 10) and the inventory item's
+    # moisture. Burnable and sleepingbag save nothing for a roll at rest; any other key fails.
+    'bedroll_straw': entity({'stackable': stackable(10), 'inventoryitemmoisture': inventory_item_moisture('source')},
+                            height='raised'),
     'oar': entity({'inventoryitemmoisture': inventory_item_moisture('source'), 'finiteuses': oar_finite_uses},
                   skins=set(DEFINITIONS['equipment']['oar']['skinArchives'])),
     # nightmarerock.lua has no OnSave; the refresh task derives activation from nearby players.

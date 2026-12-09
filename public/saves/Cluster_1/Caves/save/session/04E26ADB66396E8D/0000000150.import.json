@@ -506,6 +506,7 @@
     "trap_starfish",
     "telebase",
     "boat",
+    "bedroll_straw",
     "oar",
     "insanityrock",
     "mast_malbatross",
@@ -835,6 +836,10 @@
       "imported": 0
     },
     "boat": {
+      "source": 0,
+      "imported": 0
+    },
+    "bedroll_straw": {
       "source": 0,
       "imported": 0
     },

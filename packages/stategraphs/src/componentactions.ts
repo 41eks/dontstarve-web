@@ -202,7 +202,7 @@ const MATERIALS = [
 ] as const;
 /** constants.lua OCCUPANTTYPE. */
 const OCCUPANTTYPE = ['bird'] as const;
-export type InventoryAction = 'EAT' | 'PLAY' | 'READ' | 'CASTSPELL';
+export type InventoryAction = 'EAT' | 'PLAY' | 'READ' | 'CASTSPELL' | 'SLEEPIN';
 type InventoryFn = (
   inst: ComponentActionEntity,
   doer: SceneActionDoer,
@@ -234,6 +234,16 @@ type PointFn = (
 ) => void;
 
 /** componentactions.lua COMPONENT_ACTIONS, for the component entries ported here. */
+/** componentactions.lua sleepingbag (SCENE and INVENTORY): a player who sleeps, a free bed, and a den's whisperer. */
+function canSleepIn(inst: ComponentActionEntity, doer: SceneActionDoer): boolean {
+  return (
+    doer.hasTag('player') &&
+    !doer.hasTag('insomniac') &&
+    !inst.hasTag('hassleeper') &&
+    (!inst.hasTag('spiderden') || doer.hasTag('spiderwhisperer'))
+  );
+}
+
 export const COMPONENT_ACTIONS: {
   readonly SCENE: Readonly<Record<string, SceneFn>>;
   readonly POINT: Readonly<Record<string, PointFn>>;
@@ -268,6 +278,11 @@ export const COMPONENT_ACTIONS: {
     spellcaster: (inst, _doer, actions) => {
       if (inst.hasTag('castfrominventory')) {
         actions.push('CASTSPELL');
+      }
+    }, // A bedroll slept in from its inventory slot.
+    sleepingbag: (inst, doer, actions) => {
+      if (canSleepIn(inst, doer)) {
+        actions.push('SLEEPIN');
       }
     },
   },
@@ -458,12 +473,7 @@ export const COMPONENT_ACTIONS: {
       }
     },
     sleepingbag: (inst, doer, actions) => {
-      if (
-        doer.hasTag('player') &&
-        !doer.hasTag('insomniac') &&
-        !inst.hasTag('hassleeper') &&
-        (!inst.hasTag('spiderden') || doer.hasTag('spiderwhisperer'))
-      ) {
+      if (canSleepIn(inst, doer)) {
         actions.push('SLEEPIN');
       }
     },
