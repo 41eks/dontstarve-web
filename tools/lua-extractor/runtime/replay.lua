@@ -56,7 +56,7 @@ local function trace_nodes(node, path, emit)
         local detail = { path = path, before = self.status }
         local entry = emit("brain", "visit", self.name, source, detail)
         visit(self)
-        local target = self.targ or self.target or self.hunter or (self.action and self.action.target)
+        local target = self.targ or self.target or self.hunter or (type(self.action) == "table" and self.action.target)
         -- Save the result before BT:Step resets completed children.
         entry.args[1].after = self.status
         entry.args[1].target = type(target) == "table" and target.replayId or nil
@@ -198,7 +198,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
             return entity.PerformBufferedAction(self)
         end,
         -- Facing has no simulation effect in this recorder.
-        FacePoint = recorder.replaySink(inst, "inst", "FacePoint"),
+        FacePoint = recorder.replaySink(inst, "inst", "FacePoint"), DropDeathLoot = recorder.replaySink(inst, "inst", "DropDeathLoot"),
     })
     if inst.AnimState then
         local play = inst.AnimState.PlayAnimation
@@ -223,7 +223,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
     if inst.components.locomotor then
         recorder.extend(inst.components.locomotor, nil, {
             WantsToMoveForward = function() return motion.moving end,
-            StopMoving = recorder.replaySink(inst, "components.locomotor", "StopMoving"),
+            StopMoving = recorder.replaySink(inst, "components.locomotor", "StopMoving"), Clear = recorder.replaySink(inst, "components.locomotor", "Clear"),
             Stop = function(_, params)
                 emit("components.locomotor", "call", "Stop", from_caller())
                 motion.moving, motion.running = false, false

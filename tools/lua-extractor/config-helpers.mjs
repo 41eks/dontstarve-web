@@ -52,7 +52,7 @@ export const archiveName = path => path.slice('anim/'.length);
 
 /** The facings Transform's last face mode on the entity needs: 1 without one. */
 export function facings(recording, entity = recording.entity) {
-  const modes = { SetNoFaced: 1, SetFourFaced: 4, SetSixFaced: 6, SetEightFaced: 8 };
+  const modes = { SetNoFaced: 1, SetTwoFaced: 2, SetFourFaced: 4, SetSixFaced: 6, SetEightFaced: 8 };
   const change = recording.operations.findLast(
     op => op.entity === entity && op.target === 'Transform' && Object.hasOwn(modes, op.name),
   );

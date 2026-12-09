@@ -1661,6 +1661,23 @@ const sounds = {
     volume: 0.018302060663700104,
     layers: [{ bank: 'together', streams: [763, 764, 765] }],
   },
+  // birds.lua BIRD_SOUNDS.takeoff / flyin (SGbird flyaway, glide) → sounddefs 2164+2179 (birds file_index 24, 31–34) and 503
+  // (bird_flyinflap_1..4, birds file_index 20–23).
+  'dontstarve/birds/takeoff_canary': {
+    bank: 'birds',
+    streams: [25],
+    loop: false,
+    volume: 0.02615170367062092,
+    layers: [{ bank: 'birds', streams: [32, 33, 34, 35] }],
+  },
+  'dontstarve/birds/flyin': { bank: 'birds', streams: [21, 22, 23, 24], loop: false, volume: 0.010653688572347164 },
+  // birds.lua health.murdersound → sounddef 168 (Impact_bloody_short_1..4, sfx file_index 418–421).
+  'dontstarve/wilson/hit_animal': {
+    bank: 'sfx',
+    streams: [419, 420, 421, 422],
+    loop: false,
+    volume: 0.2818382978439331,
+  },
   // SGwilson.lua shave → dontstarve.fev sounddef 82 (sfx/wilson/Shave_1..6.wav) → wilson file_index 87–92.
   'dontstarve/wilson/shave_LP': {
     bank: 'wilson',

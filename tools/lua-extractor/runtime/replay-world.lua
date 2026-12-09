@@ -7,7 +7,7 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
     end
     env.math.atan2 = env.math.atan
     env.IsTeleportingPermittedFromPointToPoint = function() return true end
-    env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end }
+    env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end, IsPassableAtPoint = function() return true end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end }
     env.TheWorld.Pathfinder.IsClear = function() return true end
     if replay.random ~= nil then
         local seeded_random = env.math.random

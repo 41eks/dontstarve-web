@@ -98,8 +98,8 @@ local function recorded_methods(entity, target, names)
 end
 
 local component_methods = {
-    lootdropper = { "SetLoot", "SetLootSetupFn", "SetChanceLootTable", "AddChanceLoot", "SpawnLootPrefab", "DropLoot", "SetFlingTarget" },
-    locomotor = { "SetTriggersCreep" },
+    lootdropper = { "SetLoot", "SetLootSetupFn", "SetChanceLootTable", "AddChanceLoot", "SpawnLootPrefab", "DropLoot", "SetFlingTarget", "AddRandomLoot" },
+    locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier" }, occupier = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
     inspectable = {},
     workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork" },
@@ -132,7 +132,7 @@ local component_methods = {
     finiteuses = { "SetMaxUses", "SetUses", "SetOnFinished", "SetConsumption", "SetModifyUseConsumption" },
     tool = { "SetAction", "EnableToughWork" },
     shadowlevel = { "SetDefaultLevel" },
-    inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture", "SetOnPutInInventoryFn", "SetOnDroppedFn" },
+    inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture", "SetOnPutInInventoryFn", "SetOnDroppedFn", "TryToSink" },
     equippable = { "SetOnEquip", "SetOnUnequip" },
     floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat" },
     bloomer = {},
@@ -338,7 +338,7 @@ local function create_entity()
     end
     methods.HasTag = function(_, tag)
         record(entity, "inst", "call", "HasTag", tag)
-        return tags[tag] == true
+        return tags[tag] == true end; methods.HasAnyTag = function(_, ...) for _, tag in ipairs(type((...)) == "table" and (...) or { ... }) do if tags[tag] then return true end end return false
     end
     methods.AddComponent = function(self, name)
         local names = assert(component_methods[name], "unsupported component: " .. name)
@@ -615,7 +615,7 @@ local function create_entity()
 
     local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep" })
     local engine_objects = {
-        Transform = { "SetNoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation" },
+        Transform = { "SetNoFaced", "SetTwoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation" },
         AnimState = {
             "SetBank", "SetBuild", "PlayAnimation", "PushAnimation", "SetLightOverride",
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
@@ -626,9 +626,9 @@ local function create_entity()
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
         PhysicsWaker = { "SetTimeBetweenWakeTests" },
-        DynamicShadow = { "SetSize" },
+        DynamicShadow = { "SetSize", "Enable" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
-        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh" },
+        Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh", "SetMotorVel", "SetVel", "SetActive" },
         SoundEmitter = { "PlaySound", "PlaySoundWithParams" },
         Network = {},
     }

@@ -90,6 +90,13 @@ def eater_time_since_eat(value, context):
         context.fail('eater.time_since_eat', state['time_since_eat'])
 
 
+def canary_gaslevel(value, context):
+    """birds.lua OnCanarySave's gaslevel: math.ceil of a positive level. It is only registered in a world with a
+    toadstoolspawner, which the project does not port, so a valid level is dropped like the forest's unsaved one."""
+    if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+        context.fail('gaslevel', value)
+
+
 # hotspring.lua OnSave's states.
 HOTSPRING_STATES = ('delay_refill', 'glassed', 'isbathbombed', 'empty')
 
@@ -777,6 +784,11 @@ ENTITIES = {
     # beardling's forcenightmare timer is not ported, so a saved timer is rejected.
     'rabbit': entity({'perishable': perishable(2400), 'health': health(25, shape='max'),
                       'knownlocations': known_locations(names=('home',)), 'eater': eater_time_since_eat,
+                      'inventoryitemmoisture': inventory_item_moisture('clamped')}),
+    # birds.lua makebird("canary"): an inventoryitem prefab saved under its own ID. MakeFeedableSmallLivestock's
+    # perishable is paused on the ground (BIRD_PERISH_TIME 2400); health is BIRD_HEALTH 25. OnCanarySave's gas level
+    # (caves only) is validated and dropped.
+    'canary': entity({'perishable': perishable(2400), 'health': health(25, shape='max'), 'gaslevel': canary_gaslevel,
                       'inventoryitemmoisture': inventory_item_moisture('clamped')}),
     # stickheads.lua onsave/onload. Workable.savestate is false; awake is rebuilt.
     'pighead': entity({'burnt': flag(('building', 'burnt')), 'workable': workable}, base={'building': {'state': 'idle'}}),

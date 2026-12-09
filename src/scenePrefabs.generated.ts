@@ -133,7 +133,13 @@ export function registerScenePrefabs(
   const rabbitWorld = createRabbitWorld(services);
   const bernieWorld = createBernieWorld(target, services);
   const farmMap = prepareFarmMap(target, services, retain);
-  registerItems(target, services, { moleWorld, lightflierWorld, rabbitWorld, bernieWorld }, farmMap, reskinEffects);
+  registerItems(
+    target,
+    services,
+    { moleWorld, lightflierWorld, rabbitWorld, birdWorld: rabbitWorld, bernieWorld },
+    farmMap,
+    reskinEffects,
+  );
   registerStaffLights(target, services);
   registerStaffCastingLights(target, services);
   registerBulbPlants(target, services);

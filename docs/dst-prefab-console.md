@@ -660,7 +660,7 @@ butterfly、fireflies 已计入前面的地面物品目录；本表重复列出�
 | `crow` | 可生成 | 可入栏 | `prefabs/birds.lua:343` |
 | `robin` | 可生成 | 可入栏 | `prefabs/birds.lua:343` |
 | `robin_winter` | 可生成 | 可入栏 | `prefabs/birds.lua:343` |
-| `canary` | 可生成 | 可入栏 | `prefabs/birds.lua:343`；项目只移植被捕获后的物品形态（见下） |
+| `canary` | 可生成 | 可入栏 | `prefabs/birds.lua:343`；项目移植野外形态（`SGbird`、`birdbrain`）与物品形态（见下） |
 | `bee` | 可生成 | 可入栏 | `prefabs/bee.lua:184` |
 | `killerbee` | 可生成 | 可入栏 | `prefabs/bee.lua:184` |
 | `mosquito` | 可生成 | 可入栏 | `prefabs/mosquito.lua:203` |
@@ -670,7 +670,7 @@ butterfly、fireflies 已计入前面的地面物品目录；本表重复列出�
 | `bernie_active` | 可生成 | 入栏时转换为 bernie_inactive | `prefabs/bernie_active.lua:75` 的拾取回调、`:158` 的组件添加 |
 | `shadow_thrall_parasitehat` | 有构造路径 | 有 inventoryitem，带 NPC 专用生命周期逻辑 | `prefabs/hats.lua:5786`；不纳入项目玩家帽子、库存 metadata、配方或图标 fallback |
 
-项目对 `crow`、`robin`、`robin_winter`、`canary` 的支持：`c_give` 入栏，`c_spawn` 生成 `SGbird` `stunned_loop` 姿势的地面物品（`canbepickedup` 恢复可拾取）；野外飞行、`birdbrain`、`birdspawner` 和 `flyaway` 超时未移植。
+项目对 `crow`、`robin`、`robin_winter` 的支持：`c_give` 入栏，`c_spawn` 生成 `SGbird` `stunned_loop` 姿势的地面物品（`canbepickedup` 恢复可拾取）；野外飞行、`birdbrain`、`birdspawner` 和 `flyaway` 超时未移植。`canary` 的 `c_spawn` 生成野外形态：按 `SGbird` 从 `glide` 落地后待机、换向、啄食、跳动、鸣叫，`birdbrain` 遇到威胁（5 码内的 `player`／`monster`／`scarytoprey`）或夜晚飞走并移除；`c_give` 入栏，丢下后进入 `stunned` 可再拾取。`birdspawner` 仍未移植。
 
 spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `spider`，不把所有变体重复计数。普通玩家的地面拾取、使用与角色专属玩法仍需分别核对。
 

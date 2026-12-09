@@ -35,7 +35,7 @@ import { configureNightmareTimepieceEntity, NIGHTMARE_TIMEPIECE_ID } from '@dont
 import { configureRazorEntity, RAZOR_ID } from '@dontstarve-web/prefab/razor';
 import { configurePanfluteEntity, PANFLUTE_ID, PANFLUTE_USES } from '@dontstarve-web/prefab/panflute';
 import { configureEquipmentEntity, getHandEquipmentDefinition } from '@dontstarve-web/prefab/handEquipment';
-import { configureBirdEntity, isBirdId } from '@dontstarve-web/prefab/birds';
+import { CANARY_ID, configureBirdEntity, isBirdId } from '@dontstarve-web/prefab/birds';
 import { configureBackpackEntity } from '@dontstarve-web/prefab/backpack';
 import {
   configureKrampusSackEntity,
@@ -172,6 +172,7 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           ...(itemId === PHONOGRAPH_ID ? { holds: { itemId: RECORD_ID, slots: 1 } } : {}),
           ...(itemId === 'butterfly' ? { creatureState: 'butterfly' as const } : {}),
           ...(itemId === RABBIT_ID ? { perishTime: RABBIT_PERISH_TIME, creatureState: 'rabbit' as const } : {}),
+          ...(itemId === CANARY_ID ? { creatureState: 'canary' as const } : {}),
           ...(itemId === 'farm_plow_item' ? { maxUses: 4 } : {}),
           ...(itemId === AMULET_ID ? { equippable: 'body', maxUses: REDAMULET_USES } : {}),
           ...(itemId === PANFLUTE_ID ? { maxUses: PANFLUTE_USES } : {}),

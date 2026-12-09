@@ -104,6 +104,7 @@ export class ItemWorldFixture {
       moleWorld,
       lightflierWorld,
       rabbitWorld,
+      birdWorld: rabbitWorld,
       bernieWorld,
       butterflyWorld,
       firefliesWorld,

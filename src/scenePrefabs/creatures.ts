@@ -116,7 +116,7 @@ export function registerMolehills(
   return habitat;
 }
 
-/** The rabbits' world: the ground they walk, its pathfinder and the camera heading their four-faced art follows. */
+/** The rabbits' world, which the birds share: the walkable ground, its pathfinder and the camera heading the art follows. */
 export function createRabbitWorld({
   world,
   mapHalfSize,

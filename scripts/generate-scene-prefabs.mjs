@@ -32,7 +32,7 @@ const steps = [
   step('items', 'createBernieWorld', { result: 'bernieWorld' }),
   step('plants', 'prepareFarmMap', { args: 'target, services, retain', result: 'farmMap' }),
   step('items', 'registerItems', {
-    args: 'target, services, { moleWorld, lightflierWorld, rabbitWorld, bernieWorld }, farmMap, reskinEffects',
+    args: 'target, services, { moleWorld, lightflierWorld, rabbitWorld, birdWorld: rabbitWorld, bernieWorld }, farmMap, reskinEffects',
   }),
   step('presentation', 'registerStaffLights'),
   step('presentation', 'registerStaffCastingLights'),

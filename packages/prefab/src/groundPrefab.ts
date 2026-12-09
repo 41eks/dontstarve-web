@@ -86,6 +86,8 @@ export interface ItemPrefabWorld
   lightflierWorld?: import('./lightflier').LightFlierHabitat;
   /** The rabbits' walkable ground, pathfinder and camera heading. */
   rabbitWorld?: import('./rabbit').RabbitWorld;
+  /** The birds' ground under a hop and camera heading. */
+  birdWorld?: import('./birds').BirdWorld;
   fx?: GroundFx;
   /** AllPlayers and SpawnPrefab for the Bernie item's tryreanimate; without it the item never reanimates. */
   bernieWorld?: BernieWorld;

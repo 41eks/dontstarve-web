@@ -289,9 +289,10 @@ export function scanClipPlays(source, file, range, { domains = {}, readSource } 
   return plays.sort((a, b) => a.line - b.line || (a.target < b.target ? -1 : a.target > b.target ? 1 : 0));
 }
 
-/** Transform:SetNoFaced / SetFourFaced / SetSixFaced / SetEightFaced: the facings each referenced clip must cover. */
+/** Transform:SetNoFaced / SetTwoFaced / SetFourFaced / SetSixFaced / SetEightFaced: the facings each referenced clip must cover. */
 export const FACE_MODES = {
   1: [],
+  2: ['right', 'left'],
   4: ['right', 'up', 'left', 'down'],
   6: ['right', 'left', 'upright', 'upleft', 'downright', 'downleft'],
   8: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],

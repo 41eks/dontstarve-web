@@ -1,5 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
-import { BIRD_IDS } from './birds';
+import { BIRD_IDS, birdPrefabs } from './birds';
 import { MUSHROOM_ITEM_IDS } from './food';
 import { FARM_PLOW_ITEM_ID } from './farm_plow';
 import { ROCK_AVOCADO_FRUIT_ID } from './rock_avocado_bush';
@@ -95,6 +95,7 @@ export function itemPrefabs(
     molePrefabs(world),
     lightflierPrefabs(world),
     rabbitPrefabs(world),
+    birdPrefabs(world),
     lightbulbPrefabs(world),
     lanternPrefabs(world),
     phonographPrefabs(world),

@@ -373,6 +373,67 @@ callbacks. `--replay` reports stategraph and brain execution separately.
 | 325–327 `drawimageoverride` | Pending. Inventory image override selected by the viewer's sanity state. |
 | 411–412 Quagmire mode | Outside the DST survival world used here. |
 
+## Canary
+
+`canary` (`prefabs/birds.lua` `makebird("canary")`) records the pristine client constructor, three MasterSim
+construction scenarios and six replays. Seed 42 pushes `attacked` (the 30-unit `bird` friends query on entity 0),
+seed 43 takes the second `MakeSmallPropagator` draw and seed 44 runs `OnLoad` with a `toadstoolspawner` and
+`gaslevel` 3 so `_gaslevel` is written. `SGbird` and its `CommonStates.AddSleepStates` / `AddFrozenStates` clips are
+scanned for the `crow` bank; `SetTwoFaced` gives two facings (`right`, `left`). The recorder accepts
+`Transform:SetTwoFaced`, `DynamicShadow:Enable`, `locomotor:EnableGroundSpeedMultiplier`, the `occupier` and
+`halloweenmoonmutable` components, `lootdropper:AddRandomLoot`, `Physics:SetMotorVel` / `SetVel` / `SetActive`,
+`HasAnyTag`, `inventoryitem:TryToSink`, and the replay entity's `DropDeathLoot`; the replay world's map answers
+`IsPassableAtPoint` and `IsPointInWagPunkArenaAndBarrierIsUp`.
+
+`canary.schema.ts` supplies the archive, bank and build, two facings, the clip table with `clipsNotInBank` (the lunar
+and mutated clips) and `dynamicClips` (`idle`'s `pushanim` and `glide`'s start clip), `clipSeconds`, tags, physics,
+shadow, sounds, `trappedbuild`, `flyawaydistance`, the brain's period and threat filter, the attacked-friends query,
+random loot, diet, `inventoryitem` fields, cook product, health, murder sound, perish time, hit symbol, burnable /
+freezable / propagator / hauntable / periodicspawner settings and the loaded gas level.
+
+The replays start at tick 92: `GetTime()` is `GetTick() * FRAMES`, and one tick after 90 rounds 1 ulp below `FRAMES`, so
+`glide`'s one-frame timeline would not fire. `replay-land` lands and plays `switch` from the idle timeout's .5 roll;
+`replay-threat` puts a `scarytoprey` entity 3 units away so the brain pushes `flyaway` and the timeline removes the
+bird; `replay-drop-hit` drops it into `stunned` and hits it into `hit` then `flyaway`; `replay-peck` (.65) pecks
+twice, `replay-hop-trapped` (.75) hops until the clip ends and is trapped until it flies off, and
+`replay-caw-death` (.95) caws and dies. The Lua SGManager handles an event the brain pushes on the next tick's
+update, while the TypeScript graph enters at once; the integration test compares the TypeScript transition tick to
+the Lua push tick and the removal gap to the Lua gap.
+
+```sh
+python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab canary --check
+pnpm extract:lua --prefab canary
+pnpm extract:lua --prefab canary --declarations
+pnpm extract:lua --prefab canary --replay
+pnpm extract:lua --prefab canary --unexecuted
+pnpm extract:lua --prefab canary --scaffold fn
+pnpm extract:lua --prefab canary --scaffold 'stategraphs/SGbird.lua#@122:21'
+pnpm extract:lua --prefab canary --scaffold 'brains/birdbrain.lua#ShouldFlyAway'
+pnpm extract:lua --prefab canary --check
+```
+
+### Canary prefab coverage
+
+The following entries correspond to `--unexecuted` in `prefabs/birds.lua`. The construction scenarios do not call
+the callbacks below; the replays and the integration test do where noted.
+
+| Lua location and branch | Port status |
+| --- | --- |
+| 13–15 `ShouldSleep` | Ported. `DefaultSleepTest` and not `flight`. |
+| 29–30 `OnAttacked` friend cap | Ported. At most `maxnum` other birds get `gohome`. |
+| 35–39 `OnTrapped` | Pending. `settrapsymbols` needs the trap's build override; `trappedbuild` is in the schema. |
+| 41–44 `OnPutInInventory` | Ported. The drop-and-hit replay and the integration test cover it. |
+| 46–48 `OnDropped` | Ported. Enters `stunned`. |
+| 50–103 `ChooseItem`, `ChooseSeeds`, `SpawnPrefabChooser` | Pending. Player age and luck for the seed chooser; flying off only rolls the chance. |
+| 107–177 gas, `OnCanaryOccupied`, `OnCanarySave` | Pending. `toadstoolspawner` and `birdpoisoned` are not ported; the save converter drops `gaslevel`. |
+| 185–187 `halloweenmoonmutablefn` | Pending. Moon mutation. |
+| 260–262, 290–291, 360–361, 419–421 `water_bank` | Not applicable. Only `puffin` passes a `water_bank` to `makebird`. |
+| 314–316 `puffin` | Not applicable. |
+| 320–321 `custom_loot_setup` | Not applicable. Only `puffin` sets one. |
+| 391–396 `birdspawner` | Pending. `birdspawner` is not ported. |
+| 409–413 `birdpoisoned` | Pending. As the gas row. |
+| 430–434 `puffin_loot_setup` | Not applicable. |
+
 ## Livingtree
 
 The livingtree profile records the client and MasterSim constructors, snow and lunar hail appearance, standing and

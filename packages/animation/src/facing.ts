@@ -79,6 +79,11 @@ export function fourFacingFromRotation(rotation: number, heading: number): numbe
   return FOUR_FACING_BY_STEP[((steps % 4) + 4) % 4];
 }
 
+/** Transform:SetTwoFaced: the horizontal side the inst looks to on screen; a clip listing both draws LEFT mirrored. */
+export function twoFacingFromRotation(rotation: number, heading: number): number {
+  return -Math.sin(((rotation + heading) * Math.PI) / 180) < 0 ? FACING.LEFT : FACING.RIGHT;
+}
+
 /** Transform:SetSixFaced: horizontal sides and the up/down diagonal pairs. */
 export function sixFacingFromRotation(rotation: number, heading: number): number {
   const angle = ((rotation + heading) * Math.PI) / 180;

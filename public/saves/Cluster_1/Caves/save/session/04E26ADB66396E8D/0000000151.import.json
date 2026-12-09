@@ -561,6 +561,7 @@
     "flower",
     "butterfly",
     "rabbit",
+    "canary",
     "pighead",
     "archive_moon_statue",
     "cave_exit",
@@ -1056,6 +1057,10 @@
     "rabbit": {
       "source": 13,
       "imported": 13
+    },
+    "canary": {
+      "source": 0,
+      "imported": 0
     },
     "pighead": {
       "source": 6,
