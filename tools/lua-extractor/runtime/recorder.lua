@@ -134,7 +134,7 @@ local component_methods = {
     shadowlevel = { "SetDefaultLevel" },
     inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture", "SetOnPutInInventoryFn", "SetOnDroppedFn", "TryToSink" },
     equippable = { "SetOnEquip", "SetOnUnequip" },
-    floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat" },
+    floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat", "SetSwapData" },
     bloomer = {},
     -- rabbithouse.lua: Configure and CancelSpawning, then worldsettingsutil.lua's external timer fields and
     -- worldsettingstimer:AddTimer.
@@ -146,7 +146,7 @@ local component_methods = {
     repairable = {},
     repairer = {},
     deployable = { "SetDeployMode", "SetDeploySpacing" },
-    fuel = {},
+    fuel = {}, sleepingbag = {}, -- bedroll.lua.
     stackable = {},
     tradable = {}, cookable = { "SetOnCookedFn" }, perishable = { "SetPerishTime", "StopPerishing", "StartPerishing", "SetOnPerishFn", "SetPercent" }, -- fossil_piece.lua; rabbit.lua.
     deployhelper = {},
@@ -242,9 +242,9 @@ local function occupant_inst()
 end
 
 -- Callback arguments by name: `self`, the `occupant`, the entity's `lootdropper`, or `item:<prefab>:<foodtype>`.
-local argument_items = {}
+local argument_items = {} local sleeper_inst -- `sleeper`: the entity a sleepingbag puts to sleep; only its AnimState overrides are recorded.
 local function callback_argument(inst, value)
-    if value == "self" then return inst end
+    if value == "self" then return inst end if value == "sleeper" then if sleeper_inst == nil then next_entity = next_entity + 1 local id = next_entity sleeper_inst = proxy(id, "inst", { AnimState = proxy(id, "AnimState", {}, recorded_methods(id, "AnimState", { "OverrideSymbol", "OverrideItemSkinSymbol", "ClearOverrideSymbol" })) }, {}) end return sleeper_inst end
     if value == "occupant" then return occupant_inst() end
     -- `point:x,y,z`: a Vector3, such as the point an ondeploy receives.
     local x, y, z = tostring(value):match("^point:([^,]+),([^,]+),([^,]+)$")

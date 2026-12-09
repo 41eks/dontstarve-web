@@ -232,7 +232,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             -- scenario.spawnStubs: recorder.spawnPrefab answers them before the prefab resolver.
             for _, step in ipairs(scenario.steps or {}) do
                 local step_random = math.random if step.random then math.random = function() return step.random end end if step.call then
-                    entity[step.call[1]](entity, table.unpack(step.call, 2))
+                    local call_args = table.pack(table.unpack(step.call, 2)) for i = 1, call_args.n do call_args[i] = recorder.argument(entity, call_args[i]) end entity[step.call[1]](entity, table.unpack(call_args, 1, call_args.n))
                 elseif step.component then
                     local component = entity.components[step.component[1]]
                     component[step.component[2]](component, table.unpack(step.component, 3))

@@ -1,0 +1,3494 @@
+{
+  "version": 1,
+  "prefab": "bedroll_straw",
+  "file": "prefabs/bedroll.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "components/floater.lua",
+      "sha256": "dde3b52d4a82a02c58412c8f311ed08141257113055749a057ba05ad870c9966"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/bedroll.lua",
+      "sha256": "d74a4980d2cd7554e37deeca1c8157b09ced51490de120e76cdbd69b9999cbf4"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/float_fx.lua",
+      "sha256": "c4c700cca4331d72322f03889a1ed3b3fe021021b3874f12d5b6ec496547da3d"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/bedroll.lua",
+      "name": "onwake",
+      "parameters": [
+        "inst",
+        "sleeper",
+        "nostatechange"
+      ],
+      "startLine": 11,
+      "endLine": 19,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bedroll.lua",
+      "name": "onuse_straw",
+      "parameters": [
+        "inst",
+        "sleeper"
+      ],
+      "startLine": 21,
+      "endLine": 23,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bedroll.lua",
+      "name": "onuse_furry",
+      "parameters": [
+        "inst",
+        "sleeper"
+      ],
+      "startLine": 25,
+      "endLine": 32,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bedroll.lua",
+      "name": "temperaturetick",
+      "parameters": [
+        "inst",
+        "sleeper"
+      ],
+      "startLine": 34,
+      "endLine": 43,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bedroll.lua",
+      "name": "common_fn",
+      "parameters": [
+        "bank",
+        "build"
+      ],
+      "startLine": 45,
+      "endLine": 83,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/bedroll.lua",
+      "name": "bedroll_straw",
+      "parameters": [],
+      "startLine": 85,
+      "endLine": 103,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "file": "prefabs/bedroll.lua",
+      "name": "bedroll_furry",
+      "parameters": [],
+      "startLine": 105,
+      "endLine": 127,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 130
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "branch",
+      "clause": "else",
+      "within": "onwake",
+      "startLine": 15,
+      "endLine": 16,
+      "text": "else"
+    },
+    {
+      "kind": "function",
+      "name": "onuse_furry",
+      "startLine": 25,
+      "endLine": 32,
+      "text": "local function onuse_furry(inst, sleeper)"
+    },
+    {
+      "kind": "function",
+      "name": "temperaturetick",
+      "startLine": 34,
+      "endLine": 43,
+      "text": "local function temperaturetick(inst, sleeper)"
+    },
+    {
+      "kind": "function",
+      "name": "bedroll_furry",
+      "startLine": 105,
+      "endLine": 127,
+      "text": "local function bedroll_furry()"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bedroll.lua",
+      "line": 56,
+      "within": "common_fn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/swap_bedroll_straw.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 48
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "swap_bedroll_straw"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 54
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "swap_bedroll_straw"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 55
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 56
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "small"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.95
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle",
+              "bank": "swap_bedroll_straw"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1787
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "STRAWROLL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 88
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "LARGE_FUEL",
+          "SLEEP_HEALTH_PER_TICK",
+          "SLEEP_SANITY_PER_TICK",
+          "STACK_SIZE_LARGEITEM",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ],
+        "steps": [
+          {
+            "call": [
+              "onuse",
+              "sleeper"
+            ]
+          },
+          {
+            "field": [
+              "sleepingbag",
+              "onwake",
+              "self",
+              "sleeper"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/swap_bedroll_straw.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 48
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "swap_bedroll_straw"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 54
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "swap_bedroll_straw"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 55
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 56
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "small"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.95
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle",
+              "bank": "swap_bedroll_straw"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1787
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 67
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 68
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            180
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 71
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.65406089019784
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.9035677987184862
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.09376622486843
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "sleepingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 76
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 19,
+              "file": "prefabs/bedroll.lua",
+              "kind": "callback",
+              "name": "onwake",
+              "parameters": [
+                "inst",
+                "sleeper",
+                "nostatechange"
+              ],
+              "startColumn": 0,
+              "startLine": 11
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onwake",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 77
+          },
+          "target": "components.sleepingbag"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1192
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1193
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1216,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1194
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1194
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "STRAWROLL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 88
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "health_tick",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 94
+          },
+          "target": "components.sleepingbag"
+        },
+        {
+          "args": [
+            0.6666666666666666
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "sanity_tick",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 95
+          },
+          "target": "components.sleepingbag"
+        },
+        {
+          "args": [
+            "stackable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxsize",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 98
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "prefabs/bedroll.lua",
+              "kind": "callback",
+              "name": "onuse_straw",
+              "parameters": [
+                "inst",
+                "sleeper"
+              ],
+              "startColumn": 0,
+              "startLine": 21
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onuse",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 100
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "swap_bedroll",
+            "swap_bedroll_straw",
+            "bedroll_straw"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 22
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Get",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 14
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 14
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onwake",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 11
+          },
+          "target": "components.sleepingbag"
+        }
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LARGE_FUEL": 180,
+        "LAUNCH_SPEED_SMALL": 3,
+        "SLEEP_HEALTH_PER_TICK": 1,
+        "SLEEP_SANITY_PER_TICK": 1,
+        "STACK_SIZE_LARGEITEM": 10
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-seed",
+        "master": true,
+        "seed": 43
+      },
+      "assets": [
+        {
+          "path": "anim/swap_bedroll_straw.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 48
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "swap_bedroll_straw"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 54
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "swap_bedroll_straw"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 55
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 56
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "small"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.95
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle",
+              "bank": "swap_bedroll_straw"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1787
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 67
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 68
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            180
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 71
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            8.83678118413474
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.586837580855308
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.3043369497493127
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "sleepingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 76
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 19,
+              "file": "prefabs/bedroll.lua",
+              "kind": "callback",
+              "name": "onwake",
+              "parameters": [
+                "inst",
+                "sleeper",
+                "nostatechange"
+              ],
+              "startColumn": 0,
+              "startLine": 11
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onwake",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 77
+          },
+          "target": "components.sleepingbag"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1192
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1193
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1216,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1194
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1194
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "STRAWROLL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 88
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "health_tick",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 94
+          },
+          "target": "components.sleepingbag"
+        },
+        {
+          "args": [
+            0.6666666666666666
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "sanity_tick",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 95
+          },
+          "target": "components.sleepingbag"
+        },
+        {
+          "args": [
+            "stackable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxsize",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 98
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "prefabs/bedroll.lua",
+              "kind": "callback",
+              "name": "onuse_straw",
+              "parameters": [
+                "inst",
+                "sleeper"
+              ],
+              "startColumn": 0,
+              "startLine": 21
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onuse",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 100
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-ocean",
+        "master": true,
+        "seed": 44,
+        "floating": true
+      },
+      "assets": [
+        {
+          "path": "anim/swap_bedroll_straw.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 48
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "swap_bedroll_straw"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 54
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "swap_bedroll_straw"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 55
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 56
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "small"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.95
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle",
+              "bank": "swap_bedroll_straw"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1787
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 67
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 68
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 70
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            180
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 71
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.71013633420068
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.706588065262948
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.0059796995166845
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "sleepingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 76
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 19,
+              "file": "prefabs/bedroll.lua",
+              "kind": "callback",
+              "name": "onwake",
+              "parameters": [
+                "inst",
+                "sleeper",
+                "nostatechange"
+              ],
+              "startColumn": 0,
+              "startLine": 11
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onwake",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 77
+          },
+          "target": "components.sleepingbag"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1192
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1193
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1216,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1194
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1194
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "STRAWROLL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 88
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "health_tick",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 94
+          },
+          "target": "components.sleepingbag"
+        },
+        {
+          "args": [
+            0.6666666666666666
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "sanity_tick",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 95
+          },
+          "target": "components.sleepingbag"
+        },
+        {
+          "args": [
+            "stackable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxsize",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 98
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "prefabs/bedroll.lua",
+              "kind": "callback",
+              "name": "onuse_straw",
+              "parameters": [
+                "inst",
+                "sleeper"
+              ],
+              "startColumn": 0,
+              "startLine": 21
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onuse",
+          "source": {
+            "file": "prefabs/bedroll.lua",
+            "line": 100
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "on_landed",
+            {
+              "endColumn": 82,
+              "endLine": 6,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 46,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 6
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "on_no_longer_landed",
+            {
+              "endColumn": 100,
+              "endLine": 7,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 56,
+              "startLine": 7
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 7
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 89,
+              "endLine": 8,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 45,
+              "startLine": 8
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 8
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "landeddirty",
+            {
+              "endColumn": 11,
+              "endLine": 18,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 48,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 12
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "erodetimedirty",
+            {
+              "endColumn": 11,
+              "endLine": 27,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 51,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 19
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 16
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 18
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOBLOCK"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ignorewalkableplatforms"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "float_fx"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOceanBlendParams",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "float_front"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 27
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_front_small",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 28
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "float_fx_front",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 181
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 109
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0.2,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 110
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            0.95,
+            0.95,
+            0.95
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 116
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "idle_front_small",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 183
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 16
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 3,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 18
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOBLOCK"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ignorewalkableplatforms"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "float_fx"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetOceanBlendParams",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "float_back"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 30
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 31
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_back_small",
+            true
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 32
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "float_fx_back",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 187
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 109
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0.2,
+            0
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 110
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            0.95,
+            0.95,
+            0.95
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 116
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "idle_back_small",
+            true
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 189
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            -0.05,
+            1,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFloatParams",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 192
+          },
+          "target": "AnimState"
+        }
+      ]
+    }
+  ]
+}

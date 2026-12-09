@@ -434,6 +434,55 @@ the callbacks below; the replays and the integration test do where noted.
 | 409–413 `birdpoisoned` | Pending. As the gas row. |
 | 430–434 `puffin_loot_setup` | Not applicable. |
 
+## Straw bedroll
+
+`bedroll_straw` (`prefabs/bedroll.lua` `bedroll_straw`, built on `common_fn("swap_bedroll_straw",
+"swap_bedroll_straw")`) records the pristine client constructor and three MasterSim scenarios. The file sets no
+stategraph and no brain, so the profile has no `declarations` or `replay`. Sleeping on the roll runs in the sleeper's
+graph: `SGwilson.lua:1086` (the `SLEEPIN` ActionHandler calls `invobject:onuse` and goes to `bedroll`),
+`SGwilson.lua:12270` (the `bedroll` state) and `components/sleepingbag.lua:61` / `:74` (`DoSleep`, `DoWakeUp`
+calling `onwake`).
+
+- `master` (seed 42) calls `inst.onuse` with a `sleeper` argument, an entity that records only its AnimState
+  overrides, then `sleepingbag.onwake`. With no `finiteuses`, `onwake` takes one roll off the stack
+  (`stackable:Get()`) and removes it.
+- `master-seed` (43) takes `MakeSmallPropagator`'s second draw.
+- `master-ocean` (44, `floating: true`) runs the real floater. `MakeInventoryFloatable` passes only `swap_data`, so
+  the roll keeps its ground bank on water. The recording holds `SetFloatParams` and the parented
+  `float_fx_front` and `float_fx_back` ripples.
+
+`TUNING.LONG_BURNABLE` does not exist in `tuning.lua`. `MakeSmallBurnable` therefore takes its default
+`SetBurnTime(10)`, which the schema records. The recorder accepts the floater's `SetSwapData` and the `sleepingbag`
+component. A `call` step's arguments go through the same named-argument conversion as `field` and `run` (`self`,
+`occupant`, `sleeper`, `point:` and `item:`).
+
+`bedroll_straw.schema.ts` supplies:
+
+- the archive, bank and build, the idle clip, and the bank's clip table;
+- tags, physics, the floater size, offset, scale, swap data, float params and ripple effects;
+- `scrapbook_specialinfo`, fuel value, the burnable / propagator presets and the launch haunt;
+- the sleepingbag `health_tick` (0.5) and `sanity_tick` (2/3), the stack size;
+- the sleeper symbol override `onuse_straw` writes.
+
+```sh
+pnpm extract:lua --prefab bedroll_straw
+pnpm extract:lua --prefab bedroll_straw --unexecuted
+pnpm extract:lua --prefab bedroll_straw --scaffold bedroll_straw
+pnpm extract:lua --prefab bedroll_straw --scaffold common_fn
+pnpm extract:lua --prefab bedroll_straw --scaffold onwake
+pnpm extract:lua --prefab bedroll_straw --scaffold onuse_straw
+pnpm extract:lua --prefab bedroll_straw --check
+```
+
+### Straw bedroll prefab coverage
+
+| Lua location and branch | Status |
+| --- | --- |
+| 15–16 `onwake` `inst:Remove()` | Not applicable. `bedroll_straw` always has `stackable`. |
+| 25–32 `onuse_furry` | Not applicable. `bedroll_furry` only, with its skin build. |
+| 34–43 `temperaturetick` | Not applicable. `bedroll_furry` only. |
+| 105–127 `bedroll_furry` | Not applicable. |
+
 ## Livingtree
 
 The livingtree profile records the client and MasterSim constructors, snow and lunar hail appearance, standing and
