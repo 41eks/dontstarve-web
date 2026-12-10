@@ -12,8 +12,10 @@ OPEN_TOP = {'earmuffs', 'ruins', 'flower', 'goggles', 'eyebrella', 'merm', 'kelp
 FULL_HELM = {'lunarplant', 'voidcloth', 'pumpkin'}
 # Other hat bodies are drawn by FollowSymbol in DST. Keep their physical art;
 # omit glow, particles, blink effects, lights, sounds and separate FX entities.
+# lunarplant keeps glow01 like lunarplanthat_CreateFxFollowFrame: it fills the
+# visor, and lunarplanthat_brave's hat01 paints the back straps in that opening.
 FOLLOW = {
-    'lunarplant': {'animation': 'idle', 'symbols': ['hat01', 'float_top']},
+    'lunarplant': {'animation': 'idle'},
     'voidcloth': {'animation': 'idle', 'symbols': ['hat01']},
     'wagpunk': {'animation': 'idle'},
     'inspectacles': {'animation': 'off'},

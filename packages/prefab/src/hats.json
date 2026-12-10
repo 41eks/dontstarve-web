@@ -1015,11 +1015,7 @@
         "mode": "fullhelm",
         "symbol": "swap_hat",
         "follow": {
-          "animation": "idle",
-          "symbols": [
-            "hat01",
-            "float_top"
-          ]
+          "animation": "idle"
         }
       },
       "skinArchives": {

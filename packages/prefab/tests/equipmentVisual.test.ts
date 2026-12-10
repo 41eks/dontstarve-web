@@ -186,6 +186,29 @@ it("draws a follow hat's own animation from its bank once the owner's display ha
   }
 });
 
+it("draws a follow helm's glow over its skinned body, as lunarplanthat_CreateFxFollowFrame plays the whole idle", async () => {
+  const assets = new GroundItemAssets();
+  const context = {
+    assets,
+    hats: new HatEquipmentAssets('/dst/data/anim'),
+    lightParent: createEmptyEntity('wilson').instance,
+  };
+  const anim = new AnimState();
+  const hat = hatVisual({ id: 'lunarplanthat', prefab: 'lunarplanthat', skinId: 'lunarplanthat_brave' }, context);
+  try {
+    hat.onequip({ AnimState: anim, PushEvent() {} });
+    // headbase_hat frame 0 faces the camera: idle1 fills the visor of hat01, where the brave skin paints the back straps.
+    const parts = (await declaredSymbol(anim, assets, 'headbase_hat'))!.map(part => part.element.imageHash);
+    const body = parts.indexOf(element('hat01').imageHash);
+    expect(body).toBeGreaterThanOrEqual(0);
+    expect(parts.lastIndexOf(element('glow01').imageHash)).toBeGreaterThan(body);
+  } finally {
+    hat.onunequip();
+    assets.dispose();
+    context.hats.dispose();
+  }
+});
+
 it('lets a skin replaced before its load finishes only fill the cache: the player draws the current declaration', async () => {
   const player = await createPlayer('/dst/data/anim');
   const animation = playerInst(player);
