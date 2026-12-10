@@ -54,6 +54,10 @@ export interface HatDefinition extends HatArtDefinition {
       readonly animation: string;
       readonly symbols?: readonly string[];
       readonly extraBuilds?: readonly string[];
+      /** The follow frame's SetLightOverride, SetSymbolLightOverride and SetSymbolBloom in hats.lua. */
+      readonly lightOverride?: number;
+      readonly symbolLightOverrides?: Readonly<Record<string, number>>;
+      readonly blooms?: readonly string[];
     };
   };
   readonly skinArchives: Readonly<Record<string, string>>;
@@ -517,6 +521,9 @@ export function hatVisual(
             animation: follow.animation,
             builds,
             symbols: follow.symbols,
+            lightOverride: follow.lightOverride,
+            symbolLightOverrides: follow.symbolLightOverrides,
+            blooms: follow.blooms,
           }),
         );
       }

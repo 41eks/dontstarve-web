@@ -1015,7 +1015,16 @@
         "mode": "fullhelm",
         "symbol": "swap_hat",
         "follow": {
-          "animation": "idle"
+          "animation": "idle",
+          "lightOverride": 0.1,
+          "symbolLightOverrides": {
+            "glow01": 0.5,
+            "float_top": 0.5
+          },
+          "blooms": [
+            "glow01",
+            "float_top"
+          ]
         }
       },
       "skinArchives": {

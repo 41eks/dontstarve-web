@@ -44,6 +44,12 @@ export interface SymbolAnimationJson {
   readonly animation: string;
   readonly builds: readonly string[];
   readonly symbols?: readonly number[];
+  /** The follower's own AnimState:SetLightOverride, the minimum light of all its parts. */
+  readonly lightOverride?: number;
+  /** The follower's SetSymbolLightOverride, which replaces lightOverride for the listed symbols' parts. */
+  readonly symbolLightOverrides?: ReadonlyMap<number, number>;
+  /** The follower's SetSymbolBloom, approximated like the owner's blooms by a halo behind each listed part. */
+  readonly blooms?: ReadonlySet<number>;
 }
 
 /** Immutable appearance snapshot: plain declarations, apart from the time attachments of equipped pieces. */
@@ -69,6 +75,9 @@ interface ResolvedSymbolAnimation {
   readonly builds: readonly SymbolBuild[];
   readonly animation: string;
   readonly symbols?: ReadonlySet<number>;
+  readonly lightOverride?: number;
+  readonly symbolLightOverrides?: ReadonlyMap<number, number>;
+  readonly blooms?: ReadonlySet<number>;
 }
 
 /** An AnimStateJson with its named art resolved; an undefined entry is still loading and draws nothing. */
@@ -126,6 +135,9 @@ export function resolveAnimState(
             builds: builds as SymbolBuild[],
             animation: declared.animation,
             ...(declared.symbols ? { symbols: new Set(declared.symbols) } : {}),
+            ...(declared.lightOverride !== undefined ? { lightOverride: declared.lightOverride } : {}),
+            ...(declared.symbolLightOverrides ? { symbolLightOverrides: declared.symbolLightOverrides } : {}),
+            ...(declared.blooms ? { blooms: declared.blooms } : {}),
           }
         : undefined,
     );
@@ -242,7 +254,11 @@ export function resolveAnimStateSymbol(
     return [...frame.elements]
       .filter(part => !follow.symbols || follow.symbols.has(part.imageHash))
       .sort((a, b) => b.z - a.z)
-      .flatMap(part => resolveImage(follow.builds, { ...part, matrix: compose(element.matrix, part.matrix) }) ?? []);
+      .flatMap(part => {
+        const sprite = resolveImage(follow.builds, { ...part, matrix: compose(element.matrix, part.matrix) });
+        const light = follow.symbolLightOverrides?.get(part.imageHash) ?? follow.lightOverride;
+        return !sprite ? [] : light === undefined ? [sprite] : [{ ...sprite, lightOverride: light }];
+      });
   }
   if (!state.overrides.has(element.imageHash)) {
     for (let index = (state.overrideBuilds?.length ?? 0) - 1; index >= 0; index--) {
@@ -417,14 +433,26 @@ export class AnimState {
   /** Follower:FollowSymbol of an equipped piece's own animation, drawn in the symbol's place until the returned stop. */
   FollowSymbolAnimation(
     symbol: string,
-    follow: { bank: string; animation: string; builds: SymbolSource; symbols?: readonly string[] },
+    follow: {
+      bank: string;
+      animation: string;
+      builds: SymbolSource;
+      symbols?: readonly string[];
+      lightOverride?: number;
+      symbolLightOverrides?: Readonly<Record<string, number>>;
+      blooms?: readonly string[];
+    },
   ): () => void {
     const hash = smallHash(symbol);
+    const lights = follow.symbolLightOverrides && Object.entries(follow.symbolLightOverrides);
     const declared: SymbolAnimationJson = {
       bank: this.archive(follow.bank),
       animation: follow.animation,
       builds: this.archives(follow.builds),
       ...(follow.symbols ? { symbols: follow.symbols.map(smallHash) } : {}),
+      ...(follow.lightOverride !== undefined ? { lightOverride: follow.lightOverride } : {}),
+      ...(lights ? { symbolLightOverrides: new Map(lights.map(([name, light]) => [smallHash(name), light])) } : {}),
+      ...(follow.blooms ? { blooms: new Set(follow.blooms.map(smallHash)) } : {}),
     };
     this.update(({ symbolAnimations }) => ({ symbolAnimations: new Map(symbolAnimations).set(hash, declared) }));
     return () => {

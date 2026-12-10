@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { createEmptyEntity } from '../src/prefabInstance';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { AnimState } from '../../animation/src/animState';
+import { AnimState, resolveAnimState } from '../../animation/src/animState';
+import { resolveDressedFrame, SpriteMaterialDresser } from '../../animation/src/spriteDressing';
 import { ItemEntity } from '../../inventory/src';
 import { GroundItemAssets, GROUND_ITEM_DEFINITIONS } from '../src/groundItems';
 import { createEquipmentViews } from '../src/equipmentVisual';
@@ -198,10 +199,29 @@ it("draws a follow helm's glow over its skinned body, as lunarplanthat_CreateFxF
   try {
     hat.onequip({ AnimState: anim, PushEvent() {} });
     // headbase_hat frame 0 faces the camera: idle1 fills the visor of hat01, where the brave skin paints the back straps.
-    const parts = (await declaredSymbol(anim, assets, 'headbase_hat'))!.map(part => part.element.imageHash);
+    const sprites = (await declaredSymbol(anim, assets, 'headbase_hat'))!;
+    const parts = sprites.map(part => part.element.imageHash);
     const body = parts.indexOf(element('hat01').imageHash);
     expect(body).toBeGreaterThanOrEqual(0);
     expect(parts.lastIndexOf(element('glow01').imageHash)).toBeGreaterThan(body);
+    // Its SetLightOverride(.1) and SetSymbolLightOverride("glow01", .5), with a bloom halo behind each glow part.
+    expect(sprites[body].lightOverride).toBe(0.1);
+    const glows = sprites.filter(part => part.element.imageHash === element('glow01').imageHash);
+    expect(glows.map(part => part.lightOverride)).toEqual(glows.map(() => 0.5));
+    const materials = new SpriteMaterialDresser();
+    const drawn = resolveDressedFrame([{ elements: [element('headbase_hat')] }], {
+      animState: resolveAnimState(anim.json.value, assets).state,
+      animStateElapsed: 0,
+      composites: [],
+      mirrored: false,
+      materials,
+      visible: () => true,
+      resolveArt: () => undefined,
+      toVisual: (_, target) => target,
+    });
+    expect(drawn.filter(part => part.element.imageHash === element('glow01').imageHash)).toHaveLength(glows.length * 2);
+    expect(drawn.filter(part => part.element.imageHash === element('hat01').imageHash)).toHaveLength(1);
+    materials.dispose();
   } finally {
     hat.onunequip();
     assets.dispose();

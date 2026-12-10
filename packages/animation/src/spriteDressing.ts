@@ -270,7 +270,14 @@ export function resolveDressedFrame(
         const parts = own === undefined ? [] : Array.isArray(own) ? own : [own];
         const light = animState?.symbolLightOverrides.get(element.imageHash);
         const lit = light === undefined ? parts : parts.map(part => ({ ...part, lightOverride: light }));
-        return animState?.blooms.has(element.imageHash) ? lit.flatMap(part => [bloomHalo(part, halos), part]) : lit;
+        if (animState?.blooms.has(element.imageHash)) {
+          return lit.flatMap(part => [bloomHalo(part, halos), part]);
+        }
+        // A followed animation's own SetSymbolBloom names its parts' symbols, not the owner's.
+        const followerBlooms = animState?.symbolAnimations.get(element.imageHash)?.blooms;
+        return followerBlooms
+          ? lit.flatMap(part => (followerBlooms.has(part.element.imageHash) ? [bloomHalo(part, halos), part] : [part]))
+          : lit;
       }),
   );
   const elements = frames[0].elements;

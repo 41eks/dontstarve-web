@@ -14,8 +14,11 @@ FULL_HELM = {'lunarplant', 'voidcloth', 'pumpkin'}
 # omit glow, particles, blink effects, lights, sounds and separate FX entities.
 # lunarplant keeps glow01 like lunarplanthat_CreateFxFollowFrame: it fills the
 # visor, and lunarplanthat_brave's hat01 paints the back straps in that opening.
+# Its bloom and light overrides make that glow bright enough to cover them.
 FOLLOW = {
-    'lunarplant': {'animation': 'idle'},
+    'lunarplant': {'animation': 'idle', 'lightOverride': .1,
+                   'symbolLightOverrides': {'glow01': .5, 'float_top': .5},
+                   'blooms': ['glow01', 'float_top']},
     'voidcloth': {'animation': 'idle', 'symbols': ['hat01']},
     'wagpunk': {'animation': 'idle'},
     'inspectacles': {'animation': 'off'},
