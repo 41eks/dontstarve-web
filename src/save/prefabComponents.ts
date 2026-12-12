@@ -1007,6 +1007,15 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         }),
       };
     };
+    // herd.lua OnSave: its members' entity IDs, resolved by LoadPostPass.
+    if (keys.includes('herd') && c.herd !== undefined) {
+      const p = `${path}.herd`,
+        herd = object(c.herd, p, ['members']);
+      // herd.lua SetMaxSize: no herd prefab holds more than beefaloherd's default 12.
+      components.herd = {
+        members: array(herd.members, `${p}.members`, 12).map((id, i) => string(id, `${p}.members[${i}]`)),
+      };
+    }
     // knownlocations.lua, periodicspawner.lua and beard.lua OnSave.
     if (keys.includes('knownlocations') && c.knownlocations !== undefined) {
       components.knownlocations = locations(c.knownlocations, `${path}.knownlocations`);

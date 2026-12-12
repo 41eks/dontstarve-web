@@ -365026,6 +365026,56 @@
           }
         }
       ],
+      "beefaloherd": [
+        {
+          "id": "dst_04E26ADB66396E8D_beefaloherd_id_105093",
+          "transform": {
+            "position": [
+              868.986,
+              0.0,
+              -392.352
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_beefaloherd_id_105094",
+          "transform": {
+            "position": [
+              1237.983,
+              0.0,
+              -1505.322
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_beefaloherd_id_105095",
+          "transform": {
+            "position": [
+              989.637,
+              0.0,
+              -471.132
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_beefaloherd_id_105096",
+          "transform": {
+            "position": [
+              -158.862,
+              0.0,
+              80.16
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
       "amulet": [
         {
           "id": "dst_04E26ADB66396E8D_amulet_index_000001",

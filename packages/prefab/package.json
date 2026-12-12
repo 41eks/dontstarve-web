@@ -141,6 +141,7 @@
     "./chester": "./src/chester.ts",
     "./beefalo": "./src/beefalo.ts",
     "./lightninggoat": "./src/lightninggoat.ts",
+    "./herds": "./src/herds.ts",
     "./emotes": "./src/emotes.ts",
     "./buildCursor": "./src/buildCursor.ts",
     "./buildingPlacer": "./src/buildingPlacer.ts",

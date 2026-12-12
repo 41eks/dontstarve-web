@@ -96,6 +96,7 @@ const steps = [
   ),
   step('terrain', 'registerPortals'),
   step('terrain', 'registerNightmareGrowths'),
+  family('herds', 'herdRegistration', '{ scheduler: services.worldState.scheduler }'),
   step('creatures', 'registerBeefalos'),
   step('creatures', 'registerChesters'),
   step('creatures', 'registerLightningGoats'),

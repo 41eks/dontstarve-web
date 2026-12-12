@@ -19,6 +19,7 @@ import type { Freezable } from '../../componets/src/freezable';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { HerdMember } from '../../componets/src/herdmember';
+import { herdSpawn } from './herds';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
@@ -55,6 +56,8 @@ export type GrassGekkoWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' |
   /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
   isWalkable(position: Vector3): boolean;
   spawnLoot: LootSpawn;
+  /** SpawnPrefab, for herdmember's herd. */
+  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 };
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -306,7 +309,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   playerprox.SetOnPlayerNear(onnear);
 
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'herdmember', HerdMember).SetHerdPrefab(CONFIG.herdPrefab);
+  addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).SetHerdPrefab(CONFIG.herdPrefab);
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
   sleeper.testperiod = GetRandomWithVariance(inst, CONFIG.sleepTestPeriod.base, CONFIG.sleepTestPeriod.variance);

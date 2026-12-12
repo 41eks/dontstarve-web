@@ -16,6 +16,7 @@ import { lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_
 import { molehillRegistration } from '@dontstarve-web/prefab/molehill';
 import { beefaloRegistration } from '@dontstarve-web/prefab/beefalo';
 import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat';
+import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { grassGekkoRegistration, GRASSGEKKO_ART } from '@dontstarve-web/prefab/grassgekko';
 import { GRASSGEKKO_CONFIG } from '../packages/prefab/src/generated/grassgekko.schema';
 import { worldFxRegistration } from '@dontstarve-web/prefab/world_fx';
@@ -1824,6 +1825,7 @@ const WORLD_PREFAB_DEFINITIONS = {
     lightningGoatRegistration.families.lightningGoats,
     componentParser({ keys: ['health', 'knownlocations', 'lightninggoat'], componentHealth: true }),
   ),
+  herds: describePrefabs(herdRegistration.families.herds, componentParser({ keys: ['herd'] })),
   grassGekkos: describePrefabs(
     grassGekkoRegistration.families.grassGekkos,
     componentParser({

@@ -251,6 +251,7 @@ export function registerBeefalos(
     spawnPoop(position) {
       inventory.entities.create({ itemId: 'poop', count: 1 }).setPosition(position.x, 0, position.z);
     },
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   prefabs.register(beefaloRegistration.create(beefaloWorld));
   registry.register(PREFAB_DEFINITIONS.beefalos, {
@@ -295,6 +296,7 @@ export function registerLightningGoats(
       );
       return undefined;
     },
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   prefabs.register(lightningGoatRegistration.create(goatWorld));
   registry.register(PREFAB_DEFINITIONS.lightningGoats, {
@@ -364,6 +366,7 @@ export function registerGrassGekkos(
     pathfinder,
     getPlayers: () => [playerInstance],
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     spawnLoot(id, position) {
       const item = SAVE_CATALOG.items[id];
       if (item) {

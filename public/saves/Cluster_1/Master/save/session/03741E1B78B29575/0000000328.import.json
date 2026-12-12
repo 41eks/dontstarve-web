@@ -571,6 +571,9 @@
     "chester",
     "shadow_container",
     "beefalo",
+    "beefaloherd",
+    "lightninggoatherd",
+    "grassgekkoherd",
     "lightninggoat",
     "grassgekko",
     "dragonfly",
@@ -1479,6 +1482,18 @@
     "beefalo": {
       "source": 67,
       "imported": 67
+    },
+    "beefaloherd": {
+      "source": 7,
+      "imported": 7
+    },
+    "lightninggoatherd": {
+      "source": 2,
+      "imported": 2
+    },
+    "grassgekkoherd": {
+      "source": 18,
+      "imported": 18
     },
     "lightninggoat": {
       "source": 3,
@@ -92955,6 +92970,330 @@
         498.072
       ],
       "sourceNode": "For a nice walk:10:BeefalowPlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104567",
+      "prefab": "beefaloherd",
+      "sourceIndex": 1,
+      "sourceId": 104567,
+      "sourcePosition": [
+        -250.266,
+        0,
+        -21.501
+      ],
+      "sourceNode": "Great Plains:1:BeefalowPlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104568",
+      "prefab": "beefaloherd",
+      "sourceIndex": 2,
+      "sourceId": 104568,
+      "sourcePosition": [
+        -278.348,
+        0,
+        -48.471
+      ],
+      "sourceNode": "Great Plains:0:BeefalowPlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104569",
+      "prefab": "beefaloherd",
+      "sourceIndex": 3,
+      "sourceId": 104569,
+      "sourcePosition": [
+        -142.153,
+        0,
+        -37.132
+      ],
+      "sourceNode": "Magic meadow:0:Pondopolis"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104570",
+      "prefab": "beefaloherd",
+      "sourceIndex": 4,
+      "sourceId": 104570,
+      "sourcePosition": [
+        -296.328,
+        0,
+        -32.221
+      ],
+      "sourceNode": "Great Plains:0:BeefalowPlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104571",
+      "prefab": "beefaloherd",
+      "sourceIndex": 5,
+      "sourceId": 104571,
+      "sourcePosition": [
+        -478.001,
+        0,
+        498.681
+      ],
+      "sourceNode": "For a nice walk:10:BeefalowPlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104572",
+      "prefab": "beefaloherd",
+      "sourceIndex": 6,
+      "sourceId": 104572,
+      "sourcePosition": [
+        70.307,
+        0,
+        -198.248
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104573",
+      "prefab": "beefaloherd",
+      "sourceIndex": 7,
+      "sourceId": 104573,
+      "sourcePosition": [
+        419.698,
+        0,
+        -434.146
+      ],
+      "sourceNode": "MoonIsland_Beach:0:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_lightninggoatherd_id_103943",
+      "prefab": "lightninggoatherd",
+      "sourceIndex": 1,
+      "sourceId": 103943,
+      "sourcePosition": [
+        307.524,
+        0,
+        -182.479
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_lightninggoatherd_id_103944",
+      "prefab": "lightninggoatherd",
+      "sourceIndex": 2,
+      "sourceId": 103944,
+      "sourcePosition": [
+        285.522,
+        0,
+        -164.482
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100872",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 1,
+      "sourceId": 100872,
+      "sourcePosition": [
+        476.6,
+        0,
+        -41.867
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100873",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 2,
+      "sourceId": 100873,
+      "sourcePosition": [
+        479.837,
+        0,
+        175.894
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100874",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 3,
+      "sourceId": 100874,
+      "sourcePosition": [
+        316.057,
+        0,
+        51.063
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100875",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 4,
+      "sourceId": 100875,
+      "sourcePosition": [
+        468.111,
+        0,
+        35.609
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100876",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 5,
+      "sourceId": 100876,
+      "sourcePosition": [
+        660.948,
+        0,
+        189.799
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100877",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 6,
+      "sourceId": 100877,
+      "sourcePosition": [
+        450.985,
+        0,
+        240.632
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100878",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 7,
+      "sourceId": 100878,
+      "sourcePosition": [
+        276.395,
+        0,
+        206.576
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100879",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 8,
+      "sourceId": 100879,
+      "sourcePosition": [
+        -184.317,
+        0,
+        -380.237
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100880",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 9,
+      "sourceId": 100880,
+      "sourcePosition": [
+        -151.514,
+        0,
+        -268.008
+      ],
+      "sourceNode": "Dig that rock:7:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100881",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 10,
+      "sourceId": 100881,
+      "sourcePosition": [
+        422.712,
+        0,
+        105.797
+      ],
+      "sourceNode": "Badlands:BG_34:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100882",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 11,
+      "sourceId": 100882,
+      "sourcePosition": [
+        547.836,
+        0,
+        242.728
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100883",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 12,
+      "sourceId": 100883,
+      "sourcePosition": [
+        232.016,
+        0,
+        167.827
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100884",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 13,
+      "sourceId": 100884,
+      "sourcePosition": [
+        -203.161,
+        0,
+        -351.831
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100885",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 14,
+      "sourceId": 100885,
+      "sourcePosition": [
+        575.395,
+        0,
+        131.671
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100886",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 15,
+      "sourceId": 100886,
+      "sourcePosition": [
+        -168.116,
+        0,
+        -316.683
+      ],
+      "sourceNode": "Dig that rock:6:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100887",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 16,
+      "sourceId": 100887,
+      "sourcePosition": [
+        397.911,
+        0,
+        49.291
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100888",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 17,
+      "sourceId": 100888,
+      "sourcePosition": [
+        608.18,
+        0,
+        256.195
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100889",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 18,
+      "sourceId": 100889,
+      "sourcePosition": [
+        616.483,
+        0,
+        206.356
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
     },
     {
       "id": "dst_03741E1B78B29575_lightninggoat_id_117030",

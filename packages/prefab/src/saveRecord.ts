@@ -105,6 +105,8 @@ export interface EntityPersistData {
   health?: { current: number; maximum: number } | import('../../componets/src/health').HealthSaveData;
   knownlocations?: { locations: { name: string; x: number; y: number; z: number }[] };
   periodicspawner?: { time: number };
+  /** herd.lua OnSave: its members' entity IDs. */
+  herd?: import('../../componets/src/herd').HerdSave;
   beard?: import('../../componets/src/beard').BeardSave;
   /** A beefalo save from before its components saved themselves; it loads and is not written. */
   beefalo?: import('./beefalo').LegacyBeefaloSave;

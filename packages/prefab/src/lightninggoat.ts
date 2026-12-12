@@ -1,3 +1,4 @@
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
 import * as THREE from 'three';
@@ -20,6 +21,7 @@ import { Timer } from '../../componets/src/timer';
 import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { HerdMember } from '../../componets/src/herdmember';
+import { herdSpawn } from './herds';
 import { SaltLicker } from '../../componets/src/saltlicker';
 import { ElectricAttacks } from '../../componets/src/electricattacks';
 import { LightningGoatBrain } from '../../brains/src/lightninggoatbrain';
@@ -74,6 +76,8 @@ export interface LightningGoatWorld extends Pick<WorldContentContext, 'getWatchW
   spawnLoot: LootSpawn;
   /** math.random. */
   random?: () => number;
+  /** SpawnPrefab, for herdmember's herd. */
+  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 }
 
 /** lightninggoat.lua OnSave: data.charged and data.chargeleft only exist while the goat is charged. */
@@ -266,7 +270,7 @@ function CreateBrainWorld(inst: LightningGoatInstance, world: LightningGoatWorld
 /**
  * lightninggoat.lua fn(), as far as it is ported. Not ported: combat (RetargetFn, KeepTargetFn, OnAttacked and its
  * electric retaliation and ShareTarget), MakeMediumBurnableCharacter, MakeMediumFreezableCharacter, MakeHauntablePanic,
- * spawnedforhunt, the DynamicShadow and bloom. herdmember and saltlicker are minimal: herds and salt licks are not ported.
+ * spawnedforhunt, the DynamicShadow and bloom. saltlicker is minimal: salt licks are not ported.
  */
 function fn(world: LightningGoatWorld): LightningGoatInstance {
   const { scheduler } = world,
@@ -290,7 +294,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'herdmember', HerdMember).SetHerdPrefab('lightninggoatherd');
+  addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).SetHerdPrefab('lightninggoatherd');
 
   addComponent(inst, 'timer', Timer, scheduler);
   addComponent(inst, 'saltlicker', SaltLicker).SetUp(SALTLICK_LIGHTNINGGOAT_USES);

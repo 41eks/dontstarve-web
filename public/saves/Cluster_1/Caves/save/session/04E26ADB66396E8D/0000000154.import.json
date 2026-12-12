@@ -663,6 +663,9 @@
     "chester",
     "shadow_container",
     "beefalo",
+    "beefaloherd",
+    "lightninggoatherd",
+    "grassgekkoherd",
     "lightninggoat",
     "grassgekko",
     "dragonfly",
@@ -1475,6 +1478,18 @@
       "imported": 1
     },
     "beefalo": {
+      "source": 0,
+      "imported": 0
+    },
+    "beefaloherd": {
+      "source": 4,
+      "imported": 4
+    },
+    "lightninggoatherd": {
+      "source": 0,
+      "imported": 0
+    },
+    "grassgekkoherd": {
       "source": 0,
       "imported": 0
     },
@@ -88746,6 +88761,54 @@
         0
       ],
       "sourceNode": "MudPit:BG_2:FernGully"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_beefaloherd_id_104947",
+      "prefab": "beefaloherd",
+      "sourceIndex": 1,
+      "sourceId": 104947,
+      "sourcePosition": [
+        273.662,
+        0,
+        110.784
+      ],
+      "sourceNode": "CaveExitTask6:0:CaveExitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_beefaloherd_id_104948",
+      "prefab": "beefaloherd",
+      "sourceIndex": 2,
+      "sourceId": 104948,
+      "sourcePosition": [
+        396.661,
+        0,
+        481.774
+      ],
+      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_beefaloherd_id_104949",
+      "prefab": "beefaloherd",
+      "sourceIndex": 3,
+      "sourceId": 104949,
+      "sourcePosition": [
+        313.879,
+        0,
+        137.044
+      ],
+      "sourceNode": "CaveExitTask10:0:CaveExitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_beefaloherd_id_104950",
+      "prefab": "beefaloherd",
+      "sourceIndex": 4,
+      "sourceId": 104950,
+      "sourcePosition": [
+        -68.954,
+        0,
+        -46.72
+      ],
+      "sourceNode": "MudWorld:4:LightPlantField"
     },
     {
       "id": "dst_04E26ADB66396E8D_amulet_index_000001",
