@@ -378,6 +378,8 @@ def main():
     # axe_pickaxe.lua has a separate swap build in addition to its ground bank.
     add('multitool_axe_pickaxe', 'multitool_axe_pickaxe', 'multitool_axe_pickaxe', 'idle', 'axe_pickaxe')
     assets.add('anim/swap_multitool_axe_pickaxe.zip')
+    # pickaxe_lunarplant.lua: one build holds the ground idle / broken clips and the held swap_pickaxe_lunarplant.
+    add('pickaxe_lunarplant', 'pickaxe_lunarplant', 'pickaxe_lunarplant', 'idle', 'pickaxe_lunarplant')
     # nightsword.lua: ground nightmaresword bank/build; equip uses swap_nightmaresword.
     add('nightsword', 'nightmaresword', 'nightmaresword', 'idle', 'nightsword')
     assets.add('anim/swap_nightmaresword.zip')

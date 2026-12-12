@@ -5639,6 +5639,21 @@
         }
       }
     },
+    "pickaxe_lunarplant": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pickaxe_lunarplant.lua",
+      "name": "亮茄粉碎者",
+      "icon": "pickaxe_lunarplant.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pickaxe_lunarplant.zip",
+      "buildArchives": [
+        "pickaxe_lunarplant.zip"
+      ],
+      "bank": "pickaxe_lunarplant",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {}
+    },
     "nightsword": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/nightsword.lua",
       "name": "暗夜剑",

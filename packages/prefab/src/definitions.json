@@ -45,6 +45,42 @@
     }
   },
   "equipment": {
+    "pickaxe_lunarplant": {
+      "skinArchives": {},
+      "maxUses": 600,
+      "useStep": 1,
+      "minUses": 0,
+      "ground": {
+        "animationArchive": "pickaxe_lunarplant.zip",
+        "buildArchives": [
+          "pickaxe_lunarplant.zip"
+        ],
+        "bank": "pickaxe_lunarplant",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "show_broken_ui",
+          "hammer",
+          "tool",
+          "weapon"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            0.75,
+            0.4,
+            0.75
+          ],
+          "bankSwap": {
+            "floatIndex": -13,
+            "build": "pickaxe_lunarplant",
+            "symbol": "swap_pickaxe_lunarplant"
+          }
+        }
+      },
+      "keepsDepleted": true
+    },
     "oar": {
       "skinArchives": {
         "oar_invisible": "dynamic/oar_invisible.zip",
