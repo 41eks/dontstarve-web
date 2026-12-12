@@ -1,6 +1,8 @@
 import type { LuaFn } from './luaFn';
 import type { Health, HealthAfflicter } from './health';
 import type { Weapon } from './weapon';
+import { hasSoundEvent } from '../../prefab/src/sound';
+import { GetArmorImpactSound, GetCreatureImpactSound, GetObjectImpactSound, GetWallImpactSound } from './componentutil';
 
 export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoDelta'> = Health>
   extends HealthAfflicter {
@@ -23,15 +25,27 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   readonly entity?: { IsVisible(): boolean };
   /** inst:DoPeriodicTask registers the retarget task; absent where the inst cannot schedule. */
   DoPeriodicTask?(period: number, fn: () => void, initialDelay?: number): { Cancel(): void };
+  /** inst.override_combat_impact_sound: GetCreatureImpactSound's creature type when no tag names one. */
+  readonly override_combat_impact_sound?: string;
+  /** EntityScript:GetIsWet, for the impact sound; without it the wet tag counts. */
+  GetIsWet?(): boolean;
   readonly components: {
     combat?: Combat;
-    health?: HealthComponent;
+    /** health.minhealth: ShouldAggro skips what cannot be killed. */
+    health?: HealthComponent & { readonly minhealth?: number };
+    /** sleeper:IsInDeepSleep stops TryRetarget. */
+    sleeper?: { IsInDeepSleep(): boolean };
+    /** follower:GetLeader, whose player ShouldAggro still aggroes on through an unkillable follower. */
+    follower?: { GetLeader(): object | undefined };
     sanity?: { DoDelta(delta: number): void };
     /** inventory:ApplyDamage: equipped armor absorbs its share before health; creature inventories wear none. */
     inventory?: {
       ApplyDamage?(damage: number, attacker?: CombatActor, weapon?: Weapon): number;
       /** inventory:GiveItem, as the work an attacker does gives it what it works loose. */
       GiveItem?(entity: unknown, source?: { x: number; y: number; z: number }): boolean;
+      /** inventory:IsWearingArmor / ArmorHasTag, for the armor impact sound. */
+      IsWearingArmor?(): boolean;
+      ArmorHasTag?(tag: string): boolean;
     };
   };
 }
@@ -42,6 +56,8 @@ export type CombatActor = CombatInst<Pick<Health, 'IsDead' | 'DoDelta'>>;
 export type CombatOnHitFn = LuaFn<[inst: CombatActor, attacker: CombatActor, damage: number]>;
 /** combat.lua keeptargetfn(inst, target). */
 export type CombatKeepTargetFn = LuaFn<[inst: CombatActor, target: CombatInst], boolean>;
+/** combat.lua cansuggesttargetfn / shouldaggrofn (inst, target) and a target's shouldavoidaggrofn (attacker, target). */
+export type CombatTargetTestFn = LuaFn<[inst: CombatActor, target: CombatInst], boolean>;
 /** combat.lua targetfn(inst): the next target to consider, with forcechange. */
 export type CombatRetargetFn = LuaFn<
   [inst: CombatActor],
@@ -64,6 +80,18 @@ export class Combat {
   keeptargetfn?: CombatKeepTargetFn;
   /** Projectiles hit from wherever they are: the weapon's range was checked at launch. */
   ignorehitrange = false;
+  /** combat.noimpactsound: GetImpactSound plays nothing. */
+  noimpactsound = false;
+  /** SetCanSuggestTargetFn: SuggestTarget only takes a target it allows. */
+  cansuggesttargetfn?: CombatTargetTestFn;
+  /** SetShouldAggroFn: whether this combat's inst should target the target. */
+  shouldaggrofn?: CombatTargetTestFn;
+  /** Read on a target's combat: whether an attacker should aggro on it. */
+  shouldavoidaggrofn?: CombatTargetTestFn;
+  /** SetShouldAvoidAggro: targets to leave alone for now, each counted by how many asked. */
+  shouldavoidaggro?: Map<CombatInst, number>;
+  /** AddNoAggroTag / SetNoAggroTags: tags never targeted unless ShouldAggro ignores them. */
+  forbiddenaggrotags?: string[];
   private laststartattacktime?: number;
   private readonly inst: CombatActor;
   private readonly now: () => number;
@@ -76,16 +104,114 @@ export class Combat {
   }
 
   target?: CombatInst;
-  DropTarget(): void {
+  /**
+   * combat.lua DropTarget: droppedtarget unless SetTarget engages the next target at once. The last-target record, the
+   * target-tracking listeners and the keep-target updates are not ported.
+   */
+  DropTarget(hasnexttarget = false): void {
+    const oldtarget = this.target;
+    if (oldtarget === undefined) {
+      return;
+    }
     this.target = undefined;
+    if (!hasnexttarget) {
+      this.inst.PushEvent?.('droppedtarget', { target: oldtarget });
+    }
   }
-  /** combat.lua SuggestTarget: take the target when there is none; cansuggesttargetfn and SetTarget's events are not ported. */
+
+  SetCanSuggestTargetFn(fn: CombatTargetTestFn | undefined): void {
+    this.cansuggesttargetfn = fn;
+  }
+
+  /** combat.lua SuggestTarget: with no target, SetTarget the one cansuggesttargetfn allows. */
   SuggestTarget(target: CombatInst | undefined): boolean {
-    if (this.target !== undefined || target === undefined) {
+    if (
+      this.target === undefined &&
+      target !== undefined &&
+      (this.cansuggesttargetfn === undefined || this.cansuggesttargetfn(this.inst, target))
+    ) {
+      this.SetTarget(target);
+      return true;
+    }
+    return false;
+  }
+
+  SetShouldAggroFn(fn: CombatTargetTestFn | undefined): void {
+    this.shouldaggrofn = fn;
+  }
+
+  SetShouldAvoidAggro(target: CombatInst): void {
+    this.shouldavoidaggro ??= new Map();
+    this.shouldavoidaggro.set(target, (this.shouldavoidaggro.get(target) ?? 0) + 1);
+  }
+
+  RemoveShouldAvoidAggro(target: CombatInst): void {
+    if (this.shouldavoidaggro === undefined) {
+      return;
+    }
+    const count = (this.shouldavoidaggro.get(target) ?? 1) - 1;
+    if (count === 0) {
+      this.shouldavoidaggro.delete(target);
+    } else {
+      this.shouldavoidaggro.set(target, count);
+    }
+    if (this.shouldavoidaggro.size === 0) {
+      this.shouldavoidaggro = undefined;
+    }
+  }
+
+  /**
+   * combat.lua ShouldAggro: the inst's and the target's own tests, the avoided targets and forbidden tags; never a
+   * stealthy target, nor one that cannot be killed (minhealth) unless it is hostile or a player leads it.
+   */
+  ShouldAggro(target: CombatInst | undefined, ignore_forbidden = false): boolean {
+    if (
+      target === undefined ||
+      (this.shouldaggrofn !== undefined && !this.shouldaggrofn(this.inst, target)) ||
+      this.shouldavoidaggro?.has(target) ||
+      (target.components.combat?.shouldavoidaggrofn !== undefined &&
+        !target.components.combat.shouldavoidaggrofn(this.inst, target))
+    ) {
       return false;
     }
-    this.target = target;
+    if (!ignore_forbidden && this.forbiddenaggrotags?.some(tag => target.hasTag(tag))) {
+      return false;
+    }
+    if (target.hasTag('stealth')) {
+      return false;
+    }
+    const health = target.components.health;
+    if (health !== undefined && (health.minhealth ?? 0) > 0 && !target.hasTag('hostile')) {
+      // inst.isplayer: player_common.lua's players, which carry the player tag.
+      const leader: { hasTag?(tag: string): boolean } = target.components.follower?.GetLeader() ?? target;
+      if (leader.hasTag?.('player') !== true) {
+        // An npc should not aggro on things that cannot be killed (unless hostile).
+        return false;
+      }
+    }
     return true;
+  }
+
+  AddNoAggroTag(tag: string): void {
+    (this.forbiddenaggrotags ??= []).push(tag);
+  }
+
+  RemoveNoAggroTag(tag: string): void {
+    if (this.forbiddenaggrotags === undefined) {
+      return;
+    }
+    const index = this.forbiddenaggrotags.indexOf(tag);
+    if (index !== -1) {
+      this.forbiddenaggrotags.splice(index, 1);
+    }
+    if (this.forbiddenaggrotags.length === 0) {
+      this.forbiddenaggrotags = undefined;
+    }
+  }
+
+  /** SetNoAggroTags(tags): an array of tags, as the Lua ipairs table. */
+  SetNoAggroTags(tags: string[] | undefined): void {
+    this.forbiddenaggrotags = tags;
   }
 
   /** Combat:SetHurtSound(sound). */
@@ -128,9 +254,13 @@ export class Combat {
     }
   }
 
-  /** combat.lua TryRetarget: the retarget function's winner replaces or fills the target. The sleeper check is not ported. */
+  /** combat.lua TryRetarget: the retarget function's winner replaces or fills the target, unless dead or deeply asleep. */
   TryRetarget(): void {
-    if (this.targetfn === undefined || (this.inst.components.health?.IsDead() ?? false)) {
+    if (
+      this.targetfn === undefined ||
+      (this.inst.components.health?.IsDead() ?? false) ||
+      (this.inst.components.sleeper?.IsInDeepSleep() ?? false)
+    ) {
       return;
     }
     const result = this.targetfn(this.inst);
@@ -165,23 +295,27 @@ export class Combat {
     }
   }
 
-  /** combat.lua SetTarget: a valid new target replaces the old one and pushes newcombattarget. */
+  /**
+   * combat.lua SetTarget: a valid target this inst should aggro on, and never a hiding player, replaces the old one
+   * (EngageTarget pushes newcombattarget); no target drops it. IsValidTarget is CanTarget here.
+   */
   SetTarget(target: CombatInst | undefined): void {
     if (target === this.target) {
       return;
     }
-    if (target === undefined) {
-      this.DropTarget();
+    if (target !== undefined && !(this.CanTarget(target) && this.ShouldAggro(target))) {
       return;
     }
-    // IsValidTarget is CanTarget; ShouldAggro's custom tests and the hiding-player check are not ported.
-    if (!this.CanTarget(target)) {
+    // target.isplayer and target.sg:HasStateTag("hiding").
+    if (target?.hasTag('player') && target.sg?.hasStateTag('hiding')) {
       return;
     }
     const oldtarget = this.target;
-    this.DropTarget();
-    this.target = target;
-    this.inst.PushEvent?.('newcombattarget', { target, oldtarget });
+    this.DropTarget(target !== undefined);
+    if (target !== undefined) {
+      this.target = target;
+      this.inst.PushEvent?.('newcombattarget', { target, oldtarget });
+    }
   }
 
   /** combat.lua CanAttack: a valid target, off cooldown, sg idle or hit, within attack range. */
@@ -324,9 +458,41 @@ export class Combat {
     return true;
   }
 
-  /** GetAttacked's sounds, before its attacked or blocked event; the weapon impact sound (GetImpactSound) is not ported. */
-  private PlayHurtSound(): void {
-    if (this.inst.SoundEmitter && !this.inst.inlimbo && this.hurtsound !== undefined) {
+  /**
+   * combat.lua GetImpactSound: the struck armor's, a wall's, an object's or a creature's sound, sharp for a sharp weapon.
+   * Its name may be one the sound project lacks, which then plays nothing.
+   */
+  GetImpactSound(target: CombatActor | undefined, weapon?: Weapon): string | undefined {
+    if (target === undefined || this.noimpactsound) {
+      return undefined;
+    }
+    const weaponmod = weapon?.hasTag('sharp') ? 'sharp' : 'dull';
+    const tgtinv = target.components.inventory;
+    if (tgtinv?.ArmorHasTag && tgtinv.IsWearingArmor?.()) {
+      const armor_impact_sound = GetArmorImpactSound({ ArmorHasTag: tag => tgtinv.ArmorHasTag!(tag) }, weaponmod);
+      if (armor_impact_sound !== undefined) {
+        return armor_impact_sound;
+      }
+    }
+    if (target.hasTag('wall')) {
+      return GetWallImpactSound(target, weaponmod);
+    } else if (target.hasTag('object')) {
+      return GetObjectImpactSound(target, weaponmod);
+    }
+    return GetCreatureImpactSound(target, weaponmod);
+  }
+
+  /** GetAttacked's sounds, before its attacked or blocked event: the weapon's impact on the inst, then its hurt sound. */
+  private PlayHitSounds(weapon: Weapon | undefined): void {
+    if (!this.inst.SoundEmitter || this.inst.inlimbo) {
+      return;
+    }
+    const hitsound = this.GetImpactSound(this.inst, weapon);
+    // FMOD plays nothing for an event the project lacks.
+    if (hitsound !== undefined && hasSoundEvent(hitsound)) {
+      this.inst.SoundEmitter.PlaySound(hitsound);
+    }
+    if (this.hurtsound !== undefined) {
       this.inst.SoundEmitter.PlaySound(this.hurtsound);
     }
   }
@@ -343,7 +509,7 @@ export class Combat {
       damage = inventory.ApplyDamage(damage, attacker, weapon);
     }
     if (damage <= 0 && original_damage > 0) {
-      this.PlayHurtSound();
+      this.PlayHitSounds(weapon);
       this.inst.PushEvent?.('blocked', { attacker, damage, original_damage });
       return false;
     }
@@ -351,8 +517,15 @@ export class Combat {
     if (damage > 0) {
       health.DoDelta(-damage, false, attacker.hasTag('player') ? 'player' : undefined, false, attacker);
     }
-    this.PlayHurtSound();
-    this.inst.PushEvent?.('attacked', { attacker, damage, original_damage, weapon, ...(stimuli ? { stimuli } : {}) });
+    this.PlayHitSounds(weapon);
+    this.inst.PushEvent?.('attacked', {
+      attacker,
+      damage,
+      original_damage,
+      weapon,
+      ...(stimuli ? { stimuli } : {}),
+      noimpactsound: this.noimpactsound,
+    });
     this.onhitfn?.(this.inst, attacker, damage);
     return true;
   }

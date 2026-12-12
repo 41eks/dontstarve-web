@@ -23,7 +23,8 @@ import { reskinEntity } from '../src/reskin_tool';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { testItem } from '../../../tests/fixtures/testInventory';
 
-vi.mock('../src/sound', () => ({
+vi.mock('../src/sound', async importOriginal => ({
+  ...(await importOriginal<typeof import('../src/sound')>()),
   PreloadSounds: vi.fn(async () => {}),
   PlaySound: vi.fn(() => ({ stop() {}, isPlaying: () => true })),
 }));

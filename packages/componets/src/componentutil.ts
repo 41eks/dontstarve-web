@@ -156,3 +156,107 @@ export function CalcEntityElectrocuteDuration(inst: ElectrocuteInst, override?: 
 export function EntityHasCorpse(inst: ElectrocuteInst): boolean {
   return !!inst.sg && inst.sg.hasState('corpse') && !inst.sg.mem.nocorpse;
 }
+
+/** componentutil.lua IsSmallCreature. */
+export function IsSmallCreature(inst: { hasTag(tag: string): boolean }): boolean {
+  return ['smallcreature', 'smallcreaturecorpse', 'small'].some(tag => inst.hasTag(tag));
+}
+
+/** componentutil.lua IsEpicCreature. */
+export function IsEpicCreature(inst: { hasTag(tag: string): boolean }): boolean {
+  return ['epic', 'epiccorpse'].some(tag => inst.hasTag(tag));
+}
+
+/** componentutil.lua IsLargeCreature. */
+export function IsLargeCreature(inst: { hasTag(tag: string): boolean }): boolean {
+  return ['largecreature', 'largecreaturecorpse', 'large'].some(tag => inst.hasTag(tag));
+}
+
+const BASE_HIT_SOUND = 'dontstarve/impacts/impact_';
+const hasAny = (inst: { hasTag(tag: string): boolean }, ...tags: string[]) => tags.some(tag => inst.hasTag(tag));
+
+/** The equipped armor GetArmorImpactSound asks about. */
+export interface ArmorImpactInventory {
+  ArmorHasTag(tag: string): boolean;
+}
+
+/** componentutil.lua GetArmorImpactSound, ordered by priority; undefined for armor with none of the tags. */
+export function GetArmorImpactSound(inventory: ArmorImpactInventory, weaponmod = 'dull'): string | undefined {
+  const armormod = (
+    [
+      ['forcefield', 'forcefield_armour_'],
+      ['sanity', 'sanity_armour_'],
+      ['lunarplant', 'lunarplant_armour_'],
+      ['dreadstone', 'dreadstone_armour_'],
+      ['metal', 'metal_armour_'],
+      ['marble', 'marble_armour_'],
+      ['shell', 'shell_armour_'],
+      ['wood', 'wood_armour_'],
+      ['grass', 'straw_armour_'],
+      ['fur', 'fur_armour_'],
+      ['cloth', 'shadowcloth_armour_'],
+    ] as const
+  ).find(([tag]) => inventory.ArmorHasTag(tag))?.[1];
+  return armormod === undefined ? undefined : BASE_HIT_SOUND + armormod + weaponmod;
+}
+
+/** componentutil.lua GetWallImpactSound. */
+export function GetWallImpactSound(inst: { hasTag(tag: string): boolean }, weaponmod = 'dull'): string {
+  return (
+    BASE_HIT_SOUND +
+    ((inst.hasTag('grass') && 'straw_wall_') ||
+      (inst.hasTag('stone') && 'stone_wall_') ||
+      (inst.hasTag('marble') && 'marble_wall_') ||
+      (inst.hasTag('fence_electric') && 'metal_armour_') ||
+      'wood_wall_') +
+    weaponmod
+  );
+}
+
+/** componentutil.lua GetObjectImpactSound. */
+export function GetObjectImpactSound(inst: { hasTag(tag: string): boolean }, weaponmod = 'dull'): string {
+  return (
+    BASE_HIT_SOUND +
+    ((inst.hasTag('clay') && 'clay_object_') || (inst.hasTag('stone') && 'stone_object_') || 'object_') +
+    weaponmod
+  );
+}
+
+/** What GetCreatureImpactSound reads from the creature. */
+export interface CreatureImpactInst {
+  hasTag(tag: string): boolean;
+  /** inst.override_combat_impact_sound: the creature type when no tag names one. */
+  readonly override_combat_impact_sound?: string;
+  /**
+   * EntityScript:GetIsWet. Without it only its first branch, the wet tag, counts: the world's wetness it falls back
+   * to is not ported.
+   */
+  GetIsWet?(): boolean;
+}
+
+/** componentutil.lua GetCreatureImpactSound: the creature type by tag priority, then its size. */
+export function GetCreatureImpactSound(inst: CreatureImpactInst, weaponmod = 'dull'): string {
+  const tgttype =
+    (hasAny(inst, 'hive', 'eyeturret', 'houndmound') && 'hive_') ||
+    (inst.hasTag('ghost') && 'ghost_') ||
+    (hasAny(inst, 'insect', 'spider') && 'insect_') ||
+    (hasAny(inst, 'chess', 'mech') && 'mech_') ||
+    // V2C: "mech" has a higher priority than "brightmare(boss)".
+    (hasAny(inst, 'brightmare', 'brightmareboss') && 'ghost_') ||
+    (inst.hasTag('mound') && 'mound_') ||
+    (hasAny(inst, 'shadow', 'shadowminion', 'shadowchesspiece') && 'shadow_') ||
+    (hasAny(inst, 'tree', 'wooden') && 'tree_') ||
+    (hasAny(inst, 'veggie', 'hedge') && 'vegetable_') ||
+    (inst.hasTag('shell') && 'shell_') ||
+    (hasAny(inst, 'rocky', 'fossil') && 'stone_') ||
+    inst.override_combat_impact_sound ||
+    undefined;
+  const size =
+    (IsSmallCreature(inst) && 'sml_') ||
+    ((IsLargeCreature(inst) || IsEpicCreature(inst)) &&
+      !hasAny(inst, 'shadowchesspiece', 'fossil', 'brightmareboss') &&
+      'lrg_') ||
+    (tgttype === undefined && (inst.GetIsWet?.() ?? inst.hasTag('wet')) && 'wet_') ||
+    'med_';
+  return BASE_HIT_SOUND + (tgttype ?? 'flesh_') + size + weaponmod;
+}
