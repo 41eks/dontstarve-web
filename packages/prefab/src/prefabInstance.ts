@@ -81,6 +81,8 @@ export interface PrefabComponents extends ActionComponents {
   phonograph?: import('./phonograph').PhonographController;
   sanityaura?: import('../../componets/src/sanityaura').SanityAura;
   inspectable?: import('../../componets/src/inspectable').Inspectable;
+  /** cooker.lua: a fire or furnace an item's cookable cooks on. */
+  cooker?: import('../../componets/src/cooker').Cooker<PrefabInstance>;
   talker?: import('../../componets/src/talker').Talker;
   playerprox?: import('../../componets/src/playerprox').PlayerProx;
   skilltreeupdater?: { IsActivated(skill: string): boolean };

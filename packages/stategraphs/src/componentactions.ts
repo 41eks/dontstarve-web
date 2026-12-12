@@ -18,7 +18,7 @@ export interface ComponentActionEntity extends WorkInst {
   readonly prefab: string;
   getPhysicsRadius?(): number;
   readonly components: {
-    inventoryitem?: { readonly owner?: unknown; CanBePickedUp(doer: object): boolean };
+    inventoryitem?: { readonly owner?: unknown; CanBePickedUp(doer: object): boolean; GetGrandOwner(): object | null };
     container?: import('../../prefab/src/containers').BuildingContainer;
     container_proxy?: import('./rummage').RummageContainer;
     stewer?: import('../../componets/src/stewer').Stewer;
@@ -65,7 +65,10 @@ export interface ComponentActionEntity extends WorkInst {
     repairable?: import('../../componets/src/repairable').Repairable;
     repairer?: import('../../componets/src/repairer').Repairer;
     /** Picked from the class: its inst type parameter is the owning prefab's, which actions do not read. */
-    fueled?: Pick<import('../../componets/src/fueled').Fueled, 'CanAcceptFuelItem' | 'TakeFuelItem' | 'percent'>;
+    fueled?: Pick<
+      import('../../componets/src/fueled').Fueled,
+      'CanAcceptFuelItem' | 'TakeFuelItem' | 'percent' | 'IsEmpty'
+    >;
     trader?: import('../../componets/src/trader').Trader<import('../../componets/src/trader').TradeItem>;
     activatable?: import('../../componets/src/activatable').Activatable;
     occupiable?: Pick<
