@@ -567,6 +567,8 @@
     "seastack",
     "spiderden",
     "dropperweb",
+    "chester",
+    "shadow_container",
     "beefalo",
     "lightninggoat",
     "dragonfly",
@@ -1461,6 +1463,14 @@
     "dropperweb": {
       "source": 0,
       "imported": 0
+    },
+    "chester": {
+      "source": 1,
+      "imported": 1
+    },
+    "shadow_container": {
+      "source": 1,
+      "imported": 1
     },
     "beefalo": {
       "source": 68,
@@ -91505,6 +91515,30 @@
         356.46
       ],
       "sourceNode": "Forest hunters:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_chester_id_120703",
+      "prefab": "chester",
+      "sourceIndex": 1,
+      "sourceId": 120703,
+      "sourcePosition": [
+        -318.174,
+        0,
+        151.973
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_shadow_container_id_115632",
+      "prefab": "shadow_container",
+      "sourceIndex": 1,
+      "sourceId": 115632,
+      "sourcePosition": [
+        0,
+        0,
+        0
+      ],
+      "sourceNode": "Magic meadow:BG_24:Clearing"
     },
     {
       "id": "dst_03741E1B78B29575_beefalo_id_118217",

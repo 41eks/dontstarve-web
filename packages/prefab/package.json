@@ -136,6 +136,7 @@
     "./burnableItems": "./src/burnableItems.ts",
     "./portal": "./src/portal.ts",
     "./nightmaregrowth": "./src/nightmaregrowth.ts",
+    "./chester": "./src/chester.ts",
     "./beefalo": "./src/beefalo.ts",
     "./lightninggoat": "./src/lightninggoat.ts",
     "./emotes": "./src/emotes.ts",

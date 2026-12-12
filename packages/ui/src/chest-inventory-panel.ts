@@ -2,11 +2,10 @@ import type * as THREE from 'three';
 import type { DstChestPanelElement } from './chest-panel';
 import type { EntitySlots } from './slot/slot-binding';
 import {
-  buildingContainerDefinition,
+  storagePanelDefinition,
   type ContainerButtonAction,
-  type StorageBuildingId,
+  type StoragePanelId,
 } from '@dontstarve-web/prefab/containers';
-import definitions from '@dontstarve-web/prefab/definitions.json' with { type: 'json' };
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { SlotItem } from './slot/slot-model';
 import type { GameUiEventMap } from './events';
@@ -21,7 +20,7 @@ export interface ChestPanelContents {
 }
 
 export interface ChestInventoryPanelController {
-  open(model: THREE.Object3D, prefab: StorageBuildingId, contents: ChestPanelContents): void;
+  open(model: THREE.Object3D, prefab: StoragePanelId, contents: ChestPanelContents): void;
   close(model: THREE.Object3D): void;
   bindActions(dispatcher: ContainerActionDispatcher): void;
   dispose(): void;
@@ -79,19 +78,20 @@ export function createChestInventoryPanel(
         element.close();
       }
       openModel = model;
-      const container = buildingContainerDefinition(prefab);
+      const container = storagePanelDefinition(prefab);
       openButton = container.button?.action;
       element.open({
         containerId,
         slotCount: container.slotCount,
         columns: container.columns,
         panelArchive: container.panelArchive,
+        panelLoop: container.panelLoop,
         hudPosition: container.hudPosition,
         slotGrid: container.slotGrid,
         singleItems: container.singleItems,
         slotBackground: container.slotBackground,
         button: container.button,
-        title: definitions.animatedBuildings[prefab].buildLabel,
+        title: container.title,
       });
       if (toItem) {
         element.bindContainer(slots, toItem);

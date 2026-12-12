@@ -31,7 +31,7 @@ EXTRA_ARCHIVES = {
         "anim/chester.zip", "anim/chester_build.zip", "anim/chester_snow_build.zip",
         "anim/chester_shadow_build.zip", "anim/tophat_fx.zip", "anim/shadow_breath.zip",
         "anim/ui_portal_shadow_3x4.zip", "anim/ui_chest_3x3.zip", "anim/cave_exit_lightsource.zip",
-        "anim/die.zip",
+        "anim/die.zip", "fx/frostbreath.tex",
     ],
 }
 

@@ -8,6 +8,7 @@ import {
   firstArgs,
   ops,
   prefabContract,
+  propagator,
   tags,
   written,
 } from './config-helpers.mjs';
@@ -108,6 +109,11 @@ const profile = {
       done(),
       advance(2),
     ]),
+    {
+      ...replay('replay-electrocute', 55, [event('electrocute', {}), advance(25), advance(7), done(), advance(2)]),
+      spawnStubs: ['electrocute_fx'],
+    },
+    replay('replay-death', 56, [event('death', { cause: 'unknown' }), advance(22), done(), advance(1)]),
     replay('replay-knockback', 48, [event('knockback'), advance(13)]),
     replay(
       'replay-snow-morph',
@@ -160,6 +166,8 @@ const profile = {
   replayAnimationSeconds: () => clipSeconds(bankClips(archive, 'chester'), 'chester'),
   typeImports: [
     ['PrefabInstance', '../prefabInstance'],
+    ['ChesterInstance', '../chester'],
+    ['ChesterSwirl', '../chester'],
     ['EntityPersistData', '../saveRecord'],
   ],
 };
@@ -182,6 +190,7 @@ function config(snapshot) {
   const bankClipsMap = bankClips(archive, bank);
   const lightPlays = snapshot.clipPlays.filter(play => play.file === 'prefabs/chesterlight.lua');
   const lightBank = bankClips('anim/cave_exit_lightsource.zip', 'cavelight');
+  const shadowBreathBank = bankClips('anim/shadow_breath.zip', 'shadow_breath');
   const graph = snapshot.declarations.stategraphs[0].graphs[0];
   const firstReplay = snapshot.recordings.find(recording => recording.replay);
   const initialClip = firstReplay.replay.operations.find(op => op.name === 'PlayAnimation').args[0];
@@ -244,9 +253,10 @@ function config(snapshot) {
           line: 322,
           within: 'CreateShadowBreath',
         })),
-        bankClips: bankClips('anim/shadow_breath.zip', 'shadow_breath'),
+        bankClips: shadowBreathBank,
         facings: 1,
       }),
+      clipSeconds: clipSeconds(shadowBreathBank, 'shadow_breath'),
     },
     initialState: graph.initialState,
     stateTags: Object.fromEntries(graph.states.map(state => [state.name, state.tags])),
@@ -264,6 +274,18 @@ function config(snapshot) {
     },
     shadow: args(client, 'DynamicShadow', 'SetSize'),
     stategraph: args(normal, 'inst', 'SetStateGraph')[0],
+    followerDistance: { wake: 14, sleep: 7 },
+    containers: { normalSlots: 9, shadowSlots: 12 },
+    transformFx: {
+      archive: 'die.zip',
+      bank: 'die_fx',
+      ...clipCatalog({
+        plays: [{ clip: 'small', file: 'fx.lua', line: 561, within: 'chester_transform_fx' }],
+        bankClips: bankClips('anim/die.zip', 'die_fx'),
+        facings: 1,
+      }),
+      clipSeconds: clipSeconds(bankClips('anim/die.zip', 'die_fx'), 'chester_transform_fx'),
+    },
     initialClip,
     components: firstArgs(ops(normal, 'inst', 'AddComponent')),
     health: args(normal, 'components.health', 'SetMaxHealth')[0],
@@ -273,7 +295,9 @@ function config(snapshot) {
     runspeed: written(normal, 'components.locomotor', 'runspeed'),
     sleepTestPeriod: { base: 6, variance: 2 },
     sleepResistance: args(normal, 'components.sleeper', 'SetResistance')[0],
+    propagator: propagator([normal, seed], 'small'),
     burnable: {
+      fxLevel: args(normal, 'components.burnable', 'SetFXLevel')[0],
       time: args(normal, 'components.burnable', 'SetBurnTime')[0],
       symbol: args(normal, 'components.burnable', 'AddBurnFX')[2],
     },
@@ -297,9 +321,17 @@ function signatures(snapshot) {
     staticContracts: prefabContract('PrefabInstance'),
     registrations: [],
     localContracts: {
-      create_chester: { parameters: [], returnType: 'PrefabInstance' },
-      OnSave: { parameters: ['PrefabInstance', 'EntityPersistData'], returnType: 'void' },
-      OnPreLoad: { parameters: ['PrefabInstance', 'EntityPersistData'], returnType: 'void' },
+      OnOpen: { parameters: ['ChesterInstance'], returnType: 'void' },
+      OnClose: { parameters: ['ChesterInstance'], returnType: 'void' },
+      SetBuild: { parameters: ['ChesterInstance'], returnType: 'void' },
+      CanMorph: { parameters: ['ChesterInstance'], returnType: '[canShadow: boolean, canSnow: boolean]' },
+      CheckForMorph: { parameters: ['ChesterInstance'], returnType: 'void' },
+      MorphChester: { parameters: ['ChesterInstance'], returnType: 'void' },
+      ReleaseSwirl: { parameters: ['ChesterSwirl'], returnType: 'void' },
+      OnLoadPostPass: { parameters: ['ChesterInstance'], returnType: 'void' },
+      create_chester: { parameters: [], returnType: 'ChesterInstance' },
+      OnSave: { parameters: ['ChesterInstance', 'EntityPersistData'], returnType: 'void' },
+      OnPreLoad: { parameters: ['ChesterInstance', 'EntityPersistData'], returnType: 'void' },
     },
   });
 }

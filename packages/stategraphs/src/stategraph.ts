@@ -132,6 +132,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
   private readonly listeners = new Map<string, Set<StoredEventListener>>();
   /** What follows GoToState, which stategraph.lua reports as the inst's "newstate" event rather than to a handler. */
   private readonly newStateListeners = new Set<(data: { name: Name }) => void>();
+  private previous?: Name;
   private current!: StoredState<Context, Name, Spec>;
   private tags = new Set<string>();
   private timelineIndex = 0;
@@ -190,6 +191,11 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
     }
   }
 
+  /** StateGraphInstance:InNewState distinguishes re-entering the same state from changing states. */
+  InNewState(): boolean {
+    return this.previous !== this.current.name;
+  }
+
   get stateName(): Name {
     return this.current.name;
   }
@@ -225,7 +231,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
     return this.tags.has(tag);
   }
   /** StateGraphInstance:HasState: the graph defines a state of this name. */
-  hasState(name: string): boolean {
+  hasState(name: string): name is Name {
     for (const state of this.states.keys()) {
       if (state === name) {
         return true;
@@ -233,6 +239,13 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
     }
     return false;
   }
+  /** Shared behaviours may request an optional state by its name from Lua. */
+  goToStateIfPresent(name: string): void {
+    if (this.hasState(name)) {
+      this.enterState(name, undefined);
+    }
+  }
+
   addStateTag(tag: string): void {
     this.tags.add(tag);
   }
@@ -278,6 +291,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
     this.timeoutTimer?.stop();
     this.timelineTimer?.stop();
     this.statemem = {};
+    this.previous = this.current?.name;
     this.current = state;
     this.revision++;
     this.timeInState = 0;

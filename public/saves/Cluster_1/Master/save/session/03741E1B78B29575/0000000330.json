@@ -835672,6 +835672,24 @@
           }
         }
       ],
+      "shadow_container": [
+        {
+          "id": "dst_03741E1B78B29575_shadow_container_id_115146",
+          "transform": {
+            "position": [
+              42.0,
+              0.0,
+              54.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "container": {
+              "items": {}
+            }
+          }
+        }
+      ],
       "beefalo": [
         {
           "id": "dst_03741E1B78B29575_beefalo_id_117217",

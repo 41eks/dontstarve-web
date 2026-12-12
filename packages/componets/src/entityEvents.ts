@@ -35,6 +35,7 @@ export interface EntityEventData {
     readonly attacker: TaggedInst;
     readonly damage: number;
     readonly original_damage?: number;
+    readonly stimuli?: string;
     readonly weapon?: TaggedInst;
   };
   /** tool.lua / finiteuses.lua: a depleted tool tells its owner. */

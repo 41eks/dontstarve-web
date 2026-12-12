@@ -75,3 +75,47 @@ clip (`SGchester.lua:525`, before the entity is hidden). `on` and `off` belong t
 bank. `"idle"..tostring(math.random(3))` uses the separate audited `shadow_breath` bank and the three
 `idle1`–`idle3` clips. Other dynamic references are the external alternate animation tables for sink/abyss and the
 corpse transition's optional start clip. The bank table includes the frame count for every mirrored entry.
+
+## TypeScript port
+
+`packages/prefab/src/chester.ts`, `packages/stategraphs/src/SGchester.ts` and
+`packages/brains/src/chesterbrain.ts` import `CHESTER_CONFIG`. The prefab applies split bank/build art,
+four skin symbol overrides, four-facing rotation, physics and component settings, variants, save callbacks and
+the 9- to 12-slot transfer on post pass. The graph uses generated state tags, timeline frames and clip names, and
+the brain uses the declared priority interval and follow distances. The prefab constructor receives world services
+and shared sprite resources as explicit arguments. Sleeper tests receive the port's current phase from the component;
+the original Lua tests read it from `TheWorld`. `OnLoadPostPass` uses its original single argument and the common
+load pass supplies the unused arguments. Omitted Play and Push loops become `false` in these source call sites.
+Sleep pauses the logical animation clock and resumes its current clip on wake.
+
+The TypeScript comparison in `tests/integration/chester.test.ts` feeds the recorded Snow, sleep/hit, knockback,
+electrocute and Follow inputs through the real prefab, scheduler and SG. It compares the queue and states, the
+call and return of `MorphChester`, the slot reads that produce the recorded `CanMorph` outcome, and
+`GetTarget` and Follow node status before and after removal. A separate shadow read uses the release call's
+arguments and return and checks the same child is detached, plays the tail and is removed. It also checks the
+legacy slot moves to the shared master. In Lua the fixture injects `animover` and SGManager processes it on the
+following tick. In TS the clip clock sends completion at the bank duration. The comparison tracks the source's
+relative order and ignores additional repeated idles where the two input timings differ. The knockback case uses
+an absent knocker. Shadow and Snow presentation load through display resources, including symbol overrides.
+
+The TS world owns routing and uses the shared prefab manager and strict deserializer. The controller looks up
+the container and proxy through the generic RUMMAGE entry. The imported shadow master owns inventory slots.
+Static source references and unfinished coverage are listed below.
+
+| Source | Coverage or dependency |
+| --- | --- |
+| `chester.lua:104–130,288–374` | Build and override-build transitions are present. Shadow breath uses the source pool, bank, spawn intervals and one-time symbol anchors. Per-symbol `SetSymbolMultColour` and the up-facing sort on moving clips are open. |
+| `chester.lua:157–285`, `frostbreath.lua:18–103` | Local frost emissions use the original symbols, count/delay, texture and envelopes. Dedicated network events, the original randomized particle rotation, and the camera-dependent sort for the up-facing moving clip remain open. |
+| `chester.lua:448–488`, `chester_eyebone.lua` | The follower accepts a leader and calls available morph methods. Linking an inventory eyebone to its owner and restoring its linked Chester are outside the implemented eyebone surface. `MorphNormalChester` and `DebugMorph` are dev-only entry points in the source checked here. |
+| `SGchester.lua:74–76,696–706,730–731` | The source platform hop, sink/washed ashore, and abyss branches are declared in the snapshot. The creature locomotor's embark probe and drownable component have yet to be integrated. |
+| `SGchester.lua:161,748`, `health.lua:588–610` | The no-retention death path closes and drops local storage, plays death, and erodes on the health delay. Corpse retention and `chestercorpse` require the corpse-persistence system. |
+| `SGchester.lua:72,79,732–745`, `commonstates.lua:141–295` | Direct electrocute plays both clips and gates storage. Electric attack recovery/forking and electrocute FX are incomplete. |
+| `SGchester.lua:671`, `worldtiledefs.lua:89–190` | The frame invokes the injectable footstep entry. The terrain/weather-sensitive sound selector is unavailable in the scene. |
+| `chester.lua:648–652` | The minimap icon state updates on morph. `maprevealable` and `globalmapiconunderfog` multiplayer propagation are open. |
+
+The camera probe used headings 0, 90, 180 and 270. The shadow Chester and its attached swirl were active at
+all four headings and selected facing masks 8, 1, 2 and 4. The resolved parent and child frames had 8 and 2 parts.
+The imported Master save also contained its own source Chester. The probe is temporary.
+
+The latest Master import has Chester 1 source and 1 imported. Caves has 0 source and 0 imported.
+Each shard has 1 source and 1 imported `shadow_container`. The save diff adds these two groups only.

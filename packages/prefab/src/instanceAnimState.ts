@@ -105,6 +105,10 @@ export class InstanceAnimState extends AnimState {
     return timing.frames / timing.frameRate;
   }
 
+  AnimDone(): boolean {
+    return this.playback?.AnimDone() ?? false;
+  }
+
   IsCurrentAnimation(name: string): boolean {
     return this.playback?.IsCurrentAnimation(name) ?? this.currentAnimation === name;
   }
