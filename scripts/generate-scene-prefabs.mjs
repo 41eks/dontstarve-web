@@ -126,7 +126,7 @@ const steps = [
   family(
     'reeds',
     'reedsRegistration',
-    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent }',
+    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem }',
   ),
   step('terrain', 'registerMastMalbatross'),
   step('terrain', 'registerSupportPillars'),

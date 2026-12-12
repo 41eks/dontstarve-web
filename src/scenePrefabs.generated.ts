@@ -231,6 +231,8 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, reedsRegistration, {
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
+    fire: services.prefabFire,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerMastMalbatross(target, services);
   registerSupportPillars(target, services);

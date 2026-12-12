@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { reedsPrefabs, REEDS_ID, REEDS_REGROW_TIME, ReedsInstance } from '../src/reeds';
+import { FireFxHost } from '../src/treeFire';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
@@ -32,7 +33,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
     scheduler,
   });
-  const definitions = reedsPrefabs({ scheduler });
+  const fire = FireFxHost.create('/dst/data/anim');
+  const definitions = reedsPrefabs({ scheduler, fire, spawnGroundItem: () => undefined });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.reeds);
@@ -46,9 +48,10 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
+    fire.dispose();
     scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, scheduler, dispose };
 }
 /** The imported default save's reeds, as the game's save reader parses them. */
 async function importedReeds(): Promise<EntitySaveRecord[]> {
@@ -133,6 +136,24 @@ it('rebuilds the declared clip and appearance after tile sleep', async () => {
     expect(clip(inst)).toMatchObject({ name: 'picked', loop: false });
     expect(inst.sprite.sprite.value.appearance).toEqual(before.appearance);
     expect(records()).toEqual([saved]);
+  } finally {
+    dispose();
+  }
+});
+
+it('picks into picking and regrows into the looping idle', () => {
+  const { spawn, scheduler, dispose } = setup();
+  try {
+    const inst = spawn({ id: 'pick-reeds', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
+    expect(clip(inst)).toMatchObject({ name: 'idle', loop: true });
+    // onpickedfn: the pickup sound, then picking -> pushed picked (which settles on the empty reed).
+    expect(inst.components.pickable.pick({ giveItem: () => true })).toBe(true);
+    expect(inst.components.pickable.canBePicked).toBe(false);
+    expect(clip(inst)).toMatchObject({ name: 'picked', loop: false });
+    // onregenfn: grow -> pushed looping idle, once the regrow deadline fires.
+    scheduler.advance(REEDS_REGROW_TIME);
+    expect(inst.components.pickable.canBePicked).toBe(true);
+    expect(clip(inst)).toMatchObject({ name: 'idle', loop: true });
   } finally {
     dispose();
   }
