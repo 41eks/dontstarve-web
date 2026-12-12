@@ -67,6 +67,10 @@ test("moves a manager constructor's own functions into methods and keeps the las
     '    self.OnPlayerJoined = function(src, player)', // 9
     '        Start(1)',
     '    end',
+    '    local OnDelta = _ismastersim and function(src, delta)', // 12
+    '        _active = delta > 0',
+    '    end or nil',
+    '    self.OnSave = _ismastersim and function() return {} end', // 15
     'end)',
   ].join('\n');
   const output = emitComponentScaffold(source, 'components/spawn_manager.lua');
@@ -78,5 +82,11 @@ test("moves a manager constructor's own functions into methods and keeps the las
   assert.match(output, /private Start_L3C5\(delay: unknown\): void \{/);
   assert.match(output, /\nStart\(\): void \{/);
   assert.match(output, /\nOnPlayerJoined\(src: unknown, player: unknown\): void \{/);
+  assert.match(output, /\/\/ Lua 12-14: local OnDelta is scaffolded as the method OnDelta below\./);
+  assert.match(
+    output,
+    /\/\*\* Lua 12-14\. A constructor local function: it closes over the constructor's locals\. Defined only when `_ismastersim`; otherwise nil\. \*\/\nprivate OnDelta\(src: unknown, delta: unknown\): void \{/,
+  );
+  assert.match(output, /Defined only when `_ismastersim`; otherwise nil\. \*\/\nOnSave\(\): unknown \{/);
   assert.throws(() => emitComponentScaffold('return {}', 'components/util.lua'), /defines no Class/);
 });
