@@ -1,6 +1,7 @@
 import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS, birdPrefabs } from './birds';
 import { BEDROLL_STRAW_ID, bedrollStrawPrefab } from './bedroll';
+import { MOON_ALTAR_CROWN_ID, moonAltarCrownPrefab } from './moon_altar_pieces';
 import { MUSHROOM_ITEM_IDS } from './food';
 import { FARM_PLOW_ITEM_ID } from './farm_plow';
 import { ROCK_AVOCADO_FRUIT_ID } from './rock_avocado_bush';
@@ -81,6 +82,7 @@ export function itemPrefabs(
       [WATERINGCAN_ID]: wateringcanPrefab(world),
       [OAR_ID]: oarPrefab(world),
       [BEDROLL_STRAW_ID]: bedrollStrawPrefab(world),
+      [MOON_ALTAR_CROWN_ID]: moonAltarCrownPrefab(world),
     },
     wallItemPrefabs(world),
     {
@@ -168,6 +170,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'marblebean',
       'moonrocknugget',
       FOSSIL_PIECE_CONFIG.prefab,
+      MOON_ALTAR_CROWN_ID,
       'moonglass',
       'hammer',
       'axe',

@@ -838,6 +838,7 @@ test('toolbroke interrupts work, plays the break feedback and re-equips the same
     FindItem: predicate =>
       predicate({ prefab: 'bugnet', components: { equippable: {} } }) ? { prefab: 'bugnet' } : undefined,
     EquipFromInventory: item => equipped.push(item.prefab),
+    IsHeavyLifting: () => false,
   };
   let netted = 0;
   graph.pushBufferedAction(

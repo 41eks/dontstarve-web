@@ -104,7 +104,7 @@ export interface DropLaunch {
 }
 
 /** inventoryitem.lua DoDropPhysics(randomdir): speed (2 + random), 1 for heavy items, vertical speed = 3 × speed, from y = 1 (.5 heavy). */
-function randomDropLaunch(heavy: boolean, random = Math.random): DropLaunch {
+export function randomDropLaunch(heavy: boolean, random = Math.random): DropLaunch {
   const speed = (heavy ? 1 : 2) + random();
   const angle = random() * Math.PI * 2;
   return {
@@ -138,6 +138,18 @@ function heldTree(entities: readonly ItemEntity[]): Set<ItemEntity> {
   };
   entities.forEach(visit);
   return tree;
+}
+
+/**
+ * inventory.lua CanTakeItemInSlot: the item slots refuse an item that cannot go in a container (a heavy moon_altar
+ * piece), which is held only in its equip slot or on the ground. This port keeps letting a backpack, the one other
+ * such item, ride in a pocket, so a container item (as the store counts one when it restores a backpack) is excepted.
+ */
+export function pocketsRefuse(
+  spec: Pick<InventoryItemSpec, 'canGoInContainer' | 'containerSlots'>,
+  itemId: string,
+): boolean {
+  return spec.canGoInContainer === false && spec.containerSlots === undefined && itemId !== 'backpack';
 }
 
 export class InventoryStore {
@@ -231,6 +243,13 @@ export class InventoryStore {
   }
   GetEquippedItem(kind: EquipmentKind): ItemEntity | null {
     return this.getEntity(equipmentSlotAddress(kind));
+  }
+  /**
+   * inventory.lua IsHeavyLifting: `heavylifting`, which Equip sets from the body item's `heavy` tag and Unequip clears,
+   * both before the owner hears `equip` / `unequip`.
+   */
+  IsHeavyLifting(): boolean {
+    return this.equipped.get('body')?.hasTag('heavy') === true;
   }
   /**
    * inventory.lua ApplyDamage: the best equipped absorption protects the wearer; every armor shares the absorbed damage by
@@ -334,6 +353,26 @@ export class InventoryStore {
     if (!kind || entity.isRemoved || entity.components.inventoryitem.owner || this.GetEquippedItem(kind)) {
       return false;
     }
+    // inventory.lua Equip's heavy lifting: a hand item drops the heavy body item, and a heavy body item puts the hand
+    // item away, or drops one that cannot go in a container.
+    if (kind === 'hand') {
+      const heavyitem = this.GetEquippedItem('body');
+      if (heavyitem?.hasTag('heavy')) {
+        this.DropItem(heavyitem, undefined, randomDropLaunch(true));
+      }
+    } else if (kind === 'body' && entity.hasTag('heavy')) {
+      const handitem = this.GetEquippedItem('hand');
+      if (handitem) {
+        if (handitem.components.inventoryitem.cangoincontainer) {
+          const unequipped = this.Unequip('hand');
+          if (unequipped) {
+            this.GiveItem(unequipped);
+          }
+        } else {
+          this.DropItem(handitem, undefined, randomDropLaunch(handitem.hasTag('heavy')));
+        }
+      }
+    }
     this.entities.adopt(entity);
     const state = entity.snapshot(),
       slot = equipmentSlotAddress(kind);
@@ -419,7 +458,7 @@ export class InventoryStore {
   ): boolean {
     const state = entity.snapshot(),
       spec = this.requireItemSpec(entity.prefab);
-    const capacity = slots.reduce((total, { slot }) => {
+    const capacity = (pocketsRefuse(spec, state.itemId) ? [] : slots).reduce((total, { slot }) => {
       const stack = slot.get();
       return (
         total +
@@ -1226,7 +1265,8 @@ export class InventoryStore {
     const changes: InventorySlotDelta[] = [];
     let remaining = count;
 
-    for (const { address } of this.inventorySlots()) {
+    const slots = pocketsRefuse(spec, itemId) ? [] : this.inventorySlots();
+    for (const { address } of slots) {
       if (remaining <= 0) {
         break;
       }
@@ -1249,7 +1289,7 @@ export class InventoryStore {
       remaining -= added;
     }
 
-    for (const { address } of this.inventorySlots()) {
+    for (const { address } of slots) {
       if (remaining <= 0) {
         break;
       }

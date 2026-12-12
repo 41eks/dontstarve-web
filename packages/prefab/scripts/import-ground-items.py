@@ -270,6 +270,8 @@ def main():
     # both ground and worn swap_body images come from swap_backpack.zip.
     add('backpack', 'backpack1', 'swap_backpack', 'anim', 'backpack', animation_archive='backpack.zip')
     add('krampus_sack', 'backpack1', 'swap_krampus_sack', 'anim', 'krampus_sack', animation_archive='backpack.zip')
+    # moon_altar_pieces.lua makepiece("crown"): SetBank("moon_altar_pieces"), SetBuild("swap_altar_crownpiece"), PlayAnimation("anim").
+    add('moon_altar_crown', 'moon_altar_pieces', 'swap_altar_crownpiece', 'anim', 'moon_altar_pieces', animation_archive='moon_altar_pieces.zip')
     # containers.lua uses this animation bank for its 14-slot widget.
     assets.add('anim/ui_krampusbag_2x8.zip')
     # Inventory Bernie rests in bernie.zip; both animated ground forms share
@@ -307,6 +309,8 @@ def main():
     add('boat_item', 'seafarer_boat', 'seafarer_boat', 'IDLE', 'boat')
     # player_common.lua: SGwilson's hop states onto and off the boat play player_boat_jump's clips.
     assets.add('anim/player_boat_jump.zip')
+    # player_common.lua: SGwilson's heavy-lifting states and the carrier's idle, walk and talk clips.
+    assets.add('anim/player_encumbered.zip')
     assets.add('anim/mole_move_fx.zip')
 
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.

@@ -24,6 +24,7 @@ import { HatEquipmentAssets } from './hats';
 import type { PickaxeTool } from './pickaxe';
 import type { PitchforkTool } from './pitchfork';
 import { OnMakePlayerGhost, OnRespawnFromGhost, PlayerBuild } from './player_common_extensions';
+import { HeavyLiftingActionFilter } from '../../stategraphs/src/actions';
 import type { ShovelTool } from './shovel';
 import type { SoundEventPath } from './sound';
 import type { SoundEmitter } from './soundEmitter';
@@ -150,6 +151,24 @@ export function AddSlipperyFeet(inst: PlayerInstance): void {
   });
 }
 
+/** playeractionpicker.lua ACTION_FILTER_PRIORITIES.heavylifting */
+const HEAVYLIFTING_ACTION_FILTER_PRIORITY = 10;
+
+/**
+ * inventory_replica.lua _OnHeavyLiftingDirty: while the player carries a heavy item, its picker offers only
+ * encumbered_valid actions. The front end calls it again once it binds the picker.
+ */
+export function OnHeavyLiftingDirty(inst: PlayerInstance): void {
+  const picker = inst.components.playeractionpicker;
+  if (!picker) {
+    return;
+  }
+  picker.PopActionFilter(HeavyLiftingActionFilter);
+  if (inst.components.inventory?.IsHeavyLifting()) {
+    picker.PushActionFilter(HeavyLiftingActionFilter, HEAVYLIFTING_ACTION_FILTER_PRIORITY);
+  }
+}
+
 /** inst:RemoveComponent("slipperyfeet") */
 export function RemoveSlipperyFeet(inst: PlayerInstance): void {
   inst.slipperyfeet?.dispose();
@@ -213,6 +232,8 @@ const PLAYER_ANIMATION_ARCHIVES: readonly string[] = [
   'player_slip.zip',
   'player_ghost_withhat.zip',
   'player_boat_jump.zip',
+  // player_common.lua: the heavy-lifting idle, walk, talk and lift clips.
+  'player_encumbered.zip',
   ...Object.values(EMOTES).map(definition => definition.archive),
 ];
 export type PlayerBody = CANNON.Body & { canJump: boolean };
@@ -735,6 +756,9 @@ export function MakePlayerCharacter(
       }
     });
     // ListenForEvent("makeplayerghost" / "respawnfromghost", ex_fns.OnMakePlayerGhost / OnRespawnFromGhost).
+    // inventory_replica.lua listens for heavyliftingdirty, which inventory:Equip / Unequip set before equip / unequip.
+    inst.ListenForEvent('equip', () => OnHeavyLiftingDirty(inst));
+    inst.ListenForEvent('unequip', () => OnHeavyLiftingDirty(inst));
     inst.ListenForEvent('makeplayerghost', (_inst, data) => OnMakePlayerGhost(inst, data));
     inst.ListenForEvent('respawnfromghost', (_inst, data) => OnRespawnFromGhost(inst, data));
     // ListenForEvent("changearea", fns.OnChangeArea): a lunacyarea node enables lunacy.

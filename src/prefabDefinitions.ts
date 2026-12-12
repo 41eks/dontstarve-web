@@ -37,6 +37,7 @@ import {
   BOAT_SKINS,
 } from '@dontstarve-web/prefab/boat';
 import { OAR_ID, OAR_MAX_USES } from '@dontstarve-web/prefab/oar';
+import { MOON_ALTAR_CROWN_ID } from '../packages/prefab/src/moon_altar_pieces';
 import {
   TRAP_STARFISH_ARCHIVES,
   TRAP_STARFISH_RESET_MAX,
@@ -1149,6 +1150,25 @@ function inventoryItemMoisture(value: unknown, path: string): EntityPersistData[
   };
 }
 
+/** submersible.lua OnSave: `{ force_no_repositioning }`, written whenever the component is present. */
+function submersibleRecord(value: unknown, path: string): NonNullable<EntityPersistData['submersible']> {
+  const flag = object(value, path, ['force_no_repositioning']).force_no_repositioning;
+  if (typeof flag !== 'boolean') {
+    fail(`${path}.force_no_repositioning`, 'expected boolean');
+  }
+  return { force_no_repositioning: flag };
+}
+
+/** moon_altar_pieces.lua makepiece has no OnSave: an item record plus its submersible's flag. */
+const moonAltarPiece: PrefabComponentParser = (value, path, context) => {
+  const record = context.item(value, path, context.prefab, ['submersible']);
+  const { submersible } = value as { submersible?: unknown };
+  return {
+    ...record,
+    ...(submersible === undefined ? {} : { submersible: submersibleRecord(submersible, `${path}.submersible`) }),
+  };
+};
+
 /** oar.lua supplies its defaults. Its inventoryitemmoisture and finiteuses components save state. */
 const oarUses = componentParser({ keys: ['finiteuses'], finiteUses: OAR_MAX_USES });
 const oar: PrefabComponentParser = (value, path, context) => {
@@ -1524,11 +1544,7 @@ const WORLD_PREFAB_DEFINITIONS = {
         components.chesspiece = { materialid: CHESSPIECE_MARBLE_MATERIAL_ID };
       }
       if (data.submersible !== undefined) {
-        const flag = object(data.submersible, `${path}.submersible`, ['force_no_repositioning']).force_no_repositioning;
-        if (typeof flag !== 'boolean') {
-          fail(`${path}.submersible.force_no_repositioning`, 'expected boolean');
-        }
-        components.submersible = { force_no_repositioning: flag };
+        components.submersible = submersibleRecord(data.submersible, `${path}.submersible`);
       }
       return components;
     },
@@ -2002,6 +2018,7 @@ export const PREFAB_DEFINITIONS = {
     ITEM_PREFAB_REGISTRATION.families.groundItems,
     perPrefab(ITEM_PREFAB_IDS, itemRecord(), {
       [OAR_ID]: oar,
+      [MOON_ALTAR_CROWN_ID]: moonAltarPiece,
       [TORCH_ID]: itemRecord(['torch']),
       [LANTERN_ID]: itemRecord(['machine']),
       [PHONOGRAPH_ID]: itemRecord(['phonograph']),

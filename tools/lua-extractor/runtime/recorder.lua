@@ -144,7 +144,7 @@ local component_methods = {
     sanityaura = {},
     -- walls.lua.
     repairable = {},
-    repairer = {},
+    repairer = {}, heavyobstaclephysics = { "SetRadius", "MakeSmallObstacle" }, submersible = {}, symbolswapdata = { "SetData" }, -- and moon_altar_pieces.lua.
     deployable = { "SetDeployMode", "SetDeploySpacing" },
     fuel = {}, sleepingbag = {}, -- bedroll.lua.
     stackable = {},

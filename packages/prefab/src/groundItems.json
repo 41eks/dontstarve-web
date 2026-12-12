@@ -4538,6 +4538,22 @@
         "scale": 0.65
       }
     },
+    "moon_altar_crown": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/moon_altar_pieces.lua",
+      "name": "未激活天体贡品",
+      "icon": "moon_altar_crown.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "moon_altar_pieces.zip",
+      "buildArchives": [
+        "swap_altar_crownpiece.zip"
+      ],
+      "bank": "moon_altar_pieces",
+      "animation": "anim",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true
+    },
     "bernie_inactive": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/bernie_inactive.lua",
       "name": "伯尼",

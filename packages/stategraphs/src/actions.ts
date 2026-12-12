@@ -8,9 +8,17 @@ export const ACTIONS = {
     priority: 10,
     rmb: true,
     distance: 36,
+    encumbered_valid: true,
     strings: { GENERIC: '传送', SOUL: '灵魂跳跃', FREESOUL: '灵魂回声' },
   },
-  BLINK_MAP: { priority: 10, rmb: true, map_action: true, arrive_anywhere: true, strings: { GENERIC: '灵魂跳跃' } },
+  BLINK_MAP: {
+    priority: 10,
+    rmb: true,
+    map_action: true,
+    arrive_anywhere: true,
+    encumbered_valid: true,
+    strings: { GENERIC: '灵魂跳跃' },
+  },
   NET: { priority: 3, strings: { GENERIC: '捕捉' } },
   ATTACK: { priority: 2, strings: { GENERIC: '攻击', RANGEDSMOTHER: '扑灭', RANGEDLIGHT: '点燃' } },
   HAMMER: { priority: 3, strings: { GENERIC: '敲' } },
@@ -32,8 +40,8 @@ export const ACTIONS = {
   TAKEITEM: { priority: 0, strings: { GENERIC: '拿取物品', BIRDCAGE: '打扫' } },
   FEED: { priority: 0, strings: { GENERIC: '喂食' } },
   GIVE: { priority: 0, strings: { GENERIC: '给予', PLACE_ITEM: '放置{item}' } },
-  DROP: { priority: -1, strings: { GENERIC: '丢弃' } },
-  REPAIR: { priority: 0, rmb: true, strings: { GENERIC: '修复' } },
+  DROP: { priority: -1, encumbered_valid: true, strings: { GENERIC: '丢弃' } },
+  REPAIR: { priority: 0, rmb: true, encumbered_valid: true, strings: { GENERIC: '修复' } },
   BATHBOMB: { priority: 0, strings: { GENERIC: '投入' } },
   FERTILIZE: { priority: 1, strings: { GENERIC: '施肥' } },
   FILL: { priority: 0, strings: { GENERIC: '装满' } },
@@ -56,9 +64,9 @@ export const ACTIONS = {
   DEPLOY_TILEARRIVE: { priority: 0, strings: { GENERIC: '栽种', GROUNDTILE: '放置地皮', DEPLOY: '部署' } },
   SHAVE: { priority: 0, strings: { GENERIC: '刮', SELF: '给自己刮胡子' } },
   SLEEPIN: { priority: 0, strings: { GENERIC: '睡觉' } },
-  MIGRATE: { priority: 0, rmb: false, ghost_valid: true, strings: { GENERIC: '进入' } },
+  MIGRATE: { priority: 0, rmb: false, ghost_valid: true, encumbered_valid: true, strings: { GENERIC: '进入' } },
   // Action({ ghost_valid=true, encumbered_valid=true }); MAP_WORMHOLE belongs to the unported JUMPIN_MAP.
-  JUMPIN: { priority: 0, ghost_valid: true, strings: { GENERIC: '跳入', HAUNT: '闹鬼' } },
+  JUMPIN: { priority: 0, ghost_valid: true, encumbered_valid: true, strings: { GENERIC: '跳入', HAUNT: '闹鬼' } },
   HAUNT: {
     priority: 0,
     rmb: false,
@@ -69,8 +77,15 @@ export const ACTIONS = {
   },
   RUMMAGE: { priority: -1, strings: { GENERIC: '打开', CLOSE: '关闭' } },
   INCINERATE: { priority: 1, strings: { GENERIC: '摧毁' } },
-  WALKTO: { priority: -4, ghost_valid: true },
-  LOOKAT: { priority: -3, instant: true, distance: 3, ghost_valid: true, strings: { GENERIC: '检查' } },
+  WALKTO: { priority: -4, ghost_valid: true, encumbered_valid: true },
+  LOOKAT: {
+    priority: -3,
+    instant: true,
+    distance: 3,
+    ghost_valid: true,
+    encumbered_valid: true,
+    strings: { GENERIC: '检查' },
+  },
 } as const;
 
 export type MouseActionId = keyof typeof ACTIONS;
@@ -87,6 +102,8 @@ export interface ActionDef {
   readonly map_action?: boolean;
   readonly ghost_valid?: boolean;
   readonly ghost_exclusive?: boolean;
+  /** Valid while heavy lifting: HeavyLiftingActionFilter lets only these through. */
+  readonly encumbered_valid?: boolean;
 }
 const ACTION_DEFS: ReadonlyMap<string, ActionDef> = new Map(Object.entries(ACTIONS));
 /** ACTIONS[id], for an id the ported table has. */
@@ -116,6 +133,11 @@ export interface ActionDescription {
 export function isGhostValidAction(action: ActionDescription): boolean {
   const flags = getActionDef(action.action);
   return flags?.ghost_valid === true || flags?.ghost_exclusive === true;
+}
+
+/** inventory_replica.lua HeavyLiftingActionFilter: while heavy lifting, only `encumbered_valid` actions. */
+export function HeavyLiftingActionFilter(action: ActionDescription): boolean {
+  return getActionDef(action.action)?.encumbered_valid === true;
 }
 
 /** player_common.lua PlayerActionFilter, at the bottom of the filter stack: the living cannot do ghost-exclusive actions. */

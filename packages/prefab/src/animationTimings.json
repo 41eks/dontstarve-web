@@ -1721,6 +1721,80 @@
       "frames": 15
     }
   ],
+  "player_encumbered.zip": [
+    {
+      "name": "heavy_pickup_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "heavy_idle",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 34
+    },
+    {
+      "name": "heavy_walk_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "heavy_walk",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 51
+    },
+    {
+      "name": "heavy_walk_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "heavy_item_hat",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "heavy_item_hat_lag",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "heavy_item_hat_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "heavy_dial_loop",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 52
+    },
+    {
+      "name": "heavy_eat",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 83
+    },
+    {
+      "name": "heavy_quick_eat",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 22
+    },
+    {
+      "name": "heavy_refuseeat",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 35
+    }
+  ],
   "player_emotesxl.zip": [
     {
       "name": "wilson",

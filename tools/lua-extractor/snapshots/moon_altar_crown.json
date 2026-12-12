@@ -1,0 +1,1356 @@
+{
+  "version": 1,
+  "prefab": "moon_altar_crown",
+  "file": "prefabs/moon_altar_pieces.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/moon_altar_pieces.lua",
+      "sha256": "6a01b88550c0568da1e68e02db53b97bb31d19ab905a2bf0aa4f20894942ea85"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/moon_altar_pieces.lua",
+      "name": "onunequip",
+      "parameters": [
+        "inst",
+        "owner"
+      ],
+      "startLine": 3,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/moon_altar_pieces.lua",
+      "name": "makepiece",
+      "parameters": [
+        "name",
+        "socket_product"
+      ],
+      "startLine": 7,
+      "endLine": 97,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/moon_altar_pieces.lua",
+      "name": "onequip",
+      "parameters": [
+        "inst",
+        "owner"
+      ],
+      "startLine": 21,
+      "endLine": 23,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/moon_altar_pieces.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 26,
+      "endLine": 94,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/moon_altar_pieces.lua",
+      "name": "OnWork",
+      "parameters": [
+        "inst",
+        "worker",
+        "workleft",
+        "numworks"
+      ],
+      "startLine": 99,
+      "endLine": 127,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/moon_altar_pieces.lua",
+      "name": "makerockpiece",
+      "parameters": [
+        "name",
+        "socket_product"
+      ],
+      "startLine": 129,
+      "endLine": 198,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/moon_altar_pieces.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 145,
+      "endLine": 195,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/moon_altar_pieces.lua",
+      "name": "makemarker",
+      "parameters": [
+        "name",
+        "socket_product"
+      ],
+      "startLine": 202,
+      "endLine": 222,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/moon_altar_pieces.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 204,
+      "endLine": 219,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "function@89",
+      "startLine": 89,
+      "endLine": 91,
+      "text": "inst:ListenForEvent(\"calling_moon_relics\", function(theworld,data)"
+    },
+    {
+      "kind": "function",
+      "name": "OnWork",
+      "startLine": 99,
+      "endLine": 127,
+      "text": "local function OnWork(inst, worker, workleft, numworks)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 145,
+      "endLine": 195,
+      "text": "local function fn()"
+    },
+    {
+      "kind": "function",
+      "name": "makemarker",
+      "startLine": 202,
+      "endLine": 222,
+      "text": "local function makemarker(name, socket_product)"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "anim",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/moon_altar_pieces.lua",
+      "line": 42,
+      "within": "fn",
+      "ran": true
+    },
+    {
+      "clip": "low",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/moon_altar_pieces.lua",
+      "line": 121,
+      "within": "OnWork",
+      "ran": false
+    },
+    {
+      "clip": "med",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/moon_altar_pieces.lua",
+      "line": 121,
+      "within": "OnWork",
+      "ran": false
+    },
+    {
+      "clip": "full",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/moon_altar_pieces.lua",
+      "line": 121,
+      "within": "OnWork",
+      "ran": false
+    },
+    {
+      "clip": "full",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/moon_altar_pieces.lua",
+      "line": 160,
+      "within": "fn",
+      "ran": false
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/moon_altar_pieces.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/swap_altar_crownpiece.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "moon_altar_crown_piece",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 29
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 30
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 31
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 32
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 33
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "moon_altar_crown_piece.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 35
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 720
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 721
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 723
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 724
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 725
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 727
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 728
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 729
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 733
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPhysicsRadiusOverride",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 38
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "moon_altar_pieces"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 40
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "swap_altar_crownpiece"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 41
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "anim"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 42
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "anim"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 44
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ALTARPLUG"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 45
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 47
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 48
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "heavy"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 49
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 51
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "underwater_salvageable",
+        "splash_green"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "HEAVY_SPEED_MULT",
+          "MOON_ALTAR_COMPLETE_WORK",
+          "HAUNT_TINY"
+        ],
+        "equip": {}
+      },
+      "assets": [
+        {
+          "path": "anim/moon_altar_pieces.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/swap_altar_crownpiece.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "moon_altar_crown_piece",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 29
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 30
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 31
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 32
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 33
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "moon_altar_crown_piece.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 35
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 720
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 721
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 723
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 724
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 725
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 727
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 728
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 729
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 733
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPhysicsRadiusOverride",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 38
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "moon_altar_pieces"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 40
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "swap_altar_crownpiece"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 41
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "anim"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 42
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "anim"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 44
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ALTARPLUG"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 45
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 47
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 48
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "heavy"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 49
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 51
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "moon_altar_cosmic"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_socket_product",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 57
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "heavyobstaclephysics"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 60
+          },
+          "target": "components.heavyobstaclephysics"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "MakeSmallObstacle",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 61
+          },
+          "target": "components.heavyobstaclephysics"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 63
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 65
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cangoincontainer",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 66
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 67
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "equippable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 69
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "body"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "equipslot",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 70
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 23,
+              "file": "prefabs/moon_altar_pieces.lua",
+              "kind": "callback",
+              "name": "onequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 4,
+              "startLine": 21
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnEquip",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 72
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 5,
+              "file": "prefabs/moon_altar_pieces.lua",
+              "kind": "callback",
+              "name": "onunequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 3
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnUnequip",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 73
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            0.15
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "walkspeedmult",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 74
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            "repairer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 76
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "moon_altar"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 77
+          },
+          "target": "components.repairer"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "workrepairvalue",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 80
+          },
+          "target": "components.repairer"
+        },
+        {
+          "args": [
+            "submersible"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "symbolswapdata"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "swap_altar_crownpiece",
+            "swap_body"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetData",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 84
+          },
+          "target": "components.symbolswapdata"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 87
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "calling_moon_relics",
+            {
+              "endColumn": 11,
+              "endLine": 91,
+              "file": "prefabs/moon_altar_pieces.lua",
+              "kind": "callback",
+              "parameters": [
+                "theworld",
+                "data"
+              ],
+              "startColumn": 51,
+              "startLine": 89
+            },
+            {
+              "ismastersim": true,
+              "state": {}
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 196
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 197
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "swap_body",
+            "swap_altar_crownpiece",
+            "swap_body"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 22
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "swap_body"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "ClearOverrideSymbol",
+          "source": {
+            "file": "prefabs/moon_altar_pieces.lua",
+            "line": 4
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "underwater_salvageable",
+        "splash_green"
+      ],
+      "tuning": {
+        "HAUNT_TINY": 1,
+        "HEAVY_SPEED_MULT": 0.15,
+        "MOON_ALTAR_COMPLETE_WORK": 3
+      }
+    }
+  ]
+}

@@ -305,6 +305,10 @@ export interface ItemComponents {
   damagetypebonus?: import('../../componets/src/damagetypebonus').DamageTypeBonus;
   projectile?: import('../../componets/src/projectile').Projectile;
   repairer?: import('../../componets/src/repairer').Repairer;
+  /** moon_altar_pieces.lua: a heavy piece is an obstacle on the ground and an item while carried. */
+  heavyobstaclephysics?: import('../../componets/src/heavyobstaclephysics').HeavyObstaclePhysics;
+  submersible?: import('../../componets/src/submersible').Submersible;
+  symbolswapdata?: import('../../componets/src/symbolswapdata').SymbolSwapData;
   /** Its owner is the cage (occupiable) that holds it. */
   occupier?: import('../../componets/src/occupiable').Occupier<import('../../componets/src/occupiable').OccupiableInst>;
   fuel?: Fuel;
