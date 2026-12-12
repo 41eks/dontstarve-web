@@ -4,6 +4,93 @@ import { TILE_SIZE } from './tile';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // chester.lua and SGchester.lua: FEV stream mapping verified by import-chester-sounds.py.
+  'dontstarve/creatures/chester/hurt': {
+    bank: 'chester',
+    streams: [13, 14, 15, 16, 17, 18, 19, 20],
+    loop: false,
+    volume: 0.3162277638912201,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/pant': {
+    bank: 'chester',
+    streams: [29, 39, 40, 41, 42, 43, 44, 45, 46, 30, 31, 32, 33, 34, 35, 36, 37, 38],
+    loop: false,
+    volume: 0.05623413249850273,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/death': {
+    bank: 'chester',
+    streams: [10, 11, 12],
+    loop: false,
+    volume: 0.3162277638912201,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/open': {
+    bank: 'chester',
+    streams: [24, 25, 26, 27, 28],
+    loop: false,
+    volume: 0.25118863582611084,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/close': {
+    bank: 'chester',
+    streams: [5, 6, 7],
+    loop: false,
+    volume: 0.25118863582611084,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/pop': {
+    bank: 'chester',
+    streams: [47],
+    loop: false,
+    volume: 0.3162277638912201,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/boing': {
+    bank: 'chester',
+    streams: [1, 2, 3, 4],
+    loop: false,
+    volume: 0.06309573352336884,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/lick': {
+    bank: 'chester',
+    streams: [21, 22, 23],
+    loop: false,
+    volume: 0.19952623546123505,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/raise': {
+    bank: 'chester',
+    streams: [48],
+    loop: false,
+    volume: 0.3548133969306946,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/together/hutch/bounce': {
+    bank: 'together',
+    streams: [27, 30, 31, 32, 33, 34, 35, 36, 37, 28, 29],
+    loop: false,
+    volume: 0.03981071710586548,
+    pitchOctaves: 0.1041666641831398,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/together/hutch/clap': {
+    bank: 'together',
+    streams: [148, 149, 150, 151, 152],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: 0.1041666641831398,
+    playMode: 'randomNoRepeat',
+  },
+  'maxwell_rework/shadow_magic/storage_void_LP': {
+    bank: 'maxwell_rework',
+    streams: [50],
+    loop: true,
+    volume: 0.7943282127380371,
+    playMode: 'randomNoRepeat',
+  },
   // SGwilson.lua DoTalkSound → dontstarve.fev sounddefs 1584 and 46.
   'dontstarve/characters/wortox/talk_LP': {
     bank: 'wortox',
@@ -2039,6 +2126,65 @@ const sounds = {
     volume: 0.040738027542829514,
   },
   'dontstarve/common/fishingpole_lostrod': { bank: 'common', streams: [316], loop: false, volume: 0.3548133969306946 },
+  // tentacle.lua Asset("SOUND", "sound/tentacle.fsb"), played by SGtentacle.lua → dontstarve.fev sounddefs 146, 89,
+  // 165, 147, 167, 166, 1935 and 2745; file_index + 1. The splat is frog's landing and wilson's 1manband waveforms.
+  'dontstarve/tentacle/tentacle_attack': {
+    bank: 'tentacle',
+    streams: [1, 2, 3, 4, 5],
+    loop: false,
+    volume: 0.7079457640647888,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/tentacle/tentacle_emerge': {
+    bank: 'tentacle',
+    streams: [6],
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'dontstarve/tentacle/tentacle_emerge_VO': {
+    bank: 'tentacle',
+    streams: [9, 10, 11, 12],
+    loop: false,
+    volume: 0.5011872053146362,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/tentacle/tentacle_disappear': {
+    bank: 'tentacle',
+    streams: [7],
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'dontstarve/tentacle/tentacle_death_VO': {
+    bank: 'tentacle',
+    streams: [13, 14, 15, 16],
+    loop: false,
+    volume: 0.5011872053146362,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/tentacle/tentacle_hurt_VO': {
+    bank: 'tentacle',
+    streams: [17, 18, 19, 20],
+    loop: false,
+    volume: 0.5011872053146362,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/tentacle/tentacle_rumble_LP': {
+    bank: 'tentacle',
+    streams: [8],
+    loop: true,
+    volume: 0.248313307762146,
+    fadeOut: 1,
+  },
+  'dontstarve/tentacle/tentacle_splat': {
+    bank: 'frog',
+    streams: [15, 18, 17, 16],
+    loop: false,
+    volume: 0.45185595750808716,
+    pitchOctaves: -0.014583331532776356,
+    fadeOut: 1,
+    playMode: 'randomNoRepeat',
+    layers: [{ bank: 'wilson', streams: [10, 11], playMode: 'randomNoRepeat' }],
+  },
 } as const;
 export type SoundEventPath = keyof typeof sounds;
 export interface SoundHandle {

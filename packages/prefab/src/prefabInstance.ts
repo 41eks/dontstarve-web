@@ -81,6 +81,8 @@ export interface PrefabComponents extends ActionComponents {
   phonograph?: import('./phonograph').PhonographController;
   sanityaura?: import('../../componets/src/sanityaura').SanityAura;
   inspectable?: import('../../componets/src/inspectable').Inspectable;
+  /** cooker.lua: a fire or furnace an item's cookable cooks on. */
+  cooker?: import('../../componets/src/cooker').Cooker<PrefabInstance>;
   talker?: import('../../componets/src/talker').Talker;
   playerprox?: import('../../componets/src/playerprox').PlayerProx;
   skilltreeupdater?: { IsActivated(skill: string): boolean };
@@ -116,7 +118,7 @@ type EntityStateGraph = Pick<
   StateGraphInstance<unknown, string>,
   'stateName' | 'hasStateTag' | 'pushEvent' | 'listenForEvent' | 'isListeningForEvent'
 > &
-  Partial<Pick<StateGraphInstance<unknown, string>, 'pause' | 'resume' | 'dispose' | 'startAction'>> & {
+  Partial<Pick<StateGraphInstance<unknown, string>, 'pause' | 'resume' | 'dispose' | 'startAction' | 'update'>> & {
     /** inst.sg:GoToState(name, data) from outside the graph, which does not know the graph's declared state data. */
     goToState(name: string, data?: unknown): void;
   };

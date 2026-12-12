@@ -5,6 +5,7 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { Heater } from '../../componets/src/heater';
 import { Incinerator } from '../../componets/src/incinerator';
 import { Inspectable } from '../../componets/src/inspectable';
+import { Cooker } from '../../componets/src/cooker';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
 import { FRAMES } from '../../stategraphs/src/stategraph';
@@ -38,8 +39,7 @@ interface DragonflyFurnaceComponents extends PrefabComponents {
 
 /**
  * dragonfurnace.lua fn: the hammer workable, the incinerating container, the heater, the light and the fire loop.
- * Not ported: the cooker component (cooking on a fire is not ported anywhere; the furnace keeps the cooker tag),
- * SetBloomEffectHandle, the saladfurnace prefab and its `salad` save flag.
+ * Not ported: SetBloomEffectHandle, the saladfurnace prefab and its `salad` save flag.
  */
 export class DragonflyFurnaceInstance extends PrefabInstance<SpriteState, DragonflyFurnaceComponents> {
   /** onbuilt's DoTaskInTime(30 * FRAMES, BuiltTimeLine1). */
@@ -84,6 +84,7 @@ export class DragonflyFurnaceInstance extends PrefabInstance<SpriteState, Dragon
     addComponent(this, 'inspectable', Inspectable).getstatus = getstatus;
     const heater = addComponent(this, 'heater', Heater);
     heater.SetHeat(DRAGONFLY_FURNACE_HEAT);
+    addComponent(this, 'cooker', Cooker);
 
     // MakeHauntableWork: its work attempt is commented out (#HAUNTFIX), so a haunt does nothing.
     addComponent(this, 'hauntable', Hauntable, scheduler).SetOnHauntFn(() => false);

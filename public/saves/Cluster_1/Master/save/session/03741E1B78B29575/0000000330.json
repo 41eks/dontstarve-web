@@ -699387,6 +699387,2048 @@
           }
         }
       ],
+      "tentacle": [
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113500",
+          "transform": {
+            "position": [
+              -1160.73,
+              0.0,
+              548.91
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113501",
+          "transform": {
+            "position": [
+              -1339.47,
+              0.0,
+              545.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113502",
+          "transform": {
+            "position": [
+              -1301.07,
+              0.0,
+              534.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113503",
+          "transform": {
+            "position": [
+              -1205.22,
+              0.0,
+              546.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113504",
+          "transform": {
+            "position": [
+              -1155.27,
+              0.0,
+              591.33
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113505",
+          "transform": {
+            "position": [
+              -627.9,
+              0.0,
+              594.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113506",
+          "transform": {
+            "position": [
+              -642.9,
+              0.0,
+              642.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 140,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113507",
+          "transform": {
+            "position": [
+              -1242.84,
+              0.0,
+              497.94
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 460,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113508",
+          "transform": {
+            "position": [
+              -1324.41,
+              0.0,
+              486.12
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113509",
+          "transform": {
+            "position": [
+              -1229.91,
+              0.0,
+              484.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113510",
+          "transform": {
+            "position": [
+              -1288.47,
+              0.0,
+              524.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113511",
+          "transform": {
+            "position": [
+              -1268.4,
+              0.0,
+              572.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113512",
+          "transform": {
+            "position": [
+              -1071.6,
+              0.0,
+              748.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113513",
+          "transform": {
+            "position": [
+              -953.97,
+              0.0,
+              291.78
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113514",
+          "transform": {
+            "position": [
+              -560.58,
+              0.0,
+              461.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 443.22545205215,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113515",
+          "transform": {
+            "position": [
+              -571.38,
+              0.0,
+              452.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113516",
+          "transform": {
+            "position": [
+              -595.17,
+              0.0,
+              476.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 300,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113517",
+          "transform": {
+            "position": [
+              -953.46,
+              0.0,
+              679.44
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 290,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113518",
+          "transform": {
+            "position": [
+              -868.17,
+              0.0,
+              368.28
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113519",
+          "transform": {
+            "position": [
+              -965.31,
+              0.0,
+              390.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113520",
+          "transform": {
+            "position": [
+              -759.51,
+              0.0,
+              557.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 450,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113521",
+          "transform": {
+            "position": [
+              -749.79,
+              0.0,
+              652.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113522",
+          "transform": {
+            "position": [
+              -643.59,
+              0.0,
+              627.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113523",
+          "transform": {
+            "position": [
+              -1096.68,
+              0.0,
+              615.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113524",
+          "transform": {
+            "position": [
+              -930.51,
+              0.0,
+              797.04
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113525",
+          "transform": {
+            "position": [
+              -1100.91,
+              0.0,
+              951.6
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113526",
+          "transform": {
+            "position": [
+              -1041.0,
+              0.0,
+              740.22
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113527",
+          "transform": {
+            "position": [
+              -1123.71,
+              0.0,
+              691.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113528",
+          "transform": {
+            "position": [
+              -1167.15,
+              0.0,
+              641.37
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113529",
+          "transform": {
+            "position": [
+              -1098.6,
+              0.0,
+              692.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113530",
+          "transform": {
+            "position": [
+              -1181.64,
+              0.0,
+              688.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 470,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113531",
+          "transform": {
+            "position": [
+              -1194.45,
+              0.0,
+              664.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113532",
+          "transform": {
+            "position": [
+              -1219.59,
+              0.0,
+              651.06
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113533",
+          "transform": {
+            "position": [
+              -1048.65,
+              0.0,
+              944.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113534",
+          "transform": {
+            "position": [
+              -989.13,
+              0.0,
+              763.71
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113535",
+          "transform": {
+            "position": [
+              -1063.35,
+              0.0,
+              739.62
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113536",
+          "transform": {
+            "position": [
+              -1134.6,
+              0.0,
+              939.27
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113537",
+          "transform": {
+            "position": [
+              -1096.32,
+              0.0,
+              833.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113538",
+          "transform": {
+            "position": [
+              -1002.45,
+              0.0,
+              704.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 440,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113539",
+          "transform": {
+            "position": [
+              -951.9,
+              0.0,
+              844.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113540",
+          "transform": {
+            "position": [
+              -907.47,
+              0.0,
+              281.28
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113541",
+          "transform": {
+            "position": [
+              -915.33,
+              0.0,
+              363.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 320,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113542",
+          "transform": {
+            "position": [
+              -739.23,
+              0.0,
+              413.7
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113543",
+          "transform": {
+            "position": [
+              -593.58,
+              0.0,
+              389.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113544",
+          "transform": {
+            "position": [
+              -629.4,
+              0.0,
+              487.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113545",
+          "transform": {
+            "position": [
+              -667.11,
+              0.0,
+              435.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113546",
+          "transform": {
+            "position": [
+              -643.17,
+              0.0,
+              413.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113547",
+          "transform": {
+            "position": [
+              -860.28,
+              0.0,
+              808.14
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113548",
+          "transform": {
+            "position": [
+              -775.2,
+              0.0,
+              787.59
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 450,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113549",
+          "transform": {
+            "position": [
+              -809.52,
+              0.0,
+              759.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113550",
+          "transform": {
+            "position": [
+              -944.85,
+              0.0,
+              764.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113551",
+          "transform": {
+            "position": [
+              -812.85,
+              0.0,
+              728.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113552",
+          "transform": {
+            "position": [
+              -929.37,
+              0.0,
+              665.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113553",
+          "transform": {
+            "position": [
+              -904.89,
+              0.0,
+              678.6
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 470,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113554",
+          "transform": {
+            "position": [
+              -819.75,
+              0.0,
+              857.55
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113555",
+          "transform": {
+            "position": [
+              -823.41,
+              0.0,
+              872.31
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113556",
+          "transform": {
+            "position": [
+              -951.45,
+              0.0,
+              716.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 110,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113557",
+          "transform": {
+            "position": [
+              -785.85,
+              0.0,
+              824.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113558",
+          "transform": {
+            "position": [
+              -915.27,
+              0.0,
+              879.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113559",
+          "transform": {
+            "position": [
+              -687.3,
+              0.0,
+              271.68
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113560",
+          "transform": {
+            "position": [
+              -584.49,
+              0.0,
+              342.57
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113561",
+          "transform": {
+            "position": [
+              -652.17,
+              0.0,
+              270.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113562",
+          "transform": {
+            "position": [
+              -823.5,
+              0.0,
+              572.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 105,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113563",
+          "transform": {
+            "position": [
+              -918.54,
+              0.0,
+              712.23
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 140,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113564",
+          "transform": {
+            "position": [
+              -941.31,
+              0.0,
+              652.89
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113565",
+          "transform": {
+            "position": [
+              -772.77,
+              0.0,
+              652.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113566",
+          "transform": {
+            "position": [
+              -1219.62,
+              0.0,
+              582.45
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113567",
+          "transform": {
+            "position": [
+              -799.92,
+              0.0,
+              667.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113568",
+          "transform": {
+            "position": [
+              -675.51,
+              0.0,
+              572.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113569",
+          "transform": {
+            "position": [
+              -737.7,
+              0.0,
+              438.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113570",
+          "transform": {
+            "position": [
+              -858.6,
+              0.0,
+              520.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113571",
+          "transform": {
+            "position": [
+              -653.43,
+              0.0,
+              579.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 260,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113572",
+          "transform": {
+            "position": [
+              -1135.86,
+              0.0,
+              702.27
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113573",
+          "transform": {
+            "position": [
+              -867.99,
+              0.0,
+              293.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113574",
+          "transform": {
+            "position": [
+              -884.04,
+              0.0,
+              451.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113575",
+          "transform": {
+            "position": [
+              -688.17,
+              0.0,
+              459.18
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113576",
+          "transform": {
+            "position": [
+              -907.41,
+              0.0,
+              440.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113577",
+          "transform": {
+            "position": [
+              -715.11,
+              0.0,
+              738.09
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113578",
+          "transform": {
+            "position": [
+              -798.99,
+              0.0,
+              643.89
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113579",
+          "transform": {
+            "position": [
+              -870.87,
+              0.0,
+              436.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113580",
+          "transform": {
+            "position": [
+              -823.92,
+              0.0,
+              440.85
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113581",
+          "transform": {
+            "position": [
+              -605.4,
+              0.0,
+              471.6
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 290,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113582",
+          "transform": {
+            "position": [
+              -762.18,
+              0.0,
+              675.87
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113583",
+          "transform": {
+            "position": [
+              -632.01,
+              0.0,
+              536.19
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113584",
+          "transform": {
+            "position": [
+              -715.89,
+              0.0,
+              676.56
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113585",
+          "transform": {
+            "position": [
+              -727.47,
+              0.0,
+              738.15
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113586",
+          "transform": {
+            "position": [
+              -759.84,
+              0.0,
+              532.77
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113587",
+          "transform": {
+            "position": [
+              -664.56,
+              0.0,
+              593.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 230,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113588",
+          "transform": {
+            "position": [
+              -963.12,
+              0.0,
+              364.89
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113589",
+          "transform": {
+            "position": [
+              -774.72,
+              0.0,
+              560.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113590",
+          "transform": {
+            "position": [
+              -759.33,
+              0.0,
+              459.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113591",
+          "transform": {
+            "position": [
+              -639.36,
+              0.0,
+              461.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113592",
+          "transform": {
+            "position": [
+              -774.42,
+              0.0,
+              447.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113593",
+          "transform": {
+            "position": [
+              -572.49,
+              0.0,
+              427.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113594",
+          "transform": {
+            "position": [
+              -1311.33,
+              0.0,
+              547.08
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113595",
+          "transform": {
+            "position": [
+              -884.1,
+              0.0,
+              368.07
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 410,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113596",
+          "transform": {
+            "position": [
+              -879.21,
+              0.0,
+              428.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 350,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113597",
+          "transform": {
+            "position": [
+              -752.22,
+              0.0,
+              596.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 375,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113598",
+          "transform": {
+            "position": [
+              -728.37,
+              0.0,
+              641.94
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113599",
+          "transform": {
+            "position": [
+              -607.74,
+              0.0,
+              593.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113600",
+          "transform": {
+            "position": [
+              -615.9,
+              0.0,
+              652.92
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 430,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113601",
+          "transform": {
+            "position": [
+              -724.71,
+              0.0,
+              712.41
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 497,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113602",
+          "transform": {
+            "position": [
+              -615.6,
+              0.0,
+              604.32
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113603",
+          "transform": {
+            "position": [
+              -628.32,
+              0.0,
+              571.02
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113604",
+          "transform": {
+            "position": [
+              -604.41,
+              0.0,
+              620.49
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113605",
+          "transform": {
+            "position": [
+              -760.86,
+              0.0,
+              666.3
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113606",
+          "transform": {
+            "position": [
+              -855.99,
+              0.0,
+              847.35
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113607",
+          "transform": {
+            "position": [
+              -956.73,
+              0.0,
+              392.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113608",
+          "transform": {
+            "position": [
+              -664.17,
+              0.0,
+              508.71
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113609",
+          "transform": {
+            "position": [
+              -759.96,
+              0.0,
+              476.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113610",
+          "transform": {
+            "position": [
+              -703.95,
+              0.0,
+              413.49
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113611",
+          "transform": {
+            "position": [
+              -687.3,
+              0.0,
+              389.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113612",
+          "transform": {
+            "position": [
+              -917.25,
+              0.0,
+              460.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113613",
+          "transform": {
+            "position": [
+              -953.82,
+              0.0,
+              487.17
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113614",
+          "transform": {
+            "position": [
+              -906.78,
+              0.0,
+              532.59
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113615",
+          "transform": {
+            "position": [
+              -1254.87,
+              0.0,
+              535.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113616",
+          "transform": {
+            "position": [
+              -1265.25,
+              0.0,
+              531.87
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113617",
+          "transform": {
+            "position": [
+              -1242.33,
+              0.0,
+              451.23
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113618",
+          "transform": {
+            "position": [
+              -1268.73,
+              0.0,
+              547.62
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113619",
+          "transform": {
+            "position": [
+              -1313.49,
+              0.0,
+              555.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        }
+      ],
       "wormhole": [
         {
           "id": "dst_03741E1B78B29575_wormhole_id_109245",
@@ -835668,6 +837710,24 @@
             "upgradeable": {
               "numupgrades": 0,
               "stage": 1
+            }
+          }
+        }
+      ],
+      "shadow_container": [
+        {
+          "id": "dst_03741E1B78B29575_shadow_container_id_115146",
+          "transform": {
+            "position": [
+              42.0,
+              0.0,
+              54.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "container": {
+              "items": {}
             }
           }
         }

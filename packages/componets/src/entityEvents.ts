@@ -32,11 +32,21 @@ export interface EntityEventData {
   explosion: { readonly explosive: Worker };
   /** combat.lua GetAttacked. */
   attacked: {
-    readonly attacker: TaggedInst;
+    readonly attacker: import('./combat').CombatInst;
     readonly damage: number;
     readonly original_damage?: number;
+    readonly stimuli?: string;
     readonly weapon?: TaggedInst;
   };
+  /** combat.lua EngageTarget. */
+  newcombattarget: {
+    readonly target?: import('./combat').CombatInst;
+    readonly oldtarget?: import('./combat').CombatInst;
+  };
+  /** combat.lua DropTarget, unless a new target follows. */
+  droppedtarget: { readonly target: import('./combat').CombatInst };
+  /** combat.lua TryAttack's successful request; the stategraph's attack states answer it. */
+  doattack: { readonly target?: import('./combat').CombatInst };
   /** tool.lua / finiteuses.lua: a depleted tool tells its owner. */
   toolbroke: { readonly tool: { readonly prefab: string; readonly nobrokentoolfx?: boolean } };
   /** inventory.lua GiveItem: a new item received into the inventory. */

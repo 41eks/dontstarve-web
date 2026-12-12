@@ -51,6 +51,23 @@ The command reads the Lua source and the checked-in snapshot, and prints TypeScr
 
 The scaffold imports the generated signature from `./stickheads.schema`. When using the output as a file, place it beside that schema or adjust the import. Run the normal generation command first when the Lua declaration has changed. The placeholders throw with the Lua location so incomplete code fails immediately if invoked.
 
+### A whole component
+
+```sh
+pnpm extract:lua --scaffold components/cooker.lua
+```
+
+A `components/` file without `#<selector>` prints one TS module for the whole component. It reads only the Lua source; no snapshot or `--prefab` is involved.
+
+- Each `Class(...)` becomes a class, and the one the file `return`s is exported. A `return Class(...)` without a local name takes the file name in PascalCase (`birdspawner.lua` → `Birdspawner`). `Class(Base, fn)` and the property setter table of `Class(fn, nil, { prop = onprop })` are noted in the class doc comment. Lua runs a setter after each assignment of its property, so port it as a setter or derived memo.
+- The constructor's parameters follow the implicit `self`. `function X:M` and `function X.M(self, ...)` / `X.M = function(self, ...)` become methods. A dot function without a leading `self` becomes `static`. `X.A = X.B` becomes a method that forwards to `B`, and `X.A = localfn` one that calls `localfn(this, ...)`.
+- A constructor's own `function self:M`, `self.M = function` and `local function` statements (world managers define most of their behaviour this way) become methods, the local ones `private`. They keep all their Lua parameters, because they close over the constructor's `self` and locals. The constructor body keeps a comment where each one was.
+- Lua keeps the last definition of a name. An earlier method of the same name, and a constructor local function that shares a method's name, get the `_L<line>C<column>` suffix.
+- The file's local and global functions become module functions. Other top-level statements, such as requires, constants, tables and loops, are listed at the top as Lua to port by hand, and assignments to other class fields are listed in the class doc comment.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+
+The output type-checks for every file under `components/` that defines a `Class`. A file without one, such as a utility module, is rejected.
+
 ## Stategraph and brain declarations
 
 Set `declarations: true` on a representative scenario in a prefab profile. Generation writes the declarations to
@@ -151,6 +168,22 @@ node --test tools/lua-extractor/*.test.mjs
   `GetNearestPlayer` returns. `PlayFootstep` (`worldtiledefs.lua:89`) is recorded as a global call.
 - The constructor's `inst.sg.mem` writes (such as `MakeSmallBurnableCharacter`'s `burn_on_electrocute`) are copied into
   the real graph's `mem`.
+- `scheduler: true` loads the original `scheduler.lua` and gives the replay entity `EntityScript`'s `DoPeriodicTask`,
+  `DoTaskInTime` and `CancelAllPendingTasks`; each tick runs `RunScheduler` before the managers, as `update.lua` does.
+  Scheduling calls and the replay entity's `task:Cancel()` are recorded with their call sites. `toarrayornil` (an
+  engine native) is supplied.
+- `sources: ['ocean_util.lua']` adds further modules to the coverage hook and function-call trace, and to the files
+  `--scaffold <file>#<selector>` accepts for that prefab. A function a graph callback calls directly is a
+  `functionCall` even when the graph also uses it as a callback (`SGbird.lua:426`'s `FlyAwayToSky`).
+- `{ random: 0.01 }` changes the fixed `math.random()` value mid-replay. `{ run: [component, setter, ...args] }` calls
+  a callback the constructor passed to a component setter, with the same argument forms as `steps` construction
+  scenarios use. `{ moveTarget: ['flower', 3, 0, 0] }` moves a target from `entities` and records
+  `target move`.
+- `leader: 'flower'` answers `follower:GetLeader()` with that target while it is valid (after `removeTarget`,
+  `follower.lua`'s `OnLeaderRemoved` would have cleared it); each `GetLeader` call is recorded with its return.
+- With `world: true` and `physics.lua` in `requires`, `bit` (LuaBitOp) is supplied, `EntityScript.is_instance`
+  accepts the replay entity, and `Physics:GetCollisionMask()` returns the last mask the constructor or replay set, so
+  `CollisionMaskBatcher` (`LandFlyingCreature` / `RaiseFlyingCreature`) commits the real mask.
 
 Function-level calls are recorded as `functionCall` operations: a call of a Lua function defined in the prefab file or
 under `stategraphs/`, `brains/` or `behaviours/`, and a `components/` method called from one of them. Graph callbacks
@@ -964,6 +997,54 @@ Only the three pickable callbacks are left unexecuted: `onpickedfn` (pickup soun
 listeners, `MakeNoGrowInWinter`'s winter watch, the burn/ignite/extinguish/burnt callbacks and the `SoundEmitter` are
 recorded but, like the existing TS port's note, remain unimplemented behaviour for the TS port to fill.
 
+## Tentacle
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab tentacle
+pnpm extract:lua --prefab tentacle
+pnpm extract:lua --prefab tentacle --declarations
+pnpm extract:lua --prefab tentacle --replay
+pnpm extract:lua --prefab tentacle --unexecuted
+pnpm extract:lua --prefab tentacle --scaffold fn
+pnpm extract:lua --prefab tentacle --scaffold "stategraphs/SGtentacle.lua#attack.onenter"
+pnpm extract:lua --prefab tentacle --scaffold "stategraphs/SGtentacle.lua#@151:33"
+pnpm extract:lua --prefab tentacle --check
+```
+
+`prefabs/tentacle.lua` registers one world prefab, `tentacle`, with no brain: it fights through `combat`'s retarget
+function. Its `fn` sets `SGtentacle`, so the profile records the client and two MasterSim seeds, and three MasterSim
+replays. `tentacle.zip` holds both the `tentacle` bank and its build; the one archive is mirrored by `import-rocks.py`.
+The schema supplies the archive, bank, build, looping `idle` clip, the 20-clip bank table, the six constructor tags,
+the 0.25 / 2 cylinder, the stategraph name, health 500, combat range 4 / damage 34 / attack period 2 with the retarget
+preset (2 ± 0.5), the sanity aura (-`SANITYAURA_MED`), the large freezable preset (shatter FX level 4, resistance 3),
+`acidinfusible` (FX level 1, `ACID_INFUSION_MULT.BERSERKER`), and the shared `tentacle` loot table with the
+`lootdropper` chance table.
+
+Shared recorder additions for this profile:
+
+- `combat` keeps its target, damage, range and period, and `SetTarget` pushes `newcombattarget`; `TryAttack` answers
+  the attack-state tag or a present target, and `DoAttack`/`StartAttack` are recorded. A replay entity argument is
+  recorded as its replay ID.
+- `acidinfusible` (`SetFXLevel`, `SetMultipliers`).
+- `SoundEmitter` keeps its named sounds so `PlayingSound` answers what was played and killed; `SetParameter` and
+  `KillAllSounds` are recorded.
+- `Physics:GetMass` answers 0 before a mass was set.
+- The `target` replay step sets the combat target by replay entity ID (`false` clears it):
+
+| Scenario | Inputs and observed Lua results |
+| --- | --- |
+| `client`, `master`, `master-seed-43` | Seeds 42, 42 and 43. The client returns at `SetPristine`. Master adds health, combat, freezable, sanityaura, inspectable, lootdropper, acidinfusible and `SGtentacle`. The two seeds draw different retarget periods, each checked against 2 ± 0.5. |
+| `replay-idle` | 305 ticks: `idle` times out into `rumble` (`ground_pre` → looping `ground_loop`, rumble sound started); 305 more: its timeout pushes `ground_pst` and returns to `idle`. |
+| `replay-attack` | A `_combat` `_health` `character` target enters `taunt` (`breach_pre` → looping `breach_loop`); after .75 s `TryAttack` enters `attack_pre`, whose frame-20 timeline plays the emerge voice; `animover` enters `attack` (`atk_loop` → `atk_idle`) and the timeline fires both `DoAttack` hits, then `RemoveStateTag("attack")`; `animqueueover` attacks again while the target stays; clearing the target and `animqueueover` enters `attack_post` (`atk_pst`), whose `animover` kills the sounds and returns to `idle`. |
+| `replay-taunt-cancel` | The target is cleared in `taunt`: its onupdate plays `breach_pst` and returns to `idle`. |
+| `replay-hit-death` | `attacked` enters `hit`, whose `animover` enters `attack`; `death` enters `death` (death voice, `death` clip, dead colliders cleared, loot dropped); the frame-20 timeline plays the splat; the death `animover` runs the corpse handler, which finds `is_corpsing` false and stays in `death`. |
+
+`--unexecuted` lists three prefab functions: `retargetfn`, `shouldKeepTarget` and `OnAttacked`. The retarget function
+and keep-target function are only called by `combat`'s own update, which the replay does not run, and no replay attacks
+the tentacle. The SG unexecuted list after the replays holds the electrocute branch of the `attacked` handler and
+`onanimover` (the electrocute recovery callback); the frozen/thaw, electrocute and corpse states were not entered. The
+corpse state's `start_anim` clip is a `dynamicClips` entry; `clipsNotInBank` is `{}`.
+
 ## Grass gekko
 
 ```sh
@@ -1049,3 +1130,201 @@ these groups:
 `grassgekkobrain.lua` requires `faceentity` and `leash` but builds neither node, so neither is listed. The real
 sleeper stops the brain (`components/sleeper.lua` `GoToSleep`); the replays push `gotosleep` / `onwakeup` directly, so
 the brain keeps running in `replay-sleep`.
+
+## Bundle and bundle wrap
+
+```sh
+python3 packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab bundle
+pnpm extract:lua --prefab bundle --unexecuted
+pnpm extract:lua --prefab bundle --scaffold MakeBundle
+pnpm extract:lua --prefab bundle --scaffold fn_L322C5
+pnpm extract:lua --prefab bundle --scaffold UpdateInventoryImage
+pnpm extract:lua --prefab bundle --scaffold OnWrapped
+pnpm extract:lua --prefab bundle --scaffold OnUnwrapped
+pnpm extract:lua --prefab bundle --scaffold onburnt
+pnpm extract:lua --prefab bundle --scaffold onignite
+pnpm extract:lua --prefab bundle --scaffold onextinguish
+pnpm extract:lua --prefab bundle --check
+pnpm extract:lua --prefab bundlewrap
+pnpm extract:lua --prefab bundlewrap --unexecuted
+pnpm extract:lua --prefab bundlewrap --scaffold MakeWrap
+pnpm extract:lua --prefab bundlewrap --scaffold fn
+pnpm extract:lua --prefab bundlewrap --scaffold OnStartBundling
+pnpm extract:lua --prefab bundlewrap --check
+```
+
+`prefabs/bundle.lua` returns five containers, the bundles and their wraps. Two profiles record from it:
+
+- `bundle`: `MakeBundle("bundle", 3, nil, { "waxpaper" }, nil, bundle)` (line 678). It has three sizes, no
+  variations, `waxpaper` loot and no toss. The `bundle` setupdata (400–406) writes `SCANNABLE_RECIPENAME` in
+  `common_postinit` and peeks into `bundle_container`.
+- `bundlewrap`: `MakeWrap("bundle", "bundle_container", nil, false)` (line 679). It has no tag and `MED_FUEL`.
+
+Both share the `bundle` bank and build in `bundle.zip`, have one facing and set no stategraph or brain, so neither
+profile has `declarations` or `replay`. Wrapping and unwrapping run in the doer's components:
+`components/bundler.lua` calls `bundlemaker:OnStartBundling(doer)` and later `unwrappable:WrapItems`, and
+`unwrappable:Unwrap` (`components/unwrappable.lua:84–144`) spawns the wrapped items before it calls `onunwrappedfn`.
+The scenarios run the callbacks these components call. The skins come from `prefabskin.lua`'s `bundle_init_fn` (2166)
+and `bundlewrap_init_fn` (2149).
+
+The shared recorder adds:
+
+- the `unwrappable` and `bundlemaker` components, whose setters keep the callback for `run` steps; `Unwrap` is
+  recorded only;
+- a `doer` callback argument, an entity that records `SoundEmitter:PlaySound`;
+- `skinNames: true` on a scenario. The engine names the skin before `init_fn`, so `inst:GetSkinName()` returns the
+  skin. `UpdateInventoryImage` and `AddSkinSounds` read the name.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `bundle` `client` (42) | Client | The bank and build `bundle`, `idle_large` without a loop (also `scrapbook_anim`), the tags `bundle`, `unwrappable` and `canpeek`, `SCANNABLE_RECIPENAME = "bundlewrap"` and `scrapbook_specialinfo = "BUNDLE"`, then the pristine boundary. |
+| `bundle` `master` (42, skins) | `onwrappedfn` with 1, 3 and 4 items and a doer, then `onunwrappedfn` at (1, 0, 2) with the doer | Image `bundle_large` at construction, then `_small` / `_medium` / `_large`: each writes `suffix`, changes the image to `bundle<suffix>`, plays `idle<suffix>` once, writes `scrapbook_anim` and plays `dontstarve/common/together/packaged` on the doer. Unwrapping spawns `waxpaper`, then pushes `unwrappeditem` `{ bundle, doer }` on it. It spawns `bundle_unwrap` at the position, plays the sound and removes the bundle. `OnSave` and `OnPreLoad` are written as nil. Each of the six skins calls `SetSkin(<skin>, "bundle")`, then `ChangeImageName(<skin>)` and `ChangeImageName(<skin>_small)`. `bundle_metal` writes `skin_wrap_sound`. |
+| `bundle` `master-seed` (43) | `onwrappedfn` with 2 items | `_medium`, plus the second propagator and flashpoint draws. |
+| `bundle` `master-burn` (44) | 4-item wrap without a doer, then ignite, extinguish, ignite and burnt, then `onunwrappedfn` at (3, 0, 4) | `canbeunwrapped` is written false, true and false. `onburnt` sets `burnt` and calls `Unwrap(nil, true)`. Unwrapping spawns only `ash`, plays no sound and removes the bundle. |
+| `bundlewrap` `client` (42) | Client | `idle` without a loop, no tags, `pickupsound = "paper"`, `scrapbook_specialinfo = "BUNDLEWRAP"`. |
+| `bundlewrap` `master` (42, skins) | `onstartbundlingfn` with a doer | It sets the stack size to `STACK_SIZE_MEDITEM` (20), sinks, uses `SetBundlingPrefabs("bundle_container", "bundle")` and sets the fuel value to `MED_FUEL` (45). `OnStartBundling` takes one wrap with `stackable:Get()` and removes it. Each skin calls `SetSkin(<build>, "bundle")`, `ChangeImageName(<skin>)` and `bundlemaker:SetSkinData(<build>, nil)`. The build is `build_name_override`, and `skin_id` is nil in the recorder. `bundlewrap_metal` writes `skin_wrap_sound`. |
+| `bundlewrap` `master-seed` (43) | None | The second propagator and flashpoint draws. |
+
+Both configs check the `small` propagator preset and the prefab's own `flashpoint = 10 + math.random() * 5` (61,
+380) against their ranges, and write the presets. `bundle.schema.ts` supplies:
+
+- the archive, bank, build, initial clip and image, tags and physics;
+- the item-count sizes;
+- the wrap sound, loot, unwrap FX and burnt loot;
+- the skins and the skin wrap sound;
+- the burnable, propagator and launch-haunt settings;
+- the clip table.
+
+`bundlewrap.schema.ts` supplies the art, `pickupsound`, stack size, bundling prefabs, fuel, skins, the build each skin
+passes to `SetSkinData`, the skin wrap sound, the burn and haunt settings and the clip table. Both clip tables hold the
+five clips of the `bundle` bank: `idle`, `idle_small`, `idle_medium`, `idle_large` and `unwrap`. Each clip covers eight
+facings. `clipsNotInBank` is `{ idle_onesize }`: the static scan of `"idle"..suffix` (254) includes `_onesize`, but only
+one-size bundles build it. `dynamicClips` lists line 254, the initial `anim` (333) and the jiggle plays (124–179).
+The jiggle plays belong to `gift`.
+
+### Bundle coverage
+
+The rows cover every `--unexecuted` region of both prefabs in `prefabs/bundle.lua`.
+
+| Lua location | Disposition |
+| --- | --- |
+| 3–5 `OnStartBundling` | `bundle`: not applicable (bundlewrap's). `bundlewrap`: run. |
+| 19–65 `MakeWrap` `fn`; 32–33 `tag` | `bundle`: not applicable. `bundlewrap`: run; the bundle wrap passes no tag. |
+| 76–103 `MakeContainer` `fn` | `bundle_container` is a separate prefab. `bundler` spawns it to wrap and `unwrappable:PeekInContainer` spawns it to peek. It is outside this scope. |
+| 108–119 `onburnt`, `onignite`, `onextinguish`; 229–317 `UpdateInventoryImage`, `OnWrapped`, `OnUnwrapped`, `OnSave`, `OnPreLoad`; 322–395 `MakeBundle` `fn` | `bundlewrap`: not applicable (bundle's). |
+| 121–189 `DoJiggle`, `TryRestartJiggle`, `StopJiggle`, `UnwrapDelay`, `MakeJiggle` | Not applicable. Only `gift`'s `master_postinit` sets `inst.MakeJiggle`. `OnPreLoad` with a saved `jiggle` and `prefabs/giftsurprise.lua:11–12` (on `wrappeditem`) call it only when it exists. |
+| 199–200, 231–234, 251–252 variation branches; 305–317 `OnSave` / `OnPreLoad` | Not applicable. `bundle` has no `variations`, so it saves no fields of its own. |
+| 262–267 jiggle on large wrap | Not applicable. `inst.jiggle` is never set. |
+| 282–283 `item.Physics:Teleport`; 287–291 loot `InheritMoisture` / `OnDropped` | The `waxpaper` spawn stub has no physics and no `inventoryitem`, so the recording takes `Transform:SetPosition`. The real `waxpaper` (`prefabs/waxpaper.lua`) has inventory physics and an `inventoryitem`. Port the Lua: teleport, inherit the bundle's moisture and wetness. `bundle` passes no `tossloot`, so 289–291 do not apply. |
+| 368–369 `inventoryimage` image; 387–388 `master_postinit` | Not applicable. `bundle` passes no `inventoryimage`, and its setupdata has no `master_postinit`. |
+| 410–698 other setupdata callbacks | Not applicable (other bundle prefabs). |
+
+`skin_sound.open_ui` of `bundlewrap_metal` (`prefabs/skinprefabs.lua`) is read by `components/container.lua:642`
+through the bundling container's skin build. That container is outside this scope. `skin_id` comes from the engine's
+`SpawnPrefab` and is not recorded. `bundlewrap_clear_fn` and `bundle_clear_fn` do not run.
+
+## Glommer
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab glommer --check
+python3 packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab glommer
+pnpm extract:lua --prefab glommer --declarations
+pnpm extract:lua --prefab glommer --replay
+pnpm extract:lua --prefab glommer --unexecuted
+pnpm extract:lua --prefab glommer --scaffold fn
+pnpm extract:lua --prefab glommer --scaffold OnSpawnFuel
+pnpm extract:lua --prefab glommer --scaffold 'stategraphs/SGglommer.lua#idle.onenter'
+pnpm extract:lua --prefab glommer --scaffold 'stategraphs/SGglommer.lua#StartFlap'
+pnpm extract:lua --prefab glommer --scaffold 'brains/glommerbrain.lua#GlommerBrain:OnStart'
+pnpm extract:lua --prefab glommer --scaffold 'ocean_util.lua#LandFlyingCreature'
+pnpm extract:lua --prefab glommer --check
+```
+
+`prefabs/glommer.lua` registers one world prefab, `fn`, with the `glommer` bank and build (`anim/glommer.zip`,
+mirrored by `import-rocks.py`), four facings, `SGglommer` and `glommerbrain`. Its one skin, `glommer_fantasy`, comes
+from `glommer_init_fn` → `basic_init_fn`; `dynamic/glommer_fantasy.zip` is already mirrored by `import-ground-items.py`
+(shared with `glommerflower_fantasy`). The profile requires `ocean_util` (`LandFlyingCreature` / `RaiseFlyingCreature`,
+which the graph calls at load) and `components/sleeper` (`DefaultSleepTest`). The replays also load `componentutil`,
+`behaviours/doaction` (77 brains require it before `glommerbrain` in game) and `physics` (`CollisionMaskBatcher`), and
+trace `ocean_util.lua`. The sandbox's `TheWorld` answers `CanFlyingCrossBarriers()` with `cancrossbarriers_flying`
+(`forest.lua:745`, `cave.lua:540`, `world.lua:395`), and the recorder accepts `maprevealable:SetIconPrefab` and
+`follower:IsNearLeader`. `tagged:glommerflower` is a callback argument whose `HasTag` answers from the listed tags.
+
+Construction scenarios:
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client` (42) | Client | Pristine boundary after the tags; `floater` and `maprevealable` stop at the client branch. |
+| `master` (42, `skins`) | Leader `tagged:glommerflower`, `startfollowing`, `stopfollowing`; leader `tagged:player`, `startfollowing`; `OnSave`; `OnLoad({ ShouldLeaveWorld: true })`, `OnLoad()`, `OnSave`; `OnSpawnFuel(self, glommerfuel)`; `OnEntitySleep` | `OnStartFollowing` reads the leader's `HasTag("glommerflower")`: the flower adds `companion`, `OnStopFollowing` removes it, the player adds nothing. `OnSave` writes `{}` then `{ ShouldLeaveWorld: true }`; `OnSpawnFuel` calls `sg:GoToState("goo", fuel)`; `OnEntitySleep` with `ShouldLeaveWorld` calls `inst:Remove()`. |
+| `master-seed` (43) | `OnLoad({ ShouldLeaveWorld: false })`, `OnSave`, `OnEntitySleep` | Second `GetRandomWithVariance(6, 2)` test period; `OnSave` writes `{ ShouldLeaveWorld: false }`; `OnEntitySleep` keeps it. |
+| `master-night-near` (44) | Night, `IsNearLeader` true | `ShouldSleep` true; `ShouldWakeUp` false; `IsNearLeader(7)` and `IsNearLeader(14)`. |
+| `master-night-fullmoon` (45) | Full moon, near | `ShouldSleep` false (`TheWorld.state.isfullmoon`). |
+| `master-night-far` (46) | Night, `IsNearLeader` false | `ShouldSleep` false; `ShouldWakeUp` true. |
+| `master-day` (47) | Day, near | `ShouldSleep` false (`DefaultSleepTest`); `ShouldWakeUp` true. |
+
+Replays (MasterSim, start tick 90, `scheduler: true`, `math.random()` .5 unless stated; animation completion follows
+the bank's frame counts). Every replay runs `idle.onenter`'s `StartFlap`, whose `DoPeriodicTask(4*FRAMES)` plays
+`flap` every 4 ticks from `scheduler.lua` until `StopFlap` cancels it (`SGglommer.lua:29`).
+
+| Replay | Steps | Expected transitions (tick:state) and results |
+| --- | --- | --- |
+| `replay-wander` | 48, animover, 35, animover, 106, animqueueover, 3 | `0:idle`, `49:idle` (idle voice at frame 3: ticks 4, 52), Wander `GoToPoint` at 77 → `78:walk_start` (`walk_pre`), `84:walk` (`walk_loop` looped; `SetTimeout` 1.1667 re-enters at 120, 156), Wander stops at 183 → `184:walk_stop` (`walk_pst`), `190:idle`. |
+| `replay-bored` | random .9; 48, random .01, animover, 70, random .5, animover, 2 | `49:bored`: `LandFlyingCreature` at frames 11/33/54 (mask 17632) and `RaiseFlyingCreature` at 18/38/60 (19488), sounds at 6/12/25/34/45/55; `onexit` raises again; `119:idle`, `119:walk_start`. |
+| `replay-follow` | leader `flower` at 10; 7, animover, 15, `removeTarget`, 8, animqueueover, 2 | `GoToPoint(10, 0, 0, run=true)` → `2:walk_start`, `8:walk` (locomote each tick, `locomotor.lua:1638–1649`); `GetLeader` nil after removal → Follow stops at 24 → `25:walk_stop`, `31:idle`. |
+| `replay-face` | leader at 5; 20, `removeTarget`, 20 | Within `MAX_FOLLOW_DIST`, Follow fails and FaceEntity runs with target `flower` (`locomotor:Stop()`), no transition; after removal `GetLeader` returns nil, FaceEntity fails at 24 and Wander runs from 25. |
+| `replay-follow-arrive` | leader at 10; 7, animover, 3, `moveTarget` 3,0,0, 13, animqueueover, 20 | `2:walk_start`, `8:walk`; once the leader is at 3, Follow stops and FaceEntity `FacePoint(3, 0, 0)` at 17 → `18:walk_stop`, `24:idle`. |
+| `replay-haunt-panic` | setup: hauntable `onhaunt(self, tagged:playerghost)`; 7, animover, 30 | Haunt wakes the sleeper and sets `hauntable.panic` (3 s); PanicTrigger → `RunInDirection` → `2:walk_start`, `8:walk`. |
+| `replay-flyaway` | setup `OnLoad({ ShouldLeaveWorld: true })`; `actions: ['GOHOME']`; 151 | `WanderOff`'s `GOHOME` `actionIntent` at 1 → `1:flyaway` (`walk_pre`); frame 9 (tick 11) pushes `walk_loop` looped and `SetMotorVel(0, 6.5, 0)`; frame 150 (`flyawayRemoveSeconds` 5) calls `inst:Remove()`. |
+| `replay-goo` | `run` `OnSpawnFuel` with `item:glommerfuel`; 35, animover, 2 | `0:goo` (`place`): fuel `Hide` at 0, sounds at frames 10/12, `Show` at 30 (tick 31), `36:idle`. |
+| `replay-sleep` | `gotosleep`, `onwakeup` | `1:sleep` (`sleep_pre`, `LandFlyingCreature`), `17:sleeping` (frame 0 `StopFlap`, frame 35 `StartFlap` + voice), `73:sleeping`, `78:wake` (`sleep_pst`, `RaiseFlyingCreature`; no wake timeline, see below), `97:idle`, `97:walk_start`. |
+| `replay-freeze` | `IsFrozen` true; `freeze`, `onthaw`, `unfreeze` | `1:frozen` (`StopFlap`, land), `4:thaw` (`frozen_loop_pst` looped; raise on exit, land on enter), `7:hit` (frame 0 `StartFlap`, hurt voice), `17:idle`. |
+| `replay-hit-electrocute` | `attacked`, then `electrocute`, 35 | `1:hit`, `11:idle`; `13:electrocute` (`shock_loop` looped, 0.8 s timeout), `38:electrocute_pst` (`shock_pst`), `48:idle`. |
+| `replay-death` | `death` | `1:death` (`death`), collision mask 32 (`RemovePhysicsColliders`), `DropDeathLoot`; frame 10 `LandFlyingCreature` (mask 224) then `StopFlap`; frame 18 sound. |
+| `replay-death-corpse` | `health.is_corpsing` true; `death`, 30, animover, 1 | `1:death` (`death2` from `deathanimfn`), `31:corpse` playing `corpse` looped. |
+
+`glommer.schema.ts` supplies the archive, bank, build, initial `idle_loop`, four facings, the clip table with frame
+counts, tags, physics (mass 1, radius .5, collision mask 32, 1024, 16384), shadow, minimap and `maprevealable` icon prefab,
+the floater size, the stategraph, brain module and component list, the fantasy skin archive, the loot table
+(`monstermeat` ×3, `glommerwings`, `glommerfuel` ×2), sleeper settings (`watchlight`, resistance 3, test period
+`GetRandomWithVariance(6, 2)`, `WAKE_TO_FOLLOW_DISTANCE` 14, `SLEEP_NEAR_LEADER_DISTANCE` 7), the `SANITYAURA_TINY`
+aura, walk speed 6, `allowocean` path caps, periodicspawner (`glommerfuel`, 960 + 960 s), freezable (shatter level 3,
+resistance 2, `glommer_body`), hauntable (panic, cooldown 5, `HAUNT_PANIC_TIME_SMALL`), the brain's period (.25),
+Follow distances (0/4/6) and wander distance (10), the flap period (4 frames) and the flyaway removal time (5 s).
+Glommer never calls `health:SetMaxHealth`, so its maximum health is `components/health.lua`'s constructor default.
+
+`clipsNotInBank` is `{ atk, idle }`: the combat `attack` state plays `atk` and `AddSimpleActionState`'s `action` state
+plays `idle`; nothing reaches either state. `dynamicClips` are `AddCombatStates`' death expression
+(`deathanimfn` → `death2` when corpsing, else `death`) and the corpse `start_anim`.
+
+Source quirk: `SGglommer.lua:257` passes `endtimeline` to `AddSleepStates`, but `commonstates.lua:1257` reads
+`timelines.waketimeline`, so `wake` has no timeline and that `StartFlap` closure never runs; the flap restarts in
+`idle.onenter`. In `death` frame 10, `stategraph.lua:261`'s unstable `table.sort` orders `LandFlyingCreature` (line 229)
+before `StopFlap` (line 228).
+
+### Glommer coverage
+
+`prefabs/glommer.lua`: every function and branch ran. `declarations.functions` lists 134 functions: 42 in
+`SGglommer.lua`, 50 in `commonstates.lua`, 7 in `glommerbrain.lua`, 4 in `braincommon.lua`, 29 in `behaviours/`
+(`follow`, `faceentity`, `wander`, `panic`, `avoidelectricfence`) and 2 in `ocean_util.lua`; each has its `--scaffold`
+selector, signature, `referencedBy` and the replays' `functionCall` records. The `--unexecuted` SG and brain regions:
+
+| Lua regions | Disposition |
+| --- | --- |
+| `SGglommer.lua` 23 (indeterminate) | `if inst.FlapTask then return end` shares its line with the guard. Port as declared. |
+| `SGglommer.lua` 188–189 `thaw` unfreeze `else` | Glommer's graph has `hit`, so the `else` is unreachable. |
+| `SGglommer.lua` 257 `endtimeline` | Never runs (the quirk above). Keep it out of `wake`. |
+| `commonstates.lua` 349–357, 1420–1430 `onattack` / `attack.onenter` | No `doattack` sender and no `atk` clip; unreachable. |
+| `commonstates.lua` 487–518 `action` state | No ActionHandler maps to it (`GOHOME` → `flyaway`). |
+| `commonstates.lua` corpse (373–374, 2501–2610, 2878–2882) | Needs `glommercorpse` through `TryEntityToCorpse` / `corpsepersistmanager`; out of scope. `replay-death-corpse` covers `death2` → `corpse`. |
+| `commonstates.lua` hit/electrocute recovery (101–138, 143–153, 164–174, 194–208, 238–272, 299–300) | Projectile, cooldown, resist, epic, stimuli and corpse branches; port from source. |
+| `commonstates.lua` optional `fns` hooks (683–687, 711–712, 737–742, 1454–1455, 1536–1537, 1560–1561, 1578–1579, 2534–2535), `sounds` (1401–1402, 1524–1525), 1553–1558 `burn_on_electrocute`, 1249–1250 | SGglommer passes no such hooks, `inst.sounds` or burnable; `wake` is entered after `sleeper` woke. |
+| `commonstates.lua` 8–12 `ClearStatusAilments`, 32–37 `onsleep` while jumping, 398–399 run locomote | Frozen / pinnable ailments, falling reasons and running (glommer has no run state) are outside these replays. |
+| `behaviours/avoidelectricfence.lua` | `ElectricFencePanicTrigger` never fires (no fence field). |
+| `behaviours/follow.lua` distance functions, `DBString`, platforms, 94–96 `BACKOFF` start, 102–103 `wasrunning`, 115–122 target change, 139–160 | Glommer's Follow passes constants and a fixed leader; `BACKOFF` needs `min_dist` > 0 and 102–103 needs a running approach that stops. |
+| `behaviours/faceentity.lua` 35–45 | No `alert` state and no timeout. |
+| `behaviours/wander.lua` 36–37, 50–51, 64–65, `DBString`, far-from-home, `setdirectionFn`, aquatic, `ignore_walls`, `check_angle`, 186–187 | Options glommer's Wander does not pass; the follow position stays within 10. |
+
+The real `sleeper` stops the brain (`components/sleeper.lua` `GoToSleep`); `replay-sleep` pushes `gotosleep` /
+`onwakeup` directly, so the brain keeps running and `walk_start` follows `idle` at 97.

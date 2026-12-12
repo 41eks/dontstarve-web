@@ -183,7 +183,9 @@ function strfn(act: ActionDescription): string | undefined {
     case 'ACTIVATE':
       return target?.GetActivateVerb?.(act.doer);
     case 'RUMMAGE':
-      return act.doer && target?.components.container?.IsOpenedBy(act.doer) ? 'CLOSE' : undefined;
+      return act.doer && (target?.components.container ?? target?.components.container_proxy)?.IsOpenedBy(act.doer)
+        ? 'CLOSE'
+        : undefined;
     case 'HARVEST':
       return target?.prefab === 'birdcage' ? 'FREE' : undefined;
     // The stewer COOK / SPICE and decoratable branches are not ported.

@@ -24949,6 +24949,42 @@
             "tick": 63
           },
           {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGbird.lua",
+              "function": 422,
+              "line": 426
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 28,
+              "file": "stategraphs/SGbird.lua",
+              "kind": "luaFunction",
+              "name": "FlyAwayToSky",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 26
+            },
+            "kind": "functionCall",
+            "name": "FlyAwayToSky",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGbird.lua",
+              "line": 426
+            },
+            "target": "function",
+            "tick": 63
+          },
+          {
             "args": [],
             "entity": 1,
             "kind": "call",

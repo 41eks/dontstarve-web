@@ -57,7 +57,7 @@ const IRREPLACEABLE_ITEMS: ReadonlySet<string> = new Set(
     .filter(([, item]) => 'tags' in item && (item.tags as readonly string[]).includes('irreplaceable'))
     .map(([id]) => id),
 );
-const isIrreplaceable = (itemId: string) => IRREPLACEABLE_ITEMS.has(itemId);
+export const isIrreplaceable = (itemId: string) => IRREPLACEABLE_ITEMS.has(itemId);
 
 /** RemoveComponent("container") for a building, together with the slots registered in the world's inventory. */
 export function releaseBuildingContainer(inst: PrefabInstance): void {
@@ -76,6 +76,8 @@ export interface BuildingContainerDefinition {
   columns: number;
   singleItems: boolean;
   panelArchive?: string;
+  /** containers.lua widget.animloop. */
+  panelLoop?: string;
   /** Lua widget.pos relative to the proportional HUD centre, with positive Y pointing up. */
   hudPosition: { x: number; y: number };
   /** Lua widget.slotpos grid, in source UI pixels with positive Y pointing up. */
@@ -123,6 +125,43 @@ export function buildingContainerDefinition(prefab: StorageBuildingId): Building
   const { button, ...container }: Omit<BuildingContainerDefinition, 'button'> & { button?: RawButtonInfo } =
     definitions.animatedBuildings[prefab].container;
   return button ? { ...container, button: containerButtonInfo(prefab, button) } : container;
+}
+
+const CREATURE_STORAGE_PANELS = {
+  chester: {
+    title: '切斯特',
+    type: 'chest',
+    slotCount: 9,
+    columns: 3,
+    singleItems: false,
+    panelArchive: 'ui_chest_3x3.zip',
+    hudPosition: { x: 0, y: 200 },
+    slotGrid: { x: -80, y: 80, columnSpacing: 80, rowSpacing: 80 },
+  },
+  shadow_container: {
+    title: '暗影储物空间',
+    type: 'chest',
+    slotCount: 12,
+    columns: 3,
+    singleItems: false,
+    panelArchive: 'ui_portal_shadow_3x4.zip',
+    panelLoop: 'open_loop',
+    hudPosition: { x: 0, y: 220 },
+    slotGrid: { x: -75, y: 112.5, columnSpacing: 75, rowSpacing: 75 },
+  },
+} as const;
+
+export type StoragePanelId = StorageBuildingId | keyof typeof CREATURE_STORAGE_PANELS;
+
+export function isStoragePanelId(value: string): value is StoragePanelId {
+  return Object.hasOwn(CREATURE_STORAGE_PANELS, value) || isStorageBuildingId(value);
+}
+
+export function storagePanelDefinition(prefab: StoragePanelId): BuildingContainerDefinition & { title: string } {
+  if (isStorageBuildingId(prefab)) {
+    return { ...buildingContainerDefinition(prefab), title: definitions.animatedBuildings[prefab].buildLabel };
+  }
+  return CREATURE_STORAGE_PANELS[prefab];
 }
 
 interface RawButtonInfo {

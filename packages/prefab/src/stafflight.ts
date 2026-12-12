@@ -10,6 +10,7 @@ import type { SoundEventPath } from './sound';
 import type { SoundEmitter } from './soundEmitter';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Timer } from '../../componets/src/timer';
+import { Cooker } from '../../componets/src/cooker';
 import { AnimState } from '../../componets/src/animstate';
 import { animationLengths } from './animationTimings';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
@@ -145,6 +146,8 @@ export class StaffLightInstance extends PrefabInstance {
 
     let propagator: Propagator | undefined;
     if (settings.is_hot) {
+      // The is_fx variant, which has no cooker, is not ported.
+      addComponent(this, 'cooker', Cooker);
       propagator = addComponent(
         this,
         'propagator',

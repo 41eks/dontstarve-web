@@ -507,6 +507,7 @@
     "statuemaxwell",
     "sculpture_knightbody",
     "tentacle_pillar",
+    "tentacle",
     "wormhole",
     "trap_starfish",
     "telebase",
@@ -659,6 +660,8 @@
     "seastack",
     "spiderden",
     "dropperweb",
+    "chester",
+    "shadow_container",
     "beefalo",
     "lightninggoat",
     "grassgekko",
@@ -850,6 +853,10 @@
     "tentacle_pillar": {
       "source": 10,
       "imported": 10
+    },
+    "tentacle": {
+      "source": 0,
+      "imported": 0
     },
     "wormhole": {
       "source": 0,
@@ -1458,6 +1465,14 @@
     "dropperweb": {
       "source": 131,
       "imported": 131
+    },
+    "chester": {
+      "source": 0,
+      "imported": 0
+    },
+    "shadow_container": {
+      "source": 1,
+      "imported": 1
     },
     "beefalo": {
       "source": 0,
@@ -88851,6 +88866,18 @@
         -430.63
       ],
       "sourceNode": "TheLabyrinth:BG_90:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_shadow_container_id_107669",
+      "prefab": "shadow_container",
+      "sourceIndex": 1,
+      "sourceId": 107669,
+      "sourcePosition": [
+        0,
+        0,
+        0
+      ],
+      "sourceNode": "MudPit:BG_2:FernGully"
     },
     {
       "id": "dst_04E26ADB66396E8D_amulet_index_000001",

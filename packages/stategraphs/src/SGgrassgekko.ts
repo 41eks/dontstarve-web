@@ -75,7 +75,17 @@ export interface GrassGekkoStateInst extends CommonStatesInst {
 }
 
 interface GrassGekkoSpec {
-  mem: { thawing: boolean; data: unknown; fx: unknown; not_interrupted: boolean; target: unknown };
+  mem: {
+    thawing: boolean;
+    data: unknown;
+    fx: unknown;
+    not_interrupted: boolean;
+    target: unknown;
+    /** sg.mem, kept across states: the fields commonstates.lua reads. */
+    burn_on_electrocute: boolean;
+    noelectrocute: boolean;
+    nocorpse: boolean;
+  };
   data: {};
   action: import('./bufferedaction').BufferedAction;
 }

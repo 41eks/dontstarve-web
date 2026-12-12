@@ -16,6 +16,7 @@ export interface OpenChestOptions {
   slotCount: number;
   title?: string;
   panelArchive?: string;
+  panelLoop?: string;
   columns?: number;
   singleItems?: boolean;
   hudPosition?: BuildingContainerDefinition['hudPosition'];
@@ -34,6 +35,7 @@ export class DstChestPanelElement extends AssetElement {
   private container?: SlotContainer;
   private panelTitle = '箱子';
   private panelArchive = 'ui_chest_3x3.zip';
+  private panelLoop?: string;
   private columns = 3;
   private hudPosition?: BuildingContainerDefinition['hudPosition'];
   private slotGrid?: BuildingContainerDefinition['slotGrid'];
@@ -101,6 +103,7 @@ export class DstChestPanelElement extends AssetElement {
     });
     this.panelTitle = options.title ?? '箱子';
     this.panelArchive = options.panelArchive ?? this.defaultPanelArchive;
+    this.panelLoop = options.panelLoop;
     this.columns = options.columns ?? this.defaultColumns;
     this.hudPosition = options.hudPosition;
     this.slotGrid = options.slotGrid;
@@ -247,6 +250,9 @@ export class DstChestPanelElement extends AssetElement {
           this.render();
         } else {
           panel.classList.remove('is-opening');
+          if (this.panelLoop) {
+            this.background?.playLoop(this.panelLoop);
+          }
         }
       });
     }

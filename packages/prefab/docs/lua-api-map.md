@@ -140,7 +140,8 @@
 | `health.murdersound`、`inst.incineratesound`、`FunctionOrValue(sound, item, doer)` | `health.murdersound = getmurdersound`；`inst.incineratesound = getincineratesound` | `rabbit.ts` | `Incinerator` 焚烧时依次取 `incineratesound`、`health.murdersound`、`murderable.murdersound` 播放，并向 doer 推 `murdered`（有 `combat` 时再推 `killed`），`stackmult` 取 `stackable:StackSize()`。MURDER 动作未移植 |
 | `constructionsite:RemoveMaterial`、`DropAllMaterials` | `constructionsite.RemoveMaterial(prefab, num)`、`DropAllMaterials(drop)` | `support_pillar.ts` | 由 prefab 传入的 `drop` 生成掉落物 |
 | 组件回调（`SetOnFinishCallback` 等） | 同名方法 | `chesspieces.ts` | 回调写在所属 prefab 模块 |
-| `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()` | `tentacle_pillar.ts`、`fence.ts` | `SetTarget` 的事件未移植，清空目标用 `DropTarget()` |
+| `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()`；`combat.SetTarget(target)` 设置目标并推 `newcombattarget` | `tentacle_pillar.ts`、`fence.ts`、`tentacle.ts` | `SetTarget` 只做校验后的目标替换与事件；`ShouldAggro` 的自定义判断和 `droppedtarget` 事件未移植，清空目标用 `DropTarget()` |
+| `combat:SetRetargetFunction(period, fn)`、`TryAttack()`、`StartAttack()`、`DoAttack()` | `combat.SetRetargetFunction(period, fn)`（在 inst 的调度器上注册周期任务，首延迟 `period * math.random()`）、`combat.TryAttack(target?)`、`combat.StartAttack()`、`combat.DoAttack(target?)` | `tentacle.ts`、`SGtentacle.ts` | `TryAttack` 保留 attack 标签、目标有效、冷却、sg busy/hit 与攻击距离判断；`DoAttack` 的目标缺省为 `combat.target`，没有目标时报错（Lua 同样会失败） |
 | `inst.components.sanityaura.aurafn = fn`、`fallofffn = fn` | `SanityAura.aurafn`／`fallofffn` 字段，`GetBaseAura(observer)`／`GetAura(observer)` 按源计算 | `moon_fissure.ts` | 光环值随状态变化用 `aurafn`，固定值用 `aura`；`max_distsq` 和 `distsq` 用 DST 单位。玩家的 `Sanity.OnUpdate` 每帧汇总 20 单位内的光环；同 `SetBaseAuraName` 只算一次；骑乘坐骑的光环未移植 |
 | `inst:AddComponent("mine")`、`SetRadius`／`SetAlignment`／`SetOn*Fn`／`SetTestTimeFn`／`SetReusable` | `addComponent(inst, 'mine', Mine<Inst>, scheduler, WORLD_SCALE)`（`componets/src/mine.ts`），半径按 DST 单位传 | `trap_starfish.ts` | `mineactive`／`minesprung` 是派生标签；`_combat` 标签由检查 `combat` 组件代替；`SetSearchTags`／`SetSearchTestFn` 与 `ProfileStatsAdd` 未移植 |
 | `inventoryitem:InheritMoisture(moisture, iswet)` | `inst.components.inventoryitem.InheritMoisture(moisture, iswet)` | `trap_starfish.ts` | 只保留是否潮湿，不保留湿度数值 |
@@ -167,6 +168,7 @@
 | `inst.sg.mem`（`burn_on_electrocute`、`noelectrocute`、`nocorpse`） | `sg.mem`（`StateGraphMem`），换状态不清空 | `grassgekko.ts` | 只声明已用到的字段 |
 | SG／brain 中有名或匿名的 Lua 函数 | 模块顶层 `luaFunction('<Lua 名>', fn)`（`componets/src/luaTrace.ts`），匿名函数用快照的 `function@<行号>`；回调调用它，不内联 | `SGgrassgekko.ts`、`grassgekkobrain.ts`、`braincommon.ts` | 只有测试装了 `traceLuaCalls` 才记录；记录的参数个数取形参个数，与 Lua 录制一致 |
 | stategraph 的全局 `EventHandler`；`GoToState` 推的 `"newstate"` | `sg.listenForEvent(name, fn)`；`sg.onNewState(fn)` | `SGwilson.ts` | `listenForEvent` 决定 `isListeningForEvent`，即 `inst:PushEvent` 会不会转发；`newstate` 不是 sg 事件，`listenForEvent('newstate')` 会抛错 |
+| `sg.mem.x`（跨状态保留）与 `sg.statemem.x`（GoToState 时清空） | `sg.mem`、`sg.statemem`，类型来自 `StateGraphSpec` 的 `mem` | `SGtentacle.ts` | `mem` 在图的整个生命周期内保留；`statemem` 每次进入状态重置 |
 | `inst:DoTaskInTime(t, fn)` | `inst.DoTaskInTime(t, fn)`（`fn(inst)`） | `monkeypillar.ts` | 返回 `EntityTask`（`Cancel()`、`NextTime()`），Remove 自动取消，`onRemove` 里不再手写取消；Lua 的额外参数写进闭包。不要再为实体计时 `new ComponentTimer` 或调 `scheduler.schedule` |
 | `inst:DoPeriodicTask(t, fn, initialdelay)` | `inst.DoPeriodicTask(t, fn, initialdelay)` | `nightmarerock.ts` | 同上；回调里 `Cancel()` 自己即停止 |
 | `inst:PushEventInTime(t, event, data)`、`inst:CancelAllPendingTasks()` | 同名方法 | `entityScript.test.ts` | |
@@ -211,6 +213,17 @@
 | `combat:SetHurtSound(path)` | `Combat.SetHurtSound(path)` | `grassgekko.ts` | `GetAttacked` 在格挡分支和扣血后通过 `inst.SoundEmitter` 播放 |
 | `inst.components.inspectable`、`GetDescription(viewer, inst, status)` | `addComponent(inst, 'inspectable', Inspectable)`；`getstatus` 返回 Lua 的状态键 | `archive_props.ts` | 物品默认都有；文本来自 `componets/src/strings.json`（`import-speech.py` 由 `chinese_s.po` 生成），只含 GENERIC 和 WORTOX |
 | `inst.components.talker:Say(text)` | 玩家的 `components.talker.Say(text)` | `actionfns.ts` | 只支持单行；推 `ontalk`／`donetalking`，头顶文字由 `createFollowText` 显示 |
+
+## Chester 使用的引擎接口
+
+| Lua | TS | 差异 |
+| --- | --- | --- |
+| `inst.AnimState:AnimDone()` | `InstanceAnimState.AnimDone()`，先用 `BindPlayback` 绑定逻辑时钟 | `AnimState` 按源 clip 帧数发送 `animover`／`animqueueover`，独立于 display 的资源可用状态 |
+| `Follower:GetLeader()`、`IsNearLeader(dist)` | `Follower.GetLeader()`、`IsNearLeader(dist)` | 距离由实例构造时注入，用场景单位。库存领队的 item source 暂缺 |
+| `container_proxy:SetMaster`、`Open`／`Close` | `ContainerProxy` 附接世界共享 `Container`，监听 master 的开合并持有自己入口的回调 | 每分片一份 `shadow_container` 存档。网络 classified opener 在单机环境内没有对应实体 |
+| `StateGraphInstance:InNewState()` | `StateGraphInstance.InNewState()` | 入口能区分换状态与重进同名状态 |
+| `Sleeper.testperiod` | `Sleeper.testperiod` | Lua 在构造器启动初次检查，之后按 prefab 给的间隔重新排程 |
+| `SoundFrameEvent`、`SoundEmitter:SetParameter`、`PlaySound` | SG 时间线用源帧与 `SoundEmitter`，事件路径由 `sound.ts` 映射 | Chester 的 WAV 由 `import-chester-sounds.py` 从 FEV／FSB 提取 |
 
 ## 未实现
 

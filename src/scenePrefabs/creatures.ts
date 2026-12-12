@@ -1,3 +1,9 @@
+import {
+  chesterRegistration,
+  ShadowContainerInstance,
+  SHADOW_CONTAINER_ID,
+  type ChesterWorld,
+} from '@dontstarve-web/prefab/chester';
 import { LIGHTFLIER_FLOWER_ID, lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_flower';
 import { LightFlierHabitat } from '../../packages/prefab/src/lightflier';
 import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
@@ -366,4 +372,58 @@ export function registerGrassGekkos(
       return undefined;
     },
   });
+}
+
+export function registerChesters(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    inventory,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    isCave,
+    dstLighting,
+    onBuildingInteraction,
+  }: ScenePrefabInputs<
+    | 'worldState'
+    | 'inventory'
+    | 'mapHalfSize'
+    | 'turfMap'
+    | 'pathfinder'
+    | 'isCave'
+    | 'dstLighting'
+    | 'onBuildingInteraction'
+  >,
+) {
+  const world: ChesterWorld = {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    pathfinder,
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+    isPassable: point => turfMap.isPassableAtPoint(point),
+    isCave,
+    isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
+    inventory,
+    spawnItem(state) {
+      const item = inventory.entities.create(state);
+      inventory.configureItem(item);
+      return item;
+    },
+    restoreItem(record) {
+      const item = inventory.entities.restore(record);
+      inventory.configureItem(item);
+      return item;
+    },
+    getShadowContainer() {
+      const existing = [...target.prefabs.instances(SHADOW_CONTAINER_ID)].find(
+        inst => inst instanceof ShadowContainerInstance,
+      );
+      return existing ?? target.prefabs.spawnAs(ShadowContainerInstance, SHADOW_CONTAINER_ID, new THREE.Vector3());
+    },
+    mountFx: display => target.registry.mountPrefabDisplay(display),
+    onContainerInteraction: onBuildingInteraction,
+  };
+  registerPrefabFamily(target, chesterRegistration, world);
 }

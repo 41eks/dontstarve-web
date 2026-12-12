@@ -419,27 +419,52 @@ export const ondeath = luaFunction('ondeath', (inst: CommonStatesInst, data: Eve
   }
 });
 
-export const idleonanimover = luaFunction('idleonanimover', (inst: CommonStatesInst): void => {
+/** What the animover and sleep helpers read: the clip state and the graph they move on. */
+interface AnimationStateHost {
+  readonly AnimState: { AnimDone(): boolean; PlayAnimation(name: string, loop?: boolean): void };
+}
+interface CommonStateHost<Name extends string> extends AnimationStateHost {
+  readonly sg: { goToState(name: Name): void; hasStateTag(tag: string): boolean };
+}
+
+export const idleonanimover = luaFunction('idleonanimover', (inst: CommonStateHost<'idle'>): void => {
   if (inst.AnimState.AnimDone()) {
     inst.sg.goToState('idle');
   }
 });
 
-export const sleeponanimover = luaFunction('sleeponanimover', (inst: CommonStatesInst): void => {
+export const sleeponanimover = luaFunction('sleeponanimover', (inst: CommonStateHost<'sleeping'>): void => {
   if (inst.AnimState.AnimDone()) {
     inst.sg.goToState('sleeping');
   }
 });
 
-export const onwakeup = luaFunction('onwakeup', (inst: CommonStatesInst): void => {
+export const onwakeup = luaFunction('onwakeup', (inst: CommonStateHost<'wake'>): void => {
   if (!inst.sg.hasStateTag('nowake')) {
     inst.sg.goToState('wake');
   }
 });
 
-export const onentersleeping = luaFunction('onentersleeping', (inst: CommonStatesInst): void => {
+export const onentersleeping = luaFunction('onentersleeping', (inst: AnimationStateHost): void => {
   inst.AnimState.PlayAnimation('sleep_loop');
 });
+
+export const walkonanimover = luaFunction('walkonanimover', (inst: CommonStateHost<'walk'>): void => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState('walk');
+  }
+});
+
+export const walkontimeout = luaFunction('walkontimeout', (inst: CommonStateHost<'walk'>): void => {
+  inst.sg.goToState('walk');
+});
+
+export const onstep = luaFunction(
+  'onstep',
+  (inst: { readonly SoundEmitter?: { PlaySound(name: string): void } }): void => {
+    inst.SoundEmitter?.PlaySound('dontstarve/movement/run_dirt');
+  },
+);
 
 export const onunfreeze = luaFunction('onunfreeze', (inst: CommonStatesInst): void => {
   inst.sg.goToState(inst.sg.hasState('hit') ? 'hit' : 'idle');
