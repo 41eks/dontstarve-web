@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Heater } from '../../componets/src/heater';
+import { Cooker } from '../../componets/src/cooker';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
@@ -53,8 +54,8 @@ interface LavaPondComponents extends PrefabComponents {
 }
 
 /**
- * lava_pond.lua fn: lava_tile art, its light and heater, and the SpawnRocks children. Collision ignition, propagator,
- * cooker, hauntable and the dragonfly music are not ported.
+ * lava_pond.lua fn: lava_tile art, its light, heater and cooker, and the SpawnRocks children. Collision ignition,
+ * propagator, hauntable and the dragonfly music are not ported.
  */
 export class LavaPondInstance extends PrefabInstance<SpriteState, LavaPondComponents> {
   readonly no_wet_prefix = true;
@@ -76,7 +77,7 @@ export class LavaPondInstance extends PrefabInstance<SpriteState, LavaPondCompon
     // OnGround, LAYER_BACKGROUND and sort order 3, as pond.lua: the art lies on the ground and the entity root stays in world space.
     this.sprite.setGround(0);
     this.sprite.setMeshOrder(-0.5);
-    for (const tag of ['lava', 'antlion_sinkhole_blocker', 'birdblocker', 'inspectable']) {
+    for (const tag of ['lava', 'antlion_sinkhole_blocker', 'birdblocker', 'cooker', 'inspectable']) {
       this.addTag(tag);
     }
     this.light.set({
@@ -90,6 +91,7 @@ export class LavaPondInstance extends PrefabInstance<SpriteState, LavaPondCompon
     const heater = addComponent(this, 'heater', Heater);
     heater.SetHeat(LAVA_POND_HEAT);
     addComponent(this, 'inspectable', Inspectable);
+    addComponent(this, 'cooker', Cooker);
 
     this.task = this.DoTaskInTime(0, () => this.SpawnRocks());
 

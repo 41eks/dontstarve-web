@@ -35,6 +35,7 @@ export interface EntityEventData {
     readonly attacker: import('./combat').CombatInst;
     readonly damage: number;
     readonly original_damage?: number;
+    readonly stimuli?: string;
     readonly weapon?: TaggedInst;
   };
   /** combat.lua EngageTarget. */

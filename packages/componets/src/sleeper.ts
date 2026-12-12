@@ -65,7 +65,7 @@ export class Sleeper {
   sleeptestfn: SleeperTest = DefaultSleepTest;
   waketestfn: SleeperTest = DefaultWakeTest;
   resistance = 1;
-  readonly testperiod = 4;
+  testperiod = 4;
   sleepiness = 0;
   readonly wearofftime = 10;
   private readonly state = createSignal(false);

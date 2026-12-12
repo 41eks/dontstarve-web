@@ -208,6 +208,17 @@
 | `inst.components.inspectable`、`GetDescription(viewer, inst, status)` | `addComponent(inst, 'inspectable', Inspectable)`；`getstatus` 返回 Lua 的状态键 | `archive_props.ts` | 物品默认都有；文本来自 `componets/src/strings.json`（`import-speech.py` 由 `chinese_s.po` 生成），只含 GENERIC 和 WORTOX |
 | `inst.components.talker:Say(text)` | 玩家的 `components.talker.Say(text)` | `actionfns.ts` | 只支持单行；推 `ontalk`／`donetalking`，头顶文字由 `createFollowText` 显示 |
 
+## Chester 使用的引擎接口
+
+| Lua | TS | 差异 |
+| --- | --- | --- |
+| `inst.AnimState:AnimDone()` | `InstanceAnimState.AnimDone()`，先用 `BindPlayback` 绑定逻辑时钟 | `AnimState` 按源 clip 帧数发送 `animover`／`animqueueover`，独立于 display 的资源可用状态 |
+| `Follower:GetLeader()`、`IsNearLeader(dist)` | `Follower.GetLeader()`、`IsNearLeader(dist)` | 距离由实例构造时注入，用场景单位。库存领队的 item source 暂缺 |
+| `container_proxy:SetMaster`、`Open`／`Close` | `ContainerProxy` 附接世界共享 `Container`，监听 master 的开合并持有自己入口的回调 | 每分片一份 `shadow_container` 存档。网络 classified opener 在单机环境内没有对应实体 |
+| `StateGraphInstance:InNewState()` | `StateGraphInstance.InNewState()` | 入口能区分换状态与重进同名状态 |
+| `Sleeper.testperiod` | `Sleeper.testperiod` | Lua 在构造器启动初次检查，之后按 prefab 给的间隔重新排程 |
+| `SoundFrameEvent`、`SoundEmitter:SetParameter`、`PlaySound` | SG 时间线用源帧与 `SoundEmitter`，事件路径由 `sound.ts` 映射 | Chester 的 WAV 由 `import-chester-sounds.py` 从 FEV／FSB 提取 |
+
 ## 未实现
 
 遇到时跳过并在汇报中写明，或按任务需要在所属包补上。

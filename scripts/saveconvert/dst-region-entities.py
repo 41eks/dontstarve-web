@@ -1045,6 +1045,14 @@ ENTITIES = {
     # dropperweb.lua: health (default maxhealth 100), childspawner (up to DROPPERWEB_MAX_CHILDREN 3) and
     # worldsettingstimer, saved like the hives.
     'dropperweb': hive(3, 100),
+    'chester': entity({
+        'ChesterState': choice(('NORMAL', 'SNOW', 'SHADOW'), 'ChesterState'),
+        'health': health(450, shape='max'),
+        'knownlocations': known_locations(unique=True),
+        'container': needs_items(lambda value, context: container(
+            12 if context.data.get('ChesterState') == 'SHADOW' else 9)(value, context)),
+    }, skins=set(DEFINITIONS['creatures']['chester']['skinArchives'])),
+    'shadow_container': entity({'container': container(12)}),
     # beefalo.lua OnSave (tendency, hascarrat) plus the component OnSaves. Only health, knownlocations, periodicspawner
     # and beard are ported; this port's Health saves its maximum too. leader followers are babybeefalo, which is not
     # ported; uniqueid, brushable and an unnamed writeable are rebuilt. A wild, unclothed beefalo's other components are

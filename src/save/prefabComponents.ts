@@ -81,6 +81,9 @@ export interface PrefabComponentSchema {
   readonly archiveStoryLines?: number;
   /** inventory.lua's slots of a structure whose inventory saves itself, as the molehill's. */
   readonly inventorySlots?: number;
+  /** Container sizes keyed by the prefab state written by OnSave. */
+  readonly containerSlots?: number | Readonly<Record<NonNullable<EntityPersistData['ChesterState']>, number>>;
+
   /** grotto_pool_big.lua prefab_layout size. */
   readonly grottoChildren?: number;
   /** lunarhailbuildup.lua's largest totalworkamount for the prefab, bounding the saved workleft. */
@@ -174,6 +177,20 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
           childrenoutside: ids,
         },
       };
+    }
+    if (keys.includes('ChesterState') && c.ChesterState !== undefined) {
+      components.ChesterState = choice(c.ChesterState, `${path}.ChesterState`, ['NORMAL', 'SNOW', 'SHADOW'] as const);
+    }
+    if (keys.includes('container') && schema.containerSlots !== undefined && c.container !== undefined) {
+      const sizes = schema.containerSlots;
+      const count = typeof sizes === 'number' ? sizes : sizes[components.ChesterState ?? 'NORMAL'];
+      components.container = slotItems(
+        c.container,
+        `${path}.container`,
+        count,
+        item => (catalog.items[item].canGoInContainer === false ? 'item cannot go in a container' : undefined),
+        Infinity,
+      );
     }
     if (keys.includes('inventory') && schema.inventorySlots !== undefined && c.inventory !== undefined) {
       components.inventory = slotItems(c.inventory, `${path}.inventory`, schema.inventorySlots);

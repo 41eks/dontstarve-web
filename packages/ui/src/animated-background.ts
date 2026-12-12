@@ -65,6 +65,7 @@ function loadBackground(url: string): Promise<BackgroundAsset> {
 export class AnimatedBackground {
   private asset?: BackgroundAsset;
   private animation = '';
+  private loop = false;
   private onComplete?: () => void;
   private startedAt?: number;
   private requestId?: number;
@@ -105,6 +106,15 @@ export class AnimatedBackground {
   private readonly canvas: HTMLCanvasElement;
 
   playOnce(name: string, onComplete?: () => void): void {
+    this.play(name, false, onComplete);
+  }
+
+  playLoop(name: string): void {
+    this.play(name, true);
+  }
+
+  private play(name: string, loop: boolean, onComplete?: () => void): void {
+    this.loop = loop;
     this.percent = undefined;
     this.animation = name;
     this.canvas.dataset.animation = name;
@@ -182,9 +192,9 @@ export class AnimatedBackground {
     }
     this.startedAt ??= time;
     const elapsedFrame = Math.floor(((time - this.startedAt) / 1000) * clip.frameRate);
-    const frameIndex = Math.min(elapsedFrame, clip.frameCount - 1);
+    const frameIndex = this.loop ? elapsedFrame % clip.frameCount : Math.min(elapsedFrame, clip.frameCount - 1);
     this.drawFrame(clip, frameIndex);
-    if (elapsedFrame >= clip.frameCount) {
+    if (!this.loop && elapsedFrame >= clip.frameCount) {
       this.canvas.dataset.playing = 'false';
       const complete = this.onComplete;
       this.onComplete = undefined;

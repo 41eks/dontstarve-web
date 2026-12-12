@@ -568,6 +568,8 @@
     "seastack",
     "spiderden",
     "dropperweb",
+    "chester",
+    "shadow_container",
     "beefalo",
     "lightninggoat",
     "dragonfly",
@@ -1464,6 +1466,14 @@
     "dropperweb": {
       "source": 0,
       "imported": 0
+    },
+    "chester": {
+      "source": 1,
+      "imported": 1
+    },
+    "shadow_container": {
+      "source": 1,
+      "imported": 1
     },
     "beefalo": {
       "source": 67,
@@ -92112,6 +92122,30 @@
         356.46
       ],
       "sourceNode": "Forest hunters:COVE_1:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_chester_id_165045",
+      "prefab": "chester",
+      "sourceIndex": 1,
+      "sourceId": 165045,
+      "sourcePosition": [
+        395.54,
+        0,
+        -315.034
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_shadow_container_id_115146",
+      "prefab": "shadow_container",
+      "sourceIndex": 1,
+      "sourceId": 115146,
+      "sourcePosition": [
+        0,
+        0,
+        0
+      ],
+      "sourceNode": "Magic meadow:BG_24:Clearing"
     },
     {
       "id": "dst_03741E1B78B29575_beefalo_id_117217",

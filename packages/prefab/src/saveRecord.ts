@@ -99,6 +99,8 @@ export interface EntityPersistData {
   savedrotation?: import('../../componets/src/savedrotation').SavedRotationSaveData;
   stewer?: import('../../componets/src/stewer').StewerSaveData;
   container?: SlotItemsSave;
+  /** chester.lua OnSave's morph form. */
+  ChesterState?: import('./chester').ChesterState;
   /** health.lua OnSave, or a structure's own { current, maximum } record (relics, walls). */
   health?: { current: number; maximum: number } | import('../../componets/src/health').HealthSaveData;
   knownlocations?: { locations: { name: string; x: number; y: number; z: number }[] };

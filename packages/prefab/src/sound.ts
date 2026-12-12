@@ -4,6 +4,93 @@ import { TILE_SIZE } from './tile';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // chester.lua and SGchester.lua: FEV stream mapping verified by import-chester-sounds.py.
+  'dontstarve/creatures/chester/hurt': {
+    bank: 'chester',
+    streams: [13, 14, 15, 16, 17, 18, 19, 20],
+    loop: false,
+    volume: 0.3162277638912201,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/pant': {
+    bank: 'chester',
+    streams: [29, 39, 40, 41, 42, 43, 44, 45, 46, 30, 31, 32, 33, 34, 35, 36, 37, 38],
+    loop: false,
+    volume: 0.05623413249850273,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/death': {
+    bank: 'chester',
+    streams: [10, 11, 12],
+    loop: false,
+    volume: 0.3162277638912201,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/open': {
+    bank: 'chester',
+    streams: [24, 25, 26, 27, 28],
+    loop: false,
+    volume: 0.25118863582611084,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/close': {
+    bank: 'chester',
+    streams: [5, 6, 7],
+    loop: false,
+    volume: 0.25118863582611084,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/pop': {
+    bank: 'chester',
+    streams: [47],
+    loop: false,
+    volume: 0.3162277638912201,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/boing': {
+    bank: 'chester',
+    streams: [1, 2, 3, 4],
+    loop: false,
+    volume: 0.06309573352336884,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/lick': {
+    bank: 'chester',
+    streams: [21, 22, 23],
+    loop: false,
+    volume: 0.19952623546123505,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/chester/raise': {
+    bank: 'chester',
+    streams: [48],
+    loop: false,
+    volume: 0.3548133969306946,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/together/hutch/bounce': {
+    bank: 'together',
+    streams: [27, 30, 31, 32, 33, 34, 35, 36, 37, 28, 29],
+    loop: false,
+    volume: 0.03981071710586548,
+    pitchOctaves: 0.1041666641831398,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/together/hutch/clap': {
+    bank: 'together',
+    streams: [148, 149, 150, 151, 152],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: 0.1041666641831398,
+    playMode: 'randomNoRepeat',
+  },
+  'maxwell_rework/shadow_magic/storage_void_LP': {
+    bank: 'maxwell_rework',
+    streams: [50],
+    loop: true,
+    volume: 0.7943282127380371,
+    playMode: 'randomNoRepeat',
+  },
   // SGwilson.lua DoTalkSound → dontstarve.fev sounddefs 1584 and 46.
   'dontstarve/characters/wortox/talk_LP': {
     bank: 'wortox',

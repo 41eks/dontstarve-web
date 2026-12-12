@@ -205,3 +205,6 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 浇水壶 `wateringcan` 的地面记录必须带 `finiteuses.uses`（0～40 的整数），原版 `SetDoesNotStartFull` 会写入每个壶的用量，包括空壶的 0。另外可带湿度和 `wateringcan_cactus`／`wateringcan_rustic` 皮肤。最新 Master 快照中的 1 个已导入，用量 40；Caves 中没有。`premiumwateringcan` 尚未移植，仍不导入。
 
 多用斧镐 `multitool_axe_pickaxe` 的地面记录保留 `finiteuses.uses`（1～800 的整数）、可选的湿度及 `multitool_axe_pickaxe_pickaxeaxe` 皮肤。省略耐久字段时恢复满耐久。最新 Master 快照无地面记录，Caves 的两把全部导入，剩余耐久分别为 709 和 680。10 份玩家快照恢复了多用斧镐的耐久，两个分片的最新玩家记录均为 138。导入差异工具按物品槽和 prefab 核对玩家库存变化。
+
+
+`chester.lua:565–581` 的 `ChesterState` 保留为 `NORMAL`、`SNOW` 或 `SHADOW`。转换器还校验 `health`、`knownlocations`、皮肤及一基的 `container.items`。普通和雪地形态有 9 格，旧版暗影存档有 12 格。新版暗影形态通过 `container_proxy` 使用本分片的 `shadow_container`。读档的 post pass 在两个实体恢复后附接共享容器，将旧档物品按原格位迁入，装不下的物品掉在 Chester 脚下。最新 Master 源与导入分别为 Chester 1／1、暗影储物空间 1／1。Caves 分别为 0／0、1／1。

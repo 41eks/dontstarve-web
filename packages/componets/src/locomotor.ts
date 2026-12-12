@@ -200,6 +200,12 @@ export type LocoMotorReachDestinationFn = LuaFn<[inst: LocoMotorInst]>;
  * intent across StopMoving. Hosts may inject ground paths; flying creatures approach directly.
  */
 export class LocoMotor {
+  allow_platform_hopping = false;
+
+  SetAllowPlatformHopping(allow: boolean): void {
+    this.allow_platform_hopping = allow;
+  }
+
   /** locomotor.lua: formation followers drive the motor directly instead of finding paths. */
   directdrive = false;
   triggerscreep = true;

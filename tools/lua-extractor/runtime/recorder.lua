@@ -99,9 +99,9 @@ end
 
 local component_methods = {
     lootdropper = { "SetLoot", "SetLootSetupFn", "SetChanceLootTable", "AddChanceLoot", "SpawnLootPrefab", "DropLoot", "SetFlingTarget", "AddRandomLoot" },
-    locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier" }, occupier = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn" },
+    locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier", "SetAllowPlatformHopping" }, occupier = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
-    inspectable = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
+    inspectable = { "RecordViews" }, container = { "WidgetSetup", "Close", "DropEverything" }, container_proxy = { "Close", "SetCanBeOpened", "SetMaster", "SetOnOpenFn", "SetOnCloseFn", "GetMaster" }, maprevealable = { "SetIconPrefab", "SetIcon" }, embarker = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
     workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy" },
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" },
@@ -166,7 +166,7 @@ local component_methods = {
     eater = { "SetDiet", "SetAbsorptionModifiers", "SetOnEatFn" },
     knownlocations = { "RememberLocation", "ForgetLocation" },
     leader = {},
-    follower = { "SetLeader", "DisableLeashing" },
+    follower = { "SetLeader", "DisableLeashing", "IsNearLeader" },
     periodicspawner = { "SetPrefab", "SetRandomTimes", "SetDensityInRange", "SetMinimumSpacing", "SetSpawnTestFn", "SetOnSpawnFn", "Start", "TrySpawn" },
     rideable = { "SetRequiredObedience", "SetCustomRiderTest", "SetSaddleable", "SetShouldSave", "Buck" },
     hunger = { "SetMax", "SetRate", "SetPercent", "SetOverrideStarveFn", "Pause" },
@@ -276,14 +276,14 @@ local function callback_argument(inst, value)
             end },
         } }, {})
     end
-    local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$")
+    local tagged = tostring(value):match("^tagged:(.*)$") if tagged ~= nil then if argument_items[value] == nil then next_entity = next_entity + 1 local id, set = next_entity, {} for tag in tagged:gmatch("[^,]+") do set[tag] = true end argument_items[value] = proxy(id, "inst", {}, { HasTag = function(_, tag) record(id, "inst", "call", "HasTag", tag) return set[tag] == true end }) end return argument_items[value] end local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$") -- `tagged:<tag>,...`: an entity with those tags whose HasTag is recorded, such as glommer's leader.
     if prefab == nil then return value end
     if argument_items[value] == nil then
         next_entity = next_entity + 1
         argument_items[value] = proxy(next_entity, "inst", {
             prefab = prefab,
             components = { edible = foodtype ~= "" and { foodtype = foodtype } or nil },
-        }, {})
+        }, recorded_methods(next_entity, "inst", { "Remove", "Hide", "Show" })) -- SGglommer goo hides and shows the spawned fuel.
     end
     return argument_items[value]
 end
@@ -667,7 +667,7 @@ local function create_entity()
         end
         for method, value in pairs(scenario.queries and scenario.queries[name] or {}) do
             if value == "nil" then value = nil end
-            component_calls[method] = function() return value end
+            local recorded = false for _, listed in ipairs(component_methods[name] or {}) do recorded = recorded or listed == method end component_calls[method] = function(_, ...) if recorded then record(entity, target, "call", method, ...) end return value end -- A recorded method keeps its call operation, such as follower:IsNearLeader(7).
         end
         local component = components[name] or proxy(entity, target, { inst = self }, component_calls)
         for field, value in pairs(scenario.componentFields and scenario.componentFields[name] or {}) do
@@ -691,14 +691,14 @@ local function create_entity()
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
-            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "SetInheritsSortKey", "SetClientsideBuildOverride",
+            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "SetInheritsSortKey", "SetClientsideBuildOverride", "SetSymbolMultColour",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
         PhysicsWaker = { "SetTimeBetweenWakeTests" },
         DynamicShadow = { "SetSize", "Enable" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius", "EnableClientModulation" },
         Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh", "SetMotorVel", "SetVel", "SetActive" },
-        SoundEmitter = { "PlaySound", "PlaySoundWithParams", "KillSound" },
+        SoundEmitter = { "PlaySound", "PlaySoundWithParams", "KillSound", "PlayingSound", "SetParameter" },
         Network = {},
     }
     for name, names in pairs(engine_objects) do
@@ -752,7 +752,7 @@ local function create_entity()
     if scenario.stategraph then
         local sg_methods = recorded_methods(entity, "sg", { "GoToState" })
         sg_methods.HasStateTag = function() return false end
-        fields.sg = proxy(entity, "sg", { statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
+        fields.sg = proxy(entity, "sg", { currentstate = { name = "idle" }, statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
     end
     fields.entity = proxy(entity, "entity", {}, engine_methods)
     local inst = proxy(entity, "inst", fields, methods)
@@ -845,7 +845,7 @@ local api = {
     end,
     -- A component field the callbacks read, set without recording a write.
     setComponentField = function(inst, name, field, value)
-        proxy_values[inst.components[name]][field] = value
+        proxy_values[inst.components[name]][field] = callback_argument(inst, value) -- Named arguments, such as a `tagged:` leader.
     end,
     setOccupied = function(value)
         occupied = value
@@ -868,12 +868,12 @@ local api = {
     globalCall = function(name)
         local call = function(...) record(0, "global", "call", name, ...) end engine_callbacks[call] = name return call
     end,
-    netVariable = function()
-        local current
+    netVariable = function(current)
+        -- Integer net variables start at zero.
         return proxy(0, "net", {}, {
             set = function(_, value) current = value end,
             set_local = function(_, value) current = value end,
-            value = function() return current end,
+            value = function() return current end, push = function() record(0, "net", "call", "push") end,
         })
     end,
     worldEvent = function(_, name, data)
@@ -1112,7 +1112,7 @@ api.traceCalls = function(inst, traced, skip, classes)
                 local entry = table.remove(stack)
                 if entry.op then
                     entry.op.returns = returns
-                elseif operations[entry.count + 1] and operations[entry.count + 1].kind == "call" and #returns > 0 then
+                elseif operations[entry.count + 1] and operations[entry.count + 1].kind == "call" and (#returns > 0 or scenario.traceVoidReturns == true) then
                     operations[entry.count + 1].returns = returns
                 end
             end
@@ -1124,7 +1124,7 @@ api.traceCalls = function(inst, traced, skip, classes)
             -- The traced frame was replaced: its returns are the tail-called function's.
             stack[#stack].func = info.func
         end
-        if file == nil or skip[info.func] then
+        local outer = debug.getinfo(4, "S") if file == nil or (skip[info.func] and outer ~= nil and RUNTIME_FILES[source_file(outer) or ""]) then -- Only the replay's wrapper invokes a graph callback or node visit as such; a direct call from Lua is a function call.
             return
         end
         if RUNTIME_FILES[file] then

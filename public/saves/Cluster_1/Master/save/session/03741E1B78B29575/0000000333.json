@@ -848567,6 +848567,47 @@
           }
         }
       ],
+      "chester": [
+        {
+          "id": "dst_03741E1B78B29575_chester_id_120703",
+          "transform": {
+            "position": [
+              -912.522,
+              0.0,
+              -401.919
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "ChesterState": "NORMAL",
+            "health": {
+              "health": 450,
+              "maxhealth": 450
+            },
+            "container": {
+              "items": {}
+            }
+          }
+        }
+      ],
+      "shadow_container": [
+        {
+          "id": "dst_03741E1B78B29575_shadow_container_id_115632",
+          "transform": {
+            "position": [
+              42.0,
+              0.0,
+              54.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "container": {
+              "items": {}
+            }
+          }
+        }
+      ],
       "beefalo": [
         {
           "id": "dst_03741E1B78B29575_beefalo_id_118217",
