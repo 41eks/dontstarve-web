@@ -667,14 +667,14 @@ export class PrefabDisplay {
     if (json.facingRotation !== undefined && this.facing) {
       const direction = this.cameraDirection.set(0, 0, -1).applyQuaternion(this.facing);
       const character = json.facingMode === 4 || json.facingMode === 6;
-      const heading = THREE.MathUtils.radToDeg(Math.atan2(character ? direction.z : -direction.z, -direction.x));
+      const heading = THREE.MathUtils.radToDeg(Math.atan2(-direction.z, -direction.x));
       const facing = (
         json.facingMode === 4
           ? fourFacingFromRotation
           : json.facingMode === 6
             ? sixFacingFromRotation
             : facingFromRotation
-      )(character ? -json.facingRotation : json.facingRotation, heading);
+      )(json.facingRotation, heading);
       const source = this.resolveSource(json.source);
       const clips = source?.animations.animations.filter(
         clip => clip.name === json.clip.name && clip.bankHash === source.bank,

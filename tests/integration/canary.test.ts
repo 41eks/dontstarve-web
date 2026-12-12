@@ -141,11 +141,14 @@ it('loads a saved canary gliding in, lands it idle two-faced, and keeps its stat
     expect(sprite().clip).toMatchObject({ name: CONFIG.clips.land.name, loop: false });
     expect(sprite().queue).toEqual([expect.objectContaining({ name: CONFIG.clips.idle.name, loop: true })]);
     expect(sprite().source).toMatchObject({ bank: CONFIG.bank, buildArchive: CONFIG.build });
-    // Transform:SetTwoFaced: rotation 0 seen from heading 0 looks right; turned round it looks left.
+    // Transform:SetTwoFaced: the side it moves to on screen. From heading 0, rotation 90 moves right and 270 left.
     expect(sprite().facing).toBe(FACING.RIGHT);
-    canary.setRotation(90);
+    canary.setRotation(270);
     context.tick();
     expect(sprite().facing).toBe(FACING.LEFT);
+    canary.setRotation(90);
+    context.tick();
+    expect(sprite().facing).toBe(FACING.RIGHT);
     expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

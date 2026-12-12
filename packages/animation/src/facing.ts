@@ -73,21 +73,23 @@ export function selectsFacing(mask: number, facing: number): { matches: boolean;
 }
 
 const FOUR_FACING_BY_STEP = [FACING.DOWN, FACING.LEFT, FACING.UP, FACING.RIGHT];
+// The two-, four- and six-faced facings follow the projection the game camera draws: an inst with rotation R seen
+// from heading h moves on screen along (sin a, -cos a) with a = R + h, so a = 0 shows DOWN and a = 90 shows RIGHT.
 /** Transform:SetFourFaced: rotation + camera heading snapped to the nearest cardinal facing. */
 export function fourFacingFromRotation(rotation: number, heading: number): number {
-  const steps = Math.round((rotation + heading) / 90);
+  const steps = -Math.round((rotation + heading) / 90);
   return FOUR_FACING_BY_STEP[((steps % 4) + 4) % 4];
 }
 
 /** Transform:SetTwoFaced: the horizontal side the inst looks to on screen; a clip listing both draws LEFT mirrored. */
 export function twoFacingFromRotation(rotation: number, heading: number): number {
-  return -Math.sin(((rotation + heading) * Math.PI) / 180) < 0 ? FACING.LEFT : FACING.RIGHT;
+  return Math.sin(((rotation + heading) * Math.PI) / 180) < 0 ? FACING.LEFT : FACING.RIGHT;
 }
 
 /** Transform:SetSixFaced: horizontal sides and the up/down diagonal pairs. */
 export function sixFacingFromRotation(rotation: number, heading: number): number {
   const angle = ((rotation + heading) * Math.PI) / 180;
-  const side = -Math.sin(angle),
+  const side = Math.sin(angle),
     depth = -Math.cos(angle);
   return Math.abs(depth) < 0.5
     ? side < 0
