@@ -4,8 +4,8 @@ import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
-import { equipmentSlotAddress, inventorySlotAddress, ItemEntity } from '../../packages/inventory/src';
-import { MOON_ALTAR_CROWN_CONFIG as CONFIG } from '../../packages/prefab/src/moon_altar_pieces';
+import { equipmentSlotAddress, inventorySlotAddress } from '../../packages/inventory/src';
+import { MOON_ALTAR_CROWN_CONFIG as CONFIG, MoonAltarPiece } from '../../packages/prefab/src/moon_altar_pieces';
 import { GetSpeedMultiplier, playDrop } from '../../packages/prefab/src/player_common';
 import type { SavedTransform } from '../../packages/prefab/src/saveRecord';
 import { createBufferedAction } from '../../packages/stategraphs/src';
@@ -76,7 +76,7 @@ async function setup() {
     },
     crown(id?: string) {
       const inst = id ? world.prefabs.get(id) : world.prefabs.instances(CONFIG.prefab).next().value;
-      if (!(inst instanceof ItemEntity)) {
+      if (!(inst instanceof MoonAltarPiece)) {
         throw new Error('Expected a moon_altar_crown in the shared manager');
       }
       return inst;
@@ -136,7 +136,7 @@ it('lifts, carries and puts down the crown through SGwilson heavy lifting', asyn
     expect(clips().at(-1)).toEqual({ name: 'heavy_pickup_pst', loop: false });
     expect(overrides).toHaveBeenCalledWith(
       CONFIG.carrierSymbol.symbol,
-      CONFIG.carrierSymbol.build,
+      `${CONFIG.carrierSymbol.build}.zip`,
       CONFIG.carrierSymbol.sourceSymbol,
     );
     // Only encumbered_valid actions are offered while carrying, and there is nothing to attack.
@@ -194,14 +194,13 @@ it('keeps a spawned and a carried crown through c_save', async () => {
   const context = await setup();
   const restored = await setup();
   try {
-    // No inventory slot takes a piece that cannot go in a container, so c_give refuses it.
-    expect((await context.command(`c_give("${CONFIG.prefab}")`)).ok).toBe(false);
-    expect(context.inventory.exportSaved().inventory.items).toEqual({});
-    expect((await context.command(`c_spawn("${CONFIG.prefab}"); c_spawn("${CONFIG.prefab}")`)).ok).toBe(true);
-    const [ground, carried] = [...context.registry.exportRecords()[CONFIG.prefab]!].map(record =>
-      context.crown(record.id),
-    );
-    expect(context.inventory.Equip(carried!)).toBe(true);
+    // As the other altar pieces, a given crown waits in a pocket; equipping it from there lifts it.
+    expect((await context.command(`c_spawn("${CONFIG.prefab}"); c_give("${CONFIG.prefab}")`)).ok).toBe(true);
+    const ground = context.crown();
+    const carried = context.inventory.getEntity(inventorySlotAddress(0));
+    expect(carried?.prefab).toBe(CONFIG.prefab);
+    expect(context.inventory.IsHeavyLifting()).toBe(false);
+    expect(context.inventory.EquipFromInventory(carried!)).toBe(true);
     expect(context.inventory.IsHeavyLifting()).toBe(true);
 
     let json = '';
@@ -221,7 +220,7 @@ it('keeps a spawned and a carried crown through c_save', async () => {
     const save = deserializeSave(json, SAVE_CATALOG);
     await restored.registry.restoreAll(save.world.entities);
     loadSavedInventory(restored.inventory, save, SAVE_CATALOG.recipes);
-    const restoredGround = restored.crown(ground!.entityId);
+    const restoredGround = restored.crown(ground.entityId);
     expect(restoredGround.position.toArray()).toEqual(position.toArray());
     expect(restoredGround.components.heavyobstaclephysics?.IsObstacle()).toBe(true);
     const worn = restored.inventory.getEntity(bodySlot);

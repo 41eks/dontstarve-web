@@ -26,6 +26,8 @@ ASSETS = {
     'stalagmite_tall': ['rock_stalagmite_tall.zip'],
     # moon_fissure.lua: the fissure's bank and the moon_fissure_fx child's bank.
     'moon_fissure': ['moon_fissure.zip', 'moon_fissure_fx.zip'],
+    # moon_altar.lua MakeAltar's shared dependency and the target altar's bank and build.
+    'moon_altar': ['moon_fissure.zip', 'moon_altar.zip', 'moon_altar_link_fx.zip', 'shock_fx.zip'],
     # watertree_pillar.lua: the bank, its build and the override build all three of its prefabs add.
     'watertree_pillar': ['oceantree_pillar.zip', 'oceantree_pillar_build1.zip', 'oceantree_pillar_build2.zip'],
     # oceantree.lua: one bank and build per growth stage, and MakeEnriched's build.
@@ -70,6 +72,13 @@ ASSETS = {
     'telebase': ['staff_purple_base_ground.zip'],
     # walkingplank.lua MakeWalkingPlank("walkingplank", "boat_plank_build"): the plank bank and the boat's plank build.
     'walkingplank': ['boat_plank.zip', 'boat_plank_build.zip'],
+    # statue_marble.lua: the statue_small bank and build, and the four swap_statue builds SetStatueType picks from.
+    'statue_marble': ['statue_small.zip', *(f'statue_small_type{n}_build.zip' for n in range(1, 5))],
+    # statuemaxwell.lua: the bank, its build and invokecharliesanger's vine override build.
+    'statuemaxwell': ['statue_maxwell.zip', 'statue_maxwell_build.zip', 'statue_maxwell_vine_build.zip'],
+    # sculptures.lua makesculpture("knight", ...): "anim/sculpture_"..name..".zip" holds the knight bank and build. The
+    # rook and bishop sculptures are not ported.
+    'sculptures': ['sculpture_knight.zip'],
 }
 # skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
 SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
@@ -79,7 +88,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=Path('/data/copy/AssetArchive-Dev/data/DST/data'))
     parser.add_argument('--check', action='store_true')
-    parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker'])
+    parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
+                                                'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}
@@ -90,10 +100,18 @@ def main():
             relative = Path('anim') / archive
             # pillar.lua's makeassetlist builds each path from the name its pillar() call passes.
             templated = any(f'"anim/"..{name}..".zip"' in lua for name in ('name', 'build')) and f'"{relative.stem}"' in lua
+            # sculptures.lua: makesculpture(name, ...) declares "anim/sculpture_"..name..".zip".
+            templated = templated or (prefab == 'sculptures' and '"anim/sculpture_"..name..".zip"' in lua
+                                      and f'makesculpture("{relative.stem.removeprefix("sculpture_")}",' in lua)
             # forest.lua preloads the common water symbols used by AddDefaultRippleSymbols.
             declared_in = lua
             if prefab == 'bullkelp_plant' and archive == 'swimming_ripple.zip':
                 declared_in = (args.source / 'databundles/scripts_unpacked/scripts/prefabs/forest.lua').read_text()
+            if prefab == 'moon_altar' and archive in ('moon_altar_link_fx.zip', 'shock_fx.zip'):
+                # prefabs/fx.lua builds the animation asset path from the fx.lua entry's build.
+                fx = (args.source / 'databundles/scripts_unpacked/scripts/fx.lua').read_text()
+                templated = archive == 'moon_altar_link_fx.zip' and 'build ="moon_altar_link_fx"' in fx \
+                    or archive == 'shock_fx.zip' and 'build = "shock_fx"' in fx
             if f'"{relative.as_posix()}"' not in declared_in and not templated:
                 raise ValueError(f'{relative} is not declared by {prefab}.lua')
             data = (args.source / relative).read_bytes()

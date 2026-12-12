@@ -154,6 +154,14 @@ def main():
     # Shared constructors use arguments or select an idle pose after SetPristine.
     add('rocks', 'rocks', 'rocks', 'f1', 'inv_rocks')
     add('ice', 'ice', 'ice', 'f1', 'inv_rocks_ice')
+    # moon_altar_pieces.lua makepiece uses a common bank and one body-swap build per piece.
+    altar_pieces = read('moon_altar_pieces')
+    for piece in ('idol', 'glass', 'seed', 'crown'):
+        if not re.search(r'\bmakepiece\("' + piece + r'"[,)]', altar_pieces):
+            raise ValueError(f'missing moon_altar {piece} in moon_altar_pieces.lua')
+        add('moon_altar_' + piece, 'moon_altar_pieces', 'swap_altar_' + piece + 'piece', 'anim',
+            'moon_altar_pieces', animation_archive='moon_altar_pieces.zip')
+
     # fossil_piece.lua sets the client pose through SetFossilType. The generated schema supplies the runtime poses.
     fossil_piece = read('fossil_piece')
     fossil_bank = re.search(r'SetBank\("([^"]+)"\)', fossil_piece)[1]
@@ -270,8 +278,6 @@ def main():
     # both ground and worn swap_body images come from swap_backpack.zip.
     add('backpack', 'backpack1', 'swap_backpack', 'anim', 'backpack', animation_archive='backpack.zip')
     add('krampus_sack', 'backpack1', 'swap_krampus_sack', 'anim', 'krampus_sack', animation_archive='backpack.zip')
-    # moon_altar_pieces.lua makepiece("crown"): SetBank("moon_altar_pieces"), SetBuild("swap_altar_crownpiece"), PlayAnimation("anim").
-    add('moon_altar_crown', 'moon_altar_pieces', 'swap_altar_crownpiece', 'anim', 'moon_altar_pieces', animation_archive='moon_altar_pieces.zip')
     # containers.lua uses this animation bank for its 14-slot widget.
     assets.add('anim/ui_krampusbag_2x8.zip')
     # Inventory Bernie rests in bernie.zip; both animated ground forms share

@@ -2305,6 +2305,70 @@
         ]
       }
     },
+    "moon_altar_idol": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/moon_altar_pieces.lua",
+      "name": "天体祭坛雕像",
+      "icon": "moon_altar_idol.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "moon_altar_pieces.zip",
+      "buildArchives": [
+        "swap_altar_idolpiece.zip"
+      ],
+      "bank": "moon_altar_pieces",
+      "animation": "anim",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true
+    },
+    "moon_altar_glass": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/moon_altar_pieces.lua",
+      "name": "天体祭坛底座",
+      "icon": "moon_altar_glass.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "moon_altar_pieces.zip",
+      "buildArchives": [
+        "swap_altar_glasspiece.zip"
+      ],
+      "bank": "moon_altar_pieces",
+      "animation": "anim",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true
+    },
+    "moon_altar_seed": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/moon_altar_pieces.lua",
+      "name": "天体祭坛宝球",
+      "icon": "moon_altar_seed.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "moon_altar_pieces.zip",
+      "buildArchives": [
+        "swap_altar_seedpiece.zip"
+      ],
+      "bank": "moon_altar_pieces",
+      "animation": "anim",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true
+    },
+    "moon_altar_crown": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/moon_altar_pieces.lua",
+      "name": "未激活天体贡品",
+      "icon": "moon_altar_crown.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "moon_altar_pieces.zip",
+      "buildArchives": [
+        "swap_altar_crownpiece.zip"
+      ],
+      "bank": "moon_altar_pieces",
+      "animation": "anim",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true
+    },
     "fossil_piece": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/fossil_piece.lua",
       "name": "化石碎片",
@@ -4537,22 +4601,6 @@
         "verticalOffset": 0.1,
         "scale": 0.65
       }
-    },
-    "moon_altar_crown": {
-      "source": "databundles/scripts_unpacked/scripts/prefabs/moon_altar_pieces.lua",
-      "name": "未激活天体贡品",
-      "icon": "moon_altar_crown.tex",
-      "atlas": "images/inventoryimages2.xml",
-      "animationArchive": "moon_altar_pieces.zip",
-      "buildArchives": [
-        "swap_altar_crownpiece.zip"
-      ],
-      "bank": "moon_altar_pieces",
-      "animation": "anim",
-      "loop": false,
-      "symbolOverrides": {},
-      "skinArchives": {},
-      "sinks": true
     },
     "bernie_inactive": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/bernie_inactive.lua",

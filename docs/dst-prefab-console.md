@@ -70,6 +70,8 @@
 
 2026-11-21 补充 `moon_fissure_fx`：`prefabs/moon_fissure.lua` 的 `Prefab("moon_fissure_fx", fx_fn, assets)`，`persists = false`、标签 `DECOR`／`NOCLICK` 的发光子实体，原版可 `c_spawn("moon_fissure_fx")`。项目接入 `c_spawn`：随 `moon_fissure` 生成并 `entityParent` 挂到裂隙上，`UpdateState` 按月亮盈亏切换 `low`／`med`／`high`／`full`／`backing` 图层；不入档，没有 `c_give`。
 
+2026-12-12 补充 `moon_altar`（`prefabs/moon_altar.lua`）。`c_spawn("moon_altar")` 创建阶段 1 的世界祭坛，`c_save()` 保留 ID、位置、阶段、强制激活标记、工作量和积层。`c_give("moon_altar")` 会被拒绝。三个独立部件 `moon_altar_glass`、`moon_altar_seed`、`moon_altar_idol` 可 `c_spawn` 或 `c_give`，最大堆叠为 1，携带时装备在身体槽。玻璃嵌入裂隙，种子与雕像依次装配到祭坛。`moon_altar_link_fx_spawner` 与 `moon_altar_link_fx` 可单独 `c_spawn`，只用于世界效果且不入档。
+
 2026-11-05 补充其余石柱：`prefabs/pillar.lua` 的 `pillar_cave`、`pillar_cave_flintless`、`pillar_cave_rock`、`pillar_algae`，`atrium_pillar.lua` 的 `pillar_atrium`，`archive_pillar.lua` 的 `archive_pillar`，`vault_pillar.lua` 的 `vault_pillar`，`monkeypillar.lua` 的 `monkeypillar` 都没有 `inventoryitem`，原版可 `c_spawn`，不能放入物品栏。项目接入这些世界实体的 `c_spawn`、`c_save()` 与读档；`archive_pillar` 保留 `broken`，`vault_pillar` 保留 `capped`／`broken`，`monkeypillar` 保留 `pillar_id`。
 
 2026-11-05 补充 `pillar_ruins`：`prefabs/pillar.lua` 注册 `Prefab("pillar_ruins", makefn("pillar_ruins", true), ...)`，`makefn` 没有 `inventoryitem`，原版可 `c_spawn("pillar_ruins")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，没有组件字段；`Cluster_62` 最新洞穴快照有 36 个，导入 36 个。
@@ -594,7 +596,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `boat_item` | 可生成 | 可入栏（不可堆叠） | `prefabs/boat.lua:item_fn`：`deployable` 为 `DEPLOYMODE.CUSTOM`（`CanDeployBoatAtPointInWater`），放下后生成 `boat` 并进入 `place`；燃料 `LARGE_FUEL`、`MakeLargeBurnable`；带皮肤的船套件放出对应皮肤的船，木板换成对应的 `walkingplank_*` 皮肤 |
 | `oar` | 可生成 | 可入栏 | `prefabs/oar.lua:oar`：非循环 `idle`，海面水波随实体休眠与唤醒，耐久、湿度和皮肤可往返存档 |
 | `bedroll_straw` | 可生成 | 可入栏（叠 10） | `prefabs/bedroll.lua:bedroll_straw`：单帧 `idle`、燃料 180、小型燃烧与蔓延、作祟抛飞；从物品栏 `SLEEPIN` 进入 `SGwilson` 的 `bedroll` 状态，`onuse` 换上 `swap_bedroll_straw`，醒来按 `onwake` 用掉一卷；数量与湿度可往返存档 |
-| `moon_altar_crown` | 可生成 | 不能入栏，`c_give` 会拒绝 | `prefabs/moon_altar_pieces.lua:makepiece`：未激活天体贡品；地上是小型重物障碍（`heavyobstaclephysics`，落地 0.5 秒后成为障碍），右键 `PICKUP` 背起后进入 `SGwilson` 的 `heavylifting_start`，玩家换上 `swap_altar_crownpiece`、移速乘 0.15、只能做 `encumbered_valid` 动作，`DROP` 经 `heavylifting_drop` 放下；受击、滑倒和死亡强制放下；地上与背着的都可往返存档。`calling_moon_relics`（`moon_device`）和放上月亮祭坛的 `_socket_product` 未移植 |
+| `moon_altar_crown` | 可生成 | 可入栏，单件（与其他部件相同；装备后背起） | `prefabs/moon_altar_pieces.lua:makepiece`：未激活天体贡品；地上是小型重物障碍（`heavyobstaclephysics`，落地 0.5 秒后成为障碍），右键 `PICKUP` 背起后进入 `SGwilson` 的 `heavylifting_start`，玩家换上 `swap_altar_crownpiece`、移速乘 0.15、只能做 `encumbered_valid` 动作，`DROP` 经 `heavylifting_drop` 放下；受击、滑倒和死亡强制放下；地上与背着的都可往返存档。`calling_moon_relics`（`moon_device`）和 `moon_altar_cosmic`（`_socket_product`，月亮裂隙因此拒绝贡品）未移植 |
 | `telebase` | 可生成 | 不能入栏 | `prefabs/telebase.lua:commonfn`：只移植显示、标签、组件与存档；宝石底座 `gemsocket`、传送法杖目的地和全部回调未移植 |
 | `flower` | 可生成 | 不能入栏 | `prefabs/flower.lua:plainfn`：随机 f1–f10／1% rose，无 planted 标记；已接入调试生成及保存恢复 |
 | `evergreen`、`evergreen_short`、`evergreen_normal`、`evergreen_tall` | 可生成 | 不能入栏 | `prefabs/evergreens.lua` normal build：保存名统一为 `evergreen`，四阶段生长，`CHOP` 砍伐、`DIG` 铲树桩；`c_save()` 保留站立树的 `lunarhailbuildup`（按阶段 2／3／4 限定 `workleft`，树桩和烧毁树移除）；松果为单独库存物品 |
@@ -635,6 +637,9 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `archive_pillar` | 可生成 | 不能入栏 | `prefabs/archive_pillar.lua` |
 | `moon_fissure` | 可生成 | 不能入栏 | `prefabs/moon_fissure.lua` |
 | `moon_fissure_fx` | 可生成 | 不能入栏 | `prefabs/moon_fissure.lua` |
+| `moon_altar` | 可生成 | 不能入栏 | `prefabs/moon_altar.lua` |
+| `moon_altar_link_fx_spawner`、`moon_altar_link_fx` | 可生成 | 不能入栏 | `prefabs/moon_altar.lua`、`fx.lua` |
+| `moon_altar_glass`、`moon_altar_seed`、`moon_altar_idol` | 可生成 | 可入栏，单件 | `prefabs/moon_altar_pieces.lua` |
 | `watertree_pillar` | 可生成 | 不能入栏 | `prefabs/watertree_pillar.lua` |
 | `oceantree` | 可生成 | 不能入栏 | `prefabs/oceantree.lua` |
 | `oceantree_pillar` | 可生成 | 不能入栏 | `prefabs/oceantree_pillar.lua` |

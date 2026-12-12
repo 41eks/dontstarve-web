@@ -56,6 +56,7 @@
 | `SetFrame(n)` | `sprite.setFrame(n)`；随机帧用 `sprite.setFrameAt(fraction)` | `monkeypillar.ts` | `setFrameAt` 取 0–1 比例，未加载时也能声明 |
 | `SetDeltaTimeMultiplier` | `inst.AnimState.SetDeltaTimeMultiplier(rate)`（写入 `sprite.setPlaybackRate`） | `SGwilson.ts` | |
 | `GetCurrentAnimationLength`、`GetCurrentAnimationNumFrames` | 声明了 ANIM 资源（`DeclareAnimationAssets`）的实体用 `inst.AnimState.GetCurrentAnimationLength()`，按源 anim.bin 时长计算，可用于业务计时；其余用 `sprite.currentAnimationLength`、`sprite.numFrames` | `SGwilson.ts`；`moonbaseFx.ts`、`cactus.ts` | sprite 上的两项**未绘制时为 0**，业务计时不能依赖 |
+| Prefab 的 `IsCurrentAnimation`、`GetCurrentAnimationTime` 与 `GetCurrentAnimationLength` | `inst.AnimState.BindPlayback` 接到 `componets/src/animstate.ts` 的逻辑队列，Play／Push 同时更新时钟和显示声明 | `moon_altar.ts` | 用 schema 时长和游戏调度器计算当前 clip 的剩余时间。休眠卸载 visual 时，声音任务仍由游戏调度器结算 |
 | `inst:SetStateGraph("SGx")`、`ClearStateGraph()` | `inst.SetStateGraph(inst => createXStateGraph(inst, scheduler))`：`packages/stategraphs/src/SGx.ts` 的 `StateGraphInstance`（传入 scheduler，timeline 走游戏时间），实例实现状态图读取的方法；`animover` 由 `playOnce` 的 `complete` 推给 `sg.pushEvent`；`inst.ClearStateGraph()` | `portal.ts`、`nightmarerock.ts`、`wormhole.ts` | SG 模块的构造自己进入首个状态（代替 Lua 的 `defaultstate`）；替换或清除时旧 SG 释放；`RemoveFromScene` 暂停、`ReturnToScene` 恢复，暂停期间进入的状态从恢复时起计时；实体移除时释放 SG，`inst.sg` 仍可读。不做 Lua 的睡眠 hibernate（醒来补算时间），SG 照常由 prefab 的 update 推进；未绘制时暂停 animover 链，见 `portal.ts` |
 | 状态图中的 `AnimDone`、`IsCurrentAnimation`、`animover`、`animqueueover` 与 `PushAnimation` | 在 `componets/src/animstate.ts` 的 `AnimState` 上声明逻辑播放和队列，用生成的 clip 时长（`new Map(Object.entries(CONFIG.clipSeconds))`）按游戏时间发事件，`AnimDone()`／`IsCurrentAnimation(name)` 读同一个队列；Lua 的事件回调检查 `AnimDone()` 时保留该判断；同时将 Play／Push 声明给 `inst.AnimState`，由 sprite 执行同样的播放队列 | `SGstagehand.ts`、`SGrabbit.ts`（`rabbit.ts`） | 绘制驻留可以结算到末帧，熄灭、掉落和状态图时间线仍按各自的 scheduler 推进 |
 | `ListenForEvent("animover", fn)` | `playOnce` 的 `complete` | `monkeypillar.ts` | 未绘制时结算，见上；需要等重新绘制时跟 `sprite.art` |
@@ -77,6 +78,8 @@
 | `SetMultColour` | `sprite.setColour(rgba)` | `walls.ts` | |
 | 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |
 | `repairable.testvalidrepairfn` / `onrepaired` | `Repairable` 的同名字段 | `walls.ts` | 组件在建立时读取 `health` 与 `workable`，加在两者之后 |
+| `repairable.checkmaterialfn`、重物 `SCENE.repairable` 与 `ACTIONS.REPAIR` | `Repairable.checkmaterialfn` 在材质匹配后校验部件，成功消耗后把部件交给 `onrepaired`。右键取身体槽的重物，沿用 `SGwilson` 的 `dolongaction` | `moon_altar.ts`、`moon_fissure.ts` | 校验回调保留 `WRONGPIECE` 原因，现有动作提交接口返回布尔值。骑乘与 forgerepairable 分支未移植 |
+| `moonaltarlinktarget:TryEstablishLink` | `MoonAltarLinkTarget` 查询世界实体，独立维护 link 并先写 link 再调用回调 | `moon_altar.ts` | 同品种与距离由组件判断。三角形验证与建链使用注入的世界服务 |
 | `AddDefaultRippleSymbols(inst, true, false)` | `inst.sprite.setSymbolOverride` 读取 schema 中的符号、build archive 和源符号 | `bullkelp_plant.ts` | `forest.lua` 预载的 `swimming_ripple.zip` 声明在父株的 `assets.buildArchives` |
 | `SetLightOverride` | `sprite.setLightOverride(value)` | `deployPlacer.ts` | |
 | `SetSymbolBloom` | `AnimState.SetSymbolBloom(symbol)` | `alterguardian_hat_equipped.ts` | 局部光晕近似 |

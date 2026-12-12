@@ -10,6 +10,7 @@ import type { FarmTillerMap } from '../../componets/src/farmtiller';
 /** Discrete requests emitted by prefabs; the running scene owns the handlers. */
 export interface WorldEvents {
   atriumpowered: boolean;
+  calling_moon_relics: { caller: { RegisterDevice(device: import('./prefabInstance').PrefabInstance): void } };
   spawnAsh: THREE.Vector3;
   resetruins: undefined;
   ms_sendlightningstrike: THREE.Vector3;

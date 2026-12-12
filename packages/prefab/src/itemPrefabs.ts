@@ -1,7 +1,6 @@
 import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS, birdPrefabs } from './birds';
 import { BEDROLL_STRAW_ID, bedrollStrawPrefab } from './bedroll';
-import { MOON_ALTAR_CROWN_ID, moonAltarCrownPrefab } from './moon_altar_pieces';
 import { MUSHROOM_ITEM_IDS } from './food';
 import { FARM_PLOW_ITEM_ID } from './farm_plow';
 import { ROCK_AVOCADO_FRUIT_ID } from './rock_avocado_bush';
@@ -15,6 +14,7 @@ import { BERNIE_ITEM_ID, bernieItemPrefabs } from './bernie';
 import { BURNABLE_ITEM_DEFINITIONS, burnableItemPrefabs } from './burnableItems';
 import { butterflyPrefabs } from './butterfly';
 import { fossilPiecePrefab, FOSSIL_PIECE_CONFIG } from './fossil_piece';
+import { moonAltarPiecePrefab, MOON_ALTAR_PIECE_IDS } from './moon_altar_pieces';
 import { firefliesPrefabs } from './fireflies';
 import {
   GROUND_ART_DEFINITIONS,
@@ -69,6 +69,7 @@ export function itemPrefabs(
       [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
       [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
     },
+    Object.fromEntries(MOON_ALTAR_PIECE_IDS.map(id => [id, moonAltarPiecePrefab(id, world)])),
     burnableItemPrefabs(world, [
       GUNPOWDER_ID,
       POOP_ID,
@@ -82,7 +83,6 @@ export function itemPrefabs(
       [WATERINGCAN_ID]: wateringcanPrefab(world),
       [OAR_ID]: oarPrefab(world),
       [BEDROLL_STRAW_ID]: bedrollStrawPrefab(world),
-      [MOON_ALTAR_CROWN_ID]: moonAltarCrownPrefab(world),
     },
     wallItemPrefabs(world),
     {
@@ -124,6 +124,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
   const groundItems = definePrefabIds(itemIds, [
     ...new Set([
       ...GROUND_ART_SPAWN_IDS.filter(id => !worldPrefabIds.has(id)),
+      ...MOON_ALTAR_PIECE_IDS,
       ROCK_AVOCADO_FRUIT_ID,
       ...TURF_ITEM_IDS,
       'backpack',
@@ -170,7 +171,6 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'marblebean',
       'moonrocknugget',
       FOSSIL_PIECE_CONFIG.prefab,
-      MOON_ALTAR_CROWN_ID,
       'moonglass',
       'hammer',
       'axe',

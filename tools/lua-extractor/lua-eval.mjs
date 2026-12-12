@@ -139,7 +139,7 @@ export class LuaEvaluator {
         return [{ kind: 'table', fields }];
       }
       case 'Identifier':
-        return env.get(node.name) ?? [UNKNOWN];
+        return env.get(node.name) ?? this.domains[node.name] ?? [UNKNOWN];
       case 'MemberExpression': {
         if (node.indexer !== '.') {
           return [UNKNOWN];

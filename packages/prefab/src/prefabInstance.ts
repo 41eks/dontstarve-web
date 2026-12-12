@@ -87,6 +87,7 @@ export interface PrefabComponents extends ActionComponents {
   pointofinterest?: import('../../componets/src/statueglommerSignatures').PointOfInterest;
   objectspawner?: import('../../componets/src/objectspawner').ObjectSpawner<object, PrefabInstance>;
   heavyobstaclephysics?: import('../../componets/src/heavyobstaclephysics').HeavyObstaclePhysics;
+  moonaltarlinktarget?: import('../../componets/src/moonaltarlinktarget').MoonAltarLinkTarget;
   submersible?: import('../../componets/src/submersible').Submersible;
   symbolswapdata?: import('../../componets/src/symbolswapdata').SymbolSwapData;
   lunarhailbuildup?: import('../../componets/src/pandoraschestSignatures').LunarHailBuildup;

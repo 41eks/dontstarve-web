@@ -1,5 +1,4 @@
 import type { InventoryStore } from './inventory';
-import { pocketsRefuse } from '@dontstarve-web/inventory';
 import { isPlacedRecipeProduct } from '../packages/componets/src/recipes';
 import type { NightmareClock, NightmarePhase } from '../packages/componets/src/nightmareclock';
 
@@ -253,11 +252,6 @@ function executeGive(give: GiveCommand, inventory: InventoryStore): DebugCommand
   // consolecommands.lua c_give: inventory:GiveItem refuses a placed structure, which has no inventoryitem.
   if (isPlacedRecipeProduct(give.itemId)) {
     return { ok: false, message: `不是物品：${give.itemId}` };
-  }
-  // A heavy moon_altar piece: no inventory slot takes it. inventory.lua GiveItem would hold it as the active item;
-  // this console keeps c_give to the inventory, so spawn it instead.
-  if (pocketsRefuse(inventory.getItemSpec(give.itemId), give.itemId)) {
-    return { ok: false, message: `不能放进物品栏：${give.itemId}，请用 c_spawn` };
   }
   if (!inventory.add(give.itemId, give.count)) {
     return { ok: false, message: '物品栏空间不足' };

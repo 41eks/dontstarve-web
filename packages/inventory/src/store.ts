@@ -140,18 +140,6 @@ function heldTree(entities: readonly ItemEntity[]): Set<ItemEntity> {
   return tree;
 }
 
-/**
- * inventory.lua CanTakeItemInSlot: the item slots refuse an item that cannot go in a container (a heavy moon_altar
- * piece), which is held only in its equip slot or on the ground. This port keeps letting a backpack, the one other
- * such item, ride in a pocket, so a container item (as the store counts one when it restores a backpack) is excepted.
- */
-export function pocketsRefuse(
-  spec: Pick<InventoryItemSpec, 'canGoInContainer' | 'containerSlots'>,
-  itemId: string,
-): boolean {
-  return spec.canGoInContainer === false && spec.containerSlots === undefined && itemId !== 'backpack';
-}
-
 export class InventoryStore {
   /** inventory.lua opencontainers: the inst of each container this inventory's owner has open. */
   readonly opencontainers = new Set<ContainerInst>();
@@ -243,6 +231,9 @@ export class InventoryStore {
   }
   GetEquippedItem(kind: EquipmentKind): ItemEntity | null {
     return this.getEntity(equipmentSlotAddress(kind));
+  }
+  IsInsulated(): boolean {
+    return EQUIPMENT_KINDS.some(kind => this.GetEquippedItem(kind)?.components.equippable?.IsInsulated());
   }
   /**
    * inventory.lua IsHeavyLifting: `heavylifting`, which Equip sets from the body item's `heavy` tag and Unequip clears,
@@ -458,7 +449,7 @@ export class InventoryStore {
   ): boolean {
     const state = entity.snapshot(),
       spec = this.requireItemSpec(entity.prefab);
-    const capacity = (pocketsRefuse(spec, state.itemId) ? [] : slots).reduce((total, { slot }) => {
+    const capacity = slots.reduce((total, { slot }) => {
       const stack = slot.get();
       return (
         total +
@@ -1265,8 +1256,7 @@ export class InventoryStore {
     const changes: InventorySlotDelta[] = [];
     let remaining = count;
 
-    const slots = pocketsRefuse(spec, itemId) ? [] : this.inventorySlots();
-    for (const { address } of slots) {
+    for (const { address } of this.inventorySlots()) {
       if (remaining <= 0) {
         break;
       }
@@ -1289,7 +1279,7 @@ export class InventoryStore {
       remaining -= added;
     }
 
-    for (const { address } of slots) {
+    for (const { address } of this.inventorySlots()) {
       if (remaining <= 0) {
         break;
       }

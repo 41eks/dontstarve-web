@@ -209,6 +209,7 @@ export interface EntityPersistData {
   /** atrium_rubble.lua OnSave. */
   fossiltype?: import('./fossil_piece').FossilType;
   fossilStalker?: import('./fossil_stalker').FossilStalkerSaveState;
+  moonAltar?: import('./moon_altar').MoonAltarSaveState;
   atriumRubble?: import('./atrium_rubble').AtriumRubbleSaveState;
   /** mast.lua onsave of mast_malbatross, and its skin. */
   mastMalbatross?: import('./mast_malbatross').MastMalbatrossSaveState;

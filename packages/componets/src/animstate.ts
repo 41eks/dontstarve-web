@@ -47,6 +47,10 @@ export class AnimState {
   get length(): number {
     return this.lengths.get(this.state.value.name)!;
   }
+  /** AnimState:GetCurrentAnimationTime, in seconds on the logical playback clock. */
+  GetCurrentAnimationTime(): number {
+    return Math.max(0, this.length - (this.task.remainingSeconds ?? 0));
+  }
   PlayAnimation(name: string, loop = false): void {
     this.playback.play([{ name, loop }]);
   }

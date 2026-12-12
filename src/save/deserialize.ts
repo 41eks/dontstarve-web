@@ -392,7 +392,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     if (!spec) {
       fail(path, `unknown item ${prefab}`);
     }
-    const o = object(value, path, [...ITEM_RECORDS, ...extra]);
+    const o = object(value, path, [...ITEM_RECORDS, ...extra, ...(spec.savesSubmersible ? ['submersible'] : [])]);
     const has = (key: string, available: unknown): boolean => {
       if (o[key] === undefined) {
         return false;
@@ -403,6 +403,13 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       return true;
     };
     const data: EntityPersistData = {};
+    if (o.submersible !== undefined) {
+      const saved = object(o.submersible, `${path}.submersible`, ['force_no_repositioning']);
+      if (typeof saved.force_no_repositioning !== 'boolean') {
+        fail(`${path}.submersible.force_no_repositioning`, 'expected boolean');
+      }
+      data.submersible = { force_no_repositioning: saved.force_no_repositioning };
+    }
     if (o.stackable !== undefined) {
       const saved = object(o.stackable, `${path}.stackable`, ['stack']);
       data.stackable = { stack: integer(saved.stack, `${path}.stackable.stack`, 2, spec.maxStack) };

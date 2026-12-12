@@ -18,7 +18,6 @@ import { configureFarmPlowItemEntity } from '@dontstarve-web/prefab/farm_plow';
 import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bathbomb';
 import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
 import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
-import { MOON_ALTAR_CROWN_CONFIG } from '../packages/prefab/src/moon_altar_pieces';
 import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
 import { TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
@@ -31,6 +30,7 @@ import { TORCH_FUEL } from '@dontstarve-web/prefab/torch';
 import { LIGHT_STAFF_USES, isLightStaff } from '@dontstarve-web/prefab/staff';
 import { configureTradableEntity, hasTradableGoldValue } from '@dontstarve-web/prefab/tradable';
 import { FOSSIL_PIECE_CONFIG } from '@dontstarve-web/prefab/fossil_piece';
+import { isMoonAltarPiece } from '../packages/prefab/src/moon_altar_pieces';
 import { configureMoonrockNugget } from '../packages/prefab/src/moonrocknugget';
 import { configureHeatRockEntity, HEATROCK_FUEL, HEATROCK_ID } from '@dontstarve-web/prefab/heatrock';
 import { configureNightmareTimepieceEntity, NIGHTMARE_TIMEPIECE_ID } from '@dontstarve-web/prefab/nightmare_timepiece';
@@ -113,7 +113,7 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
               ? FOSSIL_PIECE_CONFIG.stackSize
               : itemId === BEDROLL_STRAW_CONFIG.prefab
                 ? BEDROLL_STRAW_CONFIG.stackSize
-                : itemId === OAR_ID || isRelicItem(itemId)
+                : itemId === OAR_ID || isRelicItem(itemId) || isMoonAltarPiece(itemId)
                   ? 1
                   : inventoryItemMaxStack(itemId),
           configureEntity: withTradable(
@@ -171,10 +171,7 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
             ? { equippable: 'body', canGoInContainer: false, containerSlots: BACKPACK_SLOT_COUNT }
             : {}),
           ...(itemId === ARMORSNURTLESHELL_ID ? { equippable: 'body', maxArmor: ARMORSNURTLESHELL } : {}),
-          // moon_altar_pieces.lua: no stackable, the body slot, and never in a container.
-          ...(itemId === MOON_ALTAR_CROWN_CONFIG.prefab
-            ? { equippable: MOON_ALTAR_CROWN_CONFIG.equipslot, canGoInContainer: false, maxStack: 1 }
-            : {}),
+          ...(isMoonAltarPiece(itemId) ? { equippable: 'body', canGoInContainer: false, savesSubmersible: true } : {}),
           ...(itemId === 'mole' ? { perishTime: MOLE_PERISH_TIME, creatureState: 'mole' as const } : {}),
           ...(itemId === 'lightflier'
             ? { perishTime: LIGHTFLIER_PERISH_TIME, creatureState: 'lightflier' as const }

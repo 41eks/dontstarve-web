@@ -3549,6 +3549,202 @@
       "frames": 42
     }
   ],
+  "moon_altar_link_fx.zip": [
+    {
+      "name": "fx1",
+      "bank": 792204660,
+      "frameRate": 30.0,
+      "frames": 38
+    },
+    {
+      "name": "fx2",
+      "bank": 792204660,
+      "frameRate": 30.0,
+      "frames": 38
+    },
+    {
+      "name": "fx3",
+      "bank": 792204660,
+      "frameRate": 30.0,
+      "frames": 38
+    }
+  ],
+  "shock_fx.zip": [
+    {
+      "name": "shock",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "weregoose_shock",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "werebeaver_shock",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "weremoose_shock",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_tiny_low",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_tiny_low_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_tiny",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_tiny_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_tiny_high",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_tiny_high_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_small_low",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_small_low_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_small",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_small_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_small_high",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_small_high_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_med_low",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_med_low_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_med",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_med_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_med_high",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_med_high_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_large_low",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_large_low_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_large",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_large_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "shock_large_high",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_large_high_pst",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "arc",
+      "bank": 3314663215,
+      "frameRate": 30.0,
+      "frames": 11
+    }
+  ],
   "acidsmoke.zip": [
     {
       "name": "idle_1",

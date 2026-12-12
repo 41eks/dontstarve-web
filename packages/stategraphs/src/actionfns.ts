@@ -211,11 +211,12 @@ export const ACTION_FNS = {
       return true;
     },
   },
-  // The heavy-lifting body material and the forgerepairable branch are not ported.
+  // The mounted and forgerepairable branches are not ported.
   REPAIR: {
     fn: act => {
-      const repairable = act.target?.components.repairable,
-        material = act.invobject;
+      const repairable = act.target?.components.repairable;
+      const inventory = act.doer?.components.inventory;
+      const material = inventory?.IsHeavyLifting() ? inventory.GetEquippedItem('body') : act.invobject;
       return !!repairable && !!material?.components.repairer && repairable.Repair(act.doer, material);
     },
   },

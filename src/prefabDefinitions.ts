@@ -37,7 +37,6 @@ import {
   BOAT_SKINS,
 } from '@dontstarve-web/prefab/boat';
 import { OAR_ID, OAR_MAX_USES } from '@dontstarve-web/prefab/oar';
-import { MOON_ALTAR_CROWN_ID } from '../packages/prefab/src/moon_altar_pieces';
 import {
   TRAP_STARFISH_ARCHIVES,
   TRAP_STARFISH_RESET_MAX,
@@ -63,6 +62,8 @@ import {
   nightmareLightRegistration,
 } from '@dontstarve-web/prefab/nightmarelight';
 import { moonFissureRegistration } from '@dontstarve-web/prefab/moon_fissure';
+import { moonAltarRegistration, MOON_ALTAR_CONFIG } from '@dontstarve-web/prefab/moon_altar';
+import { LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM } from '../packages/componets/src/lunarhailbuildup';
 import {
   watertreePillarRegistration,
   WATERTREE_PILLAR_ARCHIVES,
@@ -1150,25 +1151,6 @@ function inventoryItemMoisture(value: unknown, path: string): EntityPersistData[
   };
 }
 
-/** submersible.lua OnSave: `{ force_no_repositioning }`, written whenever the component is present. */
-function submersibleRecord(value: unknown, path: string): NonNullable<EntityPersistData['submersible']> {
-  const flag = object(value, path, ['force_no_repositioning']).force_no_repositioning;
-  if (typeof flag !== 'boolean') {
-    fail(`${path}.force_no_repositioning`, 'expected boolean');
-  }
-  return { force_no_repositioning: flag };
-}
-
-/** moon_altar_pieces.lua makepiece has no OnSave: an item record plus its submersible's flag. */
-const moonAltarPiece: PrefabComponentParser = (value, path, context) => {
-  const record = context.item(value, path, context.prefab, ['submersible']);
-  const { submersible } = value as { submersible?: unknown };
-  return {
-    ...record,
-    ...(submersible === undefined ? {} : { submersible: submersibleRecord(submersible, `${path}.submersible`) }),
-  };
-};
-
 /** oar.lua supplies its defaults. Its inventoryitemmoisture and finiteuses components save state. */
 const oarUses = componentParser({ keys: ['finiteuses'], finiteUses: OAR_MAX_USES });
 const oar: PrefabComponentParser = (value, path, context) => {
@@ -1235,6 +1217,43 @@ const parseStagehandComponents: PrefabComponentParser = (value, path) => {
       ...(buildupcurrent === undefined ? {} : { buildupcurrent: number(buildupcurrent, `${p}.buildupcurrent`, 0, 1) }),
     },
   };
+};
+
+const moonAltarHail = componentParser({
+  keys: ['lunarhailbuildup'],
+  lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM,
+});
+
+const moonAltar: PrefabComponentParser = (value, path, context) => {
+  const {
+    moonAltar: saved,
+    lunarhailbuildup,
+    workable,
+  } = object(value, path, ['moonAltar', 'lunarhailbuildup', 'workable']);
+  const components = moonAltarHail(lunarhailbuildup === undefined ? {} : { lunarhailbuildup }, path, context);
+  const { maxWork } = MOON_ALTAR_CONFIG.workable;
+  if (workable !== undefined) {
+    const p = `${path}.workable`;
+    const work = object(workable, p, ['maxwork', 'workleft']);
+    components.workable = {
+      maxwork: number(work.maxwork, `${p}.maxwork`, maxWork, maxWork),
+      workleft: number(work.workleft, `${p}.workleft`, 0, maxWork),
+    };
+  }
+  if (saved !== undefined) {
+    const p = `${path}.moonAltar`;
+    const { stage, force_on } = object(saved, p, ['stage', 'force_on']);
+    if (force_on !== undefined && typeof force_on !== 'boolean') {
+      fail(`${p}.force_on`, 'expected boolean');
+    }
+    components.moonAltar = {
+      ...(stage === undefined
+        ? {}
+        : { stage: integer(stage, `${p}.stage`, MOON_ALTAR_CONFIG.initialStage, MOON_ALTAR_CONFIG.stages.length) }),
+      ...(force_on === undefined ? {} : { force_on }),
+    };
+  }
+  return components;
 };
 
 const parseLivingTreeComponents: PrefabComponentParser = (value, path) => {
@@ -1544,7 +1563,11 @@ const WORLD_PREFAB_DEFINITIONS = {
         components.chesspiece = { materialid: CHESSPIECE_MARBLE_MATERIAL_ID };
       }
       if (data.submersible !== undefined) {
-        components.submersible = submersibleRecord(data.submersible, `${path}.submersible`);
+        const flag = object(data.submersible, `${path}.submersible`, ['force_no_repositioning']).force_no_repositioning;
+        if (typeof flag !== 'boolean') {
+          fail(`${path}.submersible.force_no_repositioning`, 'expected boolean');
+        }
+        components.submersible = { force_no_repositioning: flag };
       }
       return components;
     },
@@ -1660,6 +1683,10 @@ const WORLD_PREFAB_DEFINITIONS = {
   moonFissures: describePrefabs(moonFissureRegistration.families.moonFissures, empty, [
     'moon_fissure.zip',
     'moon_fissure_fx.zip',
+  ]),
+  moonAltars: describePrefabs(moonAltarRegistration.families.moonAltars, moonAltar, [
+    ...MOON_ALTAR_CONFIG.archives,
+    'snow.zip',
   ]),
   watertreePillars: describePrefabs(
     watertreePillarRegistration.families.watertreePillars,
@@ -2018,7 +2045,6 @@ export const PREFAB_DEFINITIONS = {
     ITEM_PREFAB_REGISTRATION.families.groundItems,
     perPrefab(ITEM_PREFAB_IDS, itemRecord(), {
       [OAR_ID]: oar,
-      [MOON_ALTAR_CROWN_ID]: moonAltarPiece,
       [TORCH_ID]: itemRecord(['torch']),
       [LANTERN_ID]: itemRecord(['machine']),
       [PHONOGRAPH_ID]: itemRecord(['phonograph']),
