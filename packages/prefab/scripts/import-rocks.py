@@ -81,6 +81,8 @@ ASSETS = {
     'sculptures': ['sculpture_knight.zip'],
     # grassgekko.lua: one archive holds the grassgecko bank and build; grassgecko_disease.zip is a PKGREF kept for mods.
     'grassgekko': ['grassgecko.zip'],
+    # tentacle.lua: one archive holds the tentacle bank and build.
+    'tentacle': ['tentacle.zip'],
 }
 # skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
 SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
@@ -92,7 +94,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
-                                                'grassgekko'])
+                                                'grassgekko', 'tentacle'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

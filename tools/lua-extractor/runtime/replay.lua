@@ -251,7 +251,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
             end,
         })
     end
-    if replay.world then make_target, hold_target, remove_target = replay_world(env, recorder, inst, replay, read_action, emit, motion) end
+    local targets_by_id = {} if replay.world then make_target, hold_target, remove_target = replay_world(env, recorder, inst, replay, read_action, emit, motion) local raw_make_target = make_target make_target = function(config, target) targets_by_id[config.id] = target return raw_make_target(config, target) end end
     env.TheSim.FindEntities = world_query(env, replay.entities, emit, make_target)
     local coverage = {}
     local function hook(event, line)
@@ -297,7 +297,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         elseif step.drop then
             recorder.runItemCallback(inst, "SetOnDroppedFn")
             inst:PushEvent("ondropped")
-        elseif step.goToState then inst.sg:GoToState(step.goToState, step.data) elseif step.removeTarget then assert(remove_target, "Removing replay targets requires the world adapter")(step.removeTarget) else -- goToState: a state an outside caller enters, such as grass.lua morphing into emerge; removeTarget: a target leaves the world.
+        elseif step.goToState then inst.sg:GoToState(step.goToState, step.data) elseif step.target ~= nil then inst.components.combat:SetTarget(step.target and assert(targets_by_id[step.target], "Unknown replay target " .. step.target) or nil) elseif step.removeTarget then assert(remove_target, "Removing replay targets requires the world adapter")(step.removeTarget) else -- goToState: a state an outside caller enters, such as grass.lua morphing into emerge; target: the combat target by replay entity id (false clears it); removeTarget: a target leaves the world.
             error("Unknown replay step")
         end
     end

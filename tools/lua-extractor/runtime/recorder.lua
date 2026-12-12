@@ -113,7 +113,7 @@ local component_methods = {
     savedrotation = {},
     health = { "SetMaxHealth", "SetInvincible", "Kill", "StartRegen", "SetPercent", "SetCurrentHealth", "SetAbsorptionAmountFromPlayer" },
     playerprox = { "SetDist", "SetOnPlayerNear", "SetOnPlayerFar", "SetPlayerAliveMode" },
-    combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget", "SetHurtSound" },
+    combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget", "SetHurtSound", "SetRange", "SetAttackPeriod", "StartAttack", "TryAttack", "DoAttack" },
     teleporter = { "SetEnabled" },
     pickable = { "SetUp", "Pick", "Pause", "Resume", "WatchWorldState", "StopWatchingWorldState" },
     witherable = {},
@@ -171,7 +171,7 @@ local component_methods = {
     rideable = { "SetRequiredObedience", "SetCustomRiderTest", "SetSaddleable", "SetShouldSave", "Buck" },
     hunger = { "SetMax", "SetRate", "SetPercent", "SetOverrideStarveFn", "Pause" },
     domesticatable = { "SetDomesticationTrigger", "SetMinObedience", "DeltaDomestication", "DeltaObedience", "DeltaTendency", "TryBecomeDomesticated", "PauseDomesticationDecay" },
-    freezable = { "SetShatterFXLevel", "SetResistance", "AddShatterFX" },
+    freezable = { "SetShatterFXLevel", "SetResistance", "AddShatterFX" }, acidinfusible = { "SetFXLevel", "SetMultipliers" },
     saltlicker = { "SetUp" },
     herdmember = { "Enable", "SetHerdPrefab" },
     uniqueid = {},
@@ -432,7 +432,7 @@ local function create_entity()
             end
         elseif name == "boatring" then
             component_calls.GetRadius = function() return ring_radius[entity] end
-        elseif name == "health" then
+        elseif name == "combat" then local component_target = target local state = { inst = self, target = nil, defaultdamage = 0, attackperiod = 2, attackrange = 0 } local function argument(target) if target == nil then return nil end return target.replayId or target end component_calls.SetTarget = function(_, target) record(entity, component_target, "call", "SetTarget", argument(target)) state.target = target if target ~= nil then self:PushEvent("newcombattarget", { target = target }) end end component_calls.SetDefaultDamage = function(_, value) record(entity, component_target, "call", "SetDefaultDamage", value) state.defaultdamage = value end component_calls.SetRange = function(_, range, hit) record(entity, component_target, "call", "SetRange", range, hit) state.attackrange = range end component_calls.SetAttackPeriod = function(_, period) record(entity, component_target, "call", "SetAttackPeriod", period) state.attackperiod = period end component_calls.StartAttack = function() record(entity, component_target, "call", "StartAttack") end component_calls.TryAttack = function(_, target) target = target or state.target record(entity, component_target, "call", "TryAttack", argument(target)) if self.sg ~= nil and self.sg:HasStateTag("attack") then return true end if target ~= nil then self:PushEvent("doattack", { target = target }) return true end return false end component_calls.DoAttack = function(_, target) target = target or state.target record(entity, component_target, "call", "DoAttack", argument(target)) end components[name] = proxy(entity, target, state, component_calls) elseif name == "health" then
             -- components/health.lua: the queries follow the recorded health; no callback runs by itself.
             local current, maximum = 100, 100
             component_calls.SetMaxHealth = function(_, value)
@@ -729,7 +729,7 @@ local function create_entity()
                 methods.GetCurrentAnimationLength = function() return scenario.animationLength end
                 methods.GetCurrentAnimationTime = function() return scenario.currentAnimationTime or 0 end
                 methods.GetBuild = function() return scenario.currentBuild end
-            elseif name == "Physics" then
+            elseif name == "SoundEmitter" then local named = {} methods.PlaySound = function(_, ...) local arguments = table.pack(...) record(entity, name, "call", "PlaySound", table.unpack(arguments, 1, arguments.n)) if arguments[2] ~= nil then named[arguments[2]] = arguments[1] end end methods.PlaySoundWithParams = function(_, ...) record(entity, name, "call", "PlaySoundWithParams", ...) end methods.KillSound = function(_, sound_name) record(entity, name, "call", "KillSound", sound_name) named[sound_name] = nil end methods.PlayingSound = function(_, sound_name) return named[sound_name] ~= nil end methods.SetParameter = function(_, sound_name, parameter, value) record(entity, name, "call", "SetParameter", sound_name, parameter, value) end methods.KillAllSounds = function() record(entity, name, "call", "KillAllSounds") named = {} end elseif name == "Physics" then
                 -- Obstacle profiles set mass to zero before their callbacks query it.
                 local mass
                 methods.SetMass = function(_, value)
@@ -742,7 +742,7 @@ local function create_entity()
                     active = value
                 end
                 methods.IsActive = function() return active end
-                methods.GetMass = function() return assert(mass, "no recorded mass") end; local radius methods.SetCapsule = function(_, value, height) record(entity, name, "call", "SetCapsule", value, height) radius = value end; methods.GetRadius = function() return radius end
+                methods.GetMass = function() return mass or 0 end; local radius methods.SetCapsule = function(_, value, height) record(entity, name, "call", "SetCapsule", value, height) radius = value end; methods.GetRadius = function() return radius end
             end
             local object = proxy(entity, name, {}, methods)
             fields[name] = object

@@ -964,6 +964,54 @@ Only the three pickable callbacks are left unexecuted: `onpickedfn` (pickup soun
 listeners, `MakeNoGrowInWinter`'s winter watch, the burn/ignite/extinguish/burnt callbacks and the `SoundEmitter` are
 recorded but, like the existing TS port's note, remain unimplemented behaviour for the TS port to fill.
 
+## Tentacle
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab tentacle
+pnpm extract:lua --prefab tentacle
+pnpm extract:lua --prefab tentacle --declarations
+pnpm extract:lua --prefab tentacle --replay
+pnpm extract:lua --prefab tentacle --unexecuted
+pnpm extract:lua --prefab tentacle --scaffold fn
+pnpm extract:lua --prefab tentacle --scaffold "stategraphs/SGtentacle.lua#attack.onenter"
+pnpm extract:lua --prefab tentacle --scaffold "stategraphs/SGtentacle.lua#@151:33"
+pnpm extract:lua --prefab tentacle --check
+```
+
+`prefabs/tentacle.lua` registers one world prefab, `tentacle`, with no brain: it fights through `combat`'s retarget
+function. Its `fn` sets `SGtentacle`, so the profile records the client and two MasterSim seeds, and three MasterSim
+replays. `tentacle.zip` holds both the `tentacle` bank and its build; the one archive is mirrored by `import-rocks.py`.
+The schema supplies the archive, bank, build, looping `idle` clip, the 20-clip bank table, the six constructor tags,
+the 0.25 / 2 cylinder, the stategraph name, health 500, combat range 4 / damage 34 / attack period 2 with the retarget
+preset (2 ± 0.5), the sanity aura (-`SANITYAURA_MED`), the large freezable preset (shatter FX level 4, resistance 3),
+`acidinfusible` (FX level 1, `ACID_INFUSION_MULT.BERSERKER`), and the shared `tentacle` loot table with the
+`lootdropper` chance table.
+
+Shared recorder additions for this profile:
+
+- `combat` keeps its target, damage, range and period, and `SetTarget` pushes `newcombattarget`; `TryAttack` answers
+  the attack-state tag or a present target, and `DoAttack`/`StartAttack` are recorded. A replay entity argument is
+  recorded as its replay ID.
+- `acidinfusible` (`SetFXLevel`, `SetMultipliers`).
+- `SoundEmitter` keeps its named sounds so `PlayingSound` answers what was played and killed; `SetParameter` and
+  `KillAllSounds` are recorded.
+- `Physics:GetMass` answers 0 before a mass was set.
+- The `target` replay step sets the combat target by replay entity ID (`false` clears it):
+
+| Scenario | Inputs and observed Lua results |
+| --- | --- |
+| `client`, `master`, `master-seed-43` | Seeds 42, 42 and 43. The client returns at `SetPristine`. Master adds health, combat, freezable, sanityaura, inspectable, lootdropper, acidinfusible and `SGtentacle`. The two seeds draw different retarget periods, each checked against 2 ± 0.5. |
+| `replay-idle` | 305 ticks: `idle` times out into `rumble` (`ground_pre` → looping `ground_loop`, rumble sound started); 305 more: its timeout pushes `ground_pst` and returns to `idle`. |
+| `replay-attack` | A `_combat` `_health` `character` target enters `taunt` (`breach_pre` → looping `breach_loop`); after .75 s `TryAttack` enters `attack_pre`, whose frame-20 timeline plays the emerge voice; `animover` enters `attack` (`atk_loop` → `atk_idle`) and the timeline fires both `DoAttack` hits, then `RemoveStateTag("attack")`; `animqueueover` attacks again while the target stays; clearing the target and `animqueueover` enters `attack_post` (`atk_pst`), whose `animover` kills the sounds and returns to `idle`. |
+| `replay-taunt-cancel` | The target is cleared in `taunt`: its onupdate plays `breach_pst` and returns to `idle`. |
+| `replay-hit-death` | `attacked` enters `hit`, whose `animover` enters `attack`; `death` enters `death` (death voice, `death` clip, dead colliders cleared, loot dropped); the frame-20 timeline plays the splat; the death `animover` runs the corpse handler, which finds `is_corpsing` false and stays in `death`. |
+
+`--unexecuted` lists three prefab functions: `retargetfn`, `shouldKeepTarget` and `OnAttacked`. The retarget function
+and keep-target function are only called by `combat`'s own update, which the replay does not run, and no replay attacks
+the tentacle. The SG unexecuted list after the replays holds the electrocute branch of the `attacked` handler and
+`onanimover` (the electrocute recovery callback); the frozen/thaw, electrocute and corpse states were not entered. The
+corpse state's `start_anim` clip is a `dynamicClips` entry; `clipsNotInBank` is `{}`.
+
 ## Grass gekko
 
 ```sh
