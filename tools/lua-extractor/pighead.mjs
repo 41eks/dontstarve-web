@@ -198,7 +198,10 @@ async function main() {
   if ((values.declarations || values.replay) && !values.prefab) {
     throw new Error(`Pass --prefab <prefab id> with ${values.replay ? '--replay' : '--declarations'}`);
   }
-  const sourceScaffold = scaffold ? parseSourceScaffold(values.scaffold) : undefined;
+  const replaySources = Object.hasOwn(PROFILES, values.prefab ?? '')
+    ? PROFILES[values.prefab].profile.scenarios.flatMap(scenario => scenario.replay?.sources ?? [])
+    : [];
+  const sourceScaffold = scaffold ? parseSourceScaffold(values.scaffold, replaySources) : undefined;
   if (sourceScaffold) {
     const { file, selector } = sourceScaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
@@ -284,6 +287,7 @@ async function extract(prefab, scaffold) {
     clipDomains: profile.clipDomains,
     replayAnimationSeconds: profile.replayAnimationSeconds?.(),
     brainConstants: profile.brainConstants,
+    prefabConstants: profile.prefabConstants,
     includeCallbackSource: values['callback-source'],
   });
   const json = JSON.stringify(snapshot, null, 2) + '\n';

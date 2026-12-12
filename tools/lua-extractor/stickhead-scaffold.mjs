@@ -81,14 +81,19 @@ export function emitStickHeadScaffold(
 const SOURCE_SCAFFOLD_FILE =
   /^(?:(?:stategraphs|brains|behaviours|components)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree)\.lua$/;
 
-/** Splits `--scaffold <file>#<name or @line:column>`; undefined when the value names no source file selector. */
-export function parseSourceScaffold(value) {
+/**
+ * Splits `--scaffold <file>#<name or @line:column>`; undefined when the value names no source file selector. `sources`
+ * are further modules a prefab's replays trace (`replay.sources`), such as ocean_util.lua.
+ */
+export function parseSourceScaffold(value, sources = []) {
   if (!value.includes('#')) {
     return undefined;
   }
   const [file, selector, ...extra] = value.split('#');
-  if (!SOURCE_SCAFFOLD_FILE.test(file) || !selector || extra.length) {
-    throw new Error('Expected --scaffold <SG, brain, behaviour or component source file>.lua#<name or @line:column>');
+  if (!(SOURCE_SCAFFOLD_FILE.test(file) || sources.includes(file)) || !selector || extra.length) {
+    throw new Error(
+      'Expected --scaffold <SG, brain, behaviour, component or replay.sources file>.lua#<name or @line:column>',
+    );
   }
   return { file, selector };
 }

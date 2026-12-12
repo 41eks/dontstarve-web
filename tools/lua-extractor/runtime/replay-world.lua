@@ -1,12 +1,12 @@
 -- Engine boundaries for open ground and fixture food. AI, graph, action and eater logic use the source modules.
-return function(env, recorder, inst, replay, read_action, emit, motion)
+return function(env, recorder, inst, replay, read_action, emit, motion, replay_operations)
     env.require("simutil")
     env.STRINGS = env.STRINGS or { UI = { OPTIONS = {} } } -- componentutil.lua reads UI labels while declaring unrelated placement options.
     for _, module in ipairs(replay.requires or {}) do
         env.require(module)
     end
     env.math.atan2 = env.math.atan
-    env.IsTeleportingPermittedFromPointToPoint = function() return true end
+    env.IsTeleportingPermittedFromPointToPoint = function() return true end env.bit = env.bit or { bor = function(a, ...) for i = 1, select("#", ...) do a = a | select(i, ...) end return a end, band = function(a, b) return a & b end, bnot = function(a) return ~a end } -- The engine's LuaBitOp, as physics.lua's CollisionMaskBatcher uses it.
     env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end, IsPassableAtPoint = function() return true end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end }
     env.TheWorld.Pathfinder.IsClear = function() return true end
     if replay.random ~= nil then
@@ -36,7 +36,7 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
         RemoveEventCallback = entity.RemoveEventCallback,
         GetAngleToPoint = entity.GetAngleToPoint,
         ClearBufferedAction = entity.ClearBufferedAction,
-    })
+    }) local is_entity = entity.is_instance entity.is_instance = function(obj) return obj == inst or is_entity(obj) end if inst.Physics then recorder.extend(inst.Physics, nil, { GetCollisionMask = function() local id = recorder.entityId(inst) for _, list in ipairs({ replay_operations, recorder.operations }) do for i = #list, 1, -1 do local op = list[i] if op.entity == id and op.target == "Physics" and op.name == "SetCollisionMask" then return env.bit.bor(table.unpack(op.args)) elseif op.entity == id and op.target == "Physics" and op.name == "ClearCollisionMask" then return 0 end end end return 0 end }) end -- The replay entity stands in for an EntityScript; GetCollisionMask is the last mask the entity set, in the replay or its construction (physics.lua CollisionMaskBatcher).
     if inst.components.health then
         recorder.extend(inst.components.health, nil, { GetLunarBurnFlags = function() return 0 end })
     end
@@ -145,7 +145,7 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
     recorder.extend(inst, nil, {
         GetNearestPlayer = function() return replay.nearestPlayer and targets[replay.nearestPlayer] or nil end,
         FaceAwayFromPoint = recorder.replaySink(inst, "inst", "FaceAwayFromPoint"),
-    })
+    }) if inst.components.follower then recorder.extend(inst.components.follower, nil, { GetLeader = function() local caller = debug.getinfo(2, "Sl") emit("components.follower", "call", "GetLeader", { file = caller.source:sub(2), line = caller.currentline }) local leader = replay.leader and targets[replay.leader] return leader and leader:IsValid() and leader or nil end }) end -- follower.lua GetLeader: the replay.leader entity, which stays put; OnLeaderRemoved (follower.lua:35) clears it when it leaves.
     -- A target that leaves the world: queries skip it from then on.
     local function remove_target(id)
         local target = assert(targets[id], "Unknown replay target " .. id)
@@ -153,5 +153,5 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
         target.entity.IsValid, target.entity.IsVisible = target.IsValid, target.IsValid
         emit("target", "remove", id, { file = "replay-world.lua", line = debug.getinfo(1, "l").currentline })
     end
-    return make_target, hold_target, remove_target
+    return make_target, hold_target, remove_target, function(id, x, y, z) local target, position = assert(targets[id], "Unknown replay target " .. id), env.Vector3(x, y, z) target.GetPosition = function() return position end target.Transform = { GetWorldPosition = function() return position:Get() end } emit("target", "move", id, { file = "replay-world.lua", line = debug.getinfo(1, "l").currentline }, { x, y, z }) end -- moveTarget: a target, such as a leader, stands at a new point.
 end

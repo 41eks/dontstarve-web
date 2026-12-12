@@ -20,7 +20,7 @@ local function trace_graph(env, graph, emit)
             else
                 emit("sg", kind, name, source, detail)
             end
-            return fn(...)
+            local results = table.pack(fn(...)) return table.unpack(results, 1, results.n) -- Not a tail call: the call tracer sees this wrapper as the graph callback's caller.
         end
     end
     local function trace_events(events, state)
@@ -159,7 +159,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
     local operations = recorder.beginReplay({
         tick = function() return tick end,
         -- The native controllers reference their entity and can contain cycles.
-        untracedWrites = { sg = true, brain = true, brainfn = true, bufferedaction = true, event_listening = true, event_listeners = true },
+        untracedWrites = { pendingtasks = true, sg = true, brain = true, brainfn = true, bufferedaction = true, event_listening = true, event_listeners = true },
     })
     local constructor_mem = inst.sg and recorder.proxyValues(inst.sg).mem inst.sg = nil -- Drop the recorder's stategraph proxy; the constructor's sg.mem writes go to the graph.
     local graph = env.require("stategraphs/" .. sg_name)
@@ -174,8 +174,8 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         return native_transition(self, state, ...)
     end
     local entity = env.EntityScript
-    local motion, animation_done, current_clip, make_target, hold_target, remove_target = { moving = false, running = false }, false
-    recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end })
+    local motion, animation_done, current_clip, make_target, hold_target, remove_target, move_target = { moving = false, running = false }, false
+    recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end }) if replay.scheduler then env.unpack = env.unpack or table.unpack env.toarrayornil = function(...) if select("#", ...) > 0 then return { ... } end end env.require("scheduler") local function scheduled(method, name) return function(self, time, fn, ...) local caller = debug.getinfo(2, "Sl") emit("inst", "call", name, location(caller, caller.currentline), time, fn, ...) return method(self, time, fn, ...) end end local cancel = env.Periodic.Cancel env.Periodic.Cancel = function(task) if task.id == inst.GUID then local at = debug.getinfo(2, "Sl") emit("task", "call", "Cancel", location(at, at.currentline)) end return cancel(task) end recorder.extend(inst, nil, { DoPeriodicTask = scheduled(entity.DoPeriodicTask, "DoPeriodicTask"), DoTaskInTime = scheduled(entity.DoTaskInTime, "DoTaskInTime"), CancelAllPendingTasks = entity.CancelAllPendingTasks }) end -- replay.scheduler: the original scheduler.lua runs the entity's tasks, and the calls and each task's Cancel are recorded; toarrayornil is native, the task arguments or nil.
     recorder.extend(inst, { event_listeners = recorder.replayListeners(inst) }, {
         IsInLimbo = entity.IsInLimbo,
         IsInLight = function() return replay.inLight == true end,
@@ -251,13 +251,13 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
             end,
         })
     end
-    if replay.world then make_target, hold_target, remove_target = replay_world(env, recorder, inst, replay, read_action, emit, motion) end
+    if replay.world then make_target, hold_target, remove_target, move_target = replay_world(env, recorder, inst, replay, read_action, emit, motion, operations) end
     env.TheSim.FindEntities = world_query(env, replay.entities, emit, make_target)
-    local coverage = {}
+    local coverage, sources = {}, {} for _, path in ipairs(replay.sources or {}) do sources[path] = true end -- replay.sources: other files whose functions the graph calls directly, such as ocean_util.lua's LandFlyingCreature.
     local function hook(event, line)
         local info = debug.getinfo(3, "S") -- Level 3: the hook wrapper below calls this.
         local file = info.source:match("^@(.+)$")
-        if not file or not (file == prefab_file or file:match("^stategraphs/") or file:match("^brains/")
+        if not file or not (file == prefab_file or sources[file] or file:match("^stategraphs/") or file:match("^brains/")
             or file:match("^behaviours/") or file == "stategraph.lua" or file == "brain.lua"
             or file == "behaviourtree.lua" or file == "entityscript.lua" or file == "bufferedaction.lua" or file == "actions.lua" or file == "components/eater.lua" or file == "simutil.lua") then
             return
@@ -271,7 +271,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         end
     end
     local previous, mask, count = debug.gethook()
-    local trace_call = recorder.traceCalls(inst, function(file) return file == prefab_file or file:match("^stategraphs/") ~= nil or file:match("^brains/") ~= nil or file:match("^behaviours/") ~= nil end, traced_callbacks, { StateGraphInstance = env.StateGraphInstance, Brain = env.Brain, BehaviourNode = env.BehaviourNode, BufferedAction = env.BufferedAction }) debug.sethook(function(event, line) hook(event, line) if event ~= "line" then trace_call(event) end end, "clr") -- Function-level calls of the graph, brain, behaviour and prefab files, and the component methods they call.
+    local trace_call = recorder.traceCalls(inst, function(file) return file == prefab_file or sources[file] == true or file:match("^stategraphs/") ~= nil or file:match("^brains/") ~= nil or file:match("^behaviours/") ~= nil end, traced_callbacks, { StateGraphInstance = env.StateGraphInstance, Brain = env.Brain, BehaviourNode = env.BehaviourNode, BufferedAction = env.BufferedAction }) debug.sethook(function(event, line) hook(event, line) if event ~= "line" then trace_call(event) end end, "clr") -- Function-level calls of the graph, brain, behaviour and prefab files, and the component methods they call.
     entity.SetStateGraph(inst, sg_name) for key, value in pairs(constructor_mem and recorder.proxyValues(constructor_mem) or {}) do inst.sg.mem[key] = value end
     if brain then
         entity.SetBrain(inst, brain)
@@ -283,7 +283,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         if step.advance then
             assert(math.type(step.advance) == "integer" and step.advance > 0, "Advance requires a positive tick count")
             for _ = 1, step.advance do
-                tick = tick + 1
+                tick = tick + 1 if replay.scheduler then env.RunScheduler(env.GetTick()) end -- update.lua runs the scheduler before SGManager and BrainManager.
                 env.SGManager:Update(env.GetTick())
                 env.BrainManager:Update(env.GetTick())
             end
@@ -297,7 +297,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         elseif step.drop then
             recorder.runItemCallback(inst, "SetOnDroppedFn")
             inst:PushEvent("ondropped")
-        elseif step.goToState then inst.sg:GoToState(step.goToState, step.data) elseif step.removeTarget then assert(remove_target, "Removing replay targets requires the world adapter")(step.removeTarget) else -- goToState: a state an outside caller enters, such as grass.lua morphing into emerge; removeTarget: a target leaves the world.
+        elseif step.goToState then inst.sg:GoToState(step.goToState, step.data) elseif step.removeTarget then assert(remove_target, "Removing replay targets requires the world adapter")(step.removeTarget) elseif step.moveTarget then assert(move_target, "Moving replay targets requires the world adapter")(table.unpack(step.moveTarget)) elseif step.random then replay.random = step.random elseif step.run then recorder.runComponentCallback(inst, table.unpack(step.run)) else -- goToState: a state an outside caller enters, such as grass.lua morphing into emerge; removeTarget: a target leaves the world; moveTarget: a target stands at a new point; random: the value math.random() returns from here on; run: a component setter's callback with named arguments, as periodicspawner.lua TrySpawn calls onspawn.
             error("Unknown replay step")
         end
     end

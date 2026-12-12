@@ -151,6 +151,22 @@ node --test tools/lua-extractor/*.test.mjs
   `GetNearestPlayer` returns. `PlayFootstep` (`worldtiledefs.lua:89`) is recorded as a global call.
 - The constructor's `inst.sg.mem` writes (such as `MakeSmallBurnableCharacter`'s `burn_on_electrocute`) are copied into
   the real graph's `mem`.
+- `scheduler: true` loads the original `scheduler.lua` and gives the replay entity `EntityScript`'s `DoPeriodicTask`,
+  `DoTaskInTime` and `CancelAllPendingTasks`; each tick runs `RunScheduler` before the managers, as `update.lua` does.
+  Scheduling calls and the replay entity's `task:Cancel()` are recorded with their call sites. `toarrayornil` (an
+  engine native) is supplied.
+- `sources: ['ocean_util.lua']` adds further modules to the coverage hook and function-call trace, and to the files
+  `--scaffold <file>#<selector>` accepts for that prefab. A function a graph callback calls directly is a
+  `functionCall` even when the graph also uses it as a callback (`SGbird.lua:426`'s `FlyAwayToSky`).
+- `{ random: 0.01 }` changes the fixed `math.random()` value mid-replay. `{ run: [component, setter, ...args] }` calls
+  a callback the constructor passed to a component setter, with the same argument forms as `steps` construction
+  scenarios use. `{ moveTarget: ['flower', 3, 0, 0] }` moves a target from `entities` and records
+  `target move`.
+- `leader: 'flower'` answers `follower:GetLeader()` with that target while it is valid (after `removeTarget`,
+  `follower.lua`'s `OnLeaderRemoved` would have cleared it); each `GetLeader` call is recorded with its return.
+- With `world: true` and `physics.lua` in `requires`, `bit` (LuaBitOp) is supplied, `EntityScript.is_instance`
+  accepts the replay entity, and `Physics:GetCollisionMask()` returns the last mask the constructor or replay set, so
+  `CollisionMaskBatcher` (`LandFlyingCreature` / `RaiseFlyingCreature`) commits the real mask.
 
 Function-level calls are recorded as `functionCall` operations: a call of a Lua function defined in the prefab file or
 under `stategraphs/`, `brains/` or `behaviours/`, and a `components/` method called from one of them. Graph callbacks
@@ -1049,3 +1065,108 @@ these groups:
 `grassgekkobrain.lua` requires `faceentity` and `leash` but builds neither node, so neither is listed. The real
 sleeper stops the brain (`components/sleeper.lua` `GoToSleep`); the replays push `gotosleep` / `onwakeup` directly, so
 the brain keeps running in `replay-sleep`.
+
+## Glommer
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab glommer --check
+python3 packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab glommer
+pnpm extract:lua --prefab glommer --declarations
+pnpm extract:lua --prefab glommer --replay
+pnpm extract:lua --prefab glommer --unexecuted
+pnpm extract:lua --prefab glommer --scaffold fn
+pnpm extract:lua --prefab glommer --scaffold OnSpawnFuel
+pnpm extract:lua --prefab glommer --scaffold 'stategraphs/SGglommer.lua#idle.onenter'
+pnpm extract:lua --prefab glommer --scaffold 'stategraphs/SGglommer.lua#StartFlap'
+pnpm extract:lua --prefab glommer --scaffold 'brains/glommerbrain.lua#GlommerBrain:OnStart'
+pnpm extract:lua --prefab glommer --scaffold 'ocean_util.lua#LandFlyingCreature'
+pnpm extract:lua --prefab glommer --check
+```
+
+`prefabs/glommer.lua` registers one world prefab, `fn`, with the `glommer` bank and build (`anim/glommer.zip`,
+mirrored by `import-rocks.py`), four facings, `SGglommer` and `glommerbrain`. Its one skin, `glommer_fantasy`, comes
+from `glommer_init_fn` → `basic_init_fn`; `dynamic/glommer_fantasy.zip` is already mirrored by `import-ground-items.py`
+(shared with `glommerflower_fantasy`). The profile requires `ocean_util` (`LandFlyingCreature` / `RaiseFlyingCreature`,
+which the graph calls at load) and `components/sleeper` (`DefaultSleepTest`). The replays also load `componentutil`,
+`behaviours/doaction` (77 brains require it before `glommerbrain` in game) and `physics` (`CollisionMaskBatcher`), and
+trace `ocean_util.lua`. The sandbox's `TheWorld` answers `CanFlyingCrossBarriers()` with `cancrossbarriers_flying`
+(`forest.lua:745`, `cave.lua:540`, `world.lua:395`), and the recorder accepts `maprevealable:SetIconPrefab` and
+`follower:IsNearLeader`. `tagged:glommerflower` is a callback argument whose `HasTag` answers from the listed tags.
+
+Construction scenarios:
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client` (42) | Client | Pristine boundary after the tags; `floater` and `maprevealable` stop at the client branch. |
+| `master` (42, `skins`) | Leader `tagged:glommerflower`, `startfollowing`, `stopfollowing`; leader `tagged:player`, `startfollowing`; `OnSave`; `OnLoad({ ShouldLeaveWorld: true })`, `OnLoad()`, `OnSave`; `OnSpawnFuel(self, glommerfuel)`; `OnEntitySleep` | `OnStartFollowing` reads the leader's `HasTag("glommerflower")`: the flower adds `companion`, `OnStopFollowing` removes it, the player adds nothing. `OnSave` writes `{}` then `{ ShouldLeaveWorld: true }`; `OnSpawnFuel` calls `sg:GoToState("goo", fuel)`; `OnEntitySleep` with `ShouldLeaveWorld` calls `inst:Remove()`. |
+| `master-seed` (43) | `OnLoad({ ShouldLeaveWorld: false })`, `OnSave`, `OnEntitySleep` | Second `GetRandomWithVariance(6, 2)` test period; `OnSave` writes `{ ShouldLeaveWorld: false }`; `OnEntitySleep` keeps it. |
+| `master-night-near` (44) | Night, `IsNearLeader` true | `ShouldSleep` true; `ShouldWakeUp` false; `IsNearLeader(7)` and `IsNearLeader(14)`. |
+| `master-night-fullmoon` (45) | Full moon, near | `ShouldSleep` false (`TheWorld.state.isfullmoon`). |
+| `master-night-far` (46) | Night, `IsNearLeader` false | `ShouldSleep` false; `ShouldWakeUp` true. |
+| `master-day` (47) | Day, near | `ShouldSleep` false (`DefaultSleepTest`); `ShouldWakeUp` true. |
+
+Replays (MasterSim, start tick 90, `scheduler: true`, `math.random()` .5 unless stated; animation completion follows
+the bank's frame counts). Every replay runs `idle.onenter`'s `StartFlap`, whose `DoPeriodicTask(4*FRAMES)` plays
+`flap` every 4 ticks from `scheduler.lua` until `StopFlap` cancels it (`SGglommer.lua:29`).
+
+| Replay | Steps | Expected transitions (tick:state) and results |
+| --- | --- | --- |
+| `replay-wander` | 48, animover, 35, animover, 106, animqueueover, 3 | `0:idle`, `49:idle` (idle voice at frame 3: ticks 4, 52), Wander `GoToPoint` at 77 → `78:walk_start` (`walk_pre`), `84:walk` (`walk_loop` looped; `SetTimeout` 1.1667 re-enters at 120, 156), Wander stops at 183 → `184:walk_stop` (`walk_pst`), `190:idle`. |
+| `replay-bored` | random .9; 48, random .01, animover, 70, random .5, animover, 2 | `49:bored`: `LandFlyingCreature` at frames 11/33/54 (mask 17632) and `RaiseFlyingCreature` at 18/38/60 (19488), sounds at 6/12/25/34/45/55; `onexit` raises again; `119:idle`, `119:walk_start`. |
+| `replay-follow` | leader `flower` at 10; 7, animover, 15, `removeTarget`, 8, animqueueover, 2 | `GoToPoint(10, 0, 0, run=true)` → `2:walk_start`, `8:walk` (locomote each tick, `locomotor.lua:1638–1649`); `GetLeader` nil after removal → Follow stops at 24 → `25:walk_stop`, `31:idle`. |
+| `replay-face` | leader at 5; 20, `removeTarget`, 20 | Within `MAX_FOLLOW_DIST`, Follow fails and FaceEntity runs with target `flower` (`locomotor:Stop()`), no transition; after removal `GetLeader` returns nil, FaceEntity fails at 24 and Wander runs from 25. |
+| `replay-follow-arrive` | leader at 10; 7, animover, 3, `moveTarget` 3,0,0, 13, animqueueover, 20 | `2:walk_start`, `8:walk`; once the leader is at 3, Follow stops and FaceEntity `FacePoint(3, 0, 0)` at 17 → `18:walk_stop`, `24:idle`. |
+| `replay-haunt-panic` | setup: hauntable `onhaunt(self, tagged:playerghost)`; 7, animover, 30 | Haunt wakes the sleeper and sets `hauntable.panic` (3 s); PanicTrigger → `RunInDirection` → `2:walk_start`, `8:walk`. |
+| `replay-flyaway` | setup `OnLoad({ ShouldLeaveWorld: true })`; `actions: ['GOHOME']`; 151 | `WanderOff`'s `GOHOME` `actionIntent` at 1 → `1:flyaway` (`walk_pre`); frame 9 (tick 11) pushes `walk_loop` looped and `SetMotorVel(0, 6.5, 0)`; frame 150 (`flyawayRemoveSeconds` 5) calls `inst:Remove()`. |
+| `replay-goo` | `run` `OnSpawnFuel` with `item:glommerfuel`; 35, animover, 2 | `0:goo` (`place`): fuel `Hide` at 0, sounds at frames 10/12, `Show` at 30 (tick 31), `36:idle`. |
+| `replay-sleep` | `gotosleep`, `onwakeup` | `1:sleep` (`sleep_pre`, `LandFlyingCreature`), `17:sleeping` (frame 0 `StopFlap`, frame 35 `StartFlap` + voice), `73:sleeping`, `78:wake` (`sleep_pst`, `RaiseFlyingCreature`; no wake timeline, see below), `97:idle`, `97:walk_start`. |
+| `replay-freeze` | `IsFrozen` true; `freeze`, `onthaw`, `unfreeze` | `1:frozen` (`StopFlap`, land), `4:thaw` (`frozen_loop_pst` looped; raise on exit, land on enter), `7:hit` (frame 0 `StartFlap`, hurt voice), `17:idle`. |
+| `replay-hit-electrocute` | `attacked`, then `electrocute`, 35 | `1:hit`, `11:idle`; `13:electrocute` (`shock_loop` looped, 0.8 s timeout), `38:electrocute_pst` (`shock_pst`), `48:idle`. |
+| `replay-death` | `death` | `1:death` (`death`), collision mask 32 (`RemovePhysicsColliders`), `DropDeathLoot`; frame 10 `LandFlyingCreature` (mask 224) then `StopFlap`; frame 18 sound. |
+| `replay-death-corpse` | `health.is_corpsing` true; `death`, 30, animover, 1 | `1:death` (`death2` from `deathanimfn`), `31:corpse` playing `corpse` looped. |
+
+`glommer.schema.ts` supplies the archive, bank, build, initial `idle_loop`, four facings, the clip table with frame
+counts, tags, physics (mass 1, radius .5, collision mask 32, 1024, 16384), shadow, minimap and `maprevealable` icon prefab,
+the floater size, the stategraph, brain module and component list, the fantasy skin archive, the loot table
+(`monstermeat` ×3, `glommerwings`, `glommerfuel` ×2), sleeper settings (`watchlight`, resistance 3, test period
+`GetRandomWithVariance(6, 2)`, `WAKE_TO_FOLLOW_DISTANCE` 14, `SLEEP_NEAR_LEADER_DISTANCE` 7), the `SANITYAURA_TINY`
+aura, walk speed 6, `allowocean` path caps, periodicspawner (`glommerfuel`, 960 + 960 s), freezable (shatter level 3,
+resistance 2, `glommer_body`), hauntable (panic, cooldown 5, `HAUNT_PANIC_TIME_SMALL`), the brain's period (.25),
+Follow distances (0/4/6) and wander distance (10), the flap period (4 frames) and the flyaway removal time (5 s).
+Glommer never calls `health:SetMaxHealth`, so its maximum health is `components/health.lua`'s constructor default.
+
+`clipsNotInBank` is `{ atk, idle }`: the combat `attack` state plays `atk` and `AddSimpleActionState`'s `action` state
+plays `idle`; nothing reaches either state. `dynamicClips` are `AddCombatStates`' death expression
+(`deathanimfn` → `death2` when corpsing, else `death`) and the corpse `start_anim`.
+
+Source quirk: `SGglommer.lua:257` passes `endtimeline` to `AddSleepStates`, but `commonstates.lua:1257` reads
+`timelines.waketimeline`, so `wake` has no timeline and that `StartFlap` closure never runs; the flap restarts in
+`idle.onenter`. In `death` frame 10, `stategraph.lua:261`'s unstable `table.sort` orders `LandFlyingCreature` (line 229)
+before `StopFlap` (line 228).
+
+### Glommer coverage
+
+`prefabs/glommer.lua`: every function and branch ran. `declarations.functions` lists 134 functions: 42 in
+`SGglommer.lua`, 50 in `commonstates.lua`, 7 in `glommerbrain.lua`, 4 in `braincommon.lua`, 29 in `behaviours/`
+(`follow`, `faceentity`, `wander`, `panic`, `avoidelectricfence`) and 2 in `ocean_util.lua`; each has its `--scaffold`
+selector, signature, `referencedBy` and the replays' `functionCall` records. The `--unexecuted` SG and brain regions:
+
+| Lua regions | Disposition |
+| --- | --- |
+| `SGglommer.lua` 23 (indeterminate) | `if inst.FlapTask then return end` shares its line with the guard. Port as declared. |
+| `SGglommer.lua` 188–189 `thaw` unfreeze `else` | Glommer's graph has `hit`, so the `else` is unreachable. |
+| `SGglommer.lua` 257 `endtimeline` | Never runs (the quirk above). Keep it out of `wake`. |
+| `commonstates.lua` 349–357, 1420–1430 `onattack` / `attack.onenter` | No `doattack` sender and no `atk` clip; unreachable. |
+| `commonstates.lua` 487–518 `action` state | No ActionHandler maps to it (`GOHOME` → `flyaway`). |
+| `commonstates.lua` corpse (373–374, 2501–2610, 2878–2882) | Needs `glommercorpse` through `TryEntityToCorpse` / `corpsepersistmanager`; out of scope. `replay-death-corpse` covers `death2` → `corpse`. |
+| `commonstates.lua` hit/electrocute recovery (101–138, 143–153, 164–174, 194–208, 238–272, 299–300) | Projectile, cooldown, resist, epic, stimuli and corpse branches; port from source. |
+| `commonstates.lua` optional `fns` hooks (683–687, 711–712, 737–742, 1454–1455, 1536–1537, 1560–1561, 1578–1579, 2534–2535), `sounds` (1401–1402, 1524–1525), 1553–1558 `burn_on_electrocute`, 1249–1250 | SGglommer passes no such hooks, `inst.sounds` or burnable; `wake` is entered after `sleeper` woke. |
+| `commonstates.lua` 8–12 `ClearStatusAilments`, 32–37 `onsleep` while jumping, 398–399 run locomote | Frozen / pinnable ailments, falling reasons and running (glommer has no run state) are outside these replays. |
+| `behaviours/avoidelectricfence.lua` | `ElectricFencePanicTrigger` never fires (no fence field). |
+| `behaviours/follow.lua` distance functions, `DBString`, platforms, 94–96 `BACKOFF` start, 102–103 `wasrunning`, 115–122 target change, 139–160 | Glommer's Follow passes constants and a fixed leader; `BACKOFF` needs `min_dist` > 0 and 102–103 needs a running approach that stops. |
+| `behaviours/faceentity.lua` 35–45 | No `alert` state and no timeout. |
+| `behaviours/wander.lua` 36–37, 50–51, 64–65, `DBString`, far-from-home, `setdirectionFn`, aquatic, `ignore_walls`, `check_angle`, 186–187 | Options glommer's Wander does not pass; the follow position stays within 10. |
+
+The real `sleeper` stops the brain (`components/sleeper.lua` `GoToSleep`); `replay-sleep` pushes `gotosleep` /
+`onwakeup` directly, so the brain keeps running and `walk_start` follows `idle` at 97.
