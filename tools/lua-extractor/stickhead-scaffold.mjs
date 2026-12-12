@@ -77,7 +77,23 @@ export function emitStickHeadScaffold(
   return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, unexecuted);
 }
 
-/** A scaffold for a declared SG or brain callback identified by name or source position. */
+/** Lua sources `--scaffold <file>#<selector>` reads by name or position: stategraphs, brains, behaviours, components. */
+const SOURCE_SCAFFOLD_FILE =
+  /^(?:(?:stategraphs|brains|behaviours|components)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree)\.lua$/;
+
+/** Splits `--scaffold <file>#<name or @line:column>`; undefined when the value names no source file selector. */
+export function parseSourceScaffold(value) {
+  if (!value.includes('#')) {
+    return undefined;
+  }
+  const [file, selector, ...extra] = value.split('#');
+  if (!SOURCE_SCAFFOLD_FILE.test(file) || !selector || extra.length) {
+    throw new Error('Expected --scaffold <SG, brain, behaviour or component source file>.lua#<name or @line:column>');
+  }
+  return { file, selector };
+}
+
+/** A scaffold for an SG, brain, behaviour or component function identified by name or source position. */
 export function emitSourceScaffold(source, file, selector) {
   const parsed = parseLuaSource(source);
   const nodes = parsed.filter(node => node.type === 'FunctionDeclaration');

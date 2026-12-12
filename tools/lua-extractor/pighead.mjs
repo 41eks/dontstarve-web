@@ -8,7 +8,7 @@ import { format } from 'prettier';
 import { recordPrefab } from './record.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
-import { emitSourceScaffold, emitStickHeadScaffold } from './stickhead-scaffold.mjs';
+import { emitSourceScaffold, emitStickHeadScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
 import { emitStickHeadSignatures } from './stickhead-signatures.mjs';
 
 const { values } = parseArgs({
@@ -198,13 +198,9 @@ async function main() {
   if ((values.declarations || values.replay) && !values.prefab) {
     throw new Error(`Pass --prefab <prefab id> with ${values.replay ? '--replay' : '--declarations'}`);
   }
-  if (scaffold && values.scaffold.includes('#')) {
-    const [file, selector, ...extra] = values.scaffold.split('#');
-    const graphOrBrainSource =
-      /^(?:(?:stategraphs|brains|behaviours)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree)\.lua$/;
-    if (!graphOrBrainSource.test(file) || !selector || extra.length) {
-      throw new Error('Expected --scaffold <SG or brain source file>.lua#<name or @line:column>');
-    }
+  const sourceScaffold = scaffold ? parseSourceScaffold(values.scaffold) : undefined;
+  if (sourceScaffold) {
+    const { file, selector } = sourceScaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
     process.stdout.write(
       await format(emitSourceScaffold(source, file, selector), {

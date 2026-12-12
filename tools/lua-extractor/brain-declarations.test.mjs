@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBrainDeclarations } from './brain-declarations.mjs';
-import { emitSourceScaffold } from './stickhead-scaffold.mjs';
+import { emitSourceScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
 
 test('keeps BT child order and locates callback arguments through the brain module', () => {
   const entry = 'brains/examplebrain.lua';
@@ -55,4 +55,21 @@ local events = { TimeEvent(0, function(inst) inst:Hide() end), TimeEvent(1, func
     'Wander:Visit',
   );
   assert.match(method, /type LuaSignature = \(self: unknown\) => unknown/);
+});
+
+test('scaffolds a component method by name, and only from the Lua source folders it reads', () => {
+  assert.deepEqual(parseSourceScaffold('components/locomotor.lua#LocoMotor:OnUpdate'), {
+    file: 'components/locomotor.lua',
+    selector: 'LocoMotor:OnUpdate',
+  });
+  assert.equal(parseSourceScaffold('OnFullMoon'), undefined);
+  assert.throws(() => parseSourceScaffold('prefabs/rabbit.lua#fn'), /Expected --scaffold/);
+  assert.throws(() => parseSourceScaffold('components/locomotor.lua#'), /Expected --scaffold/);
+  const method = emitSourceScaffold(
+    'function LocoMotor:RunInDirection(direction, throttle)\n  self.throttle = throttle or 1\n  self:WalkInDirection(direction, true)\nend',
+    'components/locomotor.lua',
+    'LocoMotor:RunInDirection',
+  );
+  assert.match(method, /type LuaSignature = \(self: unknown, direction: unknown, throttle: unknown\) => void/);
+  assert.match(method, /Lua 3: self:WalkInDirection\(direction, true\)/);
 });
