@@ -109,7 +109,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 local mark = #operations
                 local inst = prefab.fn()
                 local constructed = #operations
-                recorder.initSkin(inst, skin, scenario.equip ~= nil or scenario.useSkinBuild == true)
+                recorder.initSkin(inst, skin, scenario.equip ~= nil)
                 local spawned, skin_operations = {}, {}
                 for k = mark + 1, constructed do
                     local operation = operations[k]

@@ -59,7 +59,7 @@ const profile = {
   brainConstants: ['MIN_FOLLOW_DIST', 'TARGET_FOLLOW_DIST', 'MAX_FOLLOW_DIST', 'MAX_WANDER_DIST'],
   scenarios: [
     { name: 'client', seed: 42, master: false },
-    master('master', 42, { declarations: true, skins: true, useSkinBuild: true, steps: [{ save: true }] }),
+    master('master', 42, { declarations: true, skins: true, skinNames: true, steps: [{ save: true }] }),
     master('master-seed', 43, {
       steps: [
         { run: ['sleeper', 'SetSleepTest', 'self'] },
@@ -227,20 +227,29 @@ function config(snapshot) {
     }),
   });
   const physics = client.operations.filter(op => op.target === 'Physics');
+  const art = clipCatalog({
+    plays: snapshot.clipPlays.filter(play => !lightPlays.includes(play)),
+    bankClips: bankClipsMap,
+    facings: faceCount,
+  });
+  const lightArt = clipCatalog({ plays: lightPlays, bankClips: lightBank, facings: 1 });
+  const missing = [
+    ...Object.keys(art.clipsNotInBank).filter(name => name !== 'empty'),
+    ...Object.keys(lightArt.clipsNotInBank),
+  ];
+  if (missing.length) {
+    throw new Error(`Chester playback references missing mirrored clips: ${missing.join(', ')}`);
+  }
   return {
     prefab: snapshot.prefab,
     archive: archiveName(archive),
     bank,
     facings: faceCount,
-    ...clipCatalog({
-      plays: snapshot.clipPlays.filter(play => !lightPlays.includes(play)),
-      bankClips: bankClipsMap,
-      facings: faceCount,
-    }),
+    ...art,
     light: {
       archive: 'cave_exit_lightsource.zip',
       bank: 'cavelight',
-      ...clipCatalog({ plays: lightPlays, bankClips: lightBank, facings: 1 }),
+      ...lightArt,
       clipSeconds: clipSeconds(lightBank, 'chesterlight'),
     },
     shadowBreath: {

@@ -964,6 +964,54 @@ Only the three pickable callbacks are left unexecuted: `onpickedfn` (pickup soun
 listeners, `MakeNoGrowInWinter`'s winter watch, the burn/ignite/extinguish/burnt callbacks and the `SoundEmitter` are
 recorded but, like the existing TS port's note, remain unimplemented behaviour for the TS port to fill.
 
+## Tentacle
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab tentacle
+pnpm extract:lua --prefab tentacle
+pnpm extract:lua --prefab tentacle --declarations
+pnpm extract:lua --prefab tentacle --replay
+pnpm extract:lua --prefab tentacle --unexecuted
+pnpm extract:lua --prefab tentacle --scaffold fn
+pnpm extract:lua --prefab tentacle --scaffold "stategraphs/SGtentacle.lua#attack.onenter"
+pnpm extract:lua --prefab tentacle --scaffold "stategraphs/SGtentacle.lua#@151:33"
+pnpm extract:lua --prefab tentacle --check
+```
+
+`prefabs/tentacle.lua` registers one world prefab, `tentacle`, with no brain: it fights through `combat`'s retarget
+function. Its `fn` sets `SGtentacle`, so the profile records the client and two MasterSim seeds, and three MasterSim
+replays. `tentacle.zip` holds both the `tentacle` bank and its build; the one archive is mirrored by `import-rocks.py`.
+The schema supplies the archive, bank, build, looping `idle` clip, the 20-clip bank table, the six constructor tags,
+the 0.25 / 2 cylinder, the stategraph name, health 500, combat range 4 / damage 34 / attack period 2 with the retarget
+preset (2 ± 0.5), the sanity aura (-`SANITYAURA_MED`), the large freezable preset (shatter FX level 4, resistance 3),
+`acidinfusible` (FX level 1, `ACID_INFUSION_MULT.BERSERKER`), and the shared `tentacle` loot table with the
+`lootdropper` chance table.
+
+Shared recorder additions for this profile:
+
+- `combat` keeps its target, damage, range and period, and `SetTarget` pushes `newcombattarget`; `TryAttack` answers
+  the attack-state tag or a present target, and `DoAttack`/`StartAttack` are recorded. A replay entity argument is
+  recorded as its replay ID.
+- `acidinfusible` (`SetFXLevel`, `SetMultipliers`).
+- `SoundEmitter` keeps its named sounds so `PlayingSound` answers what was played and killed; `SetParameter` and
+  `KillAllSounds` are recorded.
+- `Physics:GetMass` answers 0 before a mass was set.
+- The `target` replay step sets the combat target by replay entity ID (`false` clears it):
+
+| Scenario | Inputs and observed Lua results |
+| --- | --- |
+| `client`, `master`, `master-seed-43` | Seeds 42, 42 and 43. The client returns at `SetPristine`. Master adds health, combat, freezable, sanityaura, inspectable, lootdropper, acidinfusible and `SGtentacle`. The two seeds draw different retarget periods, each checked against 2 ± 0.5. |
+| `replay-idle` | 305 ticks: `idle` times out into `rumble` (`ground_pre` → looping `ground_loop`, rumble sound started); 305 more: its timeout pushes `ground_pst` and returns to `idle`. |
+| `replay-attack` | A `_combat` `_health` `character` target enters `taunt` (`breach_pre` → looping `breach_loop`); after .75 s `TryAttack` enters `attack_pre`, whose frame-20 timeline plays the emerge voice; `animover` enters `attack` (`atk_loop` → `atk_idle`) and the timeline fires both `DoAttack` hits, then `RemoveStateTag("attack")`; `animqueueover` attacks again while the target stays; clearing the target and `animqueueover` enters `attack_post` (`atk_pst`), whose `animover` kills the sounds and returns to `idle`. |
+| `replay-taunt-cancel` | The target is cleared in `taunt`: its onupdate plays `breach_pst` and returns to `idle`. |
+| `replay-hit-death` | `attacked` enters `hit`, whose `animover` enters `attack`; `death` enters `death` (death voice, `death` clip, dead colliders cleared, loot dropped); the frame-20 timeline plays the splat; the death `animover` runs the corpse handler, which finds `is_corpsing` false and stays in `death`. |
+
+`--unexecuted` lists three prefab functions: `retargetfn`, `shouldKeepTarget` and `OnAttacked`. The retarget function
+and keep-target function are only called by `combat`'s own update, which the replay does not run, and no replay attacks
+the tentacle. The SG unexecuted list after the replays holds the electrocute branch of the `attacked` handler and
+`onanimover` (the electrocute recovery callback); the frozen/thaw, electrocute and corpse states were not entered. The
+corpse state's `start_anim` clip is a `dynamicClips` entry; `clipsNotInBank` is `{}`.
+
 ## Grass gekko
 
 ```sh
@@ -1049,3 +1097,96 @@ these groups:
 `grassgekkobrain.lua` requires `faceentity` and `leash` but builds neither node, so neither is listed. The real
 sleeper stops the brain (`components/sleeper.lua` `GoToSleep`); the replays push `gotosleep` / `onwakeup` directly, so
 the brain keeps running in `replay-sleep`.
+
+## Bundle and bundle wrap
+
+```sh
+python3 packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab bundle
+pnpm extract:lua --prefab bundle --unexecuted
+pnpm extract:lua --prefab bundle --scaffold MakeBundle
+pnpm extract:lua --prefab bundle --scaffold fn_L322C5
+pnpm extract:lua --prefab bundle --scaffold UpdateInventoryImage
+pnpm extract:lua --prefab bundle --scaffold OnWrapped
+pnpm extract:lua --prefab bundle --scaffold OnUnwrapped
+pnpm extract:lua --prefab bundle --scaffold onburnt
+pnpm extract:lua --prefab bundle --scaffold onignite
+pnpm extract:lua --prefab bundle --scaffold onextinguish
+pnpm extract:lua --prefab bundle --check
+pnpm extract:lua --prefab bundlewrap
+pnpm extract:lua --prefab bundlewrap --unexecuted
+pnpm extract:lua --prefab bundlewrap --scaffold MakeWrap
+pnpm extract:lua --prefab bundlewrap --scaffold fn
+pnpm extract:lua --prefab bundlewrap --scaffold OnStartBundling
+pnpm extract:lua --prefab bundlewrap --check
+```
+
+`prefabs/bundle.lua` returns five containers, the bundles and their wraps. Two profiles record from it:
+
+- `bundle`: `MakeBundle("bundle", 3, nil, { "waxpaper" }, nil, bundle)` (line 678). It has three sizes, no
+  variations, `waxpaper` loot and no toss. The `bundle` setupdata (400–406) writes `SCANNABLE_RECIPENAME` in
+  `common_postinit` and peeks into `bundle_container`.
+- `bundlewrap`: `MakeWrap("bundle", "bundle_container", nil, false)` (line 679). It has no tag and `MED_FUEL`.
+
+Both share the `bundle` bank and build in `bundle.zip`, have one facing and set no stategraph or brain, so neither
+profile has `declarations` or `replay`. Wrapping and unwrapping run in the doer's components:
+`components/bundler.lua` calls `bundlemaker:OnStartBundling(doer)` and later `unwrappable:WrapItems`, and
+`unwrappable:Unwrap` (`components/unwrappable.lua:84–144`) spawns the wrapped items before it calls `onunwrappedfn`.
+The scenarios run the callbacks these components call. The skins come from `prefabskin.lua`'s `bundle_init_fn` (2166)
+and `bundlewrap_init_fn` (2149).
+
+The shared recorder adds:
+
+- the `unwrappable` and `bundlemaker` components, whose setters keep the callback for `run` steps; `Unwrap` is
+  recorded only;
+- a `doer` callback argument, an entity that records `SoundEmitter:PlaySound`;
+- `skinNames: true` on a scenario. The engine names the skin before `init_fn`, so `inst:GetSkinName()` returns the
+  skin. `UpdateInventoryImage` and `AddSkinSounds` read the name.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `bundle` `client` (42) | Client | The bank and build `bundle`, `idle_large` without a loop (also `scrapbook_anim`), the tags `bundle`, `unwrappable` and `canpeek`, `SCANNABLE_RECIPENAME = "bundlewrap"` and `scrapbook_specialinfo = "BUNDLE"`, then the pristine boundary. |
+| `bundle` `master` (42, skins) | `onwrappedfn` with 1, 3 and 4 items and a doer, then `onunwrappedfn` at (1, 0, 2) with the doer | Image `bundle_large` at construction, then `_small` / `_medium` / `_large`: each writes `suffix`, changes the image to `bundle<suffix>`, plays `idle<suffix>` once, writes `scrapbook_anim` and plays `dontstarve/common/together/packaged` on the doer. Unwrapping spawns `waxpaper`, then pushes `unwrappeditem` `{ bundle, doer }` on it. It spawns `bundle_unwrap` at the position, plays the sound and removes the bundle. `OnSave` and `OnPreLoad` are written as nil. Each of the six skins calls `SetSkin(<skin>, "bundle")`, then `ChangeImageName(<skin>)` and `ChangeImageName(<skin>_small)`. `bundle_metal` writes `skin_wrap_sound`. |
+| `bundle` `master-seed` (43) | `onwrappedfn` with 2 items | `_medium`, plus the second propagator and flashpoint draws. |
+| `bundle` `master-burn` (44) | 4-item wrap without a doer, then ignite, extinguish, ignite and burnt, then `onunwrappedfn` at (3, 0, 4) | `canbeunwrapped` is written false, true and false. `onburnt` sets `burnt` and calls `Unwrap(nil, true)`. Unwrapping spawns only `ash`, plays no sound and removes the bundle. |
+| `bundlewrap` `client` (42) | Client | `idle` without a loop, no tags, `pickupsound = "paper"`, `scrapbook_specialinfo = "BUNDLEWRAP"`. |
+| `bundlewrap` `master` (42, skins) | `onstartbundlingfn` with a doer | It sets the stack size to `STACK_SIZE_MEDITEM` (20), sinks, uses `SetBundlingPrefabs("bundle_container", "bundle")` and sets the fuel value to `MED_FUEL` (45). `OnStartBundling` takes one wrap with `stackable:Get()` and removes it. Each skin calls `SetSkin(<build>, "bundle")`, `ChangeImageName(<skin>)` and `bundlemaker:SetSkinData(<build>, nil)`. The build is `build_name_override`, and `skin_id` is nil in the recorder. `bundlewrap_metal` writes `skin_wrap_sound`. |
+| `bundlewrap` `master-seed` (43) | None | The second propagator and flashpoint draws. |
+
+Both configs check the `small` propagator preset and the prefab's own `flashpoint = 10 + math.random() * 5` (61,
+380) against their ranges, and write the presets. `bundle.schema.ts` supplies:
+
+- the archive, bank, build, initial clip and image, tags and physics;
+- the item-count sizes;
+- the wrap sound, loot, unwrap FX and burnt loot;
+- the skins and the skin wrap sound;
+- the burnable, propagator and launch-haunt settings;
+- the clip table.
+
+`bundlewrap.schema.ts` supplies the art, `pickupsound`, stack size, bundling prefabs, fuel, skins, the build each skin
+passes to `SetSkinData`, the skin wrap sound, the burn and haunt settings and the clip table. Both clip tables hold the
+five clips of the `bundle` bank: `idle`, `idle_small`, `idle_medium`, `idle_large` and `unwrap`. Each clip covers eight
+facings. `clipsNotInBank` is `{ idle_onesize }`: the static scan of `"idle"..suffix` (254) includes `_onesize`, but only
+one-size bundles build it. `dynamicClips` lists line 254, the initial `anim` (333) and the jiggle plays (124–179).
+The jiggle plays belong to `gift`.
+
+### Bundle coverage
+
+The rows cover every `--unexecuted` region of both prefabs in `prefabs/bundle.lua`.
+
+| Lua location | Disposition |
+| --- | --- |
+| 3–5 `OnStartBundling` | `bundle`: not applicable (bundlewrap's). `bundlewrap`: run. |
+| 19–65 `MakeWrap` `fn`; 32–33 `tag` | `bundle`: not applicable. `bundlewrap`: run; the bundle wrap passes no tag. |
+| 76–103 `MakeContainer` `fn` | `bundle_container` is a separate prefab. `bundler` spawns it to wrap and `unwrappable:PeekInContainer` spawns it to peek. It is outside this scope. |
+| 108–119 `onburnt`, `onignite`, `onextinguish`; 229–317 `UpdateInventoryImage`, `OnWrapped`, `OnUnwrapped`, `OnSave`, `OnPreLoad`; 322–395 `MakeBundle` `fn` | `bundlewrap`: not applicable (bundle's). |
+| 121–189 `DoJiggle`, `TryRestartJiggle`, `StopJiggle`, `UnwrapDelay`, `MakeJiggle` | Not applicable. Only `gift`'s `master_postinit` sets `inst.MakeJiggle`. `OnPreLoad` with a saved `jiggle` and `prefabs/giftsurprise.lua:11–12` (on `wrappeditem`) call it only when it exists. |
+| 199–200, 231–234, 251–252 variation branches; 305–317 `OnSave` / `OnPreLoad` | Not applicable. `bundle` has no `variations`, so it saves no fields of its own. |
+| 262–267 jiggle on large wrap | Not applicable. `inst.jiggle` is never set. |
+| 282–283 `item.Physics:Teleport`; 287–291 loot `InheritMoisture` / `OnDropped` | The `waxpaper` spawn stub has no physics and no `inventoryitem`, so the recording takes `Transform:SetPosition`. The real `waxpaper` (`prefabs/waxpaper.lua`) has inventory physics and an `inventoryitem`. Port the Lua: teleport, inherit the bundle's moisture and wetness. `bundle` passes no `tossloot`, so 289–291 do not apply. |
+| 368–369 `inventoryimage` image; 387–388 `master_postinit` | Not applicable. `bundle` passes no `inventoryimage`, and its setupdata has no `master_postinit`. |
+| 410–698 other setupdata callbacks | Not applicable (other bundle prefabs). |
+
+`skin_sound.open_ui` of `bundlewrap_metal` (`prefabs/skinprefabs.lua`) is read by `components/container.lua:642`
+through the bundling container's skin build. That container is outside this scope. `skin_id` comes from the engine's
+`SpawnPrefab` and is not recorded. `bundlewrap_clear_fn` and `bundle_clear_fn` do not run.

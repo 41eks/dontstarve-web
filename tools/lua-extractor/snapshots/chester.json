@@ -11688,7 +11688,7 @@
         },
         "declarations": true,
         "skins": true,
-        "useSkinBuild": true,
+        "skinNames": true,
         "steps": [
           {
             "save": true
@@ -23778,21 +23778,6 @@
             "tick": 11
           },
           {
-            "args": [
-              "hutchMusic"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlayingSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGchester.lua",
-              "line": 173
-            },
-            "target": "SoundEmitter",
-            "tick": 11
-          },
-          {
             "args": [],
             "entity": 1,
             "kind": "event",
@@ -26600,21 +26585,6 @@
           },
           {
             "args": [
-              "hutchMusic"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlayingSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGchester.lua",
-              "line": 276
-            },
-            "target": "SoundEmitter",
-            "tick": 34
-          },
-          {
-            "args": [
               "loop"
             ],
             "entity": 1,
@@ -26860,21 +26830,6 @@
               "line": 260
             },
             "target": "sg",
-            "tick": 41
-          },
-          {
-            "args": [
-              "hutchMusic"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlayingSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGchester.lua",
-              "line": 261
-            },
-            "target": "SoundEmitter",
             "tick": 41
           },
           {
@@ -72464,21 +72419,6 @@
             "tick": 0
           },
           {
-            "args": [
-              "hutchMusic"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlayingSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGchester.lua",
-              "line": 173
-            },
-            "target": "SoundEmitter",
-            "tick": 0
-          },
-          {
             "args": [],
             "caller": {
               "file": "stategraphs/SGchester.lua",
@@ -74535,21 +74475,6 @@
           },
           {
             "args": [
-              "hutchMusic"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlayingSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGchester.lua",
-              "line": 276
-            },
-            "target": "SoundEmitter",
-            "tick": 13
-          },
-          {
-            "args": [
               "loop"
             ],
             "entity": 1,
@@ -75405,21 +75330,6 @@
               "line": 260
             },
             "target": "sg",
-            "tick": 20
-          },
-          {
-            "args": [
-              "hutchMusic"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlayingSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGchester.lua",
-              "line": 261
-            },
-            "target": "SoundEmitter",
             "tick": 20
           },
           {
