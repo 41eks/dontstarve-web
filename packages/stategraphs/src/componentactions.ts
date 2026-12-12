@@ -121,11 +121,14 @@ export interface SceneActionDoer {
     inventory?: {
       GetNumSlots(): number;
       GetActiveItem?(): import('../../inventory/src/entity').ItemEntity | null;
+      IsHeavyLifting?(): boolean;
+      GetEquippedItem?(slot: 'body'): ItemEntity | null;
       CanAccessItem?(item: import('../../inventory/src/entity').ItemEntity): boolean;
     };
   };
 }
 export type SceneAction =
+  | 'REPAIR'
   | 'LOOKAT'
   | 'PICKUP'
   | 'PICK'
@@ -330,9 +333,9 @@ export const COMPONENT_ACTIONS: {
         }
       }
     },
-    // The heavy-lifting gate and the freshen_ branch are not ported.
-    repairer: (inst, _doer, target, actions, right) => {
-      if (!right) {
+    // The mounted and freshen_ branches are not ported.
+    repairer: (inst, doer, target, actions, right) => {
+      if (!right || doer.components?.inventory?.IsHeavyLifting?.()) {
         return;
       }
       for (const material of MATERIALS) {
@@ -426,6 +429,21 @@ export const COMPONENT_ACTIONS: {
     hauntable: (inst, _doer, actions) => {
       if (!inst.hasTag('haunted') && !inst.hasTag('catchable')) {
         actions.push('HAUNT');
+      }
+    },
+    repairable: (inst, doer, actions, right) => {
+      const inventory = doer.components?.inventory;
+      if (!right || !inventory?.IsHeavyLifting?.()) {
+        return;
+      }
+      const item = inventory.GetEquippedItem?.('body');
+      if (
+        item &&
+        ['sculpture', 'moon_altar'].some(
+          material => inst.hasTag(`repairable_${material}`) && item.hasTag(`work_${material}`),
+        )
+      ) {
+        actions.push('REPAIR');
       }
     },
     inventoryitem: (inst, doer, actions, right) => {

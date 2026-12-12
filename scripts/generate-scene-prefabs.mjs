@@ -108,6 +108,7 @@ const steps = [
   family('bernie', 'bernieRegistration', 'bernieWorld'),
   family('statueglommer', 'statueGlommerRegistration', '{ scheduler: services.worldState.scheduler }'),
   step('terrain', 'registerMoonFissures'),
+  step('terrain', 'registerMoonAltars'),
   step('terrain', 'registerWatertreePillars'),
   step('plants', 'registerOceanTrees'),
   step('terrain', 'registerOceanTreePillars'),

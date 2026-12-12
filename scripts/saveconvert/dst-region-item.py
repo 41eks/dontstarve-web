@@ -84,12 +84,17 @@ def item_components(
                         **({'wet': True} if value.get('wet') else {})}
             if moisture:
                 components['inventoryitemmoisture'] = moisture
+        elif component == 'submersible' and spec.get('savesSubmersible'):
+            if not isinstance(value, dict) or set(value) != {'force_no_repositioning'} \
+                    or type(value['force_no_repositioning']) is not bool:
+                raise ValueError(f'{path}: invalid {prefab} submersible state {value}')
+            components['submersible'] = value
         elif component == 'container' and 'containerSlots' in spec:
             slots = convert_slots(value.get('items', {}), f'{path}.container', spec['containerSlots'],
                                   entity_id, catalog, report)
             components['container'] = cast(JsonValue, slots)
-        elif prefab == 'fossil_piece':
-            raise ValueError(f'{path}: unsupported fossil_piece save field {component}')
+        elif prefab == 'fossil_piece' or spec.get('savesSubmersible'):
+            raise ValueError(f'{path}: unsupported {prefab} save field {component}')
         else:
             dropped.append(component)
     return components, dropped

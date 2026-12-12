@@ -195,7 +195,7 @@ export class Combat {
   }
 
   /** combat.lua GetAttacked: armor first, then health; fully absorbed damage is "blocked" instead of "attacked". */
-  GetAttacked(attacker: CombatActor, damage: number, weapon?: Weapon): boolean {
+  GetAttacked(attacker: CombatActor, damage: number, weapon?: Weapon, stimuli?: string): boolean {
     const health = this.inst.components.health;
     if (!health || health.IsDead()) {
       return true;
@@ -213,7 +213,7 @@ export class Combat {
     if (damage > 0) {
       health.DoDelta(-damage, false, attacker.hasTag('player') ? 'player' : undefined, false, attacker);
     }
-    this.inst.PushEvent?.('attacked', { attacker, damage, original_damage, weapon });
+    this.inst.PushEvent?.('attacked', { attacker, damage, original_damage, weapon, ...(stimuli ? { stimuli } : {}) });
     this.onhitfn?.(this.inst, attacker, damage);
     return true;
   }

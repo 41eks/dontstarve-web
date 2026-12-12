@@ -657,6 +657,13 @@ In the table, an arrow means Play followed by one or more Push calls. `loop` mea
 `PlayAnimation` starts a one-shot by default. Use the context of each omitted Push, especially the sustained
 `proximity_loop` at line 151, and preserve all explicit arguments and queue order.
 
+The TS port uses the real components and game clock to compare the assembly scenario's Play and Push calls,
+placement sounds, delayed loop, repair validation, hammer work and drops. Its genuine load post-pass covers the
+forced and orphaned scenarios, and the fissure action delivers `on_fissure_socket` to the newly spawned altar. An
+omitted Push of `proximity_loop` at line 151 loops. The omitted `idle1`, `proximity_pre` and `proximity_pst` pushes
+play once. The TS scheduler can run the delayed sound at its fractional-second deadline. Display residency can
+settle a one-shot requested before art is resident, while the logical queue and scheduled sound keep game time.
+
 | Snapshot scenario | Input and recorded result |
 | --- | --- |
 | `client` | Seed 42 and client construction. Plays `idle1` before pristine. Records the collider, tags, hidden snow, map icon, light and first 0.1 s periodic task with start time 0. The client returns at lines 594–595. |
@@ -699,6 +706,12 @@ nearby candidate selection and calls the world moonstorm manager to validate the
 (`shock_fx`, `weremoose_shock`, eight facings and positive final offset). The recorder preserves the `SpawnChild`
 request. Parenting is performed by `EntityScript:SpawnChild` / `AddChild`, and the external FX constructor and
 display lifecycle are outside these prefab callback scenarios.
+
+The TS port runs the trail-spawner task and the shock child. Its world still lacks the other two altars,
+`moon_altar_link`, the moonstorm manager and the meteor-shower service. It uses the existing inspectable status
+strings. The localized `display_name_fn` at lines 329–332 has no prefab display-name consumer in this port.
+The separately imported heavy items use the existing body-slot and static collision paths. The source's dynamic
+heavy-obstacle switching and underwater salvage remain outside the item dependency port.
 
 `MOON_ALTAR_CONFIG` supplies the recorded construction and stage data and the bank's 14 clips with frame counts
 and durations. The constructor sets no Transform face mode. All 14 bank entries carry the eight facing bits.

@@ -25,6 +25,7 @@ export class Equippable<Inst extends EquippableInst = EquippableInst> {
   /** equippable.lua walkspeedmult: the wearer's locomotor speed multiplier while equipped (nil is 1). */
   walkspeedmult?: number;
   dapperness = 0;
+  insulated = false;
   is_magic_dapperness = false;
   dapperfn?: EquippableDappernessFn<Inst>;
   isequipped = false;
@@ -65,6 +66,9 @@ export class Equippable<Inst extends EquippableInst = EquippableInst> {
   }
   IsRestricted(): boolean {
     return false;
+  }
+  IsInsulated(): boolean {
+    return this.insulated;
   }
   /** equippable.lua GetWalkSpeedMult; the owner's vigorbuff and speed modifier fn are not ported. */
   GetWalkSpeedMult(): number {

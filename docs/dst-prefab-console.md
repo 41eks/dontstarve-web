@@ -70,6 +70,8 @@
 
 2026-11-21 补充 `moon_fissure_fx`：`prefabs/moon_fissure.lua` 的 `Prefab("moon_fissure_fx", fx_fn, assets)`，`persists = false`、标签 `DECOR`／`NOCLICK` 的发光子实体，原版可 `c_spawn("moon_fissure_fx")`。项目接入 `c_spawn`：随 `moon_fissure` 生成并 `entityParent` 挂到裂隙上，`UpdateState` 按月亮盈亏切换 `low`／`med`／`high`／`full`／`backing` 图层；不入档，没有 `c_give`。
 
+2026-12-12 补充 `moon_altar`（`prefabs/moon_altar.lua`）。`c_spawn("moon_altar")` 创建阶段 1 的世界祭坛，`c_save()` 保留 ID、位置、阶段、强制激活标记、工作量和积层。`c_give("moon_altar")` 会被拒绝。三个独立部件 `moon_altar_glass`、`moon_altar_seed`、`moon_altar_idol` 可 `c_spawn` 或 `c_give`，最大堆叠为 1，携带时装备在身体槽。玻璃嵌入裂隙，种子与雕像依次装配到祭坛。`moon_altar_link_fx_spawner` 与 `moon_altar_link_fx` 可单独 `c_spawn`，只用于世界效果且不入档。
+
 2026-11-05 补充其余石柱：`prefabs/pillar.lua` 的 `pillar_cave`、`pillar_cave_flintless`、`pillar_cave_rock`、`pillar_algae`，`atrium_pillar.lua` 的 `pillar_atrium`，`archive_pillar.lua` 的 `archive_pillar`，`vault_pillar.lua` 的 `vault_pillar`，`monkeypillar.lua` 的 `monkeypillar` 都没有 `inventoryitem`，原版可 `c_spawn`，不能放入物品栏。项目接入这些世界实体的 `c_spawn`、`c_save()` 与读档；`archive_pillar` 保留 `broken`，`vault_pillar` 保留 `capped`／`broken`，`monkeypillar` 保留 `pillar_id`。
 
 2026-11-05 补充 `pillar_ruins`：`prefabs/pillar.lua` 注册 `Prefab("pillar_ruins", makefn("pillar_ruins", true), ...)`，`makefn` 没有 `inventoryitem`，原版可 `c_spawn("pillar_ruins")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，没有组件字段；`Cluster_62` 最新洞穴快照有 36 个，导入 36 个。
@@ -634,6 +636,9 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `archive_pillar` | 可生成 | 不能入栏 | `prefabs/archive_pillar.lua` |
 | `moon_fissure` | 可生成 | 不能入栏 | `prefabs/moon_fissure.lua` |
 | `moon_fissure_fx` | 可生成 | 不能入栏 | `prefabs/moon_fissure.lua` |
+| `moon_altar` | 可生成 | 不能入栏 | `prefabs/moon_altar.lua` |
+| `moon_altar_link_fx_spawner`、`moon_altar_link_fx` | 可生成 | 不能入栏 | `prefabs/moon_altar.lua`、`fx.lua` |
+| `moon_altar_glass`、`moon_altar_seed`、`moon_altar_idol` | 可生成 | 可入栏，单件 | `prefabs/moon_altar_pieces.lua` |
 | `watertree_pillar` | 可生成 | 不能入栏 | `prefabs/watertree_pillar.lua` |
 | `oceantree` | 可生成 | 不能入栏 | `prefabs/oceantree.lua` |
 | `oceantree_pillar` | 可生成 | 不能入栏 | `prefabs/oceantree_pillar.lua` |

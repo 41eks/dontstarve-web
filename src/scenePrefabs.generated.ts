@@ -79,6 +79,7 @@ import {
   registerPortals,
   registerNightmareGrowths,
   registerMoonFissures,
+  registerMoonAltars,
   registerWatertreePillars,
   registerOceanTreePillars,
   registerMastMalbatross,
@@ -210,6 +211,7 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, bernieRegistration, bernieWorld);
   registerPrefabFamily(target, statueGlommerRegistration, { scheduler: services.worldState.scheduler });
   registerMoonFissures(target, services);
+  registerMoonAltars(target, services);
   registerWatertreePillars(target, services);
   registerOceanTrees(target, services);
   registerOceanTreePillars(target, services);

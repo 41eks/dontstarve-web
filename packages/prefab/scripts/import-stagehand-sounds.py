@@ -13,6 +13,11 @@ DESTINATION = ROOT / 'public/dst/data/sound'
 SOURCE = Path('/data/copy/AssetArchive-Dev/data/DST/data/sound')
 # Each prefab's (FEV project, events) pairs.
 EVENTS_BY_PREFAB = {
+    'moon_altar': (
+        ('hookline_2', tuple(f'common/moon_alter/idol/{event}' for event in
+                            ('place1', 'place2', 'place3', 'prox_pre', 'prox_pst', 'use', 'LP'))),
+        ('moonstorm', ('common/moonstorm/spark_attack',)),
+    ),
     'fossil_stalker': (('dontstarve', ('creatures/together/fossil/repair',)),),
     'stagehand': (('dontstarve', tuple(f'creatures/together/stagehand/{event}' for event in ('hit', 'awake_pre', 'footstep'))),),
     'glasscutter': (('terraria1', ('skins/terraprisma_summon',)),),

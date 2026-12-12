@@ -33,7 +33,13 @@ export interface Worker {
   PushEvent?(name: string, data: unknown): void;
   /** Ground position of the worker, e.g. for a tree's fall direction. */
   getPosition?(): Vector3;
-  components?: { inventory?: { GiveItem?(entity: unknown, source?: { x: number; y: number; z: number }): boolean } };
+  components?: {
+    combat?: Pick<import('./combat').Combat, 'GetAttacked'>;
+    inventory?: {
+      GiveItem?(entity: unknown, source?: { x: number; y: number; z: number }): boolean;
+      IsInsulated?(): boolean;
+    };
+  };
 }
 
 const canWork = (disposed: boolean, removed: boolean, enabled: boolean, workleft: number): boolean =>

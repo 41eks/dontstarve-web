@@ -575,6 +575,10 @@
     "pillar_atrium",
     "archive_pillar",
     "moon_fissure",
+    "moon_altar",
+    "moon_altar_glass",
+    "moon_altar_seed",
+    "moon_altar_idol",
     "watertree_pillar",
     "oceantree",
     "oceantree_pillar",
@@ -1112,6 +1116,22 @@
       "imported": 22
     },
     "moon_fissure": {
+      "source": 0,
+      "imported": 0
+    },
+    "moon_altar": {
+      "source": 0,
+      "imported": 0
+    },
+    "moon_altar_glass": {
+      "source": 0,
+      "imported": 0
+    },
+    "moon_altar_seed": {
+      "source": 0,
+      "imported": 0
+    },
+    "moon_altar_idol": {
       "source": 0,
       "imported": 0
     },
