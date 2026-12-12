@@ -321,4 +321,37 @@ describe('session world temperature', () => {
     expect(next.worldtemperature.OnSave().season).toBe('spring');
     next.dispose();
   });
+
+  it('publishes the weather wetness as the wetness and iswet world states, restored from the save', () => {
+    const state = createWorldState({
+      map: testMap(),
+      elapsedSeconds: 0,
+      systems: {
+        weather: {
+          moisture: 0,
+          moisturefloor: 0,
+          moistureceil: 100,
+          preciptype: 'none',
+          peakprecipitationrate: 1,
+          wetness: 16,
+          wet: true,
+        },
+      },
+    });
+    const stops: (() => void)[] = [];
+    try {
+      const wetness = state.getWatchWorldContent(WorldContentKey.Wetness, stop => stops.push(stop));
+      const iswet = state.getWatchWorldContent(WorldContentKey.IsWet, stop => stops.push(stop));
+      expect(wetness.value).toBe(16);
+      expect(iswet.value).toBe(true);
+      // weather.lua: it dries below MOISTURE_DRY_THRESHOLD and wetchanged clears worldstate iswet.
+      state.weather.OnUpdate(100);
+      expect(wetness.value).toBeLessThan(15);
+      expect(iswet.value).toBe(false);
+      expect(state.weather.OnSave()).not.toHaveProperty('wet');
+    } finally {
+      stops.forEach(stop => stop());
+      state.dispose();
+    }
+  });
 });
