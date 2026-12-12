@@ -28,10 +28,21 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             return { name = name, fn = fn, assets = assets, dependencies = dependencies }
         end,
     }
-    local player_distance_sq = math.huge
+    local player_distance_sq, time = math.huge, 0
+    env.GetTime = function() return time end
     env.IsAnyPlayerInRangeSq = recorder.playerRangeQuery(function() return player_distance_sq end)
     env._G = env
     env.math.pow = function(base, exponent) return base ^ exponent end
+    -- DST's Lua 5.1 converts random's numeric bounds to integers by truncating toward zero.
+    local random = math.random
+    local function truncate(value)
+        return value < 0 and math.ceil(value) or math.floor(value)
+    end
+    env.math.random = function(...)
+        local bounds = table.pack(...)
+        for i = 1, bounds.n do bounds[i] = truncate(bounds[i]) end
+        return random(table.unpack(bounds, 1, bounds.n))
+    end
     local function load_source(file)
         return assert(load(read_source(file), "@" .. file, "t", env))
     end
@@ -231,6 +242,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             -- recorded (`reader` adds a viewer); `event`, a listener and its data; `save`, OnSave's recorded data.
             -- scenario.spawnStubs: recorder.spawnPrefab answers them before the prefab resolver.
             for _, step in ipairs(scenario.steps or {}) do
+                time = step.time or time
                 local step_random = math.random if step.random then math.random = function() return step.random end end if step.call then
                     local call_args = table.pack(table.unpack(step.call, 2)) for i = 1, call_args.n do call_args[i] = recorder.argument(entity, call_args[i]) end entity[step.call[1]](entity, table.unpack(call_args, 1, call_args.n))
                 elseif step.component then
@@ -240,7 +252,11 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     env.TheWorld.state[step.watch[1]] = step.watch[2]
                     recorder.runWorldWatcher(entity, step.watch[1], step.watch[2])
                 elseif step.work then
-                    recorder.runWorkCallback(entity, step.work[1], { components = step.locomotor and { locomotor = {} } or {}, GetPosition = function() return env.Vector3(1, 0, 0) end }, step.work[2], step.work[3])
+                    local worker = step.worker and recorder.argument(entity, step.worker) or {
+                        components = step.locomotor and { locomotor = {} } or {},
+                        GetPosition = function() return env.Vector3(1, 0, 0) end,
+                    }
+                    recorder.runWorkCallback(entity, step.work[1], worker, step.work[2], step.work[3])
                 elseif step.periodic then
                     recorder.runPeriodicTask(entity)
                 elseif step.task then
@@ -268,8 +284,8 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     recorder.recordReturn(entity, "components.sanityaura", "aurafn", callback, callback(entity, observer))
                 elseif step.field then
                     -- `field`: a component field's callback and its arguments.
-                    local callback, value = recorder.runComponentField(entity, table.unpack(step.field))
-                    recorder.recordReturn(entity, "components." .. step.field[1], step.field[2], callback, value)
+                    local component, callback = table.unpack(step.field)
+                    recorder.recordReturn(entity, "components." .. component, callback, recorder.runComponentField(entity, table.unpack(step.field)))
                 elseif step.set then
                     recorder.setComponentField(entity, table.unpack(step.set))
                 elseif step.position then
@@ -282,7 +298,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     if type(data) == "table" then
                         for key, value in pairs(data) do data[key] = recorder.argument(entity, value) end
                     end
-                    recorder.sendEvent(entity, step.event[1], entity, data)
+                    recorder.sendEvent(entity, step.event[1], step.world and env.TheWorld or entity, data)
                 elseif step.save then
                     local data = {}
                     entity.OnSave(entity, data)

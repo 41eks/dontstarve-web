@@ -622,6 +622,90 @@ boat skin must have the `walkingplank` skin ondeploy derives from it (`"walkingp
 plank skins go to `BOAT_CONFIG.plank.skins` and to `animatedBuildings.boat.plankSkinArchives`, which the save converter
 reads for `hull.plank_skinname`.
 
+## Celestial Altar
+
+The profile follows `prefabs/moon_altar.lua:721–732` through `MakeAltar` to its nested `fn` at line 557. The scope is the
+world entity `moon_altar`, including its three stages, callbacks, persistence and the FX it requests. The shared
+factory also registers cosmic and astral altars, astral markers and a link FX spawner. Only the shared code used by
+`moon_altar` and the spawner it actually creates are in scope. The source skin registries have no base prefab
+`moon_altar`. There is no inventory form of this ID. The seed, idol and glass are separate prefab IDs.
+
+```sh
+export DST_LUA_ROOT=/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts
+python3 packages/prefab/scripts/import-rocks.py --prefab moon_altar
+python3 packages/prefab/scripts/import-rocks.py --prefab moon_altar --check
+pnpm extract:lua --prefab moon_altar
+pnpm extract:lua --prefab moon_altar --unexecuted
+pnpm extract:lua --prefab moon_altar --scaffold fn
+pnpm extract:lua --prefab moon_altar --scaffold set_stage
+pnpm extract:lua --prefab moon_altar --scaffold OnLoadPostPass
+pnpm extract:lua --prefab moon_altar --check
+```
+
+The named constructor and callbacks use the schema signatures. Port the anonymous `calling_moon_relics` listener
+from lines 636–638 inside the constructor scaffold. Neither the altar's constructor nor its callbacks call `SetStateGraph` or
+`SetBrain`. SG declarations, `CommonStates`, ActionHandlers, SG/brain/behaviour scaffold and SG manager replay
+are inapplicable. The original Lua runs the prefab callbacks through the snapshot's ordered `steps`. Their engine
+calls carry source lines. The fixture supplies component state, manual clock readings, deferred-task delivery and
+world query results. It does not drive the player's `REPAIR` or `HAMMER` stategraph, animation completion,
+component settlement or a buffered action.
+
+### Recorded scenarios and expected results
+
+In the table, an arrow means Play followed by one or more Push calls. `loop` means the call passes `true`.
+`once` means an explicit `false`. A clip with neither label has no loop argument in Lua. For the TS port,
+`PlayAnimation` starts a one-shot by default. Use the context of each omitted Push, especially the sustained
+`proximity_loop` at line 151, and preserve all explicit arguments and queue order.
+
+| Snapshot scenario | Input and recorded result |
+| --- | --- |
+| `client` | Seed 42 and client construction. Plays `idle1` before pristine. Records the collider, tags, hidden snow, map icon, light and first 0.1 s periodic task with start time 0. The client returns at lines 594–595. |
+| `master-stage-one` | Seed 42, dry world and controlled hail buildup. The source snow helper selects `lunarhail_buildup` when workable, then the zero-delay initial task restores the hidden `snow` symbol. Stage 1 reports `MOON_ALTAR_WIP` and cannot link. `on_fissure_socket` plays `place1 → idle1` and the first socket sound. A nonfatal hit plays `hit_inactive1 → idle1` once. Flicker at 0.1 s sets intensity to about 0.646745. Sleep cancels the task, wake at 1 s registers a new start time, and the callback at 1.1 s gives the same intensity. Loading nil and an empty table leaves save fields at `{ stage: 1, force_on: false }`. |
+| `master-assembly` | Seed 42 at (10, 0, 20). At each unfinished stage the wrong piece returns `false, "WRONGPIECE"`. Seed then idol pass and the repair callbacks play `place2 → idle2` once and `place3 → idle3` once. Stage 2 still has WIP status and plays `hit_inactive2 → idle2` once. Stage 3 clears the WIP status, adds the prototyper with `CELESTIAL = 3`, removes repairability and asks to establish a link. Turning on at 0.1 s into `place3` pushes `proximity_pre` then `proximity_loop` loop. The deferred sound runs after `10 / 30 - 0.1` s and starts the named sound loop. Activation plays `use → proximity_loop`. An active nonfatal hit plays `hit_proximity → proximity_loop` loop. Turning off plays `proximity_pst → idle3` once and kills the named sound loop. The next hit plays `hit_inactive3 → idle3` once. Save emits stage 3 and `force_on: false`. The zero-work hit emits no clip. Finish spawns `collapse_small` and `moon_fissure` at the altar, drops idol, glass and seed, then removes it. |
+| `master-stage-two-load-and-hammer` | Seed 44 at the same location. While populating, the first stage-2 load plays `place2 → idle2` once from stage 1. Reapplying stage 2 plays `idle2` directly. Save emits stage 2 and `force_on: false`. Finish drops glass at (10, 0, 19) and seed at (10, 0, 21). Seed 42 in the assembly scenario yields different offsets. Both follow Lua 5.1 integer bounds for `math.random(-1.5, 1.5)`. Use range and item checks for the TS RNG. |
+| `master-linked-placement` | Seed 42. A nil candidate does nothing. A valid altar at (8, 0, 0) constructs the real same-file `moon_altar_link_fx_spawner`, sets its target and registers its 0.2 s task. The world event `calling_moon_relics` calls the given caller's `RegisterDevice` with this altar. After stages 2 and 3, a supplied link invokes `onlinkfn` during `place3`. It pushes `proximity_pre` and `proximity_loop` loop and sets `force_on`. Linkability returns false. Clearing the link before `onlinkbrokenfn` leaves the forced queue and flag intact. |
+| `master-populating-forced` | Seed 42, snow and controlled hail, stage 3 plus `force_on: true`. Records both the snowy hail symbol and its return to plain snow. The load plays `idle3` and suppresses `TryEstablishLink`. A nonempty radius-25 post-pass query yields `proximity_loop` loop. A turn-off request and a link formed while that clip is current leave the clip alone. An uninsulated combat worker's hit restores work from 2 to 3, requests 10 electric damage to the worker and spawns the shock child. Save retains stage 3 and `force_on: true`. |
+| `master-populating-orphaned` | Seed 42 and an empty radius-25 post-pass query. Load plays `idle3`, then post-pass clears the broken force flag. Save emits stage 3 and `force_on: false`. Audio starts immediately when turning on from idle. After turning off, linking plays `proximity_pre → proximity_loop` loop. Linking again during `use` pushes only the loop. A worker without combat still triggers the shock child. |
+
+### Remaining Lua regions and interfaces
+
+The rows cover every `--unexecuted` region. Line numbers in the first column refer to `prefabs/moon_altar.lua`.
+
+| Source | Porting disposition |
+| --- | --- |
+| 117–118 `onturnon`; 319–321 `onhit` | The immediate and deferred sound callbacks ran. The scenarios do not inject a second activation or hit ahead of an outstanding sound task. Preserve cancellation and clear the handle when the hit interrupts it. |
+| 165–188 `set_stage`; 225–226 scalar sound branch | Inapplicable. Astral stage 2 uses a different max-work threshold. The target's placement sounds are a table. The static clip scan still lists the shared astral `place2` and `idle2` sites with `ran: false`. |
+| 203–204 meteor modifier | The world fixture omits `worldmeteorshower`. At stage 3, the source registers the altar's `MOONROCKSHELL_CHANCE` modifier when that service is present. |
+| 243–249 `check_pieceastral`; 262–270 `AddRepairableAstral`; 334–337 `display_name_astral_fn`; 343–345 `moon_altar_astral_getstatus` | Inapplicable. These callbacks belong to the astral altar. |
+| 329–332 `display_name_fn` | Registration is recorded. The display name reads the component-owned `prototyper` tag and localized `STRINGS.NAMES`. The fixture executes the prefab's inspectable status instead of simulating that component tag and the localized UI query. |
+| 353–354 scalar `OnFissureSocket`; 358–360 `OnFissureSocket_CosmicPost` | Inapplicable. The target uses the first entry in the placement sound table. The cosmic registration is separate. |
+| 383–388 `OnLinkBroken` without force | The linked fixture exercises the actual clear-link-before-callback order from `components/moonaltarlink.lua:30–39`. The regular `OnLink` sets `_force_on = true`, so the fallback queue is unexecuted. Keep the source guard if supporting a caller with the flag clear. |
+| 404–406 `MoonAltarCosmicCanBeLinked`; 408–410 `MoonAltarAstralCanBeLinked` | Inapplicable. The target uses `MoonAltarCanBeLinked` and requires stage 3. |
+| 442–444 `moon_altar_cosmic_on_save`; 446–450 `moon_altar_cosmic_on_load`; 452–455 `moon_altar_astral_on_save`; 457–467 `moon_altar_astral_on_load` | Inapplicable. The target's persistence callbacks are at 425–440. |
+| 473–475 `moon_altar_astral_common_postinit`; 494–510 `moon_altar_cosmic_master_postinit`; 512–530 `moon_altar_astral_master_postinit`; 651–670 marker constructor | Inapplicable. The target uses post-inits at 469–471 and 477–492. The marker factory at 650–672 is called only by the other returned registrations. |
+| 677–691 `LinkFxSpawnerMoveAndSpawn`; 707–708 spawner client return | The real non-networked spawner is constructed only on the master route. The fixture records registration of its periodic task. Movement, 3-unit stepping, within-2-unit removal and trail FX are outside the executed tasks. `fx.lua:2300–2312` specifies the trail art and its three random clips. |
+
+The repair callbacks are driven with a piece and work fixtures at the prefab boundary. The actual
+`components/repairable.lua:148–187` validates the material, repairs work before invoking `onrepaired`, and
+consumes the item. `components/workable.lua:106–121` owns serialized `maxwork` and `workleft`. Preserve those
+independently of prefab `stage` and `force_on`. Restore the forced animation in the common load post-pass.
+The fissure's own `on_piece_slotted` at `prefabs/moon_fissure.lua:68–74` is the producer of `on_fissure_socket`.
+
+The profile injects the link and `TryEstablishLink` boundary. `components/moonaltarlinktarget.lua:31–65` owns the
+nearby candidate selection and calls the world moonstorm manager to validate the triangle before asking
+`moon_altar_link` to establish it. The fixture covers one populated post-pass query and one empty result.
+`OnFoundOtherAltar` uses a valid entity and nil. Its invalid-entity short-circuit and hammer insulation skip
+(`moon_altar.lua:301`) are visible in source but unexecuted. The shock child uses `fx.lua:2436–2444`
+(`shock_fx`, `weremoose_shock`, eight facings and positive final offset). The recorder preserves the `SpawnChild`
+request. Parenting is performed by `EntityScript:SpawnChild` / `AddChild`, and the external FX constructor and
+display lifecycle are outside these prefab callback scenarios.
+
+`MOON_ALTAR_CONFIG` supplies the recorded construction and stage data and the bank's 14 clips with frame counts
+and durations. The constructor sets no Transform face mode. All 14 bank entries carry the eight facing bits.
+Both `clipsNotInBank` and `dynamicClips` are empty. The schema's stage clip families use the three reachable
+stage values recorded by the scenarios. `clipPlays` is a static scan of the shared Lua file, so a line marked
+`ran: true` reports execution of the site, while the per-scenario operations identify the exact clip used there.
+The generated building catalog has the archive and idle clip for the future save registration.
 ## Marble statues, Maxwell statue and knight sculpture
 
 Three profiles cover five prefabs. None of their files sets a stategraph or a brain, so they have no `declarations` or

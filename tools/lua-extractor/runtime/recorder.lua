@@ -142,6 +142,8 @@ local component_methods = {
     worldsettingstimer = { "AddTimer" },
     timer = {},
     sanityaura = {},
+    moonaltarlinktarget = { "TryEstablishLink" },
+    prototyper = {},
     -- walls.lua.
     repairable = {},
     repairer = {},
@@ -233,6 +235,15 @@ local function occupant_inst()
             Transform = proxy(id, "Transform", {}, recorded_methods(id, "Transform", { "SetPosition" })),
         }
         local methods = recorded_methods(id, "inst", { "Remove", "UpdateBrillianceVisual", "PutOnBrillianceCooldown" })
+        if state.position then
+            methods.GetPosition = function() return vector3(table.unpack(state.position)) end
+        end
+        if state.combat then
+            components.combat = proxy(id, "components.combat", {}, recorded_methods(id, "components.combat", { "GetAttacked" }))
+        end
+        if state.registerDevice then
+            methods.RegisterDevice = recorded_methods(id, "inst", { "RegisterDevice" }).RegisterDevice
+        end
         methods.HasTag = function(_, tag) return tags[tag] == true end
         methods.IsValid = function() return true end
         methods.IsOnBrillianceCooldown = function() return state.cooldown == true end
@@ -297,9 +308,9 @@ local function create_entity()
         listeners[name] = callback
         event_callbacks[entity] = listeners
     end
-    methods.DoPeriodicTask = function(_, period, callback, initialdelay)
-        record(entity, "inst", "call", "DoPeriodicTask", period, callback, initialdelay)
-        periodic_callbacks[entity] = callback
+    methods.DoPeriodicTask = function(_, period, callback, initialdelay, ...)
+        record(entity, "inst", "call", "DoPeriodicTask", period, callback, initialdelay, ...)
+        periodic_callbacks[entity] = { callback = callback, args = table.pack(...) }
         return task_handle(entity)
     end
     engine_callbacks[methods.Remove] = "inst.Remove"
@@ -346,6 +357,10 @@ local function create_entity()
         local target = "components." .. name
         local component_calls = name == "stackable" and stackable_methods(entity, target) or recorded_methods(entity, target, names); if name == "lootdropper" then component_calls.SetChanceLootTable = function(component, loot) record(entity, target, "call", "SetChanceLootTable", loot) proxy_values[component].chanceloottable = loot end end -- lootdropper.lua keeps the table name.
         if name == "workable" then
+            component_calls.SetMaxWork = function(component, value)
+                record(entity, target, "call", "SetMaxWork", value)
+                proxy_values[component].maxwork = math.max(1, value or 10)
+            end
             local callbacks = {}
             work_callbacks[entity] = callbacks
             for _, setter in ipairs({ "SetOnWorkCallback", "SetOnFinishCallback", "SetOnLoadFn" }) do
@@ -509,6 +524,16 @@ local function create_entity()
             end
             component_calls.GetRadius = function() return radius end
         elseif name == "lootdropper" and scenario.lootEntities then
+            -- The scenario uses a fixed loot list and no probabilistic loot tables.
+            local loot
+            component_calls.SetLoot = function(_, items)
+                record(entity, target, "call", "SetLoot", items)
+                loot = items
+            end
+            component_calls.GenerateLoot = function()
+                record(entity, target, "call", "GenerateLoot")
+                return assert(loot, "GenerateLoot requires a recorded fixed loot list")
+            end
             component_calls.SpawnLootPrefab = function(_, ...)
                 record(entity, target, "call", "SpawnLootPrefab", ...)
                 next_entity = next_entity + 1
@@ -627,9 +652,9 @@ local function create_entity()
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
         PhysicsWaker = { "SetTimeBetweenWakeTests" },
         DynamicShadow = { "SetSize", "Enable" },
-        Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius" },
+        Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius", "EnableClientModulation" },
         Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh", "SetMotorVel", "SetVel", "SetActive" },
-        SoundEmitter = { "PlaySound", "PlaySoundWithParams" },
+        SoundEmitter = { "PlaySound", "PlaySoundWithParams", "KillSound" },
         Network = {},
     }
     for name, names in pairs(engine_objects) do
@@ -658,6 +683,7 @@ local function create_entity()
                 methods.IsCurrentAnimation = function(_, clip) return current == clip end
                 methods.GetCurrentAnimationFrame = function() return scenario.currentFrame or 0 end
                 methods.GetCurrentAnimationLength = function() return scenario.animationLength end
+                methods.GetCurrentAnimationTime = function() return scenario.currentAnimationTime or 0 end
                 methods.GetBuild = function() return scenario.currentBuild end
             elseif name == "Physics" then
                 -- Obstacle profiles set mass to zero before their callbacks query it.
@@ -741,7 +767,8 @@ local api = {
         end
     end,
     runPeriodicTask = function(inst)
-        assert(periodic_callbacks[proxies[inst].entity], "no periodic task")(inst)
+        local task = assert(periodic_callbacks[proxies[inst].entity], "no periodic task")
+        task.callback(inst, table.unpack(task.args, 1, task.args.n))
     end,
     runNextTask = function(inst)
         local entity = proxies[inst].entity
@@ -833,16 +860,16 @@ local api = {
         local task = tasks[1]
         task.callback(inst, table.unpack(task.args, 1, task.args.n))
     end,
-    -- A value a callback the sandbox invoked returned, such as inspectable.getstatus's status. The sandbox is the
+    -- Values a callback the sandbox invoked returned, such as inspectable.getstatus's status. The sandbox is the
     -- caller, so the source is where the callback is defined in the prefab file rather than a sandbox.lua line that
     -- moves whenever the sandbox changes.
-    recordReturn = function(inst, target, name, callback, value)
+    recordReturn = function(inst, target, name, callback, value, ...)
         local info = debug.getinfo(callback, "S")
         local source = {
             file = assert(info.source:match("^@(.+)$"), "expected a named Lua source"),
             line = info.linedefined,
         }
-        append(proxies[inst].entity, target, "return", name, source, value)
+        append(proxies[inst].entity, target, "return", name, source, value, ...)
     end,
     setLunarHailWorkable = function(value)
         lunar_hail_workable = value

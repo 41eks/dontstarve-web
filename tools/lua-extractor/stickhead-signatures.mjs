@@ -134,7 +134,7 @@ export function emitStickHeadSignatures(snapshots) {
 
 /**
  * `localContracts` types local functions no recording registers (helpers that callbacks call, or constructors nested in a
- * factory), by their Lua name at any depth. The name must be declared once.
+ * factory), by the emitted name used by --scaffold.
  */
 export function emitPrefabSignatures(
   snapshots,
@@ -150,9 +150,8 @@ export function emitPrefabSignatures(
   const usedTypes = new Set();
   const names = prefabFunctionNames(localFunctions, typeImports);
   for (const name of Object.keys(localContracts)) {
-    const count = localFunctions.filter(fn => fn.name === name).length;
-    if (count !== 1) {
-      throw new Error(`Expected one local function ${name} for its contract, found ${count}`);
+    if (!names.some(({ exportName }) => exportName === name)) {
+      throw new Error(`No local function emits ${name} for its contract`);
     }
   }
   const declarations = localFunctions.map((fn, functionIndex) => {
@@ -162,7 +161,7 @@ export function emitPrefabSignatures(
     const staticKind = staticKinds.size === 1 ? staticKinds.values().next().value : undefined;
     const contract =
       contracts.get(key) ??
-      (Object.hasOwn(localContracts, fn.name) ? localContracts[fn.name] : undefined) ??
+      (Object.hasOwn(localContracts, exportName) ? localContracts[exportName] : undefined) ??
       staticContracts.get(staticKind) ??
       (fn.topLevel && Object.hasOwn(helpers, fn.name) ? helpers[fn.name] : undefined);
     const parameters = fn.parameters.map((name, index) => {

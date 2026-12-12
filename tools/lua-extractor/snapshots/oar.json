@@ -1631,7 +1631,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "sandbox.lua",
-            "line": 196
+            "line": 207
           },
           "target": "entity"
         },
@@ -1642,7 +1642,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "sandbox.lua",
-            "line": 197
+            "line": 208
           },
           "target": "entity"
         },
@@ -2822,7 +2822,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "sandbox.lua",
-            "line": 196
+            "line": 207
           },
           "target": "entity"
         },
@@ -2833,7 +2833,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "sandbox.lua",
-            "line": 197
+            "line": 208
           },
           "target": "entity"
         },

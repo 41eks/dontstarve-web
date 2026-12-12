@@ -121,6 +121,10 @@
     }
   },
   "animatedBuildings": {
+    "moon_altar": {
+      "archive": "moon_altar.zip",
+      "idleAnimation": "idle1"
+    },
     "boat": {
       "archive": "boat_test.zip",
       "idleAnimation": "idle_full",

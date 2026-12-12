@@ -26,6 +26,8 @@ ASSETS = {
     'stalagmite_tall': ['rock_stalagmite_tall.zip'],
     # moon_fissure.lua: the fissure's bank and the moon_fissure_fx child's bank.
     'moon_fissure': ['moon_fissure.zip', 'moon_fissure_fx.zip'],
+    # moon_altar.lua MakeAltar's shared dependency and the target altar's bank and build.
+    'moon_altar': ['moon_fissure.zip', 'moon_altar.zip'],
     # watertree_pillar.lua: the bank, its build and the override build all three of its prefabs add.
     'watertree_pillar': ['oceantree_pillar.zip', 'oceantree_pillar_build1.zip', 'oceantree_pillar_build2.zip'],
     # oceantree.lua: one bank and build per growth stage, and MakeEnriched's build.
@@ -87,7 +89,7 @@ def main():
     parser.add_argument('--source', type=Path, default=Path('/data/copy/AssetArchive-Dev/data/DST/data'))
     parser.add_argument('--check', action='store_true')
     parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
-                                                'statue_marble', 'statuemaxwell', 'sculptures'])
+                                                'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

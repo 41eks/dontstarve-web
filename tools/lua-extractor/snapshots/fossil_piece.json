@@ -6158,6 +6158,10 @@
             },
             {
               "kind": "nil"
+            },
+            {
+              "ischaracterpassthrough": true,
+              "radius": 0.45
             }
           ],
           "entity": 2,
