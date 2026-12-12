@@ -116,7 +116,7 @@ type EntityStateGraph = Pick<
   StateGraphInstance<unknown, string>,
   'stateName' | 'hasStateTag' | 'pushEvent' | 'listenForEvent' | 'isListeningForEvent'
 > &
-  Partial<Pick<StateGraphInstance<unknown, string>, 'pause' | 'resume' | 'dispose' | 'startAction'>> & {
+  Partial<Pick<StateGraphInstance<unknown, string>, 'pause' | 'resume' | 'dispose' | 'startAction' | 'update'>> & {
     /** inst.sg:GoToState(name, data) from outside the graph, which does not know the graph's declared state data. */
     goToState(name: string, data?: unknown): void;
   };

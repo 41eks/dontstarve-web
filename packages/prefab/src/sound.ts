@@ -1982,6 +1982,65 @@ const sounds = {
     volume: 0.040738027542829514,
   },
   'dontstarve/common/fishingpole_lostrod': { bank: 'common', streams: [316], loop: false, volume: 0.3548133969306946 },
+  // tentacle.lua Asset("SOUND", "sound/tentacle.fsb"), played by SGtentacle.lua → dontstarve.fev sounddefs 146, 89,
+  // 165, 147, 167, 166, 1935 and 2745; file_index + 1. The splat is frog's landing and wilson's 1manband waveforms.
+  'dontstarve/tentacle/tentacle_attack': {
+    bank: 'tentacle',
+    streams: [1, 2, 3, 4, 5],
+    loop: false,
+    volume: 0.7079457640647888,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/tentacle/tentacle_emerge': {
+    bank: 'tentacle',
+    streams: [6],
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'dontstarve/tentacle/tentacle_emerge_VO': {
+    bank: 'tentacle',
+    streams: [9, 10, 11, 12],
+    loop: false,
+    volume: 0.5011872053146362,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/tentacle/tentacle_disappear': {
+    bank: 'tentacle',
+    streams: [7],
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'dontstarve/tentacle/tentacle_death_VO': {
+    bank: 'tentacle',
+    streams: [13, 14, 15, 16],
+    loop: false,
+    volume: 0.5011872053146362,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/tentacle/tentacle_hurt_VO': {
+    bank: 'tentacle',
+    streams: [17, 18, 19, 20],
+    loop: false,
+    volume: 0.5011872053146362,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/tentacle/tentacle_rumble_LP': {
+    bank: 'tentacle',
+    streams: [8],
+    loop: true,
+    volume: 0.248313307762146,
+    fadeOut: 1,
+  },
+  'dontstarve/tentacle/tentacle_splat': {
+    bank: 'frog',
+    streams: [15, 18, 17, 16],
+    loop: false,
+    volume: 0.45185595750808716,
+    pitchOctaves: -0.014583331532776356,
+    fadeOut: 1,
+    playMode: 'randomNoRepeat',
+    layers: [{ bank: 'wilson', streams: [10, 11], playMode: 'randomNoRepeat' }],
+  },
 } as const;
 export type SoundEventPath = keyof typeof sounds;
 export interface SoundHandle {

@@ -148,6 +148,8 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
   private readonly cancelScheduled = new Set<() => void>();
   /** stategraph.lua statemem: reset on every GoToState, holding the fields the graph's states declare. */
   statemem: Partial<Spec['mem']> = {};
+  /** stategraph.lua mem: the graph's own memory, kept across states. */
+  readonly mem: Partial<Spec['mem']> = {};
   timeInState = 0;
   readonly context: Context;
 

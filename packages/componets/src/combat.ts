@@ -10,6 +10,16 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   getPhysicsRadius(): number;
   hasTag(tag: string): boolean;
   PushEvent?(name: string, data: unknown): void;
+  /** inst.sg: the stategraph whose state tags gate attacks. */
+  readonly sg?: { hasStateTag(tag: string): boolean };
+  /** inst:IsAsleep() gates the retarget task. */
+  IsAsleep?(): boolean;
+  /** EntityScript:IsNear(other, distance), in world units, for a keep-target test. */
+  IsNear?(other: unknown, distance: number): boolean;
+  /** target.entity:IsVisible() for the keep-target test. */
+  readonly entity?: { IsVisible(): boolean };
+  /** inst:DoPeriodicTask registers the retarget task; absent where the inst cannot schedule. */
+  DoPeriodicTask?(period: number, fn: () => void, initialDelay?: number): { Cancel(): void };
   readonly components: {
     combat?: Combat;
     health?: HealthComponent;
@@ -29,6 +39,11 @@ export type CombatActor = CombatInst<Pick<Health, 'IsDead' | 'DoDelta'>>;
 export type CombatOnHitFn = LuaFn<[inst: CombatActor, attacker: CombatActor, damage: number]>;
 /** combat.lua keeptargetfn(inst, target). */
 export type CombatKeepTargetFn = LuaFn<[inst: CombatActor, target: CombatInst], boolean>;
+/** combat.lua targetfn(inst): the next target to consider, with forcechange. */
+export type CombatRetargetFn = LuaFn<
+  [inst: CombatActor],
+  [target: CombatInst | undefined, forcechange?: boolean] | CombatInst | undefined
+>;
 
 /**
  * The supported branches of components/combat.lua: default/weapon damage,
@@ -84,6 +99,104 @@ export class Combat {
   }
   SetKeepTargetFunction(fn: CombatKeepTargetFn | undefined): void {
     this.keeptargetfn = fn;
+  }
+
+  /** combat.lua targetfn and retargetperiod: the periodic task that runs TryRetarget. */
+  targetfn?: CombatRetargetFn;
+  retargetperiod?: number;
+  private retargettask?: { Cancel(): void };
+  canattack = true;
+
+  SetRetargetFunction(period: number | undefined, fn: CombatRetargetFn | undefined): void {
+    this.targetfn = fn;
+    this.retargetperiod = period;
+    this.retargettask?.Cancel();
+    this.retargettask = undefined;
+    // combat.lua keeps the task only while the inst is awake, drawing its first delay from math.random.
+    if (period !== undefined && fn !== undefined && this.inst.DoPeriodicTask !== undefined && !this.inst.IsAsleep?.()) {
+      this.retargettask = this.inst.DoPeriodicTask(period, () => this.TryRetarget(), period * Math.random());
+    }
+  }
+
+  /** combat.lua TryRetarget: the retarget function's winner replaces or fills the target. The sleeper check is not ported. */
+  TryRetarget(): void {
+    if (this.targetfn === undefined || (this.inst.components.health?.IsDead() ?? false)) {
+      return;
+    }
+    const result = this.targetfn(this.inst);
+    const [newtarget, forcechange] = Array.isArray(result) ? result : [result, undefined];
+    if (newtarget === undefined || newtarget === this.target || newtarget.hasTag('notarget')) {
+      return;
+    }
+    if (
+      forcechange ||
+      (this.target !== undefined && this.target.hasTag('structure') && !newtarget.hasTag('structure'))
+    ) {
+      this.SetTarget(newtarget);
+    } else {
+      this.SuggestTarget(newtarget);
+    }
+  }
+
+  /** combat.lua OnEntitySleep / OnEntityWake: the retarget task stops while asleep and restarts on wake. */
+  OnEntitySleep(): void {
+    this.retargettask?.Cancel();
+    this.retargettask = undefined;
+  }
+  OnEntityWake(): void {
+    this.retargettask?.Cancel();
+    this.retargettask = undefined;
+    if (this.retargetperiod !== undefined && this.targetfn !== undefined) {
+      this.retargettask = this.inst.DoPeriodicTask?.(
+        this.retargetperiod,
+        () => this.TryRetarget(),
+        this.retargetperiod * Math.random(),
+      );
+    }
+  }
+
+  /** combat.lua SetTarget: a valid new target replaces the old one and pushes newcombattarget. */
+  SetTarget(target: CombatInst | undefined): void {
+    if (target === this.target) {
+      return;
+    }
+    if (target === undefined) {
+      this.DropTarget();
+      return;
+    }
+    // IsValidTarget is CanTarget; ShouldAggro's custom tests and the hiding-player check are not ported.
+    if (!this.CanTarget(target)) {
+      return;
+    }
+    const oldtarget = this.target;
+    this.DropTarget();
+    this.target = target;
+    this.inst.PushEvent?.('newcombattarget', { target, oldtarget });
+  }
+
+  /** combat.lua CanAttack: a valid target, off cooldown, sg idle or hit, within attack range. */
+  CanAttack(target: CombatInst | undefined): boolean {
+    return (
+      target !== undefined &&
+      this.CanTarget(target) &&
+      this.canattack &&
+      !this.InCooldown() &&
+      (this.inst.sg === undefined || !this.inst.sg.hasStateTag('busy') || this.inst.sg.hasStateTag('hit')) &&
+      (this.ignorehitrange ||
+        distanceSq(target.getPosition(), this.inst.getPosition()) <= this.CalcAttackRangeSq(target))
+    );
+  }
+
+  /** combat.lua TryAttack: already attacking, or a valid attack request in range. */
+  TryAttack(target: CombatInst | undefined = this.target): boolean {
+    if (this.inst.sg?.hasStateTag('attack')) {
+      return true;
+    }
+    if (this.CanAttack(target)) {
+      this.inst.PushEvent?.('doattack', { target });
+      return true;
+    }
+    return false;
   }
   GetWeapon(): Weapon | undefined {
     return this.getWeapon();
@@ -181,7 +294,10 @@ export class Combat {
   }
 
   /** A ranged weapon launches its projectile; the projectile's hit re-enters with `projectile` set. */
-  DoAttack(target: CombatInst, weapon = this.getWeapon(), projectile?: object): boolean {
+  DoAttack(target: CombatInst | undefined = this.target, weapon = this.getWeapon(), projectile?: object): boolean {
+    if (target === undefined) {
+      throw new Error('combat.DoAttack needs a target');
+    }
     if (!this.CanHitTarget(target, weapon)) {
       this.inst.PushEvent?.('onmissother', { target, weapon });
       return false;

@@ -684,6 +684,9 @@ ENTITIES = {
     'tentacle_pillar': entity({'overtaken': flag('overtaken'),
                                'health': health(500 * 1.5, shape='max', saved_maximum='ignore', penalty=True),
                                'teleporter': teleporter}),
+    # tentacle.lua has no OnSave: health:OnSave writes the current health (TENTACLE_HEALTH 500). Its SG and combat
+    # state are rebuilt on load.
+    'tentacle': entity({'health': health(500, shape='max')}),
     # wormhole.lua: teleporter:OnSave links each wormhole to its pair; its inventory only ever holds a traded item for an
     # instant. disable_sanity_drain is never set by world generation.
     'wormhole': entity({'teleporter': linked_teleporter, 'inventory': empty_inventory}, skins=set(WORMHOLE_SKINS)),

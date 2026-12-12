@@ -101,6 +101,7 @@ import { statueGlommerRegistration } from '@dontstarve-web/prefab/statueglommer'
 import { bullkelpPlantRegistration } from '@dontstarve-web/prefab/bullkelp_plant';
 import { oceanVineRegistration } from '@dontstarve-web/prefab/oceanvine';
 import { reedsRegistration } from '@dontstarve-web/prefab/reeds';
+import { tentacleRegistration } from '@dontstarve-web/prefab/tentacle';
 import { oasislakeRegistration } from '@dontstarve-web/prefab/oasislake';
 import { beehiveRegistration } from '@dontstarve-web/prefab/beehive';
 import { shadowForgeRegistration } from '@dontstarve-web/prefab/shadow_forge';
@@ -232,6 +233,12 @@ export function registerScenePrefabs(
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fire: services.prefabFire,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
+  });
+  registerPrefabFamily(target, tentacleRegistration, {
+    scheduler: services.worldState.scheduler,
+    componentUpdates: services.worldState.componentUpdates,
+    fx: services.worldFx,
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerMastMalbatross(target, services);

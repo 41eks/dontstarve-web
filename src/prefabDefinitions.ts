@@ -53,6 +53,7 @@ import { caveHoleRegistration } from '@dontstarve-web/prefab/cave_hole';
 import { pillarRegistration } from '@dontstarve-web/prefab/pillar';
 import { atriumPillarRegistration } from '@dontstarve-web/prefab/atrium_pillar';
 import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pillar';
+import { tentacleRegistration, TENTACLE_ANIMATION_ARCHIVE } from '@dontstarve-web/prefab/tentacle';
 import {
   FISSURE_ARCHIVES,
   FISSURE_DREADSTONE_WORK,
@@ -1878,6 +1879,11 @@ const WORLD_PREFAB_DEFINITIONS = {
   tentaclePillars: describePrefabs(tentaclePillarRegistration.families.tentaclePillars, tentaclePillar, [
     'tentacle_pillar.zip',
   ]),
+  tentacles: describePrefabs(
+    tentacleRegistration.families.tentacles,
+    componentParser({ keys: ['health'], componentHealth: true }),
+    [TENTACLE_ANIMATION_ARCHIVE],
+  ),
   caveEntrances: describePrefabs(caveEntranceRegistration.families.caveEntrances, worldMigrator, ['cave_entrance.zip']),
   mushroomPlants: describePrefabs(
     mushroomPlantRegistration.families.mushroomPlants,

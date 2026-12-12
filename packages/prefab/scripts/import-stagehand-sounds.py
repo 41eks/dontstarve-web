@@ -67,6 +67,11 @@ EVENTS_BY_PREFAB = {
                                              for level in (3, 4) for event in ('run', 'ding'))),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
+    # tentacle.lua's tentacle.fsb, played by SGtentacle.lua: emerge, its voice, attack, disappear, death and hurt
+    # voices, the rumble loop, and the splat, which uses frog and wilson waveforms.
+    'tentacle': (('dontstarve', tuple(f'tentacle/{event}' for event in (
+        'tentacle_attack', 'tentacle_emerge', 'tentacle_emerge_VO', 'tentacle_disappear', 'tentacle_death_VO',
+        'tentacle_hurt_VO', 'tentacle_rumble_LP', 'tentacle_splat'))),),
 }
 
 

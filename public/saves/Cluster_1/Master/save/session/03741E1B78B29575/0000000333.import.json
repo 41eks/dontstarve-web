@@ -415,6 +415,7 @@
     "statuemaxwell",
     "sculpture_knightbody",
     "tentacle_pillar",
+    "tentacle",
     "wormhole",
     "trap_starfish",
     "telebase",
@@ -853,6 +854,10 @@
     "tentacle_pillar": {
       "source": 0,
       "imported": 0
+    },
+    "tentacle": {
+      "source": 120,
+      "imported": 120
     },
     "wormhole": {
       "source": 8,
@@ -2429,6 +2434,1446 @@
         159.83
       ],
       "sourceNode": "Speak to the king:BG_78:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113415",
+      "prefab": "tentacle",
+      "sourceIndex": 1,
+      "sourceId": 113415,
+      "sourcePosition": [
+        -400.91,
+        0,
+        -164.97
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113416",
+      "prefab": "tentacle",
+      "sourceIndex": 2,
+      "sourceId": 113416,
+      "sourcePosition": [
+        -460.49,
+        0,
+        -163.75
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113417",
+      "prefab": "tentacle",
+      "sourceIndex": 3,
+      "sourceId": 113417,
+      "sourcePosition": [
+        -447.69,
+        0,
+        -160.22
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113418",
+      "prefab": "tentacle",
+      "sourceIndex": 4,
+      "sourceId": 113418,
+      "sourcePosition": [
+        -415.74,
+        0,
+        -164.13
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113419",
+      "prefab": "tentacle",
+      "sourceIndex": 5,
+      "sourceId": 113419,
+      "sourcePosition": [
+        -399.09,
+        0,
+        -179.11
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113420",
+      "prefab": "tentacle",
+      "sourceIndex": 6,
+      "sourceId": 113420,
+      "sourcePosition": [
+        -223.3,
+        0,
+        -180.07
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113421",
+      "prefab": "tentacle",
+      "sourceIndex": 7,
+      "sourceId": 113421,
+      "sourcePosition": [
+        -228.3,
+        0,
+        -196.27
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113422",
+      "prefab": "tentacle",
+      "sourceIndex": 8,
+      "sourceId": 113422,
+      "sourcePosition": [
+        -428.28,
+        0,
+        -147.98
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113423",
+      "prefab": "tentacle",
+      "sourceIndex": 9,
+      "sourceId": 113423,
+      "sourcePosition": [
+        -455.47,
+        0,
+        -144.04
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113424",
+      "prefab": "tentacle",
+      "sourceIndex": 10,
+      "sourceId": 113424,
+      "sourcePosition": [
+        -423.97,
+        0,
+        -143.62
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113425",
+      "prefab": "tentacle",
+      "sourceIndex": 11,
+      "sourceId": 113425,
+      "sourcePosition": [
+        -443.49,
+        0,
+        -156.91
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113426",
+      "prefab": "tentacle",
+      "sourceIndex": 12,
+      "sourceId": 113426,
+      "sourcePosition": [
+        -436.8,
+        0,
+        -172.8
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113427",
+      "prefab": "tentacle",
+      "sourceIndex": 13,
+      "sourceId": 113427,
+      "sourcePosition": [
+        -371.2,
+        0,
+        -231.62
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113428",
+      "prefab": "tentacle",
+      "sourceIndex": 14,
+      "sourceId": 113428,
+      "sourcePosition": [
+        -331.99,
+        0,
+        -79.26
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113429",
+      "prefab": "tentacle",
+      "sourceIndex": 15,
+      "sourceId": 113429,
+      "sourcePosition": [
+        -200.86,
+        0,
+        -135.8
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113430",
+      "prefab": "tentacle",
+      "sourceIndex": 16,
+      "sourceId": 113430,
+      "sourcePosition": [
+        -204.46,
+        0,
+        -132.94
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113431",
+      "prefab": "tentacle",
+      "sourceIndex": 17,
+      "sourceId": 113431,
+      "sourcePosition": [
+        -212.39,
+        0,
+        -140.84
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113432",
+      "prefab": "tentacle",
+      "sourceIndex": 18,
+      "sourceId": 113432,
+      "sourcePosition": [
+        -331.82,
+        0,
+        -208.48
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113433",
+      "prefab": "tentacle",
+      "sourceIndex": 19,
+      "sourceId": 113433,
+      "sourcePosition": [
+        -303.39,
+        0,
+        -104.76
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113434",
+      "prefab": "tentacle",
+      "sourceIndex": 20,
+      "sourceId": 113434,
+      "sourcePosition": [
+        -335.77,
+        0,
+        -112.08
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113435",
+      "prefab": "tentacle",
+      "sourceIndex": 21,
+      "sourceId": 113435,
+      "sourcePosition": [
+        -267.17,
+        0,
+        -167.92
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113436",
+      "prefab": "tentacle",
+      "sourceIndex": 22,
+      "sourceId": 113436,
+      "sourcePosition": [
+        -263.93,
+        0,
+        -199.42
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113437",
+      "prefab": "tentacle",
+      "sourceIndex": 23,
+      "sourceId": 113437,
+      "sourcePosition": [
+        -228.53,
+        0,
+        -191.31
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113438",
+      "prefab": "tentacle",
+      "sourceIndex": 24,
+      "sourceId": 113438,
+      "sourcePosition": [
+        -379.56,
+        0,
+        -187.33
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113439",
+      "prefab": "tentacle",
+      "sourceIndex": 25,
+      "sourceId": 113439,
+      "sourcePosition": [
+        -324.17,
+        0,
+        -247.68
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113440",
+      "prefab": "tentacle",
+      "sourceIndex": 26,
+      "sourceId": 113440,
+      "sourcePosition": [
+        -380.97,
+        0,
+        -299.2
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113441",
+      "prefab": "tentacle",
+      "sourceIndex": 27,
+      "sourceId": 113441,
+      "sourcePosition": [
+        -361,
+        0,
+        -228.74
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113442",
+      "prefab": "tentacle",
+      "sourceIndex": 28,
+      "sourceId": 113442,
+      "sourcePosition": [
+        -388.57,
+        0,
+        -212.43
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113443",
+      "prefab": "tentacle",
+      "sourceIndex": 29,
+      "sourceId": 113443,
+      "sourcePosition": [
+        -403.05,
+        0,
+        -195.79
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113444",
+      "prefab": "tentacle",
+      "sourceIndex": 30,
+      "sourceId": 113444,
+      "sourcePosition": [
+        -380.2,
+        0,
+        -212.94
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113445",
+      "prefab": "tentacle",
+      "sourceIndex": 31,
+      "sourceId": 113445,
+      "sourcePosition": [
+        -407.88,
+        0,
+        -211.46
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113446",
+      "prefab": "tentacle",
+      "sourceIndex": 32,
+      "sourceId": 113446,
+      "sourcePosition": [
+        -412.15,
+        0,
+        -203.66
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113447",
+      "prefab": "tentacle",
+      "sourceIndex": 33,
+      "sourceId": 113447,
+      "sourcePosition": [
+        -420.53,
+        0,
+        -199.02
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113448",
+      "prefab": "tentacle",
+      "sourceIndex": 34,
+      "sourceId": 113448,
+      "sourcePosition": [
+        -363.55,
+        0,
+        -296.94
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113449",
+      "prefab": "tentacle",
+      "sourceIndex": 35,
+      "sourceId": 113449,
+      "sourcePosition": [
+        -343.71,
+        0,
+        -236.57
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113450",
+      "prefab": "tentacle",
+      "sourceIndex": 36,
+      "sourceId": 113450,
+      "sourcePosition": [
+        -368.45,
+        0,
+        -228.54
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113451",
+      "prefab": "tentacle",
+      "sourceIndex": 37,
+      "sourceId": 113451,
+      "sourcePosition": [
+        -392.2,
+        0,
+        -295.09
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113452",
+      "prefab": "tentacle",
+      "sourceIndex": 38,
+      "sourceId": 113452,
+      "sourcePosition": [
+        -379.44,
+        0,
+        -259.84
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113453",
+      "prefab": "tentacle",
+      "sourceIndex": 39,
+      "sourceId": 113453,
+      "sourcePosition": [
+        -348.15,
+        0,
+        -216.75
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113454",
+      "prefab": "tentacle",
+      "sourceIndex": 40,
+      "sourceId": 113454,
+      "sourcePosition": [
+        -331.3,
+        0,
+        -263.62
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113455",
+      "prefab": "tentacle",
+      "sourceIndex": 41,
+      "sourceId": 113455,
+      "sourcePosition": [
+        -316.49,
+        0,
+        -75.76
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113456",
+      "prefab": "tentacle",
+      "sourceIndex": 42,
+      "sourceId": 113456,
+      "sourcePosition": [
+        -319.11,
+        0,
+        -103.28
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113457",
+      "prefab": "tentacle",
+      "sourceIndex": 43,
+      "sourceId": 113457,
+      "sourcePosition": [
+        -260.41,
+        0,
+        -119.9
+      ],
+      "sourceNode": "Squeltch:1:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113458",
+      "prefab": "tentacle",
+      "sourceIndex": 44,
+      "sourceId": 113458,
+      "sourcePosition": [
+        -211.86,
+        0,
+        -111.7
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113459",
+      "prefab": "tentacle",
+      "sourceIndex": 45,
+      "sourceId": 113459,
+      "sourcePosition": [
+        -223.8,
+        0,
+        -144.66
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113460",
+      "prefab": "tentacle",
+      "sourceIndex": 46,
+      "sourceId": 113460,
+      "sourcePosition": [
+        -236.37,
+        0,
+        -127.28
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113461",
+      "prefab": "tentacle",
+      "sourceIndex": 47,
+      "sourceId": 113461,
+      "sourcePosition": [
+        -228.39,
+        0,
+        -119.75
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113462",
+      "prefab": "tentacle",
+      "sourceIndex": 48,
+      "sourceId": 113462,
+      "sourcePosition": [
+        -300.76,
+        0,
+        -251.38
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113463",
+      "prefab": "tentacle",
+      "sourceIndex": 49,
+      "sourceId": 113463,
+      "sourcePosition": [
+        -272.4,
+        0,
+        -244.53
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113464",
+      "prefab": "tentacle",
+      "sourceIndex": 50,
+      "sourceId": 113464,
+      "sourcePosition": [
+        -283.84,
+        0,
+        -235.14
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113465",
+      "prefab": "tentacle",
+      "sourceIndex": 51,
+      "sourceId": 113465,
+      "sourcePosition": [
+        -328.95,
+        0,
+        -236.84
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113466",
+      "prefab": "tentacle",
+      "sourceIndex": 52,
+      "sourceId": 113466,
+      "sourcePosition": [
+        -284.95,
+        0,
+        -224.93
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113467",
+      "prefab": "tentacle",
+      "sourceIndex": 53,
+      "sourceId": 113467,
+      "sourcePosition": [
+        -323.79,
+        0,
+        -203.81
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113468",
+      "prefab": "tentacle",
+      "sourceIndex": 54,
+      "sourceId": 113468,
+      "sourcePosition": [
+        -315.63,
+        0,
+        -208.2
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113469",
+      "prefab": "tentacle",
+      "sourceIndex": 55,
+      "sourceId": 113469,
+      "sourcePosition": [
+        -287.25,
+        0,
+        -267.85
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113470",
+      "prefab": "tentacle",
+      "sourceIndex": 56,
+      "sourceId": 113470,
+      "sourcePosition": [
+        -288.47,
+        0,
+        -272.77
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113471",
+      "prefab": "tentacle",
+      "sourceIndex": 57,
+      "sourceId": 113471,
+      "sourcePosition": [
+        -331.15,
+        0,
+        -220.96
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113472",
+      "prefab": "tentacle",
+      "sourceIndex": 58,
+      "sourceId": 113472,
+      "sourcePosition": [
+        -275.95,
+        0,
+        -256.8
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113473",
+      "prefab": "tentacle",
+      "sourceIndex": 59,
+      "sourceId": 113473,
+      "sourcePosition": [
+        -319.09,
+        0,
+        -275.13
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113474",
+      "prefab": "tentacle",
+      "sourceIndex": 60,
+      "sourceId": 113474,
+      "sourcePosition": [
+        -243.1,
+        0,
+        -72.56
+      ],
+      "sourceNode": "Squeltch:2:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113475",
+      "prefab": "tentacle",
+      "sourceIndex": 61,
+      "sourceId": 113475,
+      "sourcePosition": [
+        -208.83,
+        0,
+        -96.19
+      ],
+      "sourceNode": "Squeltch:2:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113476",
+      "prefab": "tentacle",
+      "sourceIndex": 62,
+      "sourceId": 113476,
+      "sourcePosition": [
+        -231.39,
+        0,
+        -72.14
+      ],
+      "sourceNode": "Squeltch:2:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113477",
+      "prefab": "tentacle",
+      "sourceIndex": 63,
+      "sourceId": 113477,
+      "sourcePosition": [
+        -288.5,
+        0,
+        -172.75
+      ],
+      "sourceNode": "Squeltch:4:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113478",
+      "prefab": "tentacle",
+      "sourceIndex": 64,
+      "sourceId": 113478,
+      "sourcePosition": [
+        -320.18,
+        0,
+        -219.41
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113479",
+      "prefab": "tentacle",
+      "sourceIndex": 65,
+      "sourceId": 113479,
+      "sourcePosition": [
+        -327.77,
+        0,
+        -199.63
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113480",
+      "prefab": "tentacle",
+      "sourceIndex": 66,
+      "sourceId": 113480,
+      "sourcePosition": [
+        -271.59,
+        0,
+        -199.42
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113481",
+      "prefab": "tentacle",
+      "sourceIndex": 67,
+      "sourceId": 113481,
+      "sourcePosition": [
+        -420.54,
+        0,
+        -176.15
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113482",
+      "prefab": "tentacle",
+      "sourceIndex": 68,
+      "sourceId": 113482,
+      "sourcePosition": [
+        -280.64,
+        0,
+        -204.46
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113483",
+      "prefab": "tentacle",
+      "sourceIndex": 69,
+      "sourceId": 113483,
+      "sourcePosition": [
+        -239.17,
+        0,
+        -172.93
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113484",
+      "prefab": "tentacle",
+      "sourceIndex": 70,
+      "sourceId": 113484,
+      "sourcePosition": [
+        -259.9,
+        0,
+        -128.14
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113485",
+      "prefab": "tentacle",
+      "sourceIndex": 71,
+      "sourceId": 113485,
+      "sourcePosition": [
+        -300.2,
+        0,
+        -155.58
+      ],
+      "sourceNode": "Squeltch:4:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113486",
+      "prefab": "tentacle",
+      "sourceIndex": 72,
+      "sourceId": 113486,
+      "sourcePosition": [
+        -231.81,
+        0,
+        -175.17
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113487",
+      "prefab": "tentacle",
+      "sourceIndex": 73,
+      "sourceId": 113487,
+      "sourcePosition": [
+        -392.62,
+        0,
+        -216.09
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113488",
+      "prefab": "tentacle",
+      "sourceIndex": 74,
+      "sourceId": 113488,
+      "sourcePosition": [
+        -303.33,
+        0,
+        -79.84
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113489",
+      "prefab": "tentacle",
+      "sourceIndex": 75,
+      "sourceId": 113489,
+      "sourcePosition": [
+        -308.68,
+        0,
+        -132.62
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113490",
+      "prefab": "tentacle",
+      "sourceIndex": 76,
+      "sourceId": 113490,
+      "sourcePosition": [
+        -243.39,
+        0,
+        -135.06
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113491",
+      "prefab": "tentacle",
+      "sourceIndex": 77,
+      "sourceId": 113491,
+      "sourcePosition": [
+        -316.47,
+        0,
+        -128.78
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113492",
+      "prefab": "tentacle",
+      "sourceIndex": 78,
+      "sourceId": 113492,
+      "sourcePosition": [
+        -252.37,
+        0,
+        -228.03
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113493",
+      "prefab": "tentacle",
+      "sourceIndex": 79,
+      "sourceId": 113493,
+      "sourcePosition": [
+        -280.33,
+        0,
+        -196.63
+      ],
+      "sourceNode": "Squeltch:4:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113494",
+      "prefab": "tentacle",
+      "sourceIndex": 80,
+      "sourceId": 113494,
+      "sourcePosition": [
+        -304.29,
+        0,
+        -127.66
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113495",
+      "prefab": "tentacle",
+      "sourceIndex": 81,
+      "sourceId": 113495,
+      "sourcePosition": [
+        -288.64,
+        0,
+        -128.95
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113496",
+      "prefab": "tentacle",
+      "sourceIndex": 82,
+      "sourceId": 113496,
+      "sourcePosition": [
+        -215.8,
+        0,
+        -139.2
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113497",
+      "prefab": "tentacle",
+      "sourceIndex": 83,
+      "sourceId": 113497,
+      "sourcePosition": [
+        -268.06,
+        0,
+        -207.29
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113498",
+      "prefab": "tentacle",
+      "sourceIndex": 84,
+      "sourceId": 113498,
+      "sourcePosition": [
+        -224.67,
+        0,
+        -160.73
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113499",
+      "prefab": "tentacle",
+      "sourceIndex": 85,
+      "sourceId": 113499,
+      "sourcePosition": [
+        -252.63,
+        0,
+        -207.52
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113500",
+      "prefab": "tentacle",
+      "sourceIndex": 86,
+      "sourceId": 113500,
+      "sourcePosition": [
+        -256.49,
+        0,
+        -228.05
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113501",
+      "prefab": "tentacle",
+      "sourceIndex": 87,
+      "sourceId": 113501,
+      "sourcePosition": [
+        -267.28,
+        0,
+        -159.59
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113502",
+      "prefab": "tentacle",
+      "sourceIndex": 88,
+      "sourceId": 113502,
+      "sourcePosition": [
+        -235.52,
+        0,
+        -179.81
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113503",
+      "prefab": "tentacle",
+      "sourceIndex": 89,
+      "sourceId": 113503,
+      "sourcePosition": [
+        -335.04,
+        0,
+        -103.63
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113504",
+      "prefab": "tentacle",
+      "sourceIndex": 90,
+      "sourceId": 113504,
+      "sourcePosition": [
+        -272.24,
+        0,
+        -168.8
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113505",
+      "prefab": "tentacle",
+      "sourceIndex": 91,
+      "sourceId": 113505,
+      "sourcePosition": [
+        -267.11,
+        0,
+        -135.16
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113506",
+      "prefab": "tentacle",
+      "sourceIndex": 92,
+      "sourceId": 113506,
+      "sourcePosition": [
+        -227.12,
+        0,
+        -135.71
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113507",
+      "prefab": "tentacle",
+      "sourceIndex": 93,
+      "sourceId": 113507,
+      "sourcePosition": [
+        -272.14,
+        0,
+        -131.17
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113508",
+      "prefab": "tentacle",
+      "sourceIndex": 94,
+      "sourceId": 113508,
+      "sourcePosition": [
+        -204.83,
+        0,
+        -124.5
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113509",
+      "prefab": "tentacle",
+      "sourceIndex": 95,
+      "sourceId": 113509,
+      "sourcePosition": [
+        -451.11,
+        0,
+        -164.36
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113510",
+      "prefab": "tentacle",
+      "sourceIndex": 96,
+      "sourceId": 113510,
+      "sourcePosition": [
+        -308.7,
+        0,
+        -104.69
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113511",
+      "prefab": "tentacle",
+      "sourceIndex": 97,
+      "sourceId": 113511,
+      "sourcePosition": [
+        -307.07,
+        0,
+        -124.75
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113512",
+      "prefab": "tentacle",
+      "sourceIndex": 98,
+      "sourceId": 113512,
+      "sourcePosition": [
+        -264.74,
+        0,
+        -180.92
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113513",
+      "prefab": "tentacle",
+      "sourceIndex": 99,
+      "sourceId": 113513,
+      "sourcePosition": [
+        -256.79,
+        0,
+        -195.98
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113514",
+      "prefab": "tentacle",
+      "sourceIndex": 100,
+      "sourceId": 113514,
+      "sourcePosition": [
+        -216.58,
+        0,
+        -179.78
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113515",
+      "prefab": "tentacle",
+      "sourceIndex": 101,
+      "sourceId": 113515,
+      "sourcePosition": [
+        -219.3,
+        0,
+        -199.64
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113516",
+      "prefab": "tentacle",
+      "sourceIndex": 102,
+      "sourceId": 113516,
+      "sourcePosition": [
+        -255.57,
+        0,
+        -219.47
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113517",
+      "prefab": "tentacle",
+      "sourceIndex": 103,
+      "sourceId": 113517,
+      "sourcePosition": [
+        -219.2,
+        0,
+        -183.44
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113518",
+      "prefab": "tentacle",
+      "sourceIndex": 104,
+      "sourceId": 113518,
+      "sourcePosition": [
+        -223.44,
+        0,
+        -172.34
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113519",
+      "prefab": "tentacle",
+      "sourceIndex": 105,
+      "sourceId": 113519,
+      "sourcePosition": [
+        -215.47,
+        0,
+        -188.83
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113520",
+      "prefab": "tentacle",
+      "sourceIndex": 106,
+      "sourceId": 113520,
+      "sourcePosition": [
+        -267.62,
+        0,
+        -204.1
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113521",
+      "prefab": "tentacle",
+      "sourceIndex": 107,
+      "sourceId": 113521,
+      "sourcePosition": [
+        -299.33,
+        0,
+        -264.45
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113522",
+      "prefab": "tentacle",
+      "sourceIndex": 108,
+      "sourceId": 113522,
+      "sourcePosition": [
+        -332.91,
+        0,
+        -112.94
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113523",
+      "prefab": "tentacle",
+      "sourceIndex": 109,
+      "sourceId": 113523,
+      "sourcePosition": [
+        -235.39,
+        0,
+        -151.57
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113524",
+      "prefab": "tentacle",
+      "sourceIndex": 110,
+      "sourceId": 113524,
+      "sourcePosition": [
+        -267.32,
+        0,
+        -140.78
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113525",
+      "prefab": "tentacle",
+      "sourceIndex": 111,
+      "sourceId": 113525,
+      "sourcePosition": [
+        -248.65,
+        0,
+        -119.83
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113526",
+      "prefab": "tentacle",
+      "sourceIndex": 112,
+      "sourceId": 113526,
+      "sourcePosition": [
+        -243.1,
+        0,
+        -111.8
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113527",
+      "prefab": "tentacle",
+      "sourceIndex": 113,
+      "sourceId": 113527,
+      "sourcePosition": [
+        -319.75,
+        0,
+        -135.49
+      ],
+      "sourceNode": "Squeltch:0:SlightlyMermySwamp"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113528",
+      "prefab": "tentacle",
+      "sourceIndex": 114,
+      "sourceId": 113528,
+      "sourcePosition": [
+        -331.94,
+        0,
+        -144.39
+      ],
+      "sourceNode": "Squeltch:0:SlightlyMermySwamp"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113529",
+      "prefab": "tentacle",
+      "sourceIndex": 115,
+      "sourceId": 113529,
+      "sourcePosition": [
+        -316.26,
+        0,
+        -159.53
+      ],
+      "sourceNode": "Squeltch:0:SlightlyMermySwamp"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113530",
+      "prefab": "tentacle",
+      "sourceIndex": 116,
+      "sourceId": 113530,
+      "sourcePosition": [
+        -432.29,
+        0,
+        -160.66
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113531",
+      "prefab": "tentacle",
+      "sourceIndex": 117,
+      "sourceId": 113531,
+      "sourcePosition": [
+        -435.75,
+        0,
+        -159.29
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113532",
+      "prefab": "tentacle",
+      "sourceIndex": 118,
+      "sourceId": 113532,
+      "sourcePosition": [
+        -428.11,
+        0,
+        -132.41
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113533",
+      "prefab": "tentacle",
+      "sourceIndex": 119,
+      "sourceId": 113533,
+      "sourcePosition": [
+        -436.91,
+        0,
+        -164.54
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113534",
+      "prefab": "tentacle",
+      "sourceIndex": 120,
+      "sourceId": 113534,
+      "sourcePosition": [
+        -451.83,
+        0,
+        -167.07
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
     },
     {
       "id": "dst_03741E1B78B29575_wormhole_id_108663",

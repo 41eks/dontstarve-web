@@ -128,6 +128,11 @@ const steps = [
     'reedsRegistration',
     '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem }',
   ),
+  family(
+    'tentacle',
+    'tentacleRegistration',
+    '{ scheduler: services.worldState.scheduler, componentUpdates: services.worldState.componentUpdates, fx: services.worldFx, spawnGroundItem: services.groundItems.spawnGroundItem }',
+  ),
   step('terrain', 'registerMastMalbatross'),
   step('terrain', 'registerSupportPillars'),
   family('oasislake', 'oasislakeRegistration', '{ scheduler: services.worldState.scheduler }'),

@@ -109,6 +109,30 @@ export class AcidInfusible {
     }
   }
 
+  /** acidinfusible.lua multipliers: kept for when combat and locomotor expose external multipliers. */
+  damagemult?: number;
+  damagetakenmult?: number;
+  speedmult?: number;
+
+  SetDamageMultiplier(n: number | undefined): void {
+    this.damagemult = n;
+  }
+
+  SetDamageTakenMultiplier(n: number | undefined): void {
+    this.damagetakenmult = n;
+  }
+
+  SetSpeedMultiplier(n: number | undefined): void {
+    this.speedmult = n;
+  }
+
+  /** SetMultipliers(tuning): the three multipliers, cleared when no tuning is given. Applying them to combat and locomotor is unported. */
+  SetMultipliers(tuning?: { DAMAGE?: number; DAMAGE_TAKEN?: number; SPEED?: number }): void {
+    this.SetDamageMultiplier(tuning?.DAMAGE);
+    this.SetDamageTakenMultiplier(tuning?.DAMAGE_TAKEN);
+    this.SetSpeedMultiplier(tuning?.SPEED);
+  }
+
   IsInfused(): boolean {
     return this.infusedState.value;
   }
