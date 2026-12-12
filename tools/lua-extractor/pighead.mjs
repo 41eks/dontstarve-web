@@ -202,8 +202,15 @@ async function main() {
   if (sourceScaffold) {
     const { file, selector } = sourceScaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
+    // With --prefab, mark the regions of the function that prefab's replays did not run.
+    let replayRegions = [];
+    if (values.prefab && Object.hasOwn(PROFILES, values.prefab)) {
+      const prefabFile = PROFILES[values.prefab].profile.file;
+      const prefabSource = await readFile(resolve(values['source-root'], prefabFile), 'utf8');
+      replayRegions = (await checkedSnapshot(values.prefab, prefabFile, prefabSource)).declarations?.unexecuted ?? [];
+    }
     process.stdout.write(
-      await format(emitSourceScaffold(source, file, selector), {
+      await format(emitSourceScaffold(source, file, selector, replayRegions), {
         parser: 'typescript',
         singleQuote: true,
         printWidth: 120,
@@ -251,11 +258,12 @@ async function extract(prefab, scaffold) {
       return;
     }
     if (values.unexecuted) {
-      for (const region of unexecuted) {
+      // The prefab file's regions no scenario ran, then the graph and brain functions' regions no replay ran.
+      for (const region of [...unexecuted, ...(declarations?.unexecuted ?? [])]) {
         const { kind, clause, name, within, startLine, endLine, indeterminate, text } = region;
         const what = kind === 'function' ? `function ${name}` : `${kind === 'branch' ? clause : 'loop'} in ${within}`;
         const lines = startLine === endLine ? startLine : `${startLine}-${endLine}`;
-        console.log(`${file}:${lines} ${what}${indeterminate ? ' (indeterminate)' : ''}: ${text}`);
+        console.log(`${region.file ?? file}:${lines} ${what}${indeterminate ? ' (indeterminate)' : ''}: ${text}`);
       }
       return;
     }

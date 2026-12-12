@@ -89,6 +89,36 @@ pnpm extract:lua --scaffold 'behaviours/wander.lua#Wander:Visit'
 pnpm extract:lua --scaffold 'components/locomotor.lua#LocoMotor:OnUpdate'
 ```
 
+### Functions the graph and brain use
+
+`declarations.functions` (`graph-functions.mjs`) lists every SG, brain and behaviour function the recorded graph and
+brain can reach, read from the Lua source:
+
+- graph roots: each state's `onenter` / `onexit` / `onupdate` / `ontimeout`, its event and timeline callbacks, the
+  graph's event handlers and `ActionHandler`s, and every function the SG file passes to a `CommonStates.*` /
+  `CommonHandlers.*` builder;
+- brain roots: the brain's callbacks and `OnStart`, the `BrainCommon` functions its tree calls, and every method (and
+  `_ctor`) of the behaviour classes the tree or those functions construct;
+- each function a listed one calls: a same-file local or global function, a method through `self` of its own class,
+  or a prefab instance function (`inst.name = fn` in the prefab file) called on `inst`.
+
+Each entry has `file`, `name`, its zero-based-column position, `parameters`, `method` (an implicit `self`),
+`referencedBy` (the graph or tree reference, such as `grassgekko scare timeline 4` or `brain tree 1.5 Wander
+argument 3`), `calledBy`, `calls` (listed functions, `components` methods as `locomotor:WalkForward`, `entity`
+methods and `other` calls such as `PlayFootstep`), the `scaffold` selector (`file#name` when the name is unique in the
+file, otherwise `file#@line:column`) and the TS `signature` the scaffold declares.
+
+With a replay, `declarations.unexecuted` lists the regions of those functions no replay ran, in the same format as the
+prefab list. Only regions inside a listed function count, because `commonstates.lua` and `braincommon.lua` hold many
+builders a prefab never uses. A builder that wraps a listed callback ran when the graph was required, before the
+replay hook, so it counts as run. `--unexecuted` prints the prefab regions followed by these, and
+`--scaffold` with `--prefab` marks them in an SG or brain function's scaffold:
+
+```sh
+pnpm extract:lua --prefab grassgekko --unexecuted
+pnpm extract:lua --prefab grassgekko --scaffold 'stategraphs/commonstates.lua#try_goto_electrocute_state'
+```
+
 ## Replay the stategraph and brain
 
 Add `replay` to a MasterSim profile scenario whose constructor sets a stategraph. The recorder finishes the prefab
@@ -114,6 +144,22 @@ node --test tools/lua-extractor/*.test.mjs
   completion comes from the steps, so a replay does not require a renderer, pathfinding or physics.
   `PushAction` models an in-range action and routes it through the original buffered action and entity methods.
   `actionIntent` marks the request and `actionCommit` marks the graph's attempt to perform it.
+- `{ goToState: 'emerge', data }` enters a state the way an external caller does (grassgekko's `emerge` comes from
+  `grass.lua`'s morph). `{ removeTarget: 'hunter' }` makes a target from `entities` invalid and invisible, as when it
+  is removed, so a `RunAway` holding it stops.
+- With `world: true`, `locations` answers `knownlocations:GetLocation(name)` and `nearestPlayer` names the target
+  `GetNearestPlayer` returns. `PlayFootstep` (`worldtiledefs.lua:89`) is recorded as a global call.
+- The constructor's `inst.sg.mem` writes (such as `MakeSmallBurnableCharacter`'s `burn_on_electrocute`) are copied into
+  the real graph's `mem`.
+
+Function-level calls are recorded as `functionCall` operations: a call of a Lua function defined in the prefab file or
+under `stategraphs/`, `brains/` or `behaviours/`, and a `components/` method called from one of them. Graph callbacks
+and node visits keep their own operations and are not repeated. Each has `name` (as the caller named it), `function`
+(file and lines), `caller` (the call site's file, line and the line its function starts), `args`, `returns`, `tick`
+and the order in the operation list. Arguments and returns are described: entities by reference, functions by
+location, `Brain` / `BehaviourNode` / `StateGraphInstance` / `BufferedAction` objects by class, and plain tables two
+levels deep. A recorded `call` operation of a runtime stand-in (`AnimState`, a component setter) called directly from
+those files also gets `returns` when the stand-in returned values.
 
 The snapshot keeps these operations under each recording's `replay`. They cover state transitions, callback and
 timeline execution, behaviour visits with before/after status and chosen target, and engine calls such as
@@ -917,3 +963,89 @@ Only the three pickable callbacks are left unexecuted: `onpickedfn` (pickup soun
 (`grow` → looping `idle`) and `makeemptyfn` (`picked`). `AddToRegrowthManager`'s `onremove` / `despawnedfromhaunt`
 listeners, `MakeNoGrowInWinter`'s winter watch, the burn/ignite/extinguish/burnt callbacks and the `SoundEmitter` are
 recorded but, like the existing TS port's note, remain unimplemented behaviour for the TS port to fill.
+
+## Grass gekko
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab grassgekko --check
+pnpm extract:lua --prefab grassgekko
+pnpm extract:lua --prefab grassgekko --declarations
+pnpm extract:lua --prefab grassgekko --replay
+pnpm extract:lua --prefab grassgekko --unexecuted
+pnpm extract:lua --prefab grassgekko --scaffold OnLoad
+pnpm extract:lua --prefab grassgekko --scaffold 'stategraphs/SGgrassgekko.lua#scare.onenter'
+pnpm extract:lua --prefab grassgekko --check
+```
+
+`prefabs/grassgekko.lua` registers one world prefab, `fn`, with the `grassgecko` bank and build (`grassgecko.zip`,
+mirrored by `import-rocks.py`), four facings and no skins. The recorder adds `combat:SetHurtSound`,
+`herdmember:SetHerdPrefab`, the graph's `sg.mem` proxy, the electrocute FX's `SetFxTarget` and, under the replay world,
+`PlayFootstep`, `GetNearestPlayer` and `FaceAwayFromPoint`. The replays load `componentutil.lua` for
+`CanEntityBeElectrocuted` and `EntityHasCorpse`, stub `electrocute_fx`, and answer `freezable:IsFrozen` / `IsThawing`,
+`sleeper:IsAsleep` and `drownable:GetFallingReason` through `queries`.
+
+Construction scenarios:
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client` (42) | Client | Pristine boundary after the tags. |
+| `master` (42) | `timerdone` `other`, then `growTail`; `OnLoad({})` | `other` is ignored; `growTail` sets `tailGrowthPending`; with no timer `OnLoad` keeps the tail. |
+| `master-seed` (43) | Second seed | Different `testperiod` (within `GetRandomWithVariance(12, 4)`), `nap_interval` and `nap_length`, and a different small propagator draw. |
+| `master-load-tail` (44) | `timer:StartTimer('growTail', 960)`, `OnLoad({})` | `hasTail` false and `AnimState:Hide("tail")`. |
+| `master-catnap` (45) | No player near, dry; `SleepTest` at t10 and t200, `WakeTest` at t210 and t300 | `SleepTest` returns nil before `nap_interval`, then true and draws `nap_length`; `WakeTest` returns nil before `nap_length`, then true and draws `nap_interval`. |
+| `master-player-rain` (46) | Player near, raining, asleep | `SleepTest` nil, `WakeTest` true; the playerprox near callback wakes the sleeper. |
+
+Replays (MasterSim, start tick 90, `math.random()` fixed at .5; animation completion follows the bank's frame counts):
+
+| Replay | Steps | Expected transitions (tick:state) |
+| --- | --- | --- |
+| `replay-wander` | herd at 4 | `52:idle` (idle loop restarts), `78:walk_start`, `84:walk`, which restarts on each animover (footsteps at frames 1, 8 and 15), then Wander holds and `184:idle`. |
+| `replay-wander-home` | herd at 20 | Beyond `GetWanderDistFn`'s 8: `GoToPoint` home, `9:walk_start`, `15:walk`. |
+| `replay-flee-stop` | `scarytoprey` hunter at 3, then `removeTarget` | `2:scare` (`tail_off`: frame-4 `cutgrass` loot and a 960 s `growTail` timer), `13:run` with the tail hidden, `18:run_stop`, `30:idle`. |
+| `replay-scare` | hunter; `attacked` (damage 10), then `electrocute` | `2:scare`, `13:run`, `27:hit` → frame 5 `33:run`, `34:electrocute` (0.4 s from `burn_on_electrocute`, `Ignite` on exit), `46:electrocute_pst` → frame 4 `51:scare` (no loot with the tail gone), `62:run`. |
+| `replay-regrow` | `timerdone` `growTail` | `52:regrow_tail` from idle's animover (`Show("tail")`, frame-5 sound), `76:idle`. |
+| `replay-sleep` | `gotosleep`, `onwakeup` | `1:sleep`, `56:sleeping`, `111:sleeping`, `116:wake`, `128:idle`, then Wander's `walk_start`. |
+| `replay-wake-scared` | hunter; `gotosleep`, `onwakeup` | `1:sleep`, `4:wake`, frame 1 `WantsToRun` → `6:scare`. |
+| `replay-emerge-player` | `goToState: 'emerge'`, player at 5 | `FaceAwayFromPoint(5, 0, 0)`, frames 12/32/45; the early animover is ignored, `61:idle`, then RunAway from the player → `61:scare`. |
+| `replay-emerge-alone` | `goToState: 'emerge'` | `SetRotation(math.random(360))`. |
+| `replay-freeze` | `IsFrozen` true; `freeze`, `onthaw`, `unfreeze` | `1:frozen` (`swap_frozen` override), `4:thaw` (`frozen_loop_pst`, thawing sound), `7:hit` (sound killed, override cleared). |
+| `replay-death` | `death` (`cause: 'unknown'`) | `1:death`, loot dropped, sounds at frames 3 and 9; with `is_corpsing` nil the animover keeps `death`. |
+
+`grassgekko.schema.ts` supplies the archive, bank, build, initial `idle_loop`, four facings, the 22-clip table and
+`clipSeconds`, tags, physics (mass 1, radius 0.5), shadow, the stategraph and component list, health 150, hurt sound,
+run/walk speeds, the shared loot table (`plantmeat` 1, `cutgrass` .75 ×2), playerprox distances (3, 4), the herd
+prefab, the sleeper test period (`GetRandomWithVariance(12, 4)`) and catnap ranges, the tail regrow time, the brain's
+period (.25), RunAway distances (7/12 for `scarytoprey` and `player`) and wander distance (8), burnable and freezable
+settings with the `PLANTMOB` burn time and fire damage scale, the `small` propagator preset and the hauntable panic
+settings. `clipsNotInBank` is `{ atk }`: the combat `attack` state plays `atk`, which the bank lacks, and nothing
+reaches that state. `dynamicClips` are the sink/wash-ashore (`v`) and corpse (`start_anim`) clip variables.
+
+### Grass gekko coverage
+
+`prefabs/grassgekko.lua`: only `GetRunAngle` (24–44) is unexecuted. Nothing calls this file-local (the brain's RunAway
+has no safe-point function), so the port needs nothing for it. The `grass.lua` morph that spawns a gekko and sends it
+to `emerge` is outside this prefab; the replays enter `emerge` with `goToState`.
+
+`declarations.functions` lists 145 SG, brain and behaviour functions. The `--unexecuted` SG and brain regions fall into
+these groups:
+
+| Lua regions | Disposition |
+| --- | --- |
+| `SGgrassgekko.lua` 17 (indeterminate), 32–33 locomote `else` | Line 17 shares its line with the guard. The `else` needs a `running` state without `moving`; every `running` state (`scare`, `run`) is also `moving`, so it is unreachable. Port as declared. |
+| `SGgrassgekko.lua` 113–120 `walk_stop`, 128–134 `run_start` | Unreachable: locomote never enters them. Port as declared. |
+| `SGgrassgekko.lua` 105, 187–188 walk frame 23, run frames 15 and 23 | `walk_loop` has 18 frames and `run_loop` 12, so animover leaves first. Keep the timeline entries; they do not fire. |
+| `SGgrassgekko.lua` 162 scare frame 15 | `tail_off` has 10 frames, so animover leaves for `run` first. |
+| `commonstates.lua` 1420–1430 `attack.onenter` | No `doattack` handler; unreachable. |
+| `commonstates.lua` sink, wash-ashore, void fall and abyss drop (2102–2435) | Need water or void terrain (`drownable`); outside these replays. Port from source when drowning is ported. |
+| `commonstates.lua` corpse (373–374, 2501–2610, 2862–2863, 2878–2882) | Needs `corpsepersistmanager` / lunar rift and `grassgekkocorpse`; out of scope. |
+| `commonstates.lua` frozen guards (1290–1295, 1305–1306, 1324–1325), `ClearStatusAilments` 8–12 | Other freezable states (already thawing or not frozen) and pinnable; port from source. |
+| `commonstates.lua` hit/electrocute recovery (101–138, 143–153, 164–174, 194–208, 238–272, 299–300) | Projectile, cooldown, resist, epic, stimuli and corpse branches; port from source. |
+| `commonstates.lua` optional `fns` hooks (1209–1210, 1252–1253, 1454–1455, 1536–1537, 1560–1561, 1578–1579), `sounds` (1401–1402, 1524–1525), 1249–1250, `idleonanimover` 553–557 | SGgrassgekko passes no such hooks or `inst.sounds`; `idleonanimover` serves `attack` and `electrocute_pst`, which leaves at frame 4. |
+| `commonstates.lua` 32–37 `onsleep` while jumping | No falling reason in these replays. |
+| `behaviours/avoidelectricfence.lua`, `behaviours/panic.lua` | `ElectricFencePanicTrigger` and `PanicTrigger` never fire (no fence field, haunt, fire or lunar burn). |
+| `behaviours/runaway.lua` constructor variants, `GetRunAngle` branches, `ShouldGoHome`, `Visit` options | grassgekko's RunAways take a tag, no safe point, no `runshomewhenchased` / `walk_instead`; the safe-distance stop (176–178) needs a moving hunter. Port the used paths. |
+| `behaviours/wander.lua` 36–37, 64–65, `DBString`, `setdirectionFn`, aquatic, `ignore_walls`, `check_angle`, 186–187 | Options grassgekko's Wander does not pass, and debug strings. |
+
+`grassgekkobrain.lua` requires `faceentity` and `leash` but builds neither node, so neither is listed. The real
+sleeper stops the brain (`components/sleeper.lua` `GoToSleep`); the replays push `gotosleep` / `onwakeup` directly, so
+the brain keeps running in `replay-sleep`.

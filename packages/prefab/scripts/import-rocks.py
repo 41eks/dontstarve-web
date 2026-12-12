@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, reeds, malbatross mast, rope bridge, support pillar, oasis lake, hive and telelocator focus world art, retaining split animation/build archives and original bytes."""
+"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, reeds, grass gekko, malbatross mast, rope bridge, support pillar, oasis lake, hive and telelocator focus world art, retaining split animation/build archives and original bytes."""
 import argparse
 import runpy
 import zipfile
@@ -79,6 +79,8 @@ ASSETS = {
     # sculptures.lua makesculpture("knight", ...): "anim/sculpture_"..name..".zip" holds the knight bank and build. The
     # rook and bishop sculptures are not ported.
     'sculptures': ['sculpture_knight.zip'],
+    # grassgekko.lua: one archive holds the grassgecko bank and build; grassgecko_disease.zip is a PKGREF kept for mods.
+    'grassgekko': ['grassgecko.zip'],
 }
 # skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
 SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
@@ -89,7 +91,8 @@ def main():
     parser.add_argument('--source', type=Path, default=Path('/data/copy/AssetArchive-Dev/data/DST/data'))
     parser.add_argument('--check', action='store_true')
     parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
-                                                'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive'])
+                                                'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
+                                                'grassgekko'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

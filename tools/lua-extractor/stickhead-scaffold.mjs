@@ -93,8 +93,35 @@ export function parseSourceScaffold(value) {
   return { file, selector };
 }
 
-/** A scaffold for an SG, brain, behaviour or component function identified by name or source position. */
-export function emitSourceScaffold(source, file, selector) {
+/**
+ * The TS signature of an SG, brain, behaviour or component function: its Lua parameters as `unknown`, with `self` first
+ * for a method, returning `unknown` when it returns a value and `void` otherwise.
+ */
+export function sourceFunctionSignature(node, name = 'LuaSignature') {
+  const hasReceiver = node.identifier?.indexer === ':';
+  const parameters = hasReceiver ? [{ type: 'Identifier', name: 'self' }, ...node.parameters] : node.parameters;
+  const { loc } = node;
+  const [{ exportName, parameterNames }] = prefabFunctionNames(
+    [{ name, parameters: luaParameterNames({ parameters }), startLine: loc.start.line, startColumn: loc.start.column }],
+    [['LuaSignature']],
+  );
+  const args = parameterNames.map((name, i) =>
+    parameters[i].type === 'VarargLiteral' ? `...${name}: unknown[]` : `${name}: unknown`,
+  );
+  return {
+    parameters,
+    exportName,
+    parameterNames,
+    signature: `type LuaSignature = (${args.join(', ')}) => ${returnsValue(node.body) ? 'unknown' : 'void'};`,
+  };
+}
+
+/**
+ * A scaffold for an SG, brain, behaviour or component function identified by name or source position. `unexecuted`
+ * lists the regions of the file no replay ran (a snapshot's `declarations.unexecuted`); those inside the function are
+ * marked as in the prefab scaffold.
+ */
+export function emitSourceScaffold(source, file, selector, unexecuted = []) {
   const parsed = parseLuaSource(source);
   const nodes = parsed.filter(node => node.type === 'FunctionDeclaration');
   const names = luaFunctionNames(
@@ -118,20 +145,11 @@ export function emitSourceScaffold(source, file, selector) {
     );
   }
   const [node] = matches;
-  const hasReceiver = node.identifier?.indexer === ':';
-  const parameters = hasReceiver ? [{ type: 'Identifier', name: 'self' }, ...node.parameters] : node.parameters;
-  const declaration = { ...node, parameters };
   const { loc } = node;
   const name = location ? `callback_L${loc.start.line}C${loc.start.column + 1}` : selector.replace(/[^\w]/g, '_');
-  const [{ exportName, parameterNames }] = prefabFunctionNames(
-    [{ name, parameters: luaParameterNames(declaration), startLine: loc.start.line, startColumn: loc.start.column }],
-    [['LuaSignature']],
-  );
-  const args = parameterNames.map((name, i) =>
-    parameters[i].type === 'VarargLiteral' ? `...${name}: unknown[]` : `${name}: unknown`,
-  );
-  const signature = `type LuaSignature = (${args.join(', ')}) => ${returnsValue(node.body) ? 'unknown' : 'void'};`;
-  return emitFunctionScaffold(source, file, declaration, exportName, parameterNames, signature, []);
+  const { parameters, exportName, parameterNames, signature } = sourceFunctionSignature(node, name);
+  const regions = unexecuted.filter(region => region.file === file);
+  return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, regions);
 }
 
 function emitFunctionScaffold(source, file, node, exportName, parameterNames, signature, unexecuted) {

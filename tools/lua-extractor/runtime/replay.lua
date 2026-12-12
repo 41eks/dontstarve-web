@@ -1,4 +1,4 @@
-local function location(info, line)
+local traced_callbacks = setmetatable({}, { __mode = "k" }) local function location(info, line) -- traced_callbacks: graph callbacks and node visits, which have their own operations.
     return { file = assert(info.source:match("^@(.+)$")), line = line or info.linedefined }
 end
 
@@ -13,7 +13,7 @@ end
 
 local function trace_graph(env, graph, emit)
     local function trace_callback(fn, kind, name, detail)
-        local source = location(debug.getinfo(fn, "S"))
+        local source = location(debug.getinfo(fn, "S")) traced_callbacks[fn] = true
         return function(...)
             if detail == nil then
                 emit("sg", kind, name, source)
@@ -51,7 +51,7 @@ end
 
 local function trace_nodes(node, path, emit)
     local visit = node.Visit
-    local source = location(debug.getinfo(visit, "S"))
+    local source = location(debug.getinfo(visit, "S")) traced_callbacks[visit] = true
     node.Visit = function(self)
         local detail = { path = path, before = self.status }
         local entry = emit("brain", "visit", self.name, source, detail)
@@ -161,7 +161,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         -- The native controllers reference their entity and can contain cycles.
         untracedWrites = { sg = true, brain = true, brainfn = true, bufferedaction = true, event_listening = true, event_listeners = true },
     })
-    inst.sg = nil -- Drop the recorder's stategraph proxy.
+    local constructor_mem = inst.sg and recorder.proxyValues(inst.sg).mem inst.sg = nil -- Drop the recorder's stategraph proxy; the constructor's sg.mem writes go to the graph.
     local graph = env.require("stategraphs/" .. sg_name)
     local brain = brain_module and env.require(brain_module:sub(1, -5))
     trace_graph(env, graph, emit)
@@ -174,7 +174,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         return native_transition(self, state, ...)
     end
     local entity = env.EntityScript
-    local motion, animation_done, current_clip, make_target, hold_target = { moving = false, running = false }, false
+    local motion, animation_done, current_clip, make_target, hold_target, remove_target = { moving = false, running = false }, false
     recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end })
     recorder.extend(inst, { event_listeners = recorder.replayListeners(inst) }, {
         IsInLimbo = entity.IsInLimbo,
@@ -251,11 +251,11 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
             end,
         })
     end
-    if replay.world then make_target, hold_target = replay_world(env, recorder, inst, replay, read_action, emit, motion) end
+    if replay.world then make_target, hold_target, remove_target = replay_world(env, recorder, inst, replay, read_action, emit, motion) end
     env.TheSim.FindEntities = world_query(env, replay.entities, emit, make_target)
     local coverage = {}
     local function hook(event, line)
-        local info = debug.getinfo(2, "S")
+        local info = debug.getinfo(3, "S") -- Level 3: the hook wrapper below calls this.
         local file = info.source:match("^@(.+)$")
         if not file or not (file == prefab_file or file:match("^stategraphs/") or file:match("^brains/")
             or file:match("^behaviours/") or file == "stategraph.lua" or file == "brain.lua"
@@ -271,8 +271,8 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         end
     end
     local previous, mask, count = debug.gethook()
-    debug.sethook(hook, "cl")
-    entity.SetStateGraph(inst, sg_name)
+    local trace_call = recorder.traceCalls(inst, function(file) return file == prefab_file or file:match("^stategraphs/") ~= nil or file:match("^brains/") ~= nil or file:match("^behaviours/") ~= nil end, traced_callbacks, { StateGraphInstance = env.StateGraphInstance, Brain = env.Brain, BehaviourNode = env.BehaviourNode, BufferedAction = env.BufferedAction }) debug.sethook(function(event, line) hook(event, line) if event ~= "line" then trace_call(event) end end, "clr") -- Function-level calls of the graph, brain, behaviour and prefab files, and the component methods they call.
+    entity.SetStateGraph(inst, sg_name) for key, value in pairs(constructor_mem and recorder.proxyValues(constructor_mem) or {}) do inst.sg.mem[key] = value end
     if brain then
         entity.SetBrain(inst, brain)
         if inst.brain and inst.brain.bt then
@@ -297,7 +297,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         elseif step.drop then
             recorder.runItemCallback(inst, "SetOnDroppedFn")
             inst:PushEvent("ondropped")
-        else
+        elseif step.goToState then inst.sg:GoToState(step.goToState, step.data) elseif step.removeTarget then assert(remove_target, "Removing replay targets requires the world adapter")(step.removeTarget) else -- goToState: a state an outside caller enters, such as grass.lua morphing into emerge; removeTarget: a target leaves the world.
             error("Unknown replay step")
         end
     end

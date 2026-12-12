@@ -6,6 +6,7 @@ import { LuaFactory } from 'wasmoon';
 
 import { readBrainDeclarations } from './brain-declarations.mjs';
 import { scanClipPlays } from './clip-scan.mjs';
+import { declareGraphFunctions, replayUnexecuted } from './graph-functions.mjs';
 
 import {
   localFunctionNodes,
@@ -100,7 +101,7 @@ function locateCallback(callback, readSource, sourceNodes) {
   const matches = getSourceNodes(file, readSource, sourceNodes).filter(
     node => node.type === 'FunctionDeclaration' && node.loc.start.line === startLine && node.loc.end.line === endLine,
   );
-  if (callback.kind === 'graphCallback' && matches.length > 1) {
+  if ((callback.kind === 'graphCallback' || callback.kind === 'luaFunction') && matches.length > 1) {
     // debug.getinfo only provides line numbers. Keep candidate columns when several functions share them.
     return { ...callback, columns: matches.map(match => match.loc.start.column).sort((a, b) => a - b) };
   }
@@ -229,7 +230,7 @@ export async function recordPrefab(
       }
       const observed = JSON.parse(
         JSON.stringify(result, (key, value) => {
-          if (value?.kind === 'callback' || value?.kind === 'graphCallback') {
+          if (value?.kind === 'callback' || value?.kind === 'graphCallback' || value?.kind === 'luaFunction') {
             value = locateCallback(value, readSource, sourceNodes);
             if (includeCallbackSource && value.startColumn !== undefined) {
               const lines = readSource(value.file).split(/\r\n|\n\r|[\n\r]/);
@@ -257,6 +258,7 @@ export async function recordPrefab(
             const keys = Object.keys(value).sort();
             if (
               key === 'args' ||
+              key === 'returns' ||
               key === 'operations' ||
               (scenario.replay && ['coverage', 'executedLines', 'enteredFunctions', 'matches', 'tags'].includes(key)) ||
               key === 'assets' ||
@@ -341,6 +343,21 @@ export async function recordPrefab(
           return [name, values[0].value];
         }),
       );
+    }
+    // The functions the graphs and brains use, and the regions of them no replay ran.
+    const getNodes = path => getSourceNodes(path, readSource, sourceNodes);
+    const graphs = [
+      ...new Map(stategraphDeclarations.flatMap(({ graphs }) => graphs).map(graph => [graph.file, graph])).values(),
+    ];
+    declarations.functions = declareGraphFunctions({
+      graphs,
+      brains: declarations.brains,
+      prefabFile: file,
+      readSource,
+      getNodes,
+    });
+    if (recordings.some(({ replay }) => replay)) {
+      declarations.unexecuted = replayUnexecuted(recordings, declarations.functions, readSource, getNodes);
     }
   }
   // After every scan, so each file a scan read is an input.

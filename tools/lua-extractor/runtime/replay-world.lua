@@ -44,7 +44,7 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
         recorder.extend(inst.components.inventoryitem, nil, { IsHeld = function(self) return self.owner ~= nil end })
     end
     if inst.components.knownlocations then
-        recorder.extend(inst.components.knownlocations, nil, { GetLocation = function() return nil end })
+        recorder.extend(inst.components.knownlocations, nil, { GetLocation = function(_, name) local at = replay.locations and replay.locations[name] return at and env.Vector3(table.unpack(at)) or nil end })
     end
     if inst.components.eater then
         local eater = env.require("components/eater")(inst)
@@ -135,5 +135,23 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
         item.owner = {}
     end
 
-    return make_target, hold_target
+    -- worldtiledefs.lua:89 PlayFootstep picks its sound from the ground tile, snow, creep and hot rocks under the
+    -- entity. The replay has no tile map, so the call is recorded with its arguments.
+    env.PlayFootstep = function(_, ...)
+        local caller = debug.getinfo(2, "Sl")
+        emit("global", "call", "PlayFootstep", { file = caller.source:sub(2), line = caller.currentline }, ...)
+    end
+    -- GetNearestPlayer answers replay.nearestPlayer, one of the replay entities; FaceAwayFromPoint is recorded only.
+    recorder.extend(inst, nil, {
+        GetNearestPlayer = function() return replay.nearestPlayer and targets[replay.nearestPlayer] or nil end,
+        FaceAwayFromPoint = recorder.replaySink(inst, "inst", "FaceAwayFromPoint"),
+    })
+    -- A target that leaves the world: queries skip it from then on.
+    local function remove_target(id)
+        local target = assert(targets[id], "Unknown replay target " .. id)
+        target.IsValid = function() return false end
+        target.entity.IsValid, target.entity.IsVisible = target.IsValid, target.IsValid
+        emit("target", "remove", id, { file = "replay-world.lua", line = debug.getinfo(1, "l").currentline })
+    end
+    return make_target, hold_target, remove_target
 end

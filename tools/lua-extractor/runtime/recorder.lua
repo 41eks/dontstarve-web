@@ -113,7 +113,7 @@ local component_methods = {
     savedrotation = {},
     health = { "SetMaxHealth", "SetInvincible", "Kill", "StartRegen", "SetPercent", "SetCurrentHealth", "SetAbsorptionAmountFromPlayer" },
     playerprox = { "SetDist", "SetOnPlayerNear", "SetOnPlayerFar", "SetPlayerAliveMode" },
-    combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget" },
+    combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget", "SetHurtSound" },
     teleporter = { "SetEnabled" },
     pickable = { "SetUp", "Pick", "Pause", "Resume", "WatchWorldState", "StopWatchingWorldState" },
     witherable = {},
@@ -173,7 +173,7 @@ local component_methods = {
     domesticatable = { "SetDomesticationTrigger", "SetMinObedience", "DeltaDomestication", "DeltaObedience", "DeltaTendency", "TryBecomeDomesticated", "PauseDomesticationDecay" },
     freezable = { "SetShatterFXLevel", "SetResistance", "AddShatterFX" },
     saltlicker = { "SetUp" },
-    herdmember = { "Enable" },
+    herdmember = { "Enable", "SetHerdPrefab" },
     uniqueid = {},
     beefalometrics = {},
     drownable = {},
@@ -752,7 +752,7 @@ local function create_entity()
     if scenario.stategraph then
         local sg_methods = recorded_methods(entity, "sg", { "GoToState" })
         sg_methods.HasStateTag = function() return false end
-        fields.sg = proxy(entity, "sg", { statemem = proxy(entity, "sg.statemem", {}, {}) }, sg_methods)
+        fields.sg = proxy(entity, "sg", { statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
     end
     fields.entity = proxy(entity, "entity", {}, engine_methods)
     local inst = proxy(entity, "inst", fields, methods)
@@ -936,7 +936,7 @@ local api = {
         for _, stub in ipairs(scenario.spawnStubs or {}) do
             if child == nil and name:find(stub) == 1 then
                 child = create_entity()
-                child.entity:AddTransform(); for _, creature in ipairs(scenario.creatureStubs or {}) do if name == creature then local id = proxies[child].entity proxy_methods[child].GetNearestPlayer = function() return nil end proxy_values[child].sg = proxy(id, "sg", {}, recorded_methods(id, "sg", { "GoToState" })) end end -- creatureStubs: a spawned creature's sg and nearest player (sculptures.lua Reanimate).
+                child.entity:AddTransform(); proxy_methods[child].SetFxTarget = recorded_methods(proxies[child].entity, "inst", { "SetFxTarget" }).SetFxTarget; for _, creature in ipairs(scenario.creatureStubs or {}) do if name == creature then local id = proxies[child].entity proxy_methods[child].GetNearestPlayer = function() return nil end proxy_values[child].sg = proxy(id, "sg", {}, recorded_methods(id, "sg", { "GoToState" })) end end -- creatureStubs: a spawned creature's sg and nearest player (sculptures.lua Reanimate).
             end
         end
         child = child or resolve_prefab(name)
@@ -999,12 +999,180 @@ api.replaySink = function(inst, target, name)
     return recorded_methods(api.entityId(inst), target, { name })[name]
 end
 
+-- The values a proxy holds, such as the constructor's writes to sg.mem.
+api.proxyValues = function(object) return proxy_values[object] end
+
 api.replayListeners = function(inst)
     local listeners = {}
     for name, fn in pairs(event_callbacks[api.entityId(inst)] or {}) do
         listeners[name] = { [inst] = { fn } }
     end
     return listeners
+end
+
+-- The runtime files: their functions are the recorder's engine stand-ins, not original Lua.
+local RUNTIME_FILES = {
+    ["recorder.lua"] = true, ["sandbox.lua"] = true, ["replay.lua"] = true, ["replay-world.lua"] = true,
+    ["graph-environment.lua"] = true, ["stategraph-declarations.lua"] = true,
+}
+
+local function source_file(info)
+    return info.source:match("^@(.+)$")
+end
+
+-- A call argument or return value. Entities are their recorded reference or replay ID, functions their source, and
+-- class instances (a graph, a brain, a behaviour node, a buffered action) their class, so no address or cycle reaches
+-- the snapshot. Plain tables keep two levels of fields.
+local function describe(value, classes, depth)
+    local kind = type(value)
+    if kind == "nil" then
+        return { kind = "nil" }
+    elseif kind == "function" then
+        local info = debug.getinfo(value, "S")
+        local file = source_file(info)
+        if file == nil then
+            return { kind = "cFunction" }
+        elseif RUNTIME_FILES[file] then
+            return { kind = "engineFunction" }
+        end
+        return { kind = "luaFunction", file = file, startLine = info.linedefined, endLine = info.lastlinedefined }
+    elseif kind == "table" then
+        if proxies[value] then
+            return proxies[value]
+        elseif rawget(value, "replayId") ~= nil then
+            return { kind = "entity", id = value.replayId }
+        elseif vector3 ~= nil and getmetatable(value) == vector3 then
+            return { kind = "Vector3", x = value.x, y = value.y, z = value.z }
+        end
+        local metatable = getmetatable(value)
+        if metatable ~= nil then
+            for name, class in pairs(classes) do
+                if metatable == class or (type(value.is_a) == "function" and value:is_a(class)) then
+                    return { kind = "object", class = name, name = type(rawget(value, "name")) == "string" and value.name or nil }
+                end
+            end
+            return { kind = "object" }
+        end
+        if depth >= 2 then
+            return { kind = "table" }
+        end
+        local copy = {}
+        for key, member in pairs(value) do
+            if type(key) == "string" or type(key) == "number" then
+                copy[key] = describe(member, classes, depth + 1)
+            end
+        end
+        return copy
+    end
+    return value
+end
+
+local function frame_depth()
+    local depth = 3
+    while debug.getinfo(depth + 1, "") do
+        depth = depth + 1
+    end
+    return depth
+end
+
+-- The debug hook's call, tail call and return events under a replay, called from a hook wrapper: level 3 is the
+-- function the event belongs to. A call of a Lua function from `traced(file)` appends a functionCall operation with
+-- its caller, arguments and tick; its return adds the returned values. `skip` holds the graph callbacks and node visits
+-- that have their own operations. A recorder stand-in that records a call operation gets that operation's returns.
+api.traceCalls = function(inst, traced, skip, classes)
+    local entity = api.entityId(inst)
+    local stack = {}
+    -- The first frame from `level` on (counted from here, so one more than the trace function counts) in original Lua.
+    local function caller_of(level)
+        while true do
+            local info = debug.getinfo(level, "Sl")
+            if info == nil then
+                return nil
+            end
+            local file = source_file(info)
+            if file ~= nil and not RUNTIME_FILES[file] then
+                return { file = file, line = info.currentline, ["function"] = info.linedefined }
+            end
+            level = level + 1
+        end
+    end
+    return function(event)
+        if event == "return" then
+            local top = stack[#stack]
+            if top == nil or debug.getinfo(3, "f").func ~= top.func or frame_depth() ~= top.depth then
+                return
+            end
+            local info = debug.getinfo(3, "r")
+            local returns = {}
+            for i = 1, info.ntransfer do
+                returns[i] = describe(select(2, debug.getlocal(3, info.ftransfer + i - 1)), classes, 0)
+            end
+            local depth = top.depth
+            while stack[#stack] and stack[#stack].depth == depth do
+                local entry = table.remove(stack)
+                if entry.op then
+                    entry.op.returns = returns
+                elseif operations[entry.count + 1] and operations[entry.count + 1].kind == "call" and #returns > 0 then
+                    operations[entry.count + 1].returns = returns
+                end
+            end
+            return
+        end
+        local info = debug.getinfo(3, "Sfu")
+        local file = source_file(info)
+        if event == "tail call" and stack[#stack] and stack[#stack].depth == frame_depth() then
+            -- The traced frame was replaced: its returns are the tail-called function's.
+            stack[#stack].func = info.func
+        end
+        if file == nil or skip[info.func] then
+            return
+        end
+        if RUNTIME_FILES[file] then
+            -- A recorder stand-in called directly from original Lua: its call operation gets the returns.
+            local direct = event == "call" and debug.getinfo(4, "S")
+            local caller = direct and source_file(direct)
+            if caller and not RUNTIME_FILES[caller] and traced(caller) then
+                stack[#stack + 1] = { func = info.func, depth = frame_depth(), count = #operations }
+            end
+            return
+        end
+        local component = file:match("^components/")
+        if not traced(file) and not component then
+            return
+        end
+        local caller = caller_of(5)
+        if component and not (caller and traced(caller.file)) then
+            return
+        end
+        local args = {}
+        for i = 1, info.nparams do
+            args[i] = describe(select(2, debug.getlocal(3, i)), classes, 0)
+        end
+        if info.isvararg then
+            local i = 1
+            while true do
+                local name, value = debug.getlocal(3, -i)
+                if name == nil then
+                    break
+                end
+                args[info.nparams + i] = describe(value, classes, 0)
+                i = i + 1
+            end
+        end
+        local op = {
+            kind = "functionCall",
+            entity = entity,
+            target = "function",
+            name = debug.getinfo(3, "n").name or "?",
+            ["function"] = { kind = "luaFunction", file = file, startLine = info.linedefined, endLine = info.lastlinedefined },
+            caller = caller,
+            args = args,
+            source = caller and { file = caller.file, line = caller.line } or { file = file, line = info.linedefined },
+            tick = replay_clock and replay_clock.tick(),
+        }
+        operations[#operations + 1] = op
+        stack[#stack + 1] = { func = info.func, depth = frame_depth(), op = op }
+    end
 end
 
 return api

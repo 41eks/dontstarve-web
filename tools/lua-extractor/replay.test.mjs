@@ -79,8 +79,16 @@ ACTIONS.TEST.fn = function(action)
     action.doer.committed = true
     return true
 end
+local function mark(inst, value)
+    if value > 5 then
+        return 0
+    end
+    inst.marked = value
+    return value + 1
+end
 return StateGraph("fixture", {
     State{ name = "idle" },
+    State{ name = "marked", onenter = function(inst) mark(inst, 1) end },
     State{ name = "work", timeline = {
         TimeEvent(3 * FRAMES, function(inst) inst:PerformBufferedAction() end),
     } },
@@ -103,7 +111,16 @@ return StateGraph("fixture", {
       }
       const snapshot = await recordPrefab(root, 'prefabs/replay_fixture.lua', 'replay_fixture', {
         requires: ['class', 'brain', 'behaviourtree'],
-        scenarios: [{ name: 'action', master: true, seed: 1, replay: { steps: [{ advance: 8 }] } }],
+        scenarios: [
+          { name: 'action', master: true, seed: 1, replay: { steps: [{ advance: 8 }] } },
+          {
+            name: 'goto',
+            master: true,
+            seed: 1,
+            declarations: true,
+            replay: { steps: [{ goToState: 'marked' }, { advance: 1 }] },
+          },
+        ],
       });
       const { operations } = snapshot.recordings[0].replay;
       const intent = operations.find(op => op.kind === 'actionIntent');
@@ -118,6 +135,33 @@ return StateGraph("fixture", {
       assert.equal(frame.args[0].frame, 3);
       assert.equal(applied.tick, commit.tick);
       assert.ok(operations.some(op => op.kind === 'visit' && op.name === 'DoAction' && op.args[0].after === 'SUCCESS'));
+
+      // A goToState step enters the state; its onenter calls the SG-local mark, recorded with its call site, arguments
+      // and returns.
+      const goto = snapshot.recordings[1].replay.operations;
+      assert.ok(goto.some(op => op.kind === 'transition' && op.name === 'marked' && op.source.file === 'replay.lua'));
+      const mark = goto.find(op => op.kind === 'functionCall' && op.name === 'mark');
+      assert.deepEqual(mark.caller, { file: 'stategraphs/SGreplay_fixture.lua', function: 15, line: 15 });
+      assert.deepEqual(mark.args, [{ kind: 'reference', entity: mark.entity, target: 'inst' }, 1]);
+      assert.deepEqual(mark.returns, [2]);
+      // The graph functions: onenter is a graph root, mark is listed through its call, with its --scaffold selector and
+      // signature; the branch no replay ran is listed for the SG file.
+      const fixtureFunctions = snapshot.declarations.functions.filter(
+        fn => fn.file === 'stategraphs/SGreplay_fixture.lua',
+      );
+      const declared = fixtureFunctions.find(fn => fn.name === 'mark');
+      assert.deepEqual(fixtureFunctions.find(fn => fn.name === 'marked.onenter').referencedBy, [
+        'fixture marked.onenter',
+      ]);
+      assert.deepEqual(declared.calledBy, ['stategraphs/SGreplay_fixture.lua:15 marked.onenter']);
+      assert.equal(declared.scaffold, 'stategraphs/SGreplay_fixture.lua#mark');
+      assert.equal(declared.signature, 'type LuaSignature = (inst: unknown, value: unknown) => unknown;');
+      assert.deepEqual(
+        snapshot.declarations.unexecuted
+          .filter(region => region.file === 'stategraphs/SGreplay_fixture.lua')
+          .map(({ kind, within, startLine }) => [kind, within, startLine]),
+        [['branch', 'mark', 7]],
+      );
     } finally {
       await rm(root, { recursive: true, force: true });
     }
