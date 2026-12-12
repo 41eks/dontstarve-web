@@ -8,6 +8,10 @@ import { caveinBoulderRegistration } from '@dontstarve-web/prefab/cavein_boulder
 import { moonrockseedRegistration } from '@dontstarve-web/prefab/moonrockseed';
 import { groundLootSpawner, type SpawnGroundItem } from '@dontstarve-web/prefab/groundPrefab';
 import { fossilStalkerRegistration } from '@dontstarve-web/prefab/fossil_stalker';
+import { statueMarbleRegistration } from '@dontstarve-web/prefab/statue_marble';
+import { statueMaxwellRegistration } from '@dontstarve-web/prefab/statuemaxwell';
+import { sculptureRegistration } from '@dontstarve-web/prefab/sculptures';
+import type { LootSpawn } from '../../packages/componets/src/lootdropper';
 import { caveHoleRegistration } from '@dontstarve-web/prefab/cave_hole';
 import { moonFissureRegistration } from '@dontstarve-web/prefab/moon_fissure';
 import { watertreePillarRegistration } from '@dontstarve-web/prefab/watertree_pillar';
@@ -66,6 +70,36 @@ export function registerFossilStalkers(
     scheduler: worldState.scheduler,
     spawnLoot: groundLootSpawner(groundItems),
     fx: worldFx,
+  });
+}
+
+/**
+ * statue_marble.lua, statuemaxwell.lua and sculptures.lua sculpture_knightbody. Their loot spawns only items with ground
+ * art: the chess sketches are not ported. SpawnPrefab finds no sculpture_knighthead, knight or shadow_knight yet.
+ */
+export function registerStatues(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    groundItems,
+    turfMap,
+  }: {
+    worldState: Pick<ScenePrefabInputs<'worldState'>['worldState'], 'scheduler' | 'getWatchWorldContent'>;
+    groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'>;
+    turfMap: Pick<ScenePrefabInputs<'turfMap'>['turfMap'], 'getTileAtWorld'>;
+  },
+) {
+  const { prefabs } = target;
+  const spawnLoot: LootSpawn = (id, position) =>
+    GROUND_ART_DEFINITIONS[id] ? groundLootSpawner(groundItems)(id, position) : undefined;
+  registerPrefabFamily(target, statueMarbleRegistration, { scheduler: worldState.scheduler, spawnLoot });
+  registerPrefabFamily(target, statueMaxwellRegistration, { scheduler: worldState.scheduler, spawnLoot });
+  registerPrefabFamily(target, sculptureRegistration, {
+    scheduler: worldState.scheduler,
+    spawnLoot,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    spawnPrefab: (id, position) => (prefabs.has(id) ? prefabs.spawn(id, position) : undefined),
+    isAboveGroundAtPoint: point => turfMap.getTileAtWorld(point) !== WORLD_TILES.INVALID,
   });
 }
 

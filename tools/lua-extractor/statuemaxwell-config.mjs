@@ -14,8 +14,7 @@ import {
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
-// Phase two replaces PrefabInstance with the prefab's instance class once it exists.
-const instance = 'PrefabInstance';
+const instance = 'StatueMaxwellInstance';
 /** doCharlieTest's two math.random() < 0.5 rolls; the source literal, which the seeds below straddle. */
 const CHARLIE_CHANCE = 0.5;
 const full = { set: ['workable', 'workleft', 10] };
@@ -65,7 +64,7 @@ const profile = {
     ['EntityPersistData', '../saveRecord'],
     ['WorkableOnWorkFn', '../../../componets/src/workable'],
     ['WorkableOnFinishFn', '../../../componets/src/workable'],
-    [instance, '../prefabInstance'],
+    [instance, '../statuemaxwell'],
   ],
 };
 

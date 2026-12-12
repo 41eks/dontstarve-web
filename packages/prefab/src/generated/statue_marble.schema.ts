@@ -2,35 +2,36 @@
 import type { EntityPersistData } from '../saveRecord';
 import type { WorkableOnWorkFn } from '../../../componets/src/workable';
 import type { LootDropper } from '../../../componets/src/lootdropper';
-import type { PrefabInstance } from '../prefabInstance';
+import type { StatueMarbleTypeId } from '../statue_marble';
+import type { StatueMarbleInstance } from '../statue_marble';
 
 /** OnWorked from prefabs/statue_marble.lua:58. */
 export type OnWorked = (
-  inst: PrefabInstance,
-  worker: Parameters<WorkableOnWorkFn<PrefabInstance>>[1] | undefined,
-  workleft: Parameters<WorkableOnWorkFn<PrefabInstance>>[2],
+  inst: StatueMarbleInstance,
+  worker: Parameters<WorkableOnWorkFn<StatueMarbleInstance>>[1] | undefined,
+  workleft: Parameters<WorkableOnWorkFn<StatueMarbleInstance>>[2],
 ) => void;
 
 /** OnWorkLoad from prefabs/statue_marble.lua:79. */
-export type OnWorkLoad = (inst: PrefabInstance) => void;
+export type OnWorkLoad = (inst: StatueMarbleInstance) => void;
 
 /** SetStatueType from prefabs/statue_marble.lua:83. */
-export type SetStatueType = (inst: PrefabInstance, typeid: 1 | 2 | 3 | 4 | undefined) => void;
+export type SetStatueType = (inst: StatueMarbleInstance, typeid: StatueMarbleTypeId | undefined) => void;
 
 /** GetStatus from prefabs/statue_marble.lua:92. */
-export type GetStatus = (inst: PrefabInstance) => string;
+export type GetStatus = (inst: StatueMarbleInstance) => string;
 
 /** LootSetFn from prefabs/statue_marble.lua:96. */
 export type LootSetFn = (lootdropper: LootDropper) => void;
 
 /** OnSave from prefabs/statue_marble.lua:106. */
-export type OnSave = (inst: PrefabInstance, data: EntityPersistData) => void;
+export type OnSave = (inst: StatueMarbleInstance, data: EntityPersistData) => void;
 
 /** OnLoad from prefabs/statue_marble.lua:110. */
-export type OnLoad = (inst: PrefabInstance, data: EntityPersistData) => void;
+export type OnLoad = (inst: StatueMarbleInstance, data: EntityPersistData) => void;
 
 /** GenericFn from prefabs/statue_marble.lua:123. */
-export type GenericFn = () => PrefabInstance;
+export type GenericFn = () => StatueMarbleInstance;
 
 export const STATUE_MARBLE_CONFIG = {
   archive: 'statue_small.zip',

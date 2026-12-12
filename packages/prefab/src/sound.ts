@@ -146,6 +146,25 @@ const sounds = {
     loop: false,
     volume: 0.5623413324356079,
   },
+  // sculptures.lua DoStruggle and MakeFixed → dontstarve.fev sounddefs 2354, 2356 and 2123.
+  'dontstarve/common/together/sculptures/shake': {
+    bank: 'sfx',
+    streams: [846, 857, 859, 860, 861, 862, 863, 864, 865, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 858],
+    loop: false,
+    volume: 0.3162277638912201,
+    playMode: 'randomNoRepeat',
+    layers: [
+      {
+        bank: 'sfx',
+        streams: [
+          866, 877, 888, 895, 896, 897, 898, 899, 900, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 878, 879, 880,
+          881, 882, 883, 884, 885, 886, 887, 889, 890, 891, 892, 893, 894,
+        ],
+        playMode: 'randomNoRepeat',
+      },
+      { bank: 'sfx', streams: [445, 446, 447, 448, 449, 450, 451, 452], playMode: 'randomNoRepeat' },
+    ],
+  },
   // fossil_mound.lua and fossil_piece.lua → dontstarve.fev sounddef 2301.
   'dontstarve/creatures/together/fossil/repair': {
     bank: 'sfx',

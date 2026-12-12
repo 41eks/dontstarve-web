@@ -409,6 +409,11 @@
     "fossil_piece",
     "fossil_stalker",
     "atrium_rubble",
+    "statue_marble",
+    "statue_marble_muse",
+    "statue_marble_pawn",
+    "statuemaxwell",
+    "sculpture_knightbody",
     "tentacle_pillar",
     "wormhole",
     "trap_starfish",
@@ -821,6 +826,26 @@
     "atrium_rubble": {
       "source": 0,
       "imported": 0
+    },
+    "statue_marble": {
+      "source": 0,
+      "imported": 0
+    },
+    "statue_marble_muse": {
+      "source": 1,
+      "imported": 1
+    },
+    "statue_marble_pawn": {
+      "source": 0,
+      "imported": 0
+    },
+    "statuemaxwell": {
+      "source": 1,
+      "imported": 1
+    },
+    "sculpture_knightbody": {
+      "source": 2,
+      "imported": 2
     },
     "tentacle_pillar": {
       "source": 0,
@@ -2350,6 +2375,54 @@
         -306.33
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_statue_marble_muse_id_117042",
+      "prefab": "statue_marble_muse",
+      "sourceIndex": 1,
+      "sourceId": 117042,
+      "sourcePosition": [
+        -398,
+        0,
+        154
+      ],
+      "sourceNode": "Speak to the king:7:PigKingdom"
+    },
+    {
+      "id": "dst_03741E1B78B29575_statuemaxwell_id_109435",
+      "prefab": "statuemaxwell",
+      "sourceIndex": 1,
+      "sourceId": 109435,
+      "sourcePosition": [
+        309.93,
+        0,
+        449.93
+      ],
+      "sourceNode": "The hunters:BG_22:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sculpture_knightbody_id_108455",
+      "prefab": "sculpture_knightbody",
+      "sourceIndex": 1,
+      "sourceId": 108455,
+      "sourcePosition": [
+        -392.13,
+        0,
+        160.03
+      ],
+      "sourceNode": "Speak to the king:7:PigKingdom"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sculpture_knightbody_id_108456",
+      "prefab": "sculpture_knightbody",
+      "sourceIndex": 2,
+      "sourceId": 108456,
+      "sourcePosition": [
+        -403.68,
+        0,
+        159.83
+      ],
+      "sourceNode": "Speak to the king:BG_78:BGDeciduous"
     },
     {
       "id": "dst_03741E1B78B29575_wormhole_id_109245",

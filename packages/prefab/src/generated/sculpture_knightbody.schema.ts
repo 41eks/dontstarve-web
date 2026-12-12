@@ -2,50 +2,54 @@
 import type { WorkableOnWorkFn } from '../../../componets/src/workable';
 import type { WorkableOnFinishFn } from '../../../componets/src/workable';
 import type { Vector3 } from 'three';
-import type { PrefabInstance } from '../prefabInstance';
+import type { RepairItem } from '../../../componets/src/repairable';
+import type { SculptureInstance } from '../sculptures';
 
 /** onworked from prefabs/sculptures.lua:7. */
 export type onworked = (
-  inst: PrefabInstance,
-  worker: Parameters<WorkableOnWorkFn<PrefabInstance>>[1],
+  inst: SculptureInstance,
+  worker: Parameters<WorkableOnWorkFn<SculptureInstance>>[1],
   workleft: number,
 ) => void;
 
 /** DoStruggle from prefabs/sculptures.lua:22. */
-export type DoStruggle = (inst: PrefabInstance, count: number) => void;
+export type DoStruggle = (inst: SculptureInstance, count: number) => void;
 
 /** StartStruggle from prefabs/sculptures.lua:31. */
-export type StartStruggle = (inst: PrefabInstance) => void;
+export type StartStruggle = (inst: SculptureInstance) => void;
 
 /** StopStruggle from prefabs/sculptures.lua:37. */
-export type StopStruggle = (inst: PrefabInstance) => void;
+export type StopStruggle = (inst: SculptureInstance) => void;
 
 /** CheckMorph from prefabs/sculptures.lua:44. */
-export type CheckMorph = (inst: PrefabInstance) => void;
+export type CheckMorph = (inst: SculptureInstance) => void;
 
 /** MakeFixed from prefabs/sculptures.lua:56. */
-export type MakeFixed = (inst: PrefabInstance) => void;
+export type MakeFixed = (inst: SculptureInstance) => void;
 
 /** checkpiece from prefabs/sculptures.lua:76. */
-export type checkpiece = (inst: PrefabInstance, piece: PrefabInstance) => readonly [boolean, string?];
+export type checkpiece = (inst: SculptureInstance, piece: RepairItem) => readonly [boolean, string?];
 
 /** MakeBroken from prefabs/sculptures.lua:84. */
-export type MakeBroken = (inst: PrefabInstance) => void;
+export type MakeBroken = (inst: SculptureInstance) => void;
 
 /** getstatus from prefabs/sculptures.lua:100. */
-export type getstatus = (inst: PrefabInstance) => string;
+export type getstatus = (inst: SculptureInstance) => string;
 
 /** NoHoles from prefabs/sculptures.lua:107. No recorded scenario runs it. */
 export type NoHoles = (pt: Vector3) => boolean;
 
 /** onworkfinished from prefabs/sculptures.lua:111. */
-export type onworkfinished = (inst: PrefabInstance, worker: Parameters<WorkableOnFinishFn<PrefabInstance>>[1]) => void;
+export type onworkfinished = (
+  inst: SculptureInstance,
+  worker: Parameters<WorkableOnFinishFn<SculptureInstance>>[1],
+) => void;
 
 /** onworkload from prefabs/sculptures.lua:130. */
-export type onworkload = (inst: PrefabInstance) => void;
+export type onworkload = (inst: SculptureInstance) => void;
 
 /** onshadowchessroar from prefabs/sculptures.lua:138. */
-export type onshadowchessroar = (inst: PrefabInstance) => void;
+export type onshadowchessroar = (inst: SculptureInstance) => void;
 
 /** makesculpture from prefabs/sculptures.lua:144. */
 export type makesculpture = (
@@ -57,10 +61,10 @@ export type makesculpture = (
 ) => unknown;
 
 /** Reanimate from prefabs/sculptures.lua:164. */
-export type Reanimate = (inst: PrefabInstance, forceshadow: unknown) => void;
+export type Reanimate = (inst: SculptureInstance, forceshadow: unknown) => void;
 
 /** fn from prefabs/sculptures.lua:223. */
-export type fn = () => PrefabInstance;
+export type fn = () => SculptureInstance;
 
 export const SCULPTURE_KNIGHTBODY_CONFIG = {
   archive: 'sculpture_knight.zip',
@@ -110,6 +114,7 @@ export const SCULPTURE_KNIGHTBODY_CONFIG = {
   pointOfInterestHeight: 170,
   scrapbookSpecialInfo: 'SCULPTURE',
   workAction: 'MINE',
+  hauntCooldown: 3,
   maxWork: 10,
   coveredWork: 6,
   lootTable: [

@@ -564,6 +564,11 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `glommer` | 可生成 | 不能入栏 | `prefabs/glommer.lua` |
 | `statueglommer` | 可生成 | 不能入栏 | `prefabs/statueglommer.lua` |
 | `fossil_stalker` | `c_spawn("fossil_stalker")` 在脚点生成一份化石堆 | `c_give("fossil_stalker")` 会被拒绝 | `prefabs/fossil_mound.lua:223`；可追加碎片和锤掉，`c_save()` 保留 ID、位置、形态、尺寸和工作量 |
+| `statue_marble` | `c_spawn("statue_marble")` 在脚点生成，随机 1～4 型外观 | `c_give` 会被拒绝 | `prefabs/statue_marble.lua`；可开采，`c_save()` 保留 ID、位置、`typeid` 和工作量 |
+| `statue_marble_muse` | `c_spawn("statue_marble_muse")`，固定 1 型（悲剧） | `c_give` 会被拒绝 | `prefabs/statue_marble.lua` `SpecificFn(1)` |
+| `statue_marble_pawn` | `c_spawn("statue_marble_pawn")`，固定 4 型（卒子） | `c_give` 会被拒绝 | `prefabs/statue_marble.lua` `SpecificFn(4)` |
+| `statuemaxwell` | `c_spawn("statuemaxwell")`，生成后的下一帧做一次藤蔓判定 | `c_give` 会被拒绝 | `prefabs/statuemaxwell.lua`；`c_save()` 保留 `charlies_work`／`charlie_test`，工作量不入档 |
+| `sculpture_knightbody` | `c_spawn("sculpture_knightbody")`，覆盖着大理石（工作量 6） | `c_give` 会被拒绝 | `prefabs/sculptures.lua` `makesculpture("knight")`；挖开、修复、满月／新月挣扎和复活已移植，`c_save()` 保留工作量 |
 | `atrium_fence` | 可生成，`c_spawn("atrium_fence")` | 不能入栏，`c_give` 会拒绝 | `prefabs/atrium_fence.lua`，`c_save()` 保留 ID、位置和 `fenceid` |
 | `atrium_gate` | 可生成 | 不能入栏 | `prefabs/atrium_gate.lua` |
 | `atrium_statue` | 可生成 | 不能入栏 | `prefabs/atrium_statue.lua` |

@@ -717,8 +717,9 @@ python3 packages/prefab/scripts/import-rocks.py --prefab statuemaxwell
 python3 packages/prefab/scripts/import-rocks.py --prefab sculptures
 ```
 
-Until the TS port adds each prefab's instance class, the generated signatures type the instance as `PrefabInstance`
-and `SetStatueType`'s id as `1 | 2 | 3 | 4`. The port switches the profile's `instance` and regenerates.
+The generated signatures type the instances as the ports' `StatueMarbleInstance` (`statue_marble.ts`),
+`StatueMaxwellInstance` (`statuemaxwell.ts`) and `SculptureInstance` (`sculptures.ts`); `checkpiece` takes the
+repairable's `RepairItem`.
 
 Shared recorder additions:
 

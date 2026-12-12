@@ -5,6 +5,7 @@ import type { Repairer } from './repairer';
 import type { Health } from './health';
 
 export interface RepairItem {
+  readonly prefab?: string;
   readonly components?: { repairer?: Repairer; stackable?: { Consume(): boolean } };
   remove?(): boolean;
 }
@@ -28,6 +29,8 @@ export class Repairable implements DerivedTags {
   onrepaired?: (doer: unknown) => void;
   /** repairable.lua testvalidrepairfn(inst, repair_item): whether the inst can be repaired where it stands now. */
   testvalidrepairfn?: (item: RepairItem) => boolean;
+  /** repairable.lua checkmaterialfn(inst, repair_item): success and the failure reason, after the material matched. */
+  checkmaterialfn?: (item: RepairItem) => readonly [success: boolean, reason?: string];
   private readonly inst: WorkInst;
   private readonly workable?: Workable;
   private readonly health?: Health;
@@ -86,7 +89,13 @@ export class Repairable implements DerivedTags {
       return false;
     }
     const repairer = item.components?.repairer;
-    if (repairer?.repairmaterial !== this.repairmaterial || !this.AddressRepairAmount(repairer)) {
+    if (repairer?.repairmaterial !== this.repairmaterial) {
+      return false;
+    }
+    if (this.checkmaterialfn && !this.checkmaterialfn(item)[0]) {
+      return false;
+    }
+    if (!this.AddressRepairAmount(repairer)) {
       return false;
     }
     if (item.components?.stackable) {
@@ -107,5 +116,6 @@ export class Repairable implements DerivedTags {
     this.repairableMemo.dispose();
     this.onrepaired = undefined;
     this.testvalidrepairfn = undefined;
+    this.checkmaterialfn = undefined;
   }
 }

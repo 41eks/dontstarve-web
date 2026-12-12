@@ -66,6 +66,7 @@ import { createBernieWorld, registerItems } from './scenePrefabs/items';
 import {
   registerStalagmites,
   registerFossilStalkers,
+  registerStatues,
   registerRocks,
   registerMoonglassRocks,
   registerCaveHoles,
@@ -145,6 +146,7 @@ export function registerScenePrefabs(
   registerBulbPlants(target, services);
   registerStalagmites(target, services);
   registerFossilStalkers(target, services);
+  registerStatues(target, services);
   registerRocks(target, services);
   registerMoonglassRocks(target, services);
   registerCaveHoles(target, services);

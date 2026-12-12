@@ -77,6 +77,8 @@
 | `SetMultColour` | `sprite.setColour(rgba)` | `walls.ts` | |
 | 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |
 | `repairable.testvalidrepairfn` / `onrepaired` | `Repairable` 的同名字段 | `walls.ts` | 组件在建立时读取 `health` 与 `workable`，加在两者之后 |
+| `repairable.checkmaterialfn`（返回 `success, reason`） | `Repairable.checkmaterialfn = item => readonly [success, reason?]` | `sculptures.ts` | 材料匹配后、加工作量前检查；失败不消耗修复物 |
+| `lootdropper:SetChanceLootTable(nil)`、读 `lootdropper.chanceloottable` | `SetChanceLootTable(undefined)`、只读 `chanceloottable` | `sculptures.ts` | 清除共享表后 `GenerateLoot` 不再按表掉落 |
 | `AddDefaultRippleSymbols(inst, true, false)` | `inst.sprite.setSymbolOverride` 读取 schema 中的符号、build archive 和源符号 | `bullkelp_plant.ts` | `forest.lua` 预载的 `swimming_ripple.zip` 声明在父株的 `assets.buildArchives` |
 | `SetLightOverride` | `sprite.setLightOverride(value)` | `deployPlacer.ts` | |
 | `SetSymbolBloom` | `AnimState.SetSymbolBloom(symbol)` | `alterguardian_hat_equipped.ts` | 局部光晕近似 |
