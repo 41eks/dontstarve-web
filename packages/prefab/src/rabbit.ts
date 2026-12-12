@@ -445,7 +445,9 @@ export function UpdateRabbit(inst: RabbitInstance, dt: number): void {
   }
   const body = inst.physicsBody;
   if (body) {
-    inst.setPosition(body.position.x, 0, body.position.z);
+    // The body's centre rests a radius above the ground; above that the rabbit is in the air (SGrabbit's fall).
+    const height = body.position.y - (inst.physics.GetRadius() ?? 0) * WORLD_SCALE;
+    inst.setPosition(body.position.x, Math.max(0, height), body.position.z);
   }
   if (!isDead(inst)) {
     inst.brain?.tick(inst.getTime());

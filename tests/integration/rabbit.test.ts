@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import * as CANNON from 'cannon-es';
+import { GROUND_COLLISION_GROUP } from '../../packages/componets/src/physicsBinding';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
@@ -32,7 +34,7 @@ const position = new Vector3(3, 0, -6);
 const transform: SavedTransform = { position: [3, 0, -6], rotationY: 0 };
 const home = { name: 'home', x: 4, y: 0, z: -5 };
 
-async function setup() {
+async function setup(physics?: CANNON.World) {
   const unbind = BindTileMapSize(1000);
   const area = createTestArea();
   await area.ready;
@@ -63,7 +65,7 @@ async function setup() {
     undefined,
     undefined,
     area.query,
-    undefined,
+    physics,
     undefined,
     worldContent.getWatchWorldContent,
     { cameraHeading: createSignal(0), isWalkable: () => true },
@@ -162,6 +164,52 @@ it('loads a saved rabbit idle in the season build, and only rebuilds it when the
     expect(sprite().source).toMatchObject({ buildArchive: CONFIG.build });
     context.world.scheduler.advance(0.5);
     expect(sprite().source).toMatchObject({ buildArchive: CONFIG.winterBuild });
+  } finally {
+    context.dispose();
+  }
+});
+
+it('falls under its motor and then the physics world, and lands stunned on the ground where it can be picked up', async () => {
+  const physics = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
+  const ground = new CANNON.Body({ mass: 0, shape: new CANNON.Plane() });
+  ground.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+  ground.collisionFilterGroup = GROUND_COLLISION_GROUP;
+  physics.addBody(ground);
+  const context = await setup(physics);
+  try {
+    expect((await context.command('c_spawn("rabbit")')).ok).toBe(true);
+    const rabbit = context.rabbit();
+    rabbit.StopBrain('test');
+    rabbit.setPosition(position.x, 15 * WORLD_SCALE, position.z);
+    rabbit.physics.Teleport();
+    rabbit.sg.goToState('fall');
+    expect(rabbit.physics.GetMotorVel()[1]).toBeLessThan(0);
+    expect(rabbit.components.inventoryitem.canbepickedup).toBe(false);
+
+    const dt = 1 / 30;
+    const heights: number[] = [];
+    for (let i = 0; i < 120 && rabbit.sg.stateName === 'fall'; i++) {
+      context.world.scheduler.advance(dt);
+      physics.step(dt);
+      context.world.update(dt);
+      heights.push(rabbit.position.y / WORLD_SCALE);
+    }
+    // The motor drives it down at 10 to 20 units a second to two units, where it stops and gravity takes over.
+    expect(15 - heights[0]).toBeGreaterThanOrEqual(10 * dt - 1e-6);
+    expect(heights.some(height => height > 0.1 && height < 2)).toBe(true);
+    expect(heights.every((height, i) => i === 0 || height <= heights[i - 1])).toBe(true);
+    expect(rabbit.sg.stateName).toBe('stunned');
+    expect(rabbit.position.y).toBe(0);
+    expect(rabbit.physics.GetMotorVel()).toEqual([0, 0, 0]);
+    expect(rabbit.physics.json.value?.damping).toBe(5);
+    expect(rabbit.components.inventoryitem.canbepickedup).toBe(true);
+    // Resting on the ground, the body keeps the rabbit at height 0.
+    for (let i = 0; i < 60; i++) {
+      context.world.scheduler.advance(dt);
+      physics.step(dt);
+      context.world.update(dt);
+      expect(rabbit.position.y).toBe(0);
+    }
   } finally {
     context.dispose();
   }

@@ -125,8 +125,8 @@ export function bindPhysics(
   let registered: boolean | undefined;
 
   const collide = (event: { body: CANNON.Body }) => physics.OnCollide(event.body);
-  // Physics:SetMotorVel drives the body along the entity's current heading (forward is cos, -sin) before each step;
-  // Physics:Stop clears the horizontal velocity once and leaves the body to collisions and damping.
+  // Physics:SetMotorVel drives the body along the entity's current heading (forward is cos, -sin) and up before each
+  // step; Physics:Stop clears the horizontal velocity once and leaves the body to collisions, damping and gravity.
   const beforeStep = () => {
     if (!body) {
       return;
@@ -135,11 +135,14 @@ export function bindPhysics(
       body.velocity.x = 0;
       body.velocity.z = 0;
     }
-    const speed = physics.GetMotorSpeed();
+    const [speed, up] = physics.GetMotorVel();
     if (speed !== 0 && transform) {
       const heading = (transform.rotation * Math.PI) / 180;
       body.velocity.x = Math.cos(heading) * speed;
       body.velocity.z = -Math.sin(heading) * speed;
+    }
+    if (up !== 0) {
+      body.velocity.y = up;
     }
   };
   const afterStep = () => {

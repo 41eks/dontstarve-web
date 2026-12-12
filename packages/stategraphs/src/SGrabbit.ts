@@ -10,6 +10,7 @@ import { RABBIT_CONFIG as CONFIG } from '../../prefab/src/generated/rabbit.schem
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
+import { WORLD_SCALE } from '../../prefab/src/tile';
 import {
   ActionHandler,
   EventHandler,
@@ -21,8 +22,8 @@ import {
 } from './stategraph';
 
 /**
- * SGrabbit.lua with commonstates.lua's AddSleepStates and AddFrozenStates. Not ported: the fall state (molebat.lua and
- * cavelightmoon.lua spawn its other users), CommonHandlers.OnElectrocute / AddElectrocuteStates and
+ * SGrabbit.lua with commonstates.lua's AddSleepStates and AddFrozenStates. Not ported: DynamicShadow (no prefab ports
+ * it), CommonHandlers.OnElectrocute / AddElectrocuteStates and
  * TryElectrocuteOnAttacked, OnSink / AddSinkAndWashAshoreStates (no drownable), OnFallInVoid / AddVoidFallStates, and
  * the corpse states and handlers (rabbitcorpse is not ported, so the death state never becomes a corpse).
  */
@@ -36,6 +37,7 @@ type RabbitStateName =
   | 'run'
   | 'run_loop'
   | 'death'
+  | 'fall'
   | 'stunned'
   | 'trapped'
   | 'hit'
@@ -61,6 +63,9 @@ export interface RabbitStateInst {
   readonly physics: PhysicsState;
   readonly animstate: AnimState;
   readonly AnimState: InstanceAnimState;
+  /** Transform:GetWorldPosition / SetPosition in world units. */
+  getPosition(): { readonly x: number; readonly y: number; readonly z: number };
+  setPosition(x: number, y: number, z: number): void;
   PerformBufferedAction(): boolean | undefined;
   ClearBufferedAction(): void;
   DropDeathLoot(inst: this): void;
@@ -260,6 +265,37 @@ const states: State[] = [
     },
     // CommonHandlers.OnCorpseDeathAnimOver: health.is_corpsing is never set without rabbitcorpse.
   }),
+  {
+    name: 'fall',
+    tags: ['busy', 'stunned'],
+    onenter: sg => {
+      const inst = sg.context;
+      inst.physics.SetDamping(0);
+      inst.physics.SetMotorVel(0, (-20 + inst.random() * 10) * WORLD_SCALE, 0);
+      play(inst, 'stunned_loop', true);
+    },
+    // The motor stops two units up; gravity, which is the physics world's, brings the rabbit the rest of the way.
+    onupdate: sg => {
+      const inst = sg.context;
+      const { x, y, z } = inst.getPosition();
+      const height = y / WORLD_SCALE;
+      if (height < 2) {
+        inst.physics.SetMotorVel(0, 0, 0);
+      }
+      if (height <= 0.1) {
+        inst.physics.Stop();
+        inst.physics.SetDamping(5);
+        inst.setPosition(x, 0, z);
+        inst.physics.Teleport();
+        // inst.DynamicShadow:Enable(true): no DynamicShadow, see above.
+        sg.goToState('stunned');
+      }
+    },
+    onexit: sg => {
+      const { x, z } = sg.context.getPosition();
+      sg.context.setPosition(x, 0, z);
+    },
+  },
   {
     name: 'stunned',
     tags: ['busy', 'stunned'],
