@@ -11,6 +11,8 @@ interface BodyRegistration {
 /** Logical transforms provide the same activity query used by their prefab and display. */
 export interface BodyTransform {
   readonly tileTracker: TileTracker;
+  /** Transform:GetRotation in degrees, the heading a Physics:SetMotorVel motor drives along. */
+  readonly rotation: number;
   getTileActivity(
     query: TileStateQuery | undefined,
     registerCleanup: (stop: () => void) => void,

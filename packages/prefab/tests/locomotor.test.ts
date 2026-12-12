@@ -206,6 +206,35 @@ it('moves a creature around a wall through the same search, and holds it at the 
   expect(shore.HasDestination()).toBe(true);
 });
 
+it('leaves the motor to the stategraph: a timeline Physics:Stop holds while it still walks to the point', () => {
+  const speeds: number[] = [];
+  const inst = {
+    isValid: () => true,
+    getPosition: () => ({ x: 0, y: 0, z: 0 }),
+    getPhysicsRadius: () => 0.5,
+    sg: { hasStateTag: (tag: string) => tag === 'moving' || tag === 'canrotate' || tag === 'hopping' },
+    components: {},
+    PushEvent() {},
+    PushBufferedAction() {},
+    addTag() {},
+    removeTag() {},
+    setRotation() {},
+    setMotorSpeed: (value: number) => speeds.push(value),
+    GetAngleToPoint: () => 0,
+  };
+  const motor = new LocoMotor(inst, { arriveDistance: 0.45 });
+  motor.walkspeed = 5;
+  motor.GoToPoint({ x: 20, y: 0, z: 0 });
+  // SGrabbit hop: onenter's WalkForward, then TimeEvent(5 * FRAMES)'s Physics:Stop.
+  motor.WalkForward();
+  inst.setMotorSpeed(0);
+  for (let i = 0; i < 30; i++) {
+    motor.update(1 / 30);
+  }
+  expect(speeds).toEqual([5, 0]);
+  expect(motor.HasDestination()).toBe(true);
+});
+
 it('tests ground points against nearby static colliders, following a relocated body', () => {
   const wall = new CANNON.Body({
     mass: 0,

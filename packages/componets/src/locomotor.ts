@@ -486,19 +486,14 @@ export class LocoMotor {
       this.updating = false;
     }
 
-    // locomote may have just entered walk_stop; never restart its stopped motor.
-    if (sg?.hasStateTag('moving')) {
-      let speed = this.isrunning ? this.GetRunSpeed() : this.GetWalkSpeed();
-      if (this.dest?.isValid()) {
-        const distanceToDestination = distanceSquared(this.dest.getPoint(), this.inst.getPosition());
-        if (distanceToDestination <= 0.25) {
-          speed *= Math.max(0.33, Math.sqrt(distanceToDestination));
-        }
-        if (!this.isGroundAhead(speed * dt)) {
-          speed = 0;
-        }
+    // OnUpdate leaves the motor to the stategraph: its WalkForward / RunForward set the speed and a timeline's
+    // Physics:Stop holds until the next one, as SGrabbit's hop stops after five frames. The ocean edge, which the
+    // engine's LAND_OCEAN_LIMITS collider blocks, only stops the motor here.
+    if (sg?.hasStateTag('moving') && this.dest?.isValid()) {
+      const speed = this.isrunning ? this.GetRunSpeed() : this.GetWalkSpeed();
+      if (!this.isGroundAhead(speed * dt)) {
+        this.inst.setMotorSpeed(0);
       }
-      this.inst.setMotorSpeed(speed);
     }
   }
 

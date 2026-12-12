@@ -76,6 +76,7 @@ it('takes a moving body out while its transform sleeps unless it keeps physics o
       body,
       {
         tileTracker,
+        rotation: 0,
         getTileActivity: (query, registerCleanup) => {
           const area = query?.(tileTracker.tile);
           registerCleanup(() => area?.dispose());

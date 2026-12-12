@@ -116,8 +116,7 @@ function setup(random: () => number = () => 0) {
     tick: (seconds: number) => {
       for (let i = 0; i < Math.round(seconds * 10); i++) {
         scheduler.advance(0.1);
-        body.position.x += body.velocity.x * 0.1;
-        body.position.z += body.velocity.z * 0.1;
+        physics.step(0.1);
         componentUpdates.update(0.1);
       }
     },

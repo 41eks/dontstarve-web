@@ -104,8 +104,9 @@ function collisionBits(bits: number): number {
  * Subscribes to `physics` and owns the body: created on the first declaration, reshaped in place, registered while
  * active (outside the ticking area too with SetDontRemoveOnSleep) and moved at once on Teleport. A static body
  * leaves the world while its mask is clear and blocks characters while the mask includes CHARACTERS, which is the
- * `collisionResponse` pathfinders and placement read; tile sleep stays with `PhysicsWorld`. A moving body is damped
- * after each step as Physics:SetDamping; its owner still drives velocity and follows the body's position each frame.
+ * `collisionResponse` pathfinders and placement read; tile sleep stays with `PhysicsWorld`. A moving body follows
+ * Physics:SetMotorVel before each step and is damped after it as Physics:SetDamping; owners without the motor still
+ * drive velocity themselves, and the owner follows the body's position each frame.
  * `ground` is the entity's ground origin, read when the body is placed.
  */
 export function bindPhysics(
@@ -124,13 +125,33 @@ export function bindPhysics(
   let registered: boolean | undefined;
 
   const collide = (event: { body: CANNON.Body }) => physics.OnCollide(event.body);
+  // Physics:SetMotorVel drives the body along the entity's current heading (forward is cos, -sin) before each step;
+  // Physics:Stop clears the horizontal velocity once and leaves the body to collisions and damping.
+  const beforeStep = () => {
+    if (!body) {
+      return;
+    }
+    if (physics.takeStop()) {
+      body.velocity.x = 0;
+      body.velocity.z = 0;
+    }
+    const speed = physics.GetMotorSpeed();
+    if (speed !== 0 && transform) {
+      const heading = (transform.rotation * Math.PI) / 180;
+      body.velocity.x = Math.cos(heading) * speed;
+      body.velocity.z = -Math.sin(heading) * speed;
+    }
+  };
   const afterStep = () => {
     if (!body || !declared) {
       return;
     }
-    const factor = Math.exp(-declared.damping * world.dt);
-    body.velocity.x *= factor;
-    body.velocity.z *= factor;
+    // A running motor sets the velocity before each step, so damping only slows a body moving without one.
+    if (physics.GetMotorSpeed() === 0) {
+      const factor = Math.exp(-declared.damping * world.dt);
+      body.velocity.x *= factor;
+      body.velocity.z *= factor;
+    }
     followPosition?.(body.position.x, body.position.z);
   };
   const unregister = () => {
@@ -138,6 +159,7 @@ export function bindPhysics(
       return;
     }
     world.removeBody(body);
+    world.removeEventListener('preStep', beforeStep);
     world.removeEventListener('postStep', afterStep);
     registered = undefined;
   };
@@ -153,6 +175,7 @@ export function bindPhysics(
     }
     registered = dontRemoveOnSleep;
     if (body.type === CANNON.Body.DYNAMIC) {
+      world.addEventListener('preStep', beforeStep);
       world.addEventListener('postStep', afterStep);
     }
   };

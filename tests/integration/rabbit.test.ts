@@ -167,6 +167,34 @@ it('loads a saved rabbit idle in the season build, and only rebuilds it when the
   }
 });
 
+it('moves only for the five frames before each hop stops its motor, still walking to the point', async () => {
+  const context = await setup();
+  try {
+    expect((await context.command('c_spawn("rabbit")')).ok).toBe(true);
+    const rabbit = context.rabbit();
+    rabbit.StopBrain('test');
+    let hops = 0;
+    rabbit.sg.onNewState(({ name }) => {
+      hops += name === 'hop' ? 1 : 0;
+    });
+    rabbit.components.locomotor.GoToPoint(position.clone().add(new Vector3(40, 0, 0)));
+    const dt = 1 / 30;
+    let movingFrames = 0;
+    for (let i = 0; i < 90; i++) {
+      const from = rabbit.position.clone();
+      context.world.scheduler.advance(dt);
+      context.world.update(dt);
+      movingFrames += rabbit.position.distanceToSquared(from) > 0 ? 1 : 0;
+    }
+    // SGrabbit hop: WalkForward on entry, Physics:Stop at 5 * FRAMES, then rest until the 0.5-2.5 s timeout.
+    expect(hops).toBeGreaterThan(0);
+    expect(movingFrames).toBeLessThanOrEqual(hops * 6);
+    expect(rabbit.components.locomotor.HasDestination()).toBe(true);
+  } finally {
+    context.dispose();
+  }
+});
+
 it('round-trips a spawned rabbit and a held one through c_save, perishing only while held', async () => {
   const context = await setup();
   const restored = await setup();

@@ -170,8 +170,7 @@ function setup(random: () => number = () => 0) {
     tick: (seconds: number) => {
       for (let i = 0; i < Math.round(seconds * 10); i++) {
         scene.scheduler.advance(0.1);
-        body.position.x += body.velocity.x * 0.1;
-        body.position.z += body.velocity.z * 0.1;
+        scene.physics.step(0.1);
         scene.componentUpdates.update(0.1);
       }
     },
@@ -300,7 +299,7 @@ describe('wild beefalo behavior', () => {
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(s.inst.state).toBe('sleep');
     expect(s.inst.components.sleeper.IsAsleep()).toBe(true);
-    expect(s.body.velocity.x).toBe(0);
+    expect(s.inst.physics.GetMotorSpeed()).toBe(0);
     s.complete();
     expect(s.clip()).toBe('sleep_loop');
     const sleepingSince = s.scheduler.now;

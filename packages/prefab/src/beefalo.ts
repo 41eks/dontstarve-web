@@ -159,13 +159,7 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
   /** Physics:SetMotorVel along the heading. */
   // conventions-allow instance-method: the engine's Physics:SetMotorVel, which locomotor calls on inst.
   setMotorSpeed(speed: number): void {
-    const body = this.physicsBody;
-    if (!body) {
-      return;
-    }
-    const heading = THREE.MathUtils.degToRad(this.transform.rotation);
-    body.velocity.x = Math.cos(heading) * speed;
-    body.velocity.z = -Math.sin(heading) * speed;
+    this.physics.SetMotorVel(speed);
   }
 }
 

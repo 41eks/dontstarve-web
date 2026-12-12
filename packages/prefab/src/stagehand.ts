@@ -8,7 +8,7 @@ import {
   type WorldMoonState,
   type WorldPhase,
 } from '@dontstarve-web/signals';
-import { MathUtils, type Vector3 } from 'three';
+import type { Vector3 } from 'three';
 import { StagehandBrain } from '../../brains/src/stagehandbrain';
 import { AnimState } from '../../componets/src/animstate';
 import { Burnable } from '../../componets/src/burnable';
@@ -103,12 +103,7 @@ export class StagehandInstance extends PrefabInstance implements StagehandStateI
 
   // conventions-allow instance-method: Physics:SetMotorVel and Physics:Stop, called by locomotor and the stategraph.
   setMotorSpeed(speed: number): void {
-    const body = this.physicsBody;
-    if (body) {
-      const heading = MathUtils.degToRad(this.transform.rotation);
-      body.velocity.x = Math.cos(heading) * speed;
-      body.velocity.z = -Math.sin(heading) * speed;
-    }
+    this.physics.SetMotorVel(speed);
   }
 }
 

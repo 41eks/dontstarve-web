@@ -58,6 +58,9 @@ export class PhysicsState {
   private readonly state = new LazySignal<PhysicsJson | undefined>(undefined);
   private readonly teleports = new LazySignal(0);
   private collisionCallback?: (other: unknown) => void;
+  /** Physics:SetMotorVel's forward speed: per-step engine state, read by the binding, so not a signal. */
+  private motorSpeed = 0;
+  private stopPending = false;
   get json(): ReadonlySignal<PhysicsJson | undefined> {
     return this.state;
   }
@@ -139,5 +142,31 @@ export class PhysicsState {
   /** Physics:Teleport: the caller has already moved the entity's transform; the binding moves the body at once. */
   Teleport(): void {
     this.teleports.set(this.teleports.value + 1);
+  }
+  /**
+   * Physics:SetMotorVel(speed, 0, 0): the binding drives the body forward along the entity's heading before every
+   * step until the motor changes, as the engine's motor does. 0 releases the motor, as Stop does.
+   */
+  SetMotorVel(speed: number): void {
+    if (speed === 0) {
+      this.Stop();
+    } else {
+      this.motorSpeed = speed;
+    }
+  }
+  /** Physics:Stop: no motor, and the body's horizontal velocity is cleared before the next step. */
+  Stop(): void {
+    this.motorSpeed = 0;
+    this.stopPending = true;
+  }
+  /** Physics:GetMotorSpeed. */
+  GetMotorSpeed(): number {
+    return this.motorSpeed;
+  }
+  /** The binding's read of a pending Stop, which it consumes. */
+  takeStop(): boolean {
+    const pending = this.stopPending;
+    this.stopPending = false;
+    return pending;
   }
 }
