@@ -102,7 +102,8 @@ export const isManagedBuildingId = (value: string): value is ManagedBuildingId =
 export type PlaceableBuildingId = ManagedBuildingId | WallId | FenceId;
 /** A building container's onopen / onclose, for the storage panel that follows it. */
 export interface PlaceableBuildingInteractionChange {
-  buildId: ManagedBuildingId;
+  buildId: string;
+  containerId?: string;
   isOpen: boolean;
   model: Group;
 }

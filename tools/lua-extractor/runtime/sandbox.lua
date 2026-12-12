@@ -16,7 +16,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             MINE = { kind = "symbol", name = "ACTIONS.MINE" },
         },
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
-        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return false end, GetServerGameMode = function() return "survival" end }, net_tinybyte = recorder.netVariable, net_bool = recorder.netVariable, ErodeAway = recorder.globalCall("ErodeAway"), FindWalkableOffset = recorder.globalCall("FindWalkableOffset"),
+        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return scenario.dedicated == true end, GetServerGameMode = function() return "survival" end }, net_tinybyte = function() return recorder.netVariable(0) end, net_bool = function() return recorder.netVariable(false) end, net_event = function() return recorder.netVariable() end, ErodeAway = recorder.globalCall("ErodeAway"), FindWalkableOffset = recorder.globalCall("FindWalkableOffset"),
         ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities), CountEntities = function() return 0 end },
         TheWorld = setmetatable({ ismastersim = scenario.master, components = scenario.worldComponents, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Map = recorder.map, Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end, cancrossbarriers_flying = true, CanFlyingCrossBarriers = function(world) return world.has_ocean or world.cancrossbarriers_flying end } }), -- forest.lua:745 / cave.lua:540 cancrossbarriers_flying, world.lua:395 CanFlyingCrossBarriers.
         CreateEntity = recorder.createEntity,
@@ -213,7 +213,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             if scenario.floating then
                 -- Run the real floater constructor and methods, with inert network values.
                 env.TheNet.GetIsMasterSimulation = function() return scenario.master end
-                env.TheNet.IsDedicated = function() return false end
+                env.TheNet.IsDedicated = function() return scenario.dedicated == true end
                 env.net_bool = function() return {} end
                 env.net_float = env.net_bool
                 env.Class = function(constructor)

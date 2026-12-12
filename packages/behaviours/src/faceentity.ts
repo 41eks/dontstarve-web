@@ -5,7 +5,7 @@ export interface FaceEntityInst extends BrainInst {
   readonly sg?: {
     hasStateTag(tag: string): boolean;
     hasState(name: string): boolean;
-    goToState(name: string): void;
+    goToStateIfPresent(name: string): void;
   };
   /** EntityScript:FacePoint. */
   FacePoint(point: Vec3): void;
@@ -50,7 +50,7 @@ export class FaceEntity extends BehaviourNode {
     if (this.status === RUNNING) {
       const sg = this.inst.sg;
       if (sg?.hasStateTag('idle') && !sg.hasStateTag('alert') && sg.hasState('alert')) {
-        sg.goToState(this.customalert ?? 'alert');
+        sg.goToStateIfPresent(this.customalert ?? 'alert');
       }
       if (this.timeout !== undefined && this.now - this.starttime > this.timeout) {
         this.status = SUCCESS;

@@ -683,7 +683,7 @@ export class SpriteState
     x: number,
     y: number,
     fx?: FollowerFx,
-  ): { readonly node: THREE.Object3D; remove(): void } {
+  ): { readonly node: THREE.Object3D; getWorldPosition(): THREE.Vector3 | undefined; remove(): void } {
     const node = this.probe?.createFollower?.();
     if (!node) {
       throw new Error('The sprite has no display for a symbol follower');
@@ -691,6 +691,7 @@ export class SpriteState
     this.write({ followers: new Map(this.state.followers).set(node, { symbol, x, y, ...(fx ? { fx } : {}) }) });
     return {
       node,
+      getWorldPosition: () => (node.parent && node.visible ? node.getWorldPosition(new THREE.Vector3()) : undefined),
       remove: () => {
         const followers = new Map(this.state.followers);
         followers.delete(node);

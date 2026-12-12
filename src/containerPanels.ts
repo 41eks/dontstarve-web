@@ -1,6 +1,6 @@
 import type { InventoryStore, ItemEntity } from '@dontstarve-web/inventory';
 import type { Object3D } from 'three';
-import { buildingContainerId, isStorageBuildingId } from '@dontstarve-web/prefab/containers';
+import { isStoragePanelId } from '@dontstarve-web/prefab/containers';
 import { prefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import type { PlayerInstance } from '@dontstarve-web/prefab/player_common';
 import { createChestInventoryPanel, type GameUiEventMap, type mountGameUi, type SlotItem } from '@dontstarve-web/ui';
@@ -8,7 +8,7 @@ import type { PlaceableBuildingInteractionChange, PlaceableBuildingPlacement } f
 
 interface ContainerPanelOptions {
   gameUi: Pick<ReturnType<typeof mountGameUi>, 'chestPanel' | 'cookPotPanel' | 'iceBoxPanel'>;
-  inventory: Pick<InventoryStore, 'setStorageAccessible'>;
+  inventory: Pick<InventoryStore, 'setStorageAccessible'> & Partial<Pick<InventoryStore, 'getContainer'>>;
   playerEntity: PlayerInstance;
   inventorySlotItem: (entity: ItemEntity) => SlotItem;
 }
@@ -29,7 +29,10 @@ export function createContainerPanels({
   const panelOptions = {
     toItem: inventorySlotItem,
     // Close the instance for the doer RUMMAGE opened it with.
-    closeContainer: (model: Object3D) => prefabInstance(model)?.components.container?.Close(playerEntity),
+    closeContainer: (model: Object3D) => {
+      const components = prefabInstance(model)?.components;
+      (components?.container ?? components?.container_proxy)?.Close(playerEntity);
+    },
   };
   const chest = createChestInventoryPanel(chestPanel, panelOptions);
   const cookPot = createChestInventoryPanel(cookPotPanel, panelOptions);
@@ -37,19 +40,20 @@ export function createContainerPanels({
   const panels = [chest, cookPot, iceBox];
 
   return {
-    onContainerInteraction({ buildId, model, isOpen }: PlaceableBuildingInteractionChange): void {
-      if (!isStorageBuildingId(buildId)) {
+    onContainerInteraction({ buildId, model, isOpen, containerId: address }: PlaceableBuildingInteractionChange): void {
+      if (!isStoragePanelId(buildId)) {
         return;
       }
       // Furnaces and cook pots share the panel that has a widget button.
       const panel =
         buildId === 'cookpot' || buildId === 'dragonflyfurnace' ? cookPot : buildId === 'icebox' ? iceBox : chest;
       const instance = prefabInstance(model);
-      const containerId = instance && buildingContainerId(buildId, String(instance.entityId));
+      const containerId = address ?? (instance && `world:${buildId}:${String(instance.entityId)}`);
+      const container = address ? inventory.getContainer?.(address) : instance?.components.container;
       if (!isOpen) {
         panel.close(model);
-      } else if (containerId && instance.components.container) {
-        panel.open(model, buildId, { containerId, slots: instance.components.container.slots });
+      } else if (containerId && container) {
+        panel.open(model, buildId, { containerId, slots: container.slots });
       }
       if (containerId) {
         inventory.setStorageAccessible(containerId, isOpen);

@@ -251,3 +251,32 @@ return StateGraph("fixture", {
     }
   },
 );
+
+test('records Chester’s full-moon morph and leader queries in Lua call order', { skip: !sourceRoot }, async () => {
+  const {
+    default: { profile },
+  } = await import('./chester-config.mjs');
+  const snapshot = await recordPrefab(sourceRoot, profile.file, 'chester', {
+    ...profile,
+    replayAnimationSeconds: profile.replayAnimationSeconds(),
+  });
+  const operations = name => snapshot.recordings.find(recording => recording.scenario.name === name).replay.operations;
+  const snow = operations('replay-snow-morph');
+  const transition = snow.findIndex(op => op.kind === 'transition' && op.name === 'transition');
+  const qualify = snow.findIndex(op => op.kind === 'functionCall' && op.name === 'CanMorph');
+  const frame = snow.findIndex(op => op.kind === 'timeline' && op.name === 'transition' && op.args[0].frame === 60);
+  const consume = snow.findIndex(op => op.kind === 'functionCall' && op.name === 'MorphChester');
+  assert.ok(qualify < transition && transition < frame && frame < consume);
+  assert.deepEqual(snow[qualify].returns, [false, true]);
+  assert.deepEqual(snow[consume].args, [{ kind: 'reference', entity: snow[consume].entity, target: 'inst' }]);
+  assert.deepEqual(snow[consume].returns, []);
+  assert.equal(snow[consume].tick, snow[frame].tick);
+
+  const follow = operations('replay-follow');
+  assert.deepEqual(follow.find(op => op.kind === 'functionCall' && op.name === 'GetTarget').returns, [
+    { kind: 'entity', id: 'leader' },
+  ]);
+  const visit = follow.find(op => op.kind === 'visit' && op.name === 'Follow');
+  assert.equal(visit.args[0].target, 'leader');
+  assert.ok(follow.some(op => op.kind === 'visit' && op.name === 'Follow' && op.args[0].after === 'FAILED'));
+});

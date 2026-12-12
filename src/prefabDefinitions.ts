@@ -1,3 +1,5 @@
+import { chesterRegistration, CHESTER_ID, CHESTER_SKINS, SHADOW_CONTAINER_ID } from '@dontstarve-web/prefab/chester';
+import { CHESTER_CONFIG } from '../packages/prefab/src/generated/chester.schema';
 import { statueMarbleRegistration, STATUE_MARBLE_CONFIG } from '@dontstarve-web/prefab/statue_marble';
 import { statueMaxwellRegistration, STATUEMAXWELL_CONFIG } from '@dontstarve-web/prefab/statuemaxwell';
 import { sculptureRegistration, SCULPTURE_KNIGHTBODY_CONFIG } from '@dontstarve-web/prefab/sculptures';
@@ -269,6 +271,7 @@ export interface ArchiveSaveRecord {
   readonly skinname?: string;
   readonly components?: {
     readonly stack?: { readonly skinId?: string; readonly variant?: string };
+    readonly ChesterState?: import('@dontstarve-web/prefab/chester').ChesterState;
     readonly rock_type?: import('@dontstarve-web/prefab/rocks').MoonglassRockType;
   };
 }
@@ -1770,6 +1773,36 @@ const WORLD_PREFAB_DEFINITIONS = {
   molehills: describePrefabs(
     molehillRegistration.families.molehills,
     componentParser({ keys: ['inventory', 'spawner'], inventorySlots: 50 }),
+  ),
+  chesters: describePrefabs(
+    chesterRegistration.families.chesters,
+    {
+      [CHESTER_ID]: componentParser({
+        keys: ['ChesterState', 'health', 'knownlocations', 'container'],
+        containerSlots: {
+          NORMAL: CHESTER_CONFIG.containers.normalSlots,
+          SNOW: CHESTER_CONFIG.containers.normalSlots,
+          SHADOW: CHESTER_CONFIG.containers.shadowSlots,
+        },
+        componentHealth: true,
+      }),
+      [SHADOW_CONTAINER_ID]: componentParser({
+        keys: ['container'],
+        containerSlots: CHESTER_CONFIG.containers.shadowSlots,
+      }),
+    },
+    (prefab, records) =>
+      prefab === CHESTER_ID
+        ? records.flatMap(record => {
+            const build = CHESTER_CONFIG.variants[record.components?.ChesterState ?? 'NORMAL'].build;
+            const skin = record.skinname && CHESTER_CONFIG.skins[record.skinname as keyof typeof CHESTER_CONFIG.skins];
+            return [
+              { animation: CHESTER_CONFIG.archive, build },
+              ...(skin ? [{ animation: CHESTER_CONFIG.archive, build: skin }] : []),
+            ];
+          })
+        : [],
+    prefab => (prefab === CHESTER_ID ? CHESTER_SKINS : []),
   ),
   beefalos: describePrefabs(
     beefaloRegistration.families.beefalos,

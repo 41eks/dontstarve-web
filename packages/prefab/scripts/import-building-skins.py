@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror DST building archives, skin build archives and their companion atlas packages.
+"""Mirror DST prefab archives, skin build archives and their companion atlas packages.
 
 --check compares every mirrored file byte for byte. The clips a prefab's Lua plays are checked against the mirrored
 bank by `pnpm extract:lua --prefab <id> --check`, which generates the schema's clip table from the bank's anim.bin.
@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "stagehand", "sewing_mannequin", "rabbithouse", "boat"]
+SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     "stagehand": ["anim/stagehand.zip"],
@@ -24,6 +24,17 @@ BASE_ARCHIVES = {
     # boat.lua wood_assets Asset("ANIM", "anim/boat_test.zip"): the boat_01 bank and the boat_test build.
     "boat": ["anim/boat_test.zip"],
 }
+
+# chester.lua's bank, builds, breath FX and container widgets, plus chesterlight.lua and fx.lua.
+EXTRA_ARCHIVES = {
+    "chester": [
+        "anim/chester.zip", "anim/chester_build.zip", "anim/chester_snow_build.zip",
+        "anim/chester_shadow_build.zip", "anim/tophat_fx.zip", "anim/shadow_breath.zip",
+        "anim/ui_portal_shadow_3x4.zip", "anim/ui_chest_3x3.zip", "anim/cave_exit_lightsource.zip",
+        "anim/die.zip", "fx/frostbreath.tex",
+    ],
+}
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -42,7 +53,7 @@ def main():
         f"anim/{archive}"
         for prefab in (SKINNED_PREFABS if args.prefab is None else [args.prefab])
         if not args.base_only
-        for archive in definitions["animatedBuildings"][prefab]["skinArchives"].values()
+        for archive in (definitions["creatures"] if prefab in EXTRA_ARCHIVES else definitions["animatedBuildings"])[prefab]["skinArchives"].values()
     })
     files = {}
     with zipfile.ZipFile(args.source / "databundles/anim_dynamic.zip") as bundle:
@@ -61,6 +72,11 @@ def main():
         for path in paths:
             files[path] = (args.source / path).read_bytes()
 
+    for prefab, paths in EXTRA_ARCHIVES.items():
+        if args.prefab is None or args.prefab == prefab:
+            for path in paths:
+                files[path] = (args.source / path).read_bytes()
+
     if args.check:
         stale = [path for path, data in files.items()
                  if not (destination / path).is_file() or (destination / path).read_bytes() != data]
@@ -68,13 +84,13 @@ def main():
         if problems:
             print("\n".join(problems), file=sys.stderr)
             raise SystemExit(1)
-        print(f"Checked {len(files)} building archives and atlas packages")
+        print(f"Checked {len(files)} prefab archives and atlas packages")
         return
     for path, data in files.items():
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-    print(f"Imported {len(files)} building archives and atlas packages into {destination}")
+    print(f"Imported {len(files)} prefab archives and atlas packages into {destination}")
 
 
 if __name__ == "__main__":

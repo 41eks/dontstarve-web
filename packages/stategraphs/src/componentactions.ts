@@ -20,6 +20,7 @@ export interface ComponentActionEntity extends WorkInst {
   readonly components: {
     inventoryitem?: { readonly owner?: unknown; CanBePickedUp(doer: object): boolean };
     container?: import('../../prefab/src/containers').BuildingContainer;
+    container_proxy?: import('./rummage').RummageContainer;
     stewer?: import('../../componets/src/stewer').Stewer;
     worldmigrator?: import('../../componets/src/worldmigrator').WorldMigrator;
     teleporter?: import('../../componets/src/teleporter').Teleporter;
@@ -406,6 +407,11 @@ export const COMPONENT_ACTIONS: {
         inst.components.container?.canbeopened &&
         doer.components?.inventory
       ) {
+        actions.push('RUMMAGE');
+      }
+    },
+    container_proxy: (inst, doer, actions) => {
+      if (!inst.components.container && inst.components.container_proxy?.canbeopened && doer.components?.inventory) {
         actions.push('RUMMAGE');
       }
     },

@@ -81,6 +81,8 @@ ASSETS = {
     'sculptures': ['sculpture_knight.zip'],
     # grassgekko.lua: one archive holds the grassgecko bank and build; grassgecko_disease.zip is a PKGREF kept for mods.
     'grassgekko': ['grassgecko.zip'],
+    # tentacle.lua: one archive holds the tentacle bank and build.
+    'tentacle': ['tentacle.zip'],
     # glommer.lua Asset("ANIM", "anim/glommer.zip"): the glommer bank and build. Its glommer_fantasy skin build is
     # glommerflower_fantasy's too, mirrored by import-ground-items.py.
     'glommer': ['glommer.zip'],
@@ -95,7 +97,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
-                                                'grassgekko', 'glommer'])
+                                                'grassgekko', 'tentacle', 'glommer'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

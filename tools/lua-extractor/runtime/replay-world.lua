@@ -34,7 +34,7 @@ return function(env, recorder, inst, replay, read_action, emit, motion, replay_o
     recorder.extend(inst, nil, {
         ListenForEvent = entity.ListenForEvent,
         RemoveEventCallback = entity.RemoveEventCallback,
-        GetAngleToPoint = entity.GetAngleToPoint,
+        GetAngleToPoint = entity.GetAngleToPoint, IsOnPassablePoint = entity.IsOnPassablePoint,
         ClearBufferedAction = entity.ClearBufferedAction,
     }) local is_entity = entity.is_instance entity.is_instance = function(obj) return obj == inst or is_entity(obj) end if inst.Physics then recorder.extend(inst.Physics, nil, { GetCollisionMask = function() local id = recorder.entityId(inst) for _, list in ipairs({ replay_operations, recorder.operations }) do for i = #list, 1, -1 do local op = list[i] if op.entity == id and op.target == "Physics" and op.name == "SetCollisionMask" then return env.bit.bor(table.unpack(op.args)) elseif op.entity == id and op.target == "Physics" and op.name == "ClearCollisionMask" then return 0 end end end return 0 end }) end -- The replay entity stands in for an EntityScript; GetCollisionMask is the last mask the entity set, in the replay or its construction (physics.lua CollisionMaskBatcher).
     if inst.components.health then
@@ -145,13 +145,33 @@ return function(env, recorder, inst, replay, read_action, emit, motion, replay_o
     recorder.extend(inst, nil, {
         GetNearestPlayer = function() return replay.nearestPlayer and targets[replay.nearestPlayer] or nil end,
         FaceAwayFromPoint = recorder.replaySink(inst, "inst", "FaceAwayFromPoint"),
-    }) if inst.components.follower then recorder.extend(inst.components.follower, nil, { GetLeader = function() local caller = debug.getinfo(2, "Sl") emit("components.follower", "call", "GetLeader", { file = caller.source:sub(2), line = caller.currentline }) local leader = replay.leader and targets[replay.leader] return leader and leader:IsValid() and leader or nil end }) end -- follower.lua GetLeader: the replay.leader entity, which stays put; OnLeaderRemoved (follower.lua:35) clears it when it leaves.
+    })
     -- A target that leaves the world: queries skip it from then on.
     local function remove_target(id)
         local target = assert(targets[id], "Unknown replay target " .. id)
         target.IsValid = function() return false end
         target.entity.IsValid, target.entity.IsVisible = target.IsValid, target.IsValid
         emit("target", "remove", id, { file = "replay-world.lua", line = debug.getinfo(1, "l").currentline })
+    end
+    if inst.components.follower then -- follower.lua GetLeader: the replay.leader entity, which stays put; OnLeaderRemoved (follower.lua:35) clears it when removed. Each call is recorded with its caller.
+        recorder.extend(inst.components.follower, nil, {
+            GetLeader = function() local caller = debug.getinfo(2, "Sl") emit("components.follower", "call", "GetLeader", { file = caller.source:sub(2), line = caller.currentline }) local leader = replay.leader and assert(targets[replay.leader], "Unknown replay leader " .. replay.leader) return leader and leader:IsValid() and leader or nil end,
+        })
+    end
+    if replay.containerItems then
+        local slots = {}
+        for slot, prefab in ipairs(replay.containerItems) do
+            slots[slot] = recorder.argument(inst, "item:" .. prefab .. ":")
+        end
+        recorder.extend(inst.components.container, nil, {
+            GetNumSlots = function() return #replay.containerItems end,
+            GetItemInSlot = function(_, slot) return slots[slot] end,
+            RemoveItem = function(_, item)
+                for slot, candidate in pairs(slots) do
+                    if item == candidate then slots[slot] = nil; return item end
+                end
+            end,
+        })
     end
     return make_target, hold_target, remove_target, function(id, x, y, z) local target, position = assert(targets[id], "Unknown replay target " .. id), env.Vector3(x, y, z) target.GetPosition = function() return position end target.Transform = { GetWorldPosition = function() return position:Get() end } emit("target", "move", id, { file = "replay-world.lua", line = debug.getinfo(1, "l").currentline }, { x, y, z }) end -- moveTarget: a target, such as a leader, stands at a new point.
 end

@@ -97,6 +97,7 @@ const steps = [
   step('terrain', 'registerPortals'),
   step('terrain', 'registerNightmareGrowths'),
   step('creatures', 'registerBeefalos'),
+  step('creatures', 'registerChesters'),
   step('creatures', 'registerLightningGoats'),
   step('creatures', 'registerStagehand'),
   step('plants', 'registerLivingTrees'),
