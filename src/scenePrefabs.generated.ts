@@ -237,6 +237,9 @@ export function registerScenePrefabs(
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fx: services.worldFx,
+    fire: services.prefabFire,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
+    isOcean: position => services.turfMap.isOceanAtWorld(position),
   });
   registerPrefabFamily(target, shadowForgeRegistration, { scheduler: services.worldState.scheduler });
   registerPrefabFamily(target, spiderdenRegistration, {
@@ -253,6 +256,9 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, wasphiveRegistration, {
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
+    fire: services.prefabFire,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
+    isOcean: position => services.turfMap.isOceanAtWorld(position),
   });
   registerPrefabFamily(target, oceanVineDecoRegistration);
   registerAtriumFence(target, services);

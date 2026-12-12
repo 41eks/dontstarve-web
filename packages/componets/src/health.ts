@@ -150,6 +150,12 @@ export class Health {
 
   /** health.causeofdeath: the afflicter of the hit that first took health to zero. Not saved, as in Lua. */
   causeofdeath?: HealthAfflicter;
+  private deathFade?: () => void;
+
+  /** Health:SetVal's default corpse fade, using the host's presentation for ErodeAway. */
+  SetDeathFade(fade: () => void): void {
+    this.deathFade = fade;
+  }
   /**
    * health.murdersound: what the MURDER action and the incinerator play for this creature, or a function of
    * (inst, doer) that returns it.
@@ -172,6 +178,9 @@ export class Health {
     if (old > 0 && this.currentState.value <= 0) {
       this.causeofdeath = afflicter;
       this.inst.PushEvent?.('death', { cause, afflicter });
+      if (!this.nofadeout) {
+        this.deathFade?.();
+      }
     }
   }
 
@@ -286,7 +295,11 @@ export class Health {
     batch(() => {
       this.maximumState.set(maxhealth);
       this.penaltyState.set(penalty);
-      this.currentState.set(clamp(health, maxhealth * (1 - penalty)));
+      if (this.deathFade) {
+        this.SetVal(health, data.percent !== undefined ? undefined : 'file_load');
+      } else {
+        this.currentState.set(clamp(health, maxhealth * (1 - penalty)));
+      }
       if (data.invincible !== undefined) {
         this.invincible = data.invincible;
       }

@@ -160,7 +160,8 @@ export interface EntityPersistData {
   fenceid?: number;
   atriumGate?: import('./atrium_gate').AtriumGateSaveState;
   charliecutscene?: import('../../componets/src/atriumGateSignatures').CharlieCutsceneSave;
-  worldsettingstimer?: import('../../componets/src/atriumGateSignatures').WorldSettingsTimerSave;
+  freezable?: { extraresist: number };
+  worldsettingstimer?: import('../../componets/src/worldsettingstimer').WorldSettingsTimerSave;
   entitytracker?: import('../../componets/src/atriumGateSignatures').EntityTrackerSave;
   /** statueruins.lua onsave: data.gem. */
   ruinsStatueMage?: import('./ruins_statue_mage').RuinsStatueSaveState;

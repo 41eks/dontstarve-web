@@ -1,137 +1,189 @@
-import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
-import { WorldSettingsTimer } from '../../componets/src/atriumGateSignatures';
-import { Burnable } from '../../componets/src/burnable';
-import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
+import { ChildSpawner, ChildSpawnerPreLoad, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
 import { Combat } from '../../componets/src/combat';
 import { Hauntable } from '../../componets/src/hauntable';
-import { Health } from '../../componets/src/health';
+import type { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { LunarHailBuildup } from '../../componets/src/pandoraschestSignatures';
 import { PlayerProx } from '../../componets/src/playerprox';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
-import { loadHiveHealth, saveHiveHealth, type HiveWorld } from './beehive';
-import { addComponent } from './components';
+import { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
+import { saveHiveHealth } from './beehive';
+import { addComponent, removeComponent } from './components';
+import { WASPHIVE_CONFIG as CONFIG } from './generated/wasphive.schema';
+import type * as Lua from './generated/wasphive.schema';
+import {
+  addHiveBurnable,
+  addHiveHail,
+  addHiveHealth,
+  addHivePropagator,
+  configureHiveRelease,
+  findHiveHauntTarget,
+  type HiveBody,
+  type HiveChild,
+  type HiveWorld,
+} from './hive';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import { MakeObstaclePhysics, MakeSnowCovered, MakeSnowCoveredPristine } from './standardcomponents';
-import { TILE_SIZE } from './tile';
+import { definePrefabIds } from './prefabRegistration';
+import {
+  DefaultBurnFn,
+  MakeObstaclePhysics,
+  MakeSnowCoveredPristine,
+  RemovePhysicsColliders,
+} from './standardcomponents';
+import { spawnStructureLoot } from './structureLoot';
+import { WORLD_SCALE } from './tile';
 
 export const WASPHIVE_ID = 'wasphive' as const;
-/** wasphive.lua assets: one archive holds the wasphive bank and build; MakeSnowCovered's symbol comes from snow.zip. */
-export const WASPHIVE_ARCHIVES = ['wasphive.zip', 'snow.zip'];
-/** tuning.lua WASPHIVE_*. */
-const WASPHIVE_RELEASE_TIME = 20;
-const WASPHIVE_REGEN_TIME = 20;
-export const WASPHIVE_WASPS = 5;
-const WASPHIVE_EMERGENCY_WASPS = 8;
-const WASPHIVE_EMERGENCY_RADIUS = 25;
-export const WASPHIVE_HEALTH = 250;
-/** tuning.lua HAUNT_MEDIUM. */
-const HAUNT_MEDIUM = 5;
-/** MakeLargeBurnable's default burn time. */
-const LARGE_BURN_TIME = 30;
-const UNIT = TILE_SIZE / 4;
+export const WASPHIVE_ARCHIVES = [CONFIG.archive, `${CONFIG.snow.build}.zip`];
+export const WASPHIVE_WASPS = CONFIG.childSpawner.maxChildren;
+export const WASPHIVE_HEALTH = CONFIG.health;
 
-/** wasphive.lua fn: the components it adds. */
 export class WasphiveInstance extends PrefabInstance {
-  declare readonly components: PrefabInstance['components'] & {
+  declare readonly components: HiveBody<WasphiveInstance>['components'] & {
     health: Health;
-    childspawner: ChildSpawner<WasphiveInstance, ChildSpawnerChild<WasphiveInstance>>;
-    worldsettingstimer: WorldSettingsTimer;
     lootdropper: LootDropper;
-    burnable: Burnable;
-    playerprox: PlayerProx<WasphiveInstance>;
+    playerprox: PlayerProx<WasphiveInstance, PrefabInstance>;
     combat: Combat;
-    propagator: Propagator;
-    lunarhailbuildup: LunarHailBuildup;
     inspectable: Inspectable;
     hauntable: Hauntable;
   };
-  scrapbook_anim = 'cocoon_small';
+  scrapbook_anim = CONFIG.idleAnimation;
 }
 
-/**
- * wasphive.lua fn, for loading, drawing and saving. Not ported: the SoundEmitter and OnEntitySleep / OnEntityWake's
- * loop, OnPreLoad (WorldSettings_ChildSpawner_PreLoad), WorldSettings_ChildSpawner_*'s external timers, burnable's
- * AddBurnFX and OnIgnite / DefaultExtinguishFn / DefaultBurntFn, playerprox's SetOnPlayerNear (onnear) and
- * SetPlayerAliveMode(AliveOnly), combat's SetOnHit (onhitbyplayer), the death listener (OnKilled), propagator's
- * SetOnFlashPoint and hauntable's SetOnHauntFn (OnHaunt). Nothing starts spawning, so no killer bee leaves the hive.
- */
-function fn(world: HiveWorld): WasphiveInstance {
-  const inst = new WasphiveInstance(WASPHIVE_ID, new SpriteState({ name: 'cocoon_small', billboard: true }));
-  // MakeObstaclePhysics(inst, 0.5): the tag here, the body from the definition's physics.
-  inst.addTag('blocker');
-  // SetBank / SetBuild("wasphive"), PlayAnimation("cocoon_small", true).
-  inst.scrapbook_anim = 'cocoon_small';
+const OnIgnite: Lua.OnIgnite = inst => {
+  inst.components.childspawner?.ReleaseAllChildren(undefined, CONFIG.childSpawner.emergencyChild);
+  OnEntitySleep(inst);
+  DefaultBurnFn(inst);
+};
 
-  inst.addTag('structure');
-  inst.addTag('hive');
-  inst.addTag('WORM_DANGER');
+const OnKilled: Lua.OnKilled = inst => {
+  removeComponent(inst, 'childspawner');
+  inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_dead.name, true);
+  RemovePhysicsColliders(inst);
+  OnEntitySleep(inst);
+  inst.SoundEmitter?.PlaySound(CONFIG.sounds.beehive_destroy.event);
+  inst.components.lootdropper.DropLoot(inst.position);
+};
 
+const onnear: Lua.onnear = (inst, target) => {
+  if (!target?.components.skilltreeupdater?.IsActivated(CONFIG.exemptSkill)) {
+    inst.components.childspawner?.ReleaseAllChildren(target, CONFIG.childSpawner.emergencyChild);
+  }
+};
+
+const onhitbyplayer: Lua.onhitbyplayer = (inst, attacker) => {
+  inst.components.childspawner?.ReleaseAllChildren(attacker, CONFIG.childSpawner.emergencyChild);
+  if (!inst.components.health.IsDead()) {
+    inst.SoundEmitter?.PlaySound(CONFIG.sounds.beehive_hit.event);
+    inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_small_hit.name, false);
+    inst.AnimState.PushAnimation(CONFIG.clips.cocoon_small.name, true);
+  }
+};
+
+const OnEntityWake: Lua.OnEntityWake = inst => {
+  const { event, handle } = CONFIG.sounds.killerbee_hive_LP;
+  inst.SoundEmitter?.PlaySound(event, handle);
+};
+
+const OnEntitySleep: Lua.OnEntitySleep = inst => {
+  inst.SoundEmitter?.KillSound(CONFIG.sounds.killerbee_hive_LP.handle);
+};
+
+const OnHaunt: Lua.OnHaunt = inst => {
+  if (!inst.components.childspawner?.CanSpawn() || Math.random() > CONFIG.tuning.HAUNT_CHANCE_HALF) {
+    return false;
+  }
+  const target = findHiveHauntTarget(inst, CONFIG.hauntTarget);
+  if (target) {
+    onhitbyplayer(inst, target, 0);
+    return true;
+  }
+  return false;
+};
+
+const OnPreLoad: Lua.OnPreLoad = (_inst, data) => {
+  if (data.worldsettingstimer === undefined) {
+    const timers = ChildSpawnerPreLoad(
+      data.childspawner,
+      CONFIG.tuning.WASPHIVE_RELEASE_TIME,
+      CONFIG.tuning.WASPHIVE_REGEN_TIME,
+    );
+    if (timers) {
+      data.worldsettingstimer = timers;
+    }
+  }
+};
+
+function fn(world: HiveWorld): ReturnType<Lua.fn> {
+  const { scheduler } = world;
+  const inst = new WasphiveInstance(
+    WASPHIVE_ID,
+    new SpriteState({ name: CONFIG.clips.cocoon_small.name, billboard: true }),
+  );
+  inst.BindScheduler(scheduler);
+  inst.AddSoundEmitter();
+  inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_small.name, true);
+  for (const tag of CONFIG.tags) {
+    if (tag !== 'SnowCovered') {
+      inst.addTag(tag);
+    }
+  }
   MakeSnowCoveredPristine(inst);
 
-  addComponent(inst, 'health', Health, undefined, world.scheduler).SetMaxHealth(WASPHIVE_HEALTH);
-
-  const childspawner = addComponent(
-    inst,
-    'childspawner',
-    ChildSpawner<WasphiveInstance, ChildSpawnerChild<WasphiveInstance>>,
-    world.scheduler,
+  addHiveHealth(inst, world, CONFIG.health);
+  const spawner = addComponent(inst, 'childspawner', ChildSpawner<WasphiveInstance, HiveChild>, scheduler);
+  const child = CONFIG.childSpawner;
+  // wasphive.lua writes childspawner.childspawner. SpawnChild reads childname, which defaults to the empty string.
+  spawner.childname = '';
+  spawner.SetRegenPeriod(child.regenPeriod);
+  spawner.SetSpawnPeriod(child.spawnPeriod);
+  spawner.SetMaxChildren(child.maxChildren);
+  spawner.emergencychildname = child.emergencyChild;
+  spawner.emergencychildrenperplayer = child.emergencyPerPlayer;
+  spawner.canemergencyspawn = child.emergencyEnabled;
+  spawner.SetMaxEmergencyChildren(child.maxEmergencyChildren);
+  spawner.SetEmergencyRadius(child.emergencyRadius);
+  configureHiveRelease(inst, spawner, world);
+  spawner.UseExternalTimers(
+    addComponent(inst, 'worldsettingstimer', WorldSettingsTimer<ChildSpawnerTimerName>, scheduler),
+    CONFIG.timers.ChildSpawner_SpawnPeriod,
+    CONFIG.timers.ChildSpawner_RegenPeriod,
   );
-  // `childspawner.childspawner = "killerbee"` sets an unused field, so childname keeps childspawner.lua's "".
-  childspawner.childname = '';
-  childspawner.SetRegenPeriod(WASPHIVE_REGEN_TIME);
-  childspawner.SetSpawnPeriod(WASPHIVE_RELEASE_TIME);
-  childspawner.SetMaxChildren(WASPHIVE_WASPS);
-  childspawner.emergencychildname = 'killerbee';
-  childspawner.emergencychildrenperplayer = 1;
-  childspawner.canemergencyspawn = true; // TUNING.WASPHIVE_ENABLED
-  childspawner.SetMaxEmergencyChildren(WASPHIVE_EMERGENCY_WASPS);
-  childspawner.SetEmergencyRadius(WASPHIVE_EMERGENCY_RADIUS);
-  // WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod add the component; TUNING.WASPHIVE_ENABLED is true, so
-  // childreninside is kept.
-  addComponent(inst, 'worldsettingstimer', WorldSettingsTimer);
+  if (!child.emergencyEnabled) {
+    spawner.childreninside = 0;
+  }
+  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetLoot([...CONFIG.loot]);
+  addHiveBurnable(inst, world, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
 
-  addComponent(inst, 'lootdropper', LootDropper, () => undefined).SetLoot(['honey', 'honey', 'honey', 'honeycomb']);
-
-  // MakeLargeBurnable(inst), without its fx and callbacks.
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
-  burnable.SetFXLevel(4);
-  burnable.SetBurnTime(LARGE_BURN_TIME);
-
-  addComponent(inst, 'playerprox', PlayerProx<WasphiveInstance>, world.getWatchWorldContent).SetDist(
-    10 * UNIT,
-    13 * UNIT,
-  );
-
-  addComponent(inst, 'combat', Combat, () => world.scheduler.now);
-
-  // MakeMediumPropagator(inst), without SetOnFlashPoint.
-  addComponent(
+  const playerprox = addComponent(
     inst,
-    'propagator',
-    Propagator,
-    'medium',
-    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
-    UNIT,
-    world.scheduler,
+    'playerprox',
+    PlayerProx<WasphiveInstance, PrefabInstance>,
     world.getWatchWorldContent,
   );
-  MakeSnowCovered(inst);
-  // MakeSnowCovered's MakeLunarHailBuildup.
-  addComponent(inst, 'lunarhailbuildup', LunarHailBuildup);
+  const [near, far] = CONFIG.proximity;
+  playerprox.SetDist(near * WORLD_SCALE, far * WORLD_SCALE);
+  playerprox.SetOnPlayerNear(onnear);
+  playerprox.SetPlayerAliveMode(CONFIG.aliveMode);
+  playerprox.SetPlayerSearch(radius => inst.TheSim.FindEntities(inst.position, radius, ['player'], ['INLIMBO']));
+  addComponent(inst, 'combat', Combat, () => scheduler.now).SetOnHit((_owner, attacker, damage) =>
+    onhitbyplayer(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
+  );
+  inst.ListenForEvent('death', OnKilled);
 
+  addHivePropagator(inst, world, CONFIG.propagator);
+  addHiveHail(inst, world);
   addComponent(inst, 'inspectable', Inspectable);
-
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(HAUNT_MEDIUM);
-
+  inst.OnEntitySleep = OnEntitySleep;
+  inst.OnEntityWake = OnEntityWake;
+  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  hauntable.SetHauntValue(CONFIG.hauntValue);
+  hauntable.SetOnHauntFn(() => OnHaunt(inst));
+  inst.OnPreLoad = OnPreLoad;
   inst.OnSave = saveHiveHealth;
-  inst.OnLoad = loadHiveHealth;
   return inst;
 }
 
-/** The Prefab wasphive.lua returns. */
 export function wasphivePrefabs(
   world: HiveWorld,
 ): Readonly<Record<typeof WASPHIVE_ID, PrefabEntityDefinition<WasphiveInstance>>> {
@@ -139,13 +191,14 @@ export function wasphivePrefabs(
     [WASPHIVE_ID]: {
       fn: () => fn(world),
       assets: {
-        animationArchive: 'wasphive.zip',
+        animationArchive: CONFIG.archive,
         buildArchives: WASPHIVE_ARCHIVES,
-        bank: 'wasphive',
-        hiddenLayers: ['snow'],
+        bank: CONFIG.bank,
+        hiddenLayers: [CONFIG.snow.layer],
       },
-      physics: { make: MakeObstaclePhysics, radius: 0.5 },
-      minimapIcon: 'wasphive.png',
+      assetOptions: { instancedAnimations: [CONFIG.clips.cocoon_small.name, CONFIG.clips.cocoon_dead.name] },
+      physics: { make: MakeObstaclePhysics, radius: CONFIG.physics.radius, height: CONFIG.physics.height },
+      minimapIcon: CONFIG.minimapIcon,
     },
   };
 }

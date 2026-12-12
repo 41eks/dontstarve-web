@@ -22,11 +22,15 @@ export interface PlayerProxInst {
   /** The transform's tile key, which follows an entity that moves (an item dropped or carried). */
   readonly tileTracker?: { readonly tile: ReadonlySignal<number> };
 }
-/**
- * playerprox.lua onnear(inst, player) / onfar(inst). The position signal carries no player entities, so the
- * player argument is not passed.
- */
-export type PlayerProxOnNearFn<Inst> = LuaFn<[inst: Inst]>;
+export interface PlayerProxTarget {
+  getPosition(): ReadonlyVector3;
+  IsVisible(): boolean;
+  hasTag(tag: string): boolean;
+  readonly components: { health?: { IsDead(): boolean } };
+}
+
+/** playerprox.lua onnear(inst, player). Position-only uses can omit the target query. */
+export type PlayerProxOnNearFn<Inst, Target = PlayerProxTarget> = LuaFn<[inst: Inst, target?: Target]>;
 export type PlayerProxOnFarFn<Inst> = LuaFn<[inst: Inst]>;
 
 // Unordered tile pairs share their grid distance across entities and position
@@ -47,7 +51,10 @@ function getTileDistance(a: readonly [number, number], b: readonly [number, numb
 }
 
 /** playerprox.lua's AnyPlayer state and hysteresis, evaluated on position signals instead of polling. */
-export class PlayerProx<Inst extends PlayerProxInst = PlayerProxInst> {
+export class PlayerProx<
+  Inst extends PlayerProxInst = PlayerProxInst,
+  Target extends PlayerProxTarget = PlayerProxTarget,
+> {
   private readonly close = createSignal(false);
   readonly isclose = readonlySignal(this.close);
   private enabled = false;
@@ -61,7 +68,9 @@ export class PlayerProx<Inst extends PlayerProxInst = PlayerProxInst> {
   private stopArea?: () => void;
   /** Tickingarea suspension must not undo an explicit Stop(). */
   private pausedByArea = false;
-  private onnear?: PlayerProxOnNearFn<Inst>;
+  private onnear?: PlayerProxOnNearFn<Inst, Target>;
+  private aliveOnly = false;
+  private findPlayers?: (radius: number) => readonly Target[];
   private onfar?: PlayerProxOnFarFn<Inst>;
 
   constructor(inst: Inst, getWatchWorldContent: GetWatchWorldContent | undefined = getBoundWatchWorldContent()) {
@@ -117,11 +126,17 @@ export class PlayerProx<Inst extends PlayerProxInst = PlayerProxInst> {
     this.near = near;
     this.far = far;
   }
-  SetOnPlayerNear(fn: PlayerProxOnNearFn<Inst> | undefined): void {
+  SetOnPlayerNear(fn: PlayerProxOnNearFn<Inst, Target> | undefined): void {
     this.onnear = fn;
   }
   SetOnPlayerFar(fn: PlayerProxOnFarFn<Inst> | undefined): void {
     this.onfar = fn;
+  }
+  SetPlayerAliveMode(mode: 'AliveOnly'): void {
+    this.aliveOnly = mode === 'AliveOnly';
+  }
+  SetPlayerSearch(search: (radius: number) => readonly Target[]): void {
+    this.findPlayers = search;
   }
   IsPlayerClose(): boolean {
     return this.close.value;
@@ -142,21 +157,28 @@ export class PlayerProx<Inst extends PlayerProxInst = PlayerProxInst> {
     const tile = GetTileCoordsAtPoint(origin);
     const tileRange = Math.ceil(Math.abs(distance) / TILE_SIZE);
     const playerTiles = this.playerTiles?.value;
-    const isClose =
-      this.playerpositions?.value.some((point, index) => {
-        if (getTileDistance(tile, playerTiles![index]) > tileRange) {
-          return false;
-        }
-        // Entities in one tile can straddle the radius boundary; only the tile
-        // distance is shared, while exact distance and hysteresis remain private.
-        return point.distanceToSquared(origin) < distance ** 2;
-      }) ?? false;
+    const target = this.findPlayers?.(distance).find(
+      player =>
+        player.IsVisible() &&
+        player.getPosition().distanceToSquared(origin) < distance ** 2 &&
+        (!this.aliveOnly || (!player.hasTag('playerghost') && !player.components.health?.IsDead())),
+    );
+    const isClose = this.findPlayers
+      ? target !== undefined
+      : (this.playerpositions?.value.some((point, index) => {
+          if (getTileDistance(tile, playerTiles![index]) > tileRange) {
+            return false;
+          }
+          // Entities in one tile can straddle the radius boundary; only the tile
+          // distance is shared, while exact distance and hysteresis remain private.
+          return point.distanceToSquared(origin) < distance ** 2;
+        }) ?? false);
     if (wasClose === isClose) {
       return;
     }
     this.close.set(isClose);
     if (isClose) {
-      this.onnear?.(this.inst);
+      this.onnear?.(this.inst, target);
     } else {
       this.onfar?.(this.inst);
     }

@@ -68,6 +68,10 @@ export class Combat {
     return true;
   }
 
+  SetOnHit(fn: CombatOnHitFn): void {
+    this.onhitfn = fn;
+  }
+
   SetDefaultDamage(damage: number): void {
     this.defaultdamage = damage;
   }

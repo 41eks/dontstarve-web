@@ -1,80 +1,67 @@
-import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
-import { WorldContentKey, type GetWatchWorldContent, type WorldSeason } from '@dontstarve-web/signals';
-import { WorldSettingsTimer } from '../../componets/src/atriumGateSignatures';
-import { Burnable } from '../../componets/src/burnable';
-import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
+import {
+  createRenderEffect,
+  untrack,
+  WorldContentKey,
+  type ReadonlySignal,
+  type SeasonState,
+} from '@dontstarve-web/signals';
+import { ChildSpawner, ChildSpawnerPreLoad, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
 import { Combat } from '../../componets/src/combat';
-import { Freezable } from '../../componets/src/freezable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import type { Freezable } from '../../componets/src/freezable';
 import { Hauntable } from '../../componets/src/hauntable';
-import { Health } from '../../componets/src/health';
+import type { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { LunarHailBuildup } from '../../componets/src/pandoraschestSignatures';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
-import { addComponent } from './components';
+import { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
+import { addComponent, removeComponent } from './components';
+import { BEEHIVE_CONFIG as CONFIG } from './generated/beehive.schema';
+import type * as Lua from './generated/beehive.schema';
+import {
+  addHiveBurnable,
+  addHiveHail,
+  addHiveHealth,
+  addHivePropagator,
+  configureHiveRelease,
+  findHiveHauntTarget,
+  type HiveBody,
+  type HiveChild,
+  type HiveWorld,
+} from './hive';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { definePrefabIds } from './prefabRegistration';
 import { type EntityPersistData, structureHealth } from './saveRecord';
 import {
+  DefaultBurnFn,
   MakeMediumFreezableCharacter,
   MakeObstaclePhysics,
-  MakeSnowCovered,
   MakeSnowCoveredPristine,
+  RemovePhysicsColliders,
 } from './standardcomponents';
-import { TILE_SIZE } from './tile';
+import { spawnStructureLoot } from './structureLoot';
+import type { WorldPhase } from '@dontstarve-web/signals';
 
+export type { HiveWorld } from './hive';
 export const BEEHIVE_ID = 'beehive' as const;
-/**
- * beehive.lua assets: one archive holds the beehive bank and build; MakeSnowCovered's symbol comes from snow.zip and
- * OnFreeze's swap_frozen from frozen.zip.
- */
-export const BEEHIVE_ARCHIVES = ['beehive.zip', 'snow.zip', 'frozen.zip'];
-/** tuning.lua: seg_time 30, day_time 240. */
-const BEEHIVE_BEES = 5;
-const BEEHIVE_EMERGENCY_BEES = 8;
-const BEEHIVE_EMERGENCY_RADIUS = 20;
-const BEEHIVE_RELEASE_TIME = 240 / 6;
-const BEEHIVE_REGEN_TIME = 30;
-const SPRING_COMBAT_MOD = 1.33;
-/** The most bees SeasonalSpawnChanges allows: math.ceil(BEEHIVE_BEES * SPRING_COMBAT_MOD) in spring. */
-export const BEEHIVE_MAX_BEES = Math.ceil(BEEHIVE_BEES * SPRING_COMBAT_MOD);
-export const BEEHIVE_HEALTH = 200;
-/** tuning.lua HAUNT_SMALL. */
-const HAUNT_SMALL = 3;
-/** MakeLargeBurnable's default burn time. */
-const LARGE_BURN_TIME = 30;
-const UNIT = TILE_SIZE / 4;
+export const BEEHIVE_ARCHIVES = [CONFIG.archive, `${CONFIG.snow.build}.zip`, `${CONFIG.frozen.build}.zip`];
+export const BEEHIVE_MAX_BEES = Math.ceil(CONFIG.childSpawner.maxChildren * CONFIG.tuning.SPRING_COMBAT_MOD);
+export const BEEHIVE_HEALTH = CONFIG.health;
 
-/** What the scene injects into every hive. */
-export interface HiveWorld {
-  scheduler: GameTimeScheduler;
-  getWatchWorldContent?: GetWatchWorldContent;
-  /** SpawnPrefab("shatter") for the beehive's MakeMediumFreezableCharacter shatter fx. */
-  fx?: Pick<import('./world_fx').WorldFx, 'shatter'>;
-}
-
-type HiveChildSpawner<Inst> = ChildSpawner<Inst, ChildSpawnerChild<Inst>>;
-
-/** beehive.lua fn: the components it adds. */
 export class BeehiveInstance extends PrefabInstance {
-  declare readonly components: PrefabInstance['components'] & {
+  declare readonly components: HiveBody<BeehiveInstance>['components'] & {
     health: Health;
-    childspawner: HiveChildSpawner<BeehiveInstance>;
-    worldsettingstimer: WorldSettingsTimer;
     lootdropper: LootDropper;
-    burnable: Burnable;
     freezable: Freezable;
     combat: Combat;
-    propagator: Propagator;
-    lunarhailbuildup: LunarHailBuildup;
     hauntable: Hauntable;
     inspectable: Inspectable;
   };
-  scrapbook_anim = 'cocoon_small';
+  scrapbook_anim = CONFIG.idleAnimation;
+  declare season?: ReadonlySignal<SeasonState>;
+  declare cycle?: ReadonlySignal<WorldPhase>;
 }
 
-/** beehive.lua has no OnSave; health:OnSave writes the current health, kept as the record's `{ current, maximum }`. */
+/** Preserve the structure record's health shape for the hive family. */
 export function saveHiveHealth(
   inst: PrefabInstance & { components: { health: Health } },
   data: EntityPersistData,
@@ -83,7 +70,6 @@ export function saveHiveHealth(
   data.health = { current: health.currenthealth, maximum: health.maxhealth };
 }
 
-/** health:OnLoad of the record's `{ current, maximum }`. */
 export function loadHiveHealth(
   inst: PrefabInstance & { components: { health: Health } },
   data: EntityPersistData,
@@ -94,124 +80,210 @@ export function loadHiveHealth(
   }
 }
 
-function SeasonalSpawnChanges(inst: BeehiveInstance, season: WorldSeason | undefined): void {
-  const childspawner = inst.components.childspawner;
-  if (season === 'spring') {
-    childspawner.SetRegenPeriod(BEEHIVE_REGEN_TIME / SPRING_COMBAT_MOD);
-    childspawner.SetSpawnPeriod(BEEHIVE_RELEASE_TIME / SPRING_COMBAT_MOD);
-    childspawner.SetMaxChildren(BEEHIVE_MAX_BEES);
-  } else {
-    childspawner.SetRegenPeriod(BEEHIVE_REGEN_TIME);
-    childspawner.SetSpawnPeriod(BEEHIVE_RELEASE_TIME);
-    childspawner.SetMaxChildren(BEEHIVE_BEES);
+const OnEntityWake: Lua.OnEntityWake = inst => {
+  const { event, handle } = CONFIG.sounds.bee_hive_LP;
+  inst.SoundEmitter?.PlaySound(event, handle);
+};
+
+const OnEntitySleep: Lua.OnEntitySleep = inst => {
+  inst.SoundEmitter?.KillSound(CONFIG.sounds.bee_hive_LP.handle);
+};
+
+const StartSpawning: Lua.StartSpawning = inst => {
+  if (inst.season?.value.season !== 'winter' && !inst.components.freezable.IsFrozen()) {
+    inst.components.childspawner?.StartSpawning();
   }
-}
+};
 
-/**
- * beehive.lua fn, for loading, drawing and saving, with the freezable's shatter fx and freeze listeners. Not ported:
- * OnEntitySleep / OnEntityWake's loop sound, the season watch (WatchWorldState("season", SeasonalSpawnChanges): fn's own call applies the season the hive
- * spawns in), OnInit's isday watch with StartSpawning / StopSpawning, so no bee leaves the hive, OnPreLoad
- * (WorldSettings_ChildSpawner_PreLoad), WorldSettings_ChildSpawner_*'s external timers, burnable's AddBurnFX and
- * OnIgnite / DefaultExtinguishFn / DefaultBurntFn, combat's SetOnHit (OnHit), the death listener (OnKilled), propagator's
- * SetOnFlashPoint, SetLunarHailBuildupAmountSmall and hauntable's SetOnHauntFn (OnHaunt).
- */
-/**
- * OnFreeze / OnThaw / OnUnFreeze: the frozen clips with swap_frozen from frozen.zip and the freeze sounds. Their
- * StopSpawning / StartSpawning have nothing to stop or start: the hive's spawning is not ported.
- */
-function OnFreeze(inst: BeehiveInstance): void {
-  inst.SoundEmitter?.PlaySound('dontstarve/common/freezecreature');
-  inst.sprite.start('frozen');
-  inst.sprite.setSymbolOverride('swap_frozen', 'frozen.zip', 'frozen');
-}
+const StopSpawning: Lua.StopSpawning = inst => {
+  inst.components.childspawner?.StopSpawning();
+};
 
-function OnThaw(inst: BeehiveInstance): void {
-  inst.sprite.start('frozen_loop_pst');
-  inst.SoundEmitter?.PlaySound('dontstarve/common/freezethaw', 'thawing');
-  inst.sprite.setSymbolOverride('swap_frozen', 'frozen.zip', 'frozen');
-}
+const OnIsDay: Lua.OnIsDay = (inst, isday) => {
+  if (isday) {
+    StartSpawning(inst);
+  } else {
+    StopSpawning(inst);
+  }
+};
 
-function OnUnFreeze(inst: BeehiveInstance): void {
-  inst.sprite.start('cocoon_small');
-  inst.SoundEmitter?.KillSound('thawing');
-  inst.sprite.setSymbolOverride('swap_frozen');
-}
+const OnIgnite: Lua.OnIgnite = inst => {
+  inst.components.childspawner?.ReleaseAllChildren();
+  OnEntitySleep(inst);
+  DefaultBurnFn(inst);
+};
 
-function fn(world: HiveWorld): BeehiveInstance {
-  const inst = new BeehiveInstance(BEEHIVE_ID, new SpriteState({ name: 'cocoon_small', billboard: true }));
-  // MakeObstaclePhysics(inst, .5): the tag here, the body from the definition's physics.
+const OnFreeze: Lua.OnFreeze = inst => {
+  inst.SoundEmitter?.PlaySound(CONFIG.sounds.freezecreature.event);
+  inst.AnimState.PlayAnimation(CONFIG.clips.frozen.name, true);
+  const { symbol, build, source } = CONFIG.frozen;
+  inst.sprite.setSymbolOverride(symbol, `${build}.zip`, source);
+  StopSpawning(inst);
+};
+
+const OnThaw: Lua.OnThaw = inst => {
+  inst.AnimState.PlayAnimation(CONFIG.clips.frozen_loop_pst.name, true);
+  const { event, handle } = CONFIG.sounds.freezethaw;
+  inst.SoundEmitter?.PlaySound(event, handle);
+  const { symbol, build, source } = CONFIG.frozen;
+  inst.sprite.setSymbolOverride(symbol, `${build}.zip`, source);
+};
+
+const OnUnFreeze: Lua.OnUnFreeze = inst => {
+  inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_small.name, true);
+  inst.SoundEmitter?.KillSound(CONFIG.sounds.freezethaw.handle);
+  inst.sprite.setSymbolOverride(CONFIG.frozen.symbol);
+  StartSpawning(inst);
+};
+
+const OnKilled: Lua.OnKilled = inst => {
+  removeComponent(inst, 'childspawner');
+  inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_dead.name, true);
+  RemovePhysicsColliders(inst);
+  OnEntitySleep(inst);
+  inst.SoundEmitter?.PlaySound(CONFIG.sounds.beehive_destroy.event);
+  inst.components.lootdropper.DropLoot(inst.position);
+};
+
+const OnHit: Lua.OnHit = (inst, attacker) => {
+  inst.components.childspawner?.ReleaseAllChildren(attacker, 'killerbee');
+  if (!inst.components.health.IsDead()) {
+    inst.SoundEmitter?.PlaySound(CONFIG.sounds.beehive_hit.event);
+    inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_small_hit.name, false);
+    inst.AnimState.PushAnimation(CONFIG.clips.cocoon_small.name, true);
+  }
+};
+
+const SeasonalSpawnChanges: Lua.SeasonalSpawnChanges = (inst, season) => {
+  const childspawner = inst.components.childspawner;
+  if (!childspawner) {
+    return;
+  }
+  const spring = season === 'spring';
+  const rate = spring ? CONFIG.tuning.SPRING_COMBAT_MOD : 1;
+  childspawner.SetRegenPeriod(CONFIG.childSpawner.regenPeriod / rate);
+  childspawner.SetSpawnPeriod(CONFIG.childSpawner.spawnPeriod / rate);
+  childspawner.SetMaxChildren(spring ? BEEHIVE_MAX_BEES : CONFIG.childSpawner.maxChildren);
+};
+
+const OnHaunt: Lua.OnHaunt = inst => {
+  if (!inst.components.childspawner?.CanSpawn() || Math.random() > CONFIG.tuning.HAUNT_CHANCE_HALF) {
+    return false;
+  }
+  const target = findHiveHauntTarget(inst, CONFIG.hauntTarget);
+  if (target) {
+    OnHit(inst, target, 0);
+    return true;
+  }
+  return false;
+};
+
+const OnInit: Lua.OnInit = inst => {
+  const { cycle } = inst;
+  let wasDay = cycle?.value === 'day';
+  if (cycle) {
+    inst.onRemove(
+      createRenderEffect(() => {
+        const isDay = cycle.get() === 'day';
+        if (isDay !== wasDay) {
+          wasDay = isDay;
+          untrack(() => OnIsDay(inst, isDay));
+        }
+      }),
+    );
+  }
+  OnIsDay(inst, wasDay);
+};
+
+const OnPreLoad: Lua.OnPreLoad = (_inst, data) => {
+  if (data.worldsettingstimer === undefined) {
+    const timers = ChildSpawnerPreLoad(
+      data.childspawner,
+      CONFIG.tuning.BEEHIVE_RELEASE_TIME,
+      CONFIG.tuning.BEEHIVE_REGEN_TIME,
+    );
+    if (timers) {
+      data.worldsettingstimer = timers;
+    }
+  }
+};
+
+function fn(world: HiveWorld): ReturnType<Lua.fn> {
+  const { scheduler } = world;
+  const inst = new BeehiveInstance(
+    BEEHIVE_ID,
+    new SpriteState({ name: CONFIG.clips.cocoon_small.name, billboard: true }),
+  );
+  inst.BindScheduler(scheduler);
   inst.AddSoundEmitter();
-  inst.addTag('blocker');
-  // SetBank / SetBuild("beehive"), PlayAnimation("cocoon_small", true).
-  inst.scrapbook_anim = 'cocoon_small';
-
-  inst.addTag('structure');
-  inst.addTag('lifedrainable');
-  inst.addTag('beaverchewable');
-  inst.addTag('hive');
-  inst.addTag('beehive');
-
+  inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_small.name, true);
+  for (const tag of CONFIG.tags) {
+    if (tag !== 'SnowCovered') {
+      inst.addTag(tag);
+    }
+  }
   MakeSnowCoveredPristine(inst);
 
-  addComponent(inst, 'health', Health, undefined, world.scheduler).SetMaxHealth(BEEHIVE_HEALTH);
-
-  const childspawner = addComponent(
-    inst,
-    'childspawner',
-    ChildSpawner<BeehiveInstance, ChildSpawnerChild<BeehiveInstance>>,
-    world.scheduler,
+  addHiveHealth(inst, world, CONFIG.health);
+  const spawner = addComponent(inst, 'childspawner', ChildSpawner<BeehiveInstance, HiveChild>, scheduler);
+  const child = CONFIG.childSpawner;
+  spawner.childname = child.child;
+  inst.season = world.getWatchWorldContent?.(WorldContentKey.Season, stop => inst.onRemove(stop));
+  let season = inst.season?.value.season;
+  SeasonalSpawnChanges(inst, season);
+  if (inst.season) {
+    const watch = inst.season;
+    inst.onRemove(
+      createRenderEffect(() => {
+        const next = watch.get().season;
+        if (next !== season) {
+          season = next;
+          untrack(() => SeasonalSpawnChanges(inst, next));
+        }
+      }),
+    );
+  }
+  spawner.emergencychildname = child.emergencyChild;
+  spawner.emergencychildrenperplayer = child.emergencyPerPlayer;
+  spawner.canemergencyspawn = child.emergencyEnabled;
+  spawner.SetMaxEmergencyChildren(child.maxEmergencyChildren);
+  spawner.SetEmergencyRadius(child.emergencyRadius);
+  configureHiveRelease(inst, spawner, world);
+  spawner.UseExternalTimers(
+    addComponent(inst, 'worldsettingstimer', WorldSettingsTimer<ChildSpawnerTimerName>, scheduler),
+    CONFIG.timers.ChildSpawner_SpawnPeriod,
+    CONFIG.timers.ChildSpawner_RegenPeriod,
   );
-  childspawner.childname = 'bee';
-  const season = world.getWatchWorldContent?.(WorldContentKey.Season, stop => inst.onRemove(stop));
-  SeasonalSpawnChanges(inst, season?.value.season);
-  childspawner.emergencychildname = 'bee';
-  childspawner.emergencychildrenperplayer = 1;
-  childspawner.canemergencyspawn = true; // TUNING.BEEHIVE_ENABLED
-  childspawner.SetMaxEmergencyChildren(BEEHIVE_EMERGENCY_BEES);
-  childspawner.SetEmergencyRadius(BEEHIVE_EMERGENCY_RADIUS);
-  // WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod add the component; TUNING.BEEHIVE_ENABLED is true, so
-  // childreninside is kept.
-  addComponent(inst, 'worldsettingstimer', WorldSettingsTimer);
+  if (!child.emergencyEnabled) {
+    spawner.childreninside = 0;
+  }
+  inst.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst.DoTaskInTime(0, OnInit);
 
-  addComponent(inst, 'lootdropper', LootDropper, () => undefined).SetLoot(['honey', 'honey', 'honey', 'honeycomb']);
-
-  // MakeLargeBurnable(inst), without its fx and callbacks.
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
-  burnable.SetFXLevel(4);
-  burnable.SetBurnTime(LARGE_BURN_TIME);
-
+  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetLoot([...CONFIG.loot]);
+  addHiveBurnable(inst, world, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
   MakeMediumFreezableCharacter(inst, world);
-  inst.ListenForEvent('freeze', () => OnFreeze(inst));
-  inst.ListenForEvent('onthaw', () => OnThaw(inst));
-  inst.ListenForEvent('unfreeze', () => OnUnFreeze(inst));
-
-  addComponent(inst, 'combat', Combat, () => world.scheduler.now);
-
-  // MakeLargePropagator(inst), without SetOnFlashPoint.
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    'large',
-    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
-    UNIT,
-    world.scheduler,
-    world.getWatchWorldContent,
+  inst.ListenForEvent('freeze', OnFreeze);
+  inst.ListenForEvent('onthaw', OnThaw);
+  inst.ListenForEvent('unfreeze', OnUnFreeze);
+  addComponent(inst, 'combat', Combat, () => scheduler.now).SetOnHit((_owner, attacker, damage) =>
+    OnHit(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );
-  MakeSnowCovered(inst);
-  // MakeSnowCovered's MakeLunarHailBuildup.
-  addComponent(inst, 'lunarhailbuildup', LunarHailBuildup);
+  inst.ListenForEvent('death', OnKilled);
+  addHivePropagator(inst, world, CONFIG.propagator);
+  addHiveHail(inst, world, CONFIG.lunarHail);
 
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(HAUNT_SMALL);
-
+  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  hauntable.SetHauntValue(CONFIG.hauntValue);
+  hauntable.SetOnHauntFn(() => OnHaunt(inst));
+  inst.OnPreLoad = OnPreLoad;
   addComponent(inst, 'inspectable', Inspectable);
-
+  inst.OnEntitySleep = OnEntitySleep;
+  inst.OnEntityWake = OnEntityWake;
   inst.OnSave = saveHiveHealth;
-  inst.OnLoad = loadHiveHealth;
   return inst;
 }
 
-/** The Prefab beehive.lua returns. */
 export function beehivePrefabs(
   world: HiveWorld,
 ): Readonly<Record<typeof BEEHIVE_ID, PrefabEntityDefinition<BeehiveInstance>>> {
@@ -219,13 +291,21 @@ export function beehivePrefabs(
     [BEEHIVE_ID]: {
       fn: () => fn(world),
       assets: {
-        animationArchive: 'beehive.zip',
+        animationArchive: CONFIG.archive,
         buildArchives: BEEHIVE_ARCHIVES,
-        bank: 'beehive',
-        hiddenLayers: ['snow'],
+        bank: CONFIG.bank,
+        hiddenLayers: [CONFIG.snow.layer],
       },
-      physics: { make: MakeObstaclePhysics, radius: 0.5 },
-      minimapIcon: 'beehive.png',
+      assetOptions: {
+        instancedAnimations: [
+          CONFIG.clips.cocoon_small.name,
+          CONFIG.clips.cocoon_dead.name,
+          CONFIG.clips.frozen.name,
+          CONFIG.clips.frozen_loop_pst.name,
+        ],
+      },
+      physics: { make: MakeObstaclePhysics, radius: CONFIG.physics.radius, height: CONFIG.physics.height },
+      minimapIcon: CONFIG.minimapIcon,
     },
   };
 }

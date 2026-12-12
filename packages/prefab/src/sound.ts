@@ -1192,6 +1192,35 @@ const sounds = {
     fadeOut: 0.2,
     layers: [{ bank: 'sfx', streams: [392, 393, 394], spawn: { minSeconds: 1.6, maxSeconds: 1.6, maxSpawned: 1 } }],
   },
+  // beehive.lua and wasphive.lua: both hive loops use the same FEV waveforms.
+  'dontstarve/bee/bee_hive_LP': {
+    bank: 'bee',
+    streams: [16, 17, 18],
+    loop: true,
+    volume: 0.07943282276391983,
+    pitchOctaves: -0.0833333358168602,
+  },
+  'dontstarve/bee/killerbee_hive_LP': {
+    bank: 'bee',
+    streams: [16, 17, 18],
+    loop: true,
+    volume: 0.07943282276391983,
+    pitchOctaves: -0.0833333358168602,
+  },
+  'dontstarve/bee/beehive_hit': {
+    bank: 'bee',
+    streams: [25, 26, 27],
+    loop: false,
+    volume: 0.2818382978439331,
+    pitchOctaves: 0.125,
+  },
+  'dontstarve/bee/beehive_destroy': {
+    bank: 'bee',
+    streams: [24],
+    loop: false,
+    volume: 0.2818382978439331,
+    pitchOctaves: 0.125,
+  },
   // trap_starfish.lua on_reset and do_snap → turnoftides.fev sounddefs 91 (ArmMove) and 92 / 93 (spikes, then snap),
   // turnoftides file_index + 1.
   'turnoftides/creatures/together/starfishtrap/idle': {

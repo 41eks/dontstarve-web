@@ -18,6 +18,8 @@ EVENTS_BY_PREFAB = {
                             ('place1', 'place2', 'place3', 'prox_pre', 'prox_pst', 'use', 'LP'))),
         ('moonstorm', ('common/moonstorm/spark_attack',)),
     ),
+    'beehive': (('dontstarve', ('bee/bee_hive_LP', 'bee/beehive_hit', 'bee/beehive_destroy')),),
+    'wasphive': (('dontstarve', ('bee/killerbee_hive_LP', 'bee/beehive_hit', 'bee/beehive_destroy')),),
     'fossil_stalker': (('dontstarve', ('creatures/together/fossil/repair',)),),
     'stagehand': (('dontstarve', tuple(f'creatures/together/stagehand/{event}' for event in ('hit', 'awake_pre', 'footstep'))),),
     'glasscutter': (('terraria1', ('skins/terraprisma_summon',)),),

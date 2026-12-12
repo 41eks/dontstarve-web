@@ -133,7 +133,7 @@ const steps = [
   family(
     'beehive',
     'beehiveRegistration',
-    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, fx: services.worldFx }',
+    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, fx: services.worldFx, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.isOceanAtWorld(position) }',
   ),
   family('shadow_forge', 'shadowForgeRegistration', '{ scheduler: services.worldState.scheduler }'),
   family(
@@ -150,7 +150,7 @@ const steps = [
   family(
     'wasphive',
     'wasphiveRegistration',
-    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent }',
+    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.isOceanAtWorld(position) }',
   ),
   family('oceanvine_deco', 'oceanVineDecoRegistration'),
   step('buildings', 'registerAtriumFence'),

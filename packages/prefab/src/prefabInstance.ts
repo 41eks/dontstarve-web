@@ -83,6 +83,7 @@ export interface PrefabComponents extends ActionComponents {
   inspectable?: import('../../componets/src/inspectable').Inspectable;
   talker?: import('../../componets/src/talker').Talker;
   playerprox?: import('../../componets/src/playerprox').PlayerProx;
+  skilltreeupdater?: { IsActivated(skill: string): boolean };
   leader?: import('../../componets/src/statueglommerSignatures').Leader;
   pointofinterest?: import('../../componets/src/statueglommerSignatures').PointOfInterest;
   objectspawner?: import('../../componets/src/objectspawner').ObjectSpawner<object, PrefabInstance>;

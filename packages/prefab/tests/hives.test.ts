@@ -1,11 +1,11 @@
-import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
+import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createMemo, createSignal } from '@dontstarve-web/signals';
+import { createMemo, createSignal, getWatchWorldContent } from '@dontstarve-web/signals';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { beehivePrefabs, BEEHIVE_ID, BeehiveInstance } from '../src/beehive';
-import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
+import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { wasphivePrefabs, WASPHIVE_ID, WasphiveInstance } from '../src/wasphive';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
@@ -16,9 +16,19 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
+import { useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
+import type { HiveWorld } from '../src/hive';
+import { addComponent } from '../src/components';
+import { Health } from '../../componets/src/health';
+import { Combat } from '../../componets/src/combat';
+import { CHILD_REGEN_TIMER, CHILD_SPAWN_TIMER } from '../../componets/src/childspawner';
+import { WORLD_SCALE } from '../src/tile';
+
+useTestTileMap();
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
-function setup(playerPosition = new THREE.Vector3()) {
+function setup(playerPosition = new THREE.Vector3(), spawnChild?: HiveWorld['spawnChild']) {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -32,7 +42,14 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
     scheduler,
   });
-  const definitions = { ...beehivePrefabs({ scheduler }), ...wasphivePrefabs({ scheduler }) };
+  const sources = createTestWorldSources(scheduler);
+  sources.cycle.set('dusk');
+  const world: HiveWorld = {
+    scheduler,
+    getWatchWorldContent: (key, cleanup, options) => getWatchWorldContent(key, cleanup, sources, options),
+    spawnChild,
+  };
+  const definitions = { ...beehivePrefabs(world), ...wasphivePrefabs(world) };
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.beehives);
@@ -49,11 +66,11 @@ function setup(playerPosition = new THREE.Vector3()) {
     displays.dispose();
     scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, beehive, wasphive, requested, dispose };
+  return { scene, awake, prefabs, registry, definitions, beehive, wasphive, requested, dispose, sources, scheduler };
 }
 /**
  * Cluster_65's forest snapshot 0000000315: beehive 105614 saves `health = { health = 104 }` and `childspawner = {
- * childreninside = 5, emergencychildreninside = 8, ... }`; scripts/saveconvert/dst-region-prefab.py keeps these and drops the timing.
+ * childreninside = 5, emergencychildreninside = 8, ... }`; A project save made before timer support has this shorter component record.
  */
 const importedRecord = (
   id: string,
@@ -122,7 +139,8 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
       'hauntable',
       'inspectable',
     ]);
-    const { health, childspawner, freezable } = bees.components;
+    const { health, freezable } = bees.components;
+    const childspawner = bees.components.childspawner!;
     expect([health.currenthealth, health.maxhealth, freezable.resistance]).toEqual([104, 200, 2]);
     expect([
       childspawner.childname,
@@ -164,13 +182,13 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
     ]);
     // `childspawner.childspawner = "killerbee"` leaves childname empty.
     expect([
-      wasps.components.childspawner.childname,
-      wasps.components.childspawner.childreninside,
-      wasps.components.childspawner.emergencychildreninside,
+      wasps.components.childspawner!.childname,
+      wasps.components.childspawner!.childreninside,
+      wasps.components.childspawner!.emergencychildreninside,
       wasps.components.health.maxhealth,
     ]).toEqual(['', 0, 7, 250]);
     const records = registry.exportRecords();
-    expect(records.beehive![0]!.components).toEqual({
+    expect(records.beehive![0]!.components).toMatchObject({
       health: { current: 104, maximum: 200 },
       childspawner: { childreninside: 5, childrenoutside: [], emergencychildreninside: 8 },
     });
@@ -219,11 +237,18 @@ it('keeps c_spawn hives and imported ones through c_save and a reload, and rejec
     const spawned = [...first.prefabs.instances(BEEHIVE_ID)][0] as BeehiveInstance;
     expect(clip(spawned)).toMatchObject({ name: 'cocoon_small', loop: true });
     // SetMaxChildren fills the hive; SetMaxEmergencyChildren its emergency bees.
-    expect(first.registry.exportRecords().beehive![0]!.components).toEqual({
+    expect(first.registry.exportRecords().beehive![0]!.components).toMatchObject({
       health: { current: 200, maximum: 200 },
       childspawner: { childreninside: 5, childrenoutside: [], emergencychildreninside: 8 },
     });
-    first.beehive(importedRecord('imported-hive', [20, 0, 1], 104, 200, 2, 6));
+    const imported = importedRecord('imported-hive', [20, 0, 1], 104, 200, 2, 6);
+    imported.components.worldsettingstimer = {
+      timers: {
+        [CHILD_SPAWN_TIMER]: { timeleft: 0.61, paused: true, initial_time: 41 },
+        [CHILD_REGEN_TIMER]: { timeleft: 0.45, paused: false, initial_time: 28 },
+      },
+    };
+    first.beehive(imported);
     const before = first.registry.exportRecords();
     let json = '';
     expect(
@@ -254,10 +279,11 @@ it('keeps c_spawn hives and imported ones through c_save and a reload, and rejec
     expect(loaded.position.toArray()).toEqual([20, 0, 1]);
     expect([
       loaded.components.health.currenthealth,
-      loaded.components.childspawner.childreninside,
-      loaded.components.childspawner.emergencychildreninside,
+      loaded.components.childspawner!.childreninside,
+      loaded.components.childspawner!.emergencychildreninside,
       clip(loaded)?.name,
     ]).toEqual([104, 2, 6, 'cocoon_small']);
+    expect(loaded.GetPersistData().worldsettingstimer).toEqual(imported.components.worldsettingstimer);
     expect(second.prefabs.get(savedWasps![0]!.id)).toBeInstanceOf(WasphiveInstance);
     const records = second.registry.exportRecords();
     expect([records.beehive, records.wasphive]).toEqual([savedBees, savedWasps]);
@@ -265,5 +291,225 @@ it('keeps c_spawn hives and imported ones through c_save and a reload, and rejec
     first.dispose();
     second.dispose();
     inventory.dispose();
+  }
+});
+
+interface LuaOperation {
+  kind: string;
+  target: string;
+  name: string;
+  args: unknown[];
+  source: { file: string; line: number };
+}
+
+async function luaScenario(id: 'beehive' | 'wasphive', scenario: string): Promise<LuaOperation[]> {
+  const snapshot: { recordings: { scenario: { name: string }; operations: LuaOperation[] }[] } = JSON.parse(
+    await readFile(new URL(`../../../tools/lua-extractor/snapshots/${id}.json`, import.meta.url), 'utf8'),
+  );
+  const recording = snapshot.recordings.find(entry => entry.scenario.name === scenario);
+  if (!recording) {
+    throw new Error(`Missing ${id}/${scenario}`);
+  }
+  return recording.operations;
+}
+
+const addTarget = (
+  world: Pick<ReturnType<typeof setup>, 'scheduler' | 'prefabs'>,
+  position: THREE.Vector3,
+): PrefabInstance => {
+  const target = new PrefabInstance('target', new SpriteState({ name: '' }));
+  target.addTag('player');
+  target.addTag('character');
+  addComponent(target, 'health', Health, undefined, world.scheduler).SetMaxHealth(100);
+  addComponent(target, 'combat', Combat, () => world.scheduler.now);
+  target.setPosition(position.x, position.y, position.z);
+  world.prefabs.track(target);
+  return target;
+};
+
+it.each(['beehive', 'wasphive'] as const)(
+  'plays the original %s callback clips and queues and settles death',
+  async id => {
+    const operations = await luaScenario(id, 'master-combat');
+    const { prefabs, sources, scheduler, dispose } = setup();
+    try {
+      const hive = prefabs.spawn(id, new THREE.Vector3());
+      if (!(hive instanceof BeehiveInstance || hive instanceof WasphiveInstance)) {
+        throw new Error('Missing hive instance');
+      }
+      const world = { prefabs, scheduler };
+      const attacker = addTarget(world, new THREE.Vector3(2, 0, 0));
+      const play = vi.spyOn(hive.AnimState, 'PlayAnimation');
+      const push = vi.spyOn(hive.AnimState, 'PushAnimation');
+      const animTrace = () =>
+        [
+          ...play.mock.calls.map((args, index) => ({
+            args,
+            method: 'PlayAnimation',
+            order: play.mock.invocationCallOrder[index]!,
+          })),
+          ...push.mock.calls.map((args, index) => ({
+            args,
+            method: 'PushAnimation',
+            order: push.mock.invocationCallOrder[index]!,
+          })),
+        ]
+          .sort((a, b) => a.order - b.order)
+          .map(({ args, method }) => [method, ...args]);
+      const release = vi.spyOn(hive.components.childspawner!, 'ReleaseAllChildren');
+      const loot = vi.spyOn(hive.components.lootdropper, 'DropLoot');
+      const dropLoot = vi.fn();
+      hive.BindWorld({ ...hive.worldServices, dropLoot });
+      const display = prefabDisplay(hive.transform.model)!;
+      await display.artLoaded();
+      if (hive instanceof BeehiveInstance) {
+        // OnInit runs after construction. Day starts spawning, dusk stops it, and a freeze stops it again.
+        sources.cycle.set('day');
+        expect(hive.components.childspawner!.OnSave().spawning).toBe(false);
+        scheduler.advance(0);
+        expect(hive.components.childspawner!.OnSave().spawning).toBe(true);
+        sources.season.set({ season: 'spring', progress: 0 });
+        expect(hive.components.childspawner!.OnSave().childreninside).toBe(7);
+        sources.season.set({ season: 'winter', progress: 0 });
+        expect(hive.components.childspawner!.OnSave().childreninside).toBe(5);
+        sources.cycle.set('dusk');
+        expect(hive.components.childspawner!.OnSave().spawning).toBe(false);
+        sources.cycle.set('day');
+        expect(hive.components.childspawner!.OnSave().spawning).toBe(false);
+        sources.season.set({ season: 'autumn', progress: 0 });
+        hive.components.freezable.Freeze();
+        expect(hive.components.childspawner!.OnSave().spawning).toBe(false);
+        expect(hive.sprite.sprite.value.appearance.get('archive-symbol:swap_frozen')).toMatchObject({
+          archive: 'frozen.zip',
+        });
+        hive.components.freezable.Thaw();
+        hive.components.freezable.Unfreeze();
+        expect(hive.sprite.sprite.value.appearance.get('archive-symbol:swap_frozen')).toMatchObject({
+          archive: undefined,
+        });
+      } else {
+        sources.playerpositions.set([attacker.position.clone()]);
+        hive.components.playerprox.ForceUpdate();
+        expect(release).toHaveBeenLastCalledWith(attacker, 'killerbee');
+      }
+      hive.components.combat.GetAttacked(attacker, 10);
+      expect(release).toHaveBeenLastCalledWith(attacker, 'killerbee');
+      expect(clip(hive)).toMatchObject({ name: 'cocoon_small_hit', loop: false });
+      const queued = push.mock.calls.at(-1);
+      expect(queued).toEqual(['cocoon_small', true]);
+      await settle();
+      expect(hive.sprite.currentAnimation).toBe('cocoon_small_hit');
+      const hitLength = hive.sprite.currentAnimationLength;
+      const hitFrames = hive.sprite.numFrames;
+      expect(hitFrames).toBe(17);
+      const frame = hitLength / hitFrames;
+      for (let i = 1; i < hitFrames; i++) {
+        display.update(frame);
+      }
+      expect(hive.sprite.currentAnimation).toBe('cocoon_small_hit');
+      display.update(frame);
+      expect(hive.sprite.currentAnimation).toBe('cocoon_small');
+
+      hive.components.combat.GetAttacked(attacker, 1000);
+      expect(hive.components.childspawner).toBeUndefined();
+      expect(loot).toHaveBeenCalledOnce();
+      expect(
+        dropLoot.mock.calls.flatMap(([stacks]) => stacks.map((entry: { itemId: string }) => entry.itemId)),
+      ).toEqual(['honey', 'honey', 'honey', 'honeycomb']);
+      expect(hive.persists).toBe(false);
+      expect(clip(hive)).toMatchObject({ name: 'cocoon_dead', loop: true });
+      expect(animTrace()).toEqual(
+        operations
+          .filter(op => op.target === 'AnimState' && ['PlayAnimation', 'PushAnimation'].includes(op.name))
+          .slice(1)
+          .map(op => [op.name, op.args[0], op.args[1] ?? false]),
+      );
+      scheduler.advance(2.5);
+      expect(hive.isRemoved).toBe(false);
+      scheduler.advance(0.5);
+      expect(hive.isRemoved).toBe(true);
+    } finally {
+      dispose();
+    }
+  },
+);
+
+it('restores legacy deadlines and compares release targets from proximity, haunting and ignition', async () => {
+  const preload = await luaScenario('wasphive', 'master-preload');
+  const legacy = preload.find(op => op.kind === 'return' && op.name === 'OnPreLoad')!;
+  const migrated = (legacy.args[0] as { worldsettingstimer: unknown }).worldsettingstimer;
+  const release = vi.fn<NonNullable<HiveWorld['spawnChild']>>(() => ({
+    id: crypto.randomUUID(),
+    setHome: vi.fn(),
+    ListenForEvent: () => () => {},
+    remove: () => {},
+  }));
+  const world = setup(undefined, release);
+  try {
+    const record = importedRecord('legacy-wasp', [0, 0, 0], 250, 250, 3, 8);
+    record.components.childspawner = {
+      ...record.components.childspawner!,
+      timetonextspawn: 99,
+      timetonextregen: 5,
+      spawning: true,
+      regening: false,
+    };
+    const hive = world.wasphive(record);
+    expect(hive.GetPersistData().worldsettingstimer).toEqual(migrated);
+    const player = addTarget(world, new THREE.Vector3(2 * WORLD_SCALE, 0, 0));
+    let exempt = true;
+    addComponent(
+      player,
+      'skilltreeupdater',
+      class {
+        IsActivated(skill: string): boolean {
+          return exempt && skill === 'wormwood_bugs';
+        }
+      },
+    );
+    world.sources.playerpositions.set([player.position.clone()]);
+    await settle();
+    hive.components.playerprox.ForceUpdate();
+    expect(release).not.toHaveBeenCalled();
+    player.setPosition(30 * WORLD_SCALE, 0, 0);
+    hive.components.playerprox.ForceUpdate();
+    exempt = false;
+    player.setPosition(2 * WORLD_SCALE, 0, 0);
+    hive.components.playerprox.ForceUpdate();
+    expect(release.mock.calls.map(([, prefab, target]) => [prefab, target])).toEqual(
+      Array.from({ length: 4 }, () => ['killerbee', player]),
+    );
+    expect(hive.components.childspawner!.OnSave()).toMatchObject({
+      childreninside: 0,
+      emergencychildreninside: 7,
+      childrenoutside: expect.any(Array),
+    });
+    const haunt = await luaScenario('wasphive', 'master-haunt-target');
+    expect(haunt.filter(op => op.kind === 'return' && op.name === 'SetOnHauntFn').map(op => op.args[0])).toEqual([
+      false,
+      true,
+    ]);
+    const ghost = new PrefabInstance('ghost', new SpriteState({ name: '' }));
+    ghost.addTag('playerghost');
+    hive.components.childspawner!.AddChildrenInside(1);
+    release.mockClear();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.95);
+    hive.components.hauntable.DoHaunt(ghost);
+    expect(release).not.toHaveBeenCalled();
+    hive.components.hauntable.StopHaunt();
+    random.mockReturnValue(0.1);
+    hive.components.hauntable.DoHaunt(ghost);
+    expect(release.mock.calls.map(([, prefab, target]) => [prefab, target])).toEqual([['killerbee', player]]);
+    expect(clip(hive)).toMatchObject({ name: 'cocoon_small_hit', loop: false });
+
+    const ignite = await luaScenario('wasphive', 'master-ignite');
+    expect(ignite.find(op => op.name === 'ReleaseAllChildren')?.args).toEqual([{ kind: 'nil' }, 'killerbee']);
+    hive.components.childspawner!.AddChildrenInside(1);
+    release.mockClear();
+    hive.components.burnable.Ignite();
+    expect(release.mock.calls.map(([, prefab, target]) => [prefab, target])).toEqual([['killerbee', undefined]]);
+    expect(hive.persists).toBe(true);
+  } finally {
+    world.dispose();
   }
 });

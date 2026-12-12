@@ -700210,7 +700210,26 @@
             "childspawner": {
               "childreninside": 0,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 28
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.7555718985885,
+                  "initial_time": 22.667156957655,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 39.494850612828,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700232,7 +700251,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0485793006021,
+                  "initial_time": 31.457379018063,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 36.734574749915,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700254,7 +700292,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 31
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.94959905898422,
+                  "initial_time": 28.487971769527,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 47.443851035192,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700276,7 +700333,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0099737230479,
+                  "initial_time": 30.299211691436,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 54.161939350693,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700298,7 +700374,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 27
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.95796163395465,
+                  "initial_time": 28.73884901864,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 47.656943021029,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700320,7 +700415,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 31
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0755736178662,
+                  "initial_time": 32.267208535985,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.98583629689765,
+                  "initial_time": 50.258481561965,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700342,7 +700456,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 27
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0495593737228,
+                  "initial_time": 31.486781211683,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.96357250263982,
+                  "initial_time": 49.145291849073,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700364,7 +700497,26 @@
             "childspawner": {
               "childreninside": 4,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.91215373622537,
+                  "initial_time": 27.364612086761,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 48.072908013843,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700386,7 +700538,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 30
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.084811334029,
+                  "initial_time": 32.544340020871,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.90001012303385,
+                  "initial_time": 45.967172868775,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700408,7 +700579,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 28
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.092356433997,
+                  "initial_time": 32.77069301991,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.88732668335704,
+                  "initial_time": 45.333000884935,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700430,7 +700620,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.95864871620635,
+                  "initial_time": 28.75946148619,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0750499853572,
+                  "initial_time": 54.719165984941,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700452,7 +700661,26 @@
             "childspawner": {
               "childreninside": 0,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.98919701704038,
+                  "initial_time": 29.675910511211,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 50.78554997821,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700474,7 +700702,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 27
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.9327348279843,
+                  "initial_time": 27.982044839529,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 48.976257660886,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700496,7 +700743,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 27
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.01727674541,
+                  "initial_time": 30.5183023623,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 39.633235200503,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700518,7 +700784,26 @@
             "childspawner": {
               "childreninside": 2,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0517208342328,
+                  "initial_time": 31.551625026984,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 45.331359324123,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700540,7 +700825,26 @@
             "childspawner": {
               "childreninside": 0,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0573176308436,
+                  "initial_time": 31.719528925307,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 49.370475016621,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700562,7 +700866,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 30
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0497246893937,
+                  "initial_time": 31.491740681811,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 50.390549438398,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700584,7 +700907,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.70766556903713,
+                  "initial_time": 21.229967071114,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 45.072413375618,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700606,7 +700948,26 @@
             "childspawner": {
               "childreninside": 4,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 27
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.034204107042,
+                  "initial_time": 31.02612321126,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.069806429853,
+                  "initial_time": 54.456988209732,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700628,7 +700989,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 28
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.93144070427666,
+                  "initial_time": 27.9432211283,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0105376312532,
+                  "initial_time": 51.493548279743,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700650,7 +701030,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0511889268996,
+                  "initial_time": 31.535667806989,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 48.456586898178,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700672,7 +701071,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 27
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0492124347829,
+                  "initial_time": 31.476373043488,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 52.089399326846,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700694,7 +701112,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0312779460408,
+                  "initial_time": 30.938338381224,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 47.243390081507,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700716,7 +701153,26 @@
             "childspawner": {
               "childreninside": 1,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.98819076905218,
+                  "initial_time": 29.645723071565,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0654639822582,
+                  "initial_time": 54.239865829991,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700738,7 +701194,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 28
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.96446928201813,
+                  "initial_time": 28.934078460544,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 54.86827595622,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700760,7 +701235,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0853816026788,
+                  "initial_time": 32.561448080363,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 52.745980382372,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700782,7 +701276,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.78825179864694,
+                  "initial_time": 23.647553959408,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 48.066554484672,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700804,7 +701317,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 28
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.9646352234447,
+                  "initial_time": 28.939056703341,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 50.351744169684,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700826,7 +701358,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 30
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.99670069741474,
+                  "initial_time": 29.901020922442,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 47.06442792948,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700848,7 +701399,26 @@
             "childspawner": {
               "childreninside": 4,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0295569856953,
+                  "initial_time": 30.886709570858,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 50.920652187411,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700870,7 +701440,26 @@
             "childspawner": {
               "childreninside": 2,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 27
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.99430816846301,
+                  "initial_time": 29.82924505389,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 46.89969027692,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -700892,7 +701481,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0897251788037,
+                  "initial_time": 32.691755364112,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.8990205893522,
+                  "initial_time": 45.917696184692,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700914,7 +701522,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0193653308133,
+                  "initial_time": 30.580959924399,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0206281178212,
+                  "initial_time": 51.998072608141,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700936,7 +701563,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 30
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0691560845285,
+                  "initial_time": 32.074682535854,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0564826593399,
+                  "initial_time": 53.790799684075,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700958,7 +701604,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.94076818377729,
+                  "initial_time": 28.223045513319,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0563659879043,
+                  "initial_time": 53.784966112297,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -700980,7 +701645,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 30.781293797256,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.90236597543157,
+                  "initial_time": 46.08496548866,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -701002,7 +701686,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.93845394338445,
+                  "initial_time": 28.153618301534,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.99448849013863,
+                  "initial_time": 50.691091224014,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -701024,7 +701727,26 @@
             "childspawner": {
               "childreninside": 0,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 28
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0641547072595,
+                  "initial_time": 31.924641217786,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 46.620135701173,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701046,7 +701768,26 @@
             "childspawner": {
               "childreninside": 1,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0952946335066,
+                  "initial_time": 32.858839005199,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 48.013136140772,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701068,7 +701809,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 31
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0683895144072,
+                  "initial_time": 32.051685432217,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 52.106099777647,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701090,7 +701850,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.98191580047876,
+                  "initial_time": 29.457474014363,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 50.106085684408,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701112,7 +701891,26 @@
             "childspawner": {
               "childreninside": 2,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 32
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.017425853833,
+                  "initial_time": 30.522775614989,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 54.415859808078,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701134,7 +701932,26 @@
             "childspawner": {
               "childreninside": 0,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.75591351800251,
+                  "initial_time": 22.677405540075,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 53.261200468582,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701156,7 +701973,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 30
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0307303151886,
+                  "initial_time": 30.921909455657,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 46.082754372871,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701178,7 +702014,26 @@
             "childspawner": {
               "childreninside": 1,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 30
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0815822932826,
+                  "initial_time": 32.447468798479,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 48.25239857036,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701200,7 +702055,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 30
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0098320422484,
+                  "initial_time": 30.294961267452,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.91473022324826,
+                  "initial_time": 46.703177879495,
+                  "paused": false
+                }
+              }
             }
           }
         },
@@ -701222,7 +702096,26 @@
             "childspawner": {
               "childreninside": 0,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 28
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0217974397637,
+                  "initial_time": 30.653923192912,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 46.196383119374,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701244,7 +702137,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 31
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0048288422881,
+                  "initial_time": 30.144865268642,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 48.995032947044,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701266,7 +702178,26 @@
             "childspawner": {
               "childreninside": 1,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 27
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.97619595706374,
+                  "initial_time": 29.285878711912,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 49.228934020323,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701288,7 +702219,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 31
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.95069752662692,
+                  "initial_time": 28.520925798808,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 47.665078470638,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701310,7 +702260,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0552361198131,
+                  "initial_time": 31.657083594393,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 48.991326464804,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701332,7 +702301,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 27
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 31.461903449255,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 54.782519645473,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701354,7 +702342,26 @@
             "childspawner": {
               "childreninside": 3,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 29
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0813889838246,
+                  "initial_time": 32.441669514738,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 50.883175294353,
+                  "paused": true
+                }
+              }
             }
           }
         }
@@ -701378,7 +702385,26 @@
             "childspawner": {
               "childreninside": 0,
               "childrenoutside": [],
-              "emergencychildreninside": 7
+              "emergencychildreninside": 7,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 18
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.91985927839295,
+                  "initial_time": 18.397185567859,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.99869381270807,
+                  "initial_time": 19.973876254161,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701400,7 +702426,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 21
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0093762368218,
+                  "initial_time": 20.187524736437,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.9070824919285,
+                  "initial_time": 18.14164983857,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701422,7 +702467,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 21
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.95111789117826,
+                  "initial_time": 19.022357823565,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.94410782792701,
+                  "initial_time": 18.88215655854,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701444,7 +702508,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 21,
+              "timetonextregen": 21
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.9365887343503,
+                  "initial_time": 18.731774687006,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.97382048696136,
+                  "initial_time": 19.476409739227,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701466,7 +702549,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 21,
+              "timetonextregen": 19
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0328216996819,
+                  "initial_time": 20.656433993638,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.016831683255,
+                  "initial_time": 20.3366336651,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701488,7 +702590,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 20
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.91938086678725,
+                  "initial_time": 18.387617335745,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0923242685367,
+                  "initial_time": 21.846485370734,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701510,7 +702631,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 20
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0700080829603,
+                  "initial_time": 21.400161659205,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.95091107386418,
+                  "initial_time": 19.018221477284,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701532,7 +702672,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 21,
+              "timetonextregen": 18
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0115051397848,
+                  "initial_time": 20.230102795695,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.9190097417261,
+                  "initial_time": 18.380194834522,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701554,7 +702713,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 20
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0867312260873,
+                  "initial_time": 21.734624521745,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0021610366884,
+                  "initial_time": 20.043220733768,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701576,7 +702754,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 19,
+              "timetonextregen": 20
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0170730309368,
+                  "initial_time": 20.341460618736,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.000620751572,
+                  "initial_time": 20.01241503144,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701598,7 +702795,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 19,
+              "timetonextregen": 19
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.95430041017344,
+                  "initial_time": 19.086008203469,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.95275303783192,
+                  "initial_time": 19.055060756638,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701620,7 +702836,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 19,
+              "timetonextregen": 21
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.9519378373986,
+                  "initial_time": 19.038756747972,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.98176781346131,
+                  "initial_time": 19.635356269226,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701642,7 +702877,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 21,
+              "timetonextregen": 19
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.002482014313,
+                  "initial_time": 20.04964028626,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0106627488301,
+                  "initial_time": 20.213254976602,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701664,7 +702918,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 20,
+              "timetonextregen": 21
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0897112336451,
+                  "initial_time": 21.794224672903,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0592351172024,
+                  "initial_time": 21.184702344049,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701686,7 +702959,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 18
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.972538345324,
+                  "initial_time": 19.45076690648,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0810022818812,
+                  "initial_time": 21.620045637623,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701708,7 +703000,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 19,
+              "timetonextregen": 20
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.052602219524,
+                  "initial_time": 21.05204439048,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.98776961627597,
+                  "initial_time": 19.755392325519,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701730,7 +703041,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 19,
+              "timetonextregen": 20
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.95455756049011,
+                  "initial_time": 19.091151209802,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.95163008860583,
+                  "initial_time": 19.032601772117,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701752,7 +703082,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 18
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.96255090475607,
+                  "initial_time": 19.251018095121,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0412488136304,
+                  "initial_time": 20.824976272607,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701774,7 +703123,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 21
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.97517215066477,
+                  "initial_time": 19.503443013295,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.90237409262973,
+                  "initial_time": 18.047481852595,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701796,7 +703164,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 18,
+              "timetonextregen": 20
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.93142573121735,
+                  "initial_time": 18.628514624347,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.98424202270905,
+                  "initial_time": 19.684840454181,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701818,7 +703205,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 20,
+              "timetonextregen": 18
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0955447389734,
+                  "initial_time": 21.910894779468,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.96719359216913,
+                  "initial_time": 19.343871843383,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701840,7 +703246,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 19,
+              "timetonextregen": 21
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.98340567794708,
+                  "initial_time": 19.668113558942,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0624461692205,
+                  "initial_time": 21.24892338441,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701862,7 +703287,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 21,
+              "timetonextregen": 21
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0238287299228,
+                  "initial_time": 20.476574598457,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.97383656121647,
+                  "initial_time": 19.476731224329,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701884,7 +703328,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 19,
+              "timetonextregen": 21
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0494854351388,
+                  "initial_time": 20.989708702776,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0564712630018,
+                  "initial_time": 21.129425260036,
+                  "paused": true
+                }
+              }
             }
           }
         },
@@ -701906,7 +703369,26 @@
             "childspawner": {
               "childreninside": 5,
               "childrenoutside": [],
-              "emergencychildreninside": 8
+              "emergencychildreninside": 8,
+              "spawning": false,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 19,
+              "timetonextregen": 19
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0087246493224,
+                  "initial_time": 20.174492986448,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.92838986390931,
+                  "initial_time": 18.567797278186,
+                  "paused": true
+                }
+              }
             }
           }
         }

@@ -439,13 +439,36 @@ def stateless(**options):
     return entity(**options)
 
 
-def hive(max_children, max_health):
-    """beehive.lua / wasphive.lua: health, childspawner and worldsettingstimer. The bees outside and the spawn/regen tasks
-    are not ported: the project regenerates the children instead of restoring their GUIDs."""
-    return entity({'health': health(max_health),
-                   'childspawner': childspawner(max_children, max_emergency=8, fields=HIVE_CHILDREN,
-                                                keep=('emergencychildreninside',)),
-                   'worldsettingstimer': timers({name: partial for name in SPAWN_TIMERS})})
+def hive(max_children, max_health, *, hail_work=None):
+    """Hive child GUIDs are validated and dropped until the independent insects are imported."""
+    keep = ('emergencychildreninside',)
+    if hail_work is not None:
+        keep += ('spawning', 'regening', 'queued_spawn', 'timetonextspawn', 'timetonextregen')
+    config = {
+        'health': health(max_health),
+        'childspawner': childspawner(max_children, max_emergency=8, fields=HIVE_CHILDREN, keep=keep),
+    }
+    if hail_work is None:
+        config['worldsettingstimer'] = timers({name: partial for name in SPAWN_TIMERS})
+    else:
+        def hive_timer(entry, context, name):
+            # A sampled childspawner period may exceed the nominal maximum by up to 10%.
+            partial(entry, context, name)
+            if 'timeleft' not in entry:
+                context.fail(f'{name} missing timeleft', entry)
+            return {**entry, 'paused': entry.get('paused', False)}
+
+        config['worldsettingstimer'] = timers({name: hive_timer for name in SPAWN_TIMERS}, into='worldsettingstimer')
+        config['lunarhailbuildup'] = lunar_hail_buildup(hail_work, keep=True)
+        if hail_work == 2:
+            def hive_freezable(value, context):
+                entry = table(value, context, 'freezable', ('extraresist',), ('extraresist',))
+                if not in_range(entry['extraresist'], 0, math.inf):
+                    context.fail('extraresist', entry)
+                context.write('freezable', entry)
+
+            config['freezable'] = hive_freezable
+    return entity(config)
 
 
 def mushtree(grows):
@@ -704,8 +727,8 @@ ENTITIES = {
     # oasislake.lua only saves the regrowth flag as false. fishable:OnSave writes fish below OASISLAKE_MAX_FISH.
     'oasislake': entity({'regrowth': fixed(False, ('oasislake', 'regrowth')), 'fishable': fishable(15)}),
     # tuning.lua: math.ceil(BEEHIVE_BEES * SPRING_COMBAT_MOD) bees in spring, health 200; WASPHIVE_WASPS, health 250.
-    'beehive': hive(7, 200),
-    'wasphive': hive(5, 250),
+    'beehive': hive(7, 200, hail_work=2),
+    'wasphive': hive(5, 250, hail_work=3),
     'ruinsrelic_table': relic(),
     'ruinsrelic_chair': relic(skins={'ruinsrelic_chair_tesla', 'ruinsrelic_chair_toilet'}),
     'ruinsrelic_vase': relic(decor=True),

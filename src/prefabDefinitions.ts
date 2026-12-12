@@ -232,6 +232,8 @@ import wholeSkins from '@dontstarve-web/prefab/wholeSkins.json' with { type: 'js
 import definitions from '@dontstarve-web/prefab/definitions.json' with { type: 'json' };
 import { componentParser, type PrefabComponentParser } from './save/prefabComponents';
 import { fail } from './save/validation';
+import { CHILD_REGEN_TIMER, CHILD_SPAWN_TIMER } from '../packages/componets/src/childspawner';
+import { BEEHIVE_CONFIG } from '../packages/prefab/src/generated/beehive.schema';
 import { array, integer, number, object, string } from './save/validation';
 import type { EntityPersistData } from '@dontstarve-web/prefab/saveRecord';
 import { TORCH_ID } from '@dontstarve-web/prefab/torch';
@@ -822,14 +824,17 @@ const oasislake: PrefabComponentParser = (value, path) => {
   }
   return result;
 };
-/**
- * beehive.lua / wasphive.lua have no OnSave: health:OnSave as the record's `{ current, maximum }`, and childspawner:OnSave.
- * The bees outside are not ported, so a record keeps none outside, and only the hive's emergency children inside.
- */
+/** Read the components of bee hives and the legacy static dropper web records. */
 const hive =
-  (maxChildren: number, maxHealth: number): PrefabComponentParser =>
+  (maxChildren: number, maxHealth: number, hailWork?: number): PrefabComponentParser =>
   (value, path) => {
-    const { health, childspawner } = object(value, path, ['health', 'childspawner']);
+    const keys = [
+      'health',
+      'childspawner',
+      ...(hailWork === undefined ? [] : ['worldsettingstimer', 'lunarhailbuildup']),
+      ...(hailWork === BEEHIVE_CONFIG.lunarHail.work ? ['freezable'] : []),
+    ];
+    const { health, childspawner, worldsettingstimer, lunarhailbuildup, freezable } = object(value, path, keys);
     const result: ReturnType<PrefabComponentParser> = {};
     if (health !== undefined) {
       const h = object(health, `${path}.health`, ['current', 'maximum']);
@@ -838,14 +843,86 @@ const hive =
     }
     if (childspawner !== undefined) {
       const p = `${path}.childspawner`;
-      const child = object(childspawner, p, ['childreninside', 'childrenoutside', 'emergencychildreninside']);
-      array(child.childrenoutside, `${p}.childrenoutside`, 0);
-      result.childspawner = {
+      const states = ['spawning', 'regening', 'queued_spawn'] as const;
+      const delays = ['timetonextspawn', 'timetonextregen'] as const;
+      const child = object(childspawner, p, [
+        'childreninside',
+        'childrenoutside',
+        'emergencychildreninside',
+        ...(hailWork === undefined ? [] : [...states, ...delays, 'emergencychildrenoutside']),
+      ]);
+      const children = array(child.childrenoutside, `${p}.childrenoutside`, hailWork === undefined ? 0 : maxChildren);
+      const state = {
         childreninside: integer(child.childreninside, `${p}.childreninside`, 0, maxChildren),
-        childrenoutside: [],
+        childrenoutside: children.map((id, index) => string(id, `${p}.childrenoutside[${index}]`)),
         ...(child.emergencychildreninside === undefined
           ? {}
           : { emergencychildreninside: integer(child.emergencychildreninside, `${p}.emergencychildreninside`, 0, 8) }),
+      };
+      result.childspawner = state;
+      for (const key of states) {
+        const flag = child[key];
+        if (flag !== undefined) {
+          if (typeof flag !== 'boolean') {
+            fail(`${p}.${key}`, 'expected boolean');
+          }
+          result.childspawner[key] = flag;
+        }
+      }
+      for (const key of delays) {
+        if (child[key] !== undefined) {
+          result.childspawner[key] = integer(child[key], `${p}.${key}`, 0);
+        }
+      }
+      if (child.emergencychildrenoutside !== undefined) {
+        const field = `${p}.emergencychildrenoutside`;
+        result.childspawner.emergencychildrenoutside = array(child.emergencychildrenoutside, field, 8).map(
+          (id, index) => string(id, `${field}[${index}]`),
+        );
+      }
+    }
+    if (worldsettingstimer !== undefined) {
+      const p = `${path}.worldsettingstimer`;
+      const timer = object(worldsettingstimer, p, ['timers']);
+      const names = [CHILD_SPAWN_TIMER, CHILD_REGEN_TIMER] as const;
+      const entries = object(timer.timers, `${p}.timers`, names);
+      const timers: NonNullable<typeof result.worldsettingstimer>['timers'] = {};
+      for (const name of names) {
+        if (entries[name] === undefined) {
+          continue;
+        }
+        const field = `${p}.timers.${name}`;
+        const entry = object(entries[name], field, ['timeleft', 'paused', 'initial_time', 'blocklongupdate']);
+        if (
+          typeof entry.paused !== 'boolean' ||
+          (entry.blocklongupdate !== undefined && typeof entry.blocklongupdate !== 'boolean')
+        ) {
+          fail(field, 'expected boolean timer flags');
+        }
+        timers[name] = {
+          timeleft: number(entry.timeleft, `${field}.timeleft`, 0),
+          paused: entry.paused,
+          ...(entry.initial_time === undefined
+            ? {}
+            : { initial_time: number(entry.initial_time, `${field}.initial_time`, 0) }),
+          ...(entry.blocklongupdate === undefined ? {} : { blocklongupdate: entry.blocklongupdate }),
+        };
+      }
+      result.worldsettingstimer = { timers };
+    }
+    if (freezable !== undefined) {
+      const p = `${path}.freezable`;
+      const freeze = object(freezable, p, ['extraresist']);
+      result.freezable = { extraresist: number(freeze.extraresist, `${p}.extraresist`, 0) };
+    }
+    if (lunarhailbuildup !== undefined) {
+      const p = `${path}.lunarhailbuildup`;
+      const hail = object(lunarhailbuildup, p, ['workleft', 'buildupcurrent']);
+      result.lunarhailbuildup = {
+        ...(hail.workleft === undefined ? {} : { workleft: number(hail.workleft, `${p}.workleft`, 0, hailWork) }),
+        ...(hail.buildupcurrent === undefined
+          ? {}
+          : { buildupcurrent: number(hail.buildupcurrent, `${p}.buildupcurrent`, 0, 1) }),
       };
     }
     return result;
@@ -1938,7 +2015,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   oasislakes: describePrefabs(oasislakeRegistration.families.oasislakes, oasislake, OASISLAKE_ARCHIVES),
   beehives: describePrefabs(
     beehiveRegistration.families.beehives,
-    hive(BEEHIVE_MAX_BEES, BEEHIVE_HEALTH),
+    hive(BEEHIVE_MAX_BEES, BEEHIVE_HEALTH, BEEHIVE_CONFIG.lunarHail.work),
     BEEHIVE_ARCHIVES,
   ),
   // shadow_forge.lua has no OnSave, and its workable sets no savestate: the record is identity and position only.
@@ -1962,7 +2039,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   ),
   wasphives: describePrefabs(
     wasphiveRegistration.families.wasphives,
-    hive(WASPHIVE_WASPS, WASPHIVE_HEALTH),
+    hive(WASPHIVE_WASPS, WASPHIVE_HEALTH, LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM),
     WASPHIVE_ARCHIVES,
   ),
   mastMalbatross: describePrefabs(
