@@ -150,7 +150,7 @@ local component_methods = {
     repairable = {},
     repairer = {}, heavyobstaclephysics = { "SetRadius", "MakeSmallObstacle" }, submersible = {}, symbolswapdata = { "SetData" }, -- and moon_altar_pieces.lua.
     deployable = { "SetDeployMode", "SetDeploySpacing" },
-    fuel = {}, sleepingbag = {}, -- bedroll.lua.
+    fuel = {}, sleepingbag = {}, unwrappable = { "SetOnWrappedFn", "SetOnUnwrappedFn", "SetPeekContainer", "SetUnwrapDelayFn", "Unwrap" }, bundlemaker = { "SetBundlingPrefabs", "SetOnStartBundlingFn", "SetSkinData" }, -- bedroll.lua; bundle.lua.
     stackable = {},
     tradable = {}, cookable = { "SetOnCookedFn" }, perishable = { "SetPerishTime", "StopPerishing", "StartPerishing", "SetOnPerishFn", "SetPercent" }, -- fossil_piece.lua; rabbit.lua.
     deployhelper = {},
@@ -255,9 +255,9 @@ local function occupant_inst()
 end
 
 -- Callback arguments by name: `self`, the `occupant`, the entity's `lootdropper`, or `item:<prefab>:<foodtype>`.
-local argument_items = {} local sleeper_inst -- `sleeper`: the entity a sleepingbag puts to sleep; only its AnimState overrides are recorded.
+local argument_items = {} local sleeper_inst, doer_inst -- `sleeper`: the entity a sleepingbag puts to sleep; only its AnimState overrides are recorded.
 local function callback_argument(inst, value)
-    if value == "self" then return inst end if value == "sleeper" then if sleeper_inst == nil then next_entity = next_entity + 1 local id = next_entity sleeper_inst = proxy(id, "inst", { AnimState = proxy(id, "AnimState", {}, recorded_methods(id, "AnimState", { "OverrideSymbol", "OverrideItemSkinSymbol", "ClearOverrideSymbol" })) }, {}) end return sleeper_inst end
+    if value == "self" then return inst end if value == "sleeper" then if sleeper_inst == nil then next_entity = next_entity + 1 local id = next_entity sleeper_inst = proxy(id, "inst", { AnimState = proxy(id, "AnimState", {}, recorded_methods(id, "AnimState", { "OverrideSymbol", "OverrideItemSkinSymbol", "ClearOverrideSymbol" })) }, {}) end return sleeper_inst end if value == "doer" then if doer_inst == nil then next_entity = next_entity + 1 local id = next_entity doer_inst = proxy(id, "inst", { SoundEmitter = proxy(id, "SoundEmitter", {}, recorded_methods(id, "SoundEmitter", { "PlaySound" })) }, {}) end return doer_inst end -- `doer`: a bundle unwrapper; only its sounds are recorded.
     if value == "occupant" then return occupant_inst() end
     -- `point:x,y,z`: a Vector3, such as the point an ondeploy receives.
     local x, y, z = tostring(value):match("^point:([^,]+),([^,]+),([^,]+)$")
@@ -655,7 +655,7 @@ local function create_entity()
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
-            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" then
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)
@@ -883,7 +883,7 @@ local api = {
         assert(world_watchers[proxies[inst].entity][name], name)(inst, value)
     end,
     initSkin = function(inst, skin, equipped_scenario)
-        if equipped_scenario then
+        if equipped_scenario or scenario.skinNames then -- skinNames: the engine names the skin before init_fn (bundle.lua's GetSkinName).
             item_skins[proxies[inst].entity] = skin.name
         end
         skin.init_fn(inst, nil)

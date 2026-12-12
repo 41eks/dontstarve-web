@@ -1,0 +1,3007 @@
+{
+  "version": 1,
+  "prefab": "bundlewrap",
+  "file": "prefabs/bundle.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/bundle.lua",
+      "sha256": "492825a68ef4a13b625d18750ead3ee3bca77f78bf58aac0c2ec7920261f51cf"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabs/winter_ornaments.lua",
+      "sha256": "efe40c744c4cdbfc375d66cbe56c7fc90caaaf60a6305581f849fdc4e1f03496"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "OnStartBundling",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 3,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "MakeWrap",
+      "parameters": [
+        "name",
+        "containerprefab",
+        "tag",
+        "cheapfuel"
+      ],
+      "startLine": 7,
+      "endLine": 68,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 19,
+      "endLine": 65,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "MakeContainer",
+      "parameters": [
+        "name",
+        "build",
+        "tag"
+      ],
+      "startLine": 70,
+      "endLine": 106,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 76,
+      "endLine": 103,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "onburnt",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 108,
+      "endLine": 111,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "onignite",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 113,
+      "endLine": 115,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "onextinguish",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 117,
+      "endLine": 119,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "DoJiggle",
+      "parameters": [
+        "inst",
+        "looped"
+      ],
+      "startLine": 121,
+      "endLine": 131,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 130
+        },
+        {
+          "kind": "DoTaskInTime",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "TryRestartJiggle",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 133,
+      "endLine": 137,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "StopJiggle",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 139,
+      "endLine": 153,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "UnwrapDelay",
+      "parameters": [
+        "inst",
+        "doer"
+      ],
+      "startLine": 155,
+      "endLine": 182,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "MakeJiggle",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 186,
+      "endLine": 189,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "MakeBundle",
+      "parameters": [
+        "name",
+        "numsizes",
+        "variations",
+        "loot",
+        "tossloot",
+        "setupdata",
+        "bank",
+        "build",
+        "inventoryimage"
+      ],
+      "startLine": 191,
+      "endLine": 398,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "UpdateInventoryImage",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 229,
+      "endLine": 238,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "OnWrapped",
+      "parameters": [
+        "inst",
+        "num",
+        "doer"
+      ],
+      "startLine": 240,
+      "endLine": 269,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "OnUnwrapped",
+      "parameters": [
+        "inst",
+        "pos",
+        "doer"
+      ],
+      "startLine": 271,
+      "endLine": 303,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/bundle.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 322,
+      "endLine": 395,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "fn",
+      "startLine": 32,
+      "endLine": 33,
+      "text": "if tag ~= nil then"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 76,
+      "endLine": 103,
+      "text": "local function fn()"
+    },
+    {
+      "kind": "function",
+      "name": "onburnt",
+      "startLine": 108,
+      "endLine": 111,
+      "text": "local function onburnt(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onignite",
+      "startLine": 113,
+      "endLine": 115,
+      "text": "local function onignite(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onextinguish",
+      "startLine": 117,
+      "endLine": 119,
+      "text": "local function onextinguish(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "DoJiggle",
+      "startLine": 121,
+      "endLine": 131,
+      "text": "local function DoJiggle(inst, looped)"
+    },
+    {
+      "kind": "function",
+      "name": "TryRestartJiggle",
+      "startLine": 133,
+      "endLine": 137,
+      "text": "local function TryRestartJiggle(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "StopJiggle",
+      "startLine": 139,
+      "endLine": 153,
+      "text": "local function StopJiggle(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "UnwrapDelay",
+      "startLine": 155,
+      "endLine": 182,
+      "text": "local function UnwrapDelay(inst, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "MakeJiggle",
+      "startLine": 186,
+      "endLine": 189,
+      "text": "local function MakeJiggle(inst)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "MakeBundle",
+      "startLine": 199,
+      "endLine": 200,
+      "text": "if numsizes == 1 then"
+    },
+    {
+      "kind": "function",
+      "name": "UpdateInventoryImage",
+      "startLine": 229,
+      "endLine": 238,
+      "text": "local function UpdateInventoryImage(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnWrapped",
+      "startLine": 240,
+      "endLine": 269,
+      "text": "local function OnWrapped(inst, num, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "OnUnwrapped",
+      "startLine": 271,
+      "endLine": 303,
+      "text": "local function OnUnwrapped(inst, pos, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "function@305",
+      "startLine": 305,
+      "endLine": 308,
+      "text": "local OnSave = variations ~= nil and function(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "function@310",
+      "startLine": 310,
+      "endLine": 317,
+      "text": "local OnPreLoad = variations ~= nil and function(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 322,
+      "endLine": 395,
+      "text": "local function fn()"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 402,
+      "endLine": 404,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 410,
+      "endLine": 412,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "master_postinit",
+      "startLine": 413,
+      "endLine": 415,
+      "text": "master_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 421,
+      "endLine": 423,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 428,
+      "endLine": 431,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 436,
+      "endLine": 439,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 465,
+      "endLine": 468,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 473,
+      "endLine": 476,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 481,
+      "endLine": 484,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 489,
+      "endLine": 494,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "master_postinit",
+      "startLine": 495,
+      "endLine": 497,
+      "text": "master_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 502,
+      "endLine": 505,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 510,
+      "endLine": 513,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "master_postinit",
+      "startLine": 514,
+      "endLine": 516,
+      "text": "master_postinit = function(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 521,
+      "endLine": 523,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "master_postinit",
+      "startLine": 525,
+      "endLine": 527,
+      "text": "master_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "lootfn",
+      "startLine": 529,
+      "endLine": 537,
+      "text": "lootfn = function(inst, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 541,
+      "endLine": 543,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "master_postinit",
+      "startLine": 545,
+      "endLine": 547,
+      "text": "master_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "lootfn",
+      "startLine": 549,
+      "endLine": 557,
+      "text": "lootfn = function(inst, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 562,
+      "endLine": 564,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "master_postinit",
+      "startLine": 566,
+      "endLine": 568,
+      "text": "master_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "lootfn",
+      "startLine": 570,
+      "endLine": 582,
+      "text": "lootfn = function(inst, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 587,
+      "endLine": 589,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 603,
+      "endLine": 605,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "lootfn",
+      "startLine": 606,
+      "endLine": 608,
+      "text": "lootfn = function(inst, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "UpdateLootBlueprint",
+      "startLine": 626,
+      "endLine": 630,
+      "text": "UpdateLootBlueprint = function(loottable, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "lootfn",
+      "startLine": 632,
+      "endLine": 659,
+      "text": "lootfn = function(inst, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "common_postinit",
+      "startLine": 661,
+      "endLine": 663,
+      "text": "common_postinit = function(inst, setupdata)"
+    },
+    {
+      "kind": "function",
+      "name": "master_postinit",
+      "startLine": 665,
+      "endLine": 669,
+      "text": "master_postinit = function(inst, setupdata)"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 30,
+      "within": "fn",
+      "ran": true
+    },
+    {
+      "dynamic": "\"jiggle\"..suffix",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 124,
+      "within": "DoJiggle",
+      "ran": false
+    },
+    {
+      "dynamic": "\"idle\"..suffix",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 128,
+      "within": "DoJiggle",
+      "ran": false
+    },
+    {
+      "dynamic": "anim",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 150,
+      "within": "StopJiggle",
+      "ran": false
+    },
+    {
+      "dynamic": "idleanim",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 169,
+      "within": "UnwrapDelay",
+      "ran": false
+    },
+    {
+      "dynamic": "idleanim",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 174,
+      "within": "UnwrapDelay",
+      "ran": false
+    },
+    {
+      "dynamic": "\"jiggle_unwrap\"..suffix",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 176,
+      "within": "UnwrapDelay",
+      "ran": false
+    },
+    {
+      "dynamic": "\"jiggle_unwrap\"..suffix",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 179,
+      "within": "UnwrapDelay",
+      "ran": false
+    },
+    {
+      "clip": "idle_onesize",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 254,
+      "within": "OnWrapped",
+      "ran": false
+    },
+    {
+      "clip": "idle_large",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 254,
+      "within": "OnWrapped",
+      "ran": false
+    },
+    {
+      "clip": "idle_medium",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 254,
+      "within": "OnWrapped",
+      "ran": false
+    },
+    {
+      "clip": "idle_small",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 254,
+      "within": "OnWrapped",
+      "ran": false
+    },
+    {
+      "dynamic": "\"idle\"..suffix",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 254,
+      "within": "OnWrapped",
+      "ran": false
+    },
+    {
+      "dynamic": "anim",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/bundle.lua",
+      "line": 333,
+      "within": "fn",
+      "ran": false
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/bundle.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 22
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 23
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 24
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "bundle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 28
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "bundle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 29
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 30
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "paper"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "pickupsound",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 36
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "BUNDLEWRAP"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 38
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 40
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "bundle",
+        "bundle_container"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "skins": true,
+        "skinNames": true,
+        "tuning": [
+          "SMALL_BURNTIME",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY",
+          "STACK_SIZE_MEDITEM",
+          "MED_FUEL",
+          "TINY_FUEL"
+        ],
+        "steps": [
+          {
+            "run": [
+              "bundlemaker",
+              "SetOnStartBundlingFn",
+              "self",
+              "doer"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/bundle.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 22
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 23
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 24
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "bundle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 28
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "bundle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 29
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 30
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "paper"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "pickupsound",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 36
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "BUNDLEWRAP"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 38
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 40
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "stackable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 45
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxsize",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 46
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 48
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 49
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 50
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "bundlemaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 52
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bundle_container",
+            "bundle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBundlingPrefabs",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 53
+          },
+          "target": "components.bundlemaker"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 5,
+              "file": "prefabs/bundle.lua",
+              "kind": "callback",
+              "name": "OnStartBundling",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 3
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnStartBundlingFn",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 54
+          },
+          "target": "components.bundlemaker"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 56
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            45
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 57
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            7.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.65406089019784
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.9035677987184862
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.09376622486843
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            13.967946763191364
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 61
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1192
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1193
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1216,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1194
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1194
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Get",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 4
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 4
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetOnStartBundlingFn",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 3
+          },
+          "target": "components.bundlemaker"
+        }
+      ],
+      "prefabDependencies": [
+        "bundle",
+        "bundle_container"
+      ],
+      "skins": [
+        {
+          "entity": 3,
+          "name": "bundlewrap_cawnival",
+          "operations": [
+            {
+              "args": [
+                "bundle_cawnival",
+                "bundle"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "bundlewrap_cawnival"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 120
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "bundle_cawnival",
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "SetSkinData",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2151
+              },
+              "target": "components.bundlemaker"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 4,
+          "name": "bundlewrap_gothic",
+          "operations": [
+            {
+              "args": [
+                "bundle_gothic",
+                "bundle"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "bundlewrap_gothic"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 120
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "bundle_gothic",
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "SetSkinData",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2151
+              },
+              "target": "components.bundlemaker"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 5,
+          "name": "bundlewrap_kitchen",
+          "operations": [
+            {
+              "args": [
+                "bundle_kitchen",
+                "bundle"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "bundlewrap_kitchen"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 120
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "bundle_kitchen",
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetSkinData",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2151
+              },
+              "target": "components.bundlemaker"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 6,
+          "name": "bundlewrap_metal",
+          "operations": [
+            {
+              "args": [
+                "bundle_metal",
+                "bundle"
+              ],
+              "entity": 6,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "bundlewrap_metal"
+              ],
+              "entity": 6,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 120
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "bundle_metal",
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "call",
+              "name": "SetSkinData",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2151
+              },
+              "target": "components.bundlemaker"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "hit_skin_sound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 26
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_sound_small",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 28
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_sound_large",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 29
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_equip_sound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 31
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_place_sound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 33
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_open_sound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 34
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_close_sound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 35
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                "skin_sfx/common/bundle_metal_wrap"
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_wrap_sound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 37
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "overridebugnetsound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 39
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_sound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 41
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_castsound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 43
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 6,
+              "kind": "write",
+              "name": "skin_nosound",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 49
+              },
+              "target": "inst"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 7,
+          "name": "bundlewrap_mystical",
+          "operations": [
+            {
+              "args": [
+                "bundle_mystical",
+                "bundle"
+              ],
+              "entity": 7,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "bundlewrap_mystical"
+              ],
+              "entity": 7,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 120
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "bundle_mystical",
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 7,
+              "kind": "call",
+              "name": "SetSkinData",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2151
+              },
+              "target": "components.bundlemaker"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 8,
+          "name": "bundlewrap_vintage",
+          "operations": [
+            {
+              "args": [
+                "bundle_vintage",
+                "bundle"
+              ],
+              "entity": 8,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "bundlewrap_vintage"
+              ],
+              "entity": 8,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 120
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "bundle_vintage",
+                {
+                  "kind": "nil"
+                }
+              ],
+              "entity": 8,
+              "kind": "call",
+              "name": "SetSkinData",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2151
+              },
+              "target": "components.bundlemaker"
+            }
+          ],
+          "spawned": []
+        }
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3,
+        "MED_FUEL": 45,
+        "SMALL_BURNTIME": 7.5,
+        "STACK_SIZE_MEDITEM": 20,
+        "TINY_FUEL": 7.5
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-seed",
+        "master": true,
+        "seed": 43
+      },
+      "assets": [
+        {
+          "path": "anim/bundle.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 22
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 23
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 24
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "bundle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 28
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "bundle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 29
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 30
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "paper"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "pickupsound",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 36
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "BUNDLEWRAP"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 38
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 40
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "stackable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 45
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxsize",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 46
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 48
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 49
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 50
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "bundlemaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 52
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bundle_container",
+            "bundle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBundlingPrefabs",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 53
+          },
+          "target": "components.bundlemaker"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 5,
+              "file": "prefabs/bundle.lua",
+              "kind": "callback",
+              "name": "OnStartBundling",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 3
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnStartBundlingFn",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 54
+          },
+          "target": "components.bundlemaker"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 56
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            45
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 57
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            7.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            8.83678118413474
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.586837580855308
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.3043369497493127
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            14.40745363661092
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "prefabs/bundle.lua",
+            "line": 61
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1192
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1193
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1216,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1194
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1194
+          },
+          "target": "components.hauntable"
+        }
+      ],
+      "prefabDependencies": [
+        "bundle",
+        "bundle_container"
+      ]
+    }
+  ]
+}
