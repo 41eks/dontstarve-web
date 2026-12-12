@@ -27,6 +27,24 @@ function classParts(call) {
   return { ctor: call.arguments[ctorIndex], base, props };
 }
 
+/**
+ * The function a constructor defines by `function(...)`, `cond and function(...) end` or `cond and function(...) end or
+ * nil` (world managers guard master-only handlers with `_ismastersim`), with the guard that decides whether it exists.
+ */
+function guardedFunction(node) {
+  if (node?.type === 'FunctionDeclaration') {
+    return { fn: node };
+  }
+  if (node?.type === 'LogicalExpression' && node.operator === 'and' && node.right.type === 'FunctionDeclaration') {
+    return { fn: node.right, guard: node.left };
+  }
+  if (node?.type === 'LogicalExpression' && node.operator === 'or' && node.right.type === 'NilLiteral') {
+    const guarded = guardedFunction(node.left);
+    return guarded?.guard ? guarded : undefined;
+  }
+  return undefined;
+}
+
 /** `self` (or the class name) followed by `:` / `.` and a method name. */
 function memberName(node, owner) {
   return node?.type === 'MemberExpression' && node.base.type === 'Identifier' && node.base.name === owner
@@ -122,7 +140,7 @@ export function emitComponentScaffold(source, file) {
   }
 
   // A function the constructor defines is an instance method that keeps its Lua parameters: it closes over `self`.
-  const closureMember = (name, statement, fn) => ({ kind: 'method', name, statement, fn });
+  const closureMember = (name, statement, fn, guard) => ({ kind: 'method', name, statement, fn, guard });
   // Each constructor's own `function self:M` and `self.M = function` become methods, and its local functions become
   // private methods: they close over the constructor's locals, which the port keeps on the instance.
   for (const owner of classes.values()) {
@@ -143,9 +161,19 @@ export function emitComponentScaffold(source, file) {
         }
       } else if (statement.type === 'AssignmentStatement' && statement.variables.length === 1) {
         const name = memberName(statement.variables[0], 'self');
-        if (name !== undefined && statement.init[0]?.type === 'FunctionDeclaration') {
-          owner.members.push({ ...closureMember(name, statement, statement.init[0]), moved: `self.${name}` });
+        const guarded = guardedFunction(statement.init[0]);
+        if (name !== undefined && guarded) {
+          owner.members.push({ ...closureMember(name, statement, guarded.fn, guarded.guard), moved: `self.${name}` });
         }
+      } else if (
+        statement.type === 'LocalStatement' &&
+        statement.variables.length === 1 &&
+        statement.init.length === 1 &&
+        guardedFunction(statement.init[0])
+      ) {
+        const { name: local } = statement.variables[0];
+        const { fn, guard } = guardedFunction(statement.init[0]);
+        owner.members.push({ ...closureMember(local, statement, fn, guard), private: true, moved: `local ${local}` });
       }
     }
     renameCollisions(owner.members);
@@ -234,7 +262,8 @@ export function emitComponentScaffold(source, file) {
       const returns = returnsValue(fn.body) ? 'unknown' : 'void';
       const prefix = entry.private ? 'private ' : isStatic ? 'static ' : '';
       const note = entry.private ? " A constructor local function: it closes over the constructor's locals." : '';
-      return `/** Lua ${lineLabel(entry.statement)}.${note} */\n${prefix}${name}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn)}\n}`;
+      const guard = entry.guard ? ` Defined only when \`${luaText(source, entry.guard)}\`; otherwise nil.` : '';
+      return `/** Lua ${lineLabel(entry.statement)}.${note}${guard} */\n${prefix}${name}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn)}\n}`;
     });
 
     function aliasText({ kind, name, statement, target }) {

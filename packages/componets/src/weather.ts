@@ -349,6 +349,478 @@ export class Weather {
     });
   }
 
+  // Not ported: the remaining weather.lua functions, kept as signatures. Their bodies are the scaffold's holes
+  // (`pnpm extract:lua --scaffold components/weather.lua`), commented out until each is ported.
+  /** Lua 256-270. A constructor local function: it closes over the constructor's locals. */
+  StartAmbientRainSound(intensity: unknown): void {
+    void [intensity];
+    // Lua 257-260: local sound =
+    //   _preciptype:value() == PRECIP_TYPES.lunarhail and
+    //   "rifts3/lunarhail/lunar_rainAMB" or
+    //   "dontstarve/AMB/rain"
+    // TODO<void>(257);
+    // if (
+    // Lua 262: _rainsound ~= sound
+    // TODO<boolean>(262)
+    // ) {
+    // if (
+    // Lua 263: _rainsound
+    // TODO<boolean>(263)
+    // ) {
+    // Lua 264: _world.SoundEmitter:KillSound("rain")
+    // TODO<void>(264);
+    // }
+    // Lua 266: _rainsound = sound
+    // TODO<void>(266);
+    // Lua 267: _world.SoundEmitter:PlaySound(sound, "rain")
+    // TODO<void>(267);
+    // }
+    // Lua 269: _world.SoundEmitter:SetParameter("rain", "intensity", intensity)
+    // TODO<void>(269);
+  }
+
+  /** Lua 272-277. A constructor local function: it closes over the constructor's locals. */
+  StopAmbientRainSound(): void {
+    // if (
+    // Lua 273: _rainsound
+    // TODO<boolean>(273)
+    // ) {
+    // Lua 274: _rainsound = nil
+    // TODO<void>(274);
+    // Lua 275: _world.SoundEmitter:KillSound("rain")
+    // TODO<void>(275);
+    // }
+  }
+
+  /** Lua 279-293. A constructor local function: it closes over the constructor's locals. */
+  StartTreeRainSound(intensity: unknown): void {
+    void [intensity];
+    // Lua 280-283: local sound =
+    //   _preciptype:value() == PRECIP_TYPES.lunarhail and
+    //   "rifts3/lunarhail/lunarhail_on_tree" or
+    //   "dontstarve_DLC001/common/rain_on_tree"
+    // TODO<void>(280);
+    // if (
+    // Lua 285: _treerainsound ~= sound
+    // TODO<boolean>(285)
+    // ) {
+    // if (
+    // Lua 286: _treerainsound
+    // TODO<boolean>(286)
+    // ) {
+    // Lua 287: TheFocalPoint.SoundEmitter:KillSound("treerainsound")
+    // TODO<void>(287);
+    // }
+    // Lua 289: _treerainsound = sound
+    // TODO<void>(289);
+    // Lua 290: TheFocalPoint.SoundEmitter:PlaySound(sound, "treerainsound")
+    // TODO<void>(290);
+    // }
+    // Lua 292: TheFocalPoint.SoundEmitter:SetParameter("treerainsound", "intensity", intensity)
+    // TODO<void>(292);
+  }
+
+  /** Lua 295-300. A constructor local function: it closes over the constructor's locals. */
+  StopTreeRainSound(): void {
+    // if (
+    // Lua 296: _treerainsound
+    // TODO<boolean>(296)
+    // ) {
+    // Lua 297: _treerainsound = nil
+    // TODO<void>(297);
+    // Lua 298: TheFocalPoint.SoundEmitter:KillSound("treerainsound")
+    // TODO<void>(298);
+    // }
+  }
+
+  /** Lua 302-322. A constructor local function: it closes over the constructor's locals. */
+  StartUmbrellaRainSound(): void {
+    // Lua 303: local umbrella = _activatedplayer.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    // TODO<void>(303);
+    // Lua 304-313: local sound =
+    //   umbrella and umbrella:HasTag("metal") and
+    //   (	_preciptype:value() == PRECIP_TYPES.lunarhail and
+    //   "meta4/winona_teleumbrella/hail_on_teleumbrella" or
+    //   "meta4/winona_teleumbrella/rain_on_teleumbrella"
+    //   ) or
+    //   (	_preciptype:value() == PRECIP_TYPES.lunarhail and
+    //   "rifts3/lunarhail/hail_on_umbrella" or
+    //   "dontstarve/rain/rain_on_umbrella"
+    //   )
+    // TODO<void>(304);
+    // if (
+    // Lua 315: _umbrellarainsound ~= sound
+    // TODO<boolean>(315)
+    // ) {
+    // if (
+    // Lua 316: _umbrellarainsound
+    // TODO<boolean>(316)
+    // ) {
+    // Lua 317: TheFocalPoint.SoundEmitter:KillSound("umbrellarainsound")
+    // TODO<void>(317);
+    // }
+    // Lua 319: _umbrellarainsound = sound
+    // TODO<void>(319);
+    // Lua 320: TheFocalPoint.SoundEmitter:PlaySound(sound, "umbrellarainsound")
+    // TODO<void>(320);
+    // }
+  }
+
+  /** Lua 324-329. A constructor local function: it closes over the constructor's locals. */
+  StopUmbrellaRainSound(): void {
+    // if (
+    // Lua 325: _umbrellarainsound
+    // TODO<boolean>(325)
+    // ) {
+    // Lua 326: _umbrellarainsound = nil
+    // TODO<void>(326);
+    // Lua 327: TheFocalPoint.SoundEmitter:KillSound("umbrellarainsound")
+    // TODO<void>(327);
+    // }
+  }
+
+  /** Lua 331-336. A constructor local function: it closes over the constructor's locals. */
+  StartBarrierSound(): void {
+    // if (
+    // Lua 332: not _barriersound
+    // TODO<boolean>(332)
+    // ) {
+    // Lua 333: _barriersound = true
+    // TODO<void>(333);
+    // Lua 334: TheFocalPoint.SoundEmitter:PlaySound("meta2/voidcloth_umbrella/barrier_amb", "barriersound")
+    // TODO<void>(334);
+    // }
+  }
+
+  /** Lua 338-343. A constructor local function: it closes over the constructor's locals. */
+  StopBarrierSound(): void {
+    // if (
+    // Lua 339: _barriersound
+    // TODO<boolean>(339)
+    // ) {
+    // Lua 340: _barriersound = false
+    // TODO<void>(340);
+    // Lua 341: TheFocalPoint.SoundEmitter:KillSound("barriersound")
+    // TODO<void>(341);
+    // }
+  }
+
+  /** Lua 345-354. A constructor local function: it closes over the constructor's locals. */
+  SetGroundOverlay(overlay: unknown, level: unknown): void {
+    void [overlay, level];
+    // if (
+    // Lua 346: _groundoverlay ~= overlay
+    // TODO<boolean>(346)
+    // ) {
+    // Lua 347: _groundoverlay = overlay
+    // TODO<void>(347);
+    // Lua 348: _map:SetOverlayTexture(overlay.texture)
+    // TODO<void>(348);
+    // Lua 349: _map:SetOverlayColor0(unpack(overlay.colour[1]))
+    // TODO<void>(349);
+    // Lua 350: _map:SetOverlayColor1(unpack(overlay.colour[2]))
+    // TODO<void>(350);
+    // Lua 351: _map:SetOverlayColor2(unpack(overlay.colour[3]))
+    // TODO<void>(351);
+    // }
+    // Lua 353: _map:SetOverlayLerp(level)
+    // TODO<void>(353);
+  }
+
+  /** Lua 356-376. A constructor local function: it closes over the constructor's locals. */
+  SetWithPeriodicSync(netvar: unknown, val: unknown, period: unknown, ismastersim: unknown): void {
+    void [netvar, val, period, ismastersim];
+    // if (
+    // Lua 357: netvar:value() ~= val
+    // TODO<boolean>(357)
+    // ) {
+    // Lua 358: local trunc = val > netvar:value() and "floor" or "ceil"
+    // TODO<void>(358);
+    // Lua 359: local prevperiod = math[trunc](netvar:value() / period)
+    // TODO<void>(359);
+    // Lua 360: local nextperiod = math[trunc](val / period)
+    // TODO<void>(360);
+    // if (
+    // Lua 362: prevperiod == nextperiod
+    // TODO<boolean>(362)
+    // ) {
+    // Lua 364: netvar:set_local(val)
+    // TODO<void>(364);
+    // } else if (
+    // Lua 365: ismastersim
+    // TODO<boolean>(365)
+    // ) {
+    // Lua 367: netvar:set(val)
+    // TODO<void>(367);
+    // } else {
+    // Lua 370: netvar:set_local(nextperiod * period)
+    // TODO<void>(370);
+    // }
+    // } else if (
+    // Lua 372: ismastersim
+    // TODO<boolean>(372)
+    // ) {
+    // Lua 374: netvar:set(val)
+    // TODO<void>(374);
+    // }
+  }
+
+  /** Lua 378-381. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  ForceResync(netvar: unknown): void {
+    void [netvar];
+    // Lua 379: netvar:set_local(netvar:value())
+    // TODO<void>(379);
+    // Lua 380: netvar:set(netvar:value())
+    // TODO<void>(380);
+  }
+
+  /** Lua 383-385. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  CalculateMoistureRate(): unknown {
+    // Lua 384: return _moisturerateval * _moistureratemultiplier + _moisturerateoffset
+    // return TODO<unknown>(384);
+    return undefined;
+  }
+
+  /** Lua 411-417. A constructor local function: it closes over the constructor's locals. */
+  CalculateLunarHailRate(): unknown {
+    // if (
+    // Lua 412: _preciptype:value() == PRECIP_TYPES.lunarhail
+    // TODO<boolean>(412)
+    // ) {
+    // Lua 413: local p = math.clamp(_lunarhaillevel:value() / LUNAR_HAIL_CEIL, 0, 1)
+    // TODO<void>(413);
+    // Lua 414: return math.sin(p * PI)
+    // return TODO<unknown>(414);
+    // }
+    // Lua 416: return 0
+    // return TODO<unknown>(416);
+    return undefined;
+  }
+
+  /** Lua 438-441. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  StartLunarHail(): void {
+    // Lua 439: _lunarhaillevel:set(LUNAR_HAIL_CEIL)
+    // TODO<void>(439);
+    // Lua 440: _preciptype:set(PRECIP_TYPES.lunarhail)
+    // TODO<void>(440);
+  }
+
+  /** Lua 443-446. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  StopLunarHail(): void {
+    // Lua 444: _lunarhaillevel:set(LUNAR_HAIL_FLOOR)
+    // TODO<void>(444);
+    // Lua 445: _preciptype:set(PRECIP_TYPES.none)
+    // TODO<void>(445);
+  }
+
+  /** Lua 448-453. A constructor local function: it closes over the constructor's locals. */
+  CalculatePOP(): unknown {
+    // Lua 449-452: return (_preciptype:value() ~= PRECIP_TYPES.none and 1)
+    //   or ((_moistureceil:value() <= 0 or _moisture:value() <= _moisturefloor:value()) and 0)
+    //   or (_moisture:value() < _moistureceil:value() and (_moisture:value() - _moisturefloor:value()) / (_moistureceil:value() - _moisturefloor:value()))
+    //   or 1
+    // return TODO<unknown>(449);
+    return undefined;
+  }
+
+  /** Lua 491-504. A constructor local function: it closes over the constructor's locals. */
+  PushWeather(): void {
+    // Lua 492-502: local data =
+    //   {
+    //   moisture = _moisture:value(),
+    //   pop = CalculatePOP(),
+    //   precipitationrate = CalculatePrecipitationRate(),
+    //   snowlevel = _snowlevel:value(),
+    //   lunarhaillevel = _lunarhaillevel:value(),
+    //   lunarhailrate = CalculateLunarHailRate(),
+    //   wetness = _wetness:value(),
+    //   light = CalculateLight(),
+    //   }
+    // TODO<void>(492);
+    // Lua 503: _world:PushEvent("weathertick", data)
+    // TODO<void>(503);
+  }
+
+  /** Lua 542-551. A constructor local function: it closes over the constructor's locals. */
+  OnPlayerActivated(src: unknown, player: unknown): void {
+    void [src, player];
+    // Lua 543: _activatedplayer = player
+    // TODO<void>(543);
+    // if (
+    // Lua 544: _hasfx
+    // TODO<boolean>(544)
+    // ) {
+    // Lua 545: _rainfx.entity:SetParent(player.entity)
+    // TODO<void>(545);
+    // Lua 546: _snowfx.entity:SetParent(player.entity)
+    // TODO<void>(546);
+    // Lua 547: _pollenfx.entity:SetParent(player.entity)
+    // TODO<void>(547);
+    // Lua 548: _lunarhailfx.entity:SetParent(player.entity)
+    // TODO<void>(548);
+    // Lua 549: self:OnPostInit()
+    // TODO<void>(549);
+    // }
+  }
+
+  /** Lua 553-563. A constructor local function: it closes over the constructor's locals. */
+  OnPlayerDeactivated(src: unknown, player: unknown): void {
+    void [src, player];
+    // if (
+    // Lua 554: _activatedplayer == player
+    // TODO<boolean>(554)
+    // ) {
+    // Lua 555: _activatedplayer = nil
+    // TODO<void>(555);
+    // }
+    // if (
+    // Lua 557: _hasfx
+    // TODO<boolean>(557)
+    // ) {
+    // Lua 558: _rainfx.entity:SetParent(nil)
+    // TODO<void>(558);
+    // Lua 559: _snowfx.entity:SetParent(nil)
+    // TODO<void>(559);
+    // Lua 560: _pollenfx.entity:SetParent(nil)
+    // TODO<void>(560);
+    // Lua 561: _lunarhailfx.entity:SetParent(nil)
+    // TODO<void>(561);
+    // }
+  }
+
+  /** Lua 565-575. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnPlayerJoined(src: unknown, player: unknown): void {
+    void [src, player];
+    // Lua 566-570: for i, v in ipairs(_lightningtargets) do
+    //   if v == player then
+    //   return
+    //   end
+    //   end
+    // TODO<void>(566);
+    // if (
+    // Lua 572: player ~= nil
+    // TODO<boolean>(572)
+    // ) {
+    // Lua 573: table.insert(_lightningtargets, player)
+    // TODO<void>(573);
+    // }
+  }
+
+  /** Lua 577-584. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnPlayerLeft(src: unknown, player: unknown): void {
+    void [src, player];
+    // Lua 578-583: for i, v in ipairs(_lightningtargets) do
+    //   if v == player then
+    //   table.remove(_lightningtargets, i)
+    //   return
+    //   end
+    //   end
+    // TODO<void>(578);
+  }
+
+  /** Lua 590-592. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnSetPrecipitationMode(src: unknown, mode: unknown): void {
+    void [src, mode];
+    // Lua 591: _precipmode:set(PRECIP_MODES[mode] or _precipmode:value())
+    // TODO<void>(591);
+  }
+
+  /** Lua 594-597. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnSetMoistureScale(src: unknown, data: unknown): void {
+    void [src, data];
+    // Lua 595: _moistureratemultiplier = data or _moistureratemultiplier
+    // TODO<void>(595);
+    // Lua 596: _moisturerate:set(CalculateMoistureRate())
+    // TODO<void>(596);
+  }
+
+  /** Lua 603-605. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnDeltaMoistureCeil(src: unknown, delta: unknown): void {
+    void [src, delta];
+    // Lua 604: _moistureceil:set(math.max(_moistureceil:value() + delta, _moisturefloor:value()))
+    // TODO<void>(604);
+  }
+
+  /** Lua 607-609. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnSetSnowLevel(src: unknown, level: unknown): void {
+    void [src, level];
+    // Lua 608: _snowlevel:set(math.clamp(level or _snowlevel:value(), 0, 1))
+    // TODO<void>(608);
+  }
+
+  /** Lua 611-613. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnDeltaWetness(src: unknown, delta: unknown): void {
+    void [src, delta];
+    // Lua 612: _wetness:set(math.clamp(_wetness:value() + delta, MIN_WETNESS, MAX_WETNESS))
+    // TODO<void>(612);
+  }
+
+  /** Lua 615-617. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnSetLightningMode(src: unknown, mode: unknown): void {
+    void [src, mode];
+    // Lua 616: _lightningmode = LIGHTNING_MODES[mode] or _lightningmode
+    // TODO<void>(616);
+  }
+
+  /** Lua 619-625. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnSetLightningDelay(src: unknown, data: unknown): void {
+    void [src, data];
+    // if (
+    // Lua 620: _preciptype:value() ~= PRECIP_TYPES.none and data.min and data.max
+    // TODO<boolean>(620)
+    // ) {
+    // Lua 621: _nextlightningtime = GetRandomMinMax(data.min, data.max)
+    // TODO<void>(621);
+    // }
+    // Lua 623: _minlightningdelay = data.min
+    // TODO<void>(623);
+    // Lua 624: _maxlightningdelay = data.max
+    // TODO<void>(624);
+  }
+
+  /** Lua 732-739. A constructor local function: it closes over the constructor's locals. Defined only when `_ismastersim`; otherwise nil. */
+  OnSimUnpaused(): void {
+    // Lua 734: ForceResync(_noisetime)
+    // TODO<void>(734);
+    // Lua 735: ForceResync(_moisture)
+    // TODO<void>(735);
+    // Lua 736: ForceResync(_wetness)
+    // TODO<void>(736);
+    // Lua 737: ForceResync(_snowlevel)
+    // TODO<void>(737);
+    // Lua 738: ForceResync(_lunarhaillevel)
+    // TODO<void>(738);
+  }
+
+  /** Lua 1200-1219. */
+  GetDebugString(): unknown {
+    // Lua 1201: local preciprate = CalculatePrecipitationRate()
+    // TODO<void>(1201);
+    // Lua 1202: local wetrate = CalculateWetnessRate(_temperature, preciprate)
+    // TODO<void>(1202);
+    // Lua 1203-1212: local str =
+    //   {
+    //   string.format("  temperature: %2.1f",_temperature),
+    //   string.format("  moisture: %2.1f (%2.1f/%2.1f) + %2.1f", _moisture:value(), _moisturefloor:value(), _moistureceil:value(), _moisturerate:value()),
+    //   string.format("  preciprate: (%2.1f of %2.1f)", preciprate, _peakprecipitationrate:value()),
+    //   string.format("  snowlevel: %2.1f", _snowlevel:value()),
+    //   string.format("  lunarhaillevel: %2.1f", _lunarhaillevel:value()),
+    //   string.format("  wetness: %2.1f (%s %2.1f) %s", _wetness:value(), wetrate > 0 and "+" or "", wetrate, _wet:value() and " WET" or ""),
+    //   string.format("  light: %2.5f", CalculateLight()),
+    //   }
+    // TODO<void>(1203);
+    // if (
+    // Lua 1214: _ismastersim
+    // TODO<boolean>(1214)
+    // ) {
+    // Lua 1215: table.insert(str, string.format("  lightning:%2.1f", _nextlightningtime))
+    // TODO<void>(1215);
+    // }
+    // Lua 1218: return table.concat(str, "\n")
+    // return TODO<unknown>(1218);
+    return undefined;
+  }
+
   dispose(): void {
     this.stopTemperature();
     this.lightMemo.dispose();
