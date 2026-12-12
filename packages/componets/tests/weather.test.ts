@@ -98,3 +98,60 @@ describe('snow weather', () => {
     expect(weather.OnSave()).toEqual(saved);
   });
 });
+
+describe('ground wetness', () => {
+  it('wets while it rains, dries otherwise, flips iswet with hysteresis and round-trips its save', async () => {
+    seasonstate.set({ season: 'autumn', progress: 0.5 });
+    const temperature = createSignal(35);
+    const weather = new Weather({ totalDayTime: 480, temperature: () => temperature.get(), random: () => 0.5 });
+    try {
+      weather.OnLoad({
+        moisture: 200,
+        moisturefloor: 100,
+        moistureceil: 300,
+        preciptype: 'rain',
+        peakprecipitationrate: 1,
+      });
+      // weather.lua CalculateWetnessRate: easing.inSine(preciprate, 0, .75, 1) while it rains.
+      const rate = weather.precipitationRate.value;
+      weather.OnUpdate(1);
+      const wetrate = -0.75 * Math.cos((rate * Math.PI) / 2) + 0.75;
+      expect(weather.wetness.value).toBeCloseTo(wetrate);
+      weather.OnLoad({ ...weather.OnSave(), wetness: 35 });
+      weather.OnUpdate(0.01);
+      expect(weather.wet.value).toBe(true);
+
+      // Dry by temperature: -(linear(35, 0, .3, 70) + inExpo(wetness, 0, 1, 100)), above the dry threshold stays wet.
+      weather.OnLoad({ ...weather.OnSave(), preciptype: 'none', wetness: 20 });
+      expect(weather.wet.value).toBe(true);
+      weather.OnUpdate(1);
+      expect(weather.wetness.value).toBeCloseTo(20 - (0.15 + 2 ** (10 * (0.2 - 1)) - 0.001));
+      expect(weather.wet.value).toBe(true);
+      weather.OnUpdate(40);
+      expect(weather.wetness.value).toBeLessThan(15);
+      expect(weather.wet.value).toBe(false);
+      const saved = weather.OnSave();
+      expect(saved).not.toHaveProperty('wet');
+
+      // A freezing winter dries at -1; wetness below 5 above freezing lets the snow overlay show.
+      seasonstate.set({ season: 'winter', progress: 0.5 });
+      temperature.set(-5);
+      await Promise.resolve();
+      weather.OnLoad({ ...saved, wetness: 10, snowlevel: 0.5 });
+      weather.OnUpdate(1);
+      expect(weather.wetness.value).toBeCloseTo(9);
+      expect(weather.snowCovered.value).toBe(true);
+      temperature.set(1);
+      await Promise.resolve();
+      expect(weather.snowCovered.value).toBe(false);
+      expect(weather.snowCover.value).toBe(0);
+      weather.OnLoad({ ...weather.OnSave(), wetness: 4.9 });
+      expect(weather.snowCovered.value).toBe(true);
+
+      expect(() => weather.OnLoad({ ...saved, wetness: 101 })).toThrow(RangeError);
+      expect(weather.wetness.value).toBe(4.9);
+    } finally {
+      weather.dispose();
+    }
+  });
+});

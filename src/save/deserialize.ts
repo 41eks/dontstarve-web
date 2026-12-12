@@ -729,6 +729,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       'preciptype',
       'peakprecipitationrate',
       'snowlevel',
+      'wetness',
+      'wet',
     ]);
     systems.weather = {
       moisture: number(o.moisture, `${path}.moisture`),
@@ -737,6 +739,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       preciptype: choice(o.preciptype, `${path}.preciptype`, ['none', 'rain', 'snow']),
       peakprecipitationrate: number(o.peakprecipitationrate, `${path}.peakprecipitationrate`, 0, 1),
       ...(o.snowlevel === undefined ? {} : { snowlevel: number(o.snowlevel, `${path}.snowlevel`, 0, 1) }),
+      ...(o.wetness === undefined ? {} : { wetness: number(o.wetness, `${path}.wetness`, 0, 100) }),
+      ...(o.wet === undefined ? {} : { wet: o.wet === true ? true : fail(`${path}.wet`, 'expected true') }),
     };
   }
   if (systemsData.nightmareclock !== undefined) {

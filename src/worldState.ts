@@ -149,6 +149,8 @@ export function createWorldState(
     snowCovered: weather.snowCovered,
     // worldstate.lua isacidraining: the forest's weather never acid rains; a cave's weather would publish it.
     isacidraining: readonlySignal(createSignal(false)),
+    wetness: weather.wetness,
+    iswet: weather.wet,
     playerpositions: readonlySignal(playerpositions),
     camerarotation: readonlySignal(camerarotation),
     tickingarea,
@@ -178,6 +180,8 @@ export function createWorldState(
     snowCover: worldContent.snowCover,
     snowCovered: worldContent.snowCovered,
     isacidraining: worldContent.isacidraining,
+    wetness: worldContent.wetness,
+    iswet: worldContent.iswet,
     playerpositions,
     soundPresentation,
     camerarotation,
