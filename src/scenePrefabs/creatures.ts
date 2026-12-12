@@ -4,7 +4,6 @@ import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
 import { MAX_PHYSICS_FRAME_TIME } from '../physicsTiming';
 import { createMoleHabitat, molehillRegistration, MolehillInstance } from '../../packages/prefab/src/molehill';
 import { TUNING } from '../tuning';
-import * as CANNON from 'cannon-es';
 import { getRegisteredPhysicsBodies } from '../../packages/componets/src/physicsWorld';
 import * as THREE from 'three';
 import { beeQueenHiveRegistration } from '@dontstarve-web/prefab/beequeenhivegrown';
@@ -30,48 +29,18 @@ import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 
 /**
- * Whether a walking creature (mole, rabbit) can stand at a point: land inside the map, clear of static obstacle
- * bodies by its 0.5 radius.
+ * Map:IsAboveGroundAtPoint for walking creatures (mole, rabbit, bird): a land tile inside the map. FindWalkableOffset
+ * without check_los asks nothing else, and locomotor leaves obstacles to the character physics body.
  */
-function groundCreatureWalkable(
-  world: ScenePrefabInputs<'world'>['world'],
-  mapHalfSize: number,
-  turfMap: ScenePrefabInputs<'turfMap'>['turfMap'],
-) {
-  return (point: THREE.Vector3) => {
-    const radius = 0.5 * WORLD_SCALE;
-    const edge = mapHalfSize - radius;
-    return (
-      turfMap.isLandTileAtPoint(point) &&
-      Math.abs(point.x) <= edge &&
-      Math.abs(point.z) <= edge &&
-      !getRegisteredPhysicsBodies(world).some(
-        body =>
-          body.type === CANNON.Body.STATIC &&
-          body.collisionResponse &&
-          body.shapes.some(
-            shape => shape instanceof CANNON.Box || shape instanceof CANNON.Sphere || shape instanceof CANNON.Trimesh,
-          ) &&
-          (() => {
-            body.updateAABB();
-            const b = body.aabb;
-            return (
-              point.x >= b.lowerBound.x - radius &&
-              point.x <= b.upperBound.x + radius &&
-              point.z >= b.lowerBound.z - radius &&
-              point.z <= b.upperBound.z + radius
-            );
-          })(),
-      )
-    );
-  };
+function groundCreatureWalkable(mapHalfSize: number, turfMap: ScenePrefabInputs<'turfMap'>['turfMap']) {
+  return (point: THREE.Vector3) =>
+    Math.abs(point.x) <= mapHalfSize && Math.abs(point.z) <= mapHalfSize && turfMap.isLandTileAtPoint(point);
 }
 
 export function registerMolehills(
   target: ScenePrefabTarget,
   {
     worldState,
-    world,
     inventory,
     worldFx,
     groundItems,
@@ -80,11 +49,11 @@ export function registerMolehills(
     pathfinder,
     view,
   }: ScenePrefabInputs<
-    'worldState' | 'world' | 'inventory' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'view'
+    'worldState' | 'inventory' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'view'
   >,
 ) {
   const { prefabs } = target;
-  const moleWalkable = groundCreatureWalkable(world, mapHalfSize, turfMap);
+  const moleWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
   const habitat = createMoleHabitat({
     itemSpecs: SAVE_CATALOG.items,
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -118,15 +87,14 @@ export function registerMolehills(
 
 /** The rabbits' world, which the birds share: the walkable ground, its pathfinder and the camera heading the art follows. */
 export function createRabbitWorld({
-  world,
   mapHalfSize,
   turfMap,
   pathfinder,
   view,
-}: ScenePrefabInputs<'world' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'view'>): RabbitWorld {
+}: ScenePrefabInputs<'mapHalfSize' | 'turfMap' | 'pathfinder' | 'view'>): RabbitWorld {
   return {
     cameraHeading: view.cameraHeading,
-    isWalkable: groundCreatureWalkable(world, mapHalfSize, turfMap),
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     pathfinder,
   };
 }
