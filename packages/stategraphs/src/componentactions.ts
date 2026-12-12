@@ -39,6 +39,10 @@ export interface ComponentActionEntity extends WorkInst {
     edible?: import('../../componets/src/edible').Edible;
     fuel?: import('../../componets/src/fuel').Fuel;
     farmplantable?: import('../../componets/src/farmplantable').FarmPlantable;
+    /** Picked from these classes: their inst type parameter is the owning prefab's, which actions do not read. */
+    plantable?: Pick<import('../../componets/src/plantable').Plantable, 'growtime' | 'product'>;
+    crop?: Pick<import('../../componets/src/crop').Crop, 'IsReadyForHarvest' | 'MakeWithered' | 'Fertilize'>;
+    grower?: Pick<import('../../componets/src/grower').Grower, 'IsEmpty' | 'IsFullFertile' | 'Fertilize'>;
     pickable?: import('./pick').PickableComponent & {
       CanBeFertilized(): boolean;
       Fertilize(item: import('../../componets/src/trader').TradeItem, doer?: unknown): boolean;

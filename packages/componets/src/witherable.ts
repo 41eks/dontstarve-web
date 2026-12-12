@@ -15,8 +15,21 @@ export interface WitherablePickable {
   MakeBarren(): void;
   MakeEmpty(): void;
 }
+/** The crop witherable.lua's DoCropWither withers: inst.components.crop. */
+export interface WitherableCrop {
+  MakeWithered(): void;
+}
+/** What witherable reads from its inst: tags, and the crop a crop branch withers. */
+export interface WitherableInst {
+  addTag(tag: string): void;
+  removeTag(tag: string): void;
+  readonly components?: { readonly crop?: WitherableCrop };
+}
 
-/** witherable.lua's pickable branch: discrete checks, rain, fertilizer protection and save/load. */
+/**
+ * witherable.lua's crop and pickable branches: discrete checks, rain, fertilizer protection and save/load. A crop
+ * (inst.components.crop) withers for good: CanRejuvenate is false for it.
+ */
 export class Witherable {
   private readonly withered = createSignal(false);
   private enabled = true;
@@ -31,13 +44,14 @@ export class Witherable {
   private readonly rejuvenateTemp: number;
   readonly state;
 
-  private readonly inst: { addTag(tag: string): void; removeTag(tag: string): void };
-  private readonly pickable: WitherablePickable;
+  private readonly inst: WitherableInst;
+  /** inst.components.pickable; a crop has none. */
+  private readonly pickable: WitherablePickable | undefined;
   private readonly temperature: () => number;
   private readonly random: () => number;
   constructor(
-    inst: { addTag(tag: string): void; removeTag(tag: string): void },
-    pickable: WitherablePickable,
+    inst: WitherableInst,
+    pickable: WitherablePickable | undefined,
     scheduler: GameTimeScheduler,
     temperature: () => number,
     rain?: ReadonlySignal<'none' | 'rain' | 'snow'>,
@@ -66,6 +80,8 @@ export class Witherable {
     if (saved?.withered) {
       this.withered.set(true);
       inst.addTag('withered');
+      // OnLoad: DoCropWither for a crop.
+      this.inst.components?.crop?.MakeWithered();
     }
     this.enabled = !(protectedCycles && protectedCycles > 0);
     if (this.enabled) {
@@ -83,7 +99,7 @@ export class Witherable {
     let wasRaining = this.rain?.value === 'rain';
     createEffect(() => {
       const raining = this.rain?.get() === 'rain';
-      if (raining && !wasRaining && this.IsWithered() && this.delay.remainingSeconds !== undefined) {
+      if (raining && !wasRaining && this.CanRejuvenate() && this.delay.remainingSeconds !== undefined) {
         this.Stop();
         this.Start();
       }
@@ -92,6 +108,10 @@ export class Witherable {
   }
   IsWithered(): boolean {
     return this.withered.value;
+  }
+  /** witherable.lua CanRejuvenate: a withered crop stays withered. */
+  CanRejuvenate(): boolean {
+    return this.withered.value && this.inst.components?.crop === undefined;
   }
   Enable(enable: boolean): void {
     if (this.removed || enable === this.enabled) {
@@ -117,6 +137,10 @@ export class Witherable {
       this.delay.start(this.protection.remainingSeconds);
       return;
     }
+    // Start: neither CanWither nor CanRejuvenate (a withered crop) schedules no check.
+    if (this.IsWithered() && !this.CanRejuvenate()) {
+      return;
+    }
     this.task.start(30 + Math.floor(this.random() * 31));
   }
   Protect(seconds: number): void {
@@ -127,7 +151,8 @@ export class Witherable {
     if (this.IsWithered()) {
       this.ForceRejuvenate();
     }
-    if (this.enabled && seconds > (this.delay.remainingSeconds ?? 0)) {
+    // DelayWither does nothing for a crop that stays withered.
+    if (this.enabled && !this.IsWithered() && seconds > (this.delay.remainingSeconds ?? 0)) {
       this.Stop();
       this.delay.start(seconds);
     }
@@ -158,12 +183,19 @@ export class Witherable {
     batch(() => {
       this.withered.set(true);
       this.inst.addTag('withered');
-      this.restoreCycles = this.pickable.cyclesLeft;
-      if (!this.pickable.IsBarren()) {
-        this.pickable.MakeBarren();
+      // WitherHandler: DoCropWither, else DoPickableWither.
+      const crop = this.inst.components?.crop;
+      if (crop !== undefined) {
+        crop.MakeWithered();
+      } else if (this.pickable !== undefined) {
+        this.restoreCycles = this.pickable.cyclesLeft;
+        if (!this.pickable.IsBarren()) {
+          this.pickable.MakeBarren();
+        }
       }
     });
-    if (this.enabled) {
+    // DelayRejuvenate(TOTAL_DAY_TIME) only acts when CanRejuvenate.
+    if (this.enabled && this.CanRejuvenate()) {
       if (this.rain?.value !== 'rain') {
         this.delay.start(480);
       } else {
@@ -172,22 +204,26 @@ export class Witherable {
     }
   }
   ForceRejuvenate(): void {
-    if (this.removed || !this.IsWithered()) {
+    if (this.removed || !this.CanRejuvenate()) {
       return;
     }
     this.Stop();
     batch(() => {
-      this.pickable.cyclesLeft =
-        this.restoreCycles === undefined ? undefined : Math.max(this.pickable.cyclesLeft ?? 0, this.restoreCycles);
-      this.restoreCycles = undefined;
-      // makeemptyfn sees the withered tag during dead_to_empty.
-      if (!this.pickable.IsBarren()) {
-        this.pickable.MakeEmpty();
+      // RejuvenateHandler: DoPickableRejuvenate; without a pickable it only clears withered.
+      const pickable = this.pickable;
+      if (pickable !== undefined) {
+        pickable.cyclesLeft =
+          this.restoreCycles === undefined ? undefined : Math.max(pickable.cyclesLeft ?? 0, this.restoreCycles);
+        this.restoreCycles = undefined;
+        // makeemptyfn sees the withered tag during dead_to_empty.
+        if (!pickable.IsBarren()) {
+          pickable.MakeEmpty();
+        }
       }
       this.withered.set(false);
       this.inst.removeTag('withered');
     });
-    if (this.enabled) {
+    if (this.enabled && this.pickable !== undefined) {
       this.delay.start(15);
     }
   }
@@ -206,6 +242,8 @@ export class Witherable {
     this.withered.set(saved.withered ?? false);
     if (saved.withered) {
       this.inst.addTag('withered');
+      // DoCropWither for a crop.
+      this.inst.components?.crop?.MakeWithered();
     } else {
       this.inst.removeTag('withered');
     }

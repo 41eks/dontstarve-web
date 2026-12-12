@@ -11,6 +11,10 @@ interface FertilizerInst {
 /** fertilizer.lua. */
 export class Fertilizer {
   readonly fertilize_sound = 'dontstarve/common/fertilize' as const;
+  /** fertilizer.fertilizervalue: crop:Fertilize adds this times the crop's rate to its growth. */
+  fertilizervalue = 1;
+  /** fertilizer.soil_cycles: the cycles grower:Fertilize adds to a farm plot. */
+  soil_cycles = 1;
   private readonly inst: FertilizerInst;
   readonly withered_cycles: number;
   constructor(inst: FertilizerInst, withered_cycles = 1) {

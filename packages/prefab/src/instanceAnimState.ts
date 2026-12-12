@@ -10,7 +10,7 @@ export type AnimStateSprite = Pick<
   'start' | 'playOnce' | 'pushAnimation' | 'setColour' | 'setAddColour' | 'setFloatParams' | 'setOceanBlendParams'
 > &
   /** A factory sprite's state also takes a named bank and build and a playback rate. */
-  Partial<Pick<SpriteState, 'setArtSource' | 'setPlaybackRate'>>;
+  Partial<Pick<SpriteState, 'setArtSource' | 'setPlaybackRate' | 'setPercent'>>;
 
 /**
  * inst.AnimState: one AnimState for the entity, as in Lua. Playback writes the entity's sprite json; symbol overrides
@@ -85,6 +85,15 @@ export class InstanceAnimState extends AnimState {
     } else {
       this.sprite.playOnce(name);
     }
+  }
+
+  /** AnimState:SetPercent(name, percent): `name` held at `percent` of its length, with the queue cleared. */
+  SetPercent(name: string, percent: number): void {
+    if (!this.sprite.setPercent) {
+      throw new Error('This sprite cannot hold a clip at a percent');
+    }
+    this.currentAnimation = name;
+    this.sprite.setPercent(name, percent);
   }
 
   /** AnimState:PushAnimation(name, loop); the loop the source omits is decided by the caller (see lua-api-map). */

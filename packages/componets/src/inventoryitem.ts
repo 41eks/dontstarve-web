@@ -1,7 +1,14 @@
 import type { LuaFn } from './luaFn';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { MiniMapEntity } from './minimapentity';
-import { createMemo, createSignal, type Memo, type ReadonlySignal } from '../../signals/src';
+import {
+  createMemo,
+  createSignal,
+  peekWorldContent,
+  WorldContentKey,
+  type Memo,
+  type ReadonlySignal,
+} from '../../signals/src';
 import type { ComponentUpdates } from './componentUpdates';
 
 export interface ItemPosition {
@@ -267,6 +274,19 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
   InheritMoisture(moisture: number, iswet: boolean): void {
     if (this.moistureEnabled) {
       this.inst.InheritMoisture?.(moisture, iswet);
+    }
+  }
+
+  /**
+   * inventoryitem:InheritWorldWetnessAtTarget(target): an item made at `target` takes TheWorld.state.wetness / iswet,
+   * unless the target is under rain immunity.
+   */
+  InheritWorldWetnessAtTarget(target: { readonly components?: { readonly rainimmunity?: unknown } }): void {
+    if (this.moistureEnabled && target.components?.rainimmunity === undefined) {
+      this.InheritMoisture(
+        peekWorldContent(WorldContentKey.Wetness) ?? 0,
+        peekWorldContent(WorldContentKey.IsWet) ?? false,
+      );
     }
   }
 
