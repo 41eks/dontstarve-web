@@ -8,6 +8,7 @@ import { format } from 'prettier';
 import { recordPrefab } from './record.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
+import { emitComponentScaffold, isComponentScaffold } from './component-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
 import { emitStickHeadSignatures } from './stickhead-signatures.mjs';
 
@@ -197,6 +198,20 @@ async function main() {
   }
   if ((values.declarations || values.replay) && !values.prefab) {
     throw new Error(`Pass --prefab <prefab id> with ${values.replay ? '--replay' : '--declarations'}`);
+  }
+  if (scaffold && isComponentScaffold(values.scaffold)) {
+    // A whole component: one class scaffold of the file.
+    const file = values.scaffold;
+    const source = await readFile(resolve(values['source-root'], file), 'utf8');
+    process.stdout.write(
+      await format(emitComponentScaffold(source, file), {
+        parser: 'typescript',
+        singleQuote: true,
+        printWidth: 120,
+        arrowParens: 'avoid',
+      }),
+    );
+    return;
   }
   const replaySources = Object.hasOwn(PROFILES, values.prefab ?? '')
     ? PROFILES[values.prefab].profile.scenarios.flatMap(scenario => scenario.replay?.sources ?? [])
