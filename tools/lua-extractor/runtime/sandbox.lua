@@ -204,10 +204,10 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                         end
                     end
                 end
-                local owner = env.CreateEntity()
+                local owner = env.CreateEntity() owner.components.inventory = { GetEquippedItem = function(_, slot) return slot == "head" and scenario.equip.hat and { prefab = scenario.equip.hat } or nil end } -- equip.hat: the owner's head item.
                 owner.entity:AddAnimState()
                 owner.entity:AddSoundEmitter()
-                recorder.runItemCallback(entity, "SetOnEquip", owner)
+                recorder.runItemCallback(entity, "SetOnEquip", owner) for _, event in ipairs(scenario.equip.ownerEvents or {}) do recorder.sendEvent(entity, event[1], owner, event[2]) end -- ownerEvents: [name, data] the owner pushes while it holds the item.
                 recorder.runItemCallback(entity, "SetOnUnequip", owner)
             end
             if scenario.floating then

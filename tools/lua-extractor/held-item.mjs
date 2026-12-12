@@ -49,17 +49,19 @@ export function heldItemArt(snapshot) {
   if (!isDeepStrictEqual(presentation(client), presentation(master))) {
     throw new Error(`The client and MasterSim ${prefab} presentations differ`);
   }
+  // An item whose ground build also holds its swap symbol (pickaxe_lunarplant.lua) lists one archive.
   const archives = animAssets(client).map(archiveName);
-  const [archive, swapArchive] = archives;
+  const [archive, swapArchive = archive] = archives;
   const [[symbol, swapBuild, sourceSymbol]] = ownerOps(master, 'AnimState', 'OverrideSymbol').map(op => op.args);
-  const [[skinSymbol, , skinSource, , fallbackBuild]] = ownerOps(skinned, 'AnimState', 'OverrideItemSkinSymbol').map(
-    op => op.args,
-  );
+  // An item without skins has no skinned equip to compare.
+  const [[skinSymbol, , skinSource, , fallbackBuild]] = skinned
+    ? ownerOps(skinned, 'AnimState', 'OverrideItemSkinSymbol').map(op => op.args)
+    : [[symbol, undefined, sourceSymbol, undefined, swapBuild]];
   if (
     symbol !== skinSymbol ||
     sourceSymbol !== skinSource ||
     swapBuild !== fallbackBuild ||
-    archives.length !== 2 ||
+    archives.length > 2 ||
     archive !== art.build + '.zip' ||
     swapArchive !== swapBuild + '.zip'
   ) {
@@ -67,7 +69,7 @@ export function heldItemArt(snapshot) {
   }
   const [showOnEquip, showOnUnequip] = firstArgs(ownerOps(master, 'AnimState', 'Show'));
   const [hideOnEquip, hideOnUnequip] = firstArgs(ownerOps(master, 'AnimState', 'Hide'));
-  const [equipEvent, unequipEvent] = firstArgs(ownerOps(skinned, 'inst', 'PushEvent'));
+  const [equipEvent, unequipEvent] = skinned ? firstArgs(ownerOps(skinned, 'inst', 'PushEvent')) : [];
   const clips = clipCatalog({
     plays: snapshot.clipPlays,
     bankClips: bankClips(`anim/${archive}`, art.bank),
@@ -82,7 +84,7 @@ export function heldItemArt(snapshot) {
     archive,
     swapArchive,
     equip: { symbol, sourceSymbol, showOnEquip, showOnUnequip, hideOnEquip, hideOnUnequip, equipEvent, unequipEvent },
-    equipSound: firstArgs(ownerOps(skinned, 'SoundEmitter', 'PlaySound'))[0],
+    equipSound: skinned && firstArgs(ownerOps(skinned, 'SoundEmitter', 'PlaySound'))[0],
     clips,
   };
 }
@@ -114,7 +116,12 @@ export function floatingConfig(recording, floater) {
   const archive = 'floating_items.zip';
   const bankChange = ops(recording, 'AnimState', 'SetBankAndPlayAnimation')[0];
   const clips = findClips(archive, bank, [play(bankChange, clip)], facings(recording));
-  const [symbol, , source, , fallback] = args(recording, 'AnimState', 'OverrideItemSkinSymbol');
+  // An unskinned float overrides the symbol from the swap build: OverrideSymbol(symbol, build, source).
+  const [symbol, , source, , fallback] = ops(recording, 'AnimState', 'OverrideItemSkinSymbol').length
+    ? args(recording, 'AnimState', 'OverrideItemSkinSymbol')
+    : (([slot, build, from]) => [slot, undefined, from, undefined, build])(
+        args(recording, 'AnimState', 'OverrideSymbol'),
+      );
   if (source !== floater.bankSwap.symbol || fallback !== floater.bankSwap.build) {
     throw new Error('Floating and held swap builds differ');
   }
@@ -166,7 +173,7 @@ export function floatingEffects(recording) {
 export function heldItemGround(config) {
   return {
     animationArchive: config.archive,
-    buildArchives: [config.archive, config.swapArchive],
+    buildArchives: [...new Set([config.archive, config.swapArchive])],
     bank: config.bank,
     animation: config.clips[config.idle].name,
     loop: config.loop,

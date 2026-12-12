@@ -160,7 +160,7 @@ local component_methods = {
     shelf = { "SetOnShelfItem", "SetOnTakeItem", "PutItemOnShelf" },
     sleeper = { "SetSleepTest", "SetWakeTest", "WakeUp", "SetResistance" },
     -- beefalo.lua.
-    planardamage = {},
+    planardamage = { "SetBaseDamage", "AddBonus", "RemoveBonus" }, forgerepairable = { "SetRepairMaterial", "SetOnRepaired" }, lunarplant_tentacle_weapon = {}, -- and pickaxe_lunarplant.lua.
     beard = { "EnableGrowth" },
     brushable = { "SetOnBrushed", "SetBrushable" },
     eater = { "SetDiet", "SetAbsorptionModifiers", "SetOnEatFn" },
@@ -655,7 +655,7 @@ local function create_entity()
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
-            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" then
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)

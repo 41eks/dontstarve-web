@@ -356,6 +356,30 @@ The `multitool_axe_pickaxe` profile loads `prefabs/axe_pickaxe.lua`. It records 
 skinned MasterSim scenario that runs the real floater bank swap and ripple setup. The equipment skin, two work
 actions, consumption, tough-work flag, shadow level, and clip tables come from the traces and mirrored animations.
 
+## Brightshade smasher (`pickaxe_lunarplant`)
+
+The `pickaxe_lunarplant` profile loads `prefabs/pickaxe_lunarplant.lua`. The item has no stategraph or brain, so
+`--declarations` and `--replay` do not apply. skinprefabs.lua has no skin for it (the `skins: true` scenario records
+none), and its one build holds both the ground clips and the held `swap_pickaxe_lunarplant`, so `held-item.mjs` takes
+a single archive and no skinned recording. Its scenarios:
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | not MasterSim | Bank/build/idle, the four pristine tags, the floater and `isbroken` net bool; `SetIsBroken(false)` declares the `med` float with bank swap `-13`. |
+| `master` | `equip.hat: lunarplanthat`, then the owner's `ownerEvents`: head unequip, hat equip, another head item, hat again, a body unequip | Finiteuses 600 (HAMMER 1, MINE `HAMMER_USES / PICKAXE_USES`), tool HAMMER / MINE 4/3 with tough work, weapon 32.5, planar 10, `shadow_aligned` ×1.1, `lunarplant` forge material. `SetBuffEnabled` toggles weapon damage between 32.5 and ×1.1 and the `setbonus` planar bonus +5 on each head change; the body unequip leaves it, and `onunequip` (`SetBuffOwner(nil)`) drops it. |
+| `master-broken` | `equippable:IsEquipped()` false; finiteuses' onfinished, then forgerepairable's onrepaired | `_onbroken` → `OnBroken`: removes equippable, tool and weapon, plays `broken`, the `small` float with bank swap `-8` to `swap_pickaxe_BROKEN_FORGEDITEM_float` and default bank/anim `pickaxe_lunarplant`/`broken`, tag `broken`, nameoverride `BROKEN_FORGEDITEM`. `OnRepaired` re-adds the three components, plays `idle`, restores the float and clears the tag and nameoverride. |
+| `master-floating` | the real floater | `floating_items` `left` frame 13 with `swap_spear` from `swap_pickaxe_lunarplant`, and both ripples. |
+
+`clips` holds `idle` and `broken` from the mirrored bank; `clipsNotInBank` and `dynamicClips` are empty. The equipment
+row in `definitions.json` carries `keepsDepleted: true`, because `_onbroken` replaces finiteuses' removal.
+
+Not recorded: the skin branches of `onequip`/`onunequip` (no skin exists); `_onbroken` while equipped
+(standardcomponents.lua:1853-1860, the owner's `inventory:Unequip` and `GiveItem`); the client's `isbrokendirty`
+listener; the broken floating art through the real floater (the floater replays settings before the steps, so the
+broken swap data comes from `SetIsBroken(true)`'s recorded arguments); and `lunarplant_tentacle_weapon`, whose
+`OnAttack` spawns `lunarplanttentacle` only for an owner with the `wormwood_allegiance_lunar_plant_gear_2` skill
+(components/lunarplant_tentacle_weapon.lua:1-4).
+
 ## Wooden oar
 
 The `oar` profile records the client and two MasterSim seeds from `prefabs/oar.lua`. It captures both skin initializers, the unskinned and skinned equipment callbacks, and the two attached ripples from the original floater. The oar keeps its own bank in the ocean. Its schema includes the small propagator preset and the clip tables for the oar and each ripple bank. The generated equipment row supplies the save converter with the durability bound and allowed skin archives.
