@@ -28,6 +28,9 @@ Shared readers live in `config-helpers.mjs`:
 A scenario can supply `animationFrames` keyed by clip for `AnimState:GetCurrentAnimationNumFrames()`. Read the counts
 from the mirrored bank with `bankClips`; the recorder returns the count for the current clip.
 
+`sortDependencies: true` records the prefab's `prefabs` list sorted. Use it when the Lua fills that list with `pairs()`,
+whose order differs between runs (`plant_normal.lua` adds every `VEGGIES` key), so `--check` stays stable.
+
 Held equipment items share `held-item.mjs`, which covers ground and floating art, the equip swap and `launchHaunt`. Move a reader into the shared modules when a second config needs it.
 
 Wasmoon runs the original `prefabs/stickheads.lua` for `pighead` and `mermhead` in fresh client, MasterSim, and full-moon MasterSim states. Both load the original tuning and standard component helpers. The MasterSim scenarios use different fixed seeds to expose values that vary with randomness. The checked-in pighead trace preserves call and assignment order, nil arguments, the pristine boundary, and callback registration and definition locations. Add `--callback-source` to print the callback slices to stdout.
@@ -1337,3 +1340,14 @@ selector, signature, `referencedBy` and the replays' `functionCall` records. The
 
 The real `sleeper` stops the brain (`components/sleeper.lua` `GoToSleep`); `replay-sleep` pushes `gotosleep` /
 `onwakeup` directly, so the brain keeps running and `walk_start` follows `idle` at 97.
+
+## Farm plot and plant_normal
+
+`farmplot-config.mjs` runs `prefabs/farmplot.lua`, with `prefabs/farm_decor.lua` for the decor pieces, for
+`slow_farmplot` and `fast_farmplot`. Its scenarios are client, MasterSim with `setfertilityfn` at each fertility
+threshold, burnt (`burnable:SetOnBurntFn`, then `burntup` and `OnSave`) and hammered. The generated
+`SLOW_FARMPLOT_CONFIG` holds each plot's level, minimap icon, `grower` setup, and normal and burnt decor lists.
+
+`plant-normal-config.mjs` runs `prefabs/plant_normal.lua` for `plant_normal` and the three `plant_dug_*_fx`. The
+`matured` scenario sets a carrot crop and runs the `crop` mature and wither callbacks. The recorder stores the `crop`
+`Set*` callbacks and records `grower:Reset`.

@@ -20,6 +20,8 @@
     "./groundTileQuads": "./src/groundTileQuads.ts",
     "./evergreens": "./src/evergreens.ts",
     "./lava_pond": "./src/lava_pond.ts",
+    "./farmplot": "./src/farmplot.ts",
+    "./plant_normal": "./src/plant_normal.ts",
     "./hotspring": "./src/hotspring.ts",
     "./tumbleweed": "./src/tumbleweed.ts",
     "./trinkets": "./src/trinkets.ts",

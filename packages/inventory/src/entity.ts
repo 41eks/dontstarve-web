@@ -259,6 +259,8 @@ export interface ItemComponents {
   knownlocations?: import('../../componets/src/knownlocations').KnownLocations;
   pollinator?: import('../../componets/src/pollinator').Pollinator<import('../../behaviours/src/types').BrainEntity>;
   farmplantable?: import('../../componets/src/farmplantable').FarmPlantable;
+  /** seeds.lua / veggies.lua: the deprecated plantable a crafted farm plot grows. */
+  plantable?: import('../../componets/src/plantable').Plantable<ItemEntity>;
   eater?: import('../../componets/src/eater').Eater;
   edible?: import('../../componets/src/edible').Edible;
   /** cookable.lua: a raw food's product when it is cooked on a fire (ACTIONS.COOK). */

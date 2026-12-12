@@ -39,6 +39,8 @@ import {
   registerCaveFerns,
   registerLichens,
   registerCacti,
+  registerPlantNormal,
+  registerFarmPlots,
   registerTumbleweeds,
   registerLivingTrees,
   registerEvergreens,
@@ -185,6 +187,8 @@ export function registerScenePrefabs(
   registerCaveFerns(target, services);
   registerLichens(target, services);
   registerCacti(target, services);
+  registerPlantNormal(target, services);
+  registerFarmPlots(target, services);
   registerLavaPonds(target, services);
   registerTumbleweeds(target, services);
   registerHotsprings(target, services);

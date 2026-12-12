@@ -981,6 +981,19 @@ const sounds = {
     loop: false,
     volume: 0.5623413324356079,
   },
+  // farmplot.lua OnBuilt / grower onplantfn and plant_normal.lua onmatured → dontstarve.fev sounddefs 2292
+  // (farm_basic_craft, common file_index 177), 2289 (farm_improved_craft, 178), 90 (Plant_seeds, wilson 22) and 151
+  // (Plant_Is_harvestable, common 81), file_index + 1.
+  'dontstarve/common/farm_basic_craft': { bank: 'common', streams: [178], loop: false, volume: 0.5623413324356079 },
+  'dontstarve/common/farm_improved_craft': {
+    bank: 'common',
+    streams: [179],
+    loop: false,
+    volume: 0.5623413324356079,
+    pitchOctaves: -0.0416666679084301,
+  },
+  'dontstarve/wilson/plant_seeds': { bank: 'wilson', streams: [23], loop: false, volume: 0.19952623546123505 },
+  'dontstarve/common/farm_harvestable': { bank: 'common', streams: [82], loop: false, volume: 0.3548133969306946 },
   'dontstarve/wilson/eat': {
     bank: 'wilson',
     streams: [112, 113, 114],

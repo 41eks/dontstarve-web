@@ -178,6 +178,12 @@ import {
   REEDS_BUILD_ARCHIVE,
   REEDS_REGROW_TIME,
 } from '@dontstarve-web/prefab/reeds';
+import { FARMPLOT_ARCHIVES, farmPlotRegistration } from '@dontstarve-web/prefab/farmplot';
+import {
+  PLANT_DUG_FX_ARCHIVE,
+  PLANT_NORMAL_ARCHIVE,
+  plantNormalRegistration,
+} from '@dontstarve-web/prefab/plant_normal';
 import {
   mastMalbatrossRegistration,
   MAST_MALBATROSS_ANIMATION_ARCHIVES,
@@ -238,7 +244,7 @@ import { INVENTORY_ITEM_SPECS } from './inventoryItems';
 import type { AnimationArchiveSpec } from '@dontstarve-web/animation/preloadArchives';
 import wholeSkins from '@dontstarve-web/prefab/wholeSkins.json' with { type: 'json' };
 import definitions from '@dontstarve-web/prefab/definitions.json' with { type: 'json' };
-import { componentParser, type PrefabComponentParser } from './save/prefabComponents';
+import { componentParser, PLANT_NORMAL_COMPONENTS, type PrefabComponentParser } from './save/prefabComponents';
 import { fail } from './save/validation';
 import { CHILD_REGEN_TIMER, CHILD_SPAWN_TIMER } from '../packages/componets/src/childspawner';
 import { BEEHIVE_CONFIG } from '../packages/prefab/src/generated/beehive.schema';
@@ -2169,6 +2175,19 @@ const WORLD_PREFAB_DEFINITIONS = {
     MAST_MALBATROSS_ANIMATION_ARCHIVES.map(animation => ({ animation, build: MAST_MALBATROSS_BUILD_ARCHIVE })),
     () => MAST_MALBATROSS_SKINS,
   ),
+  // farmplot.lua onsave writes data.burnt; grower saves its crops, savedrotation the plot's rotation. The decor
+  // pieces are the plot's children, drawn from farm_decor.
+  farmPlots: describePrefabs(
+    farmPlotRegistration.families.farmPlots,
+    componentParser({ keys: ['burnt', 'grower', 'savedrotation'] }),
+    // A plot's crops are drawn with it.
+    [...FARMPLOT_ARCHIVES, { animation: PLANT_NORMAL_ARCHIVE, build: PLANT_NORMAL_ARCHIVE }],
+  ),
+  // A plant_normal spawned alone saves itself; a farm plot's crops are saved in its grower record.
+  plantNormal: describePrefabs(plantNormalRegistration.families.plantNormal, PLANT_NORMAL_COMPONENTS, [
+    { animation: PLANT_NORMAL_ARCHIVE, build: PLANT_NORMAL_ARCHIVE },
+  ]),
+  plantDugFx: describePrefabs(plantNormalRegistration.families.plantDugFx, empty, [PLANT_DUG_FX_ARCHIVE]),
   // reeds.lua has no OnSave of its own: only pickable saves state.
   reeds: describePrefabs(
     reedsRegistration.families.reeds,

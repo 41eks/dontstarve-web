@@ -20,9 +20,6 @@ function spawnProduct(prefab: string): TestProduct {
     removed: false,
     position: new Vector3(),
     components: prefab === 'carrot' ? { cookable: { product: 'carrot_cooked' } } : {},
-    setPosition(x, y, z) {
-      product.position.set(x, y, z);
-    },
     remove() {
       product.removed = true;
     },
@@ -47,7 +44,12 @@ class TestPlant implements CropInst, GrowerCrop {
   readonly components: { crop: Crop<TestPlant, TestProduct>; witherable?: Witherable };
 
   constructor(scheduler: GameTimeScheduler) {
-    this.components = { crop: new Crop<TestPlant, TestProduct>(this, scheduler, spawnProduct) };
+    this.components = {
+      crop: new Crop<TestPlant, TestProduct>(this, scheduler, {
+        spawn: spawnProduct,
+        place: (p, at) => void p.position.copy(at),
+      }),
+    };
   }
   hasTag(tag: string): boolean {
     return this.tags.has(tag) || this.components.crop.derivedTags.value.includes(tag);
@@ -195,7 +197,7 @@ describe('grower', () => {
       removeTag: (tag: string) => void tags.delete(tag),
       getPosition: () => inst.position.clone(),
       ListenForEvent: vi.fn(() => () => {}),
-      IsValid: () => true,
+      isValid: () => true,
       components: {} as { grower?: { RemoveCrop(crop: TestPlant): void } },
     };
     const grower = new Grower<typeof inst, TestPlant, TestProduct>(inst, {
@@ -210,6 +212,7 @@ describe('grower', () => {
         burnt.push(product);
         return product;
       },
+      placeItem: (item, at) => void item.position.copy(at),
       itemPlanted: (doer, pos) => void planted.push([doer, pos]),
     });
     inst.components.grower = grower;

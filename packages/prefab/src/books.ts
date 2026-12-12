@@ -65,20 +65,28 @@ const SILVICULTURE_CANT_TAGS = [
 
 type GrowthTarget = PrefabInstance & { components: PrefabInstance['components'] & { pickable?: Pickable } };
 
-/** books.lua trygrowth for the ported pickable branch; growable, crop, harvestable and leif are not ported. */
+/** books.lua trygrowth for the ported pickable and crop branches; growable, harvestable and leif are not ported. */
 function trygrowth(inst: GrowthTarget): boolean {
   if (inst.isRemoved || inst.hasTag('INLIMBO') || inst.hasTag('withered')) {
     return false;
   }
   const pickable = inst.components.pickable;
-  if (!pickable) {
-    return false;
+  if (pickable) {
+    if (pickable.canBePicked && pickable.canInteractWith) {
+      return false;
+    }
+    // ConsumeCycles(1) only changes transplanted/protected cycle counts, which these plants do not keep.
+    if (pickable.finishGrowing()) {
+      return true;
+    }
   }
-  if (pickable.canBePicked && pickable.canInteractWith) {
-    return false;
+  const crop = inst.components.crop;
+  if (crop && (crop.rate ?? 0) > 0) {
+    if (crop.DoGrow(1 / crop.rate, true)) {
+      return true;
+    }
   }
-  // ConsumeCycles(1) only changes transplanted/protected cycle counts, which these plants do not keep.
-  return pickable.finishGrowing();
+  return false;
 }
 
 interface BookDefinition extends BookDef {

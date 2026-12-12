@@ -40,9 +40,15 @@ export interface ComponentActionEntity extends WorkInst {
     fuel?: import('../../componets/src/fuel').Fuel;
     farmplantable?: import('../../componets/src/farmplantable').FarmPlantable;
     /** Picked from these classes: their inst type parameter is the owning prefab's, which actions do not read. */
-    plantable?: Pick<import('../../componets/src/plantable').Plantable, 'growtime' | 'product'>;
-    crop?: Pick<import('../../componets/src/crop').Crop, 'IsReadyForHarvest' | 'MakeWithered' | 'Fertilize'>;
-    grower?: Pick<import('../../componets/src/grower').Grower, 'IsEmpty' | 'IsFullFertile' | 'Fertilize'>;
+    plantable?: Pick<import('../../componets/src/plantable').Plantable<never>, 'growtime' | 'product'>;
+    crop?: Pick<
+      import('../../componets/src/crop').Crop,
+      'IsReadyForHarvest' | 'MakeWithered' | 'Fertilize' | 'Harvest' | 'rate' | 'DoGrow'
+    >;
+    grower?: Pick<
+      import('../../componets/src/grower').Grower,
+      'IsEmpty' | 'IsFullFertile' | 'Fertilize' | 'Reset' | 'PlantItem'
+    >;
     pickable?: import('./pick').PickableComponent & {
       CanBeFertilized(): boolean;
       Fertilize(item: import('../../componets/src/trader').TradeItem, doer?: unknown): boolean;
@@ -187,6 +193,7 @@ export type EquippedAction =
   | 'POUR_WATER_GROUNDTILE';
 export type UseItemAction =
   | 'GIVE'
+  | 'PLANT'
   | 'FILL'
   | 'FEED'
   | 'ADDFUEL'
@@ -410,6 +417,11 @@ export const COMPONENT_ACTIONS: {
         actions.push('PLANTSOIL');
       }
     },
+    plantable: (_inst, _doer, target, actions) => {
+      if (target.hasTag('fertile') || target.hasTag('fullfertile')) {
+        actions.push('PLANT');
+      }
+    },
   },
   SCENE: {
     // The engineering (portableengineer) branch and activatable_CanActivate are not ported: no such target exists.
@@ -505,6 +517,11 @@ export const COMPONENT_ACTIONS: {
         return;
       }
       actions.push(inst.hasTag('turnedon') ? 'TURNOFF' : 'TURNON');
+    },
+    crop: (inst, doer, actions) => {
+      if ((inst.hasTag('readyforharvest') || inst.hasTag('withered')) && doer.components?.inventory !== undefined) {
+        actions.push('HARVEST');
+      }
     },
     occupiable: (inst, _doer, actions) => {
       if (inst.hasTag('occupied')) {

@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-13 补充农田 `slow_farmplot`／`fast_farmplot` 与作物 `plant_normal`。`prefabs/farmplot.lua` 用 `plot(2)`／`plot(3)` 注册两种农田，`recipes.lua` 只有它们的 `DeconstructRecipe`，原版不能制作，只能 `c_spawn`；`fn` 没有 `inventoryitem`，`c_give` 拒绝。`prefabs/plant_normal.lua` 的 `MakePlant("plant_normal", …)` 注册作物，`MakeFX` 注册 `plant_dug_small_fx`／`plant_dug_medium_fx`／`plant_dug_large_fx`，都没有 `inventoryitem`。项目接入这些 ID 的 `c_spawn`、农田与单独作物的 `c_save()` 与读档：农田存 `burnt`、`savedrotation` 和 `grower`（`crops` 为各作物的 `GetSaveRecord` 加 `x`／`z`，以及 `cycles_left`），作物存 `crop` 与 `witherable`；特效 `persists = false` 不入档。种子带 `plantable` 后可对农田 `PLANT`，成熟作物可 `HARVEST`。`plant_normal_ground`、`*_farmplot_placer` 未移植。
+
 2026-12-12 补充 `tentacle`：`prefabs/tentacle.lua` 用 `Prefab("tentacle", fn, assets, prefabs)` 注册沼泽触手，`fn` 没有 `inventoryitem`，原版可 `c_spawn("tentacle")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("tentacle")` 拒绝。`fn` 使用 `anim/tentacle.zip` 的 bank／build `tentacle`，构造时 `PlayAnimation("idle")`，由 `SGtentacle` 接管（唤醒／潜地循环、攻击、受击、死亡与冰冻状态）。存档字段：`tentacle.lua` 没有自己的 `OnSave`，只有 `health:OnSave` 的当前血量（源只有 `health`，项目 `Health` 写 `health`／`maxhealth`）。`Cluster_65` 最新地表快照 `0000000333` 有 120 条（血量 105～500），全部导入；洞穴没有。同文件的 `tentaclespike`、`tentaclespots`、`tentacle_arm` 等是独立 prefab，只有共用的资源审计，未在此扩展。
 
 木桨 `oar` 的原版入口是 `prefabs/oar.lua:oar`。项目通过 `c_spawn("oar")` 在玩家脚点生成木桨，通过 `c_give("oar", count)` 发到玩家物品栏，`count` 默认为 1。每把木桨占一个槽，可装备到手部。地面、物品栏和手部的木桨共用 prefab 注册。`c_save()` 保留 ID、地面位置或所在槽、剩余耐久、湿度和 `skinname`。读档播放一次 `idle`，落在无遮挡的海面时显示前后两层循环水波。默认存档地表导入 8 把，洞穴 0 把。
@@ -587,6 +589,12 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `ruins_statue_head_nogem` | 可生成 | 不能入栏 | `prefabs/statueruins.lua` |
 | `lichen` | 可生成 | 不能入栏 | `prefabs/lichen.lua` |
 | `reeds` | 可生成 | 不能入栏 | `prefabs/reeds.lua` |
+| `slow_farmplot` | 可生成 | 不能入栏 | `prefabs/farmplot.lua` |
+| `fast_farmplot` | 可生成 | 不能入栏 | `prefabs/farmplot.lua` |
+| `plant_normal` | 可生成 | 不能入栏 | `prefabs/plant_normal.lua` |
+| `plant_dug_small_fx` | 可生成 | 不能入栏 | `prefabs/plant_normal.lua`：不入档 |
+| `plant_dug_medium_fx` | 可生成 | 不能入栏 | `prefabs/plant_normal.lua`：不入档 |
+| `plant_dug_large_fx` | 可生成 | 不能入栏 | `prefabs/plant_normal.lua`：不入档 |
 | `mast_malbatross` | 可生成 | 不能入栏 | `prefabs/mast.lua` |
 | `support_pillar` | 可生成 | 不能入栏 | `prefabs/support_pillar.lua`：敲打减加固层和石料、垮塌、锤毁掉落、寻路墙已接入；地震、施工、脚手架未移植 |
 | `shadow_forge` | 可生成 | 不能入栏 | `prefabs/shadow_forge.lua` |

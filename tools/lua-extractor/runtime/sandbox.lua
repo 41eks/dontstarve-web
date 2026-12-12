@@ -362,7 +362,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             return {
                 entity = recorder.entityId(entity),
                 assets = prefab.assets,
-                prefabDependencies = prefab.dependencies,
+                prefabDependencies = scenario.sortDependencies and (function() local sorted = { table.unpack(prefab.dependencies) }; table.sort(sorted); return sorted end)() or prefab.dependencies, -- pairs() order varies between runs.
                 operations = recorder.operations,
                 skins = skins,
                 childSkins = child_skins,

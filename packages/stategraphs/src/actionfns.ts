@@ -186,17 +186,28 @@ export const ACTION_FNS = {
       );
     },
   },
-  // The crop, grower, quagmire and doer's fertilizable branches are not ported, nor CHEVO_fertilized.
+  // The rider, quagmire and doer's fertilizable branches are not ported, nor CHEVO_fertilized.
   FERTILIZE: {
     fn: act => {
       const item = act.invobject,
         fertilizer = item?.components.fertilizer,
-        pickable = act.target?.components.pickable;
-      if (!item || !fertilizer || !pickable?.CanBeFertilized() || !pickable.Fertilize(item, act.doer)) {
+        target = act.target,
+        { crop, grower, pickable } = components(act);
+      if (!item || !fertilizer || !target) {
         return false;
       }
-      fertilizer.OnApplied(act.doer, act.target);
-      return true;
+      let applied = false;
+      if (crop && !(crop.IsReadyForHarvest() || target.hasTag('withered'))) {
+        applied = crop.Fertilize(item, playerDoer(act)) === true;
+      } else if (grower?.IsEmpty()) {
+        applied = grower.Fertilize(item, playerDoer(act));
+      } else if (pickable?.CanBeFertilized()) {
+        applied = pickable.Fertilize(item, act.doer);
+      }
+      if (applied) {
+        fertilizer.OnApplied(act.doer, target);
+      }
+      return applied;
     },
   },
   BATHBOMB: {
@@ -302,6 +313,25 @@ export const ACTION_FNS = {
   // actions.lua ExtraPourWaterDist.
   POUR_WATER: { fn: pourWater, extra_arrive_dist: () => 1.5 * WORLD_SCALE },
   POUR_WATER_GROUNDTILE: { fn: pourWater, customarrivecheck: checkTileWithinRange },
+  // The winter_treestand branch (plantwintertreeseed) is not ported: no tree stand exists.
+  PLANT: {
+    fn: act => {
+      const inventory = playerDoer(act).components.inventory;
+      const grower = act.target?.components.grower;
+      if (!act.invobject) {
+        return false;
+      }
+      const seed = inventory.RemoveItem(act.invobject);
+      if (!seed) {
+        return false;
+      }
+      if (grower?.PlantItem(seed, act.doer)) {
+        return true;
+      }
+      inventory.GiveItem(seed);
+      return false;
+    },
+  },
   PLANTSOIL: {
     fn: act => {
       const inventory = playerDoer(act).components.inventory;
@@ -354,9 +384,12 @@ export const ACTION_FNS = {
     },
   },
   HARVEST: {
-    // The crop, harvestable and dryer branches are not ported.
+    // The harvestable, dryer, dryingrack and quagmire_tappable branches are not ported.
     fn: act => {
-      const { stewer, occupiable } = components(act);
+      const { crop, stewer, occupiable } = components(act);
+      if (crop) {
+        return crop.Harvest(playerDoer(act))?.[0] === true;
+      }
       if (stewer) {
         return stewer.Harvest(productReceiver(act));
       }
@@ -368,7 +401,10 @@ export const ACTION_FNS = {
       return true;
     },
     validfn: act => {
-      const { stewer, occupiable } = components(act);
+      const { crop, stewer, occupiable } = components(act);
+      if (crop) {
+        return crop.IsReadyForHarvest() || act.target?.hasTag('withered') === true;
+      }
       return stewer ? stewer.IsDone() && !act.target?.hasTag('burnt') : occupiable?.IsOccupied() === true;
     },
   },

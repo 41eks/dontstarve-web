@@ -221,6 +221,11 @@ export function DefaultBurntStructureFn(inst: PrefabInstance): void {
     stewer.StopCooking('fire');
     removeComponent(inst, 'stewer');
   }
+  const grower = inst.components.grower;
+  if (grower) {
+    grower.Reset('fire');
+    removeComponent(inst, 'grower');
+  }
   removeComponent(inst, 'prototyper');
 }
 

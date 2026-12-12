@@ -48,7 +48,6 @@ export interface GrowerPlantItem {
 
 /** The burnt product grower:Reset("fire") leaves on the plot. */
 export interface GrowerBurntProduct extends GrowerEventSource {
-  setPosition(x: number, y: number, z: number): void;
   readonly components: { readonly cookable?: { readonly product?: unknown } };
 }
 
@@ -78,6 +77,8 @@ export interface GrowerWorld<Crop extends GrowerCrop, Burnt extends GrowerBurntP
   spawnSaveRecord(record: GrowerCropRecord): Crop | undefined;
   /** SpawnPrefab of a burnt product or a matured crop's product; undefined when the prefab does not exist. */
   spawnItem(prefab: string): Burnt | undefined;
+  /** burntproduct.Transform:SetPosition of a product just spawned: it is set down in the world there. */
+  placeItem(item: Burnt, position: Vector3): void;
   /** TheWorld:PushEvent("itemplanted", { doer, pos }). */
   itemPlanted?(doer: unknown, pos: Vector3): void;
 }
@@ -284,8 +285,7 @@ export class Grower<
           burntproduct = this.world.spawnItem('seeds_cooked');
         }
         if (burntproduct !== undefined) {
-          const { x, y, z } = this.inst.getPosition();
-          burntproduct.setPosition(x, y, z);
+          this.world.placeItem(burntproduct, this.inst.getPosition());
           this.inst.ListenForEvent('onpickup', () => this.inst.removeTag('NOCLICK'), burntproduct);
           this.inst.ListenForEvent('onremove', () => this.inst.removeTag('NOCLICK'), burntproduct);
         }
