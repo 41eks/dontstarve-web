@@ -59,7 +59,7 @@ export class MastMalbatrossInstance extends PrefabInstance {
     mast: Mast;
     lootdropper: LootDropper;
     workable: Workable;
-    upgradeable: Upgradeable;
+    upgradeable: Upgradeable<MastMalbatrossInstance>;
   };
 }
 

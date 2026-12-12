@@ -343,6 +343,15 @@ const sounds = {
       { bank: 'sfx', streams: [445, 446, 447, 448, 449, 450, 451, 452], playMode: 'randomNoRepeat' },
     ],
   },
+  // spiderden.lua OnUpgrade → webber2.fev, imported by scripts/import-spiderden-sounds.py.
+  'webber2/common/spiderden_upgrade': {
+    bank: 'webber2',
+    streams: [21, 23, 22],
+    loop: false,
+    volume: 0.38459181785583496,
+    playMode: 'randomNoRepeat',
+    layers: [{ bank: 'webber2', streams: [25, 24], playMode: 'randomNoRepeat' }],
+  },
   // fossil_mound.lua and fossil_piece.lua → dontstarve.fev sounddef 2301.
   'dontstarve/creatures/together/fossil/repair': {
     bank: 'sfx',

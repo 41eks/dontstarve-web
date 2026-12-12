@@ -1057,13 +1057,14 @@ export class PrefabInstance<
   /**
    * EntityScript:GetCurrentPlatform: the parent's platform, else the entity's own. The engine's platform followers are
    * not ported, so the entity's own is the walkable platform covering its position, none while it has the
-   * ignorewalkableplatforms tag (a hop in the air).
+   * ignorewalkableplatforms tag (a hop in the air). An entity not yet in a world, such as one its prefab fn is still
+   * building (where an upgradeable stage setter asks spiderden CanUpgrade), stands on none.
    */
   GetCurrentPlatform(): PlatformEntity | undefined {
     if (this.parent instanceof PrefabInstance) {
       return this.parent.GetCurrentPlatform();
     }
-    if (this.hasTag('ignorewalkableplatforms')) {
+    if (this.sim === undefined || this.hasTag('ignorewalkableplatforms')) {
       return undefined;
     }
     return GetPlatformAtPoint(this.TheSim, this.position.x, this.position.z);

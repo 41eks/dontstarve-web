@@ -1,3 +1,4 @@
+import type { SoundEmitter } from './soundEmitter';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import { WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
@@ -16,7 +17,7 @@ import { LootDropper } from '../../componets/src/lootdropper';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import { Shaveable, type ShaverInst } from '../../componets/src/shaveable';
 import { SleepingBag } from '../../componets/src/sleepingbag';
-import { UPGRADETYPES, Upgradeable } from '../../componets/src/upgradeable';
+import { type CanUpgradeResult, UPGRADETYPES, Upgradeable } from '../../componets/src/upgradeable';
 import { WorldSettingsTimer } from '../../componets/src/atriumGateSignatures';
 import { Workable } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
@@ -122,6 +123,7 @@ type SpiderdenChildSpawner<Inst> = ChildSpawner<Inst, ChildSpawnerChild<Inst>>;
 
 /** spiderden.lua fn: the components it adds. */
 export class SpiderdenInstance extends PrefabInstance {
+  declare SoundEmitter: SoundEmitter;
   declare readonly components: PrefabInstance['components'] & {
     health: Health;
     childspawner: SpiderdenChildSpawner<SpiderdenInstance>;
@@ -130,7 +132,7 @@ export class SpiderdenInstance extends PrefabInstance {
     burnable: Burnable;
     freezable: Freezable;
     combat: Combat;
-    upgradeable: Upgradeable;
+    upgradeable: Upgradeable<SpiderdenInstance>;
     propagator: Propagator;
     growable: Growable;
     inspectable: Inspectable;
@@ -202,8 +204,7 @@ function SetStage(inst: SpiderdenInstance, stage: number, skip_anim = false): vo
       inst.AnimState.PushAnimation(inst.anims.idle, true);
     }
   }
-  // upgradeable:SetStage(stage)
-  upgradeable.stage = stage;
+  upgradeable.SetStage(stage);
   if (POPULATING) {
     inst.loadtask ??= inst.DoTaskInTime(0, () => {
       SetCreepRadius(inst);
@@ -245,6 +246,29 @@ function OnShaved(inst: SpiderdenInstance): void {
   upgradeable.numupgrades = 0;
   inst.AnimState.PlayAnimation(downgraded === 2 ? 'shave_large_to_medium' : 'shave_medium_to_small');
   inst.AnimState.PushAnimation(inst.anims.idle, true);
+}
+
+/** spiderden.lua OnStageAdvance: a full upgrade grows the den a stage. */
+function OnStageAdvance(inst: SpiderdenInstance): boolean {
+  inst.components.growable.DoGrowth();
+  return true;
+}
+
+/** spiderden.lua OnUpgrade: the hit clip back to the looping idle, and the upgrade sound. */
+function OnUpgrade(inst: SpiderdenInstance): void {
+  inst.AnimState.PlayAnimation(inst.anims.hit);
+  // Lua pushes idle without a loop argument; the den idle loops.
+  inst.AnimState.PushAnimation(inst.anims.idle, true);
+  inst.SoundEmitter.PlaySound('webber2/common/spiderden_upgrade');
+}
+
+/** spiderden.lua CanUpgrade: not a bedazzled den (unless it is being shaved), and not on a platform. */
+function CanUpgrade(inst: SpiderdenInstance): CanUpgradeResult {
+  if (inst.hasTag('bedazzled') && !inst.shaving) {
+    return [false, 'BEDAZZLED'];
+  }
+
+  return [inst.GetCurrentPlatform() === undefined];
 }
 
 function SetSmall(inst: SpiderdenInstance): void {
@@ -382,6 +406,9 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
 
   const upgradeable = addComponent(inst, 'upgradeable', Upgradeable);
   upgradeable.upgradetype = UPGRADETYPES.SPIDER;
+  upgradeable.onupgradefn = OnUpgrade;
+  upgradeable.onstageadvancefn = OnStageAdvance;
+  upgradeable.SetCanUpgradeFn(CanUpgrade);
 
   // MakeMediumPropagator(inst), without SetOnFlashPoint.
   addComponent(

@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Mirror the spider den upgrade FEV/FSB streams as the runtime's one-based WAV files."""
+import argparse
+from pathlib import Path
+import runpy
+import subprocess
+from tempfile import TemporaryDirectory
+
+SCRIPT = Path(__file__).resolve()
+SOURCE = Path('/data/copy/AssetArchive-Dev/data/DST/data/sound')
+DESTINATION = SCRIPT.parents[3] / 'public/dst/data/sound'
+EVENTS = {
+    # spiderden.lua OnUpgrade.
+    'webber2': ('common/spiderden_upgrade',),
+}
+
+
+def mappings(source):
+    """The runtime event arguments, read directly from the registered FEV projects."""
+    parse = runpy.run_path(str(SCRIPT.with_name('fev-events.py')))['json_events']
+    for project, paths in EVENTS.items():
+        events = parse(source / f'{project}.fev', paths, False)
+        for path in paths:
+            event = events[path]
+            layers = []
+            for definition in event['definitions']:
+                bank, = {waveform['bank'] for waveform in definition['waveforms']}
+                layers.append(dict(
+                    bank=bank,
+                    streams=[waveform['stream'] for waveform in definition['waveforms']],
+                    playMode=definition['playMode'],
+                ))
+            yield f'{project}/{path}', dict(layers=layers, volume=event['volume'])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path, default=SOURCE)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    streams = sorted({
+        (layer['bank'], index)
+        for _, event in mappings(args.source) for layer in event['layers'] for index in layer['streams']
+    })
+    with TemporaryDirectory() as directory:
+        wav = Path(directory) / 'stream.wav'
+        for bank, index in streams:
+            fsb = f'{bank}.fsb'
+            subprocess.run(
+                ['vgmstream-cli', '-i', '-s', str(index), '-o', str(wav), str(args.source / fsb)],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            )
+            decoded = wav.read_bytes()
+            extracted = args.source / f'{fsb}#{index}.wav'
+            if extracted.is_file() and extracted.read_bytes() != decoded:
+                raise SystemExit(f'{extracted} differs from the decoded source stream')
+            target = DESTINATION / f'{fsb}-{index}.wav'
+            if args.check:
+                if not target.is_file() or target.read_bytes() != decoded:
+                    raise SystemExit(f'{target} differs from the decoded source stream')
+            else:
+                target.write_bytes(decoded)
+    print(f'{"Checked" if args.check else "Imported"} {len(streams)} spider den WAVs')
+
+
+if __name__ == '__main__':
+    main()

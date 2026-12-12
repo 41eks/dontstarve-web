@@ -42,7 +42,7 @@ export class SeastackInstance extends PrefabInstance {
     inspectable: Inspectable;
     lootdropper: LootDropper;
     workable: Workable<SeastackInstance>;
-    upgradeable: Upgradeable;
+    upgradeable: Upgradeable<SeastackInstance>;
     hauntable: Hauntable;
   };
   /** inst.stackid: 1..NUM_STACK_TYPES, choosing the bank's `<stackid>_full` / `_low` clips. */
@@ -123,7 +123,8 @@ function fn(world: SeastackWorld): SeastackInstance {
 
   const upgradeable = addComponent(inst, 'upgradeable', Upgradeable);
   upgradeable.upgradetype = UPGRADETYPES.WATERPLANT;
-  // upgradeable.onupgradefn = OnUpgraded is a prefab callback, not registered here.
+  // Not ported (Lua 226): OnUpgraded replaces the stack with a waterplant_baby, which is not ported.
+  // upgradeable.onupgradefn = OnUpgraded
 
   // inst:ListenForEvent("on_collide", inst._OnCollide) is an unported event listener.
 
