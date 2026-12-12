@@ -228,6 +228,10 @@ export class PlayerController {
 
   /** playercontroller.lua GetAttackTarget: the nearest valid combat target in reach, none while already attacking. */
   getAttackTarget(forceAttack: boolean): PlayerActionTarget | undefined {
+    // A player carrying a heavy item has no attack target.
+    if (this.doer.components.inventory.IsHeavyLifting()) {
+      return undefined;
+    }
     const combat = this.doer.components?.combat,
       position = this.doer.getPosition?.();
     if (!combat || !position || this.stategraph.hasStateTag('attack')) {

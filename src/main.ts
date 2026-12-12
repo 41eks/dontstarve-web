@@ -20,7 +20,7 @@ import { view, actionEvents, screenProjection } from './view';
 import { followCamera } from './camera';
 import { backpackContainerId } from '@dontstarve-web/inventory';
 import { player, playerBody, playerInstance, playerPhysics } from './player';
-import { playBuild } from '@dontstarve-web/prefab/player_common';
+import { OnHeavyLiftingDirty, playBuild } from '@dontstarve-web/prefab/player_common';
 import { createEquipmentViews } from '@dontstarve-web/prefab/equipmentVisual';
 import { getHandEquipmentDefinition } from '@dontstarve-web/prefab/handEquipment';
 import { cursorUi, renderer, scene } from './universal';
@@ -237,6 +237,7 @@ view.mouseActions?.PushActionFilter(PlayerActionFilter, -99);
 // The input's picker is the player's playeractionpicker; inst.HUD is the status and map controls.
 if (view.mouseActions) {
   playerInstance.components.playeractionpicker = view.mouseActions;
+  OnHeavyLiftingDirty(playerInstance);
 }
 playerInstance.HUD = {
   Show: () => {

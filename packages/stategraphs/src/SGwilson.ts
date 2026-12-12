@@ -15,7 +15,7 @@ import { wortoxStates } from './SGwortox.ts';
 import type { Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
-import type { InventoryStore, ItemEntity } from '../../inventory/src';
+import { randomDropLaunch, type InventoryStore, type ItemEntity } from '../../inventory/src';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { snapToTileCenter, WORLD_SCALE } from '../../prefab/src/tile';
@@ -105,7 +105,12 @@ export type WilsonStateName =
   | 'hop_pre'
   | 'hop_loop'
   | 'hop_pst'
-  | 'hop_pst_complete';
+  | 'hop_pst_complete'
+  /** SGwilson.lua heavy lifting: picking up, putting down and dropping a heavy body item. */
+  | 'heavylifting_start'
+  | 'heavylifting_stop'
+  | 'heavylifting_item_hat'
+  | 'heavylifting_drop';
 /**
  * The actions SGwilson buffers: every ported actions.lua fn, and DROP / PLANT / BUILD, which the player's inst makes
  * itself (BUILD from builder:MakeRecipe).
@@ -186,7 +191,9 @@ export type WilsonAnimationKey =
   /** player_boat_jump.zip: SGwilson.lua hop_anims, without the heavy-lifting and teetering clips. */
   | 'boat_jump_pre'
   | 'boat_jump_loop'
-  | 'boat_jump_pst';
+  | 'boat_jump_pst'
+  /** player_encumbered.zip: the heavy-lifting clips are selected by name. */
+  | 'heavylifting';
 
 /**
  * SGwilson.lua GetIceStaffProjectileSound. Its icestaff_coldness > 1 branches (attack_deepfreezestaff and _lvl2) belong
@@ -337,7 +344,10 @@ export interface WilsonStateInst {
       readonly bed?: { DoWakeUp(nostatechange?: boolean): void };
       ShouldSleep(): readonly [success: boolean, reason?: string];
     };
-    readonly inventory?: Pick<InventoryStore, 'GetEquippedItem' | 'RemoveItem' | 'FindItem' | 'EquipFromInventory'>;
+    readonly inventory?: Pick<
+      InventoryStore,
+      'GetEquippedItem' | 'RemoveItem' | 'FindItem' | 'EquipFromInventory' | 'IsHeavyLifting' | 'DropItem'
+    >;
     /** combat.lua: the attack state's cooldown. */
     readonly combat?: WilsonCombat;
     /** embarker.lua: moves the player across a platform hop. */
@@ -457,6 +467,8 @@ export interface WilsonStateMem {
   collisionmask: boolean;
   /** hop_pst: the state its animover goes to. */
   nextstate: 'hop_pst_complete';
+  /** migrate: the player entered it heavy lifting. */
+  heavy: boolean;
 }
 
 /** The data GoToState passes the states that read it. */
@@ -649,7 +661,10 @@ function onEnterIdle(inst: WilsonInstance, pushanim: boolean): void {
     inst.goToState(graph.requestedMovement);
     return;
   }
-  const idle = { ...clip('idle', 'idle_loop'), loop: true };
+  // The heavy-lifting idle has no funny idles.
+  const idle = IsHeavyLifting(graph.entity)
+    ? { ...heavyClip('heavy_idle'), loop: true }
+    : { ...clip('idle', 'idle_loop'), loop: true };
   if (pushanim) {
     graph.pushClips([idle]);
   } else {
@@ -662,6 +677,24 @@ function GetUnequipState(data: EventData<'unequip'>): 'item_hat' | 'item_in' {
   return data.eslot === 'HANDS' ? 'item_in' : 'item_hat';
 }
 const fishingClip = (name: string): WilsonAnimationClip => clip('fishing', name);
+const heavyClip = (name: string): WilsonAnimationClip => clip('heavylifting', name);
+
+/** inst.components.inventory:IsHeavyLifting() */
+function IsHeavyLifting(entity: WilsonStateInst): boolean {
+  return entity.components.inventory?.IsHeavyLifting() === true;
+}
+
+/** SGwilson.lua ForceStopHeavyLifting: the heavy body item is unequipped and dropped in a random direction. */
+function ForceStopHeavyLifting(entity: WilsonStateInst): void {
+  const inventory = entity.components.inventory;
+  if (inventory?.IsHeavyLifting()) {
+    const item = inventory.GetEquippedItem('body');
+    if (item) {
+      // DropItem(Unequip(EQUIPSLOTS.BODY), true, true)
+      inventory.DropItem(item, undefined, randomDropLaunch(item.hasTag('heavy')));
+    }
+  }
+}
 
 /**
  * Implemented SGwilson.lua states, kept as explicit State tables in source order.
@@ -1286,6 +1319,7 @@ const states: WilsonState[] = [
     name: 'slip',
     tags: ['busy', 'nopredict', 'nomorph', 'jumping', 'overridelocomote'],
     onenter: (inst, speed) => {
+      ForceStopHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
       inst.context.clearBufferedAction();
       inst.context.entity.slipperyfeet?.SetCurrent(0);
@@ -1356,6 +1390,7 @@ const states: WilsonState[] = [
     name: 'slip_fall',
     tags: ['busy', 'nopredict', 'nomorph', 'jumping'],
     onenter: (inst, speed) => {
+      ForceStopHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
       inst.context.clearBufferedAction();
       inst.context.entity.slipperyfeet?.SetCurrent(0);
@@ -1408,6 +1443,7 @@ const states: WilsonState[] = [
     name: 'slip_fall_loop',
     tags: ['busy', 'nomorph', 'overridelocomote'],
     onenter: inst => {
+      ForceStopHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
       inst.context.clearBufferedAction();
       inst.context.entity.slipperyfeet?.SetCurrent(0);
@@ -1437,7 +1473,12 @@ const states: WilsonState[] = [
     tags: ['idle', 'talking'],
     onenter: (inst, noanim) => {
       if (noanim !== true) {
-        inst.context.playClips([{ ...clip('dial_loop'), loop: true }]);
+        // The channel-casting dial clips belong to unported channelcasters.
+        inst.context.playClips([
+          IsHeavyLifting(inst.context.entity)
+            ? { ...heavyClip('heavy_dial_loop'), loop: true }
+            : { ...clip('dial_loop'), loop: true },
+        ]);
       }
       DoTalkSound(inst.context.entity);
       inst.setTimeout(1.5 + Math.random() * 0.5);
@@ -1761,19 +1802,84 @@ const states: WilsonState[] = [
       }
     },
   }),
-  // SGwilson.lua migrate: the heavy_item_hat branch belongs to unported heavy lifting.
+  State({
+    // SGwilson.lua heavylifting_start: the lift's follow-through, from the equip of a heavy body item.
+    name: 'heavylifting_start',
+    tags: ['busy', 'pausepredict'],
+    onenter: inst => {
+      inst.context.entity.locomotor?.stop();
+      inst.context.clearBufferedAction();
+      inst.context.playClips([heavyClip('heavy_pickup_pst')]);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.context.animationDone) {
+          inst.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // SGwilson.lua heavylifting_stop: the heavy body item came off; the stun lasts six frames.
+    name: 'heavylifting_stop',
+    tags: ['busy', 'pausepredict'],
+    onenter: inst => {
+      inst.context.entity.locomotor?.stop();
+      inst.context.clearBufferedAction();
+      inst.context.playClips([clip('pickup'), clip('pickup_pst')]);
+      inst.setTimeout(6 * FRAMES);
+    },
+    ontimeout: inst => inst.goToState('idle', true),
+  }),
+  State({
+    // SGwilson.lua heavylifting_item_hat: another slot's equip or unequip while carrying.
+    name: 'heavylifting_item_hat',
+    tags: ['busy', 'pausepredict'],
+    onenter: inst => {
+      inst.context.entity.locomotor?.stop();
+      inst.context.clearBufferedAction();
+      inst.context.playClips([heavyClip('heavy_item_hat'), heavyClip('heavy_item_hat_pst')]);
+      inst.setTimeout(12 * FRAMES);
+    },
+    ontimeout: inst => inst.goToState('idle', true),
+  }),
+  State({
+    // SGwilson.lua heavylifting_drop: DROP while carrying puts the heavy item down at frame 10.
+    name: 'heavylifting_drop',
+    tags: ['doing', 'busy'],
+    onenter: inst => {
+      inst.context.entity.locomotor?.stop();
+      inst.context.playClips([heavyClip('heavy_item_hat'), heavyClip('heavy_item_hat_pst')]);
+      inst.statemem.action = inst.context.getBufferedAction();
+      inst.setTimeout(12 * FRAMES);
+    },
+    timeline: [
+      TimeEvent(10 * FRAMES, inst => {
+        inst.removeStateTag('busy');
+        inst.context.performBufferedAction();
+      }),
+    ],
+    // pickup_pst should still be playing
+    ontimeout: inst => inst.goToState('idle', true),
+    onexit: inst => {
+      if (inst.context.getBufferedAction() === inst.statemem.action) {
+        inst.context.clearBufferedAction();
+      }
+    },
+  }),
   State({
     name: 'migrate',
     tags: ['doing', 'busy'],
     onenter: inst => {
+      inst.statemem.heavy = IsHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
-      inst.context.playClips([clip('pickup')]);
+      inst.context.playClips([inst.statemem.heavy ? heavyClip('heavy_item_hat') : clip('pickup')]);
       inst.statemem.action = inst.context.getBufferedAction();
     },
     events: [
       EventHandler('animqueueover', inst => {
         if (inst.context.animationDone && !inst.context.performBufferedAction()) {
-          inst.context.playClips([clip('pickup_pst')]);
+          inst.context.playClips([inst.statemem.heavy ? heavyClip('heavy_item_hat_pst') : clip('pickup_pst')]);
           inst.goToState('idle', true);
         }
       }),
@@ -1831,6 +1937,7 @@ const states: WilsonState[] = [
     name: 'hit',
     tags: ['busy', 'pausepredict', 'keepchannelcasting'],
     onenter: inst => {
+      ForceStopHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
       inst.context.clearBufferedAction();
       inst.context.playClips([clip('hit')]);
@@ -1939,6 +2046,7 @@ const states: WilsonState[] = [
     name: 'death',
     tags: ['busy', 'dead', 'pausepredict', 'nomorph'],
     onenter: inst => {
+      ForceStopHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
       inst.context.releaseAction();
       inst.context.entity.SoundEmitter.PlaySound('dontstarve/wilson/death');
@@ -2650,17 +2758,40 @@ const states: WilsonState[] = [
   }),
 ];
 
+/**
+ * SGwilson.lua ConfigureRunState's heavy branch and GetRunStateAnim: a carrier walks with heavy_walk and does not slip.
+ * Mightiness (heavy_walk_fast) is not ported.
+ */
+function ConfigureHeavyRunState(inst: WilsonInstance): boolean {
+  if (!IsHeavyLifting(inst.context.entity)) {
+    return false;
+  }
+  inst.addStateTag('noslip');
+  inst.context.playClips([{ ...heavyClip('heavy_walk'), loop: true }]);
+  return true;
+}
+
 /** Browser movement/visual adapters; Lua's locomotion states are not ported here. */
 const applicationStates: WilsonState[] = [
   State({
     name: 'walk',
     tags: ['moving', 'running'],
-    onenter: inst => inst.context.playClips([{ ...clip('walk', 'run_loop'), loop: true, playbackRate: 16 / 30 }]),
+    onenter: inst => {
+      if (ConfigureHeavyRunState(inst)) {
+        return;
+      }
+      inst.context.playClips([{ ...clip('walk', 'run_loop'), loop: true, playbackRate: 16 / 30 }]);
+    },
   }),
   State({
     name: 'run',
     tags: ['moving', 'running'],
-    onenter: inst => inst.context.playClips([{ ...clip('run', 'run_loop'), loop: true }]),
+    onenter: inst => {
+      if (ConfigureHeavyRunState(inst)) {
+        return;
+      }
+      inst.context.playClips([{ ...clip('run', 'run_loop'), loop: true }]);
+    },
   }),
   State({
     name: 'jump',
@@ -2746,8 +2877,8 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
   ActionHandler('STORE', 'doshortaction'),
   ActionHandler('ADDFUEL', 'doshortaction'),
   ActionHandler('ADDWETFUEL', 'doshortaction'),
-  // SGwilson.lua DROP: heavylifting_drop and the floater branch belong to unported mechanics.
-  ActionHandler('DROP', 'doshortaction'),
+  // SGwilson.lua DROP: the floater branch belongs to unported playerfloater; no rider is ported.
+  ActionHandler('DROP', inst => (IsHeavyLifting(inst.context.entity) ? 'heavylifting_drop' : 'doshortaction')),
   // SGwilson.lua TAKEITEM: the inventoryitemholder_take and target.takeitem branches belong to unported holders.
   ActionHandler('TAKEITEM', 'dolongaction'),
   ActionHandler('REPAIR', (_inst, action) =>
@@ -2869,7 +3000,11 @@ export class WilsonStateGraph {
     this.playback = new AnimationPlayback<WilsonAnimationClip>(
       clip => {
         this.clipStartedAt = this.sg.elapsedTime;
-        if (this.stateName === 'idle' && clip.key === 'idle' && this.movementState !== 'idle') {
+        if (
+          this.stateName === 'idle' &&
+          (clip.key === 'idle' || clip.name === 'heavy_idle') &&
+          this.movementState !== 'idle'
+        ) {
           this.sg.goToState(this.movementState);
           return 0;
         }
@@ -2899,22 +3034,38 @@ export class WilsonStateGraph {
       this.releaseAction();
       this.sg.goToState('toolbroke', data.tool);
     });
-    // SGwilson.lua EventHandler("equip"): item_out for a hand item, item_hat otherwise, from an idle or channeling state.
-    // The heavy lifting, catch_equip and wereplayer branches belong to unported components.
+    // SGwilson.lua EventHandler("equip"): lifting a heavy body item, item_hat over a carried one, else item_out for a
+    // hand item and item_hat otherwise, from an idle or channeling state. The rider (heavylifting_mount_start),
+    // catch_equip and wereplayer branches belong to unported components.
     this.sg.listenForEvent('equip', data => {
       if (this.sg.handlesEvent('equip') || this.sg.hasStateTag('acting') || this.ghost) {
         return;
       }
-      if (this.sg.hasAnyStateTag('idle', 'channeling')) {
+      if (data?.eslot === 'BODY' && data.item?.hasTag('heavy')) {
+        this.sg.goToState('heavylifting_start');
+      } else if (IsHeavyLifting(this.entity)) {
+        if (this.sg.hasAnyStateTag('idle', 'moving')) {
+          this.sg.goToState('heavylifting_item_hat');
+        }
+      } else if (this.sg.hasAnyStateTag('idle', 'channeling')) {
         this.sg.goToState(data.eslot === 'HANDS' ? 'item_out' : 'item_hat');
       }
     });
-    // SGwilson.lua EventHandler("unequip") + GetUnequipState: item_hat off a non-hand slot, item_in otherwise.
+    // SGwilson.lua EventHandler("unequip") + GetUnequipState: putting a heavy body item down, item_hat over a carried
+    // one, else item_hat off a non-hand slot and item_in otherwise.
     this.sg.listenForEvent('unequip', data => {
       if (this.sg.handlesEvent('unequip') || this.sg.hasStateTag('acting') || this.ghost) {
         return;
       }
-      if (this.sg.hasAnyStateTag('idle', 'channeling')) {
+      if (data?.eslot === 'BODY' && data.item?.hasTag('heavy')) {
+        if (!this.sg.hasStateTag('busy')) {
+          this.sg.goToState('heavylifting_stop');
+        }
+      } else if (IsHeavyLifting(this.entity)) {
+        if (this.sg.hasAnyStateTag('idle', 'moving')) {
+          this.sg.goToState('heavylifting_item_hat');
+        }
+      } else if (this.sg.hasAnyStateTag('idle', 'channeling')) {
         this.sg.goToState(GetUnequipState(data));
       }
     });
@@ -3366,7 +3517,11 @@ export class WilsonStateGraph {
 
   canEmote(): boolean {
     // SGwilson.lua's emote event, for the supported unmounted player branch.
-    return !this.ghost && !this.sg.hasAnyStateTag('busy', 'nopredict', 'sleeping', 'floating');
+    return (
+      !this.ghost &&
+      !this.sg.hasAnyStateTag('busy', 'nopredict', 'sleeping', 'floating') &&
+      !IsHeavyLifting(this.entity)
+    );
   }
   /** Validate the request, prepare its clips, then enter the emote state. */
   requestEmote(names: readonly string[], loop: boolean): boolean {

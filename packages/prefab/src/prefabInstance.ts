@@ -1181,6 +1181,10 @@ export class PrefabInstance<
     }
     this.addTag('INLIMBO');
     this.minimap.SetEnabled(false);
+    // entity:RemoveFromScene takes the body out of the physics world.
+    if (this.physicsState?.json.value) {
+      this.physicsState.SetActive(false);
+    }
     this.syncAwake();
     // sg:Stop(): stategraph time stands still in limbo.
     this.sg?.pause?.();
@@ -1194,6 +1198,9 @@ export class PrefabInstance<
     }
     this.removeTag('INLIMBO');
     this.minimap.SetEnabled(true);
+    if (this.physicsState?.json.value) {
+      this.physicsState.SetActive(true);
+    }
     this.syncAwake();
     // sg:Start()
     this.sg?.resume?.();
