@@ -719,3 +719,137 @@ Both `clipsNotInBank` and `dynamicClips` are empty. The schema's stage clip fami
 stage values recorded by the scenarios. `clipPlays` is a static scan of the shared Lua file, so a line marked
 `ran: true` reports execution of the site, while the per-scenario operations identify the exact clip used there.
 The generated building catalog has the archive and idle clip for the future save registration.
+## Marble statues, Maxwell statue and knight sculpture
+
+Three profiles cover five prefabs. None of their files sets a stategraph or a brain, so they have no `declarations` or
+`replay`. The art comes from `import-rocks.py`:
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab statue_marble
+python3 packages/prefab/scripts/import-rocks.py --prefab statuemaxwell
+python3 packages/prefab/scripts/import-rocks.py --prefab sculptures
+```
+
+Until the TS port adds each prefab's instance class, the generated signatures type the instance as `PrefabInstance`
+and `SetStatueType`'s id as `1 | 2 | 3 | 4`. The port switches the profile's `instance` and regenerates.
+
+Shared recorder additions:
+
+- workable: `SetOnLoadFn`, whose callback a `work: ['SetOnLoadFn']` step runs; `WorkedBy` is recorded only, without
+  running the work callback.
+- lootdropper: `SetChanceLootTable` keeps `chanceloottable`, which callbacks read.
+- EntityScript: `SetPrefabName` sets `inst.prefab`, and `GetPhysicsRadius` reads the capsule radius that
+  `Physics:SetCapsule` recorded.
+- The `pointofinterest` component.
+- `FindWalkableOffset` is recorded as a global call that finds no offset. A recorder global passed as a callback
+  (`DoTaskInTime(2, ErodeAway)`) is recorded as an `engineCallback`.
+- A scenario's `creatureStubs`: a spawn stub of that name gets an `sg` that records `GoToState`, and a
+  `GetNearestPlayer` that finds no player.
+
+### `statue_marble`
+
+`prefabs/statue_marble.lua` registers `statue_marble` (`GenericFn`), `statue_marble_muse` (`SpecificFn(1)`) and
+`statue_marble_pawn` (`SpecificFn(4)`). One profile records all three, and each scenario's `prefab` names one of them:
+
+- the client constructor of each prefab;
+- `statue_marble` with seeds 53, 42, 50 and 44, whose `SetStatueType(inst, math.random(4))` draws typeid 1, 2, 3 and 4.
+  Each scenario records the swap build, `getstatus` (`TYPE<n>`), `LootSetFn`'s sketch and `OnSave`.
+- the muse and pawn master constructors, where `SpecificFn` overrides the draw;
+- `work`: `OnWorked` at work left 9, 6 and 3 (`full`, `med` and `low`), then the last strike, which spawns
+  `rock_break_fx`, unlocks the muse, drops the loot and removes the statue. The pawn and the urn (typeid 3) also record
+  their last strike: the pawn unlocks the pawn, and the urn unlocks nothing.
+- `load`: `OnLoad` with typeid 1 and 4 keeps the specific prefab names; typeid 3 and an empty table keep the generic
+  name. `OnWorkLoad` at work left 2 plays `low`.
+
+The config checks every draw against the `math.random(4)` preset and writes the preset. It also writes:
+
+- the swap build of each typeid;
+- the sketch of each typeid (`muse`, `muse`, none and `pawn`), and the specific prefab names;
+- the pose thresholds as fractions of `MARBLEPILLAR_MINE`;
+- the loot table.
+
+Every Lua region runs.
+
+### `statuemaxwell`
+
+`prefabs/statuemaxwell.lua` `fn`. Scenarios:
+
+- `charlie-none` (seed 40), `charlie-vines` (47), `charlie-worked` (49) and `charlie-worked-2` (51) run
+  `doCharlieTest` (`DoTaskInTime(0)`) on a full statue: no vines; vines only (`AddOverrideBuild
+  ("statue_maxwell_vine_build")`); vines and `WorkedBy(TheWorld, 2)`; and vines and `WorkedBy(TheWorld, 6)`.
+- `charlie-worn` runs the same draws as seed 49 on a statue that is no longer full, so nothing is worked.
+- `load`: `OnLoad({charlie_test = true, charlies_work = true})` restores the vines. `OnLoad` copies `charlie_test`
+  only when it is falsy, so the loaded test rolls again, and `OnLoad({})` writes nil.
+- `work`: `OnWork` plays `hit_<pose>` and pushes `idle_<pose>` at work left 8, 5 and 2 (`full`, `med` and `low`). The
+  last strike spawns `rock_break_fx`, unlocks `formal`, drops the loot and removes the statue.
+
+The config checks each `WorkedBy` amount against `math.random(1, MARBLEPILLAR_MINE - 2)` and writes:
+
+- the 0.5 chance, which is a source literal;
+- the work range;
+- the vine build;
+- the pose thresholds, the loot table and the rose-inspectable setting.
+
+`WorkedBy` is recorded but does not run `OnWork`. The TS port's real workable runs it. Every Lua region runs.
+
+### `sculpture_knightbody`
+
+`prefabs/sculptures.lua` `makesculpture("knight", KNIGHT_VOLUME, KNIGHT_SCALE, nil, 170)`. The constructor records a
+four-faced bank with `SetFinalOffset(1)`, the fixed minimap icon and, on the client, `pointofinterest` height 170.
+Scenarios:
+
+- `master`: covered, status `COVERED`.
+- `uncover-repair-mine`:
+  - `onworkfinished` drops the loot, `MakeBroken` plays `med` and adds the repairable (status `UNCOVERED`);
+  - `checkpiece` accepts `sculpture_knighthead` and rejects `sculpture_bishophead`;
+  - `MakeFixed` plays `jiggle`, pushes `fixed` without a loop, clears the loot table and swaps the icon and work
+    callback (status `FINISHED`);
+  - `onworked` at work left 5 sets the work left to 0;
+  - finishing again searches `FindWalkableOffset(pos, angle, radius + 0.1, 60, false, false, NoHoles)` and spawns
+    `sculpture_knighthead` at the `Vector3(2, 0, 0)` fallback.
+- `fullmoon-struggle`:
+  - a loaded finished sculpture under a full moon starts `DoStruggle` after `math.random()` (status `READY`);
+  - each jiggle is followed by another after the jiggle's length plus `math.random() + 0.6`;
+  - the moon setting cancels the struggle;
+  - working the sculpture while it struggles runs `Reanimate`: it unlocks `knight`, spawns
+    `chesspiece_knight_sketch`, plays `transform`, drops its collisions, adds `NOCLICK`, stops persisting, erodes after
+    2 seconds and spawns `knight` in `taunt`.
+- `roar`: `shadowchessroar` calls `inst:Reanimate(inst, true)`, whose second argument forces the shadow knight, and two
+  `gears`.
+- `newmoon` and `newmoon-asleep`: a new moon starts the struggle on an awake sculpture but not on an asleep one.
+- `load-broken` and `load-covered`: `onworkload` at work left 0 makes the sculpture broken; at 3 it keeps the
+  constructor's pose.
+
+`DoStruggle` reads the jiggle's length from `animationLength`: 12 frames at 30 fps. The schema writes the struggle
+timing, the reanimation, the piece search and the loot table.
+
+### Statue coverage
+
+| Lua location and branch | Status |
+| --- | --- |
+| `statue_marble.lua`, `statuemaxwell.lua` | Every region runs. |
+| `sculptures.lua:107–109` `NoHoles` | Not run. `FindWalkableOffset` is recorded without a terrain search; the port's walkable-offset search calls it with `Map:IsPointNearHole`. |
+| `sculptures.lua:119–120` the worker's talker says the `UNCOVERED` description | Not run. The work step's worker is not a player with a talker. |
+| `sculptures.lua:195–196` the creature targets the nearest player within 20 | Not run. The creature stub finds no player; the knight's combat is not ported. |
+| `sculptures.lua:201–221` `onloadpostpass` | Not applicable. Only `sculpture_knight` (with a second piece) places it. |
+| `sculptures.lua` rook and bishop sculptures | Not applicable. Their art is not mirrored. |
+
+```sh
+pnpm extract:lua --prefab statue_marble --scaffold OnWorked
+pnpm extract:lua --prefab statue_marble --scaffold SetStatueType
+pnpm extract:lua --prefab statue_marble --scaffold LootSetFn
+pnpm extract:lua --prefab statue_marble --scaffold OnLoad
+pnpm extract:lua --prefab statuemaxwell --scaffold doCharlieTest
+pnpm extract:lua --prefab statuemaxwell --scaffold OnWork
+pnpm extract:lua --prefab statuemaxwell --scaffold OnLoad
+pnpm extract:lua --prefab sculpture_knightbody --scaffold onworkfinished
+pnpm extract:lua --prefab sculpture_knightbody --scaffold MakeFixed
+pnpm extract:lua --prefab sculpture_knightbody --scaffold MakeBroken
+pnpm extract:lua --prefab sculpture_knightbody --scaffold CheckMorph
+pnpm extract:lua --prefab sculpture_knightbody --scaffold DoStruggle
+pnpm extract:lua --prefab sculpture_knightbody --scaffold Reanimate
+pnpm extract:lua --prefab sculpture_knightbody --scaffold fn
+pnpm extract:lua --prefab statue_marble --check
+pnpm extract:lua --prefab statuemaxwell --check
+pnpm extract:lua --prefab sculpture_knightbody --check
+```
