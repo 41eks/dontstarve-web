@@ -84,6 +84,97 @@ const sounds = {
     pitchOctaves: 0.1041666641831398,
     playMode: 'randomNoRepeat',
   },
+  'dontstarve/creatures/together/hutch/sleep': {
+    bank: 'together',
+    streams: [189, 190, 191, 192, 193],
+    loop: false,
+    volume: 0.1412537544965744,
+    pitchOctaves: 0.0625,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/together/hutch/hit': {
+    bank: 'together',
+    streams: [51, 54, 55, 56, 57, 58, 59, 60, 61, 52, 53],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: -0.0416666679084301,
+  },
+  'dontstarve/creatures/together/hutch/pant': {
+    bank: 'together',
+    streams: [
+      70, 81, 92, 94, 95, 96, 97, 98, 99, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 87, 88, 89, 90,
+      91, 93,
+    ],
+    loop: false,
+    volume: 0.10000000149011612,
+    pitchOctaves: 0.0625,
+  },
+  'dontstarve/creatures/together/hutch/death': {
+    bank: 'together',
+    streams: [48, 49, 50],
+    loop: false,
+    volume: 0.3548133969306946,
+  },
+  'dontstarve/creatures/together/hutch/open': {
+    bank: 'together',
+    streams: [65, 66, 67, 68, 69],
+    loop: false,
+    volume: 0.25118863582611084,
+  },
+  'dontstarve/creatures/together/hutch/close': {
+    bank: 'together',
+    streams: [38, 40, 41, 42, 43, 44, 45, 46, 47, 39],
+    loop: false,
+    volume: 0.25118863582611084,
+  },
+  'dontstarve/creatures/together/hutch/pop': {
+    bank: 'sfx',
+    streams: [10],
+    loop: false,
+    volume: 0.1412537544965744,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/together/hutch/lick': {
+    bank: 'together',
+    streams: [62, 63, 64],
+    loop: false,
+    volume: 0.19952623546123505,
+    pitchOctaves: 0.1041666641831398,
+  },
+  'dontstarve/creatures/together/hutch/land_hit': {
+    bank: 'together',
+    streams: [51, 54, 55, 56, 57, 58, 59, 60, 61, 52, 53],
+    loop: false,
+    volume: 0.1258925348520279,
+  },
+  'dontstarve/creatures/together/hutch/land': {
+    bank: 'together',
+    streams: [137, 138, 139, 140, 141, 142, 143, 144],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'dontstarve/creatures/together/hutch/one_man_band': {
+    bank: 'together',
+    streams: [147],
+    loop: true,
+    volume: 0.17782793939113617,
+    fadeOut: 1,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/together/hutch/light_on': {
+    bank: 'together',
+    streams: [146],
+    loop: false,
+    volume: 0.223872110247612,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/together/hutch/light_off': {
+    bank: 'together',
+    streams: [145],
+    loop: false,
+    volume: 0.223872110247612,
+    playMode: 'randomNoRepeat',
+  },
   'maxwell_rework/shadow_magic/storage_void_LP': {
     bank: 'maxwell_rework',
     streams: [50],
@@ -2966,16 +3057,22 @@ export async function PreloadSounds(...paths: SoundEventPath[]): Promise<void> {
   if (!audio) {
     return;
   }
+  const files = [...new Set(paths.flatMap(path => soundLayers(path).flatMap(soundFiles)))];
+  // Keep startup audio fetches below Chromium's concurrent loader limit while archives and minimap assets load.
+  let next = 0;
   await Promise.all(
-    paths
-      .flatMap(path => soundLayers(path).flatMap(soundFiles))
-      .map(filename =>
-        loadSound(filename, audio).catch((error: unknown) => {
+    Array.from({ length: Math.min(8, files.length) }, async () => {
+      while (audio === context && next < files.length) {
+        const filename = files[next++];
+        try {
+          await loadSound(filename, audio);
+        } catch (error) {
           if (audio === context) {
             console.warn(`Unable to prepare ${filename}`, error);
           }
-        }),
-      ),
+        }
+      }
+    }),
   );
 }
 

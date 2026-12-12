@@ -3,6 +3,7 @@ import { SpriteResources } from '@dontstarve-web/display';
 import { createSignal, getWatchWorldContent, type GetWatchWorldContent } from '@dontstarve-web/signals';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AcidInfusible } from '../src/acidinfusible';
+import { Combat } from '../src/combat';
 import { GameTimeScheduler } from '../src/gameTimeScheduler';
 import { ACIDSMOKE_FX_ID, spawnAcidSmokeFx } from '../../prefab/src/acidsmoke_fx';
 import { addComponent } from '../../prefab/src/components';
@@ -24,8 +25,10 @@ function setup(raining: boolean) {
   const host = createEmptyEntity('acid_host').instance;
   host.BindScheduler(scheduler);
   const infuse = vi.fn();
+  const combat = addComponent(host, 'combat', Combat, () => scheduler.now);
   const acid = addComponent(host, 'acidinfusible', AcidInfusible, scheduler, watch);
   acid.SetFXLevel(3);
+  acid.SetMultipliers({ DAMAGE: 1.5, DAMAGE_TAKEN: 0.75, SPEED: 1.15 });
   acid.SetOnInfuseFn(infuse);
   const spawned: PrefabInstance[] = [];
   acid.SetFXSpawner(() => {
@@ -34,17 +37,19 @@ function setup(raining: boolean) {
     return fx;
   });
   const smoke = () => spawned.at(-1);
-  return { scheduler, isacidraining, host, acid, infuse, smoke };
+  return { scheduler, isacidraining, host, acid, combat, infuse, smoke };
 }
 
 it('declares the acid smoke while the world acid rains and rain immunity does not cover the entity', () => {
-  const { scheduler, isacidraining, host, acid, infuse, smoke } = setup(true);
+  const { scheduler, isacidraining, host, acid, combat, infuse, smoke } = setup(true);
   try {
     // Already raining: the initialize task, not construction, infuses, after the prefab configured the component.
     expect(acid.infused.value).toBe(false);
     scheduler.advance(0);
     expect(acid.infused.value).toBe(true);
     expect(infuse).toHaveBeenCalledTimes(1);
+    expect(combat.externaldamagemultipliers.Get()).toBe(1.5);
+    expect(combat.externaldamagetakenmultipliers.Get()).toBe(0.75);
     const fx = smoke()!;
     expect(fx.prefab).toBe(ACIDSMOKE_FX_ID);
     expect(fx.hasTag('FX')).toBe(true);
@@ -59,6 +64,8 @@ it('declares the acid smoke while the world acid rains and rain immunity does no
     // Rain immunity uninfuses: the puff in progress finishes (54 frames at most, plus one) before the smoke goes.
     host.PushEvent('gainrainimmunity');
     expect(acid.infused.value).toBe(false);
+    expect(combat.externaldamagemultipliers.Get()).toBe(1);
+    expect(combat.externaldamagetakenmultipliers.Get()).toBe(1);
     expect(fx.isRemoved).toBe(false);
     scheduler.advance(55 / 30);
     expect(fx.isRemoved).toBe(true);

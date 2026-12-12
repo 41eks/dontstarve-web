@@ -183,6 +183,10 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         },
       };
     }
+    if (keys.includes('amorphous') && c.amorphous !== undefined) {
+      const saved = object(c.amorphous, `${path}.amorphous`, ['form']);
+      components.amorphous = { form: choice(saved.form, `${path}.amorphous.form`, ['FUGU', 'MUSIC'] as const) };
+    }
     if (keys.includes('ChesterState') && c.ChesterState !== undefined) {
       components.ChesterState = choice(c.ChesterState, `${path}.ChesterState`, ['NORMAL', 'SNOW', 'SHADOW'] as const);
     }

@@ -5,7 +5,7 @@ local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
 -- boatringdata:SetRadius by entity, which boatring:GetRadius reads back (boat.lua OnLoadPostPass).
 local ring_radius = {}
 local engine_callbacks, float_settings, item_skins = {}, {}, {}
-local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {}
+local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {} local source_component_loader local extra_listeners = {}
 local world_watchers = {}
 local component_callbacks, entity_fields = {}, {}
 local vector3, physics_radius_override, stackable_methods
@@ -38,7 +38,7 @@ local function capture(value)
     elseif kind == "table" then
         if proxies[value] then
             return proxies[value]
-        end
+        end; if scenario.replay and scenario.replay.mutableContainer and rawget(value, "replayId") ~= nil then return { kind = "entity", id = value.replayId } end
         local copy = {}
         for key, member in pairs(value) do
             copy[key] = capture(member)
@@ -143,7 +143,7 @@ local component_methods = {
     childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
         "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren" },
     timer = {},
-    sanityaura = {},
+    sanityaura = {}, damagereflect = { "SetDefaultDamage" },
     moonaltarlinktarget = { "TryEstablishLink" },
     prototyper = {},
     -- walls.lua.
@@ -317,7 +317,7 @@ local function create_entity()
     methods.ListenForEvent = function(_, name, callback, ...)
         record(entity, "inst", "call", "ListenForEvent", name, callback, ...)
         local listeners = event_callbacks[entity] or {}
-        listeners[name] = callback
+        listeners[name] = callback; if scenario.sourceComponents and select("#", ...) == 0 then local entry = extra_listeners[entity] or {} extra_listeners[entity] = entry entry[name] = entry[name] or {} table.insert(entry[name], callback) end
         event_callbacks[entity] = listeners
     end
     methods.DoPeriodicTask = function(_, period, callback, initialdelay, ...)
@@ -364,7 +364,7 @@ local function create_entity()
         return tags[tag] == true end; methods.HasAnyTag = function(_, ...) for _, tag in ipairs(type((...)) == "table" and (...) or { ... }) do if tags[tag] then return true end end return false
     end
     methods.AddComponent = function(self, name)
-        local names = assert(component_methods[name], "unsupported component: " .. name)
+        for _, module in ipairs(scenario.sourceComponents or {}) do if module == name then record(entity, "inst", "call", "AddComponent", name) local component = source_component_loader("components/" .. name)(self) components[name] = component return component end end; local names = assert(component_methods[name], "unsupported component: " .. name)
         record(entity, "inst", "call", "AddComponent", name)
         local target = "components." .. name
         local component_calls = name == "stackable" and stackable_methods(entity, target) or recorded_methods(entity, target, names); if name == "lootdropper" then component_calls.SetChanceLootTable = function(component, loot) record(entity, target, "call", "SetChanceLootTable", loot) proxy_values[component].chanceloottable = loot end end -- lootdropper.lua keeps the table name.
@@ -682,9 +682,9 @@ local function create_entity()
         return child
     end
 
-    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep" })
+    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep" }) engine_methods.AddFollower = function() record(entity, "entity", "call", "AddFollower") local follower = proxy(entity, "Follower", {}, recorded_methods(entity, "Follower", { "FollowSymbol" })) fields.Follower = follower return follower end
     local engine_objects = {
-        Transform = { "SetNoFaced", "SetTwoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation" },
+        Transform = { "SetNoFaced", "SetTwoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation", "SetFromProxy" },
         AnimState = {
             "SetBank", "SetBuild", "PlayAnimation", "PushAnimation", "SetLightOverride",
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
@@ -926,7 +926,7 @@ local api = {
     setPrefab = function(inst, name)
         entity_fields[inst].prefab = name
     end,
-    setPrefabResolver = function(resolve)
+    setSourceComponentLoader = function(load) source_component_loader = load end, setPrefabResolver = function(resolve)
         resolve_prefab = resolve
     end,
     -- The global SpawnPrefab: the child's constructor records first, then the spawn names it at the call site.
@@ -1005,7 +1005,7 @@ api.proxyValues = function(object) return proxy_values[object] end
 api.replayListeners = function(inst)
     local listeners = {}
     for name, fn in pairs(event_callbacks[api.entityId(inst)] or {}) do
-        listeners[name] = { [inst] = { fn } }
+        listeners[name] = { [inst] = extra_listeners[api.entityId(inst)] and extra_listeners[api.entityId(inst)][name] or { fn } }
     end
     return listeners
 end

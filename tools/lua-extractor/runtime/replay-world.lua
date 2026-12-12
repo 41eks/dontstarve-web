@@ -1,5 +1,5 @@
 -- Engine boundaries for open ground and fixture food. AI, graph, action and eater logic use the source modules.
-return function(env, recorder, inst, replay, read_action, emit, motion, replay_operations)
+local mutable_storage local function replay_world(env, recorder, inst, replay, read_action, emit, motion, replay_operations)
     env.require("simutil")
     env.STRINGS = env.STRINGS or { UI = { OPTIONS = {} } } -- componentutil.lua reads UI labels while declaring unrelated placement options.
     for _, module in ipairs(replay.requires or {}) do
@@ -127,7 +127,7 @@ return function(env, recorder, inst, replay, read_action, emit, motion, replay_o
                 end,
             }
         end
-        return target
+        if config.fueled then target.components.fueled = { StartConsuming = recorder.replaySink(inst, "target." .. config.id .. ".fueled", "StartConsuming"), StopConsuming = recorder.replaySink(inst, "target." .. config.id .. ".fueled", "StopConsuming") } end; if config.finiteuses then target.components.finiteuses = { Use = recorder.replaySink(inst, "target." .. config.id .. ".finiteuses", "Use") } target.components.weapon = { attackwear = config.finiteuses } end; return target
     end
     local function hold_target(id)
         local target = assert(targets[id], "Unknown replay target " .. id)
@@ -173,5 +173,49 @@ return function(env, recorder, inst, replay, read_action, emit, motion, replay_o
             end,
         })
     end
-    return make_target, hold_target, remove_target, function(id, x, y, z) local target, position = assert(targets[id], "Unknown replay target " .. id), env.Vector3(x, y, z) target.GetPosition = function() return position end target.Transform = { GetWorldPosition = function() return position:Get() end } emit("target", "move", id, { file = "replay-world.lua", line = debug.getinfo(1, "l").currentline }, { x, y, z }) end -- moveTarget: a target, such as a leader, stands at a new point.
+    return make_target, hold_target, remove_target, function(id, x, y, z) local target, position = assert(targets[id], "Unknown replay target " .. id), env.Vector3(x, y, z) target.GetPosition = function() return position end target.Transform = { GetWorldPosition = function() return position:Get() end } emit("target", "move", id, { file = "replay-world.lua", line = debug.getinfo(1, "l").currentline }, { x, y, z }) end, replay.mutableContainer and mutable_storage(inst, recorder, targets, replay.mutableContainer) -- moveTarget: a target, such as a leader, stands at a new point.
 end
+
+-- Model storage input and event ordering from components/container.lua.
+mutable_storage = function(inst, recorder, targets, count)
+    local slots, open = {}, false
+    recorder.extend(inst.components.container, { canbeopened = true }, {
+        IsOpen = function() return open end,
+        FindItem = function(_, test)
+            for slot = 1, count do
+                if slots[slot] and test(slots[slot]) then return slots[slot] end
+            end
+        end,
+        Open = function(self)
+            if self.canbeopened and not open then
+                open = true
+                inst:PushEvent("onopen")
+                if self.onopenfn then self.onopenfn(inst) end
+            end
+        end,
+        Close = function(self)
+            if open then
+                open = false
+                if self.onclosefn then self.onclosefn(inst) end
+                inst:PushEvent("onclose")
+            end
+        end,
+    })
+    return function(step)
+        local change = step.container
+        if not change then return false end
+        local container = inst.components.container
+        if change.open ~= nil then
+            if change.open then container:Open() else container:Close() end
+        else
+            local old = slots[change.slot]
+            local item = change.item and assert(targets[change.item], change.item)
+            slots[change.slot] = item
+            if old then inst:PushEvent("itemlose", { slot = change.slot, item = old }) end
+            if item then inst:PushEvent("itemget", { slot = change.slot, item = item }) end
+        end
+        return true
+    end
+end
+
+return replay_world

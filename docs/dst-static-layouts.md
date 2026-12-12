@@ -209,3 +209,5 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 
 `chester.lua:565–581` 的 `ChesterState` 保留为 `NORMAL`、`SNOW` 或 `SHADOW`。转换器还校验 `health`、`knownlocations`、皮肤及一基的 `container.items`。普通和雪地形态有 9 格，旧版暗影存档有 12 格。新版暗影形态通过 `container_proxy` 使用本分片的 `shadow_container`。读档的 post pass 在两个实体恢复后附接共享容器，将旧档物品按原格位迁入，装不下的物品掉在 Chester 脚下。最新 Master 源与导入分别为 Chester 1／1、暗影储物空间 1／1。Caves 分别为 0／0、1／1。
+
+`hutch.lua:454–463` 通过 `components/amorphous.lua:27–46` 保存非默认形态为 `amorphous.form`，接受 `FUGU` 或 `MUSIC`。普通形态省略该字段。转换器按原版九格验证一基 `container.items`，同时严格校验 `health`、`knownlocations` 和皮肤。读档后重查槽内电池并恢复光效及燃料消耗。最新 Master 源和导入均为 0，Caves 源和导入均为 1。

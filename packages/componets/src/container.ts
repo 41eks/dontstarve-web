@@ -1,6 +1,8 @@
 import {
   batch,
   createEffect,
+  createRenderEffect,
+  untrack,
   createSignal,
   readonlySignal,
   watchSignal,
@@ -239,6 +241,39 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
       const item = slot.getEntity();
       return item ? [item] : [];
     });
+  }
+
+  FindItem(fn: (item: TItem) => boolean): TItem | undefined {
+    for (const slot of this.slots) {
+      const item = slot.getEntity();
+      if (item && fn(item)) {
+        return item;
+      }
+    }
+    return undefined;
+  }
+
+  /** StorageSlot changes are GiveItem/RemoveItem's itemget and itemlose in the scene inventory. */
+  ListenForItemEvents(): () => void {
+    const stops = this.slots.map((slot, index) => {
+      let previous = slot.getEntity();
+      return createRenderEffect(() => {
+        const next = slot.entity.get();
+        if (previous !== next) {
+          const old = previous;
+          previous = next;
+          untrack(() => {
+            if (old) {
+              this.inst.PushEvent('itemlose', { slot: index + 1, item: old });
+            }
+            if (next) {
+              this.inst.PushEvent('itemget', { slot: index + 1, item: next });
+            }
+          });
+        }
+      });
+    });
+    return () => stops.forEach(stop => stop());
   }
 
   ForEachItem(fn: (item: TItem) => void): void {

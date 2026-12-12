@@ -661,6 +661,7 @@
     "spiderden",
     "dropperweb",
     "chester",
+    "hutch",
     "shadow_container",
     "beefalo",
     "beefaloherd",
@@ -1472,6 +1473,10 @@
     "chester": {
       "source": 0,
       "imported": 0
+    },
+    "hutch": {
+      "source": 1,
+      "imported": 1
     },
     "shadow_container": {
       "source": 1,
@@ -88881,6 +88886,18 @@
         -430.63
       ],
       "sourceNode": "TheLabyrinth:BG_90:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_hutch_id_118290",
+      "prefab": "hutch",
+      "sourceIndex": 1,
+      "sourceId": 118290,
+      "sourcePosition": [
+        261.783,
+        0,
+        111.259
+      ],
+      "sourceNode": "CaveExitTask6:0:CaveExitRoom"
     },
     {
       "id": "dst_04E26ADB66396E8D_shadow_container_id_107669",

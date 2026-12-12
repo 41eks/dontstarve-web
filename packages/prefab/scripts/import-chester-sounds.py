@@ -12,7 +12,10 @@ DESTINATION = SCRIPT.parents[3] / 'public/dst/data/sound'
 EVENTS = {
     'dontstarve': (
         *(f'creatures/chester/{name}' for name in ('hurt', 'pant', 'death', 'open', 'close', 'pop', 'boing', 'lick', 'raise')),
-        'creatures/together/hutch/bounce', 'creatures/together/hutch/clap',
+        *(f'creatures/together/hutch/{name}' for name in (
+            'bounce', 'clap', 'sleep', 'hit', 'pant', 'death', 'open', 'close', 'pop', 'lick',
+            'land_hit', 'land', 'one_man_band', 'light_on', 'light_off',
+        )),
     ),
     'maxwell_rework': ('shadow_magic/storage_void_LP',),
 }
@@ -31,7 +34,7 @@ def mappings(source):
             yield f'{project}/{path}', dict(
                 bank=bank,
                 streams=[waveform['stream'] for waveform in definition['waveforms']],
-                loop=path.endswith('_LP'),
+                loop=path.endswith('_LP') or path == 'creatures/together/hutch/one_man_band',
                 volume=event['volume'],
                 pitchOctaves=event['pitchOctaves'],
                 playMode=definition['playMode'],
