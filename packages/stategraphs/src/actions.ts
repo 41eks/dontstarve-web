@@ -32,6 +32,8 @@ export const ACTIONS = {
   EAT: { priority: 0, strings: { GENERIC: '吃', DRINK: '饮用', PROCESS: '处理' } },
   PICK: { priority: 0, strings: { GENERIC: '采集' } },
   HARVEST: { priority: 0, strings: { GENERIC: '采收' } },
+  // stroverridefn's SPICE for a spicer target is not ported: no spicer is.
+  COOK: { priority: 1, strings: { GENERIC: '烹饪' } },
   TURNON: { priority: 2, strings: { GENERIC: '打开' } },
   TURNOFF: { priority: 2, strings: { GENERIC: '关闭' } },
   ACTIVATE: { priority: 2, strings: { GENERIC: '激活', EQUIPMENTSWAP: '互换衣服' } },

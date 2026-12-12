@@ -36,7 +36,7 @@ function food(calls: string[], state: { burning?: boolean; thrown?: boolean; coo
       burnable: { IsBurning: () => state.burning === true },
       projectile: { IsThrown: () => state.thrown === true },
     },
-    Remove: () => calls.push('remove meat'),
+    remove: () => calls.push('remove meat'),
   };
   return item;
 }

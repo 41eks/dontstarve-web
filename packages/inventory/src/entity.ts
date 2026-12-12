@@ -261,6 +261,8 @@ export interface ItemComponents {
   farmplantable?: import('../../componets/src/farmplantable').FarmPlantable;
   eater?: import('../../componets/src/eater').Eater;
   edible?: import('../../componets/src/edible').Edible;
+  /** cookable.lua: a raw food's product when it is cooked on a fire (ACTIONS.COOK). */
+  cookable?: import('../../componets/src/cookable').Cookable<ItemEntity>;
   health?: import('../../componets/src/health').Health;
   combat?: import('../../componets/src/combat').Combat;
   bait?: import('../../componets/src/bait').Bait;

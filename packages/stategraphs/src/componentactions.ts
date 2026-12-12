@@ -22,6 +22,13 @@ export interface ComponentActionEntity extends WorkInst {
     container?: import('../../prefab/src/containers').BuildingContainer;
     container_proxy?: import('./rummage').RummageContainer;
     stewer?: import('../../componets/src/stewer').Stewer;
+    /** cooker.lua: a fire or furnace an item's cookable cooks on (ACTIONS.COOK). */
+    cooker?: import('../../componets/src/cooker').Cooker<
+      import('../../componets/src/cooker').CookerInst,
+      import('../../componets/src/cooker').CookerChef | undefined,
+      unknown,
+      ItemEntity
+    >;
     worldmigrator?: import('../../componets/src/worldmigrator').WorldMigrator;
     teleporter?: import('../../componets/src/teleporter').Teleporter;
     sleepingbag?: import('../../componets/src/sleepingbag').SleepingBag;
@@ -180,6 +187,7 @@ export type UseItemAction =
   | 'FEED'
   | 'ADDFUEL'
   | 'ADDWETFUEL'
+  | 'COOK'
   | 'PLANTSOIL'
   | 'FERTILIZE'
   | 'BATHBOMB'
@@ -381,6 +389,16 @@ export const COMPONENT_ACTIONS: {
       const fuel = inst.components.fuel;
       if (fuel && target.hasTag(`${fuel.fueltype}_fueled`) && target.components.fueled?.CanAcceptFuelItem(inst)) {
         actions.push(inst.GetIsWet?.() ? 'ADDWETFUEL' : 'ADDFUEL');
+      }
+    },
+    cookable: (_inst, doer, target, actions) => {
+      // The riding branch is not ported: riding is not.
+      if (
+        target.hasTag('cooker') &&
+        !target.hasTag('fueldepleted') &&
+        (!target.hasTag('dangerouscooker') || doer.hasTag('expertchef'))
+      ) {
+        actions.push('COOK');
       }
     },
     farmplantable: (_inst, _doer, target, actions) => {

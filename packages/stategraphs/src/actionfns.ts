@@ -12,6 +12,7 @@ import {
 import { preparePickReceiver } from './pick.ts';
 import { canPickUp, performPickupAction, type PickupDoer } from './pickup.ts';
 import { performRummageAction } from './rummage.ts';
+import { performCookAction } from './cook.ts';
 import type { StewerHarvester } from '../../componets/src/stewer';
 import { ItemEntity } from '../../inventory/src/entity';
 import { PrefabInstance } from '../../prefab/src/prefabInstance';
@@ -254,6 +255,7 @@ export const ACTION_FNS = {
     },
   },
   ADDFUEL: { fn: addFuel },
+  COOK: { fn: cook },
   ADDWETFUEL: { fn: addFuel },
   DROP: {
     fn: act => {
@@ -633,6 +635,53 @@ function pourWater(act: PlayerAction): boolean {
     wateryprotection.SpreadProtectionAtPoint(actionPoint(act));
   }
   return true;
+}
+
+/**
+ * actions.lua COOK. On a cooker one ingredient leaves the doer's inventory for the cooker's position; a refused or
+ * uncooked ingredient comes back, and the product is given from that position. On a stewer it starts the pot, as the
+ * cook pot panel's button does. The branch for a cookable target cooked with a held cooker (such as the lighter) is not
+ * ported: no held cooker is.
+ */
+function cook(act: PlayerAction): boolean {
+  const target = act.target;
+  const cooker = target?.components.cooker;
+  if (!cooker) {
+    return target?.components.stewer ? performCookAction(target, playerDoer(act)) : false;
+  }
+  const source = act.invobject;
+  if (!source) {
+    return false;
+  }
+  const doer = playerDoer(act);
+  const cook_pos = target.getPosition();
+  const inventory = doer.components.inventory;
+  const ingredient = inventory.RemoveItem(source);
+  if (!ingredient) {
+    return false;
+  }
+  // V2C: position usually matters for listeners of the "killed" event.
+  ingredient.setPosition(cook_pos.x, cook_pos.y, cook_pos.z);
+
+  if (!cooker.CanCook(ingredient, doer)) {
+    inventory.GiveItem(ingredient, cook_pos);
+    return false;
+  }
+  if (ingredient.components.health) {
+    // NOTES(JBK): cooking something alive.
+    doer.PushEvent('murdered', { victim: ingredient, stackmult: 1 });
+    if (ingredient.components.combat) {
+      doer.PushEvent('killed', { victim: ingredient });
+    }
+  }
+  const product = cooker.CookItem(ingredient, doer);
+  if (product instanceof ItemEntity) {
+    inventory.GiveItem(product, cook_pos);
+    return true;
+  } else if (!ingredient.isRemoved) {
+    inventory.GiveItem(ingredient, cook_pos);
+  }
+  return false;
 }
 
 /** actions.lua ADDFUEL: detach one live item; return rejected fuel to the active stack or inventory. */

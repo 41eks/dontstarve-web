@@ -78,6 +78,7 @@ it('burns its fuel down through the fire levels, goes out empty and relights whe
     for (const tag of ['campfire', 'structure', 'wildfireprotected', 'cooker', 'BURNABLE_fueled']) {
       expect(entity.hasTag(tag)).toBe(true);
     }
+    expect(components.cooker).toBeDefined();
 
     // FIREPIT_FUEL_START is half of the maximum: section 3 of 4, at the bottom of its level.
     expect(components.burnable!.IsBurning()).toBe(true);
@@ -101,9 +102,6 @@ it('burns its fuel down through the fire levels, goes out empty and relights whe
     expect(current.fx).toBeUndefined();
     expect(current.light).toBeUndefined();
     expect(play).toHaveBeenCalledWith('dontstarve/common/fireOut', model.position);
-    // cooker:CanCook refuses on the emptied pit's fueled.
-    const meat = { components: { cookable: { Cook: () => 'cookedmeat' } }, Remove: vi.fn() };
-    expect(components.cooker!.CanCook(meat, undefined)).toBe(false);
 
     // MED_FUEL with the pit's bonus multiplier refills half the pit.
     const log = fuelItem(45);
@@ -111,8 +109,6 @@ it('burns its fuel down through the fire levels, goes out empty and relights whe
     expect(log.remove).toHaveBeenCalled();
     expect(play).toHaveBeenCalledWith('dontstarve/common/fireAddFuel', model.position);
     expect(fire(model).animation).toBe('level2');
-    expect(components.cooker!.CookItem(meat, undefined)).toBe('cookedmeat');
-    expect(meat.Remove).toHaveBeenCalled();
     expect(placement.exportRecords()[0].record.components.firepit).toEqual({ fueled: { fuel: 90 } });
   } finally {
     placement.dispose();

@@ -357,7 +357,7 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   inst.SetBrain(rabbit => new RabbitBrain(rabbit, WORLD_SCALE));
   // The eater, inventoryitem and perishable belong to configureRabbitEntity, which the item metadata applies.
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_inst, observer) => CalcSanityAura(inst, observer);
-  // The product is SpawnPrefab'd in the rabbit's world; the cooker that places or gives it is not ported.
+  // The product is SpawnPrefab'd in the rabbit's world; ACTIONS.COOK gives it to the cook.
   const cookable = addComponent(
     inst,
     'cookable',

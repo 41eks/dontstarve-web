@@ -23,7 +23,8 @@ export interface CookerItem<Cooker = unknown, Chef = unknown, Product = unknown>
     readonly burnable?: { IsBurning(): boolean };
     readonly projectile?: { IsThrown(): boolean };
   };
-  Remove(): void;
+  /** EntityScript:Remove. */
+  remove(): unknown;
 }
 
 /** The chef: an expert chef may cook on a dangerous cooker. */
@@ -87,7 +88,7 @@ export class Cooker<
 
     this.oncookfn?.(this.inst, newitem, chef);
 
-    item.Remove();
+    item.remove();
     return newitem;
   }
 }

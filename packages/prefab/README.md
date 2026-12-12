@@ -221,7 +221,7 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 `campfire` 循环声与 `fireBurstSmall/Large`、`fireOut`；光源挂在火坑上。各皮肤的 `SetFXOffset`
 与换肤后的 `restart_firepit` 已接入。保存 `firepit.fueled.fuel`（满燃料时按 Lua 省略）与
 `queued_charcoal`；燃烧中的火坑不按结构燃烧存为 `burnt`。下雨时燃料消耗倍率为 `1 + FIREPIT_RAIN_RATE × 降水率`。可燃物品的 `fuel` 组件、
-`heater` 供热、烹饪、作祟和火鸟皮肤加燃料特效尚未移植。
+`heater` 供热、作祟和火鸟皮肤加燃料特效尚未移植。火坑挂有 `cooker`，可在上面烹饪生食（见下文 COOK）。
 
 `HAT_CRAFTING_DEFINITIONS` 保留 52 条原始配方及科技、角色、技能、制作站
 元数据。`HAT_RECIPES` 提供现有 InventoryStore 可以执行的 51 条背包配方；
@@ -246,6 +246,7 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 通用资源加载、动画选择、符号覆盖、模型创建和逐帧绘制由
 `@dontstarve-web/animation/archiveSprite` 提供；prefab 层负责物品定义、皮肤校验、实体物品信息和库存事件。
 目录包含 221 种材料、工具、提灯、荧光果、唤星者魔杖、唤月者魔杖、清洁扫把、肉类、蔬菜、墙体物品和普通烹饪食物，以及 94 个皮肤 ID。
+生食按源 prefab 挂 `cookable`（`food.ts` 的 `COOKABLE_PRODUCTS`：`veggies.lua` 的蔬果与蔬果种子、`seeds.lua`、`mushrooms.lua` 的三种蘑菇、`rock_avocado_fruit.lua`、`meats.lua` 的生肉），鸟和兔子也有。把它对挂有 `cooker` 的火堆（营火、火坑、龙鳞火炉、熔岩池、热的矮星）使用即为 COOK：`SGwilson` 进入 `dolongaction`，1 秒后从物品栏取出一个，在火堆位置烹饪并把成品放回物品栏；被拒绝时原物归还。持有的 cooker（如打火机）烹饪目标物品的分支和 `SPICE` 字样尚未移植。
 初始背包里的物品均已接入地面动画；未进入目录的其他物品由 `iconItemPrefab` 画物品栏图标。
 资源由 `python3 packages/prefab/scripts/import-ground-items.py` 镜像，`--check`
 校验目录及源文件字节，`--source` 可指定 DST data 根路径。
@@ -379,7 +380,7 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("wood_chair")` 在玩家前方生成木椅（`furniture_chairs.lua` 的 `AddChair`），无额外参数，不支持 `c_give`。椅子用 `anim/wood_chair.zip` 的 bank `wood_chair` 和 `anim/wood_chair_chair.zip` 的 build，按 Lua 不循环 `idle`、`SetFinalOffset(-1)`、隐藏 `back_over` 图层，四向朝向；同时生成不入档的 FX 子实体 `wood_chair_back`（同一 bank／build，`SetFinalOffset(3)`，隐藏 `parts` 图层）。标签 `blocker`、`structure`、`faced_chair`、`rotatableobject`、`inspectable`、`cansit`、`canlight`、`HAMMER_workable`，半径 0.25 的障碍碰撞。锤子一击播放 `wood` 坍塌效果、按配方掉落后移除；受击时椅子与靠背播 `hit` 后回到 `idle`；建造（`onbuilt`）播 `place` 后回到 `idle`；可燃，烧毁后椅子循环 `burnt`、靠背播一次 `burnt` 并移除 `sittable`。皮肤 `wood_chair_cawnival`、`_fantasy`、`_hallowed`、`_handmade`、`_rose`、`_western`：椅子整体换 build，靠背只换 `chair01_parts` 符号。`c_save()` 保存 ID、位置、`building.burnt`、`savedrotation.rotation` 和皮肤；默认 `Cluster_1/Master.json` 含 1 把（朝向 -75°）。未接入：坐下（SIT 动作与坐者状态图，`sittable` 没有占用者）、建造音效 `repair_stonefurniture`、`CHEVO_makechair` 世界事件、放置器的四向朝向与固定镜头偏移、建造时按放置朝向写入旋转。
 
-`c_spawn("rabbit")` 在玩家前方生成兔子，`c_give("rabbit", count)` 向物品栏放入兔子（每只占一格），均无其他参数。兔子由 `rabbit.ts` 按 `generated/rabbit.schema.ts` 组装：`ds_rabbit_basic.zip` 的 bank `rabbit`，build 秋春夏为 `rabbit_build`，冬季醒着时立即、季节切换时延迟 0～0.5 秒换成 `rabbit_winter_build`（同时换物品图标与叫声），四向，`SGrabbit`（`idle`／`look`／`hop`／`run`／`eat`／`hit`／`stunned`／`trapped`／`death`、睡眠与冰冻状态）驱动动画，`rabbitbrain` 远离带 `scarytoprey` 的实体、吃附近可通行地面的 VEGGIE 诱饵（`bait`）并在 `home` 周围游荡。进食先缓冲 `EAT`，由 `SGrabbit` 的 `eat` 超时回调结算，保留预备、循环和收尾 clip。受击推 `gohome` 给 30 码内最多 5 只兔子；死亡掉 `smallmeat` 并在 2 秒后消散；被丢下进入 `stunned`，这期间可拾取。持有时按 2400 秒饿死并换成掉落物。`c_save()` 保存 ID、位置或槽位、`health`、`perishable` 与 `knownlocations`。默认 `Cluster_1` 的地表含 128 只、洞穴含 13 只。兔子带 `cookable`：烹饪者理智处于 insanity 模式且不高于 `BEARDLING_SANITY`（带 `dappereffects` 时为 `DAPPER_BEARDLING_SANITY`）时，产物为 `cookedmonstermeat` 并播放胡须兔受击声，否则为 `cookedsmallmeat`；`health.murdersound` 与 `incineratesound` 按同一条件在胡须兔与兔子自己的叫声之间选择，焚化炉焚烧兔子时播放。火堆等已挂 `cooker` 组件，但在火上烹饪的 COOK 动作分支和 MURDER 动作尚未接入，所以游戏内暂时无法烹饪或谋杀兔子，只有焚化炉会用到这些叫声。未接入：兔人（`shadow_trap`、疯狂视角的 `beard_monster` 外观与图标、对应掉落和理智光环）、`drownable`、`rabbitcorpse`、触电与坠落状态、`sleeper.watchlight`、`DynamicShadow`、`rabbithole`（因此没有 `homeseeker`，`gohome` 无效）。
+`c_spawn("rabbit")` 在玩家前方生成兔子，`c_give("rabbit", count)` 向物品栏放入兔子（每只占一格），均无其他参数。兔子由 `rabbit.ts` 按 `generated/rabbit.schema.ts` 组装：`ds_rabbit_basic.zip` 的 bank `rabbit`，build 秋春夏为 `rabbit_build`，冬季醒着时立即、季节切换时延迟 0～0.5 秒换成 `rabbit_winter_build`（同时换物品图标与叫声），四向，`SGrabbit`（`idle`／`look`／`hop`／`run`／`eat`／`hit`／`stunned`／`trapped`／`death`、睡眠与冰冻状态）驱动动画，`rabbitbrain` 远离带 `scarytoprey` 的实体、吃附近可通行地面的 VEGGIE 诱饵（`bait`）并在 `home` 周围游荡。进食先缓冲 `EAT`，由 `SGrabbit` 的 `eat` 超时回调结算，保留预备、循环和收尾 clip。受击推 `gohome` 给 30 码内最多 5 只兔子；死亡掉 `smallmeat` 并在 2 秒后消散；被丢下进入 `stunned`，这期间可拾取。持有时按 2400 秒饿死并换成掉落物。`c_save()` 保存 ID、位置或槽位、`health`、`perishable` 与 `knownlocations`。默认 `Cluster_1` 的地表含 128 只、洞穴含 13 只。兔子带 `cookable`：烹饪者理智处于 insanity 模式且不高于 `BEARDLING_SANITY`（带 `dappereffects` 时为 `DAPPER_BEARDLING_SANITY`）时，产物为 `cookedmonstermeat` 并播放胡须兔受击声，否则为 `cookedsmallmeat`；`health.murdersound` 与 `incineratesound` 按同一条件在胡须兔与兔子自己的叫声之间选择，焚化炉焚烧兔子时播放。兔子可以拿到火上烹饪（COOK，烹饪活物时向玩家推送 `murdered`），MURDER 动作尚未接入，所以游戏内暂时无法谋杀兔子。未接入：兔人（`shadow_trap`、疯狂视角的 `beard_monster` 外观与图标、对应掉落和理智光环）、`drownable`、`rabbitcorpse`、触电与坠落状态、`sleeper.watchlight`、`DynamicShadow`、`rabbithole`（因此没有 `homeseeker`，`gohome` 无效）。
 
 `c_spawn("canary")` 在玩家前方生成金丝雀，`c_give("canary", count)` 向物品栏放入金丝雀（每只占一格），均无其他参数。金丝雀由 `birds.ts` 的 `BirdInstance` 按 `generated/canary.schema.ts` 组装：`crow.zip` 的 bank `crow`、build `canary_build`，两向（`SetTwoFaced`：按旋转与镜头朝向取左右，左侧镜像），`SGbird`（`glide`／`idle`／`switch`／`peck`／`hop`／`caw`／`flyaway`／`hit`／`fall`／`stunned`／`trapped`／`distress`／`death`、睡眠与冰冻状态）驱动动画。生成或读档后从 `glide` 开始，在地面高度第一帧就播 `land` 落地并接循环 `idle`；`idle` 超时按随机数换向、啄食、跳动、鸣叫或飞走。`birdbrain` 每 0.25 秒检查：夜晚、受火伤害（未在燃烧）、5 码内有 `player`／`monster`／`scarytoprey`，或收到 `threatnear`／`gohome`／作祟恐慌时推 `flyaway`；`flyaway` 起飞后 2 秒移除。受击播 `hit` 后飞走，并推 `gohome` 给 30 码内最多 6 只其他鸟；死亡按随机掉落（`feather_canary` 权重 0.1、`smallmeat` 权重 1，抽一次），2 秒后消散。拾取时回到 `idle`，被丢下进入 `stunned`（6±2 秒，可拾取）后飞走。持有或在鸟笼里时按 2400 秒饿死。`c_save()` 保存 ID、位置或槽位、`health` 与 `perishable`；默认 `Cluster_1` 的地表与洞穴都没有金丝雀。未接入：`birdspawner`（自然生成、从高空 `delay_glide` 落下）、`periodicspawner` 的掉种子（`SpawnPrefabChooser` 需要玩家年龄与幸运值，起飞时只掷骰不生成）、`halloweenmoonmutable` 与月亮变异、洞穴 `toadstoolspawner` 的毒气（`gaslevel`、`birdpoisoned`）、`sleeper.watchlight`、`DynamicShadow`、陷阱的 `settrapsymbols`、触电与尸体状态。`crow`、`robin`、`robin_winter` 仍只有物品形态。
 
@@ -413,7 +414,7 @@ prefab、装备回调和动作状态图只调用 `PlaySound()`；它们不预加
 每次挥击只触发一次；命中前取消动作不会播放声音。这里只提供动作声音及受击反馈。
 
 当前实现手持、施法动作、临时施法照明和矮星局部照明；尚未接入魔杖耐久、
-理智消耗、矮星加热／烹饪／引燃、独立施法特效和 Bloom 后处理。
+理智消耗、矮星加热／引燃、独立施法特效和 Bloom 后处理。热的矮星挂有 `cooker`，可在上面烹饪生食。
 
 清洁扫把的 `ReskinActionController` 由 `@dontstarve-web/stategraphs/reskin_tool` 导出，
 `ReskinEffects` 和装备资源由 `@dontstarve-web/prefab/reskin_tool` 导出。玩家手持时右键有已导入皮肤的建筑或地面物品，

@@ -324,7 +324,7 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   item.canbepickedup = CONFIG.inventoryitem.canbepickedup;
   item.canbepickedupalive = CONFIG.inventoryitem.canbepickedupalive;
   item.SetSinks(CONFIG.inventoryitem.sinks);
-  // The product is SpawnPrefab'd in the bird's world; the cooker that places or gives it is not ported.
+  // The product is SpawnPrefab'd in the bird's world; ACTIONS.COOK gives it to the cook.
   addComponent(inst, 'cookable', Cookable<BirdInstance>, prefab =>
     spawnWorldItem(inst, { itemId: prefab, count: 1 }),
   ).product = CONFIG.cookProduct;

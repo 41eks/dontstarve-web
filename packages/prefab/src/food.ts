@@ -1,13 +1,15 @@
 import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Edible } from '../../componets/src/edible';
+import { Cookable } from '../../componets/src/cookable';
+import { spawnWorldItem } from './worldContext';
 import { PERISH_FAST, PERISH_MED, PERISH_SUPERFAST } from '../../componets/src/perishable';
 import { foods, type PreparedFoodId } from '../../componets/src/preparedfoods';
 import { SEEDS_HUNGER, configureSeedEntity } from './seeds';
 import { MOONBUTTERFLY_PERISH_TIME } from './moonbutterflyTuning';
 import { BUTTERFLY_PERISH_TIME } from './butterfly';
 import { BIRD_IDS, BIRD_PERISH_TIME } from './birds';
-import { configureVeggieEntity, VEGGIE_FOOD_EFFECTS, VEGGIE_PERISH_TIMES } from './veggies';
+import { configureVeggieEntity, VEGGIES, VEGGIE_FOOD_EFFECTS, VEGGIE_PERISH_TIMES, VEGGIE_SEED_IDS } from './veggies';
 
 export const BANANAJUICE_ID = 'bananajuice';
 export const MUSHROOM_ITEM_IDS = [
@@ -117,10 +119,44 @@ export const PERISHABLE_FOODS: Readonly<
   ),
 };
 
+/** cookable.product of each raw food item whose source prefab adds the cookable component. */
+export const COOKABLE_PRODUCTS: Readonly<Record<string, string>> = {
+  // veggies.lua fn: name.."_cooked"; fn_seeds: seeds_cooked.
+  ...Object.fromEntries(Object.keys(VEGGIES).map(name => [name, `${name}_cooked`])),
+  ...Object.fromEntries(VEGGIE_SEED_IDS.map(id => [id, 'seeds_cooked'])),
+  // seeds.lua raw: common("idle", true, true).
+  seeds: 'seeds_cooked',
+  // mushrooms.lua capfn: pickloot.."_cooked".
+  red_cap: 'red_cap_cooked',
+  green_cap: 'green_cap_cooked',
+  blue_cap: 'blue_cap_cooked',
+  rock_avocado_fruit_ripe: 'rock_avocado_fruit_ripe_cooked',
+  // meats.lua: the cookable argument of each raw common(...).
+  meat: 'cookedmeat',
+  monstermeat: 'cookedmonstermeat',
+  smallmeat: 'cookedsmallmeat',
+  drumstick: 'drumstick_cooked',
+  fishmeat_small: 'fishmeat_small_cooked',
+  fishmeat: 'fishmeat_cooked',
+  batwing: 'batwing_cooked',
+  plantmeat: 'plantmeat_cooked',
+  humanmeat: 'humanmeat_cooked',
+  barnacle: 'barnacle_cooked',
+  batnose: 'batnose_cooked',
+  mitegland: 'mitegland_cooked',
+};
+
 /** The supported prefab branches install edible on the food inst, as in Lua. */
 export function configureFoodEntity(entity: ItemEntity): void {
   configureVeggieEntity(entity);
   configureSeedEntity(entity);
+  const product = COOKABLE_PRODUCTS[entity.prefab];
+  if (product !== undefined && !entity.components.cookable) {
+    // The product is SpawnPrefab'd in the item's world; ACTIONS.COOK gives it to the cook.
+    addComponent(entity, 'cookable', Cookable<ItemEntity>, prefab =>
+      spawnWorldItem(entity, { itemId: prefab, count: 1 }),
+    ).product = product;
+  }
   const recipe = Object.hasOwn(foods, entity.prefab) ? foods[entity.prefab as PreparedFoodId] : undefined;
   if (recipe) {
     entity.addTag('preparedfood');
