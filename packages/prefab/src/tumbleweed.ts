@@ -210,11 +210,18 @@ export class TumbleweedInstance extends PrefabInstance {
     this.sprite.setFacingRotation(degrees, 4);
   }
 
+  /** Physics:SetMotorVel's speed, which Physics:GetMotorSpeed returns. */
+  private motorSpeed = 0;
   /** Physics:SetMotorVel: the wind drives the body forward along the heading. */
   setMotorSpeed(speed: number): void {
+    this.motorSpeed = speed;
     const radians = this.rotation * DEGREES;
     this.body.velocity.x = Math.cos(radians) * speed;
     this.body.velocity.z = -Math.sin(radians) * speed;
+  }
+  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
+  getMotorSpeed(): number {
+    return this.motorSpeed;
   }
 
   private DoDirectionChange(change: WorldWindChange): void {

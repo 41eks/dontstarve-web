@@ -195,6 +195,10 @@ export class BirdInstance extends ItemEntity implements BirdBrainInst, BirdState
   setMotorSpeed(speed: number): void {
     this.motor.set(speed / WORLD_SCALE, 0, 0);
   }
+  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
+  getMotorSpeed(): number {
+    return this.motor.x * WORLD_SCALE;
+  }
   // conventions-allow instance-method: the engine's Physics:Teleport(x, 0, z), which SGbird calls on landing.
   land(): void {
     const { x, z } = this.getPosition();

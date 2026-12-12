@@ -90,14 +90,21 @@ export class DragonflyInstance extends PrefabInstance {
   isDead(): boolean {
     return this.components.health.IsDead();
   }
+  /** Physics:SetMotorVel's speed, which Physics:GetMotorSpeed returns. */
+  private motorSpeed = 0;
   /** Physics:SetMotorVel along the facing. */
   setMotorSpeed(speed: number): void {
+    this.motorSpeed = speed;
     const body = this.physicsBody,
       angle = this.transform.model.rotation.y;
     if (body) {
       body.velocity.x = Math.cos(angle) * speed;
       body.velocity.z = -Math.sin(angle) * speed;
     }
+  }
+  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
+  getMotorSpeed(): number {
+    return this.motorSpeed;
   }
   override PushBufferedAction(): void {
     throw new Error('Dragonfly stategraph actions are outside the saved-display scope');

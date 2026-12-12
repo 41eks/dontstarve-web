@@ -157,6 +157,10 @@ export class LightningGoatInstance extends PrefabInstance implements FaceEntityI
   setMotorSpeed(speed: number): void {
     this.physics.SetMotorVel(speed);
   }
+  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
+  getMotorSpeed(): number {
+    return this.physics.GetMotorSpeed();
+  }
 }
 
 /** The day boundary task WatchWorldState("cycles", ReduceCharges) stands for, re-armed each day while charged. */

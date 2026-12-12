@@ -312,6 +312,10 @@ export class LightFlier extends ItemEntity implements LightFlierBrainInst, LocoM
     this.speed = speed;
     syncMotor(this);
   }
+  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
+  getMotorSpeed(): number {
+    return this.speed;
+  }
   /** homeseeker:SetHome, with the home's position remembered as the wander centre. */
   // conventions-allow instance-method: childspawner:TakeOwnership calls it on the child.
   setHome(home?: LightFlierFlowerInstance): void {

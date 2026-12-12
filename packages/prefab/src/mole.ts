@@ -135,6 +135,10 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
     this.speed = speed;
     syncMotor(this);
   }
+  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
+  getMotorSpeed(): number {
+    return this.speed;
+  }
   /** homeseeker:SetHome, with the hill's position remembered. */
   // conventions-allow instance-method: spawner:TakeOwnership calls it on the child.
   setHome(home?: MolehillInstance): void {

@@ -281,6 +281,10 @@ export class ButterflyEntity extends ItemEntity implements BrainInst, LocoMotorI
   setMotorSpeed(speed: number): void {
     this.motorSpeed = speed;
   }
+  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
+  getMotorSpeed(): number {
+    return this.motorSpeed;
+  }
 
   get state(): ButterflyState {
     return this.removed ? 'removed' : this.stategraph.stateName;

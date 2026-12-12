@@ -138,6 +138,10 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
     this.speed = speed;
     syncMotor(this);
   }
+  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
+  getMotorSpeed(): number {
+    return this.speed;
+  }
   // conventions-allow instance-method: item:IsOnPassablePoint(), which rabbitbrain's EatFoodAction calls.
   isOnPassablePoint(item: BrainEntity): boolean {
     const { x, y, z } = item.getPosition();

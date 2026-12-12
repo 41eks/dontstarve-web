@@ -105,6 +105,10 @@ export class StagehandInstance extends PrefabInstance implements StagehandStateI
   setMotorSpeed(speed: number): void {
     this.physics.SetMotorVel(speed);
   }
+  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
+  getMotorSpeed(): number {
+    return this.physics.GetMotorSpeed();
+  }
 }
 
 const onworked: OnWorkedCallback = inst => {

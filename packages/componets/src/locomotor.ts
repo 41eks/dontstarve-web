@@ -1,4 +1,5 @@
 import type { LuaFn } from './luaFn';
+import { WORLD_SCALE } from '../../prefab/src/tile';
 import type { BufferedAction, BufferedActionObject } from '../../stategraphs/src/bufferedaction';
 
 export interface LocoMotorPoint {
@@ -27,9 +28,11 @@ export interface LocoMotorInst {
   GetAngleToPoint(x: number, y: number, z: number): number;
   /** Physics:SetMotorVel / Physics:Stop: the entity moves forward at this speed. */
   setMotorSpeed(speed: number): void;
+  /** Physics:GetMotorSpeed: the forward motor speed, negative while it backs away. */
+  getMotorSpeed(): number;
   readonly sg?: { hasStateTag(tag: string): boolean };
   readonly bufferedaction?: BufferedAction;
-  readonly components: { health?: { IsDead?(): boolean } };
+  readonly components: { health?: { IsDead?(): boolean }; drownable?: { CheckDrownable(): boolean } };
   PushEvent(name: string, data?: unknown): void;
   PushBufferedAction(action: BufferedAction): void;
   addTag(tag: string): void;
@@ -42,7 +45,8 @@ export const DEFAULT_WALK_SPEED = 4;
 export const DEFAULT_RUN_SPEED = 6;
 
 class Dest {
-  private readonly target?: LocoMotorTarget;
+  /** Dest.inst: the entity walked to, undefined for a point. */
+  readonly target?: LocoMotorTarget;
   private readonly point?: LocoMotorPoint;
   constructor(target?: LocoMotorTarget, point?: LocoMotorPoint) {
     this.target = target;
@@ -206,8 +210,8 @@ export class LocoMotor {
   private readonly inst: LocoMotorInst;
   private readonly options: LocoMotorOptions;
   private readonly pathing?: LocoMotorPath;
-  /** Where the motor is heading this update. */
-  private movePoint?: LocoMotorPoint;
+  /** OnUpdate's facepos: where the motor is heading this update. */
+  private facepos?: LocoMotorPoint;
 
   constructor(inst: LocoMotorInst, options: LocoMotorOptions = {}) {
     this.inst = inst;
@@ -421,97 +425,209 @@ export class LocoMotor {
     this.WalkInDirection(direction, true);
   }
 
-  /** LocoMotor:OnUpdate; `arriveCheckOnly` is the instant check made when a destination is set. */
+  /** LocoMotor:ResetPath. */
+  ResetPath(): void {
+    this.pathing?.ResetPath();
+  }
+  WaitingForPathSearch(): boolean {
+    return this.pathing?.WaitingForPathSearch() ?? false;
+  }
+  /** LocoMotor:StopUpdatingInternal. */
+  private StopUpdatingInternal(): void {
+    this.updating = false;
+  }
+  /** LocoMotor:RunSpeed (ServerRunSpeed): runspeed, as no inst here has a mount or a faster-on-tile speed. */
+  RunSpeed(): number {
+    return this.runspeed;
+  }
+  /** LocoMotor:SetMotorSpeed with no strafedir: Physics:SetMotorVel(speed, 0, 0). */
+  SetMotorSpeed(speed: number): void {
+    this.inst.setMotorSpeed(speed);
+  }
+  /** LocoMotor:CheckDrownable: the drownable component's check, false without one. */
+  CheckDrownable(): boolean {
+    return this.inst.components.drownable?.CheckDrownable() ?? false;
+  }
+
+  /**
+   * LocoMotor:OnUpdate(dt, arrive_check_only), statement by statement from components/locomotor.lua:1424
+   * (`pnpm extract:lua --scaffold 'components/locomotor.lua#LocoMotor:OnUpdate'`); each block names its Lua lines.
+   * Positions and speeds are world units, so the Lua's distances in DST units are scaled by WORLD_SCALE.
+   *
+   * Left out because no inst with this locomotor reaches them: `hopping` and `allow_platform_hopping` (set for players,
+   * whose `Locomotor` hops), the `enablegroundspeedmultiplier` creep check and GetSpeedMultiplier (1 here),
+   * `customarrivecheck`, the ATTACK `LocomotorCanAttack` case and `skip_locomotor_facing` (player and combat actions),
+   * `pusheventwithdirection`, `strafedir`, the move timer behind GetTimeMoving, and the client branches. Hosts only
+   * update a locomotor while the inst is in the world, which stands for the `IsInLimbo` check.
+   */
   update(dt: number, arriveCheckOnly = false): void {
+    // 1425-1428: if self.hopping then return end — never set, see above.
+
+    // 1430-1436
     if (!this.inst.isValid()) {
-      this.pathing?.ResetPath();
-      this.updating = false;
+      this.ResetPath();
+      this.StopUpdatingInternal();
       return;
     }
+
+    // 1438-1445: enablegroundspeedmultiplier — see above.
+
+    // 1447
+    let facedir: number | undefined;
     const sg = this.inst.sg;
+
+    // 1450
     if (this.dest) {
+      // 1452-1455
       if (!this.dest.isValid() || (this.bufferedaction && !this.bufferedaction.isValid())) {
         this.Clear();
         return;
       }
+      // 1457-1460
       if (this.inst.components.health?.IsDead?.()) {
         this.Clear();
         return;
       }
-      const destination = this.dest.getPoint(),
-        position = this.inst.getPosition();
-      let arriveDistanceSquared = this.arrive_dist * this.arrive_dist;
+
+      // 1462-1463
+      const destpos = this.dest.getPoint();
+      const mypos = this.inst.getPosition();
+
+      // 1465-1469: no customarrivecheck, so `invalid` and `in_cooldown` stay unset.
+      const dsq = distanceSquared(destpos, mypos);
+      let arriveDsq = this.arrive_dist * this.arrive_dist;
       if (dt > 0) {
-        const runDistance = this.GetRunSpeed() * dt * 0.5;
-        arriveDistanceSquared = Math.max(arriveDistanceSquared, runDistance * runDistance);
+        const runDist = this.GetRunSpeed() * dt * 0.5;
+        arriveDsq = Math.max(arriveDsq, runDist * runDist);
       }
-      if (distanceSquared(destination, position) <= arriveDistanceSquared) {
-        this.inst.PushEvent('onreachdestination', { pos: { ...destination } });
+      const reachedDest = dsq <= arriveDsq;
+      // 1477-1485: the ATTACK LocomotorCanAttack case — see above.
+
+      // 1488-1492: `if invalid` never holds without customarrivecheck.
+      if (reachedDest) {
+        // 1495-1499
+        this.inst.PushEvent('onreachdestination', { target: this.dest.target, pos: { ...destpos } });
         this.atdestfn?.(this.inst);
+
+        // 1501-1517
         if (this.bufferedaction && this.bufferedaction !== this.inst.bufferedaction) {
           const target = this.bufferedaction.target;
           if (isLocoMotorTarget(target)) {
             const { x, y, z } = target.getPosition();
             this.FaceMovePoint(x, y, z);
+          } else if (this.bufferedaction.invobject !== undefined) {
+            // BufferedAction:GetActionPoint: the action's point, as the target has no transform.
+            const actPos = this.bufferedaction.pos;
+            if (actPos) {
+              this.FaceMovePoint(actPos.x, actPos.y, actPos.z);
+            }
           }
-          const action = this.bufferedaction;
+          const bufferedaction = this.bufferedaction;
           this.bufferedaction = undefined; // so it doesn't get failed at Clear()
-          this.inst.PushBufferedAction(action);
+          this.inst.PushBufferedAction(bufferedaction);
         }
+        // 1518-1520
         this.Stop();
         this.Clear();
         return;
-      }
-      if (!arriveCheckOnly) {
+      } else if (!arriveCheckOnly) {
+        // 1523-1569: take a finished path search, discarding a straight two-step line.
         this.pathing?.UpdateSearch();
+
+        // 1571-1572: no pusheventwithdirection, so only canrotate opens the block.
         const canrotate = !sg || sg.hasStateTag('canrotate');
-        if (canrotate && !sg?.hasStateTag('busy')) {
-          const point = this.pathing?.GetMoveStep(position, destination, this.inst.getPhysicsRadius(0)) ?? destination;
-          this.movePoint = point;
-          this.SetMoveDir(this.inst.GetAngleToPoint(point.x, point.y, point.z));
+        if (canrotate) {
+          // 1574-1607: the current path step, advanced within arrive_step_dist; past the path, the destination.
+          const facepos = this.pathing?.GetMoveStep(mypos, destpos, this.inst.getPhysicsRadius(0)) ?? destpos;
+          this.facepos = facepos;
+
+          // 1609
+          facedir = this.inst.GetAngleToPoint(facepos.x, facepos.y, facepos.z);
+
+          // 1611-1626: Physics:GetMotorVel's x; strafedir is never set.
+          if (this.inst.getMotorSpeed() < 0) {
+            facedir += 180;
+            this.SetMoveDir(facedir);
+          } else if (!sg?.hasStateTag('busy')) {
+            this.SetMoveDir(facedir);
+          }
         }
-        this.wantstomoveforward = true;
+
+        // 1629
+        this.wantstomoveforward = this.wantstomoveforward || !this.WaitingForPathSearch();
       }
     }
+
+    // 1633-1635
     if (arriveCheckOnly) {
       return;
     }
 
+    // 1637-1657: mastersim and in the world (see above); StartMoveTimerInternal is left out.
+    let shouldLocomote = false;
     const isMoving = sg?.hasStateTag('moving') ?? false;
     const isRunning = sg?.hasStateTag('running') ?? false;
-    const shouldLocomote = isMoving !== this.wantstomoveforward || (isMoving && isRunning !== this.wantstorun);
+    if (!isMoving && this.dest === undefined && sg?.hasStateTag('overridelocomote')) {
+      // Special case for "overridelocomote" states, and direct movement (no dest).
+      shouldLocomote = false;
+    } else {
+      shouldLocomote = isMoving !== this.wantstomoveforward || (isMoving && isRunning !== this.wantstorun);
+    }
+
+    // 1659-1665
     if (shouldLocomote) {
       this.inst.PushEvent('locomote');
-    } else if (!this.wantstomoveforward) {
-      this.updating = false;
+    } else if (!this.wantstomoveforward && !this.WaitingForPathSearch()) {
+      this.ResetPath();
+      this.StopUpdatingInternal();
     }
 
-    // OnUpdate leaves the motor to the stategraph: its WalkForward / RunForward set the speed and a timeline's
-    // Physics:Stop holds until the next one, as SGrabbit's hop stops after five frames. The ocean edge, which the
-    // engine's LAND_OCEAN_LIMITS collider blocks, only stops the motor here.
-    if (sg?.hasStateTag('moving') && this.dest?.isValid()) {
-      const speed = this.isrunning ? this.GetRunSpeed() : this.GetWalkSpeed();
-      if (!this.isGroundAhead(speed * dt)) {
-        this.inst.setMotorSpeed(0);
+    // 1667-1668
+    const curSpeed = this.inst.getMotorSpeed();
+    if (curSpeed > 0) {
+      // 1669-1736: allow_platform_hopping — see above. 1737-1751, its else branch:
+      if (!this.CheckDrownable()) {
+        let speedMult = 1; // GetSpeedMultiplier — see above.
+        const desiredSpeed = this.isrunning ? this.RunSpeed() : this.walkspeed;
+        if (this.dest?.isValid()) {
+          // dsq in DST units: .25 is half a unit, and the slowdown is the remaining distance in units.
+          const dsq = distanceSquared(this.dest.getPoint(), this.inst.getPosition()) / (WORLD_SCALE * WORLD_SCALE);
+          if (dsq <= 0.25) {
+            speedMult = Math.max(0.33, Math.sqrt(dsq));
+          }
+        }
+        this.SetMotorSpeed(desiredSpeed * speedMult);
       }
     }
+
+    // 1755: time_before_next_hop_is_allowed — hopping only.
+
+    this.stopAtGroundEdge(dt);
   }
 
-  private isGroundAhead(distance: number): boolean {
-    const point = this.movePoint;
-    if (!this.pathing || !point) {
-      return true;
+  /**
+   * Not OnUpdate: the engine's LAND_OCEAN_LIMITS collider, which keeps a walker off the ocean while its motor runs.
+   * Here a walker heading for a destination stops its motor when the ground ahead of its next stretch ends.
+   */
+  private stopAtGroundEdge(dt: number): void {
+    const speed = this.inst.getMotorSpeed();
+    const point = this.facepos;
+    if (speed <= 0 || !this.pathing || !point || !this.dest?.isValid()) {
+      return;
     }
     const position = this.inst.getPosition();
     const length = Math.hypot(point.x - position.x, point.z - position.z);
     if (length === 0) {
-      return true;
+      return;
     }
-    const reach = (distance + this.inst.getPhysicsRadius(0)) / length;
-    return this.pathing.IsGroundAhead(position, {
+    const reach = (speed * dt + this.inst.getPhysicsRadius(0)) / length;
+    const ahead = {
       x: position.x + (point.x - position.x) * reach,
       y: position.y,
       z: position.z + (point.z - position.z) * reach,
-    });
+    };
+    if (!this.pathing.IsGroundAhead(position, ahead)) {
+      this.SetMotorSpeed(0);
+    }
   }
 }

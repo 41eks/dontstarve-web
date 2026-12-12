@@ -173,6 +173,7 @@ it('moves a creature around a wall through the same search, and holds it at the 
     setMotorSpeed: (value: number) => {
       speed = value;
     },
+    getMotorSpeed: () => speed,
     GetAngleToPoint: (x: number, _y: number, z: number) => (Math.atan2(position.z - z, x - position.x) * 180) / Math.PI,
   };
   const motor = new LocoMotor(inst, { arriveDistance: 0.45, pathfinder });
@@ -206,11 +207,12 @@ it('moves a creature around a wall through the same search, and holds it at the 
   expect(shore.HasDestination()).toBe(true);
 });
 
-it('leaves the motor to the stategraph: a timeline Physics:Stop holds while it still walks to the point', () => {
+it('keeps a running motor at walk speed, slows it within half a unit, and leaves a stopped one stopped', () => {
+  const position = { x: 0, y: 0, z: 0 };
   const speeds: number[] = [];
   const inst = {
     isValid: () => true,
-    getPosition: () => ({ x: 0, y: 0, z: 0 }),
+    getPosition: () => position,
     getPhysicsRadius: () => 0.5,
     sg: { hasStateTag: (tag: string) => tag === 'moving' || tag === 'canrotate' || tag === 'hopping' },
     components: {},
@@ -220,19 +222,30 @@ it('leaves the motor to the stategraph: a timeline Physics:Stop holds while it s
     removeTag() {},
     setRotation() {},
     setMotorSpeed: (value: number) => speeds.push(value),
+    getMotorSpeed: () => speeds.at(-1) ?? 0,
     GetAngleToPoint: () => 0,
   };
-  const motor = new LocoMotor(inst, { arriveDistance: 0.45 });
+  const motor = new LocoMotor(inst, { arriveDistance: 0.15 * WORLD_SCALE });
   motor.walkspeed = 5;
   motor.GoToPoint({ x: 20, y: 0, z: 0 });
-  // SGrabbit hop: onenter's WalkForward, then TimeEvent(5 * FRAMES)'s Physics:Stop.
+  // SGrabbit hop: onenter's WalkForward runs the motor, which OnUpdate keeps at walk speed...
   motor.WalkForward();
+  motor.update(1 / 30);
+  motor.update(1 / 30);
+  expect(speeds).toEqual([5, 5, 5]);
+  // ...until TimeEvent(5 * FRAMES)'s Physics:Stop, which holds while it still walks to the point.
   inst.setMotorSpeed(0);
   for (let i = 0; i < 30; i++) {
     motor.update(1 / 30);
   }
-  expect(speeds).toEqual([5, 0]);
+  expect(speeds).toEqual([5, 5, 5, 0]);
   expect(motor.HasDestination()).toBe(true);
+
+  // Within half a DST unit of the point the motor slows to the distance left, at least a third of the speed.
+  position.x = 20 - 0.4 * WORLD_SCALE;
+  motor.WalkForward();
+  motor.update(1 / 30);
+  expect(speeds.at(-1)).toBeCloseTo(5 * 0.4);
 });
 
 it('tests ground points against nearby static colliders, following a relocated body', () => {
