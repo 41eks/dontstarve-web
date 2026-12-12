@@ -1,5 +1,14 @@
 {
   "creatures": {
+    "hutch": {
+      "archive": "hutch.zip",
+      "buildArchive": "hutch_build.zip",
+      "idleAnimation": "idle_loop",
+      "skinArchives": {
+        "hutch_fantasy": "dynamic/hutch_fantasy.zip",
+        "hutch_swamp": "dynamic/hutch_swamp.zip"
+      }
+    },
     "chester": {
       "archive": "chester.zip",
       "buildArchive": "chester_build.zip",

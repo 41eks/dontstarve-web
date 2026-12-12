@@ -17,14 +17,15 @@ import {
   unexecutedRegions,
 } from './lua-source.mjs';
 
-const runtime = [
+const runtimeFiles = [
   'recorder.lua',
   'sandbox.lua',
   'stategraph-declarations.lua',
   'graph-environment.lua',
   'replay.lua',
   'replay-world.lua',
-].map(file => readFileSync(new URL(`runtime/${file}`, import.meta.url), 'utf8'));
+];
+const runtime = runtimeFiles.map(file => readFileSync(new URL(`runtime/${file}`, import.meta.url), 'utf8'));
 const defaultScenarios = [
   { name: 'client', master: false, fullMoon: false, seed: 42 },
   { name: 'master', master: true, fullMoon: false, seed: 42 },
@@ -250,6 +251,9 @@ export async function recordPrefab(
       const observed = JSON.parse(
         JSON.stringify(result, (key, value) => {
           if (value?.kind === 'callback' || value?.kind === 'graphCallback' || value?.kind === 'luaFunction') {
+            if (runtimeFiles.includes(value.file)) {
+              return { kind: 'engineFunction', file: value.file, startLine: value.startLine, endLine: value.endLine };
+            }
             value = locateCallback(value, readSource, sourceNodes);
             if (includeCallbackSource && value.startColumn !== undefined) {
               const lines = readSource(value.file).split(/\r\n|\n\r|[\n\r]/);
