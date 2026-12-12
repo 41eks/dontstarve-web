@@ -150,6 +150,8 @@ function makeBoatPhysics(inst: BoatInstance): PhysicsState {
   phys.SetCollisionGroup(group);
   phys.SetCollisionMask(...mask);
   phys.SetCylinder(radius, height);
+  // create_master_pst and create_common_pre: Physics:SetDontRemoveOnSleep(true).
+  phys.SetDontRemoveOnSleep(true);
   return phys;
 }
 

@@ -38,7 +38,7 @@ class ContactMatrix extends CANNON.ArrayCollisionMatrix {
 
 /**
  * Owns the simulation membership of registered bodies. Prefabs retain their bodies and domain state;
- * stationary colliders outside the world's ticking area leave Cannon until their tile wakes again.
+ * colliders outside the world's ticking area leave Cannon until their tile wakes again, unless SetDontRemoveOnSleep.
  * `bodies` is Cannon's active simulation list; `registeredBodies` also includes dormant colliders for planning.
  */
 export class PhysicsWorld extends CANNON.World {
@@ -58,7 +58,7 @@ export class PhysicsWorld extends CANNON.World {
     return this.registrations.keys();
   }
 
-  /** `dontRemoveOnSleep` keeps a static body simulated outside the ticking area (Physics:SetDontRemoveOnSleep). */
+  /** `dontRemoveOnSleep` keeps a body simulated outside the ticking area (Physics:SetDontRemoveOnSleep). */
   override addBody(body: CANNON.Body, options: { dontRemoveOnSleep?: boolean; transform?: BodyTransform } = {}): void {
     if (this.disposed) {
       throw new Error('Physics world is disposed');
@@ -68,10 +68,12 @@ export class PhysicsWorld extends CANNON.World {
     }
     const registration: BodyRegistration = { dispose() {} };
     this.registrations.set(body, registration);
-    // Infinite ground and moving bodies keep their existing simulation lifecycle.
+    // The infinite ground never sleeps. A moving body sleeps with its entity's transform, as the engine removes an
+    // entity's physics while it sleeps; without a transform there is no tile to follow it by.
+    const moving = body.type !== CANNON.Body.STATIC;
     if (
       options.dontRemoveOnSleep ||
-      body.type !== CANNON.Body.STATIC ||
+      (moving && !options.transform) ||
       body.shapes.some(shape => shape instanceof CANNON.Plane)
     ) {
       this.setActive(body, true);

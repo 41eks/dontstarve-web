@@ -2,7 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import * as CANNON from 'cannon-es';
-import { getRegisteredPhysicsBodies } from '../../componets/src/physicsWorld';
+import { staticObstacleTest } from './locomotor';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import {
@@ -456,12 +456,16 @@ export const beefaloRegistration = {
   families: { beefalos: definePrefabIds([BEEFALO_ID], true) },
 };
 
-/** c_spawn("beefalo"): the nearest clear, walkable ring point around `position`. */
+/**
+ * c_spawn("beefalo"): the nearest clear, walkable ring point around `position`. The rings lie in the ticking area
+ * around the player, so the simulated bodies are the colliders that can be in the way.
+ */
 export function findBeefaloSpawnPoint(
   physics: CANNON.World,
   world: Pick<BeefaloWorld, 'constrainPosition' | 'isWalkable'>,
   position: THREE.Vector3,
 ): THREE.Vector3 {
+  const blocked = staticObstacleTest(physics.bodies, BEEFALO_BEHAVIOR.radius);
   for (let ring = 1; ring <= 4; ring++) {
     for (let index = 0; index < 16; index++) {
       const angle = (index * Math.PI) / 8;
@@ -471,7 +475,7 @@ export function findBeefaloSpawnPoint(
         position.z + Math.sin(angle) * ring * 10,
       );
       world.constrainPosition(target);
-      const occupied = getRegisteredPhysicsBodies(physics).some(
+      const occupied = physics.bodies.some(
         body =>
           body.collisionResponse &&
           body.shapes.some(
@@ -481,7 +485,7 @@ export function findBeefaloSpawnPoint(
                 shape.radius + BEEFALO_BEHAVIOR.radius + 1,
           ),
       );
-      if (!occupied && world.isWalkable(target)) {
+      if (!occupied && world.isWalkable(target) && !blocked(target)) {
         return target;
       }
     }

@@ -239,9 +239,9 @@ inactive 逻辑实体仍参与存档及需要完整世界状态的查询，例�
 - 休眠格：原刚体从 Cannon 移除，但保留在 `registeredBodies`，位置、形状、组件及 prefab 身份不变；唤醒重新使用同一刚体。
 - 永久移除：解除 tile 监听和 memo，再从活动模拟集合移除，之后的 tile 激活不能恢复它。
 - 场景销毁：先释放 prefab，再 `PhysicsWorld.dispose()` 释放剩余登记和监听，随后释放世界 tile 状态。未注入活动查询或初始位置在网格外时保持原有模拟行为。
-- `SetDontRemoveOnSleep(true)`：以 `addBody(body, { dontRemoveOnSleep: true })` 登记，不建立 tile 监听，始终参与模拟。墙和栅栏按 `walls.lua`／`fence.lua` 声明此项，圈养的生物在活动区外也无法穿过围栏。
+- `SetDontRemoveOnSleep(true)`：以 `addBody(body, { dontRemoveOnSleep: true })` 登记，不建立 tile 监听，始终参与模拟。墙和栅栏按 `walls.lua`／`fence.lua` 声明此项，圈养的生物在活动区外也无法穿过围栏；船按 `boat.lua` 的 `create_master_pst` 声明此项。
 
-`bodies` 表示实际模拟集合；`registeredBodies` 及 `getRegisteredPhysicsBodies()` 用于完整逻辑查询。寻路阻挡、出生占位和碰撞材质收集读取完整登记，不能因为休眠而认为该处没有障碍。温泉的视觉和蒸汽仍由 prefab 的醒睡回调管理，碰撞体由绑定在创建／永久移除时登记／注销；墙体损毁和修复按 Lua 写 `Physics:SetActive`，由绑定注销／重新登记，树桩等 `RemovePhysicsColliders` 清空掩码后同样注销。动态／运动学刚体沿用自身现有生命周期，无限地面不按单个 tile 门控；本次不改变 NPC 的活动调度。静态实体迁移坐标后应调用 `physics.Teleport()`，由绑定调用 `syncBody()` 刷新 tile 与 AABB。活动更新沿用现有信号调度和玩家位置快照，不逐帧扫描全部静态刚体。
+`bodies` 表示实际模拟集合；`registeredBodies` 及 `getRegisteredPhysicsBodies()` 用于完整逻辑查询。寻路阻挡和碰撞材质收集读取完整登记，不能因为休眠而认为该处没有障碍；`c_spawn` 在玩家身边选出生点，那里处于活动区，只读 `bodies`。生物游荡选点（`FindWalkableOffset` 不带 `check_los`）只问地皮是否为陆地，不查碰撞体，障碍由刚体碰撞处理。温泉的视觉和蒸汽仍由 prefab 的醒睡回调管理，碰撞体由绑定在创建／永久移除时登记／注销；墙体损毁和修复按 Lua 写 `Physics:SetActive`，由绑定注销／重新登记，树桩等 `RemovePhysicsColliders` 清空掩码后同样注销。注入了 transform 的动态刚体（兔子、牛、闪电羊、公牛海带、桨等）同样跟随实体 transform 的活动区进出 Cannon，与引擎在实体休眠时移除其物理体一致，休眠期间保留速度；没有 transform 的动态刚体和无限地面不按 tile 门控。静态实体迁移坐标后应调用 `physics.Teleport()`，由绑定调用 `syncBody()` 刷新 tile 与 AABB。活动更新沿用现有信号调度和玩家位置快照，不逐帧扫描全部静态刚体。
 
 Cannon 原来的 `ArrayCollisionMatrix` 用稠密数组保存接触历史，其容量随刚体数量平方增长，并通过会在移除／唤醒时重排的 `body.index` 标识接触。物理世界改用引擎自带的 `ObjectCollisionMatrix`，以稳定 `body.id` 保存实际接触。`ContactMatrix` 只适配 Cannon `World` 声明的数值接口；接触计算、求解、掩码及 SAP 粗筛仍由 Cannon 执行。这样休眠切换不会因为索引变化重复触发仍在持续的碰撞。
 

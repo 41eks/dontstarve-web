@@ -2,8 +2,8 @@ import * as CANNON from 'cannon-es';
 import { Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { createSignal } from '../../signals/src';
-import { PhysicsWorld, getRegisteredPhysicsBodies } from '../src/physicsWorld';
-import { DisposeTileStates, GetTileStateAtPoint } from '../src/tileManager';
+import { PhysicsWorld, getRegisteredPhysicsBodies, type BodyTransform } from '../src/physicsWorld';
+import { DisposeTileStates, GetTileStateAtPoint, TileTracker } from '../src/tileManager';
 import { useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
 
 useTestTileMap();
@@ -60,6 +60,50 @@ it('simulates active tiles while retaining dormant collision data, waking the sa
     await settle();
     expect(world.bodies).toEqual([]);
     expect(getRegisteredPhysicsBodies(world)).toEqual([]);
+  } finally {
+    world.dispose();
+    DisposeTileStates(position);
+  }
+});
+
+it('takes a moving body out while its transform sleeps unless it keeps physics on sleep', async () => {
+  const position = createSignal<Vector3 | undefined>(new Vector3());
+  const world = new PhysicsWorld({}, GetTileStateAtPoint(position));
+  const mover = (): [CANNON.Body, BodyTransform] => {
+    const body = new CANNON.Body({ mass: 1, shape: new CANNON.Sphere(0.5) });
+    const tileTracker = new TileTracker(() => body.position);
+    return [
+      body,
+      {
+        tileTracker,
+        getTileActivity: (query, registerCleanup) => {
+          const area = query?.(tileTracker.tile);
+          registerCleanup(() => area?.dispose());
+          return area;
+        },
+      },
+    ];
+  };
+  const [rabbit, rabbitTransform] = mover();
+  const [boat, boatTransform] = mover();
+  const untracked = new CANNON.Body({ mass: 1, shape: new CANNON.Sphere(0.5) });
+  try {
+    world.addBody(rabbit, { transform: rabbitTransform });
+    world.addBody(boat, { transform: boatTransform, dontRemoveOnSleep: true });
+    world.addBody(untracked);
+    await settle();
+    expect(world.bodies).toEqual([rabbit, boat, untracked]);
+
+    rabbit.velocity.set(3, 0, 0);
+    position.set(new Vector3(252, 0, 0));
+    await settle();
+    expect(world.bodies).toEqual([boat, untracked]);
+    expect(getRegisteredPhysicsBodies(world)).toContain(rabbit);
+
+    position.set(new Vector3());
+    await settle();
+    expect(world.bodies).toContain(rabbit);
+    expect(rabbit.velocity.x).toBe(3);
   } finally {
     world.dispose();
     DisposeTileStates(position);

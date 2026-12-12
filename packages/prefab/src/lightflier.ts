@@ -429,11 +429,11 @@ function EnableBuzz(inst: LightFlier, enabled: boolean): void {
   }
 }
 
-/** Physics belongs to the logical item and survives replacing its display; a sleeping entity's body is not simulated. */
+/**
+ * Physics belongs to the logical item and survives replacing its display. The physics world takes the body out while
+ * the entity's tile sleeps, as the engine does.
+ */
 export function BindLightFlierPhysics(inst: LightFlier, world?: import('cannon-es').World): void {
-  inst.physics.SetActive(!inst.IsAsleep());
-  inst.ListenForEvent('entitysleep', () => inst.physics.SetActive(false));
-  inst.ListenForEvent('entitywake', () => inst.physics.SetActive(true));
   if (world) {
     inst.bindPhysics(world, () => inst.getPosition());
   }
@@ -705,7 +705,7 @@ function OnPutInInventory(inst: LightFlier): void {
 
 function OnDropped(inst: LightFlier): void {
   inst.physics.Teleport();
-  inst.physics.SetActive(!inst.IsAsleep());
+  inst.physics.SetActive(true);
   inst.components.perishable.StopPerishing();
   inst.components.workable?.SetWorkLeft(1);
   inst.components.knownlocations.RememberLocation('home', inst.getPosition());

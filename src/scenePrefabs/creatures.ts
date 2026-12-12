@@ -4,7 +4,6 @@ import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
 import { MAX_PHYSICS_FRAME_TIME } from '../physicsTiming';
 import { createMoleHabitat, molehillRegistration, MolehillInstance } from '../../packages/prefab/src/molehill';
 import { TUNING } from '../tuning';
-import { getRegisteredPhysicsBodies } from '../../packages/componets/src/physicsWorld';
 import * as THREE from 'three';
 import { beeQueenHiveRegistration } from '@dontstarve-web/prefab/beequeenhivegrown';
 import { dragonflyRegistration, DRAGONFLY_ID } from '@dontstarve-web/prefab/dragonfly';
@@ -23,18 +22,18 @@ import {
 } from '@dontstarve-web/prefab/lightninggoat';
 import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import { SAVE_CATALOG } from '../save/catalog';
-import { staticObstacleTest } from '@dontstarve-web/prefab/locomotor';
 import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 
 /**
- * Map:IsAboveGroundAtPoint for walking creatures (mole, rabbit, bird): a land tile inside the map. FindWalkableOffset
- * without check_los asks nothing else, and locomotor leaves obstacles to the character physics body.
+ * Map:IsAboveGroundAtPoint for walking creatures (mole, rabbit, bird, beefalo, lightninggoat): a land tile within
+ * `halfSize` of the map centre. Their brains' Wander passes no check_los, so FindWalkableOffset asks nothing else,
+ * and locomotor leaves obstacles to the character physics body.
  */
-function groundCreatureWalkable(mapHalfSize: number, turfMap: ScenePrefabInputs<'turfMap'>['turfMap']) {
+function groundCreatureWalkable(halfSize: number, turfMap: ScenePrefabInputs<'turfMap'>['turfMap']) {
   return (point: THREE.Vector3) =>
-    Math.abs(point.x) <= mapHalfSize && Math.abs(point.z) <= mapHalfSize && turfMap.isLandTileAtPoint(point);
+    Math.abs(point.x) <= halfSize && Math.abs(point.z) <= halfSize && turfMap.isLandTileAtPoint(point);
 }
 
 export function registerMolehills(
@@ -217,9 +216,7 @@ export function registerBeefalos(
   >,
 ) {
   const { prefabs, registry } = target;
-  // Colliders only change between frames, so one frame's wander and path queries share an obstacle grid.
-  let planningAt: number | undefined;
-  let planningObstacles: ((point: THREE.Vector3) => boolean) | undefined;
+  const edge = mapHalfSize - BEEFALO_BEHAVIOR.radius;
   const beefaloWorld: BeefaloWorld = {
     scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
@@ -228,23 +225,8 @@ export function registerBeefalos(
     clock: worldState.clock,
     getWatchWorldContent: worldState.getWatchWorldContent,
     pathfinder,
-    isWalkable(point) {
-      const radius = BEEFALO_BEHAVIOR.radius;
-      const edge = mapHalfSize - radius;
-      const now = beefaloWorld.scheduler.now;
-      if (planningAt !== now || !planningObstacles) {
-        planningAt = now;
-        planningObstacles = staticObstacleTest(getRegisteredPhysicsBodies(world), radius);
-      }
-      return (
-        Math.abs(point.x) <= edge &&
-        Math.abs(point.z) <= edge &&
-        turfMap.isLandTileAtPoint(point) &&
-        !planningObstacles(point)
-      );
-    },
+    isWalkable: groundCreatureWalkable(edge, turfMap),
     constrainPosition(position) {
-      const edge = mapHalfSize - BEEFALO_BEHAVIOR.radius;
       position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
       position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
     },
@@ -285,9 +267,6 @@ export function registerLightningGoats(
   }: ScenePrefabInputs<'worldState' | 'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player'>,
 ) {
   const { prefabs, registry } = target;
-  // Colliders only change between frames, so one frame's wander and path queries share an obstacle grid.
-  let planningAt: number | undefined;
-  let planningObstacles: ((point: THREE.Vector3) => boolean) | undefined;
   const edge = mapHalfSize - LIGHTNING_GOAT_RADIUS;
   const goatWorld: LightningGoatWorld = {
     scheduler: worldState.scheduler,
@@ -297,19 +276,7 @@ export function registerLightningGoats(
     clock: worldState.clock,
     getWatchWorldContent: worldState.getWatchWorldContent,
     pathfinder,
-    isWalkable(point) {
-      const now = goatWorld.scheduler.now;
-      if (planningAt !== now || !planningObstacles) {
-        planningAt = now;
-        planningObstacles = staticObstacleTest(getRegisteredPhysicsBodies(world), LIGHTNING_GOAT_RADIUS);
-      }
-      return (
-        Math.abs(point.x) <= edge &&
-        Math.abs(point.z) <= edge &&
-        turfMap.isLandTileAtPoint(point) &&
-        !planningObstacles(point)
-      );
-    },
+    isWalkable: groundCreatureWalkable(edge, turfMap),
     constrainPosition(position) {
       position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
       position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
