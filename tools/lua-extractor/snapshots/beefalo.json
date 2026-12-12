@@ -10506,7 +10506,8 @@
         },
         {
           "args": [
-            false
+            false,
+            "AWAKEBEEFALO"
           ],
           "entity": 1,
           "kind": "return",

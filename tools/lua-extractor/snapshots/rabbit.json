@@ -1315,7 +1315,7 @@
                 "state": "action"
               }
             ],
-            "declaration": "sandbox.lua:42",
+            "declaration": "sandbox.lua:53",
             "events": [
               {
                 "callback": {
