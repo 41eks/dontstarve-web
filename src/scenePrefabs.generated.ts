@@ -59,7 +59,7 @@ import {
   registerDragonflies,
   registerDragonflySpawners,
   registerBeefalos,
-  registerChesters,
+  registerChestCompanions,
   registerLightningGoats,
   registerStagehand,
   registerGrassGekkos,
@@ -206,7 +206,7 @@ export function registerScenePrefabs(
   registerNightmareGrowths(target, services);
   registerPrefabFamily(target, herdRegistration, { scheduler: services.worldState.scheduler });
   registerBeefalos(target, services);
-  registerChesters(target, services);
+  registerChestCompanions(target, services);
   registerLightningGoats(target, services);
   registerStagehand(target, services);
   registerGrassGekkos(target, services);

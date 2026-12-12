@@ -100,6 +100,7 @@ export interface EntityPersistData {
   stewer?: import('../../componets/src/stewer').StewerSaveData;
   container?: SlotItemsSave;
   /** chester.lua OnSave's morph form. */
+  amorphous?: import('../../componets/src/amorphous').AmorphousSaveData;
   ChesterState?: import('./chester').ChesterState;
   /** health.lua OnSave, or a structure's own { current, maximum } record (relics, walls). */
   health?: { current: number; maximum: number } | import('../../componets/src/health').HealthSaveData;

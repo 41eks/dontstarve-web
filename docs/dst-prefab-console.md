@@ -599,7 +599,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `chesspiece_malbatross_marble` | 可生成 | 不能入栏 | `prefabs/chesspieces.lua`（存档组名 `chesspiece_malbatross`；其他材质和其他雕像未接入） |
 | `archive_centipede_husk` | 可生成 | 不能入栏 | `prefabs/archive_centipede.lua`（仅残骸；活体 `archive_centipede` 未接入） |
 | `chester` | 可生成，已接入 `c_spawn("chester")` | 不能入栏，`c_give` 拒绝 | `prefabs/chester.lua`，存档保留形态、皮肤、生命与储物；暗影储物空间单独保存 |
-| `hutch` | 可生成 | 不能入栏 | `prefabs/hutch.lua` |
+| `hutch` | `c_spawn("hutch")` 在脚点生成普通哈奇 | 世界实体，`c_give("hutch")` 拒绝 | 原版四向 bank、九格容器。存档保留形态、皮肤、生命和容器物品 |
 | `wormhole` | 可生成 | 不能入栏 | `prefabs/wormhole.lua`：`teleporter` 配对与 `JUMPIN` 传送；`c_spawn` 生成的虫洞没有配对目标，配对来自存档并由 `c_save()` 保存 |
 | `trap_starfish` | 可生成 | 不能入栏 | `prefabs/trap_starfish.lua:trap_starfish`：`mine` 触发、咬合伤害、复位与存档；挖起掉落 `dug_trap_starfish` |
 | `dug_trap_starfish` | 可生成 | 可入栏 | `prefabs/trap_starfish.lua:dug_trap_starfish`：叠 10，`InheritMoisture(100, true)`，`deployable` DEFAULT 放下已咬合的 `trap_starfish` |

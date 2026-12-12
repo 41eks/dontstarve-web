@@ -753,22 +753,6 @@
     {
       "kind": "branch",
       "clause": "if",
-      "within": "SetBuild",
-      "startLine": 261,
-      "endLine": 262,
-      "text": "if inst.current_def_build == \"hutch_pufferfish_build\" then"
-    },
-    {
-      "kind": "branch",
-      "clause": "elseif",
-      "within": "SetBuild",
-      "startLine": 263,
-      "endLine": 264,
-      "text": "elseif inst.current_def_build == \"hutch_musicbox_build\" then"
-    },
-    {
-      "kind": "branch",
-      "clause": "if",
       "within": "enterformfn",
       "startLine": 300,
       "endLine": 301,
@@ -15210,6 +15194,17 @@
             ],
             "capture": true
           }
+        ],
+        "skins": true,
+        "skinNames": true,
+        "skinComponents": [
+          [
+            "amorphous",
+            "OnLoad",
+            {
+              "form": "FUGU"
+            }
+          ]
         ]
       },
       "assets": [
@@ -17033,6 +17028,294 @@
         "globalmapiconunderfog",
         "chestercorpse"
       ],
+      "skins": [
+        {
+          "entity": 2,
+          "name": "hutch_fantasy",
+          "operations": [
+            {
+              "args": [
+                "base",
+                "hutch_fantasy",
+                "base_puffer",
+                2,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 267
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_body",
+                "hutch_fantasy",
+                "hutch_body_puffer",
+                2,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 268
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_face",
+                "hutch_fantasy",
+                "hutch_face_puffer",
+                2,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 269
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_foot",
+                "hutch_fantasy",
+                "hutch_foot_puffer",
+                2,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 270
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_lid",
+                "hutch_fantasy",
+                "hutch_lid_puffer",
+                2,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 271
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_lure",
+                "hutch_fantasy",
+                "hutch_lure_puffer",
+                2,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 272
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_tail",
+                "hutch_fantasy",
+                "hutch_tail_puffer",
+                2,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 273
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_tongue",
+                "hutch_fantasy",
+                "hutch_tongue_puffer",
+                2,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 274
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 3,
+          "name": "hutch_swamp",
+          "operations": [
+            {
+              "args": [
+                "base",
+                "hutch_swamp",
+                "base_puffer",
+                3,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 267
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_body",
+                "hutch_swamp",
+                "hutch_body_puffer",
+                3,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 268
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_face",
+                "hutch_swamp",
+                "hutch_face_puffer",
+                3,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 269
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_foot",
+                "hutch_swamp",
+                "hutch_foot_puffer",
+                3,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 270
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_lid",
+                "hutch_swamp",
+                "hutch_lid_puffer",
+                3,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 271
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_lure",
+                "hutch_swamp",
+                "hutch_lure_puffer",
+                3,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 272
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_tail",
+                "hutch_swamp",
+                "hutch_tail_puffer",
+                3,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 273
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_tongue",
+                "hutch_swamp",
+                "hutch_tongue_puffer",
+                3,
+                "hutch_pufferfish_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 274
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        }
+      ],
       "tuning": {
         "ACID_INFUSION_MULT": {
           "BERSERKER": {
@@ -17122,6 +17405,17 @@
             ],
             "capture": true
           }
+        ],
+        "skins": true,
+        "skinNames": true,
+        "skinComponents": [
+          [
+            "amorphous",
+            "OnLoad",
+            {
+              "form": "MUSIC"
+            }
+          ]
         ]
       },
       "assets": [
@@ -18944,6 +19238,294 @@
         "impact",
         "globalmapiconunderfog",
         "chestercorpse"
+      ],
+      "skins": [
+        {
+          "entity": 2,
+          "name": "hutch_fantasy",
+          "operations": [
+            {
+              "args": [
+                "base",
+                "hutch_fantasy",
+                "base_music",
+                2,
+                "hutch_musicbox_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 267
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_body",
+                "hutch_fantasy",
+                "hutch_body_music",
+                2,
+                "hutch_musicbox_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 268
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_face",
+                "hutch_fantasy",
+                "hutch_face_music",
+                2,
+                "hutch_musicbox_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 269
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_foot",
+                "hutch_fantasy",
+                "hutch_foot_music",
+                2,
+                "hutch_musicbox_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 270
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_lid",
+                "hutch_fantasy",
+                "hutch_lid_music",
+                2,
+                "hutch_musicbox_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 271
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_lure",
+                "hutch_fantasy",
+                "hutch_lure_music",
+                2,
+                "hutch_musicbox_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 272
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_tail",
+                "hutch_fantasy",
+                "hutch_tail_music",
+                2,
+                "hutch_musicbox_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 273
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_tongue",
+                "hutch_fantasy",
+                "hutch_tongue_music",
+                2,
+                "hutch_musicbox_build"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 274
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 3,
+          "name": "hutch_swamp",
+          "operations": [
+            {
+              "args": [
+                "base",
+                "hutch_swamp",
+                "base_music",
+                3,
+                "hutch_musicbox_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 267
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_body",
+                "hutch_swamp",
+                "hutch_body_music",
+                3,
+                "hutch_musicbox_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 268
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_face",
+                "hutch_swamp",
+                "hutch_face_music",
+                3,
+                "hutch_musicbox_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 269
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_foot",
+                "hutch_swamp",
+                "hutch_foot_music",
+                3,
+                "hutch_musicbox_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 270
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_lid",
+                "hutch_swamp",
+                "hutch_lid_music",
+                3,
+                "hutch_musicbox_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 271
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_lure",
+                "hutch_swamp",
+                "hutch_lure_music",
+                3,
+                "hutch_musicbox_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 272
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_tail",
+                "hutch_swamp",
+                "hutch_tail_music",
+                3,
+                "hutch_musicbox_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 273
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "hutch_tongue",
+                "hutch_swamp",
+                "hutch_tongue_music",
+                3,
+                "hutch_musicbox_build"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/hutch.lua",
+                "line": 274
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        }
       ],
       "tuning": {
         "ACID_INFUSION_MULT": {
@@ -30399,66 +30981,8 @@
           {
             "args": [
               {
-                "GetCurrentPlatform": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 106,
-                  "endLine": 106
-                },
-                "GetPosition": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 80,
-                  "endLine": 80
-                },
-                "HasTag": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 82,
-                  "endLine": 82
-                },
-                "IsOnPassablePoint": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 105,
-                  "endLine": 105
-                },
-                "IsValid": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 104,
-                  "endLine": 104
-                },
-                "PushEvent": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 107,
-                  "endLine": 110
-                },
-                "Transform": {
-                  "GetWorldPosition": {
-                    "kind": "engineFunction",
-                    "file": "replay.lua",
-                    "startLine": 81,
-                    "endLine": 81
-                  }
-                },
-                "components": {},
-                "entity": {
-                  "IsValid": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 104,
-                    "endLine": 104
-                  },
-                  "IsVisible": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 111,
-                    "endLine": 111
-                  }
-                },
-                "replayId": "lightbulb"
+                "id": "lightbulb",
+                "kind": "entity"
               }
             ],
             "entity": 1,
@@ -36528,78 +37052,8 @@
           {
             "args": [
               {
-                "GetCurrentPlatform": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 106,
-                  "endLine": 106
-                },
-                "GetPosition": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 80,
-                  "endLine": 80
-                },
-                "HasTag": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 82,
-                  "endLine": 82
-                },
-                "IsOnPassablePoint": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 105,
-                  "endLine": 105
-                },
-                "IsValid": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 104,
-                  "endLine": 104
-                },
-                "PushEvent": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 107,
-                  "endLine": 110
-                },
-                "Transform": {
-                  "GetWorldPosition": {
-                    "kind": "engineFunction",
-                    "file": "replay.lua",
-                    "startLine": 81,
-                    "endLine": 81
-                  }
-                },
-                "components": {
-                  "finiteuses": {
-                    "Use": {
-                      "kind": "engineFunction",
-                      "file": "recorder.lua",
-                      "startLine": 93,
-                      "endLine": 95
-                    }
-                  },
-                  "weapon": {
-                    "attackwear": 1
-                  }
-                },
-                "entity": {
-                  "IsValid": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 104,
-                    "endLine": 104
-                  },
-                  "IsVisible": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 111,
-                    "endLine": 111
-                  }
-                },
-                "replayId": "spear"
+                "id": "spear",
+                "kind": "entity"
               }
             ],
             "entity": 1,
@@ -46971,66 +47425,8 @@
           {
             "args": [
               {
-                "GetCurrentPlatform": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 106,
-                  "endLine": 106
-                },
-                "GetPosition": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 80,
-                  "endLine": 80
-                },
-                "HasTag": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 82,
-                  "endLine": 82
-                },
-                "IsOnPassablePoint": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 105,
-                  "endLine": 105
-                },
-                "IsValid": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 104,
-                  "endLine": 104
-                },
-                "PushEvent": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 107,
-                  "endLine": 110
-                },
-                "Transform": {
-                  "GetWorldPosition": {
-                    "kind": "engineFunction",
-                    "file": "replay.lua",
-                    "startLine": 81,
-                    "endLine": 81
-                  }
-                },
-                "components": {},
-                "entity": {
-                  "IsValid": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 104,
-                    "endLine": 104
-                  },
-                  "IsVisible": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 111,
-                    "endLine": 111
-                  }
-                },
-                "replayId": "lightbulb"
+                "id": "lightbulb",
+                "kind": "entity"
               }
             ],
             "entity": 1,
@@ -49210,81 +49606,8 @@
           {
             "args": [
               {
-                "GetCurrentPlatform": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 106,
-                  "endLine": 106
-                },
-                "GetPosition": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 80,
-                  "endLine": 80
-                },
-                "HasTag": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 82,
-                  "endLine": 82
-                },
-                "IsOnPassablePoint": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 105,
-                  "endLine": 105
-                },
-                "IsValid": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 104,
-                  "endLine": 104
-                },
-                "PushEvent": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 107,
-                  "endLine": 110
-                },
-                "Transform": {
-                  "GetWorldPosition": {
-                    "kind": "engineFunction",
-                    "file": "replay.lua",
-                    "startLine": 81,
-                    "endLine": 81
-                  }
-                },
-                "components": {
-                  "fueled": {
-                    "StartConsuming": {
-                      "kind": "engineFunction",
-                      "file": "recorder.lua",
-                      "startLine": 93,
-                      "endLine": 95
-                    },
-                    "StopConsuming": {
-                      "kind": "engineFunction",
-                      "file": "recorder.lua",
-                      "startLine": 93,
-                      "endLine": 95
-                    }
-                  }
-                },
-                "entity": {
-                  "IsValid": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 104,
-                    "endLine": 104
-                  },
-                  "IsVisible": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 111,
-                    "endLine": 111
-                  }
-                },
-                "replayId": "onemanband"
+                "id": "onemanband",
+                "kind": "entity"
               }
             ],
             "entity": 1,
@@ -67770,66 +68093,8 @@
           {
             "args": [
               {
-                "GetCurrentPlatform": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 106,
-                  "endLine": 106
-                },
-                "GetPosition": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 80,
-                  "endLine": 80
-                },
-                "HasTag": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 82,
-                  "endLine": 82
-                },
-                "IsOnPassablePoint": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 105,
-                  "endLine": 105
-                },
-                "IsValid": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 104,
-                  "endLine": 104
-                },
-                "PushEvent": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 107,
-                  "endLine": 110
-                },
-                "Transform": {
-                  "GetWorldPosition": {
-                    "kind": "engineFunction",
-                    "file": "replay.lua",
-                    "startLine": 81,
-                    "endLine": 81
-                  }
-                },
-                "components": {},
-                "entity": {
-                  "IsValid": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 104,
-                    "endLine": 104
-                  },
-                  "IsVisible": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 111,
-                    "endLine": 111
-                  }
-                },
-                "replayId": "lightbulb"
+                "id": "lightbulb",
+                "kind": "entity"
               }
             ],
             "entity": 1,
@@ -68230,78 +68495,8 @@
           {
             "args": [
               {
-                "GetCurrentPlatform": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 106,
-                  "endLine": 106
-                },
-                "GetPosition": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 80,
-                  "endLine": 80
-                },
-                "HasTag": {
-                  "kind": "engineFunction",
-                  "file": "replay.lua",
-                  "startLine": 82,
-                  "endLine": 82
-                },
-                "IsOnPassablePoint": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 105,
-                  "endLine": 105
-                },
-                "IsValid": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 104,
-                  "endLine": 104
-                },
-                "PushEvent": {
-                  "kind": "engineFunction",
-                  "file": "replay-world.lua",
-                  "startLine": 107,
-                  "endLine": 110
-                },
-                "Transform": {
-                  "GetWorldPosition": {
-                    "kind": "engineFunction",
-                    "file": "replay.lua",
-                    "startLine": 81,
-                    "endLine": 81
-                  }
-                },
-                "components": {
-                  "finiteuses": {
-                    "Use": {
-                      "kind": "engineFunction",
-                      "file": "recorder.lua",
-                      "startLine": 93,
-                      "endLine": 95
-                    }
-                  },
-                  "weapon": {
-                    "attackwear": 1
-                  }
-                },
-                "entity": {
-                  "IsValid": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 104,
-                    "endLine": 104
-                  },
-                  "IsVisible": {
-                    "kind": "engineFunction",
-                    "file": "replay-world.lua",
-                    "startLine": 111,
-                    "endLine": 111
-                  }
-                },
-                "replayId": "spear"
+                "id": "spear",
+                "kind": "entity"
               }
             ],
             "entity": 1,

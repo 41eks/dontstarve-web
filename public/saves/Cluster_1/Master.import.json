@@ -569,6 +569,7 @@
     "spiderden",
     "dropperweb",
     "chester",
+    "hutch",
     "shadow_container",
     "beefalo",
     "beefaloherd",
@@ -1476,6 +1477,10 @@
     "chester": {
       "source": 1,
       "imported": 1
+    },
+    "hutch": {
+      "source": 0,
+      "imported": 0
     },
     "shadow_container": {
       "source": 1,

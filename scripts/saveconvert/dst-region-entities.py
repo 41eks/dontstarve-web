@@ -83,6 +83,13 @@ def building_skins(upgraded=True):
 
 # --- Rules for saved state that only these prefabs have ---------------------------------------------------------------
 
+def hutch_amorphous(value, context):
+    saved = table(value, context, 'Hutch form', ('form',), ('form',))
+    if saved['form'] not in ('FUGU', 'MUSIC'):
+        context.fail('Hutch form FUGU or MUSIC', saved['form'])
+    context.write('amorphous', dict(saved))
+
+
 def eater_time_since_eat(value, context):
     """eater.lua OnSave's time_since_eat. The rabbit's eater keeps no such clock (it only refreshes the perish time on
     eating), so a valid record is dropped."""
@@ -1053,6 +1060,12 @@ ENTITIES = {
         'container': needs_items(lambda value, context: container(
             12 if context.data.get('ChesterState') == 'SHADOW' else 9)(value, context)),
     }, skins=set(DEFINITIONS['creatures']['chester']['skinArchives'])),
+    'hutch': entity({
+        'amorphous': hutch_amorphous,
+        'health': health(450, shape='max'),
+        'knownlocations': known_locations(unique=True),
+        'container': needs_items(lambda value, context: container(9)(value, context)),
+    }, skins=set(DEFINITIONS['creatures']['hutch']['skinArchives'])),
     'shadow_container': entity({'container': container(12)}),
     # beefalo.lua OnSave (tendency, hascarrat) plus the component OnSaves. Only health, knownlocations, periodicspawner
     # and beard are ported; this port's Health saves its maximum too. leader followers are babybeefalo, which is not

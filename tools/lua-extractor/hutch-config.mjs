@@ -80,8 +80,20 @@ const profile = {
     { name: 'client', seed: 81, master: false },
     master('master', 81, { declarations: true, skins: true, skinNames: true }),
     master('master-seed', 82),
-    master('load-fugu', 83, { populating: true, steps: loadForm('FUGU') }),
-    master('load-music', 84, { populating: true, steps: loadForm('MUSIC') }),
+    master('load-fugu', 83, {
+      populating: true,
+      steps: loadForm('FUGU'),
+      skins: true,
+      skinNames: true,
+      skinComponents: [['amorphous', 'OnLoad', { form: 'FUGU' }]],
+    }),
+    master('load-music', 84, {
+      populating: true,
+      steps: loadForm('MUSIC'),
+      skins: true,
+      skinNames: true,
+      skinComponents: [['amorphous', 'OnLoad', { form: 'MUSIC' }]],
+    }),
     master('client-glow', 85, {
       master: false,
       prefab: 'hutch_music_light_fx',
@@ -192,7 +204,12 @@ const profile = {
     replay('replay-death', 96, [event('death', { cause: 'unknown' }), advance(22), done(), advance(2)], batteries),
   ],
   replayAnimationSeconds: () => clipSeconds(bankClips(archive, 'hutch'), 'hutch'),
-  typeImports: [['PrefabInstance', '../prefabInstance']],
+  typeImports: [
+    ['PrefabInstance', '../prefabInstance'],
+    ['HutchInstance', '../hutch'],
+    ['HutchGlow', '../hutch'],
+    ['ItemEntity', '@dontstarve-web/inventory'],
+  ],
 };
 
 function config(snapshot) {
@@ -213,7 +230,29 @@ function config(snapshot) {
     play => play.file !== profile.file && play.file !== 'prefabs/lavae_move_fx.lua',
   );
   const art = clipCatalog({ plays, bankClips: bankArt, facings: faceCount });
-  const glow = clipCatalog({ plays: glowPlays, bankClips: lightArt, facings: 1 });
+  // STATE_TO_FXANIM at hutch.lua:472 and OnAnimDirty's playback at :595.
+  const glowAnimations = {
+    walk: 'walk1_loop',
+    walk_start: 'walk1_pre',
+    walk_stop: 'walk1_pst',
+    morph: 'transition',
+    death: 'death',
+    hit: 'hit',
+    idle: 'idle_loop',
+  };
+  const glow = clipCatalog({
+    plays: [
+      ...glowPlays,
+      ...Object.values(glowAnimations).map(clip => ({
+        clip,
+        file: profile.file,
+        line: 595,
+        within: 'OnAnimDirty',
+      })),
+    ],
+    bankClips: lightArt,
+    facings: 1,
+  });
   const trail = clipCatalog({
     plays: Array.from({ length: 7 }, (_, i) => ({
       clip: `trail${i + 1}`,
@@ -257,6 +296,40 @@ function config(snapshot) {
   if (skinSymbols.length !== 8 || Object.keys(skins).length !== 2) {
     throw new Error('Hutch skins did not apply their eight recorded symbols');
   }
+  const skinSuffix = recording => {
+    const suffix = recording.skins[0].operations
+      .find(op => op.name === 'OverrideItemSkinSymbol')
+      .args[2].slice('base'.length);
+    for (const { name, operations } of recording.skins) {
+      const overrides = operations.filter(op => op.name === 'OverrideItemSkinSymbol');
+      const fallback = variant(recording).build.slice(0, -4);
+      if (
+        overrides.length !== skinSymbols.length ||
+        overrides.some(
+          (op, i) =>
+            op.args[0] !== skinSymbols[i] ||
+            op.args[1] !== name ||
+            op.args[2] !== skinSymbols[i] + suffix ||
+            op.args[4] !== fallback,
+        )
+      ) {
+        throw new Error(`Unexpected Hutch skin overrides on ${recording.scenario.name}: ${name}`);
+      }
+    }
+    return suffix;
+  };
+  const impactArt = clipCatalog({
+    plays: [{ clip: 'idle', file: 'prefabs/impact.lua', line: 21, within: 'PlayImpactAnim' }],
+    bankClips: bankClips('anim/impact.zip', 'impact'),
+    facings: 1,
+  });
+  if (
+    Object.keys(glow.clipsNotInBank).length ||
+    Object.keys(trail.clipsNotInBank).length ||
+    Object.keys(impactArt.clipsNotInBank).length
+  ) {
+    throw new Error('A Hutch FX references a clip absent from the mirrored bank');
+  }
   return {
     prefab: snapshot.prefab,
     archive: 'hutch.zip',
@@ -296,9 +369,9 @@ function config(snapshot) {
       symbol: args(normal, 'components.burnable', 'AddBurnFX')[2],
     },
     forms: {
-      FUGU: { ...variant(fugu), itemTags: ['lightbattery', 'pointy'], skinSuffix: '_puffer' },
-      MUSIC: { ...variant(music), itemTags: ['lightbattery', 'band'], skinSuffix: '_music' },
-      NORMAL: { ...variant(normal), itemTags: [], skinSuffix: '' },
+      FUGU: { ...variant(fugu), itemTags: ['lightbattery', 'pointy'], skinSuffix: skinSuffix(fugu) },
+      MUSIC: { ...variant(music), itemTags: ['lightbattery', 'band'], skinSuffix: skinSuffix(music) },
+      NORMAL: { ...variant(normal), itemTags: [], skinSuffix: skinSuffix(normal) },
     },
     skinSymbols,
     skins,
@@ -306,6 +379,7 @@ function config(snapshot) {
       archive: 'hutch_lightfx_base.zip',
       bank: lightBank,
       ...glow,
+      stateClips: glowAnimations,
       clipSeconds: clipSeconds(lightArt, lightBank),
     },
     trail: {
@@ -315,6 +389,7 @@ function config(snapshot) {
       ...trail,
       clipSeconds: clipSeconds(trailArt, trailBank),
     },
+    impact: { archive: 'impact.zip', bank: 'impact', ...impactArt },
     tuning: normal.tuning,
     followerDistance: snapshot.prefabConstants,
     brain: {
@@ -333,6 +408,27 @@ export default {
       typeImports: profile.typeImports,
       staticContracts: prefabContract('PrefabInstance'),
       registrations: [],
+      localContracts: {
+        OnOpen: { parameters: ['HutchInstance'], returnType: 'void' },
+        OnClose: { parameters: ['HutchInstance'], returnType: 'void' },
+        OnStartFollowing: { parameters: ['HutchInstance'], returnType: 'void' },
+        OnStopFollowing: { parameters: ['HutchInstance'], returnType: 'void' },
+        CheckBattery: { parameters: ['HutchInstance'], returnType: 'void' },
+        FindBattery: {
+          parameters: ['HutchInstance', '(item: ItemEntity) => boolean'],
+          returnType: 'ItemEntity | undefined',
+        },
+        SetBuild: { parameters: ['HutchInstance'], returnType: 'void' },
+        SetNormalLight: { parameters: ['HutchInstance'], returnType: 'void' },
+        SetDimLight: { parameters: ['HutchInstance'], returnType: 'void' },
+        SetMusicLight: { parameters: ['HutchInstance'], returnType: 'void' },
+        LightBattery: { parameters: ['ItemEntity'], returnType: 'boolean' },
+        DamageReflectBattery: { parameters: ['ItemEntity'], returnType: 'boolean' },
+        MusicBattery: { parameters: ['ItemEntity'], returnType: 'boolean' },
+        OnLoadPostPass: { parameters: ['HutchInstance'], returnType: 'void' },
+        CreateGroundGlow: { parameters: ['HutchInstance', 'number'], returnType: 'HutchGlow' },
+        create_hutch: { parameters: [], returnType: 'HutchInstance' },
+      },
     }),
   catalogSection: 'creatures',
   catalog: config => ({

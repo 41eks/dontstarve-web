@@ -1,6 +1,8 @@
 import type { LuaFn } from './luaFn';
 import type { Health, HealthAfflicter } from './health';
 import type { Weapon } from './weapon';
+import type { DamageReflect } from './damagereflect';
+import { SourceModifierList } from './sourcemodifierlist';
 import { hasSoundEvent } from '../../prefab/src/sound';
 import { GetArmorImpactSound, GetCreatureImpactSound, GetObjectImpactSound, GetWallImpactSound } from './componentutil';
 
@@ -31,6 +33,7 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   GetIsWet?(): boolean;
   readonly components: {
     combat?: Combat;
+    damagereflect?: DamageReflect;
     /** health.minhealth: ShouldAggro skips what cannot be killed. */
     health?: HealthComponent & { readonly minhealth?: number };
     /** sleeper:IsInDeepSleep stops TryRetarget. */
@@ -70,10 +73,14 @@ export type CombatRetargetFn = LuaFn<
  */
 export class Combat {
   defaultdamage = 0;
+  hiteffectsymbol?: string;
+  ignoredamagereflect = false;
   min_attack_period = 4;
   attackrange = 3;
   hitrange = 3;
   damagemultiplier = 1;
+  readonly externaldamagemultipliers = new SourceModifierList();
+  readonly externaldamagetakenmultipliers = new SourceModifierList();
   onhitfn?: CombatOnHitFn;
   /** combat.hurtsound: SetHurtSound. */
   hurtsound?: string;
@@ -434,7 +441,11 @@ export class Combat {
       return 0;
     }
     // No player damage multiplier applies to weapons or to non-player targets.
-    return (weapon ? weapon.GetDamage(target) : this.defaultdamage) * this.damagemultiplier;
+    return (
+      (weapon ? weapon.GetDamage(target) : this.defaultdamage) *
+      this.damagemultiplier *
+      this.externaldamagemultipliers.Get()
+    );
   }
 
   /** A ranged weapon launches its projectile; the projectile's hit re-enters with `projectile` set. */
@@ -452,9 +463,19 @@ export class Combat {
     }
     // Only combat targets take damage; a lit burnable is handled by the weapon's onattack.
     const damage = target.components.combat ? this.CalcDamage(target, weapon) : 0;
+    const reflected =
+      projectile === undefined && !this.ignoredamagereflect
+        ? (target.components.damagereflect?.GetReflectedDamage(this.inst, damage, weapon) ?? 0)
+        : 0;
     target.components.combat?.GetAttacked(this.inst, damage, weapon);
     weapon?.OnAttack(this.inst, target);
     this.inst.PushEvent?.('onhitother', { target, damage, weapon });
+    if (reflected > 0 && this.inst.components.health && !this.inst.components.health.IsDead()) {
+      this.GetAttacked(target, reflected);
+      if (!target.isRemoved) {
+        target.PushEvent?.('onreflectdamage', { inst: target, attacker: this.inst, reflected_dmg: reflected });
+      }
+    }
     return true;
   }
 
@@ -504,6 +525,7 @@ export class Combat {
       return true;
     }
     const original_damage = damage;
+    damage *= this.externaldamagetakenmultipliers.Get();
     const inventory = this.inst.components.inventory;
     if (inventory?.ApplyDamage) {
       damage = inventory.ApplyDamage(damage, attacker, weapon);

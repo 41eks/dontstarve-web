@@ -38,7 +38,7 @@ local function capture(value)
     elseif kind == "table" then
         if proxies[value] then
             return proxies[value]
-        end
+        end; if scenario.replay and scenario.replay.mutableContainer and rawget(value, "replayId") ~= nil then return { kind = "entity", id = value.replayId } end
         local copy = {}
         for key, member in pairs(value) do
             copy[key] = capture(member)

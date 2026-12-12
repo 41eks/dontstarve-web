@@ -2251,6 +2251,22 @@
         "scale": 0.62
       }
     },
+    "onemanband": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/onemanband.lua",
+      "name": "独奏乐器",
+      "icon": "onemanband.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "armor_onemanband.zip",
+      "buildArchives": [
+        "armor_onemanband.zip"
+      ],
+      "bank": "onemanband",
+      "animation": "anim",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true
+    },
     "rocks": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/inv_rocks.lua",
       "name": "石头",

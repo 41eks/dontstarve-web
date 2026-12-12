@@ -30,7 +30,7 @@ EXTRA_ARCHIVES = {
     "hutch": [
         "anim/hutch.zip", "anim/hutch_build.zip", "anim/hutch_musicbox_build.zip",
         "anim/hutch_pufferfish_build.zip", "anim/hutch_lightfx_base.zip",
-        "anim/lavae_move_fx.zip", "anim/ui_chest_3x3.zip", "anim/die.zip",
+        "anim/lavae_move_fx.zip", "anim/ui_chest_3x3.zip", "anim/die.zip", "anim/impact.zip",
     ],
     "chester": [
         "anim/chester.zip", "anim/chester_build.zip", "anim/chester_snow_build.zip",

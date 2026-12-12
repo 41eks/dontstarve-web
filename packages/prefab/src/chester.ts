@@ -203,8 +203,8 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
   MorphChester?: (inst: ChesterInstance) => void;
   SpawnSwirl!: (inst: ChesterInstance) => ChesterSwirl;
   SpawnTransitionLight!: (inst: ChesterInstance) => { TurnOff(): void };
-  SpawnTransformFx!: (inst: ChesterInstance) => void;
-  PlayFootstep!: (inst: ChesterInstance) => void;
+  SpawnTransformFx!: () => void;
+  PlayFootstep!: () => void;
 
   constructor(world: ChesterWorld, sprites: SpriteResources) {
     super(CHESTER_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
@@ -795,11 +795,19 @@ function SpawnTransitionLight(host: ChesterInstance): { TurnOff(): void } {
   };
 }
 
-function SpawnTransformFx(inst: ChesterInstance): void {
+function SpawnTransformFx(this: ChesterInstance): void {
+  SpawnChesterTransformFx(this, this.sprites, this.chesterWorld);
+}
+
+export function SpawnChesterTransformFx(
+  inst: PrefabInstance,
+  sprites: SpriteResources,
+  world: Pick<ChesterWorld, 'scheduler' | 'mountFx'>,
+): void {
   const { archive, bank, clips, clipSeconds } = CONFIG.transformFx;
   const { instance, display } = createArchiveEntity(
     'chester_transform_fx',
-    inst.sprites.archive({ animationArchive: archive, buildArchives: [archive], bank }),
+    sprites.archive({ animationArchive: archive, buildArchives: [archive], bank }),
     { name: clips.small.name, billboard: true },
   );
   instance.persists = false;
@@ -807,18 +815,21 @@ function SpawnTransformFx(inst: ChesterInstance): void {
   instance.addTag('NOCLICK');
   instance.copyPosition(inst.getPosition());
   instance.sprite.setVisualHeight(WORLD_SCALE);
-  instance.BindScheduler(inst.chesterWorld.scheduler);
+  instance.BindScheduler(world.scheduler);
   instance.AnimState.PlayAnimation(clips.small.name);
   instance.DoTaskInTime(clipSeconds.small, () => instance.remove());
   instance.onRemove(() => display.dispose());
-  inst.chesterWorld.mountFx(display);
+  world.mountFx(display);
 }
 
-function PlayFootstep(inst: ChesterInstance): void {
-  inst.chesterWorld.playFootstep?.(inst);
+function PlayFootstep(this: ChesterInstance): void {
+  this.chesterWorld.playFootstep?.(this);
 }
 
-function CreateBrainWorld(inst: ChesterInstance, world: ChesterWorld): BrainWorld {
+export function CreateBrainWorld(
+  inst: PrefabInstance,
+  world: Pick<ChesterWorld, 'getWatchWorldContent' | 'isWalkable'>,
+): BrainWorld {
   const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   const point = new Vector3();
   const at = (from: BrainEntity) => {

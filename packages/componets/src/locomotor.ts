@@ -1,3 +1,4 @@
+import { SourceModifierList } from './sourcemodifierlist';
 import type { LuaFn } from './luaFn';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import type { BufferedAction, BufferedActionObject } from '../../stategraphs/src/bufferedaction';
@@ -209,6 +210,7 @@ export class LocoMotor {
   /** locomotor.lua: formation followers drive the motor directly instead of finding paths. */
   directdrive = false;
   triggerscreep = true;
+  private readonly externalspeedmultiplier = new SourceModifierList();
   walkspeed = DEFAULT_WALK_SPEED;
   runspeed = DEFAULT_RUN_SPEED;
   dest?: Dest;
@@ -243,6 +245,14 @@ export class LocoMotor {
   SetTriggersCreep(triggers: boolean): void {
     this.triggerscreep = triggers;
   }
+  SetExternalSpeedMultiplier(source: object, key: string, multiplier: number): void {
+    this.externalspeedmultiplier.SetModifier(source, multiplier, key);
+  }
+
+  RemoveExternalSpeedMultiplier(source: object, key: string): void {
+    this.externalspeedmultiplier.RemoveModifier(source, key);
+  }
+
   GetWalkSpeed(): number {
     return this.walkspeed;
   }
@@ -599,7 +609,7 @@ export class LocoMotor {
     if (curSpeed > 0) {
       // 1669-1736: allow_platform_hopping — see above. 1737-1751, its else branch:
       if (!this.CheckDrownable()) {
-        let speedMult = 1; // GetSpeedMultiplier — see above.
+        let speedMult = this.externalspeedmultiplier.Get();
         const desiredSpeed = this.isrunning ? this.RunSpeed() : this.walkspeed;
         if (this.dest?.isValid()) {
           // dsq in DST units: .25 is half a unit, and the slowdown is the remaining distance in units.
