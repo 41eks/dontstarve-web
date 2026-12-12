@@ -886,3 +886,34 @@ Both `--unexecuted` lists are empty at function and branch-body granularity. The
 | `master-preload` | Missing data leaves nothing to migrate. Legacy spawn 99 and regen 5 clamp and normalize into the two timers, with the legacy spawning and regening flags supplying their paused values. An existing timer table is retained. |
 
 The TS port needs the original `SetOnHit` delivery after damage and death, the hive-owned proximity/haunt checks, childspawner normal and emergency releases, its external timers and preload transition, and the existing scene/save/loot/FX interfaces. `wasphive.lua:131` writes the otherwise unused `childspawner.childspawner` field, so the normal `childname` stays empty and release uses the explicit override. `beehive.lua:55–75` uses explicit true for all three freeze-path plays. The exact engine completion timing of the hit-to-idle queue belongs to animation, whose frame counts are in the schema.
+
+## Reeds
+
+```sh
+pnpm extract:lua --prefab reeds
+pnpm extract:lua --prefab reeds --unexecuted
+pnpm extract:lua --prefab reeds --scaffold MakeReeds
+pnpm extract:lua --prefab reeds --scaffold fn
+pnpm extract:lua --prefab reeds --scaffold onpickedfn
+pnpm extract:lua --prefab reeds --check
+```
+
+`prefabs/reeds.lua` registers one world prefab through `MakeReeds("reeds", "reeds", "reeds.png")`. It has one facing (a
+billboard), no skins, and no SG or brain registration, so the profile has no `declarations` or `replay`. The recorder
+adds the `pickable` component's `Pause` / `Resume` and `WatchWorldState` / `StopWatchingWorldState` (the latter two
+recorded as literal component calls, so `MakeNoGrowInWinter`'s `pickable:WatchWorldState("iswinter", TogglePickable)`
+and its immediate `TogglePickable` `Resume` are captured). Two MasterSim seeds expose the `SetFrame(math.random(84) - 1)`
+draw, the `SetMultColour(0.75 + math.random() * 0.25)` draw and `MakeSmallPropagator`'s random values; the config checks
+every draw against the presets and keeps the presets. The tuning rows give `REEDS_REGROW_TIME` and `SMALL_FUEL`; the
+clips come from the `grass` bank in `grass.zip`.
+
+The generated schema supplies the bank/build archives, the looping `idle` clip, the 18-clip `grass` bank table (idle,
+picking, picked, grow and the grass-tuft clips), the tags `plant` / `silviculture`, the minimap icon, the idle frame
+count (84), the colour preset, the regrow time, `pickable.product` (`cutreeds`) and `picksound`, `fuel` (15), the
+`burnable` `fxLevel` / `burnTime` / `burnFx` (`fire`), the `small` propagator preset and the `hauntable` cooldown (5).
+`clipsNotInBank` is `{}` and `dynamicClips` is `[]`.
+
+Only the three pickable callbacks are left unexecuted: `onpickedfn` (pickup sound, `picking` → `picked`), `onregenfn`
+(`grow` → looping `idle`) and `makeemptyfn` (`picked`). `AddToRegrowthManager`'s `onremove` / `despawnedfromhaunt`
+listeners, `MakeNoGrowInWinter`'s winter watch, the burn/ignite/extinguish/burnt callbacks and the `SoundEmitter` are
+recorded but, like the existing TS port's note, remain unimplemented behaviour for the TS port to fill.
