@@ -1,3 +1,4 @@
+import { WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { BehaviourNode, READY, RUNNING } from './behaviourtree';
 import { DEGREES, FindWalkableOffset, FunctionOrValue, PI2, distsq } from './simutil';
 import type { BrainInst, Vec3 } from './types';
@@ -50,7 +51,8 @@ export class Wander extends BehaviourNode {
     this.inst = inst;
     this.getdirectionFn = getdirectionFn;
     this.setdirectionFn = setdirectionFn;
-    this.wander_dist = data?.wander_dist ?? 12;
+    // data.wander_dist or 12, in DST units.
+    this.wander_dist = data?.wander_dist ?? 12 * WORLD_SCALE;
     this.offest_attempts = data?.offest_attempts ?? 8;
     this.should_run = data?.should_run;
     this.leashwhengoinghome = data?.leashwhengoinghome;

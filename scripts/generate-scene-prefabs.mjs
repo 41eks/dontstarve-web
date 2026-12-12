@@ -99,6 +99,7 @@ const steps = [
   step('creatures', 'registerBeefalos'),
   step('creatures', 'registerLightningGoats'),
   step('creatures', 'registerStagehand'),
+  step('creatures', 'registerGrassGekkos'),
   step('plants', 'registerLivingTrees'),
   step('plants', 'registerEvergreens'),
   step('plants', 'registerPineconeSaplings'),

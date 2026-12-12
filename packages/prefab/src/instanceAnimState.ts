@@ -109,6 +109,14 @@ export class InstanceAnimState extends AnimState {
     return this.playback?.IsCurrentAnimation(name) ?? this.currentAnimation === name;
   }
 
+  /** AnimState:AnimDone(), on the bound logical playback clock. */
+  AnimDone(): boolean {
+    if (!this.playback) {
+      throw new Error('AnimState has no logical playback clock');
+    }
+    return this.playback.AnimDone();
+  }
+
   GetCurrentAnimationTime(): number {
     if (!this.playback) {
       throw new Error('AnimState has no logical playback clock');

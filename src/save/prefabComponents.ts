@@ -87,6 +87,11 @@ export interface PrefabComponentSchema {
   readonly lunarHailWork?: number;
   /** fueled.lua maxfuel bounding the saved fuel. */
   readonly maxFuel?: number;
+  /**
+   * timer.lua OnSave of a prefab whose timers are optional: each timer name it can start, with the longest time it
+   * starts it for, bounding the saved initial_time. Without it a `timer` key reads the staff light's extinguish timer.
+   */
+  readonly timers?: Readonly<Record<string, number>>;
 }
 
 export type PrefabComponentParser = (value: unknown, path: string, context: EntitySaveContext) => EntityPersistData;
@@ -1085,7 +1090,32 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         ...(flower.planted === true ? { planted: true as const } : {}),
       };
     }
-    if (keys.includes('timer')) {
+    if (keys.includes('timer') && schema.timers) {
+      if (c.timer !== undefined) {
+        const p = `${path}.timer`,
+          limits = schema.timers,
+          names = Object.keys(limits);
+        const saved = object(object(c.timer, p, ['timers']).timers, `${p}.timers`, names);
+        const timers: NonNullable<EntityPersistData['timer']>['timers'] = {};
+        for (const name of names) {
+          if (saved[name] === undefined) {
+            continue;
+          }
+          const q = `${p}.timers.${name}`,
+            t = object(saved[name], q, ['timeleft', 'paused', 'initial_time']);
+          if (typeof t.paused !== 'boolean') {
+            fail(`${q}.paused`, 'expected a boolean');
+          }
+          const initial_time = number(t.initial_time, `${q}.initial_time`, Number.MIN_VALUE, limits[name]);
+          timers[name] = {
+            timeleft: number(t.timeleft, `${q}.timeleft`, 0, initial_time),
+            paused: t.paused,
+            initial_time,
+          };
+        }
+        components.timer = { timers };
+      }
+    } else if (keys.includes('timer')) {
       // timer.lua OnSave. The source's durations differ from a new star's, so the record's own initial_time is the limit.
       const p = `${path}.timer`,
         timer = object(c.timer, p, ['timers']);

@@ -27,6 +27,7 @@
 | `inst:AddOrRemoveTag(tag, cond)`、`HasTags`（`HasAllTags`）、`HasOneOfTags`（`HasAnyTag`） | 同名方法，多标签传数组：`inst.HasTags(['a', 'b'])` | `entityScript.test.ts` | 不支持 Lua 的可变参数写法；别名 `HasAllTags`、`HasAnyTag` 不另设 |
 | `inst:GetDistanceSqToInst`、`GetDistanceSqToPoint`、`IsNear` | 同名方法，点用 `Vector3` | `entityScript.test.ts` | `GetDistanceSqToInst` 与 Lua 一样要求两实体有效，否则抛错 |
 | `inst:GetAngleToPoint`、`FacePoint`、`ForceFacePoint` | 同名方法，传 `(x, y, z)` 或一个点；角度为度 | `entityScript.test.ts`、`locomotor.ts` | `FacePoint` 在 `sg` 有 `busy` 标签时不转向 |
+| `inst:FaceAwayFromPoint(dest, force)` | `inst.FaceAwayFromPoint(dest, force)` | `SGgrassgekko.ts` | 与 `FacePoint` 一样，`sg` 有 `busy` 标签且未 `force` 时不转向 |
 | `inst:GetTimeAlive()` | `inst.GetTimeAlive()` | `stafflight.ts`、`bernie.ts` | 出生时间取实体首次绑定 world 调度器时的 `GetTime()`（manager 生成时一定绑定）；换到另一 world 的调度器时保留已存活时间 |
 | `inst:SetBrain(brain)`、`StopBrain(reason)`、`RestartBrain(reason)` | `inst.SetBrain(inst => new XBrain(inst))`、`inst.StopBrain('sleeper')`、`inst.RestartBrain('sleeper')` | `beefalo.ts`、`bernie.ts`、`sleeper.ts` | 实体睡眠或进入 limbo 时丢弃 `inst.brain`，醒来或回到场景时用构造函数新建，所以 `inst.brain` 可能为空；`Brain.Start`／`Stop` 对应 Lua 的 `_Start_Internal`／`_Stop_Internal`，prefab 不直接调用。没有 Lua 的 `sleepstatepending`：构造时若尚未入睡，brain 会先启动再随入睡丢弃 |
 | `inst:PushBufferedAction(act)`、`PerformBufferedAction()`、`ClearBufferedAction()`、`inst.bufferedaction` | `inst.PushBufferedAction(action)`、SG 命中帧调用 `inst.PerformBufferedAction()`、`inst.ClearBufferedAction()` | `butterfly.ts`、`lightflier.ts`、`mole.ts` | `PrefabInstance` 的 EntityScript 方法，prefab 不另写副本；交给 `inst.sg.startAction`，没有 SG 时推 `startaction`。尚未移植 WALKTO 和 instant 动作的分支。没有 `StartAction` 的状态图（玩家的控制器）不接收 |
@@ -162,6 +163,9 @@
 | `inst:WatchWorldState("nightmarephase", fn)`（只影响外观） | `watchNightmarePhase(inst, world.getWatchWorldContent, fn)` | `atrium_statue.ts`、`ruins_statue_mage.ts` | 睡眠时不跟随；睡眠中变过的阶段在醒来时以 `instant` 调用一次 |
 | `inst:WatchWorldState("nightmarephase", fn)`（影响存档） | `followNightmarePhase(inst, world.getWatchWorldContent, fn)` | `nightmarelight.ts`、`nightmarefissure.ts` | 睡眠时照常跟随 |
 | `inst:WatchWorldState("snowlevel", fn)` | `world.getWatchWorldContent(WorldContentKey.SnowLevel, cleanup)` + `createRenderEffect` | `pond.ts` | 也有注入的世界信号；按相邻 prefab 选用；雪层显隐不用它，见 `MakeSnowCovered` |
+| `require("stategraphs/commonstates")` 的 `CommonStates.Add*States`、`CommonHandlers.On*` 与其局部函数 | `stategraphs/src/commonstates.ts` 的 `CommonStates`、`CommonHandlers`；局部函数（`onattacked`、`try_goto_electrocute_state`、`update_hit_recovery_delay` 等）以 Lua 名导出，SG 不另抄一份 | `SGgrassgekko.ts` | 状态实例实现 `CommonStatesInst`；尸体状态、落水和触电特效未移植，`spawn_electrocute_fx` 不生成实体 |
+| `inst.sg.mem`（`burn_on_electrocute`、`noelectrocute`、`nocorpse`） | `sg.mem`（`StateGraphMem`），换状态不清空 | `grassgekko.ts` | 只声明已用到的字段 |
+| SG／brain 中有名或匿名的 Lua 函数 | 模块顶层 `luaFunction('<Lua 名>', fn)`（`componets/src/luaTrace.ts`），匿名函数用快照的 `function@<行号>`；回调调用它，不内联 | `SGgrassgekko.ts`、`grassgekkobrain.ts`、`braincommon.ts` | 只有测试装了 `traceLuaCalls` 才记录；记录的参数个数取形参个数，与 Lua 录制一致 |
 | stategraph 的全局 `EventHandler`；`GoToState` 推的 `"newstate"` | `sg.listenForEvent(name, fn)`；`sg.onNewState(fn)` | `SGwilson.ts` | `listenForEvent` 决定 `isListeningForEvent`，即 `inst:PushEvent` 会不会转发；`newstate` 不是 sg 事件，`listenForEvent('newstate')` 会抛错 |
 | `inst:DoTaskInTime(t, fn)` | `inst.DoTaskInTime(t, fn)`（`fn(inst)`） | `monkeypillar.ts` | 返回 `EntityTask`（`Cancel()`、`NextTime()`），Remove 自动取消，`onRemove` 里不再手写取消；Lua 的额外参数写进闭包。不要再为实体计时 `new ComponentTimer` 或调 `scheduler.schedule` |
 | `inst:DoPeriodicTask(t, fn, initialdelay)` | `inst.DoPeriodicTask(t, fn, initialdelay)` | `nightmarerock.ts` | 同上；回调里 `Cancel()` 自己即停止 |
@@ -203,6 +207,8 @@
 | `TheWorld.Map:IsOceanTileAtPoint(x, y, z)` | `TurfMap.isOceanAtWorld(point)` | `deployMap.ts` | 只看 tile |
 | `MakeSnowCoveredPristine`、`MakeSnowCovered` | 同名函数（`standardcomponents.ts`）：符号覆盖、`SnowCovered` 标签、`sprite.setSnowCovered()` 和隐藏 `snow` 层；之后的显隐即 `TheSim:HandleAllSnowSymbols`，由 display 按世界 `SnowCovered`（`issnowcovered`）切换 `snow` 层，prefab 不监听雪量 | `monkeypillar.ts`、`berrybush.ts` | `buildArchives` 要加 `snow.zip`，`hiddenLayers: ['snow']`；合批植物（`moontree.ts`）把覆盖和隐藏层写在 `assets`，只调 `setSnowCovered()`；`MakeLunarHailBuildup` 的 `lunarhailbuildup` 由调用方添加；舞台之手根据积层的可工作状态、`SnowCovered` 世界值和录制的符号更新同一雪层 |
 | `lunarhailbuildup:OnLoad` 与源构造的首帧积层初始化 | `LunarHailBuildup.OnLoad` 恢复存档字段，`LoadPostPass(newents, data)` 启动现有积层的退化任务 | `stagehand.ts` | 主动月雹天气和清理动作尚未接入 |
+| `sleeper:SetSleepTest(fn)`、`SetWakeTest(fn, time)`、`sleeper.testperiod` | `Sleeper` 的同名方法，设置后按 Lua 重新 `StartTesting` | `grassgekko.ts` | 测试函数写成模块顶层函数 |
+| `combat:SetHurtSound(path)` | `Combat.SetHurtSound(path)` | `grassgekko.ts` | `GetAttacked` 在格挡分支和扣血后通过 `inst.SoundEmitter` 播放 |
 | `inst.components.inspectable`、`GetDescription(viewer, inst, status)` | `addComponent(inst, 'inspectable', Inspectable)`；`getstatus` 返回 Lua 的状态键 | `archive_props.ts` | 物品默认都有；文本来自 `componets/src/strings.json`（`import-speech.py` 由 `chinese_s.po` 生成），只含 GENERIC 和 WORTOX |
 | `inst.components.talker:Say(text)` | 玩家的 `components.talker.Say(text)` | `actionfns.ts` | 只支持单行；推 `ontalk`／`donetalking`，头顶文字由 `createFollowText` 显示 |
 

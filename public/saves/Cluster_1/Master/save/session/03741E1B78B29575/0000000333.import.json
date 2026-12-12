@@ -569,6 +569,7 @@
     "dropperweb",
     "beefalo",
     "lightninggoat",
+    "grassgekko",
     "dragonfly",
     "dragonfly_spawner",
     "acorn",
@@ -1469,6 +1470,10 @@
     "lightninggoat": {
       "source": 4,
       "imported": 4
+    },
+    "grassgekko": {
+      "source": 85,
+      "imported": 85
     },
     "dragonfly": {
       "source": 0,
@@ -92369,6 +92374,1026 @@
         -163.408
       ],
       "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111985",
+      "prefab": "grassgekko",
+      "sourceIndex": 1,
+      "sourceId": 111985,
+      "sourcePosition": [
+        -206.34,
+        0,
+        -349.264
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111986",
+      "prefab": "grassgekko",
+      "sourceIndex": 2,
+      "sourceId": 111986,
+      "sourcePosition": [
+        273.934,
+        0,
+        201.997
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111987",
+      "prefab": "grassgekko",
+      "sourceIndex": 3,
+      "sourceId": 111987,
+      "sourcePosition": [
+        478.871,
+        0,
+        182.42
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111988",
+      "prefab": "grassgekko",
+      "sourceIndex": 4,
+      "sourceId": 111988,
+      "sourcePosition": [
+        604.146,
+        0,
+        254.538
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111989",
+      "prefab": "grassgekko",
+      "sourceIndex": 5,
+      "sourceId": 111989,
+      "sourcePosition": [
+        397.492,
+        0,
+        63.945
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111990",
+      "prefab": "grassgekko",
+      "sourceIndex": 6,
+      "sourceId": 111990,
+      "sourcePosition": [
+        -203.199,
+        0,
+        -354.567
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111991",
+      "prefab": "grassgekko",
+      "sourceIndex": 7,
+      "sourceId": 111991,
+      "sourcePosition": [
+        -183.222,
+        0,
+        -373.541
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111992",
+      "prefab": "grassgekko",
+      "sourceIndex": 8,
+      "sourceId": 111992,
+      "sourcePosition": [
+        -168.116,
+        0,
+        -316.683
+      ],
+      "sourceNode": "Dig that rock:6:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111993",
+      "prefab": "grassgekko",
+      "sourceIndex": 9,
+      "sourceId": 111993,
+      "sourcePosition": [
+        -202.995,
+        0,
+        -353.585
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111994",
+      "prefab": "grassgekko",
+      "sourceIndex": 10,
+      "sourceId": 111994,
+      "sourcePosition": [
+        470.257,
+        0,
+        -39.367
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111995",
+      "prefab": "grassgekko",
+      "sourceIndex": 11,
+      "sourceId": 111995,
+      "sourcePosition": [
+        -270.528,
+        0,
+        -555.834
+      ],
+      "sourceNode": "Dig that rock:BG_3:BGNoise"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111996",
+      "prefab": "grassgekko",
+      "sourceIndex": 12,
+      "sourceId": 111996,
+      "sourcePosition": [
+        -184.184,
+        0,
+        -373.268
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111997",
+      "prefab": "grassgekko",
+      "sourceIndex": 13,
+      "sourceId": 111997,
+      "sourcePosition": [
+        -206.017,
+        0,
+        -350.211
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111998",
+      "prefab": "grassgekko",
+      "sourceIndex": 14,
+      "sourceId": 111998,
+      "sourcePosition": [
+        -196.517,
+        0,
+        -351.589
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_111999",
+      "prefab": "grassgekko",
+      "sourceIndex": 15,
+      "sourceId": 111999,
+      "sourcePosition": [
+        -189.783,
+        0,
+        -380.111
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112000",
+      "prefab": "grassgekko",
+      "sourceIndex": 16,
+      "sourceId": 112000,
+      "sourcePosition": [
+        450.151,
+        0,
+        238.543
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112001",
+      "prefab": "grassgekko",
+      "sourceIndex": 17,
+      "sourceId": 112001,
+      "sourcePosition": [
+        450.009,
+        0,
+        245.652
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112002",
+      "prefab": "grassgekko",
+      "sourceIndex": 18,
+      "sourceId": 112002,
+      "sourcePosition": [
+        449.443,
+        0,
+        242.776
+      ],
+      "sourceNode": "Badlands:BG_31:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112003",
+      "prefab": "grassgekko",
+      "sourceIndex": 19,
+      "sourceId": 112003,
+      "sourcePosition": [
+        455.013,
+        0,
+        240.304
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112004",
+      "prefab": "grassgekko",
+      "sourceIndex": 20,
+      "sourceId": 112004,
+      "sourcePosition": [
+        621.514,
+        0,
+        208.621
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112005",
+      "prefab": "grassgekko",
+      "sourceIndex": 21,
+      "sourceId": 112005,
+      "sourcePosition": [
+        615.9,
+        0,
+        206.33
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112006",
+      "prefab": "grassgekko",
+      "sourceIndex": 22,
+      "sourceId": 112006,
+      "sourcePosition": [
+        577.481,
+        0,
+        136.954
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112007",
+      "prefab": "grassgekko",
+      "sourceIndex": 23,
+      "sourceId": 112007,
+      "sourcePosition": [
+        483.763,
+        0,
+        171.451
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112008",
+      "prefab": "grassgekko",
+      "sourceIndex": 24,
+      "sourceId": 112008,
+      "sourcePosition": [
+        474.26,
+        0,
+        174.002
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112009",
+      "prefab": "grassgekko",
+      "sourceIndex": 25,
+      "sourceId": 112009,
+      "sourcePosition": [
+        482.912,
+        0,
+        179.105
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112010",
+      "prefab": "grassgekko",
+      "sourceIndex": 26,
+      "sourceId": 112010,
+      "sourcePosition": [
+        573.308,
+        0,
+        126.389
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112011",
+      "prefab": "grassgekko",
+      "sourceIndex": 27,
+      "sourceId": 112011,
+      "sourcePosition": [
+        539.746,
+        0,
+        169.525
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112012",
+      "prefab": "grassgekko",
+      "sourceIndex": 28,
+      "sourceId": 112012,
+      "sourcePosition": [
+        477.456,
+        0,
+        171.288
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112013",
+      "prefab": "grassgekko",
+      "sourceIndex": 29,
+      "sourceId": 112013,
+      "sourcePosition": [
+        457.126,
+        0,
+        237.96
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112014",
+      "prefab": "grassgekko",
+      "sourceIndex": 30,
+      "sourceId": 112014,
+      "sourcePosition": [
+        451.385,
+        0,
+        241.743
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112015",
+      "prefab": "grassgekko",
+      "sourceIndex": 31,
+      "sourceId": 112015,
+      "sourcePosition": [
+        443.768,
+        0,
+        237.444
+      ],
+      "sourceNode": "Badlands:BG_31:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112016",
+      "prefab": "grassgekko",
+      "sourceIndex": 32,
+      "sourceId": 112016,
+      "sourcePosition": [
+        610.797,
+        0,
+        250.413
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112017",
+      "prefab": "grassgekko",
+      "sourceIndex": 33,
+      "sourceId": 112017,
+      "sourcePosition": [
+        536.32,
+        0,
+        264.46
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112018",
+      "prefab": "grassgekko",
+      "sourceIndex": 34,
+      "sourceId": 112018,
+      "sourcePosition": [
+        547.066,
+        0,
+        238.801
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112019",
+      "prefab": "grassgekko",
+      "sourceIndex": 35,
+      "sourceId": 112019,
+      "sourcePosition": [
+        550.102,
+        0,
+        239.392
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112020",
+      "prefab": "grassgekko",
+      "sourceIndex": 36,
+      "sourceId": 112020,
+      "sourcePosition": [
+        584.01,
+        0,
+        267.91
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112021",
+      "prefab": "grassgekko",
+      "sourceIndex": 37,
+      "sourceId": 112021,
+      "sourcePosition": [
+        549.049,
+        0,
+        243.155
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112022",
+      "prefab": "grassgekko",
+      "sourceIndex": 38,
+      "sourceId": 112022,
+      "sourcePosition": [
+        663.443,
+        0,
+        194.127
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112023",
+      "prefab": "grassgekko",
+      "sourceIndex": 39,
+      "sourceId": 112023,
+      "sourcePosition": [
+        658.452,
+        0,
+        185.472
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112024",
+      "prefab": "grassgekko",
+      "sourceIndex": 40,
+      "sourceId": 112024,
+      "sourcePosition": [
+        604.114,
+        0,
+        261.548
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112025",
+      "prefab": "grassgekko",
+      "sourceIndex": 41,
+      "sourceId": 112025,
+      "sourcePosition": [
+        485.242,
+        0,
+        -39.869
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112026",
+      "prefab": "grassgekko",
+      "sourceIndex": 42,
+      "sourceId": 112026,
+      "sourcePosition": [
+        476.326,
+        0,
+        -44.085
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112027",
+      "prefab": "grassgekko",
+      "sourceIndex": 43,
+      "sourceId": 112027,
+      "sourcePosition": [
+        474.07,
+        0,
+        -48.215
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112028",
+      "prefab": "grassgekko",
+      "sourceIndex": 44,
+      "sourceId": 112028,
+      "sourcePosition": [
+        475.252,
+        0,
+        -40.969
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112029",
+      "prefab": "grassgekko",
+      "sourceIndex": 45,
+      "sourceId": 112029,
+      "sourcePosition": [
+        478.293,
+        0,
+        -36.327
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112030",
+      "prefab": "grassgekko",
+      "sourceIndex": 46,
+      "sourceId": 112030,
+      "sourcePosition": [
+        464.579,
+        0,
+        29.142
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112031",
+      "prefab": "grassgekko",
+      "sourceIndex": 47,
+      "sourceId": 112031,
+      "sourcePosition": [
+        462.345,
+        0,
+        34.645
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112032",
+      "prefab": "grassgekko",
+      "sourceIndex": 48,
+      "sourceId": 112032,
+      "sourcePosition": [
+        471.092,
+        0,
+        35.037
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112033",
+      "prefab": "grassgekko",
+      "sourceIndex": 49,
+      "sourceId": 112033,
+      "sourcePosition": [
+        471.227,
+        0,
+        30.869
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112034",
+      "prefab": "grassgekko",
+      "sourceIndex": 50,
+      "sourceId": 112034,
+      "sourcePosition": [
+        545.127,
+        0,
+        249.564
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112035",
+      "prefab": "grassgekko",
+      "sourceIndex": 51,
+      "sourceId": 112035,
+      "sourcePosition": [
+        608.968,
+        0,
+        206.766
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112036",
+      "prefab": "grassgekko",
+      "sourceIndex": 52,
+      "sourceId": 112036,
+      "sourcePosition": [
+        479.811,
+        0,
+        -41.2
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112037",
+      "prefab": "grassgekko",
+      "sourceIndex": 53,
+      "sourceId": 112037,
+      "sourcePosition": [
+        468.842,
+        0,
+        42.749
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112038",
+      "prefab": "grassgekko",
+      "sourceIndex": 54,
+      "sourceId": 112038,
+      "sourcePosition": [
+        324.836,
+        0,
+        51.716
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112039",
+      "prefab": "grassgekko",
+      "sourceIndex": 55,
+      "sourceId": 112039,
+      "sourcePosition": [
+        399.288,
+        0,
+        65.481
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112040",
+      "prefab": "grassgekko",
+      "sourceIndex": 56,
+      "sourceId": 112040,
+      "sourcePosition": [
+        395.723,
+        0,
+        60.423
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112041",
+      "prefab": "grassgekko",
+      "sourceIndex": 57,
+      "sourceId": 112041,
+      "sourcePosition": [
+        403.003,
+        0,
+        58.285
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112042",
+      "prefab": "grassgekko",
+      "sourceIndex": 58,
+      "sourceId": 112042,
+      "sourcePosition": [
+        472.016,
+        0,
+        38.567
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112043",
+      "prefab": "grassgekko",
+      "sourceIndex": 59,
+      "sourceId": 112043,
+      "sourcePosition": [
+        272.741,
+        0,
+        207.96
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112044",
+      "prefab": "grassgekko",
+      "sourceIndex": 60,
+      "sourceId": 112044,
+      "sourcePosition": [
+        279.131,
+        0,
+        212.663
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112045",
+      "prefab": "grassgekko",
+      "sourceIndex": 61,
+      "sourceId": 112045,
+      "sourcePosition": [
+        236.81,
+        0,
+        164.323
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112046",
+      "prefab": "grassgekko",
+      "sourceIndex": 62,
+      "sourceId": 112046,
+      "sourcePosition": [
+        284.427,
+        0,
+        205.686
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112047",
+      "prefab": "grassgekko",
+      "sourceIndex": 63,
+      "sourceId": 112047,
+      "sourcePosition": [
+        226.32,
+        0,
+        173.233
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112048",
+      "prefab": "grassgekko",
+      "sourceIndex": 64,
+      "sourceId": 112048,
+      "sourcePosition": [
+        278.912,
+        0,
+        204.081
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112049",
+      "prefab": "grassgekko",
+      "sourceIndex": 65,
+      "sourceId": 112049,
+      "sourcePosition": [
+        273.873,
+        0,
+        209.86
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112050",
+      "prefab": "grassgekko",
+      "sourceIndex": 66,
+      "sourceId": 112050,
+      "sourcePosition": [
+        280.796,
+        0,
+        211.564
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112051",
+      "prefab": "grassgekko",
+      "sourceIndex": 67,
+      "sourceId": 112051,
+      "sourcePosition": [
+        -180.9,
+        0,
+        -388.297
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112052",
+      "prefab": "grassgekko",
+      "sourceIndex": 68,
+      "sourceId": 112052,
+      "sourcePosition": [
+        616.842,
+        0,
+        205.679
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112053",
+      "prefab": "grassgekko",
+      "sourceIndex": 69,
+      "sourceId": 112053,
+      "sourcePosition": [
+        478.257,
+        0,
+        -42.281
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112054",
+      "prefab": "grassgekko",
+      "sourceIndex": 70,
+      "sourceId": 112054,
+      "sourcePosition": [
+        468.966,
+        0,
+        29.01
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112055",
+      "prefab": "grassgekko",
+      "sourceIndex": 71,
+      "sourceId": 112055,
+      "sourcePosition": [
+        404.31,
+        0,
+        62.378
+      ],
+      "sourceNode": "Kill the spiders:3:CrappyForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112056",
+      "prefab": "grassgekko",
+      "sourceIndex": 72,
+      "sourceId": 112056,
+      "sourcePosition": [
+        -208.931,
+        0,
+        -352.217
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112057",
+      "prefab": "grassgekko",
+      "sourceIndex": 73,
+      "sourceId": 112057,
+      "sourcePosition": [
+        481.758,
+        0,
+        177.099
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112058",
+      "prefab": "grassgekko",
+      "sourceIndex": 74,
+      "sourceId": 112058,
+      "sourcePosition": [
+        448.223,
+        0,
+        284.731
+      ],
+      "sourceNode": "Badlands:BG_31:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112059",
+      "prefab": "grassgekko",
+      "sourceIndex": 75,
+      "sourceId": 112059,
+      "sourcePosition": [
+        474.604,
+        0,
+        31.531
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112060",
+      "prefab": "grassgekko",
+      "sourceIndex": 76,
+      "sourceId": 112060,
+      "sourcePosition": [
+        274.862,
+        0,
+        204.494
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112061",
+      "prefab": "grassgekko",
+      "sourceIndex": 77,
+      "sourceId": 112061,
+      "sourcePosition": [
+        273.021,
+        0,
+        204.444
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112062",
+      "prefab": "grassgekko",
+      "sourceIndex": 78,
+      "sourceId": 112062,
+      "sourcePosition": [
+        276.916,
+        0,
+        201.451
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112063",
+      "prefab": "grassgekko",
+      "sourceIndex": 79,
+      "sourceId": 112063,
+      "sourcePosition": [
+        -204.33,
+        0,
+        -348.817
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112064",
+      "prefab": "grassgekko",
+      "sourceIndex": 80,
+      "sourceId": 112064,
+      "sourcePosition": [
+        619.192,
+        0,
+        204.386
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112065",
+      "prefab": "grassgekko",
+      "sourceIndex": 81,
+      "sourceId": 112065,
+      "sourcePosition": [
+        -185.067,
+        0,
+        -391.453
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112066",
+      "prefab": "grassgekko",
+      "sourceIndex": 82,
+      "sourceId": 112066,
+      "sourcePosition": [
+        613.663,
+        0,
+        258.28
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112067",
+      "prefab": "grassgekko",
+      "sourceIndex": 83,
+      "sourceId": 112067,
+      "sourcePosition": [
+        271.727,
+        0,
+        208.132
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112068",
+      "prefab": "grassgekko",
+      "sourceIndex": 84,
+      "sourceId": 112068,
+      "sourcePosition": [
+        -182.746,
+        0,
+        -374.75
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_112069",
+      "prefab": "grassgekko",
+      "sourceIndex": 85,
+      "sourceId": 112069,
+      "sourcePosition": [
+        -196.963,
+        0,
+        -354.4
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
     },
     {
       "id": "dst_03741E1B78B29575_dragonfly_spawner_id_109284",

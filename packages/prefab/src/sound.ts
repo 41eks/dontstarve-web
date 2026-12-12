@@ -361,6 +361,63 @@ const sounds = {
     spawn: { minSeconds: 0.5, maxSeconds: 0.7, maxSpawned: 2 },
   },
   // grass.lua → dontstarve.fev sounddef 19 → wilson file_index 115–118.
+  // SGgrassgekko.lua scare / regrow_tail / emerge and its death and sleep timelines, and grassgekko.lua
+  // combat:SetHurtSound -> dontstarve.fev creatures/together/grass_gekko; file_index + 1.
+  'dontstarve/creatures/together/grass_gekko/tail_off': {
+    bank: 'together',
+    streams: [106, 116, 117, 118, 119, 120, 121, 122, 123, 107, 108, 109, 110, 111, 112, 113, 114, 115],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: 0.1041666641831398,
+  },
+  'dontstarve/creatures/together/grass_gekko/tail_regrow': {
+    bank: 'together',
+    streams: [127, 129, 130, 131, 132, 133, 134, 135, 136, 128],
+    loop: false,
+    volume: 0.2818382978439331,
+  },
+  'dontstarve/creatures/together/grass_gekko/emerge': {
+    bank: 'together',
+    streams: [106, 116, 117, 118, 119, 120, 121, 122, 123, 107, 108, 109, 110, 111, 112, 113, 114, 115],
+    layers: [
+      { bank: 'beefalo', streams: [59] },
+      { bank: 'sfx', streams: [10] },
+    ],
+    loop: false,
+    volume: 0.17782793939113617,
+  },
+  'dontstarve/creatures/together/grass_gekko/hit': {
+    bank: 'together',
+    streams: [106, 116, 117, 118, 119, 120, 121, 122, 123, 107, 108, 109, 110, 111, 112, 113, 114, 115],
+    loop: false,
+    volume: 0.17782793939113617,
+  },
+  'dontstarve/creatures/together/grass_gekko/death': {
+    bank: 'together',
+    streams: [100, 101, 102, 103, 104],
+    loop: false,
+    volume: 0.2818382978439331,
+  },
+  'dontstarve/creatures/together/grass_gekko/body_fall': {
+    bank: 'wilson',
+    streams: [2],
+    loop: false,
+    volume: 0.2818382978439331,
+    pitchOctaves: 0.1666666716337204,
+  },
+  'dontstarve/creatures/together/grass_gekko/sleep_pre': {
+    bank: 'together',
+    streams: [124, 125, 126],
+    loop: false,
+    volume: 0.19952623546123505,
+  },
+  'dontstarve/creatures/together/grass_gekko/sleep': {
+    bank: 'mctusky',
+    streams: [23, 16, 17, 18, 19, 20, 21, 22],
+    loop: false,
+    volume: 0.1412537544965744,
+    pitchOctaves: 0.1041666641831398,
+  },
   'dontstarve/wilson/pickup_reeds': {
     bank: 'wilson',
     streams: [116, 117, 118, 119],

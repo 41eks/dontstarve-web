@@ -10,6 +10,9 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   getPhysicsRadius(): number;
   hasTag(tag: string): boolean;
   PushEvent?(name: string, data: unknown): void;
+  /** inst.SoundEmitter, which GetAttacked plays the hurt sound on. */
+  readonly SoundEmitter?: { PlaySound(sound: string): void };
+  readonly inlimbo?: boolean;
   readonly components: {
     combat?: Combat;
     health?: HealthComponent;
@@ -41,6 +44,8 @@ export class Combat {
   hitrange = 3;
   damagemultiplier = 1;
   onhitfn?: CombatOnHitFn;
+  /** combat.hurtsound: SetHurtSound. */
+  hurtsound?: string;
   keeptargetfn?: CombatKeepTargetFn;
   /** Projectiles hit from wherever they are: the weapon's range was checked at launch. */
   ignorehitrange = false;
@@ -66,6 +71,11 @@ export class Combat {
     }
     this.target = target;
     return true;
+  }
+
+  /** Combat:SetHurtSound(sound). */
+  SetHurtSound(sound: string | undefined): void {
+    this.hurtsound = sound;
   }
 
   SetOnHit(fn: CombatOnHitFn): void {
@@ -198,6 +208,13 @@ export class Combat {
     return true;
   }
 
+  /** GetAttacked's sounds, before its attacked or blocked event; the weapon impact sound (GetImpactSound) is not ported. */
+  private PlayHurtSound(): void {
+    if (this.inst.SoundEmitter && !this.inst.inlimbo && this.hurtsound !== undefined) {
+      this.inst.SoundEmitter.PlaySound(this.hurtsound);
+    }
+  }
+
   /** combat.lua GetAttacked: armor first, then health; fully absorbed damage is "blocked" instead of "attacked". */
   GetAttacked(attacker: CombatActor, damage: number, weapon?: Weapon, stimuli?: string): boolean {
     const health = this.inst.components.health;
@@ -210,6 +227,7 @@ export class Combat {
       damage = inventory.ApplyDamage(damage, attacker, weapon);
     }
     if (damage <= 0 && original_damage > 0) {
+      this.PlayHurtSound();
       this.inst.PushEvent?.('blocked', { attacker, damage, original_damage });
       return false;
     }
@@ -217,6 +235,7 @@ export class Combat {
     if (damage > 0) {
       health.DoDelta(-damage, false, attacker.hasTag('player') ? 'player' : undefined, false, attacker);
     }
+    this.PlayHurtSound();
     this.inst.PushEvent?.('attacked', { attacker, damage, original_damage, weapon, ...(stimuli ? { stimuli } : {}) });
     this.onhitfn?.(this.inst, attacker, damage);
     return true;

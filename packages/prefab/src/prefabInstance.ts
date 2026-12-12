@@ -895,6 +895,17 @@ export class PrefabInstance<
       this.ForceFacePoint(x);
     }
   }
+  /** EntityScript:FaceAwayFromPoint(dest, force): as FacePoint, but facing away, and turning while busy when forced. */
+  FaceAwayFromPoint(dest: Vector3Like, force?: boolean): void {
+    if (!force && this.sg?.hasStateTag('busy')) {
+      return;
+    }
+    const { x, z } = this.position;
+    if (x === dest.x && z === dest.z) {
+      return;
+    }
+    this.setRotation((Math.atan2(z - dest.z, dest.x - x) * 180) / Math.PI + 180);
+  }
   /**
    * EntityScript:PushEvent: every fn listening for it, called fn(inst, data) from a copy of the list, then the stategraph
    * when it listens for the event, then the brain. Listeners run whether or not a display draws the entity.

@@ -661,6 +661,7 @@
     "dropperweb",
     "beefalo",
     "lightninggoat",
+    "grassgekko",
     "dragonfly",
     "dragonfly_spawner",
     "amulet",
@@ -1468,6 +1469,10 @@
       "imported": 0
     },
     "lightninggoat": {
+      "source": 0,
+      "imported": 0
+    },
+    "grassgekko": {
       "source": 0,
       "imported": 0
     },

@@ -837766,6 +837766,2303 @@
           }
         }
       ],
+      "grassgekko": [
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113306",
+          "transform": {
+            "position": [
+              -577.02,
+              0.0,
+              1101.792
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 80,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113307",
+          "transform": {
+            "position": [
+              863.802,
+              0.0,
+              -551.991
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113308",
+          "transform": {
+            "position": [
+              1478.613,
+              0.0,
+              -493.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113309",
+          "transform": {
+            "position": [
+              1854.438,
+              0.0,
+              -709.614
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113310",
+          "transform": {
+            "position": [
+              1238.763,
+              0.0,
+              -77.994
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1238.889404,
+                  "y": 0.0,
+                  "z": -94.079235
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113311",
+          "transform": {
+            "position": [
+              -567.597,
+              0.0,
+              1117.701
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 115,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113312",
+          "transform": {
+            "position": [
+              -507.666,
+              0.0,
+              1174.623
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113313",
+          "transform": {
+            "position": [
+              -462.348,
+              0.0,
+              1004.049
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 80,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -462.347992,
+                  "y": 0.0,
+                  "z": 1004.049042
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113314",
+          "transform": {
+            "position": [
+              -566.985,
+              0.0,
+              1114.755
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 95,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113315",
+          "transform": {
+            "position": [
+              1452.27,
+              0.0,
+              177.414
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113316",
+          "transform": {
+            "position": [
+              -769.584,
+              0.0,
+              1721.502
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 50,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113317",
+          "transform": {
+            "position": [
+              -510.552,
+              0.0,
+              1173.804
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 95,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113318",
+          "transform": {
+            "position": [
+              -576.051,
+              0.0,
+              1104.633
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 115,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113319",
+          "transform": {
+            "position": [
+              -547.551,
+              0.0,
+              1108.767
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 15,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113320",
+          "transform": {
+            "position": [
+              -527.349,
+              0.0,
+              1194.333
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113321",
+          "transform": {
+            "position": [
+              1392.453,
+              0.0,
+              -661.629
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113323",
+          "transform": {
+            "position": [
+              1392.027,
+              0.0,
+              -682.956
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 143.75,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113324",
+          "transform": {
+            "position": [
+              1390.329,
+              0.0,
+              -674.328
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113325",
+          "transform": {
+            "position": [
+              1407.039,
+              0.0,
+              -666.912
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113326",
+          "transform": {
+            "position": [
+              1906.542,
+              0.0,
+              -571.863
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113327",
+          "transform": {
+            "position": [
+              1889.7,
+              0.0,
+              -564.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113328",
+          "transform": {
+            "position": [
+              1774.443,
+              0.0,
+              -356.862
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1768.183594,
+                  "y": 0.0,
+                  "z": -341.014481
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113329",
+          "transform": {
+            "position": [
+              1493.289,
+              0.0,
+              -460.353
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 130,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113330",
+          "transform": {
+            "position": [
+              1464.78,
+              0.0,
+              -468.006
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113331",
+          "transform": {
+            "position": [
+              1490.736,
+              0.0,
+              -483.315
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113332",
+          "transform": {
+            "position": [
+              1761.924,
+              0.0,
+              -325.167
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1768.183594,
+                  "y": 0.0,
+                  "z": -341.014481
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113333",
+          "transform": {
+            "position": [
+              1661.238,
+              0.0,
+              -454.575
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 90,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1310.136017,
+                  "y": 0.0,
+                  "z": -263.390991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113334",
+          "transform": {
+            "position": [
+              1474.368,
+              0.0,
+              -459.864
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113335",
+          "transform": {
+            "position": [
+              1413.378,
+              0.0,
+              -659.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113336",
+          "transform": {
+            "position": [
+              1396.155,
+              0.0,
+              -671.229
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113337",
+          "transform": {
+            "position": [
+              1373.304,
+              0.0,
+              -658.332
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113338",
+          "transform": {
+            "position": [
+              1874.391,
+              0.0,
+              -697.239
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113339",
+          "transform": {
+            "position": [
+              1650.96,
+              0.0,
+              -739.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113340",
+          "transform": {
+            "position": [
+              1683.198,
+              0.0,
+              -662.403
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113341",
+          "transform": {
+            "position": [
+              1692.306,
+              0.0,
+              -664.176
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113342",
+          "transform": {
+            "position": [
+              1794.03,
+              0.0,
+              -749.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113343",
+          "transform": {
+            "position": [
+              1689.147,
+              0.0,
+              -675.465
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113344",
+          "transform": {
+            "position": [
+              2032.329,
+              0.0,
+              -528.381
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 2024.842529,
+                  "y": 0.0,
+                  "z": -515.398499
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113345",
+          "transform": {
+            "position": [
+              2017.356,
+              0.0,
+              -502.416
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 2024.842529,
+                  "y": 0.0,
+                  "z": -515.398499
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113346",
+          "transform": {
+            "position": [
+              1854.342,
+              0.0,
+              -730.644
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113347",
+          "transform": {
+            "position": [
+              1497.762,
+              0.0,
+              181.167
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113348",
+          "transform": {
+            "position": [
+              1478.781,
+              0.0,
+              189.705
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113349",
+          "transform": {
+            "position": [
+              1464.855,
+              0.0,
+              192.123
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 90,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113350",
+          "transform": {
+            "position": [
+              1464.474,
+              0.0,
+              189.114
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113351",
+          "transform": {
+            "position": [
+              1455.885,
+              0.0,
+              180.912
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113352",
+          "transform": {
+            "position": [
+              1459.344,
+              0.0,
+              -62.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113353",
+          "transform": {
+            "position": [
+              1451.541,
+              0.0,
+              -58.275
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113354",
+          "transform": {
+            "position": [
+              1428.249,
+              0.0,
+              -38.979
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113355",
+          "transform": {
+            "position": [
+              1447.536,
+              0.0,
+              -45.069
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113356",
+          "transform": {
+            "position": [
+              1677.381,
+              0.0,
+              -694.692
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113357",
+          "transform": {
+            "position": [
+              1868.904,
+              0.0,
+              -566.298
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113358",
+          "transform": {
+            "position": [
+              1473.813,
+              0.0,
+              165.708
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113359",
+          "transform": {
+            "position": [
+              1434.309,
+              0.0,
+              -47.949
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113360",
+          "transform": {
+            "position": [
+              1002.495,
+              0.0,
+              -87.873
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1002.496124,
+                  "y": 0.0,
+                  "z": -87.871925
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113361",
+          "transform": {
+            "position": [
+              1243.971,
+              0.0,
+              -96.081
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1238.889404,
+                  "y": 0.0,
+                  "z": -94.079235
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113362",
+          "transform": {
+            "position": [
+              1236.759,
+              0.0,
+              -90.516
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1238.889404,
+                  "y": 0.0,
+                  "z": -94.079235
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113363",
+          "transform": {
+            "position": [
+              1235.052,
+              0.0,
+              -112.221
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 130,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1238.889404,
+                  "y": 0.0,
+                  "z": -94.079235
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113364",
+          "transform": {
+            "position": [
+              1453.131,
+              0.0,
+              -65.766
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113365",
+          "transform": {
+            "position": [
+              860.223,
+              0.0,
+              -569.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113366",
+          "transform": {
+            "position": [
+              879.393,
+              0.0,
+              -583.989
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113367",
+          "transform": {
+            "position": [
+              752.43,
+              0.0,
+              -438.969
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 736.695419,
+                  "y": 0.0,
+                  "z": -452.334412
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113368",
+          "transform": {
+            "position": [
+              895.281,
+              0.0,
+              -563.058
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113369",
+          "transform": {
+            "position": [
+              720.96,
+              0.0,
+              -465.699
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 736.695419,
+                  "y": 0.0,
+                  "z": -452.334412
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113370",
+          "transform": {
+            "position": [
+              878.736,
+              0.0,
+              -558.243
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113371",
+          "transform": {
+            "position": [
+              863.619,
+              0.0,
+              -575.58
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113372",
+          "transform": {
+            "position": [
+              884.388,
+              0.0,
+              -580.692
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113373",
+          "transform": {
+            "position": [
+              -500.7,
+              0.0,
+              1218.891
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 130,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113374",
+          "transform": {
+            "position": [
+              1892.526,
+              0.0,
+              -563.037
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113375",
+          "transform": {
+            "position": [
+              1486.566,
+              0.0,
+              160.671
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113376",
+          "transform": {
+            "position": [
+              1446.57,
+              0.0,
+              -34.683
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113377",
+          "transform": {
+            "position": [
+              1239.903,
+              0.0,
+              -93.585
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1238.889404,
+                  "y": 0.0,
+                  "z": -94.079235
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113378",
+          "transform": {
+            "position": [
+              -584.793,
+              0.0,
+              1110.651
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 115,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113379",
+          "transform": {
+            "position": [
+              1487.274,
+              0.0,
+              -477.297
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113380",
+          "transform": {
+            "position": [
+              1386.669,
+              0.0,
+              -800.193
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 30,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1310.136017,
+                  "y": 0.0,
+                  "z": -263.390991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113381",
+          "transform": {
+            "position": [
+              1449.978,
+              0.0,
+              -69.633
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113382",
+          "transform": {
+            "position": [
+              866.586,
+              0.0,
+              -559.482
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113383",
+          "transform": {
+            "position": [
+              861.063,
+              0.0,
+              -559.332
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113384",
+          "transform": {
+            "position": [
+              872.748,
+              0.0,
+              -550.353
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113385",
+          "transform": {
+            "position": [
+              -570.99,
+              0.0,
+              1100.451
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 80,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113386",
+          "transform": {
+            "position": [
+              1899.576,
+              0.0,
+              -559.158
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113387",
+          "transform": {
+            "position": [
+              -513.201,
+              0.0,
+              1228.359
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113388",
+          "transform": {
+            "position": [
+              1882.989,
+              0.0,
+              -720.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113389",
+          "transform": {
+            "position": [
+              857.181,
+              0.0,
+              -570.396
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113390",
+          "transform": {
+            "position": [
+              -506.238,
+              0.0,
+              1178.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113391",
+          "transform": {
+            "position": [
+              -548.889,
+              0.0,
+              1117.2
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 115,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        }
+      ],
       "dragonfly_spawner": [
         {
           "id": "dst_03741E1B78B29575_dragonfly_spawner_id_109883",

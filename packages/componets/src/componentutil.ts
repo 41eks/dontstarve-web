@@ -98,3 +98,61 @@ export function PushAwayItemsOnBoatPlace(inst: BoatPlaceInst): void {
     }
   }
 }
+
+/** tuning.lua: the electrocute durations and the recovery delay range commonstates.lua reads. */
+export const ELECTROCUTE_DEFAULT_DURATION = 0.8;
+export const ELECTROCUTE_SHORT_DURATION = 0.4;
+export const ELECTROCUTE_DEFAULT_DELAY = { min: 2, max: 4 } as const;
+
+/** What the electrocute and corpse checks read from an entity and its stategraph. */
+export interface ElectrocuteInst {
+  hasTag(tag: string): boolean;
+  readonly electrocute_duration?: number;
+  readonly components: { inventory?: object };
+  readonly sg?: {
+    hasState(name: string): boolean;
+    readonly mem: { burn_on_electrocute?: boolean; noelectrocute?: boolean; nocorpse?: boolean };
+  };
+}
+
+/** inventory:IsInsulated(): no ported inventory has insulating equipment, so one without the method is not insulated. */
+export function InventoryIsInsulated(inventory: object | undefined): boolean {
+  return (
+    inventory !== undefined &&
+    'IsInsulated' in inventory &&
+    typeof inventory.IsInsulated === 'function' &&
+    inventory.IsInsulated() === true
+  );
+}
+
+/** componentutil.lua IsEntityElectricImmune. */
+export function IsEntityElectricImmune(inst: ElectrocuteInst): boolean {
+  return inst.hasTag('electricdamageimmune') || InventoryIsInsulated(inst.components.inventory);
+}
+
+/** componentutil.lua CanEntityBeElectrocuted. */
+export function CanEntityBeElectrocuted(inst: ElectrocuteInst): boolean {
+  return (
+    !!inst.sg && (inst.sg.hasState('electrocute') || !!inst.sg.mem.burn_on_electrocute) && !inst.sg.mem.noelectrocute
+  );
+}
+
+/** componentutil.lua CalcEntityElectrocuteDuration. */
+export function CalcEntityElectrocuteDuration(inst: ElectrocuteInst, override?: number): number {
+  const fallback = ELECTROCUTE_DEFAULT_DURATION;
+  const duration =
+    inst.electrocute_duration ?? (inst.sg?.mem.burn_on_electrocute ? ELECTROCUTE_SHORT_DURATION : fallback);
+  if (override) {
+    if (override > fallback) {
+      return Math.max(duration, override);
+    } else if (override < fallback) {
+      return Math.min(duration, override);
+    }
+  }
+  return duration;
+}
+
+/** componentutil.lua EntityHasCorpse. */
+export function EntityHasCorpse(inst: ElectrocuteInst): boolean {
+  return !!inst.sg && inst.sg.hasState('corpse') && !inst.sg.mem.nocorpse;
+}

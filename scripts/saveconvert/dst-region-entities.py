@@ -489,7 +489,7 @@ def mushtree(grows):
 def pickable_plant(*, morphs=False):
     """grass.lua / sapling.lua: pickable and witherable. OnSave only adds was_herd, which re-registers the herd with
     lunarthrall_plantspawner (with herdmember's knownlocations); that spawner is not ported. Transplanted grass also
-    saves its grassgekko morph timers, and grassgekko is not ported either."""
+    saves its grassgekko morph timers; the morph into a grassgekko is not ported."""
     return entity({'pickable': pickable(), 'witherable': witherable(), 'was_herd': flag(),
                    'knownlocations': known_locations(names=('herd',), keep=False),
                    **({'worldsettingstimer': timers({name: anything for name in ('morphdelay', 'morphing', 'morphrelay')},
@@ -1063,6 +1063,13 @@ ENTITIES = {
                              'charged': flag(('lightninggoat', 'charged')),
                              'chargeleft': integer(1, 3, ('lightninggoat', 'chargeleft'))},
                             defaults={'health': {'health': 350 * 2}}, onload=(together('charged', 'chargeleft'),)),
+    # grassgekko.lua has no OnSave of its own; its component OnSaves are health (GRASSGEKKO_LIFE), knownlocations (the
+    # herd; grassgekkoherd is not ported, so the location stays where the herd was) and, while the tail regrows, the
+    # growTail timer (GRASSGEKKO_REGROW_TIME). Its other components save nothing in the wild.
+    'grassgekko': entity({'health': health(150, shape='max', positive=True),
+                          'knownlocations': known_locations(names=('herd',), unique=True, plus_zero=True),
+                          'timer': timers({'growTail': ordered(960)}, into='timer', write_empty=False)},
+                         defaults={'health': {'health': 150}}),
     # dragonfly.lua OnSave playercombat; component OnSave: health, inventory, moisture and rampingspawner always write,
     # while knownlocations/timer/resistances write only when populated. The project's dragonfly restores them all.
     'dragonfly': entity({

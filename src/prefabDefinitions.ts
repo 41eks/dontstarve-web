@@ -14,6 +14,8 @@ import { lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_
 import { molehillRegistration } from '@dontstarve-web/prefab/molehill';
 import { beefaloRegistration } from '@dontstarve-web/prefab/beefalo';
 import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat';
+import { grassGekkoRegistration, GRASSGEKKO_ART } from '@dontstarve-web/prefab/grassgekko';
+import { GRASSGEKKO_CONFIG } from '../packages/prefab/src/generated/grassgekko.schema';
 import { worldFxRegistration } from '@dontstarve-web/prefab/world_fx';
 import { staffProjectileRegistration } from '@dontstarve-web/prefab/staff_projectile';
 import { staffCastingLightRegistration } from '@dontstarve-web/prefab/staff_castinglight';
@@ -1787,6 +1789,15 @@ const WORLD_PREFAB_DEFINITIONS = {
   lightningGoats: describePrefabs(
     lightningGoatRegistration.families.lightningGoats,
     componentParser({ keys: ['health', 'knownlocations', 'lightninggoat'], componentHealth: true }),
+  ),
+  grassGekkos: describePrefabs(
+    grassGekkoRegistration.families.grassGekkos,
+    componentParser({
+      keys: ['health', 'knownlocations', 'timer'],
+      componentHealth: true,
+      timers: { growTail: GRASSGEKKO_CONFIG.tailRegrowTime },
+    }),
+    [{ animation: GRASSGEKKO_ART.animationArchive, build: GRASSGEKKO_ART.buildArchives[0] }],
   ),
   stalagmites: describePrefabs(stalagmiteRegistration.families.stalagmites, empty, id => [`${stalagmiteBank(id)}.zip`]),
   rocks: describePrefabs(rockRegistration.families.rocks, empty, mapPrefabs(ROCK_PREFABS, rockArchives)),

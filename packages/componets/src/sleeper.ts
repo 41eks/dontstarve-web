@@ -65,7 +65,8 @@ export class Sleeper {
   sleeptestfn: SleeperTest = DefaultSleepTest;
   waketestfn: SleeperTest = DefaultWakeTest;
   resistance = 1;
-  readonly testperiod = 4;
+  /** sleeper.testperiod: the seconds between tests, which a prefab may set before its first SetSleepTest. */
+  testperiod = 4;
   sleepiness = 0;
   readonly wearofftime = 10;
   private readonly state = createSignal(false);
@@ -110,6 +111,18 @@ export class Sleeper {
   SetNocturnal(nocturnal: boolean): void {
     this.sleeptestfn = nocturnal ? (inst, cycle) => StandardSleepChecks(inst) && cycle === 'day' : DefaultSleepTest;
     this.waketestfn = nocturnal ? (inst, cycle) => StandardWakeChecks(inst) || cycle !== 'day' : DefaultWakeTest;
+  }
+
+  /** Sleeper:SetWakeTest(fn, time): the new test, and testing restarted, the first after `time` for an asleep inst. */
+  SetWakeTest(fn: SleeperTest, time?: number): void {
+    this.waketestfn = fn;
+    this.StartTesting(time);
+  }
+
+  /** Sleeper:SetSleepTest(fn): the new test, and testing restarted. */
+  SetSleepTest(fn: SleeperTest): void {
+    this.sleeptestfn = fn;
+    this.StartTesting();
   }
 
   SetResistance(resist: number): void {

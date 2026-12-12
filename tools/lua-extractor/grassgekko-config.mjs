@@ -158,7 +158,8 @@ const profile = {
         { advance: 2 },
       ],
     }),
-    // timerdone growTail marks the regrowth; the next idle enters regrow_tail, which shows the tail, then idle.
+    // timerdone growTail marks the regrowth; the next idle enters regrow_tail, which shows the tail, then idle. The
+    // last tick lets SGManager handle the locomote the brain pushes when Wander walks again.
     replay('replay-regrow', 50, {
       steps: [
         { event: 'timerdone', data: { name: 'growTail' } },
@@ -166,7 +167,7 @@ const profile = {
         { animationDone: 'animover' },
         { advance: 24 },
         { animationDone: 'animover' },
-        { advance: 2 },
+        { advance: 3 },
       ],
     }),
     // gotosleep, sleep_pre's frame-15 sound, sleeping's two sounds twice, then onwakeup: wake's frame-1 check finds

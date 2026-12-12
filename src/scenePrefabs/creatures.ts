@@ -9,6 +9,7 @@ import { beeQueenHiveRegistration } from '@dontstarve-web/prefab/beequeenhivegro
 import { dragonflyRegistration, DRAGONFLY_ID } from '@dontstarve-web/prefab/dragonfly';
 import { dragonflySpawnerRegistration } from '@dontstarve-web/prefab/dragonfly_spawner';
 import { stagehandRegistration } from '@dontstarve-web/prefab/stagehand';
+import { grassGekkoRegistration } from '@dontstarve-web/prefab/grassgekko';
 import {
   BEEFALO_BEHAVIOR,
   beefaloRegistration,
@@ -322,6 +323,41 @@ export function registerStagehand(
     pathfinder,
     getWatchWorldContent: worldState.getWatchWorldContent,
     getLightLevel: position => dstLighting.sampleLightLevel(position),
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+}
+
+/** grassgekko on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
+export function registerGrassGekkos(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    worldFx,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    playerInstance,
+  }: ScenePrefabInputs<
+    'worldState' | 'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'
+  >,
+) {
+  registerPrefabFamily(target, grassGekkoRegistration, {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    fx: worldFx,
+    physics: world,
+    pathfinder,
+    getPlayers: () => [playerInstance],
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot(id, position) {
       const item = SAVE_CATALOG.items[id];
       if (item) {

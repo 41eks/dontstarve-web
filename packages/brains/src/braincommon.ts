@@ -2,21 +2,35 @@ import { WhileNode, type BehaviourNode } from '../../behaviours/src/behaviourtre
 import { AvoidElectricFence } from '../../behaviours/src/avoidelectricfence';
 import { Panic } from '../../behaviours/src/panic';
 import type { BrainInst } from '../../behaviours/src/types';
+import { luaFunction } from '../../componets/src/luaTrace';
 
 /** brains/braincommon.lua: only the panic triggers shared by the ported brains. */
-export function ShouldTriggerPanic(inst: Pick<BrainInst, 'components'>): boolean {
+export const ShouldTriggerPanic = luaFunction('ShouldTriggerPanic', (inst: Pick<BrainInst, 'components'>): boolean => {
   const { health, hauntable } = inst.components;
   return !!(health && (health.takingfiredamage || (health.GetLunarBurnFlags?.() ?? 0) !== 0)) || !!hauntable?.panic;
-}
+});
 
-export function PanicTrigger(inst: Pick<BrainInst, 'components'>): BehaviourNode {
-  return WhileNode(() => ShouldTriggerPanic(inst), 'PanicTrigger', new Panic(inst));
-}
+export const PanicTrigger = luaFunction(
+  'BrainCommon.PanicTrigger',
+  (inst: Pick<BrainInst, 'components'>): BehaviourNode =>
+    WhileNode(
+      luaFunction('function@93', () => ShouldTriggerPanic(inst)),
+      'PanicTrigger',
+      new Panic(inst),
+    ),
+);
 
-export function ShouldAvoidElectricFence(inst: BrainInst): boolean {
-  return inst.panic_electric_field !== undefined;
-}
+export const ShouldAvoidElectricFence = luaFunction(
+  'ShouldAvoidElectricFence',
+  (inst: BrainInst): boolean => inst.panic_electric_field !== undefined,
+);
 
-export function ElectricFencePanicTrigger(inst: BrainInst): BehaviourNode {
-  return WhileNode(() => ShouldAvoidElectricFence(inst), 'ElectricShock', new AvoidElectricFence(inst));
-}
+export const ElectricFencePanicTrigger = luaFunction(
+  'BrainCommon.ElectricFencePanicTrigger',
+  (inst: BrainInst): BehaviourNode =>
+    WhileNode(
+      luaFunction('function@105', () => ShouldAvoidElectricFence(inst)),
+      'ElectricShock',
+      new AvoidElectricFence(inst),
+    ),
+);

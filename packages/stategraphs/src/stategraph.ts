@@ -15,6 +15,12 @@ export interface StateGraphSpec {
   readonly data: object;
   readonly action: BufferedAction;
 }
+/** stategraph.lua sg.mem: kept across states; the fields commonstates.lua and componentutil.lua read. */
+export interface StateGraphMem {
+  burn_on_electrocute?: boolean;
+  noelectrocute?: boolean;
+  nocorpse?: boolean;
+}
 /** A graph that declares nothing: any statemem field, any state data and any buffered action. */
 export interface DefaultStateGraphSpec {
   readonly mem: Record<string, unknown>;
@@ -148,6 +154,8 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
   private readonly cancelScheduled = new Set<() => void>();
   /** stategraph.lua statemem: reset on every GoToState, holding the fields the graph's states declare. */
   statemem: Partial<Spec['mem']> = {};
+  /** stategraph.lua sg.mem: kept across states. */
+  readonly mem: StateGraphMem = {};
   timeInState = 0;
   readonly context: Context;
 
