@@ -99,9 +99,9 @@ end
 
 local component_methods = {
     lootdropper = { "SetLoot", "SetLootSetupFn", "SetChanceLootTable", "AddChanceLoot", "SpawnLootPrefab", "DropLoot", "SetFlingTarget", "AddRandomLoot" },
-    locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier" }, occupier = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn" },
+    locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier", "SetAllowPlatformHopping" }, occupier = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
-    inspectable = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
+    inspectable = { "RecordViews" }, container = { "WidgetSetup", "Close", "DropEverything" }, container_proxy = { "Close", "SetCanBeOpened", "SetMaster", "SetOnOpenFn", "SetOnCloseFn", "GetMaster" }, maprevealable = { "SetIconPrefab", "SetIcon" }, embarker = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
     workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy" },
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" },
@@ -283,7 +283,7 @@ local function callback_argument(inst, value)
         argument_items[value] = proxy(next_entity, "inst", {
             prefab = prefab,
             components = { edible = foodtype ~= "" and { foodtype = foodtype } or nil },
-        }, {})
+        }, recorded_methods(next_entity, "inst", { "Remove" }))
     end
     return argument_items[value]
 end
@@ -691,14 +691,14 @@ local function create_entity()
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
-            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "SetInheritsSortKey", "SetClientsideBuildOverride",
+            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "SetInheritsSortKey", "SetClientsideBuildOverride", "SetSymbolMultColour",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
         PhysicsWaker = { "SetTimeBetweenWakeTests" },
         DynamicShadow = { "SetSize", "Enable" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius", "EnableClientModulation" },
         Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh", "SetMotorVel", "SetVel", "SetActive" },
-        SoundEmitter = { "PlaySound", "PlaySoundWithParams", "KillSound" },
+        SoundEmitter = { "PlaySound", "PlaySoundWithParams", "KillSound", "PlayingSound", "SetParameter" },
         Network = {},
     }
     for name, names in pairs(engine_objects) do
@@ -752,7 +752,7 @@ local function create_entity()
     if scenario.stategraph then
         local sg_methods = recorded_methods(entity, "sg", { "GoToState" })
         sg_methods.HasStateTag = function() return false end
-        fields.sg = proxy(entity, "sg", { statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
+        fields.sg = proxy(entity, "sg", { currentstate = { name = "idle" }, statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
     end
     fields.entity = proxy(entity, "entity", {}, engine_methods)
     local inst = proxy(entity, "inst", fields, methods)
@@ -868,12 +868,12 @@ local api = {
     globalCall = function(name)
         local call = function(...) record(0, "global", "call", name, ...) end engine_callbacks[call] = name return call
     end,
-    netVariable = function()
-        local current
+    netVariable = function(current)
+        -- Integer net variables start at zero.
         return proxy(0, "net", {}, {
             set = function(_, value) current = value end,
             set_local = function(_, value) current = value end,
-            value = function() return current end,
+            value = function() return current end, push = function() record(0, "net", "call", "push") end,
         })
     end,
     worldEvent = function(_, name, data)
@@ -1112,7 +1112,7 @@ api.traceCalls = function(inst, traced, skip, classes)
                 local entry = table.remove(stack)
                 if entry.op then
                     entry.op.returns = returns
-                elseif operations[entry.count + 1] and operations[entry.count + 1].kind == "call" and #returns > 0 then
+                elseif operations[entry.count + 1] and operations[entry.count + 1].kind == "call" and (#returns > 0 or scenario.traceVoidReturns == true) then
                     operations[entry.count + 1].returns = returns
                 end
             end

@@ -1,4 +1,4 @@
-local traced_callbacks = setmetatable({}, { __mode = "k" }) local function location(info, line) -- traced_callbacks: graph callbacks and node visits, which have their own operations.
+local run_fixture_step local traced_callbacks = setmetatable({}, { __mode = "k" }) local function location(info, line) -- traced_callbacks: graph callbacks and node visits, which have their own operations.
     return { file = assert(info.source:match("^@(.+)$")), line = line or info.linedefined }
 end
 
@@ -56,7 +56,7 @@ local function trace_nodes(node, path, emit)
         local detail = { path = path, before = self.status }
         local entry = emit("brain", "visit", self.name, source, detail)
         visit(self)
-        local target = self.targ or self.target or self.hunter or (type(self.action) == "table" and self.action.target)
+        local target = self.currenttarget or self.targ or self.target or self.hunter or (type(self.action) == "table" and self.action.target)
         -- Save the result before BT:Step resets completed children.
         entry.args[1].after = self.status
         entry.args[1].target = type(target) == "table" and target.replayId or nil
@@ -119,7 +119,7 @@ local function world_query(env, entities, emit, make_target)
     end
 end
 
-return function(env, recorder, inst, scenario, prefab_file, init_graph_environment, animation_seconds, replay_world, read_action)
+local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_graph_environment, animation_seconds, replay_world, read_action)
     local replay = scenario.replay
     local id, sg_name, brain_module = recorder.entityId(inst)
     for _, op in ipairs(recorder.operations) do
@@ -297,7 +297,7 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
         elseif step.drop then
             recorder.runItemCallback(inst, "SetOnDroppedFn")
             inst:PushEvent("ondropped")
-        elseif step.goToState then inst.sg:GoToState(step.goToState, step.data) elseif step.removeTarget then assert(remove_target, "Removing replay targets requires the world adapter")(step.removeTarget) else -- goToState: a state an outside caller enters, such as grass.lua morphing into emerge; removeTarget: a target leaves the world.
+        elseif step.goToState then inst.sg:GoToState(step.goToState, step.data) elseif run_fixture_step(step, inst, env, recorder) then elseif step.removeTarget then assert(remove_target, "Removing replay targets requires the world adapter")(step.removeTarget) else -- goToState: a state an outside caller enters, such as grass.lua morphing into emerge; removeTarget: a target leaves the world.
             error("Unknown replay step")
         end
     end
@@ -325,3 +325,18 @@ return function(env, recorder, inst, scenario, prefab_file, init_graph_environme
     end
     return { secondsPerTick = env.FRAMES, endTick = tick, coverage = files, operations = ordered }
 end
+
+run_fixture_step = function(step, inst, env, recorder)
+    if step.callback then
+        local component, callback = assert(step.callback:match("^([%w_]+)%.([%w_]+)$"))
+        inst.components[component][callback](inst)
+        return true
+    elseif step.worldState then
+        local name, value = table.unpack(step.worldState)
+        env.TheWorld.state[name] = value
+        recorder.runWorldWatcher(inst, name, value)
+        return true
+    end
+end
+
+return replay_graph

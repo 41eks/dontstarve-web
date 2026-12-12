@@ -1,4 +1,17 @@
 {
+  "creatures": {
+    "chester": {
+      "archive": "chester.zip",
+      "buildArchive": "chester_build.zip",
+      "idleAnimation": "idle_loop",
+      "skinArchives": {
+        "chester_horn": "dynamic/chester_horn.zip",
+        "chester_lamb": "dynamic/chester_lamb.zip",
+        "chester_mystical": "dynamic/chester_mystical.zip",
+        "chester_walrus": "dynamic/chester_walrus.zip"
+      }
+    }
+  },
   "aquaticPlants": {
     "bullkelp_plant": {
       "archive": "bullkelp.zip",

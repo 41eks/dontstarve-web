@@ -34,7 +34,7 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
     recorder.extend(inst, nil, {
         ListenForEvent = entity.ListenForEvent,
         RemoveEventCallback = entity.RemoveEventCallback,
-        GetAngleToPoint = entity.GetAngleToPoint,
+        GetAngleToPoint = entity.GetAngleToPoint, IsOnPassablePoint = entity.IsOnPassablePoint,
         ClearBufferedAction = entity.ClearBufferedAction,
     })
     if inst.components.health then
@@ -152,6 +152,26 @@ return function(env, recorder, inst, replay, read_action, emit, motion)
         target.IsValid = function() return false end
         target.entity.IsValid, target.entity.IsVisible = target.IsValid, target.IsValid
         emit("target", "remove", id, { file = "replay-world.lua", line = debug.getinfo(1, "l").currentline })
+    end
+    if replay.leader then
+        recorder.extend(inst.components.follower, nil, {
+            GetLeader = function() local leader = assert(targets[replay.leader]); return leader:IsValid() and leader or nil end,
+        })
+    end
+    if replay.containerItems then
+        local slots = {}
+        for slot, prefab in ipairs(replay.containerItems) do
+            slots[slot] = recorder.argument(inst, "item:" .. prefab .. ":")
+        end
+        recorder.extend(inst.components.container, nil, {
+            GetNumSlots = function() return #replay.containerItems end,
+            GetItemInSlot = function(_, slot) return slots[slot] end,
+            RemoveItem = function(_, item)
+                for slot, candidate in pairs(slots) do
+                    if item == candidate then slots[slot] = nil; return item end
+                end
+            end,
+        })
     end
     return make_target, hold_target, remove_target
 end
