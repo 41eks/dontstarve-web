@@ -139,7 +139,9 @@ local component_methods = {
     -- rabbithouse.lua: Configure and CancelSpawning, then worldsettingsutil.lua's external timer fields and
     -- worldsettingstimer:AddTimer.
     spawner = { "Configure", "CancelSpawning" },
-    worldsettingstimer = { "AddTimer" },
+    worldsettingstimer = { "AddTimer", "StartTimer" },
+    childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
+        "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren" },
     timer = {},
     sanityaura = {},
     moonaltarlinktarget = { "TryEstablishLink" },
@@ -263,6 +265,16 @@ local function callback_argument(inst, value)
     if value == "lootdropper" then
         local lootdropper = inst.components.lootdropper
         return { inst = inst, SetLoot = function(_, loot) return lootdropper:SetLoot(loot) end }
+    end
+    if value == "skilltree-target" then
+        next_entity = next_entity + 1
+        local id = next_entity
+        return proxy(id, "inst", { components = {
+            skilltreeupdater = { IsActivated = function(_, skill)
+                record(id, "components.skilltreeupdater", "call", "IsActivated", skill)
+                return skill == scenario.activeSkill
+            end },
+        } }, {})
     end
     local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$")
     if prefab == nil then return value end
@@ -605,13 +617,45 @@ local function create_entity()
             component_calls.IsBuildupWorkable = function()
                 return lunar_hail_workable
             end
+        elseif name == "childspawner" then
+            -- Only constructor timer inputs are simulated here. Lua owns the prefab's decision to release children.
+            local periods = { Spawn = { 20, 2 }, Regen = { 20, 2 } }
+            for _, kind in ipairs({ "Spawn", "Regen" }) do
+                local setter = "Set" .. kind .. "Period"
+                component_calls[setter] = function(_, period, variance)
+                    if variance == nil then
+                        record(entity, target, "call", setter, period)
+                    else
+                        record(entity, target, "call", setter, period, variance)
+                    end
+                    periods[kind] = { period, variance or period * 0.1 }
+                    math.random() -- SetSpawnPeriod / SetRegenPeriod sample the internal deadline.
+                end
+                component_calls["GetTimeToNext" .. kind] = function()
+                    local period, variance = table.unpack(periods[kind])
+                    return period + (math.random() * 2 - 1) * variance
+                end
+            end
+            component_calls.SetMaxChildren = function(self, max)
+                record(entity, target, "call", "SetMaxChildren", max)
+                proxy_values[self].maxchildren = max
+                proxy_values[self].childreninside = max
+            end
+            component_calls.SetMaxEmergencyChildren = function(self, max)
+                record(entity, target, "call", "SetMaxEmergencyChildren", max)
+                proxy_values[self].maxemergencychildren = max
+                proxy_values[self].emergencychildreninside = max
+            end
+            component_calls.IsFull = function(self) return self.childreninside >= self.maxchildren end
+            component_calls.IsEmergencyFull = function(self) return self.emergencychildreninside >= self.maxemergencychildren end
+            components[name] = proxy(entity, target, { inst = self, childreninside = 1, regening = true }, component_calls)
         elseif name == "playerprox" then
             -- SetPlayerAliveMode(inst.components.playerprox.AliveModes.AliveOnly): the enum the constructor passes.
             component_calls.AliveModes = { AliveOnly = "AliveOnly" }
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
-            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" then
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)
@@ -752,7 +796,7 @@ local api = {
                         IsVisible = function() return not state.hidden end,
                         GetParent = function() return state.parented and {} or nil end,
                     },
-                }, { IsValid = function() return true end, PushEvent = function(_, name, data) record(id, "inst", "call", "PushEvent", name, data) end })
+                }, { IsValid = function() return true end, HasTag = function(_, tag) return tag == "INLIMBO" and state.inlimbo == true end, PushEvent = function(_, name, data) record(id, "inst", "call", "PushEvent", name, data) end })
             end
             return entities
         end
@@ -854,10 +898,10 @@ local api = {
     runItemCallback = function(inst, setter, ...)
         assert(item_callbacks[proxies[inst].entity][setter], setter)(inst, ...)
     end,
-    runTask = function(inst, seconds)
+    runTask = function(inst, seconds, index)
         local tasks = task_callbacks[proxies[inst].entity][seconds]
-        assert(tasks and #tasks == 1, "expected one task at delay " .. seconds)
-        local task = tasks[1]
+        assert(tasks and (index or #tasks == 1), "expected one task at delay " .. seconds)
+        local task = assert(tasks[index or 1], "no task at delay " .. seconds .. ", index " .. tostring(index))
         task.callback(inst, table.unpack(task.args, 1, task.args.n))
     end,
     -- Values a callback the sandbox invoked returned, such as inspectable.getstatus's status. The sandbox is the

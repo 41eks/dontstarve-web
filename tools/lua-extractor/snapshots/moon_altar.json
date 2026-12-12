@@ -5694,7 +5694,7 @@
           "name": "AddTransform",
           "source": {
             "file": "recorder.lua",
-            "line": 895
+            "line": 939
           },
           "target": "entity"
         },
@@ -5738,7 +5738,7 @@
           "name": "AddTransform",
           "source": {
             "file": "recorder.lua",
-            "line": 895
+            "line": 939
           },
           "target": "entity"
         },
@@ -7317,7 +7317,7 @@
           "name": "AddTransform",
           "source": {
             "file": "recorder.lua",
-            "line": 895
+            "line": 939
           },
           "target": "entity"
         },
@@ -7361,7 +7361,7 @@
           "name": "AddTransform",
           "source": {
             "file": "recorder.lua",
-            "line": 895
+            "line": 939
           },
           "target": "entity"
         },
