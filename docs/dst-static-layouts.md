@@ -169,6 +169,8 @@ pnpm test caveTerrain.test.ts grass.test.ts grassInteractions.test.ts sapling.te
 pnpm test:browser default-save-load --grep Caves
 ```
 
+- `moon_altar` 写入 `moonAltar.stage`（1～3）、`force_on`、`workable.maxwork`（固定 3）、`workleft` 和 `lunarhailbuildup`。在通用读档后阶段以半径 25 查询 `moon_altar_link`／`moon_device`。命中时循环播放 `proximity_loop`，无结果时清除孤立的强制激活标记。默认存档地表源／导入均为 1，洞穴为 0。三个可携带部件另保留 `submersible.force_no_repositioning` 与可用的湿度字段，两张默认图的源／导入数量均为 0。
+
 ## 校验
 
 ```bash

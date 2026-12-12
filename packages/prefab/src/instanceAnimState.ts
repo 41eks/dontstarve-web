@@ -2,6 +2,7 @@ import { AnimState, type AnimStateArt } from '@dontstarve-web/animation/animStat
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
 import type { ArchiveSpriteCommands, SpriteState } from '@dontstarve-web/display';
 import { bankAnimationTiming } from './animationTimings';
+import type { AnimState as LogicalPlayback } from '../../componets/src/animstate';
 
 /** The sprite commands AnimState playback is written with. */
 export type AnimStateSprite = Pick<
@@ -23,10 +24,16 @@ export class InstanceAnimState extends AnimState {
   private bank?: string;
   private buildArchive?: string;
   private currentAnimation?: string;
+  private playback?: LogicalPlayback;
 
   constructor(sprite: AnimStateSprite) {
     super();
     this.sprite = sprite;
+  }
+
+  /** Attach clock-driven clip queries to the same Play/Push calls that declare the presentation. */
+  BindPlayback(playback: LogicalPlayback): void {
+    this.playback = playback;
   }
 
   /**
@@ -72,6 +79,7 @@ export class InstanceAnimState extends AnimState {
   /** AnimState:PlayAnimation(name, loop): replaces the clip and clears the queue. */
   PlayAnimation(name: string, loop = false): void {
     this.currentAnimation = name;
+    this.playback?.PlayAnimation(name, loop);
     if (loop) {
       this.sprite.start(name);
     } else {
@@ -81,16 +89,31 @@ export class InstanceAnimState extends AnimState {
 
   /** AnimState:PushAnimation(name, loop); the loop the source omits is decided by the caller (see lua-api-map). */
   PushAnimation(name: string, loop = false): void {
+    this.playback?.PushAnimation(name, loop);
     this.sprite.pushAnimation(name, loop);
   }
 
   /** AnimState:GetCurrentAnimationLength(): the played clip's length in seconds at its own frame rate, from the source anim.bin. */
   GetCurrentAnimationLength(): number {
+    if (this.playback) {
+      return this.playback.length;
+    }
     if (!this.assets || this.bank === undefined || this.currentAnimation === undefined) {
       throw new Error('AnimState has no declared clip playing');
     }
     const timing = bankAnimationTiming(this.assets.animationArchives, this.currentAnimation, smallHash(this.bank));
     return timing.frames / timing.frameRate;
+  }
+
+  IsCurrentAnimation(name: string): boolean {
+    return this.playback?.IsCurrentAnimation(name) ?? this.currentAnimation === name;
+  }
+
+  GetCurrentAnimationTime(): number {
+    if (!this.playback) {
+      throw new Error('AnimState has no logical playback clock');
+    }
+    return this.playback.GetCurrentAnimationTime();
   }
 
   /** AnimState:SetDeltaTimeMultiplier(multiplier). */

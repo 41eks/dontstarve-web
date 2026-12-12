@@ -306,6 +306,7 @@ class ItemSpec(TypedDict):
     equippable: NotRequired[EquipKind]
     canGoInContainer: NotRequired[bool]
     containerSlots: NotRequired[int]
+    savesSubmersible: NotRequired[bool]
 
 
 class SaveCatalog(TypedDict):

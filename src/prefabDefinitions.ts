@@ -65,6 +65,8 @@ import {
   nightmareLightRegistration,
 } from '@dontstarve-web/prefab/nightmarelight';
 import { moonFissureRegistration } from '@dontstarve-web/prefab/moon_fissure';
+import { moonAltarRegistration, MOON_ALTAR_CONFIG } from '@dontstarve-web/prefab/moon_altar';
+import { LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM } from '../packages/componets/src/lunarhailbuildup';
 import {
   watertreePillarRegistration,
   WATERTREE_PILLAR_ARCHIVES,
@@ -1276,6 +1278,43 @@ const parseStagehandComponents: PrefabComponentParser = (value, path) => {
   };
 };
 
+const moonAltarHail = componentParser({
+  keys: ['lunarhailbuildup'],
+  lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM,
+});
+
+const moonAltar: PrefabComponentParser = (value, path, context) => {
+  const {
+    moonAltar: saved,
+    lunarhailbuildup,
+    workable,
+  } = object(value, path, ['moonAltar', 'lunarhailbuildup', 'workable']);
+  const components = moonAltarHail(lunarhailbuildup === undefined ? {} : { lunarhailbuildup }, path, context);
+  const { maxWork } = MOON_ALTAR_CONFIG.workable;
+  if (workable !== undefined) {
+    const p = `${path}.workable`;
+    const work = object(workable, p, ['maxwork', 'workleft']);
+    components.workable = {
+      maxwork: number(work.maxwork, `${p}.maxwork`, maxWork, maxWork),
+      workleft: number(work.workleft, `${p}.workleft`, 0, maxWork),
+    };
+  }
+  if (saved !== undefined) {
+    const p = `${path}.moonAltar`;
+    const { stage, force_on } = object(saved, p, ['stage', 'force_on']);
+    if (force_on !== undefined && typeof force_on !== 'boolean') {
+      fail(`${p}.force_on`, 'expected boolean');
+    }
+    components.moonAltar = {
+      ...(stage === undefined
+        ? {}
+        : { stage: integer(stage, `${p}.stage`, MOON_ALTAR_CONFIG.initialStage, MOON_ALTAR_CONFIG.stages.length) }),
+      ...(force_on === undefined ? {} : { force_on }),
+    };
+  }
+  return components;
+};
+
 const parseLivingTreeComponents: PrefabComponentParser = (value, path) => {
   const { livingtree, lunarhailbuildup } = object(value, path, ['livingtree', 'lunarhailbuildup']);
   const components: EntityPersistData = {};
@@ -1715,6 +1754,10 @@ const WORLD_PREFAB_DEFINITIONS = {
   moonFissures: describePrefabs(moonFissureRegistration.families.moonFissures, empty, [
     'moon_fissure.zip',
     'moon_fissure_fx.zip',
+  ]),
+  moonAltars: describePrefabs(moonAltarRegistration.families.moonAltars, moonAltar, [
+    ...MOON_ALTAR_CONFIG.archives,
+    'snow.zip',
   ]),
   watertreePillars: describePrefabs(
     watertreePillarRegistration.families.watertreePillars,

@@ -1412,6 +1412,61 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
   },
+  // moon_altar.lua places the three pieces and starts, uses and stops its prototyper.
+  'hookline_2/common/moon_alter/idol/place1': {
+    bank: 'hookline_2',
+    streams: [388],
+    loop: false,
+    volume: 0.3935500681400299,
+  },
+  'hookline_2/common/moon_alter/idol/place2': {
+    bank: 'hookline_2',
+    streams: [389],
+    loop: false,
+    volume: 0.3935500681400299,
+  },
+  'hookline_2/common/moon_alter/idol/place3': {
+    bank: 'hookline_2',
+    streams: [390],
+    loop: false,
+    volume: 0.3935500681400299,
+  },
+  'hookline_2/common/moon_alter/idol/prox_pre': {
+    bank: 'hookline_2',
+    streams: [393],
+    loop: false,
+    volume: 0.19054606556892395,
+  },
+  'hookline_2/common/moon_alter/idol/prox_pst': {
+    bank: 'hookline_2',
+    streams: [392],
+    loop: false,
+    volume: 0.19054606556892395,
+  },
+  'hookline_2/common/moon_alter/idol/use': {
+    bank: 'hookline_2',
+    streams: [396, 398, 397],
+    loop: false,
+    volume: 0.21134890615940094,
+    pitchOctaves: -0.1041666641831398,
+  },
+  'hookline_2/common/moon_alter/idol/LP': {
+    bank: 'hookline_2',
+    streams: [385],
+    loop: true,
+    volume: 0.6060382127761841,
+    fadeOut: 0.8,
+    layers: [
+      { bank: 'hookline_2', streams: [386] },
+      { bank: 'hookline_2', streams: [387] },
+    ],
+  },
+  'moonstorm/common/moonstorm/spark_attack': {
+    bank: 'moonstorm',
+    streams: [17, 19, 18],
+    loop: false,
+    volume: 0.5908809900283813,
+  },
   // support_pillar.lua → meta2.fev sounddefs 22 (collapse) and 23 (quake).
   'meta2/pillar/pillar_collapse': {
     bank: 'meta2',

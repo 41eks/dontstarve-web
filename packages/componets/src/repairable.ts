@@ -26,11 +26,11 @@ export class Repairable implements DerivedTags {
   readonly derivedTags: ReadonlySignal<readonly string[]>;
   noannounce = false;
   /** repairable.lua onrepaired(inst, doer, repair_item); the inst is the callback's own closure. */
-  onrepaired?: (doer: unknown) => void;
+  onrepaired?: (doer: unknown, item: RepairItem) => void;
+  /** repairable.lua checkmaterialfn: validates a particular piece after its material matches. */
+  checkmaterialfn?: (item: RepairItem) => true | readonly [false, string];
   /** repairable.lua testvalidrepairfn(inst, repair_item): whether the inst can be repaired where it stands now. */
   testvalidrepairfn?: (item: RepairItem) => boolean;
-  /** repairable.lua checkmaterialfn(inst, repair_item): success and the failure reason, after the material matched. */
-  checkmaterialfn?: (item: RepairItem) => readonly [success: boolean, reason?: string];
   private readonly inst: WorkInst;
   private readonly workable?: Workable;
   private readonly health?: Health;
@@ -89,13 +89,11 @@ export class Repairable implements DerivedTags {
       return false;
     }
     const repairer = item.components?.repairer;
-    if (repairer?.repairmaterial !== this.repairmaterial) {
-      return false;
-    }
-    if (this.checkmaterialfn && !this.checkmaterialfn(item)[0]) {
-      return false;
-    }
-    if (!this.AddressRepairAmount(repairer)) {
+    if (
+      repairer?.repairmaterial !== this.repairmaterial ||
+      (this.checkmaterialfn !== undefined && this.checkmaterialfn(item) !== true) ||
+      !this.AddressRepairAmount(repairer)
+    ) {
       return false;
     }
     if (item.components?.stackable) {
@@ -103,7 +101,7 @@ export class Repairable implements DerivedTags {
     } else {
       item.remove?.();
     }
-    this.onrepaired?.(doer);
+    this.onrepaired?.(doer, item);
     return true;
   }
   dispose(): void {
@@ -115,7 +113,7 @@ export class Repairable implements DerivedTags {
     this.derivedTagsMemo.dispose();
     this.repairableMemo.dispose();
     this.onrepaired = undefined;
-    this.testvalidrepairfn = undefined;
     this.checkmaterialfn = undefined;
+    this.testvalidrepairfn = undefined;
   }
 }

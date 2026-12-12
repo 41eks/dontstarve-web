@@ -285,7 +285,7 @@ function signatures(snapshot) {
       StopStruggle: call([instance]),
       CheckMorph: call([instance]),
       MakeFixed: call([instance]),
-      checkpiece: { parameters: [instance, 'RepairItem'], returnType: 'readonly [boolean, string?]' },
+      checkpiece: { parameters: [instance, 'RepairItem'], returnType: 'true | readonly [false, string]' },
       MakeBroken: call([instance]),
       getstatus: { parameters: [instance], returnType: 'string' },
       NoHoles: { parameters: ['Vector3'], returnType: 'boolean' },

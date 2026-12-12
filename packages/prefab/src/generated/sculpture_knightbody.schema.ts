@@ -28,7 +28,7 @@ export type CheckMorph = (inst: SculptureInstance) => void;
 export type MakeFixed = (inst: SculptureInstance) => void;
 
 /** checkpiece from prefabs/sculptures.lua:76. */
-export type checkpiece = (inst: SculptureInstance, piece: RepairItem) => readonly [boolean, string?];
+export type checkpiece = (inst: SculptureInstance, piece: RepairItem) => true | readonly [false, string];
 
 /** MakeBroken from prefabs/sculptures.lua:84. */
 export type MakeBroken = (inst: SculptureInstance) => void;

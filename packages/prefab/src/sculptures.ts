@@ -146,7 +146,7 @@ const MakeFixed: MakeFixedSignature = inst => {
 };
 
 const checkpiece: CheckPieceSignature = (_inst, piece) =>
-  piece.prefab?.startsWith(PIECE_BASENAME) ? [true] : [false, 'WRONGPIECE'];
+  piece.prefab?.startsWith(PIECE_BASENAME) ? true : [false, 'WRONGPIECE'];
 
 const MakeBroken: MakeBrokenSignature = inst => {
   inst.AnimState.PlayAnimation(CONFIG.clips.med.name, false);

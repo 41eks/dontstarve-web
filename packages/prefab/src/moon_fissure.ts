@@ -18,7 +18,8 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import { Inspectable } from '../../componets/src/inspectable';
 import { Workable } from '../../componets/src/workable';
 import { SanityAura } from '../../componets/src/sanityaura';
-import { Repairable } from '../../componets/src/repairable';
+import { Repairable, type RepairItem } from '../../componets/src/repairable';
+import { MoonAltarPiece } from './moon_altar_pieces';
 import type { SoundEmitter } from './soundEmitter';
 import { WORLD_SCALE } from './tile';
 
@@ -33,7 +34,7 @@ export interface MoonFissureWorld {
   readonly scheduler: GameTimeScheduler;
   readonly getWatchWorldContent?: GetWatchWorldContent;
   /** SpawnPrefab("moon_fissure_fx"), parented to the fissure with entity:SetParent. */
-  spawnPrefab(prefab: typeof MOON_FISSURE_FX_ID, position: ReadonlyVector3): PrefabInstance;
+  spawnPrefab(prefab: typeof MOON_FISSURE_FX_ID | 'moon_altar', position: ReadonlyVector3): PrefabInstance;
 }
 
 /** inst.Light:SetColour's r, g, b, as OnUpdateLight tints them. */
@@ -132,6 +133,7 @@ export class MoonFissureInstance extends PrefabInstance {
   declare fx: PrefabInstance;
   /** inst.SoundEmitter, once AddSoundEmitter made it. */
   declare SoundEmitter: SoundEmitter;
+  declare world: MoonFissureWorld;
 }
 
 function visualAmbient(phase: WorldPhase | undefined): number {
@@ -266,13 +268,24 @@ function aurafallofffn(inst: unknown, _observer: unknown, distsq: number): numbe
   return aurafn(inst) + Math.sqrt(Math.max(1, distsq));
 }
 
-/**
- * moon_fissure.lua fn, for loading, drawing and saving. Not ported: repairable's onrepaired / checkmaterialfn, which
- * embed the unported moon_altar pieces.
- */
+function check_piece(_inst: MoonFissureInstance, piece: RepairItem): true | readonly [false, string] {
+  return piece instanceof MoonAltarPiece && piece._socket_product ? true : [false, 'WRONGPIECE'];
+}
+
+function on_piece_slotted(inst: MoonFissureInstance, _slotter: unknown, piece: RepairItem): void {
+  if (!(piece instanceof MoonAltarPiece) || !piece._socket_product) {
+    return;
+  }
+  const altar = inst.world.spawnPrefab(piece._socket_product, inst.getPosition());
+  inst.remove();
+  altar.PushEvent('on_fissure_socket', undefined);
+}
+
+/** moon_fissure.lua fn. */
 function fn(world: MoonFissureWorld, position: ReadonlyVector3): MoonFissureInstance {
   // SetBank / SetBuild("moon_fissure"), PlayAnimation("crack_idle", true).
   const inst = new MoonFissureInstance(MOON_FISSURE_ID, new SpriteState({ name: 'crack_idle', billboard: true }));
+  inst.world = world;
   inst.physicsRadiusOverride = 0.4;
   // SetFinalOffset(3)
   inst.sprite.setDepthOffset(true);
@@ -298,6 +311,8 @@ function fn(world: MoonFissureWorld, position: ReadonlyVector3): MoonFissureInst
   sanityaura.aurafn = aurafn;
   sanityaura.fallofffn = aurafallofffn;
   const repairable = addComponent(inst, 'repairable', Repairable, workable, MOON_ALTAR);
+  repairable.checkmaterialfn = piece => check_piece(inst, piece);
+  repairable.onrepaired = (slotter, piece) => on_piece_slotted(inst, slotter, piece);
   repairable.noannounce = true;
   // SpawnPrefab("moon_fissure_fx") and entity:SetParent(inst.entity).
   inst.fx = world.spawnPrefab(MOON_FISSURE_FX_ID, position);

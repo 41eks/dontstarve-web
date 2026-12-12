@@ -154,6 +154,14 @@ def main():
     # Shared constructors use arguments or select an idle pose after SetPristine.
     add('rocks', 'rocks', 'rocks', 'f1', 'inv_rocks')
     add('ice', 'ice', 'ice', 'f1', 'inv_rocks_ice')
+    # moon_altar_pieces.lua makepiece uses a common bank and one body-swap build per piece.
+    altar_pieces = read('moon_altar_pieces')
+    for piece in ('idol', 'glass', 'seed'):
+        if not re.search(r'\bmakepiece\("' + piece + r'"[,)]', altar_pieces):
+            raise ValueError(f'missing moon_altar {piece} in moon_altar_pieces.lua')
+        add('moon_altar_' + piece, 'moon_altar_pieces', 'swap_altar_' + piece + 'piece', 'anim',
+            'moon_altar_pieces', animation_archive='moon_altar_pieces.zip')
+
     # fossil_piece.lua sets the client pose through SetFossilType. The generated schema supplies the runtime poses.
     fossil_piece = read('fossil_piece')
     fossil_bank = re.search(r'SetBank\("([^"]+)"\)', fossil_piece)[1]

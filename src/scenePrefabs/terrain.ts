@@ -14,6 +14,7 @@ import { sculptureRegistration } from '@dontstarve-web/prefab/sculptures';
 import type { LootSpawn } from '../../packages/componets/src/lootdropper';
 import { caveHoleRegistration } from '@dontstarve-web/prefab/cave_hole';
 import { moonFissureRegistration } from '@dontstarve-web/prefab/moon_fissure';
+import { moonAltarRegistration } from '@dontstarve-web/prefab/moon_altar';
 import { watertreePillarRegistration } from '@dontstarve-web/prefab/watertree_pillar';
 import { oceanTreePillarRegistration } from '@dontstarve-web/prefab/oceantree_pillar';
 import { ROPE_BRIDGE_FX_ID, RopeBridgeFxInstance, ropeBridgePrefabs } from '@dontstarve-web/prefab/rope_bridge';
@@ -223,6 +224,18 @@ export function registerMoonFissures(target: ScenePrefabTarget, { worldState }: 
     scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
+  });
+}
+
+export function registerMoonAltars(
+  target: ScenePrefabTarget,
+  { worldState, worldEvents, groundItems }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'groundItems'>,
+) {
+  registerPrefabFamily(target, moonAltarRegistration, {
+    scheduler: worldState.scheduler,
+    worldEvents,
+    spawnPrefab: (id, position) => target.prefabs.spawn(id, position),
+    spawnLoot: groundLootSpawner(groundItems),
   });
 }
 

@@ -47,6 +47,8 @@ export interface InventoryItemSpec {
   containerSlots?: number;
   /** temperature.lua: the item saves `temperature`, and heatrock.lua its `highTemp` / `lowTemp`. */
   savesTemperature?: true;
+  /** submersible.lua on a heavy item, which keeps its repositioning flag. */
+  savesSubmersible?: true;
   /** The creature state the item's prefab saves on its stack: mole.lua's `mole`, lightflier.lua's `lightflier`. */
   creatureState?: 'mole' | 'lightflier' | 'butterfly' | 'rabbit' | 'canary';
   /** inventory.lua on the item: the one item it holds and how many, as the phonograph holds a record. */

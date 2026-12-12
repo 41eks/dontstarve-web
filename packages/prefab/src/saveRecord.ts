@@ -209,6 +209,7 @@ export interface EntityPersistData {
   /** atrium_rubble.lua OnSave. */
   fossiltype?: import('./fossil_piece').FossilType;
   fossilStalker?: import('./fossil_stalker').FossilStalkerSaveState;
+  moonAltar?: import('./moon_altar').MoonAltarSaveState;
   atriumRubble?: import('./atrium_rubble').AtriumRubbleSaveState;
   /** statue_marble.lua OnSave: data.typeid. */
   typeid?: import('./statue_marble').StatueMarbleTypeId;

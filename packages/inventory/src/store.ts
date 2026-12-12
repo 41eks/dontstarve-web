@@ -232,6 +232,12 @@ export class InventoryStore {
   GetEquippedItem(kind: EquipmentKind): ItemEntity | null {
     return this.getEntity(equipmentSlotAddress(kind));
   }
+  IsHeavyLifting(): boolean {
+    return this.GetEquippedItem('body')?.hasTag('heavy') === true;
+  }
+  IsInsulated(): boolean {
+    return EQUIPMENT_KINDS.some(kind => this.GetEquippedItem(kind)?.components.equippable?.IsInsulated());
+  }
   /**
    * inventory.lua ApplyDamage: the best equipped absorption protects the wearer; every armor shares the absorbed damage by
    * its absorption and loses that much condition. resistance, damagetyperesist and special damage are not ported.

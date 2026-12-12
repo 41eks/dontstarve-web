@@ -822,6 +822,15 @@ ENTITIES = {
     'archive_pillar': entity({'broken': boolean('broken')}),
     # moon_fissure.lua has no OnSave; its workable leaves savestate false and sanityaura / repairable save nothing.
     'moon_fissure': stateless(),
+    'moon_altar': entity({
+        'workable': work_left(3, maxwork=3, require_maxwork=True, keep='workable'),
+        'lunarhailbuildup': lunar_hail_buildup(3, keep=True),
+        'stage': integer(1, 3, ('moonAltar', 'stage')),
+        'force_on': boolean(('moonAltar', 'force_on')),
+    }),
+    **{f'moon_altar_{piece}': entity({
+        'submersible': submersible(), 'inventoryitemmoisture': inventory_item_moisture('clamped'),
+    }, height='raised') for piece in ('glass', 'seed', 'idol')},
     # watertree_pillar.lua saves nuts, cocoon regrowth and childspawner state. The project drops the outside grassgator
     # GUIDs and their spawn/regen tasks.
     'watertree_pillar': entity({

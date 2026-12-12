@@ -27,7 +27,7 @@ ASSETS = {
     # moon_fissure.lua: the fissure's bank and the moon_fissure_fx child's bank.
     'moon_fissure': ['moon_fissure.zip', 'moon_fissure_fx.zip'],
     # moon_altar.lua MakeAltar's shared dependency and the target altar's bank and build.
-    'moon_altar': ['moon_fissure.zip', 'moon_altar.zip'],
+    'moon_altar': ['moon_fissure.zip', 'moon_altar.zip', 'moon_altar_link_fx.zip', 'shock_fx.zip'],
     # watertree_pillar.lua: the bank, its build and the override build all three of its prefabs add.
     'watertree_pillar': ['oceantree_pillar.zip', 'oceantree_pillar_build1.zip', 'oceantree_pillar_build2.zip'],
     # oceantree.lua: one bank and build per growth stage, and MakeEnriched's build.
@@ -107,6 +107,11 @@ def main():
             declared_in = lua
             if prefab == 'bullkelp_plant' and archive == 'swimming_ripple.zip':
                 declared_in = (args.source / 'databundles/scripts_unpacked/scripts/prefabs/forest.lua').read_text()
+            if prefab == 'moon_altar' and archive in ('moon_altar_link_fx.zip', 'shock_fx.zip'):
+                # prefabs/fx.lua builds the animation asset path from the fx.lua entry's build.
+                fx = (args.source / 'databundles/scripts_unpacked/scripts/fx.lua').read_text()
+                templated = archive == 'moon_altar_link_fx.zip' and 'build ="moon_altar_link_fx"' in fx \
+                    or archive == 'shock_fx.zip' and 'build = "shock_fx"' in fx
             if f'"{relative.as_posix()}"' not in declared_in and not templated:
                 raise ValueError(f'{relative} is not declared by {prefab}.lua')
             data = (args.source / relative).read_bytes()

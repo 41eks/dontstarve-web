@@ -738445,6 +738445,29 @@
           "components": {}
         }
       ],
+      "moon_altar": [
+        {
+          "id": "dst_03741E1B78B29575_moon_altar_id_111906",
+          "transform": {
+            "position": [
+              1762.5,
+              0.0,
+              1166.46
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "moonAltar": {
+              "stage": 3,
+              "force_on": true
+            }
+          }
+        }
+      ],
       "watertree_pillar": [
         {
           "id": "dst_03741E1B78B29575_watertree_pillar_id_105820",
