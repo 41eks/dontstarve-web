@@ -59,13 +59,13 @@ interface Spec {
     attacker: PrefabInstance;
     isphysicstoggle: boolean;
     not_interrupted: boolean;
+    /** SGchester's memory shared across states. */
+    pant_ducking: number;
+    isshadow: boolean;
   };
 }
 
-export class ChesterGraph extends StateGraphInstance<ChesterInstance, Name, Spec> {
-  /** SGchester's memory shared across states. */
-  readonly mem: { pant_ducking?: number; isshadow?: true } = {};
-}
+export class ChesterGraph extends StateGraphInstance<ChesterInstance, Name, Spec> {}
 type Definition<N extends Name = Name> = StateDefinition<ChesterInstance, Name, Spec, N>;
 const Event = <E extends string>(event: E, handler: (inst: ChesterInstance, data: EventData<E>) => void) =>
   EventHandler<ChesterInstance, Name, E, Spec>(event, (sg, data) => handler(sg.context, data));
