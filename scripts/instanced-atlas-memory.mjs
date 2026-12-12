@@ -22,6 +22,8 @@
  *   --heap-profile-dir DIR  profile the main-thread heap in a separate browser run per save
  *   --heap-settle <ms>      time after load before GC in the heap run (default 40000, for delayed atlas releases)
  *   --signal-memory        count live signals in a separate run and measure representative instance sizes
+ *   --creature-profile     in a separate run per save, time frames and CPU-profile next to the densest rabbit and
+ *                          beefalo groups (scripts/creature-cpu-profile.mjs)
  *
  * What it measures. Appearances are decided at runtime (bank, build, clip, symbol overrides, hidden symbols), so the
  * script loads the real game in headless Chromium rather than estimating from the art. Before the game modules load
@@ -54,6 +56,7 @@ import { basename, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { profileNearCreatures } from './creature-cpu-profile.mjs';
 import { profileMainThreadHeap } from './main-thread-heap-profile.mjs';
 import {
   captureSignalCalibration,
@@ -67,7 +70,7 @@ const gameCanvas = 'canvas[data-game-canvas][data-loaded="true"]';
 const USAGE =
   'node scripts/instanced-atlas-memory.mjs [--save Cluster_1/Master.json]... [--top 25] [--settle 15000] ' +
   '[--port 4199] [--report FILE.md] [--json] [--headed] [--hardware] [--trace-dir DIR] ' +
-  '[--heap-profile-dir DIR] [--heap-settle 40000] [--signal-memory]';
+  '[--heap-profile-dir DIR] [--heap-settle 40000] [--signal-memory] [--creature-profile]';
 
 function parseArgs(argv) {
   const options = {
@@ -83,6 +86,7 @@ function parseArgs(argv) {
     heapProfileDir: undefined,
     heapSettle: 40_000,
     signalMemory: false,
+    creatureProfile: false,
   };
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index];
@@ -120,6 +124,8 @@ function parseArgs(argv) {
       }
     } else if (arg === '--signal-memory') {
       options.signalMemory = true;
+    } else if (arg === '--creature-profile') {
+      options.creatureProfile = true;
     } else if (arg === '--help' || arg === '-h') {
       process.stdout.write(`${USAGE}\n`);
       process.exit(0);
@@ -503,6 +509,59 @@ async function measureHeap(options, save, baseUrl, path) {
   }
 }
 
+async function measureCreatures(options, save, baseUrl) {
+  const browser = await launchBrowser(options);
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const problems = watchGameProblems(page);
+    await openGameFixture(page, save, baseUrl);
+    await startGame(page);
+    await page.locator(gameCanvas).waitFor({ timeout: 600_000 });
+    const spots = await profileNearCreatures({ page, top: options.top > 0 ? options.top : 25 });
+    if (problems.length) {
+      throw new Error(problems.join('; '));
+    }
+    return spots;
+  } finally {
+    await browser.close();
+  }
+}
+
+function creatureProfileMarkdown(spots) {
+  const lines = [
+    '### 生物群旁的帧时与 CPU 剖析',
+    '',
+    '玩家传送到该 prefab 最密集的一群旁边（30 单位内），等 6 s 让地块唤醒，再采 5 s 帧时和 5 s CPU 剖析。' +
+      '“步外 AABB”是 cannon `Body.updateAABB` 在 `World.step` 之外的耗时，正常应接近 0；' +
+      '偏高说明有查询在逐个遍历碰撞体重算包围盒。',
+    '',
+  ];
+  if (!spots.length) {
+    return [...lines, '存档中没有要剖析的生物。', ''];
+  }
+  lines.push(
+    '| prefab | 总数／群内／唤醒 | 位置 | 平均 FPS | P95 帧时 | 最长帧 | 步外 AABB | src/scenePrefabs |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    ...spots.map(
+      spot =>
+        `| ${spot.prefab} | ${spot.total}／${spot.group}／${spot.awake} | ${spot.at.join(', ')} | ${spot.frames.fps} | ` +
+        `${spot.frames.p95} ms | ${spot.frames.max} ms | ${spot.offStepAabbMsPerSec} ms/s | ${spot.scenePrefabsMsPerSec} ms/s |`,
+    ),
+    '',
+  );
+  for (const spot of spots) {
+    lines.push(
+      `#### ${spot.prefab} 群旁热点（含子调用，每秒毫秒）`,
+      '',
+      '| ms/s | 函数 |',
+      '| --- | --- |',
+      ...spot.top.map(({ name, msPerSec }) => `| ${msPerSec} | \`${name}\` |`),
+      '',
+    );
+  }
+  return lines;
+}
+
 async function measure(options, save, baseUrl, tracePath) {
   const browser = await launchBrowser(options);
   try {
@@ -843,6 +902,13 @@ function printText(options, result) {
     const { count, estimatedBytes } = result.mainThreadHeap.signals.total;
     lines.push(`live signals: ${count}, estimated base implementation size ${size(estimatedBytes)}`);
   }
+  for (const spot of result.creatures ?? []) {
+    lines.push(
+      `next to ${spot.group} of ${spot.total} ${spot.prefab} (${spot.awake} awake): ${spot.frames.fps} FPS, ` +
+        `p95 ${spot.frames.p95} ms; updateAABB outside World.step ${spot.offStepAabbMsPerSec} ms/s, ` +
+        `src/scenePrefabs ${spot.scenePrefabsMsPerSec} ms/s`,
+    );
+  }
   lines.push(
     '',
     `${'MB'.padStart(8)} ${'pages'.padStart(5)} ${'page size'.padStart(11)} ${'frames'.padStart(6)} ` +
@@ -984,6 +1050,9 @@ function markdown(options, results) {
         lines.push(...signalMemoryMarkdown(result.mainThreadHeap.signals));
       }
     }
+    if (result.creatures) {
+      lines.push(...creatureProfileMarkdown(result.creatures));
+    }
     lines.push(
       '### 按 build 汇总',
       '',
@@ -1080,6 +1149,13 @@ try {
         result.mainThreadHeap.signals = summarizeSignalMemory(counts, signalCalibration, result.mainThreadHeap.sites);
       } catch (error) {
         result.problems.push(`could not measure live signals: ${String(error).split('\n')[0]}`);
+      }
+    }
+    if (options.creatureProfile && result.loadMs !== undefined) {
+      try {
+        result.creatures = await measureCreatures(options, save, server.url);
+      } catch (error) {
+        result.problems.push(`could not profile next to creatures: ${String(error).split('\n')[0]}`);
       }
     }
     results.push(result);

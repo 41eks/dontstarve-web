@@ -8,7 +8,7 @@ permissions:
 jobs:
   measure:
     runs-on: [self-hosted, linux, x64, n100]
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
         with:
@@ -44,12 +44,14 @@ jobs:
           mkdir -p analysis/ci
           report=analysis/ci/instanced-atlas-memory-n100
           node scripts/instanced-atlas-memory.mjs --port "$port" --hardware --trace-dir analysis/ci/chrome-traces \
-            --heap-profile-dir analysis/ci/heap-profiles --signal-memory \
+            --heap-profile-dir analysis/ci/heap-profiles --signal-memory --creature-profile \
             --save Cluster_1/Master.json --save Cluster_1/Caves.json --report "$report.md" --json > "$report.json"
           cat "$report.md" >> "$GITHUB_STEP_SUMMARY"
 
           node --input-type=module - "$report.json" <<'NODE'
           import { readFileSync } from 'node:fs';
+          // Cannon refreshes the AABBs it needs inside World.step; time outside it means a query walks every body.
+          const OFF_STEP_AABB_LIMIT_MS_PER_SEC = 20;
           const results = JSON.parse(readFileSync(process.argv[2], 'utf8'));
           for (const result of results) {
             for (const problem of result.problems) {
@@ -66,6 +68,20 @@ jobs:
             if (!(result.mainThreadHeap?.signals?.total?.count > 0)) {
               console.error(`${result.save}: live signal memory statistics unavailable`);
               process.exitCode = 1;
+            }
+            if (!result.creatures) {
+              console.error(`${result.save}: creature group profile unavailable`);
+              process.exitCode = 1;
+            }
+            for (const spot of result.creatures ?? []) {
+              if (spot.offStepAabbMsPerSec > OFF_STEP_AABB_LIMIT_MS_PER_SEC) {
+                const top = spot.top.slice(0, 8).map(({ name, msPerSec }) => `${name} ${msPerSec}`);
+                console.error(
+                  `${result.save}: next to ${spot.prefab}, Body.updateAABB outside World.step takes ` +
+                    `${spot.offStepAabbMsPerSec} ms/s (limit ${OFF_STEP_AABB_LIMIT_MS_PER_SEC}); top: ${top.join(', ')}`,
+                );
+                process.exitCode = 1;
+              }
             }
             if (result.loadMs === undefined || !result.frameTiming?.frames || result.problems.length > 0) {
               process.exitCode = 1;
