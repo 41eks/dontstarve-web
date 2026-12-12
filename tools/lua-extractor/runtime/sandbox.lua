@@ -31,7 +31,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
     local player_distance_sq, time = math.huge, 0
     env.GetTime = function() return time end
     env.IsAnyPlayerInRangeSq = recorder.playerRangeQuery(function() return player_distance_sq end)
-    env._G = env
+    env._G = env; if scenario.pocketDimensions then env.TheWorld.GetPocketDimensionContainer = function(_, name) return scenario.pocketDimensions[name] end end
     env.math.pow = function(base, exponent) return base ^ exponent end; env.math.clamp = function(value, minimum, maximum) return math.max(minimum, math.min(maximum, value)) end
     -- DST's Lua 5.1 converts random's numeric bounds to integers by truncating toward zero.
     local random = math.random

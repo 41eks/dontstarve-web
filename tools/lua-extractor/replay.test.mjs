@@ -317,3 +317,28 @@ test('replays Hutch storage decisions and records resolved battery references', 
   );
   assert.ok(music.findIndex(op => op.name === 'StartConsuming') < music.findIndex(op => op.name === 'StopConsuming'));
 });
+
+test('records the magician chest callbacks and deferred pocket attachment', { skip: !sourceRoot }, async () => {
+  const { default: magicianChest } = await import('./magician-chest-config.mjs');
+  const { profile } = magicianChest;
+  const snapshot = await recordPrefab(sourceRoot, profile.file, magicianChest.prefab, profile);
+  const [, master, loaded, burning] = snapshot.recordings;
+  const methods = (recording, name) => recording.operations.filter(op => op.kind === 'call' && op.name === name);
+  assert.ok(snapshot.recordings.every(recording => !methods(recording, 'SetStateGraph').length));
+  assert.deepEqual(
+    methods(master, 'PushAnimation').map(op => op.args),
+    [['closed', false], ['loop'], ['closed', false], ['loop'], ['closed', false]],
+  );
+  const burnt = methods(loaded, 'PlayAnimation').at(-1);
+  assert.deepEqual(burnt.args, ['burnt', true]);
+  assert.ok(loaded.operations.indexOf(burnt) < loaded.operations.indexOf(methods(loaded, 'SetMaster')[0]));
+  assert.deepEqual(methods(loaded, 'SetMaster')[0].args, ['shadow_container']);
+  assert.deepEqual(methods(burning, 'Extinguish')[0].args, []);
+  assert.deepEqual(
+    master.skins.map(skin => skin.operations[0].args),
+    [
+      ['magician_chest_shadow', 'magician_chest'],
+      ['magician_chest_shadow', 'magician_chest'],
+    ],
+  );
+});
