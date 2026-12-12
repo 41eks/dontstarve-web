@@ -78,8 +78,9 @@
 | `SetMultColour` | `sprite.setColour(rgba)` | `walls.ts` | |
 | 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |
 | `repairable.testvalidrepairfn` / `onrepaired` | `Repairable` 的同名字段 | `walls.ts` | 组件在建立时读取 `health` 与 `workable`，加在两者之后 |
-| `repairable.checkmaterialfn`、重物 `SCENE.repairable` 与 `ACTIONS.REPAIR` | `Repairable.checkmaterialfn` 在材质匹配后校验部件，成功消耗后把部件交给 `onrepaired`。右键取身体槽的重物，沿用 `SGwilson` 的 `dolongaction` | `moon_altar.ts`、`moon_fissure.ts` | 校验回调保留 `WRONGPIECE` 原因，现有动作提交接口返回布尔值。骑乘与 forgerepairable 分支未移植 |
+| `repairable.checkmaterialfn`、重物 `SCENE.repairable` 与 `ACTIONS.REPAIR` | `Repairable.checkmaterialfn` 在材质匹配后校验部件，成功消耗后把部件交给 `onrepaired`。右键取身体槽的重物，沿用 `SGwilson` 的 `dolongaction` | `moon_altar.ts`、`moon_fissure.ts`、`sculptures.ts` | 校验回调保留 `WRONGPIECE` 原因，现有动作提交接口返回布尔值。骑乘与 forgerepairable 分支未移植 |
 | `moonaltarlinktarget:TryEstablishLink` | `MoonAltarLinkTarget` 查询世界实体，独立维护 link 并先写 link 再调用回调 | `moon_altar.ts` | 同品种与距离由组件判断。三角形验证与建链使用注入的世界服务 |
+| `lootdropper:SetChanceLootTable(nil)`、读 `lootdropper.chanceloottable` | `SetChanceLootTable(undefined)`、只读 `chanceloottable` | `sculptures.ts` | 清除共享表后 `GenerateLoot` 不再按表掉落 |
 | `AddDefaultRippleSymbols(inst, true, false)` | `inst.sprite.setSymbolOverride` 读取 schema 中的符号、build archive 和源符号 | `bullkelp_plant.ts` | `forest.lua` 预载的 `swimming_ripple.zip` 声明在父株的 `assets.buildArchives` |
 | `SetLightOverride` | `sprite.setLightOverride(value)` | `deployPlacer.ts` | |
 | `SetSymbolBloom` | `AnimState.SetSymbolBloom(symbol)` | `alterguardian_hat_equipped.ts` | 局部光晕近似 |

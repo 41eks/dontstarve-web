@@ -13,8 +13,7 @@ import {
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
-// Phase two replaces PrefabInstance with the prefab's instance class once it exists.
-const instance = 'PrefabInstance';
+const instance = 'StatueMarbleInstance';
 const file = 'prefabs/statue_marble.lua';
 const PREFABS = ['statue_marble', 'statue_marble_muse', 'statue_marble_pawn'];
 /** SetStatueType(inst, math.random(4)): the preset each seed's draw must fall in. */
@@ -72,7 +71,8 @@ const profile = {
     ['EntityPersistData', '../saveRecord'],
     ['WorkableOnWorkFn', '../../../componets/src/workable'],
     ['LootDropper', '../../../componets/src/lootdropper'],
-    [instance, '../prefabInstance'],
+    ['StatueMarbleTypeId', '../statue_marble'],
+    [instance, '../statue_marble'],
   ],
 };
 
@@ -260,7 +260,7 @@ function signatures(snapshot) {
       ...persistRegistrations(instance),
     ],
     localContracts: {
-      SetStatueType: { parameters: [instance, '1 | 2 | 3 | 4 | undefined'], returnType: 'void' },
+      SetStatueType: { parameters: [instance, 'StatueMarbleTypeId | undefined'], returnType: 'void' },
       GenericFn: { parameters: [], returnType: instance },
     },
   });

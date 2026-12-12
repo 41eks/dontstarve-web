@@ -110,6 +110,9 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `atrium_overgrowth` → `atriumOvergrowth`：保留 `storyprogress`（1～5 的整数，rune_onsave 只在检查分配后写入）；没有该字段时导入为空状态，其他字段或值报错。`Cluster_62` 洞穴的 4 条记录都没有数据。
 - `fossil_piece` 保留 `fossiltype`（1～4）、`stackable.stack`（最多 40）和 `inventoryitemmoisture`。地面与库存的碎片都按存档类型恢复外观。
 - `fossil_stalker` 保留 `fossilStalker.moundsize`（1～8）、`form`（1～3）、旧档 `wrong` 和组件 `workable`。读档时有 `form` 则优先使用，否则 `wrong = true` 选形态 2；尺寸低于 5 时回到形态 1。读档外观取决于尺寸和形态，工作量按 Lua 重新设为尺寸。
+- `statue_marble`、`statue_marble_muse`、`statue_marble_pawn` 保留 `typeid`（1～4）和组件 `workable`（`maxwork` 为未设置的 -1，`workleft` 0～10）。读档按 `typeid` 换 `swap_statue` 外观，按工作量选 `full`／`med`／`low`。源码读档时把 1、4 型改名为 `statue_marble_muse`／`statue_marble_pawn`（`SetPrefabName`），项目保留生成时的 ID。
+- `statuemaxwell` → `statueMaxwell`：`charlies_work`、`charlie_test` 只接受 `true`。`charlies_work` 读档时加藤蔓 build；源码读档会丢弃 `charlie_test`，下一帧重新判定。工作量不入档（`savestate` 未开）。
+- `sculpture_knightbody` 只保留组件 `workable`（`maxwork` 必须为 10，`workleft` 0～10）。读档时工作量高于 6 为修好状态，0 为挖开待修复状态，其余保持覆盖状态。
 - `atrium_rubble` → `atriumRubble`：保留 `animid`（必有，1 或 2）和 `storyprogress`（1～5 的整数，`getstatus` 检查后才写入）；缺 `animid`、其他字段或值报错。`Cluster_65` 洞穴的 25 条记录都只有 `animid`。
 - `nightmaregrowth` → `nightmareGrowth`：`crack_rotation` 写为 `crackRotation`（度），`storyprogress` 为 1～5 的整数，两者都可缺；其他字段或值报错。`Cluster_65` 最新快照中洞穴有 1 个，地表没有。
 - `nightlight` → `building`、`fueled.fuel`（0～540，满燃料时 Lua 不写）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴各有 1 个。

@@ -699328,6 +699328,81 @@
           }
         }
       ],
+      "statue_marble_muse": [
+        {
+          "id": "dst_03741E1B78B29575_statue_marble_muse_id_117042",
+          "transform": {
+            "position": [
+              -1152.0,
+              0.0,
+              -408.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "typeid": 1,
+            "workable": {
+              "maxwork": -1,
+              "workleft": 10
+            }
+          }
+        }
+      ],
+      "statuemaxwell": [
+        {
+          "id": "dst_03741E1B78B29575_statuemaxwell_id_109435",
+          "transform": {
+            "position": [
+              971.79,
+              0.0,
+              -1295.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "statueMaxwell": {
+              "charlies_work": true,
+              "charlie_test": true
+            }
+          }
+        }
+      ],
+      "sculpture_knightbody": [
+        {
+          "id": "dst_03741E1B78B29575_sculpture_knightbody_id_108455",
+          "transform": {
+            "position": [
+              -1134.39,
+              0.0,
+              -426.09
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 10,
+              "workleft": 6
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sculpture_knightbody_id_108456",
+          "transform": {
+            "position": [
+              -1169.04,
+              0.0,
+              -425.49
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 10,
+              "workleft": 6
+            }
+          }
+        }
+      ],
       "wormhole": [
         {
           "id": "dst_03741E1B78B29575_wormhole_id_109245",

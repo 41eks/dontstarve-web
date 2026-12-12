@@ -60,6 +60,8 @@ EVENTS_BY_PREFAB = {
     'canary': (('dontstarve', ('birds/takeoff_canary', 'birds/flyin', 'wilson/hit_animal')),),
     # bedroll.lua: SGwilson's bedroll state plays use_bedroll as the sleeper lies down on the roll.
     'bedroll_straw': (('dontstarve', ('wilson/use_bedroll',)),),
+    # sculptures.lua DoStruggle and MakeFixed.
+    'sculptures': (('dontstarve', ('common/together/sculptures/shake',)),),
     # magicprototyper.lua onactivate's run loop and doonact's ding.
     'magicprototyper': (('dontstarve', tuple(f'common/researchmachine_lvl{level}_{event}'
                                              for level in (3, 4) for event in ('run', 'ding'))),),

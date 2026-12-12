@@ -212,6 +212,10 @@ export interface EntityPersistData {
   fossilStalker?: import('./fossil_stalker').FossilStalkerSaveState;
   moonAltar?: import('./moon_altar').MoonAltarSaveState;
   atriumRubble?: import('./atrium_rubble').AtriumRubbleSaveState;
+  /** statue_marble.lua OnSave: data.typeid. */
+  typeid?: import('./statue_marble').StatueMarbleTypeId;
+  /** statuemaxwell.lua OnSave: charlies_work and charlie_test, each written only when true. */
+  statueMaxwell?: import('./statuemaxwell').StatueMaxwellSaveState;
   /** mast.lua onsave of mast_malbatross, and its skin. */
   mastMalbatross?: import('./mast_malbatross').MastMalbatrossSaveState;
   upgradeable?: import('../../componets/src/upgradeable').UpgradeableSave;

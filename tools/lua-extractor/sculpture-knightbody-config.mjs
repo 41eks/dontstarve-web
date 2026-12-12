@@ -12,8 +12,7 @@ import {
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
-// Phase two replaces PrefabInstance with the prefab's instance class once it exists.
-const instance = 'PrefabInstance';
+const instance = 'SculptureInstance';
 const prefab = 'sculpture_knightbody';
 const status = { returns: ['inspectable', 'getstatus'] };
 const workleft = value => ({ set: ['workable', 'workleft', value] });
@@ -91,7 +90,8 @@ const profile = {
     ['WorkableOnWorkFn', '../../../componets/src/workable'],
     ['WorkableOnFinishFn', '../../../componets/src/workable'],
     ['Vector3', 'three'],
-    ['PrefabInstance', '../prefabInstance'],
+    ['RepairItem', '../../../componets/src/repairable'],
+    [instance, '../sculptures'],
   ],
 };
 
@@ -249,6 +249,7 @@ function config(snapshot) {
     pointOfInterestHeight,
     scrapbookSpecialInfo: written(client, 'inst', 'scrapbook_specialinfo'),
     workAction: 'MINE',
+    hauntCooldown: written(master, 'components.hauntable', 'cooldown'),
     maxWork,
     coveredWork,
     lootTable: lootTable.map(([prefab, chance]) => ({ prefab, chance })),
@@ -284,7 +285,7 @@ function signatures(snapshot) {
       StopStruggle: call([instance]),
       CheckMorph: call([instance]),
       MakeFixed: call([instance]),
-      checkpiece: { parameters: [instance, 'PrefabInstance'], returnType: 'readonly [boolean, string?]' },
+      checkpiece: { parameters: [instance, 'RepairItem'], returnType: 'true | readonly [false, string]' },
       MakeBroken: call([instance]),
       getstatus: { parameters: [instance], returnType: 'string' },
       NoHoles: { parameters: ['Vector3'], returnType: 'boolean' },

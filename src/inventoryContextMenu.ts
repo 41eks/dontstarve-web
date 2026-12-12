@@ -2,6 +2,7 @@ import {
   cursorSlotAddress,
   equipmentSlotAddress,
   inventorySlotAddress,
+  randomDropLaunch,
   type InventoryStore,
 } from '@dontstarve-web/inventory';
 import { playDrop, type PlayerInstance } from '@dontstarve-web/prefab/player_common';
@@ -103,6 +104,12 @@ export function bindInventoryContextMenu(
       // componentactions.lua INVENTORY.useableitem: USEITEM outranks UNEQUIP for a worn item.
       if (equipped && entity?.components.useableitem?.CanInteract()) {
         entity.components.useableitem.StartUsingItem();
+        return;
+      }
+      // ACTIONS.UNEQUIP.fn: an item that cannot go in a container (a carried heavy item) is dropped, whole and in a
+      // random direction, instead of put away.
+      if (equipped && entity && !entity.components.inventoryitem.cangoincontainer) {
+        inventory.DropItem(entity, undefined, randomDropLaunch(entity.hasTag('heavy')));
         return;
       }
       if (target) {

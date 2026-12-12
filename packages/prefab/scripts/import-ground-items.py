@@ -156,7 +156,7 @@ def main():
     add('ice', 'ice', 'ice', 'f1', 'inv_rocks_ice')
     # moon_altar_pieces.lua makepiece uses a common bank and one body-swap build per piece.
     altar_pieces = read('moon_altar_pieces')
-    for piece in ('idol', 'glass', 'seed'):
+    for piece in ('idol', 'glass', 'seed', 'crown'):
         if not re.search(r'\bmakepiece\("' + piece + r'"[,)]', altar_pieces):
             raise ValueError(f'missing moon_altar {piece} in moon_altar_pieces.lua')
         add('moon_altar_' + piece, 'moon_altar_pieces', 'swap_altar_' + piece + 'piece', 'anim',
@@ -315,6 +315,8 @@ def main():
     add('boat_item', 'seafarer_boat', 'seafarer_boat', 'IDLE', 'boat')
     # player_common.lua: SGwilson's hop states onto and off the boat play player_boat_jump's clips.
     assets.add('anim/player_boat_jump.zip')
+    # player_common.lua: SGwilson's heavy-lifting states and the carrier's idle, walk and talk clips.
+    assets.add('anim/player_encumbered.zip')
     assets.add('anim/mole_move_fx.zip')
 
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.

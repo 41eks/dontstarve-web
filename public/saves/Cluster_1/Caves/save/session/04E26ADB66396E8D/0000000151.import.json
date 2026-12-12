@@ -501,6 +501,11 @@
     "fossil_piece",
     "fossil_stalker",
     "atrium_rubble",
+    "statue_marble",
+    "statue_marble_muse",
+    "statue_marble_pawn",
+    "statuemaxwell",
+    "sculpture_knightbody",
     "tentacle_pillar",
     "wormhole",
     "trap_starfish",
@@ -822,6 +827,26 @@
     "atrium_rubble": {
       "source": 25,
       "imported": 25
+    },
+    "statue_marble": {
+      "source": 0,
+      "imported": 0
+    },
+    "statue_marble_muse": {
+      "source": 0,
+      "imported": 0
+    },
+    "statue_marble_pawn": {
+      "source": 0,
+      "imported": 0
+    },
+    "statuemaxwell": {
+      "source": 0,
+      "imported": 0
+    },
+    "sculpture_knightbody": {
+      "source": 0,
+      "imported": 0
     },
     "tentacle_pillar": {
       "source": 10,

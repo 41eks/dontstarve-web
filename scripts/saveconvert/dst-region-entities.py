@@ -670,6 +670,15 @@ ENTITIES = {
     # atrium_rubble.lua always saves animid and saves storyprogress once getstatus or OnLoad assigned it.
     'atrium_rubble': entity({'animid': integer(1, 2, ('atriumRubble', 'animid')),
                              'storyprogress': integer(1, 5, ('atriumRubble', 'storyprogress'))}, required=('animid',)),
+    # statue_marble.lua OnSave writes typeid; the workable has savestate, with maxwork never set (-1).
+    **{prefab: entity({'typeid': integer(1, 4, 'typeid'),
+                       'workable': work_left(10, require_maxwork=True, keep='source')})
+       for prefab in ('statue_marble', 'statue_marble_muse', 'statue_marble_pawn')},
+    # statuemaxwell.lua OnSave writes charlies_work and charlie_test only when true. Its workable saves no state.
+    'statuemaxwell': entity({key: flag(('statueMaxwell', key)) for key in ('charlies_work', 'charlie_test')}),
+    # sculptures.lua saves only the workable (savestate, maxwork SCULPTURE_COMPLETE_WORK). The two-piece
+    # sculpture_knight and the rook and bishop sculptures are not ported.
+    'sculpture_knightbody': entity({'workable': work_left(10, maxwork=10, require_maxwork=True, keep='source')}),
     # tentacle_pillar.lua saves overtaken, health and linked teleporters. The project writes maximum health
     # (TENTACLE_PILLAR_HEALTH) and drops teleporter links because it does not restore them.
     'tentacle_pillar': entity({'overtaken': flag('overtaken'),

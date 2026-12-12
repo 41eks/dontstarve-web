@@ -68,8 +68,13 @@ export class LootDropper {
     this.spawn = spawn;
     this.recipes = recipes;
   }
-  SetChanceLootTable(name: string): void {
+  /** SetChanceLootTable(nil) clears the shared table, as sculptures.lua MakeFixed does. */
+  SetChanceLootTable(name: string | undefined): void {
     this.chanceLootTable = name;
+  }
+  /** lootdropper.chanceloottable: the shared table name callbacks read. */
+  get chanceloottable(): string | undefined {
+    return this.chanceLootTable;
   }
   AddChanceLoot(prefab: string, chance: number): void {
     this.chanceLoot.push({ prefab, chance });

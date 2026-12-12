@@ -327,6 +327,27 @@ export function MakeHeavyObstaclePhysics(
   return MakeObstaclePhysics(inst, rad, height);
 }
 
+/**
+ * standardcomponents.lua MakeSmallHeavyObstaclePhysics(inst, rad, height): the inventory physics a held piece turns
+ * into, then a small obstacle that collides with items and characters, plus the `blocker` tag.
+ */
+export function MakeSmallHeavyObstaclePhysics(
+  inst: PhysicsEntity & { addTag(tag: string): void },
+  rad: number,
+  height = 2,
+): PhysicsState {
+  inst.addTag('blocker');
+  const phys = inst.physics;
+  phys.SetFriction(0.1);
+  phys.SetDamping(0);
+  phys.SetRestitution(0);
+  phys.SetMass(0);
+  phys.SetCollisionGroup(COLLISION.SMALLOBSTACLES);
+  phys.SetCollisionMask(COLLISION.ITEMS, COLLISION.CHARACTERS);
+  phys.SetCapsule(rad, height);
+  return phys;
+}
+
 /** standardcomponents.lua MakeSmallObstaclePhysics(inst, rad, height): collides with characters but not giants. */
 export function MakeSmallObstaclePhysics(inst: PhysicsEntity, rad: number, height = 2): PhysicsState {
   const phys = inst.physics;

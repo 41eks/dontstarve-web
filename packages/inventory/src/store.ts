@@ -104,7 +104,7 @@ export interface DropLaunch {
 }
 
 /** inventoryitem.lua DoDropPhysics(randomdir): speed (2 + random), 1 for heavy items, vertical speed = 3 × speed, from y = 1 (.5 heavy). */
-function randomDropLaunch(heavy: boolean, random = Math.random): DropLaunch {
+export function randomDropLaunch(heavy: boolean, random = Math.random): DropLaunch {
   const speed = (heavy ? 1 : 2) + random();
   const angle = random() * Math.PI * 2;
   return {
@@ -232,11 +232,15 @@ export class InventoryStore {
   GetEquippedItem(kind: EquipmentKind): ItemEntity | null {
     return this.getEntity(equipmentSlotAddress(kind));
   }
-  IsHeavyLifting(): boolean {
-    return this.GetEquippedItem('body')?.hasTag('heavy') === true;
-  }
   IsInsulated(): boolean {
     return EQUIPMENT_KINDS.some(kind => this.GetEquippedItem(kind)?.components.equippable?.IsInsulated());
+  }
+  /**
+   * inventory.lua IsHeavyLifting: `heavylifting`, which Equip sets from the body item's `heavy` tag and Unequip clears,
+   * both before the owner hears `equip` / `unequip`.
+   */
+  IsHeavyLifting(): boolean {
+    return this.equipped.get('body')?.hasTag('heavy') === true;
   }
   /**
    * inventory.lua ApplyDamage: the best equipped absorption protects the wearer; every armor shares the absorbed damage by
@@ -339,6 +343,26 @@ export class InventoryStore {
     const kind = entity.components.equippable?.equipslot;
     if (!kind || entity.isRemoved || entity.components.inventoryitem.owner || this.GetEquippedItem(kind)) {
       return false;
+    }
+    // inventory.lua Equip's heavy lifting: a hand item drops the heavy body item, and a heavy body item puts the hand
+    // item away, or drops one that cannot go in a container.
+    if (kind === 'hand') {
+      const heavyitem = this.GetEquippedItem('body');
+      if (heavyitem?.hasTag('heavy')) {
+        this.DropItem(heavyitem, undefined, randomDropLaunch(true));
+      }
+    } else if (kind === 'body' && entity.hasTag('heavy')) {
+      const handitem = this.GetEquippedItem('hand');
+      if (handitem) {
+        if (handitem.components.inventoryitem.cangoincontainer) {
+          const unequipped = this.Unequip('hand');
+          if (unequipped) {
+            this.GiveItem(unequipped);
+          }
+        } else {
+          this.DropItem(handitem, undefined, randomDropLaunch(handitem.hasTag('heavy')));
+        }
+      }
     }
     this.entities.adopt(entity);
     const state = entity.snapshot(),

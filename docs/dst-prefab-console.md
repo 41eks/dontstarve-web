@@ -566,6 +566,11 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `glommer` | 可生成 | 不能入栏 | `prefabs/glommer.lua` |
 | `statueglommer` | 可生成 | 不能入栏 | `prefabs/statueglommer.lua` |
 | `fossil_stalker` | `c_spawn("fossil_stalker")` 在脚点生成一份化石堆 | `c_give("fossil_stalker")` 会被拒绝 | `prefabs/fossil_mound.lua:223`；可追加碎片和锤掉，`c_save()` 保留 ID、位置、形态、尺寸和工作量 |
+| `statue_marble` | `c_spawn("statue_marble")` 在脚点生成，随机 1～4 型外观 | `c_give` 会被拒绝 | `prefabs/statue_marble.lua`；可开采，`c_save()` 保留 ID、位置、`typeid` 和工作量 |
+| `statue_marble_muse` | `c_spawn("statue_marble_muse")`，固定 1 型（悲剧） | `c_give` 会被拒绝 | `prefabs/statue_marble.lua` `SpecificFn(1)` |
+| `statue_marble_pawn` | `c_spawn("statue_marble_pawn")`，固定 4 型（卒子） | `c_give` 会被拒绝 | `prefabs/statue_marble.lua` `SpecificFn(4)` |
+| `statuemaxwell` | `c_spawn("statuemaxwell")`，生成后的下一帧做一次藤蔓判定 | `c_give` 会被拒绝 | `prefabs/statuemaxwell.lua`；`c_save()` 保留 `charlies_work`／`charlie_test`，工作量不入档 |
+| `sculpture_knightbody` | `c_spawn("sculpture_knightbody")`，覆盖着大理石（工作量 6） | `c_give` 会被拒绝 | `prefabs/sculptures.lua` `makesculpture("knight")`；挖开、修复、满月／新月挣扎和复活已移植，`c_save()` 保留工作量 |
 | `atrium_fence` | 可生成，`c_spawn("atrium_fence")` | 不能入栏，`c_give` 会拒绝 | `prefabs/atrium_fence.lua`，`c_save()` 保留 ID、位置和 `fenceid` |
 | `atrium_gate` | 可生成 | 不能入栏 | `prefabs/atrium_gate.lua` |
 | `atrium_statue` | 可生成 | 不能入栏 | `prefabs/atrium_statue.lua` |
@@ -596,6 +601,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `boat_item` | 可生成 | 可入栏（不可堆叠） | `prefabs/boat.lua:item_fn`：`deployable` 为 `DEPLOYMODE.CUSTOM`（`CanDeployBoatAtPointInWater`），放下后生成 `boat` 并进入 `place`；燃料 `LARGE_FUEL`、`MakeLargeBurnable`；带皮肤的船套件放出对应皮肤的船，木板换成对应的 `walkingplank_*` 皮肤 |
 | `oar` | 可生成 | 可入栏 | `prefabs/oar.lua:oar`：非循环 `idle`，海面水波随实体休眠与唤醒，耐久、湿度和皮肤可往返存档 |
 | `bedroll_straw` | 可生成 | 可入栏（叠 10） | `prefabs/bedroll.lua:bedroll_straw`：单帧 `idle`、燃料 180、小型燃烧与蔓延、作祟抛飞；从物品栏 `SLEEPIN` 进入 `SGwilson` 的 `bedroll` 状态，`onuse` 换上 `swap_bedroll_straw`，醒来按 `onwake` 用掉一卷；数量与湿度可往返存档 |
+| `moon_altar_crown` | 可生成 | 可入栏，单件（与其他部件相同；装备后背起） | `prefabs/moon_altar_pieces.lua:makepiece`：未激活天体贡品；地上是小型重物障碍（`heavyobstaclephysics`，落地 0.5 秒后成为障碍），右键 `PICKUP` 背起后进入 `SGwilson` 的 `heavylifting_start`，玩家换上 `swap_altar_crownpiece`、移速乘 0.15、只能做 `encumbered_valid` 动作，`DROP` 经 `heavylifting_drop` 放下；受击、滑倒和死亡强制放下；地上与背着的都可往返存档。`calling_moon_relics`（`moon_device`）和 `moon_altar_cosmic`（`_socket_product`，月亮裂隙因此拒绝贡品）未移植 |
 | `telebase` | 可生成 | 不能入栏 | `prefabs/telebase.lua:commonfn`：只移植显示、标签、组件与存档；宝石底座 `gemsocket`、传送法杖目的地和全部回调未移植 |
 | `flower` | 可生成 | 不能入栏 | `prefabs/flower.lua:plainfn`：随机 f1–f10／1% rose，无 planted 标记；已接入调试生成及保存恢复 |
 | `evergreen`、`evergreen_short`、`evergreen_normal`、`evergreen_tall` | 可生成 | 不能入栏 | `prefabs/evergreens.lua` normal build：保存名统一为 `evergreen`，四阶段生长，`CHOP` 砍伐、`DIG` 铲树桩；`c_save()` 保留站立树的 `lunarhailbuildup`（按阶段 2／3／4 限定 `workleft`，树桩和烧毁树移除）；松果为单独库存物品 |

@@ -15,7 +15,8 @@ ARCHIVES = (
     'player_actions_axe.zip',
     'player_actions.zip', 'player_slip.zip', 'player_strum.zip', 'player_actions_fishing.zip',
     'player_slurtle_armor.zip', 'wortox_portal.zip', 'player_actions_uniqueitem.zip',
-    'player_ghost_withhat.zip', 'player_amulet_resurrect.zip', 'player_boat_jump.zip', 'player_emotesxl.zip',
+    'player_ghost_withhat.zip', 'player_amulet_resurrect.zip', 'player_boat_jump.zip', 'player_encumbered.zip',
+    'player_emotesxl.zip',
     'player_emotes_dance0.zip', 'player_emotes_sit.zip', 'player_emotes.zip', 'player_emote_extra.zip',
     'book_fx_wicker.zip', 'fx_books.zip', 'broken_tool.zip',
     'mushroom_tree_med.zip', 'mushroom_tree_tall.zip',
@@ -25,6 +26,7 @@ ARCHIVES = (
     'moonbase_fx.zip', 'moondial.zip', 'teleporter_worm.zip', 'blocker_sanity.zip', 'pig_king.zip', 'dragonfly_furnace.zip',
     'moon_altar_link_fx.zip', 'shock_fx.zip',
     'acidsmoke.zip', 'nitre_smoke_dense_fx.zip', 'researchlab3.zip', 'researchlab4.zip',
+    'sculpture_knight.zip',
 )
 # Clips whose length differs by facing; the logical AnimState has one length per clip, so the first facing's is kept.
 # beefalo walk_pre is 12 frames facing down or sideways and 7 facing up; switch is unused by SGBeefalo.

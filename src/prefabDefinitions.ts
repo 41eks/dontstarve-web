@@ -1,3 +1,6 @@
+import { statueMarbleRegistration, STATUE_MARBLE_CONFIG } from '@dontstarve-web/prefab/statue_marble';
+import { statueMaxwellRegistration, STATUEMAXWELL_CONFIG } from '@dontstarve-web/prefab/statuemaxwell';
+import { sculptureRegistration, SCULPTURE_KNIGHTBODY_CONFIG } from '@dontstarve-web/prefab/sculptures';
 import { fossilStalkerRegistration, FOSSIL_STALKER_CONFIG } from '@dontstarve-web/prefab/fossil_stalker';
 import { groundItemRegistration } from '@dontstarve-web/prefab/itemPrefabs';
 import { definePrefabIds, type PrefabIds } from '@dontstarve-web/prefab/prefabRegistration';
@@ -757,6 +760,62 @@ const atriumRubble: PrefabComponentParser = (value, path) => {
     fail(`${at}.storyprogress`, `expected 1..${ATRIUM_RUBBLE_STORY_LINES}`);
   }
   return { atriumRubble: { animid: id, storyprogress } };
+};
+/** workable.lua OnSave of a statue that saves its state: maxwork as `maxwork` gives it (-1 when never set) and workleft. */
+const statueWorkable = (value: unknown, path: string, maxwork: number): EntityPersistData['workable'] => {
+  const state = object(value, path, ['maxwork', 'workleft']);
+  // The port's Workable:OnSave leaves out the unset maxwork (-1) that the source writes.
+  if (state.maxwork !== maxwork && !(maxwork < 0 && state.maxwork === undefined)) {
+    fail(`${path}.maxwork`, `expected ${maxwork}`);
+  }
+  return {
+    maxwork,
+    workleft: number(state.workleft, `${path}.workleft`, 0, Math.max(maxwork, STATUE_MARBLE_CONFIG.workLeft)),
+  };
+};
+/** statue_marble.lua OnSave (typeid) and the workable's state. */
+const statueMarble: PrefabComponentParser = (value, path) => {
+  const { typeid, workable } = object(value, path, ['typeid', 'workable']);
+  const result: EntityPersistData = {};
+  if (typeid !== undefined) {
+    result.typeid =
+      STATUE_MARBLE_CONFIG.typeIds.find(id => id === typeid) ??
+      fail(`${path}.typeid`, `expected ${STATUE_MARBLE_CONFIG.typeIds.join(', ')}`);
+  }
+  if (workable !== undefined) {
+    result.workable = statueWorkable(workable, `${path}.workable`, -1);
+  }
+  return result;
+};
+/** statuemaxwell.lua OnSave: charlies_work and charlie_test, each only when true. Its workable saves nothing. */
+const statueMaxwell: PrefabComponentParser = (value, path) => {
+  const { statueMaxwell: state } = object(value, path, ['statueMaxwell']);
+  if (state === undefined) {
+    return {};
+  }
+  const at = `${path}.statueMaxwell`;
+  const { charlies_work, charlie_test } = object(state, at, ['charlies_work', 'charlie_test']);
+  for (const [key, flag] of [
+    ['charlies_work', charlies_work],
+    ['charlie_test', charlie_test],
+  ] as const) {
+    if (flag !== undefined && flag !== true) {
+      fail(`${at}.${key}`, 'expected true');
+    }
+  }
+  return {
+    statueMaxwell: {
+      ...(charlies_work ? { charlies_work: true } : {}),
+      ...(charlie_test ? { charlie_test: true } : {}),
+    },
+  };
+};
+/** sculptures.lua saves only the workable: SCULPTURE_COMPLETE_WORK and the work left. */
+const sculpture: PrefabComponentParser = (value, path) => {
+  const { workable } = object(value, path, ['workable']);
+  return workable === undefined
+    ? {}
+    : { workable: statueWorkable(workable, `${path}.workable`, SCULPTURE_KNIGHTBODY_CONFIG.maxWork) };
 };
 /** mast.lua onsave of a mast off any boat (burnt, rotation, is_sail_raised), and upgradeable:OnSave. */
 const mastMalbatross: PrefabComponentParser = (value, path) => {
@@ -1599,6 +1658,18 @@ const WORLD_PREFAB_DEFINITIONS = {
     FOSSIL_STALKER_CONFIG.archive,
   ]),
   atriumRubbles: describePrefabs(atriumRubbleRegistration.families.atriumRubbles, atriumRubble, ATRIUM_RUBBLE_ARCHIVES),
+  statueMarbles: describePrefabs(statueMarbleRegistration.families.statueMarbles, statueMarble, [
+    STATUE_MARBLE_CONFIG.archive,
+    ...STATUE_MARBLE_CONFIG.typeIds.map(typeid => STATUE_MARBLE_CONFIG.typeBuilds[typeid]),
+  ]),
+  statueMaxwells: describePrefabs(statueMaxwellRegistration.families.statueMaxwells, statueMaxwell, [
+    STATUEMAXWELL_CONFIG.archive,
+    STATUEMAXWELL_CONFIG.build,
+    STATUEMAXWELL_CONFIG.vineBuild,
+  ]),
+  sculptures: describePrefabs(sculptureRegistration.families.sculptures, sculpture, [
+    SCULPTURE_KNIGHTBODY_CONFIG.archive,
+  ]),
   chessJunk: describePrefabs(
     chessJunkRegistration.families.chessJunk,
     (value, path) => {
