@@ -854,3 +854,33 @@ pnpm extract:lua --prefab statue_marble --check
 pnpm extract:lua --prefab statuemaxwell --check
 pnpm extract:lua --prefab sculpture_knightbody --check
 ```
+
+## beehive and wasphive
+
+`prefabs/beehive.lua:245` and `prefabs/wasphive.lua:181` each register one world prefab with `fn`. Both have one facing, no skins in `prefabs/skinprefabs.lua`, no SG or brain registration, and no parented display children. The bee and killer bee are independent spawn requests from `components/childspawner.lua:532–577`. The hive recordings run registered prefab callbacks and the original standard, world-settings and FindEntity Lua helpers. Health, freezing, target eligibility, child release and the world/settings timer service use recorder queries and call sinks. The recordings cover requests to release children, without creating, targeting or delivering actions from bee entities. The two bank audits include five clips each, with `clipsNotInBank` equal to `{}` and `dynamicClips` equal to `[]`. The wasphive bank contains the frozen clips, and its Lua never plays them.
+
+```bash
+export DST_LUA_ROOT=/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts
+for id in beehive wasphive; do
+  pnpm extract:lua --prefab "$id"
+  pnpm extract:lua --prefab "$id" --unexecuted
+  pnpm extract:lua --prefab "$id" --scaffold fn
+  pnpm extract:lua --prefab "$id" --check
+done
+```
+
+Both `--unexecuted` lists are empty at function and branch-body granularity. The branches below refer to prefab source. The common helper's alternate dynamic-body collision branch, actual fire FX delivery and the independent child entities' brain/SG/action pathways are outside the recordings. The 0-delay `taskAt: [0, 1]` input picks the first of the beehive's two registered tasks at delay 0, its OnInit. Both profiles validate two RNG seeds against the authored propagator preset. Fixed spawn and regen tuning is separated from each sampled constructor deadline.
+
+| Scenario | Inputs and observed Lua results |
+| --- | --- |
+| `client`, `master` | Seed 42. Both play looping `cocoon_small` at construction and declare the bank, snow override and blocker. Master uses default enabled tuning, five normal and eight emergency children, plus initially paused world settings timers. Health is 200 / 250. |
+| `master-combat` | Seed 43. Wake starts the prefab-specific named loop and sleep kills it. Bee day init starts spawning, dusk stops it and day starts it. Freeze plays looping `frozen`, applies `swap_frozen` and stops spawning. Thaw plays looping `frozen_loop_pst` and starts the thawing sound. Unfreeze clears the symbol and sound, plays looping `cocoon_small` and starts spawning. Wasp proximity requests killer bees against its target. Both hits request release against the attacker, play non-looping `cocoon_small_hit` and queue looping `cocoon_small`. Death removes the spawner, plays looping `cocoon_dead`, clears colliders, kills the loop, plays destroy audio and requests loot at the hive. Ignition and haunting after removal skip child release. |
+| `master-spring`, `master-winter`, `master-frozen` | Bee only. Spring starts with seven children and periods divided by 1.33. Summer then spring reapplies the corresponding periods and maxima. Winter and frozen day init do not call StartSpawning. |
+| `master-skill` | Wasp only. The target with active `wormwood_bugs` is exempt. A subsequent absent target requests release with nil and `killerbee`. |
+| `master-lethal-hit` | Death followed by a hit callback with IsDead true. The corpse loop remains selected and the hit animation is skipped. |
+| `master-ignite` | Ignition releases children before killing the named loop. Wasp passes `nil, "killerbee"`; bee supplies no override. DefaultBurnFn retains structure persistence. |
+| `master-haunt-target`, `master-haunt-no-target` | A forced 0.95 fails the chance gate. A forced 0.1 with a visible, targetable entity requests the hit path and returns true. When Combat:CanTarget rejects the candidate, the callback returns false with no hit or release. |
+| `master-disabled` | Tunings `BEEHIVE_ENABLED` / `WASPHIVE_ENABLED` are false. The component disables emergency spawning, both timers register disabled and the hive clears its normal inside population. |
+| `master-preload` | Missing data leaves nothing to migrate. Legacy spawn 99 and regen 5 clamp and normalize into the two timers, with the legacy spawning and regening flags supplying their paused values. An existing timer table is retained. |
+
+The TS port needs the original `SetOnHit` delivery after damage and death, the hive-owned proximity/haunt checks, childspawner normal and emergency releases, its external timers and preload transition, and the existing scene/save/loot/FX interfaces. `wasphive.lua:131` writes the otherwise unused `childspawner.childspawner` field, so the normal `childname` stays empty and release uses the explicit override. `beehive.lua:55–75` uses explicit true for all three freeze-path plays. The exact engine completion timing of the hit-to-idle queue belongs to animation, whose frame counts are in the schema.

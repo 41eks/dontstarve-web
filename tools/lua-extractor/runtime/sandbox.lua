@@ -69,6 +69,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
         env.WORLD_SPECIAL_EVENT = scenario.specialEvent
     end
     env.require("tuning")
+    for name, value in pairs(scenario.tuningOverrides or {}) do env.TUNING[name] = value end
     env.require("standardcomponents")
     -- A profile's extra source modules (util.lua's shallowcopy, prefabutil.lua's MakePlacer) load after the defaults.
     for _, name in ipairs(extra_requires or {}) do
@@ -244,7 +245,13 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             for _, step in ipairs(scenario.steps or {}) do
                 time = step.time or time
                 local step_random = math.random if step.random then math.random = function() return step.random end end if step.call then
-                    local call_args = table.pack(table.unpack(step.call, 2)) for i = 1, call_args.n do call_args[i] = recorder.argument(entity, call_args[i]) end entity[step.call[1]](entity, table.unpack(call_args, 1, call_args.n))
+                    local callback = entity[step.call[1]]
+                    local call_args = table.pack(table.unpack(step.call, 2))
+                    for i = 1, call_args.n do call_args[i] = recorder.argument(entity, call_args[i]) end
+                    callback(entity, table.unpack(call_args, 1, call_args.n))
+                    if step.observeArgument then
+                        recorder.recordReturn(entity, "inst", step.call[1], callback, call_args[step.observeArgument])
+                    end
                 elseif step.component then
                     local component = entity.components[step.component[1]]
                     component[step.component[2]](component, table.unpack(step.component, 3))
@@ -263,7 +270,11 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     recorder.runNextTask(entity)
                 elseif step.taskAt then
                     -- `taskAt`: the one-shot task started with that delay.
-                    recorder.runTask(entity, step.taskAt)
+                    if type(step.taskAt) == "table" then
+                        recorder.runTask(entity, table.unpack(step.taskAt))
+                    else
+                        recorder.runTask(entity, step.taskAt)
+                    end
                 elseif step.populating ~= nil then
                     env.POPULATING = step.populating
                 elseif step.returns then

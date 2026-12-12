@@ -89,7 +89,7 @@ def main():
     parser.add_argument('--source', type=Path, default=Path('/data/copy/AssetArchive-Dev/data/DST/data'))
     parser.add_argument('--check', action='store_true')
     parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
-                                                'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures'])
+                                                'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}
