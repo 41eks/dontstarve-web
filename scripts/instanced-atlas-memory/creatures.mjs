@@ -6,10 +6,13 @@
  * `offStepAabbMsPerSec` is the time spent in cannon's Body.updateAABB outside World.step: the physics step refreshes
  * the AABBs it needs, so time outside it means some query is recomputing bounding boxes itself, usually by walking
  * every registered body. Before 2ba2e6ad the rabbits' walkable test did that on every frame (563 ms/s on the n100).
+ *
+ * --creature-profile runs it in a separate browser per save.
  */
+import { gameCanvas, launchBrowser, openGameFixture, startGame, watchGameProblems } from './game.mjs';
 
 /** Creature prefabs profiled by default: the rabbits' walkable test and the beefalo herd's obstacle grid. */
-export const CREATURE_PROFILE_PREFABS = ['rabbit', 'beefalo'];
+const CREATURE_PROFILE_PREFABS = ['rabbit', 'beefalo'];
 
 const GROUP_RADIUS = 30;
 const SETTLE_MS = 6000;
@@ -148,7 +151,7 @@ async function cpuProfile(page, ms) {
  * For each prefab present in the loaded game on `page`: teleport next to its densest group, let the tiles there wake,
  * then time frames and record a CPU profile. Prefabs the save does not hold are skipped.
  */
-export async function profileNearCreatures({ page, prefabs = CREATURE_PROFILE_PREFABS, top = 25 }) {
+async function profileNearCreatures({ page, prefabs = CREATURE_PROFILE_PREFABS, top = 25 }) {
   const spots = [];
   for (const prefab of prefabs) {
     const group = await moveNextToGroup(page, prefab);
@@ -162,4 +165,57 @@ export async function profileNearCreatures({ page, prefabs = CREATURE_PROFILE_PR
     spots.push({ prefab, ...group, awake, frames, ...profile });
   }
   return spots;
+}
+
+export async function measureCreatures(options, save, baseUrl) {
+  const browser = await launchBrowser(options);
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const problems = watchGameProblems(page);
+    await openGameFixture(page, save, baseUrl);
+    await startGame(page);
+    await page.locator(gameCanvas).waitFor({ timeout: 600_000 });
+    const spots = await profileNearCreatures({ page, top: options.top > 0 ? options.top : 25 });
+    if (problems.length) {
+      throw new Error(problems.join('; '));
+    }
+    return spots;
+  } finally {
+    await browser.close();
+  }
+}
+
+export function creatureProfileMarkdown(spots) {
+  const lines = [
+    '### 生物群旁的帧时与 CPU 剖析',
+    '',
+    '玩家传送到该 prefab 最密集的一群旁边（30 单位内），等 6 s 让地块唤醒，再采 5 s 帧时和 5 s CPU 剖析。' +
+      '“步外 AABB”是 cannon `Body.updateAABB` 在 `World.step` 之外的耗时，正常应接近 0；' +
+      '偏高说明有查询在逐个遍历碰撞体重算包围盒。',
+    '',
+  ];
+  if (!spots.length) {
+    return [...lines, '存档中没有要剖析的生物。', ''];
+  }
+  lines.push(
+    '| prefab | 总数／群内／唤醒 | 位置 | 平均 FPS | P95 帧时 | 最长帧 | 步外 AABB | src/scenePrefabs |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    ...spots.map(
+      spot =>
+        `| ${spot.prefab} | ${spot.total}／${spot.group}／${spot.awake} | ${spot.at.join(', ')} | ${spot.frames.fps} | ` +
+        `${spot.frames.p95} ms | ${spot.frames.max} ms | ${spot.offStepAabbMsPerSec} ms/s | ${spot.scenePrefabsMsPerSec} ms/s |`,
+    ),
+    '',
+  );
+  for (const spot of spots) {
+    lines.push(
+      `#### ${spot.prefab} 群旁热点（含子调用，每秒毫秒）`,
+      '',
+      '| ms/s | 函数 |',
+      '| --- | --- |',
+      ...spot.top.map(({ name, msPerSec }) => `| ${msPerSec} | \`${name}\` |`),
+      '',
+    );
+  }
+  return lines;
 }
