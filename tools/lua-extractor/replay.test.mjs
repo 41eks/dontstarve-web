@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
+import glommerPrefab from './glommer-config.mjs';
 import { recordPrefab } from './record.mjs';
 import stagehandPrefab from './stagehand-config.mjs';
 
@@ -43,6 +44,89 @@ test(
     assert.ok(day.replay.loadedFiles.includes('stategraphs/commonstates.lua'));
     assert.ok(!day.replay.coverage.some(({ file }) => file === 'stategraphs/commonstates.lua'));
     assert.ok(night.replay.coverage.some(({ file }) => file === 'stategraphs/commonstates.lua'));
+  },
+);
+
+test(
+  'runs scheduler tasks, extra sources and moved, removed or tagged targets in the glommer replays',
+  { skip: !sourceRoot },
+  async () => {
+    const { profile } = glommerPrefab;
+    const names = new Set([
+      'master',
+      'master-night-near',
+      'replay-sleep',
+      'replay-death',
+      'replay-bored',
+      'replay-goo',
+      'replay-face',
+      'replay-follow-arrive',
+    ]);
+    const snapshot = await recordPrefab(sourceRoot, profile.file, 'glommer', {
+      ...profile,
+      scenarios: profile.scenarios.filter(({ name }) => names.has(name)),
+      replayAnimationSeconds: profile.replayAnimationSeconds(),
+    });
+    const recording = name => snapshot.recordings.find(({ scenario }) => scenario.name === name);
+    const replayOps = name => recording(name).replay.operations;
+    const calls = (operations, target, name) => operations.filter(op => op.target === target && op.name === name);
+    assert.deepEqual(snapshot.prefabConstants, { WAKE_TO_FOLLOW_DISTANCE: 14, SLEEP_NEAR_LEADER_DISTANCE: 7 });
+
+    // `tagged:` leaders record HasTag; a query answer on a recorded method keeps its call and arguments.
+    const master = recording('master').operations;
+    assert.deepEqual(
+      calls(master, 'inst', 'HasTag').map(op => op.args[0]),
+      ['glommerflower', 'glommerflower'],
+    );
+    assert.notEqual(calls(master, 'inst', 'HasTag')[0].entity, calls(master, 'inst', 'HasTag')[1].entity);
+    assert.deepEqual(
+      calls(recording('master-night-near').operations, 'components.follower', 'IsNearLeader').map(op => op.args),
+      [[7], [14]],
+    );
+
+    // replay.scheduler: StartFlap's DoPeriodicTask runs every 4 frames from scheduler.lua until StopFlap cancels it.
+    const sleep = replayOps('replay-sleep');
+    const [periodic] = calls(sleep, 'inst', 'DoPeriodicTask');
+    assert.equal(periodic.args[0], 4 / 30);
+    assert.deepEqual(periodic.source, { file: 'stategraphs/SGglommer.lua', line: 24 });
+    const flaps = sleep.filter(op => op.name === 'PlaySound' && op.args[0].endsWith('/flap')).map(op => op.tick);
+    assert.deepEqual(flaps.slice(0, 4), [4, 8, 12, 16]);
+    const [cancel] = calls(sleep, 'task', 'Cancel');
+    assert.deepEqual([cancel.tick, cancel.source.line], [18, 29]);
+    assert.ok(!flaps.some(tick => tick > 18 && tick < 53));
+
+    // replay.sources: ocean_util.lua's LandFlyingCreature is covered and its calls from the graph are recorded; its
+    // CollisionMaskBatcher starts from the mask RemovePhysicsColliders set earlier in the replay.
+    const death = recording('replay-death').replay;
+    assert.ok(death.coverage.some(({ file }) => file === 'ocean_util.lua'));
+    assert.deepEqual(
+      calls(death.operations, 'Physics', 'SetCollisionMask').map(op => op.args),
+      [[32], [224]],
+    );
+    const landed = replayOps('replay-sleep').find(op => op.kind === 'functionCall' && op.name === 'onsleep');
+    assert.equal(landed.function.file, 'ocean_util.lua');
+
+    // A random step changes math.random() mid-replay: the idle animover enters bored.
+    const bored = replayOps('replay-bored');
+    assert.ok(bored.some(op => op.kind === 'transition' && op.name === 'bored'));
+    assert.equal(calls(bored, 'SoundEmitter', 'PlaySound').filter(op => op.args[0].endsWith('idle_voice')).length, 2);
+
+    // A run step calls OnSpawnFuel with the item argument, which goo hides and shows.
+    const goo = replayOps('replay-goo');
+    const fuel = calls(goo, 'inst', 'Hide')[0].entity;
+    assert.deepEqual(
+      goo.filter(op => op.entity === fuel).map(op => [op.name, op.tick]),
+      [
+        ['Hide', 0],
+        ['Show', 31],
+      ],
+    );
+
+    // removeTarget clears the follower's leader; moveTarget brings it within FaceEntity's reach while walking.
+    const face = calls(replayOps('replay-face'), 'components.follower', 'GetLeader');
+    assert.equal(face[0].returns[0].id, 'flower');
+    assert.equal(face.at(-1).returns[0].kind, 'nil');
+    assert.deepEqual(calls(replayOps('replay-follow-arrive'), 'inst', 'FacePoint')[0].args, [3, 0, 0]);
   },
 );
 

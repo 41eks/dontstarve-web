@@ -65,6 +65,12 @@ test('scaffolds a component method by name, and only from the Lua source folders
   assert.equal(parseSourceScaffold('OnFullMoon'), undefined);
   assert.throws(() => parseSourceScaffold('prefabs/rabbit.lua#fn'), /Expected --scaffold/);
   assert.throws(() => parseSourceScaffold('components/locomotor.lua#'), /Expected --scaffold/);
+  // A module the prefab's replays trace through replay.sources, and only then.
+  assert.deepEqual(parseSourceScaffold('ocean_util.lua#LandFlyingCreature', ['ocean_util.lua']), {
+    file: 'ocean_util.lua',
+    selector: 'LandFlyingCreature',
+  });
+  assert.throws(() => parseSourceScaffold('ocean_util.lua#LandFlyingCreature'), /Expected --scaffold/);
   const method = emitSourceScaffold(
     'function LocoMotor:RunInDirection(direction, throttle)\n  self.throttle = throttle or 1\n  self:WalkInDirection(direction, true)\nend',
     'components/locomotor.lua',

@@ -166,7 +166,7 @@ local component_methods = {
     eater = { "SetDiet", "SetAbsorptionModifiers", "SetOnEatFn" },
     knownlocations = { "RememberLocation", "ForgetLocation" },
     leader = {},
-    follower = { "SetLeader", "DisableLeashing" },
+    follower = { "SetLeader", "DisableLeashing", "IsNearLeader" },
     periodicspawner = { "SetPrefab", "SetRandomTimes", "SetDensityInRange", "SetMinimumSpacing", "SetSpawnTestFn", "SetOnSpawnFn", "Start", "TrySpawn" },
     rideable = { "SetRequiredObedience", "SetCustomRiderTest", "SetSaddleable", "SetShouldSave", "Buck" },
     hunger = { "SetMax", "SetRate", "SetPercent", "SetOverrideStarveFn", "Pause" },
@@ -276,14 +276,14 @@ local function callback_argument(inst, value)
             end },
         } }, {})
     end
-    local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$")
+    local tagged = tostring(value):match("^tagged:(.*)$") if tagged ~= nil then if argument_items[value] == nil then next_entity = next_entity + 1 local id, set = next_entity, {} for tag in tagged:gmatch("[^,]+") do set[tag] = true end argument_items[value] = proxy(id, "inst", {}, { HasTag = function(_, tag) record(id, "inst", "call", "HasTag", tag) return set[tag] == true end }) end return argument_items[value] end local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$") -- `tagged:<tag>,...`: an entity with those tags whose HasTag is recorded, such as glommer's leader.
     if prefab == nil then return value end
     if argument_items[value] == nil then
         next_entity = next_entity + 1
         argument_items[value] = proxy(next_entity, "inst", {
             prefab = prefab,
             components = { edible = foodtype ~= "" and { foodtype = foodtype } or nil },
-        }, recorded_methods(next_entity, "inst", { "Remove" }))
+        }, recorded_methods(next_entity, "inst", { "Remove", "Hide", "Show" })) -- SGglommer goo hides and shows the spawned fuel.
     end
     return argument_items[value]
 end
@@ -667,7 +667,7 @@ local function create_entity()
         end
         for method, value in pairs(scenario.queries and scenario.queries[name] or {}) do
             if value == "nil" then value = nil end
-            component_calls[method] = function() return value end
+            local recorded = false for _, listed in ipairs(component_methods[name] or {}) do recorded = recorded or listed == method end component_calls[method] = function(_, ...) if recorded then record(entity, target, "call", method, ...) end return value end -- A recorded method keeps its call operation, such as follower:IsNearLeader(7).
         end
         local component = components[name] or proxy(entity, target, { inst = self }, component_calls)
         for field, value in pairs(scenario.componentFields and scenario.componentFields[name] or {}) do
@@ -845,7 +845,7 @@ local api = {
     end,
     -- A component field the callbacks read, set without recording a write.
     setComponentField = function(inst, name, field, value)
-        proxy_values[inst.components[name]][field] = value
+        proxy_values[inst.components[name]][field] = callback_argument(inst, value) -- Named arguments, such as a `tagged:` leader.
     end,
     setOccupied = function(value)
         occupied = value
@@ -1124,7 +1124,7 @@ api.traceCalls = function(inst, traced, skip, classes)
             -- The traced frame was replaced: its returns are the tail-called function's.
             stack[#stack].func = info.func
         end
-        if file == nil or skip[info.func] then
+        local outer = debug.getinfo(4, "S") if file == nil or (skip[info.func] and outer ~= nil and RUNTIME_FILES[source_file(outer) or ""]) then -- Only the replay's wrapper invokes a graph callback or node visit as such; a direct call from Lua is a function call.
             return
         end
         if RUNTIME_FILES[file] then

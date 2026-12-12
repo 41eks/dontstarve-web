@@ -142,6 +142,7 @@ export async function recordPrefab(
     clipDomains,
     replayAnimationSeconds = {},
     brainConstants = [],
+    prefabConstants = [],
   } = {},
 ) {
   const sources = new Map();
@@ -154,6 +155,24 @@ export async function recordPrefab(
       sources.set(path, readFileSync(resolve(sourceRoot, path)));
     }
     return sources.get(path).toString('utf8');
+  }
+
+  /** The top-level `local NAME = <number>` of each name in a Lua file, such as a brain's follow distances. */
+  function fileConstants(path, names) {
+    const chunk = getSourceNodes(path, readSource, sourceNodes).find(node => node.type === 'Chunk');
+    return Object.fromEntries(
+      names.map(name => {
+        const values = chunk.body.flatMap(node =>
+          node.type === 'LocalStatement'
+            ? node.variables.flatMap((variable, i) => (variable.name === name ? [node.init[i]] : []))
+            : [],
+        );
+        if (values.length !== 1 || values[0]?.type !== 'NumericLiteral') {
+          throw new Error(`Expected one numeric ${name} in ${path}`);
+        }
+        return [name, values[0].value];
+      }),
+    );
   }
 
   const factory = new LuaFactory();
@@ -329,20 +348,7 @@ export async function recordPrefab(
       if (brainModules.size !== 1) {
         throw new Error('Choose one brain module for the requested constants');
       }
-      const chunk = getSourceNodes(module, readSource, sourceNodes).find(node => node.type === 'Chunk');
-      declarations.brainConstants = Object.fromEntries(
-        brainConstants.map(name => {
-          const values = chunk.body.flatMap(node =>
-            node.type === 'LocalStatement'
-              ? node.variables.flatMap((variable, i) => (variable.name === name ? [node.init[i]] : []))
-              : [],
-          );
-          if (values.length !== 1 || values[0]?.type !== 'NumericLiteral') {
-            throw new Error(`Expected one numeric ${name} in ${module}`);
-          }
-          return [name, values[0].value];
-        }),
-      );
+      declarations.brainConstants = fileConstants(module, brainConstants);
     }
     // The functions the graphs and brains use, and the regions of them no replay ran.
     const getNodes = path => getSourceNodes(path, readSource, sourceNodes);
@@ -371,6 +377,7 @@ export async function recordPrefab(
     file,
     inputs,
     localFunctions: listLocalFunctions(file, readSource, sourceNodes),
+    ...(prefabConstants.length ? { prefabConstants: fileConstants(file, prefabConstants) } : {}),
     unexecuted,
     clipPlays,
     ...(declarations ? { declarations } : {}),

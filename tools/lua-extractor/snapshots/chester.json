@@ -22563,6 +22563,23 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -22658,6 +22675,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 1
           },
           {
@@ -23320,6 +23354,23 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -23415,6 +23466,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 9
           },
           {
@@ -24378,6 +24446,23 @@
             "tick": 17
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 17
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -24473,6 +24558,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 17
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 17
           },
           {
@@ -25297,6 +25399,23 @@
             "tick": 25
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 25
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -25392,6 +25511,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 25
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 25
           },
           {
@@ -26311,6 +26447,23 @@
             "tick": 33
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 33
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -26406,6 +26559,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 33
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 33
           },
           {
@@ -27254,6 +27424,23 @@
             "tick": 41
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 41
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -27349,6 +27536,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 41
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 41
           },
           {
@@ -31037,6 +31241,23 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -31132,6 +31353,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 1
           },
           {
@@ -31790,6 +32028,23 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -31885,6 +32140,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 9
           },
           {
@@ -32661,6 +32933,23 @@
             "tick": 17
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 17
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -32756,6 +33045,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 17
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 17
           },
           {
@@ -33594,6 +33900,23 @@
             "tick": 25
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 25
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -33689,6 +34012,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 25
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 25
           },
           {
@@ -34478,6 +34818,23 @@
             "tick": 33
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 33
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -34573,6 +34930,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 33
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 33
           },
           {
@@ -35474,6 +35848,23 @@
             "tick": 41
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 41
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -35569,6 +35960,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 41
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 41
           },
           {
@@ -39991,6 +40399,23 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -40086,6 +40511,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 1
           },
           {
@@ -40712,6 +41154,23 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -40807,6 +41266,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 9
           },
           {
@@ -41498,6 +41974,23 @@
             "tick": 17
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 17
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -41593,6 +42086,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 17
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 17
           },
           {
@@ -42284,6 +42794,23 @@
             "tick": 25
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 25
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -42379,6 +42906,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 25
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 25
           },
           {
@@ -43378,6 +43922,23 @@
             "tick": 33
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 33
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -43473,6 +44034,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 33
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 33
           },
           {
@@ -47231,6 +47809,23 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -47326,6 +47921,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 1
           },
           {
@@ -47952,6 +48564,23 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -48047,6 +48676,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 9
           },
           {
@@ -48738,6 +49384,23 @@
             "tick": 17
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 17
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -48833,6 +49496,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 17
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 17
           },
           {
@@ -52589,6 +53269,23 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -52684,6 +53381,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 1
           },
           {
@@ -53590,6 +54304,23 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -53685,6 +54416,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 9
           },
           {
@@ -57660,6 +58408,23 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -57755,6 +58520,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 1
           },
           {
@@ -59074,6 +59856,23 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -59169,6 +59968,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 9
           },
           {
@@ -59872,6 +60688,23 @@
             "tick": 17
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 17
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -59967,6 +60800,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 17
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 17
           },
           {
@@ -60670,6 +61520,23 @@
             "tick": 25
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 25
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -60765,6 +61632,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 25
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 25
           },
           {
@@ -61468,6 +62352,23 @@
             "tick": 33
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 33
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -61563,6 +62464,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 33
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 33
           },
           {
@@ -62254,6 +63172,23 @@
             "tick": 41
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 41
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -62349,6 +63284,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 41
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 41
           },
           {
@@ -63040,6 +63992,23 @@
             "tick": 49
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 49
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -63135,6 +64104,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 49
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 49
           },
           {
@@ -63826,6 +64812,23 @@
             "tick": 57
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 57
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -63921,6 +64924,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 57
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 57
           },
           {
@@ -64684,6 +65704,23 @@
             "tick": 65
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 65
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -64779,6 +65816,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 65
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 65
           },
           {
@@ -66267,6 +67321,23 @@
             "tick": 73
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 73
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -66362,6 +67433,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 73
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 73
           },
           {
@@ -67629,6 +68717,23 @@
             "tick": 81
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 81
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -67724,6 +68829,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 81
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 81
           },
           {
@@ -68343,6 +69465,23 @@
             "tick": 89
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 89
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -68438,6 +69577,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 89
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 89
           },
           {
@@ -73133,6 +74289,23 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -73228,6 +74401,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 1
           },
           {
@@ -74201,6 +75391,23 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -74296,6 +75503,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 9
           },
           {
@@ -75019,6 +76243,23 @@
             "tick": 17
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 17
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -75114,6 +76355,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 17
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 17
           },
           {
@@ -78880,6 +80138,24 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "entity": 1,
@@ -79555,6 +80831,24 @@
             "tick": 8
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 8
+          },
+          {
             "args": [
               {
                 "entity": 1,
@@ -80055,6 +81349,24 @@
               "line": 35
             },
             "target": "function",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 9
           },
           {
@@ -80730,6 +82042,24 @@
             "tick": 16
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 16
+          },
+          {
             "args": [
               {
                 "entity": 1,
@@ -81250,6 +82580,24 @@
             "tick": 17
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 17
+          },
+          {
             "args": [
               {
                 "entity": 1,
@@ -81730,6 +83078,24 @@
               "line": 35
             },
             "target": "function",
+            "tick": 24
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 24
           },
           {
@@ -82267,6 +83633,24 @@
               "line": 35
             },
             "target": "function",
+            "tick": 25
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 25
           },
           {
@@ -82986,6 +84370,23 @@
             "args": [],
             "entity": 1,
             "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 32
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
             "name": "Stop",
             "returns": [],
             "source": {
@@ -83518,6 +84919,23 @@
             "tick": 33
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 33
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -83613,6 +85031,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 33
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 33
           },
           {
@@ -84256,6 +85691,23 @@
             "tick": 41
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 41
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -84351,6 +85803,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 41
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 41
           },
           {
@@ -87876,6 +89345,24 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "entity": 1,
@@ -88106,6 +89593,24 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "class": "BehaviourNode",
@@ -88247,6 +89752,24 @@
               "line": 20
             },
             "target": "function",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 1
           },
           {
@@ -88438,6 +89961,24 @@
             "tick": 8
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 8
+          },
+          {
             "args": [
               6,
               0,
@@ -88813,6 +90354,24 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               {
                 "entity": 1,
@@ -89045,6 +90604,24 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               6,
               0,
@@ -89180,6 +90757,24 @@
               "line": 20
             },
             "target": "function",
+            "tick": 16
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 16
           },
           {
@@ -89558,6 +91153,24 @@
             "tick": 17
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 17
+          },
+          {
             "args": [
               {
                 "entity": 1,
@@ -89787,6 +91400,24 @@
               "line": 20
             },
             "target": "function",
+            "tick": 17
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "id": "leader",
+                "kind": "entity"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 17
           },
           {
@@ -93194,6 +94825,23 @@
             "tick": 1
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 1
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -93289,6 +94937,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 1
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 1
           },
           {
@@ -94583,6 +96248,23 @@
             "tick": 9
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 9
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -94678,6 +96360,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 9
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 9
           },
           {
@@ -95089,6 +96788,23 @@
             "tick": 17
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 17
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -95184,6 +96900,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 17
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 17
           },
           {
@@ -95595,6 +97328,23 @@
             "tick": 25
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
+            "tick": 25
+          },
+          {
             "args": [
               {
                 "after": "FAILED",
@@ -95690,6 +97440,23 @@
               "line": 18
             },
             "target": "function",
+            "tick": 25
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "GetLeader",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "brains/chesterbrain.lua",
+              "line": 13
+            },
+            "target": "components.follower",
             "tick": 25
           },
           {
