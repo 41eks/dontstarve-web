@@ -280,3 +280,40 @@ test('records Chester’s full-moon morph and leader queries in Lua call order',
   assert.equal(visit.args[0].target, 'leader');
   assert.ok(follow.some(op => op.kind === 'visit' && op.name === 'Follow' && op.args[0].after === 'FAILED'));
 });
+
+test('replays Hutch storage decisions and records resolved battery references', { skip: !sourceRoot }, async () => {
+  const { default: hutch } = await import('./hutch-config.mjs');
+  const { profile } = hutch;
+  const names = new Set(['master', 'load-fugu', 'replay-fugu', 'replay-music']);
+  const snapshot = await recordPrefab(sourceRoot, profile.file, 'hutch', {
+    ...profile,
+    scenarios: profile.scenarios.filter(({ name }) => names.has(name)),
+    replayAnimationSeconds: profile.replayAnimationSeconds(),
+  });
+  const recording = name => snapshot.recordings.find(({ scenario }) => scenario.name === name);
+  const operations = name => recording(name).replay.operations;
+  const fugu = operations('replay-fugu');
+  const frame = fugu.findIndex(op => op.kind === 'timeline' && op.name === 'morph' && op.args[0].frame === 40);
+  const build = fugu.findIndex(op => op.name === 'SetBuild' && op.args[0] === 'hutch_pufferfish_build');
+  const damage = fugu.findIndex(op => op.name === 'SetDefaultDamage');
+  assert.ok(frame >= 0 && frame < build && build < damage);
+  const findSpear = fugu.find(op => op.name === 'FindBattery' && op.args[1].name === 'DamageReflectBattery');
+  assert.deepEqual(findSpear.returns, [{ kind: 'entity', id: 'spear' }]);
+  assert.equal(findSpear.caller.line, 191);
+  assert.equal(findSpear.tick, fugu[frame].tick);
+  assert.deepEqual(fugu[damage].returns, []);
+  assert.deepEqual(fugu.find(op => op.name === 'Use').args, [1]);
+  assert.deepEqual(recording('load-fugu').operations.find(op => op.name === 'OnSave').args, [{ form: 'FUGU' }]);
+
+  const music = operations('replay-music');
+  assert.equal(music.filter(op => op.name === 'FollowSymbol' && op.args[1] === 'base_point').length, 3);
+  assert.deepEqual(
+    music.filter(op => op.name === 'SetParameter').map(op => op.args),
+    [
+      ['hutchMusic', 'intensity', 0],
+      ['hutchMusic', 'intensity', 1],
+      ['hutchMusic', 'intensity', 0],
+    ],
+  );
+  assert.ok(music.findIndex(op => op.name === 'StartConsuming') < music.findIndex(op => op.name === 'StopConsuming'));
+});

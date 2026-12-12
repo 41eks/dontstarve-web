@@ -234,3 +234,10 @@
 | `SetAddColour` | 没有对应声明 |
 | 整个实体的 `SetBloomEffectHandle` | 没有渲染路径，只有按符号的 `SetSymbolBloom` 近似 |
 | `SetLayer(LAYER_BELOW_GROUND)` 的 `BOAT_TRAIL` 排序 | 没有对应声明；`UNDERWATER`、`BOAT_LIP` 见上表 |
+
+## 哈奇容器与形态
+
+- `Container:FindItem(fn)` 在 `Container.FindItem` 从一基槽顺序查找。储物由 `InventoryStore` 改槽，`ListenForItemEvents` 将槽变化转成 `itemget`／`itemlose`，组件以监听器响应。
+- `Amorphous:MorphToForm` 先更新组件形态，再运行 prefab 注册的进入函数。非默认存档形态走组件 `OnLoad`／`LoadPostPass`，SG `morph` 在第 40 帧或中断时执行外观切换。
+- `Combat:CalcReflectedDamage` 在近战 `DoAttack` 结算前向 `DamageReflect` 计算。反伤在攻击结算后施加，实体收到 `onreflectdamage` 后执行 prefab 注册的物品耐久回调。
+- `AcidInfusible:SetMultipliers` 通过宿主的外部伤害、受伤和速度 modifier 关联到组件，解除注入时清除。酸雨状态和任务使用世界时钟。

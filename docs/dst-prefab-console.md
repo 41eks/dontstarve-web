@@ -2,6 +2,8 @@
 
 2026-12-13 补充农田 `slow_farmplot`／`fast_farmplot` 与作物 `plant_normal`。`prefabs/farmplot.lua` 用 `plot(2)`／`plot(3)` 注册两种农田，`recipes.lua` 只有它们的 `DeconstructRecipe`，原版不能制作，只能 `c_spawn`；`fn` 没有 `inventoryitem`，`c_give` 拒绝。`prefabs/plant_normal.lua` 的 `MakePlant("plant_normal", …)` 注册作物，`MakeFX` 注册 `plant_dug_small_fx`／`plant_dug_medium_fx`／`plant_dug_large_fx`，都没有 `inventoryitem`。项目接入这些 ID 的 `c_spawn`、农田与单独作物的 `c_save()` 与读档：农田存 `burnt`、`savedrotation` 和 `grower`（`crops` 为各作物的 `GetSaveRecord` 加 `x`／`z`，以及 `cycles_left`），作物存 `crop` 与 `witherable`；特效 `persists = false` 不入档。种子带 `plantable` 后可对农田 `PLANT`，成熟作物可 `HARVEST`。`plant_normal_ground`、`*_farmplot_placer` 未移植。
 
+2026-12-13 补充 `beefaloherd`、`lightninggoatherd`、`grassgekkoherd`：`prefabs/beefaloherd.lua`、`lightninggoatherd.lua`、`grassgekkoherd.lua` 的 `fn` 只建 Transform（非联网实体），带 `herd`、`NOBLOCK`、`NOCLICK` 标签和 `herd` 组件，没有 inventoryitem，原版可 `c_spawn`、不能 `c_give`。项目三者都接入 `c_spawn`（在玩家脚点生成空牧群，下一次更新收拢 40 码内的成员）、`c_save()` 与读档，`c_give` 拒绝。存档字段只有 `herd:OnSave` 的 `members`（成员 GUID，读档由 LoadPostPass 重新加入）；`beefaloherd` 的 `mood` 和 `lightninggoatherd` 的 `periodicspawner` 未移植，导入时丢弃。`Cluster_65` 地表快照 `0000000333` 导入 7 个牦牛群、2 个羊群、17 个草壁虎群，洞穴快照有 4 个没有成员的牦牛群。
+
 2026-12-12 补充 `tentacle`：`prefabs/tentacle.lua` 用 `Prefab("tentacle", fn, assets, prefabs)` 注册沼泽触手，`fn` 没有 `inventoryitem`，原版可 `c_spawn("tentacle")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("tentacle")` 拒绝。`fn` 使用 `anim/tentacle.zip` 的 bank／build `tentacle`，构造时 `PlayAnimation("idle")`，由 `SGtentacle` 接管（唤醒／潜地循环、攻击、受击、死亡与冰冻状态）。存档字段：`tentacle.lua` 没有自己的 `OnSave`，只有 `health:OnSave` 的当前血量（源只有 `health`，项目 `Health` 写 `health`／`maxhealth`）。`Cluster_65` 最新地表快照 `0000000333` 有 120 条（血量 105～500），全部导入；洞穴没有。同文件的 `tentaclespike`、`tentaclespots`、`tentacle_arm` 等是独立 prefab，只有共用的资源审计，未在此扩展。
 
 木桨 `oar` 的原版入口是 `prefabs/oar.lua:oar`。项目通过 `c_spawn("oar")` 在玩家脚点生成木桨，通过 `c_give("oar", count)` 发到玩家物品栏，`count` 默认为 1。每把木桨占一个槽，可装备到手部。地面、物品栏和手部的木桨共用 prefab 注册。`c_save()` 保留 ID、地面位置或所在槽、剩余耐久、湿度和 `skinname`。读档播放一次 `idle`，落在无遮挡的海面时显示前后两层循环水波。默认存档地表导入 8 把，洞穴 0 把。
@@ -605,7 +607,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `chesspiece_malbatross_marble` | 可生成 | 不能入栏 | `prefabs/chesspieces.lua`（存档组名 `chesspiece_malbatross`；其他材质和其他雕像未接入） |
 | `archive_centipede_husk` | 可生成 | 不能入栏 | `prefabs/archive_centipede.lua`（仅残骸；活体 `archive_centipede` 未接入） |
 | `chester` | 可生成，已接入 `c_spawn("chester")` | 不能入栏，`c_give` 拒绝 | `prefabs/chester.lua`，存档保留形态、皮肤、生命与储物；暗影储物空间单独保存 |
-| `hutch` | 可生成 | 不能入栏 | `prefabs/hutch.lua` |
+| `hutch` | `c_spawn("hutch")` 在脚点生成普通哈奇 | 世界实体，`c_give("hutch")` 拒绝 | 原版四向 bank、九格容器。存档保留形态、皮肤、生命和容器物品 |
 | `wormhole` | 可生成 | 不能入栏 | `prefabs/wormhole.lua`：`teleporter` 配对与 `JUMPIN` 传送；`c_spawn` 生成的虫洞没有配对目标，配对来自存档并由 `c_save()` 保存 |
 | `trap_starfish` | 可生成 | 不能入栏 | `prefabs/trap_starfish.lua:trap_starfish`：`mine` 触发、咬合伤害、复位与存档；挖起掉落 `dug_trap_starfish` |
 | `dug_trap_starfish` | 可生成 | 可入栏 | `prefabs/trap_starfish.lua:dug_trap_starfish`：叠 10，`InheritMoisture(100, true)`，`deployable` DEFAULT 放下已咬合的 `trap_starfish` |

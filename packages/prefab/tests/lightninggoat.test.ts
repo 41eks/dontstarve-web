@@ -1,4 +1,6 @@
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
+import { HerdInstance, herdPrefabs } from '../src/herds';
+import { dstUnitsToWorld } from '../../animation/src/units';
 import { readFile } from 'node:fs/promises';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
@@ -20,7 +22,7 @@ import {
 } from '@dontstarve-web/signals';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
-import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
+import { LoadPostPass, PrefabEntityManager, PrefabInstance, type NewEnt } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { Pathfinder } from '../src/pathfinder';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -81,6 +83,7 @@ function setup(random: () => number = () => 0) {
     isWalkable: () => true,
     constrainPosition: vi.fn(),
     spawnLoot: vi.fn(),
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   const physics = new CANNON.World(),
     displays = new PrefabDisplayGroup(new THREE.Scene());
@@ -88,7 +91,7 @@ function setup(random: () => number = () => 0) {
     displays,
     '/dst/data/anim',
     { physics },
-    lightningGoatPrefabs(world),
+    { ...lightningGoatPrefabs(world), ...herdPrefabs({ scheduler, random }) },
   );
   const inst = prefabs.spawnAs(LightningGoatInstance, 'lightninggoat', new THREE.Vector3());
   const body = inst.physicsBody!;
@@ -232,6 +235,53 @@ describe('lightninggoat', () => {
       expect(!!restored.light.peek()).toBe(true);
     } finally {
       s.dispose();
+    }
+  });
+
+  it('gathers nearby goats into its herd, saves the members through the post pass and goes with the last one', () => {
+    const s = setup();
+    const t = setup();
+    try {
+      const second = s.prefabs.spawnAs(
+        LightningGoatInstance,
+        'lightninggoat',
+        new THREE.Vector3(dstUnitsToWorld(4), 0, 0),
+      );
+      // herdmember: 8.1 s in, the first goat's SpawnPrefab("lightninggoatherd") gathers both; the second finds its herd.
+      s.tick(8.2);
+      const herds = [...s.prefabs.instances('lightninggoatherd')];
+      expect(herds).toHaveLength(1);
+      const herd = herds[0] as HerdInstance;
+      expect([...herd.components.herd.members.keys()]).toEqual(expect.arrayContaining([s.inst, second]));
+      expect(second.components.herdmember.GetHerd()).toBe(herd);
+      // Each OnUpdate (every 6 to 8 s) moves the herd to its members and tells them where it is.
+      s.tick(8);
+      expect(s.inst.components.knownlocations.GetLocation('herd')).toEqual(herd.position);
+
+      const records = s.prefabs.exportRecords();
+      expect(records.find(({ prefabId }) => prefabId === 'lightninggoatherd')!.record.components.herd!.members).toEqual(
+        expect.arrayContaining([s.inst.entityId, second.entityId]),
+      );
+      const newents = new Map<string, NewEnt>(
+        records.map(({ prefabId, record }) => [
+          record.id,
+          { entity: t.prefabs.restore(prefabId, record), data: record.components },
+        ]),
+      );
+      LoadPostPass(newents);
+      const restored = newents.get(herd.entityId!)!.entity as HerdInstance;
+      expect([...restored.components.herd.members.keys()]).toEqual(
+        expect.arrayContaining([newents.get(s.inst.entityId!)!.entity, newents.get(second.entityId!)!.entity]),
+      );
+
+      second.components.health.Kill();
+      expect(herd.components.herd.membercount).toBe(1);
+      expect(second.components.knownlocations.GetLocation('herd')).toBeUndefined();
+      s.inst.remove();
+      expect(herd.isRemoved).toBe(true);
+    } finally {
+      s.dispose();
+      t.dispose();
     }
   });
 

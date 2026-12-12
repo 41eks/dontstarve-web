@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester"]
+SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     "stagehand": ["anim/stagehand.zip"],
@@ -27,6 +27,11 @@ BASE_ARCHIVES = {
 
 # chester.lua's bank, builds, breath FX and container widgets, plus chesterlight.lua and fx.lua.
 EXTRA_ARCHIVES = {
+    "hutch": [
+        "anim/hutch.zip", "anim/hutch_build.zip", "anim/hutch_musicbox_build.zip",
+        "anim/hutch_pufferfish_build.zip", "anim/hutch_lightfx_base.zip",
+        "anim/lavae_move_fx.zip", "anim/ui_chest_3x3.zip", "anim/die.zip", "anim/impact.zip",
+    ],
     "chester": [
         "anim/chester.zip", "anim/chester_build.zip", "anim/chester_snow_build.zip",
         "anim/chester_shadow_build.zip", "anim/tophat_fx.zip", "anim/shadow_breath.zip",

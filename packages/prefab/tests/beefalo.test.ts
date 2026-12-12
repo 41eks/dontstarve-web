@@ -1,4 +1,5 @@
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
+import { herdPrefabs } from '../src/herds';
 import { findActionEntity } from '../src/actionEntity';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { readFile } from 'node:fs/promises';
@@ -95,13 +96,14 @@ function beefaloWorld({
     constrainPosition: vi.fn(),
     getPoopPositions: () => poop,
     spawnPoop: vi.fn(),
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(
     displays,
     '/dst/data/anim',
     { physics },
-    beefaloPrefabs(world),
+    { ...beefaloPrefabs(world), ...herdPrefabs({ scheduler, random }) },
   );
   const spawn = (position = new THREE.Vector3()) => prefabs.spawnAs(BeefaloInstance, 'beefalo', position);
   const restore = (record: EntitySaveRecord) => prefabs.restore('beefalo', record) as BeefaloInstance;
@@ -324,9 +326,9 @@ describe('wild beefalo behavior', () => {
     s.tick(0.2);
     expect(s.world.spawnPoop).toHaveBeenCalledTimes(1);
     expect(vi.mocked(s.world.spawnPoop).mock.calls[0][0].toArray()).toEqual([s.inst.position.x - 3, 0, 0]);
-    // GetPersistData: each component under its own name.
+    // GetPersistData: each component under its own name; by now its own herd has gathered it (herdmember).
     const saved = s.record();
-    expect(Object.keys(saved.components).sort()).toEqual(['beard', 'health', 'periodicspawner']);
+    expect(Object.keys(saved.components).sort()).toEqual(['beard', 'health', 'knownlocations', 'periodicspawner']);
     const restored = s.restore({ ...saved, id: 'restored' });
     expect(s.prefabs.exportRecords().find(({ record }) => record.id === 'restored')!.record.components).toEqual(
       saved.components,

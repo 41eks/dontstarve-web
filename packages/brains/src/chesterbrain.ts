@@ -7,6 +7,7 @@ import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
 import type { BrainEntity, BrainInst } from '../../behaviours/src/types';
 import type { KnownLocations } from '../../componets/src/knownlocations';
+import { luaFunction } from '../../componets/src/luaTrace';
 
 export interface ChesterBrainInst extends FaceEntityInst {
   getPosition(): ReturnType<FollowTarget['getPosition']>;
@@ -19,31 +20,38 @@ export interface ChesterBrainInst extends FaceEntityInst {
 }
 
 /** chesterbrain.lua:12. */
-function GetLeader(inst: ChesterBrainInst): FollowTarget | undefined {
-  return inst.components.follower.GetLeader();
-}
+const GetLeader = luaFunction('GetLeader', (inst: ChesterBrainInst): FollowTarget | undefined =>
+  inst.components.follower.GetLeader(),
+);
 
 /** chesterbrain.lua:15. */
-function GetFaceTargetFn(inst: ChesterBrainInst): FollowTarget | undefined {
-  return GetLeader(inst);
-}
+const GetFaceTargetFn = luaFunction('GetFaceTargetFn', (inst: ChesterBrainInst): FollowTarget | undefined =>
+  GetLeader(inst),
+);
 
 /** chesterbrain.lua:19. */
-function KeepFaceTargetFn(inst: ChesterBrainInst, target: BrainEntity): boolean {
-  return GetLeader(inst) === target;
-}
+const KeepFaceTargetFn = luaFunction(
+  'KeepFaceTargetFn',
+  (inst: ChesterBrainInst, target: BrainEntity): boolean => GetLeader(inst) === target,
+);
 
 export class ChesterBrain extends Brain<ChesterBrainInst> {
   private readonly unit: number;
+  private readonly settings: Readonly<Record<keyof typeof CONFIG.brain, number>>;
 
-  constructor(inst: ChesterBrainInst, unit: number) {
+  constructor(
+    inst: ChesterBrainInst,
+    unit: number,
+    settings: Readonly<Record<keyof typeof CONFIG.brain, number>> = CONFIG.brain,
+  ) {
     super(inst);
     this.unit = unit;
+    this.settings = settings;
   }
 
   protected override OnStart(): void {
     const inst = this.inst;
-    const { brain } = CONFIG;
+    const brain = this.settings;
     const root = new PriorityNode(
       [
         PanicTrigger(inst),

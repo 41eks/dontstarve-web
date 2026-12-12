@@ -647,6 +647,27 @@ def linked_teleporter(value, context):
         context.link(link)
 
 
+def herd(max_members):
+    """Herd:OnSave: its members' source GUIDs, which LoadPostPass adds back. Members outside the import are dropped,
+    and a herd left with none saves no herd table, as the project's Herd:OnSave writes none for an empty herd."""
+    def rule(value, context):
+        members = table(value, context, 'herd', ('members',)).get('members', [])
+        if not _int_list(members) or len(members) > max_members or len(set(members)) != len(members):
+            context.fail('herd', value)
+        if not members:
+            return
+        converted = {'members': members}
+        out = context.out
+        out['herd'] = converted
+
+        def link(imported_ids):
+            converted['members'] = [imported_ids[member] for member in members if member in imported_ids]
+            if not converted['members']:
+                del out['herd']
+        context.link(link)
+    return rule
+
+
 def empty_inventory(value, context):
     """Inventory:OnSave of a structure that never holds an item: nothing to restore."""
     state = table(value, context, 'inventory', ('items', 'equip'), ('items', 'equip'))

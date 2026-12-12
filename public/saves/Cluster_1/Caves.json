@@ -364999,6 +364999,74 @@
           }
         }
       ],
+      "hutch": [
+        {
+          "id": "dst_04E26ADB66396E8D_hutch_id_118290",
+          "transform": {
+            "position": [
+              832.797,
+              0.0,
+              -392.526
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 425,
+              "maxhealth": 450
+            },
+            "container": {
+              "items": {
+                "1": {
+                  "id": "dst_04E26ADB66396E8D_hutch_id_118290_0",
+                  "prefab": "greengem",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                },
+                "2": {
+                  "id": "dst_04E26ADB66396E8D_hutch_id_118290_1",
+                  "prefab": "thulecite",
+                  "components": {
+                    "stackable": {
+                      "stack": 20
+                    }
+                  }
+                },
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_hutch_id_118290_2",
+                  "prefab": "thulecite_pieces",
+                  "components": {
+                    "stackable": {
+                      "stack": 8
+                    }
+                  }
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_hutch_id_118290_3",
+                  "prefab": "yellowgem",
+                  "components": {
+                    "stackable": {
+                      "stack": 7
+                    }
+                  }
+                },
+                "5": {
+                  "id": "dst_04E26ADB66396E8D_hutch_id_118290_4",
+                  "prefab": "thulecite",
+                  "components": {
+                    "stackable": {
+                      "stack": 5
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "shadow_container": [
         {
           "id": "dst_04E26ADB66396E8D_shadow_container_id_107669",
@@ -365015,6 +365083,56 @@
               "items": {}
             }
           }
+        }
+      ],
+      "beefaloherd": [
+        {
+          "id": "dst_04E26ADB66396E8D_beefaloherd_id_104947",
+          "transform": {
+            "position": [
+              868.986,
+              0.0,
+              -392.352
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_beefaloherd_id_104948",
+          "transform": {
+            "position": [
+              1237.983,
+              0.0,
+              -1505.322
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_beefaloherd_id_104949",
+          "transform": {
+            "position": [
+              989.637,
+              0.0,
+              -471.132
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_beefaloherd_id_104950",
+          "transform": {
+            "position": [
+              -158.862,
+              0.0,
+              80.16
+            ],
+            "rotationY": 0
+          },
+          "components": {}
         }
       ],
       "amulet": [

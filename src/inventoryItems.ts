@@ -1,3 +1,4 @@
+import { ONEMANBAND_ID, ONEMANBAND_FUEL, configureOneManBandEntity } from '../packages/prefab/src/onemanband';
 import { configureRuinsRelicItem, isRelicItem } from '@dontstarve-web/prefab/ruinsrelic';
 import { configureLightFlierEntity, LIGHTFLIER_PERISH_TIME } from '../packages/prefab/src/lightflier';
 import { configureMoleEntity, MOLE_PERISH_TIME } from '../packages/prefab/src/mole';
@@ -87,6 +88,9 @@ function withTradable(
     configureMarbleBeanEntity(entity);
     if (Object.hasOwn(FERTILIZER_CYCLES, itemId)) {
       configureFertilizerEntity(entity);
+    }
+    if (itemId === ONEMANBAND_ID) {
+      configureOneManBandEntity(entity);
     }
     if (itemId === NIGHTMAREFUEL_ID) {
       configureNightmareFuelEntity(entity);
@@ -184,6 +188,7 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           ...(itemId === AMULET_ID ? { equippable: 'body', maxUses: REDAMULET_USES } : {}),
           ...(itemId === PANFLUTE_ID ? { maxUses: PANFLUTE_USES } : {}),
           ...(isLightStaff(itemId) ? { maxUses: LIGHT_STAFF_USES[itemId] } : {}),
+          ...(itemId === ONEMANBAND_ID ? { maxFuel: ONEMANBAND_FUEL, maxStack: 1 } : {}),
           ...(itemId === 'torch' ? { maxFuel: TORCH_FUEL } : {}),
           ...(itemId === HEATROCK_ID ? { maxFuel: HEATROCK_FUEL, savesTemperature: true as const } : {}),
           ...(handEquipment?.maxFuel === undefined ? {} : { maxFuel: handEquipment.maxFuel }),

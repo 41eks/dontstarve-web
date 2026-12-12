@@ -106,11 +106,14 @@ export interface EntityPersistData {
   stewer?: import('../../componets/src/stewer').StewerSaveData;
   container?: SlotItemsSave;
   /** chester.lua OnSave's morph form. */
+  amorphous?: import('../../componets/src/amorphous').AmorphousSaveData;
   ChesterState?: import('./chester').ChesterState;
   /** health.lua OnSave, or a structure's own { current, maximum } record (relics, walls). */
   health?: { current: number; maximum: number } | import('../../componets/src/health').HealthSaveData;
   knownlocations?: { locations: { name: string; x: number; y: number; z: number }[] };
   periodicspawner?: { time: number };
+  /** herd.lua OnSave: its members' entity IDs. */
+  herd?: import('../../componets/src/herd').HerdSave;
   beard?: import('../../componets/src/beard').BeardSave;
   /** A beefalo save from before its components saved themselves; it loads and is not written. */
   beefalo?: import('./beefalo').LegacyBeefaloSave;

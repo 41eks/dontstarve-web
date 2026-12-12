@@ -61,7 +61,7 @@ import {
   registerDragonflies,
   registerDragonflySpawners,
   registerBeefalos,
-  registerChesters,
+  registerChestCompanions,
   registerLightningGoats,
   registerStagehand,
   registerGrassGekkos,
@@ -100,6 +100,7 @@ import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pill
 import { telebaseRegistration } from '@dontstarve-web/prefab/telebase';
 import { trapStarfishRegistration } from '@dontstarve-web/prefab/trap_starfish';
 import { boatRegistration } from '@dontstarve-web/prefab/boat';
+import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { bernieRegistration } from '@dontstarve-web/prefab/bernie';
 import { statueGlommerRegistration } from '@dontstarve-web/prefab/statueglommer';
 import { bullkelpPlantRegistration } from '@dontstarve-web/prefab/bullkelp_plant';
@@ -207,8 +208,9 @@ export function registerScenePrefabs(
   });
   registerPortals(target, services);
   registerNightmareGrowths(target, services);
+  registerPrefabFamily(target, herdRegistration, { scheduler: services.worldState.scheduler });
   registerBeefalos(target, services);
-  registerChesters(target, services);
+  registerChestCompanions(target, services);
   registerLightningGoats(target, services);
   registerStagehand(target, services);
   registerGrassGekkos(target, services);

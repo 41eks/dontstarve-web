@@ -32,7 +32,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
     env.GetTime = function() return time end
     env.IsAnyPlayerInRangeSq = recorder.playerRangeQuery(function() return player_distance_sq end)
     env._G = env
-    env.math.pow = function(base, exponent) return base ^ exponent end
+    env.math.pow = function(base, exponent) return base ^ exponent end; env.math.clamp = function(value, minimum, maximum) return math.max(minimum, math.min(maximum, value)) end
     -- DST's Lua 5.1 converts random's numeric bounds to integers by truncating toward zero.
     local random = math.random
     local function truncate(value)
@@ -61,7 +61,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
     end
 
     math.randomseed(scenario.seed)
-    env.require("vector3")
+    recorder.setSourceComponentLoader(env.require) env.net_shortint, env.net_byte, env.net_smallbyte = env.net_tinybyte, env.net_tinybyte, env.net_tinybyte; env.require("vector3")
     recorder.setVector3(env.Vector3)
     env.TheCamera = { GetRightVec = function() return env.Vector3(1, 0, 0) end }
     env.require("constants")
@@ -107,7 +107,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             local skin = skin_prefabs[i]
             if skin.base_prefab == prefab.name then
                 local mark = #operations
-                local inst = prefab.fn()
+                local inst = prefab.fn(); for _, step in ipairs(scenario.skinComponents or {}) do local component = inst.components[step[1]] component[step[2]](component, table.unpack(step, 3)) end
                 local constructed = #operations
                 recorder.initSkin(inst, skin, scenario.equip ~= nil)
                 local spawned, skin_operations = {}, {}
@@ -137,7 +137,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
     for i = 1, definitions.n do
         local prefab = definitions[i]
         if prefab.name == (scenario.prefab or prefab_id) then
-            local entity = prefab.fn() recorder.setPrefab(entity, prefab.name)
+            env.POPULATING = scenario.populating; local entity = prefab.fn() recorder.setPrefab(entity, prefab.name)
             for _, call in ipairs(scenario.instanceCalls or {}) do
                 local name = call[1]
                 entity[name](entity, table.unpack(call, 2))
@@ -254,7 +254,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     end
                 elseif step.component then
                     local component = entity.components[step.component[1]]
-                    component[step.component[2]](component, table.unpack(step.component, 3))
+                    local method = component[step.component[2]]; if step.capture then recorder.recordReturn(entity, "components." .. step.component[1], step.component[2], method, method(component, table.unpack(step.component, 3))) else method(component, table.unpack(step.component, 3)) end
                 elseif step.watch then
                     env.TheWorld.state[step.watch[1]] = step.watch[2]
                     recorder.runWorldWatcher(entity, step.watch[1], step.watch[2])

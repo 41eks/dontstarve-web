@@ -1,5 +1,8 @@
 import { Vector3, MathUtils } from 'three';
 import type { ChesterInstance, ChesterSwirl } from '../../prefab/src/chester';
+import type { HutchInstance } from '../../prefab/src/hutch';
+import { HUTCH_CONFIG } from '../../prefab/src/generated/hutch.schema';
+import { luaFunction } from '../../componets/src/luaTrace';
 import { CHESTER_CONFIG as CONFIG } from '../../prefab/src/generated/chester.schema';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
@@ -18,9 +21,10 @@ import {
 } from './commonstates';
 import { EventHandler, FRAMES, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
 
+type Companion = ChesterInstance | HutchInstance;
 type Name = keyof typeof CONFIG.stateTags;
-type Clip = keyof typeof CONFIG.clips;
-type MorphFn = (inst: ChesterInstance) => void;
+type Clip = keyof typeof CONFIG.clips & keyof typeof HUTCH_CONFIG.clips;
+type MorphFn = (inst: Companion) => void;
 type Knockback = { knocker?: PrefabInstance; radius?: number; strengthmult?: number };
 type Devoured = { attacker: PrefabInstance };
 type Spitout = { spitter?: PrefabInstance; rot?: number; radius?: number; strengthmult?: number };
@@ -59,40 +63,45 @@ interface Spec {
     attacker: PrefabInstance;
     isphysicstoggle: boolean;
     not_interrupted: boolean;
+    muffled: boolean;
+    slimein: boolean;
+    slimeout: boolean;
     /** SGchester's memory shared across states. */
     pant_ducking: number;
     isshadow: boolean;
+    recentfx: number[];
+    lastspawnlandingmovefx: number;
   };
 }
 
-export class ChesterGraph extends StateGraphInstance<ChesterInstance, Name, Spec> {}
-type Definition<N extends Name = Name> = StateDefinition<ChesterInstance, Name, Spec, N>;
-const Event = <E extends string>(event: E, handler: (inst: ChesterInstance, data: EventData<E>) => void) =>
-  EventHandler<ChesterInstance, Name, E, Spec>(event, (sg, data) => handler(sg.context, data));
+export class ChesterGraph extends StateGraphInstance<Companion, Name, Spec> {}
+type Definition<N extends Name = Name> = StateDefinition<Companion, Name, Spec, N>;
+const Event = <E extends string>(event: E, handler: (inst: Companion, data: EventData<E>) => void) =>
+  EventHandler<Companion, Name, E, Spec>(event, (sg, data) => handler(sg.context, data));
 type TimedState = keyof typeof CONFIG.timelineFrames;
-function Timeline(name: TimedState, ...callbacks: Array<((inst: ChesterInstance) => void) | undefined>) {
+function Timeline(name: TimedState, ...callbacks: Array<((inst: Companion) => void) | undefined>) {
   return callbacks.flatMap((callback, i) =>
     callback
-      ? [TimeEvent<ChesterInstance, Name, Spec>(CONFIG.timelineFrames[name][i] * FRAMES, sg => callback(sg.context))]
+      ? [TimeEvent<Companion, Name, Spec>(CONFIG.timelineFrames[name][i] * FRAMES, sg => callback(sg.context))]
       : [],
   );
 }
 
-function play(inst: ChesterInstance, clip: Clip, loop = false): void {
-  inst.AnimState.PlayAnimation(CONFIG.clips[clip].name, loop);
+function play(inst: Companion, clip: Clip, loop = false): void {
+  inst.AnimState.PlayAnimation(('leave_slime' in inst ? HUTCH_CONFIG.clips[clip] : CONFIG.clips[clip]).name, loop);
 }
-function push(inst: ChesterInstance, clip: Clip, loop = false): void {
-  inst.AnimState.PushAnimation(CONFIG.clips[clip].name, loop);
+function push(inst: Companion, clip: Clip, loop = false): void {
+  inst.AnimState.PushAnimation(('leave_slime' in inst ? HUTCH_CONFIG.clips[clip] : CONFIG.clips[clip]).name, loop);
 }
 
 /** SGchester.lua:8. */
-function ToggleOffPhysics(inst: ChesterInstance): void {
+function ToggleOffPhysics(inst: Companion): void {
   inst.sg.statemem.isphysicstoggle = true;
   inst.physics.SetCollisionMask(COLLISION.GROUND);
 }
 
 /** SGchester.lua:13. */
-function ToggleOnPhysics(inst: ChesterInstance): void {
+function ToggleOnPhysics(inst: Companion): void {
   inst.sg.statemem.isphysicstoggle = undefined;
   inst.physics.SetCollisionMask(
     COLLISION.WORLD,
@@ -104,7 +113,7 @@ function ToggleOnPhysics(inst: ChesterInstance): void {
 }
 
 /** Chester has no freezable component in its constructor. */
-function ClearStatusAilments(inst: ChesterInstance): void {
+function ClearStatusAilments(inst: Companion): void {
   const freezable = inst.components.freezable;
   if (freezable?.IsFrozen()) {
     freezable.Unfreeze();
@@ -112,24 +121,27 @@ function ClearStatusAilments(inst: ChesterInstance): void {
 }
 
 /** SGchester.lua:52, called from the death, morph and electrocute states. */
-function SetContainerCanBeOpened(inst: ChesterInstance, canbeopened: boolean): void {
-  const { container, container_proxy } = inst.components;
-  if (canbeopened) {
-    if (container) {
-      container.canbeopened = true;
-    } else if (container_proxy.GetMaster()) {
-      container_proxy.SetCanBeOpened(true);
+const SetContainerCanBeOpened = luaFunction(
+  'SetContainerCanBeOpened',
+  (inst: Companion, canbeopened: boolean): void => {
+    const { container, container_proxy } = inst.components;
+    if (canbeopened) {
+      if (container) {
+        container.canbeopened = true;
+      } else if (container_proxy?.GetMaster()) {
+        container_proxy.SetCanBeOpened(true);
+      }
+    } else if (container) {
+      container.Close();
+      container.canbeopened = false;
+    } else {
+      container_proxy?.Close();
+      container_proxy?.SetCanBeOpened(false);
     }
-  } else if (container) {
-    container.Close();
-    container.canbeopened = false;
-  } else {
-    container_proxy.Close();
-    container_proxy.SetCanBeOpened(false);
-  }
-}
+  },
+);
 
-function OnIdle(inst: ChesterInstance, _pushanim: unknown): void {
+function OnIdle(inst: Companion, _pushanim: unknown): void {
   inst.physics.Stop();
   play(inst, 'idle_loop');
   if (!inst.sg.mem.pant_ducking || inst.sg.InNewState()) {
@@ -137,13 +149,13 @@ function OnIdle(inst: ChesterInstance, _pushanim: unknown): void {
   }
 }
 
-function Pant(inst: ChesterInstance): void {
+function Pant(inst: Companion): void {
   const value = inst.sg.mem.pant_ducking || 1;
   inst.SoundEmitter.PlaySound(inst.sounds.pant, undefined, value);
   inst.sg.mem.pant_ducking = value > 0.35 ? value - 0.05 : value;
 }
 
-function OnDeath(inst: ChesterInstance): void {
+function OnDeath(inst: Companion): void {
   SetContainerCanBeOpened(inst, false);
   inst.components.container?.DropEverything(inst.getPosition());
   inst.SoundEmitter.PlaySound(inst.sounds.death);
@@ -152,17 +164,20 @@ function OnDeath(inst: ChesterInstance): void {
   RemovePhysicsColliders(inst);
 }
 
-function OnOpen(inst: ChesterInstance): void {
+function OnOpen(inst: Companion): void {
   inst.physics.Stop();
   inst.components.sleeper.WakeUp();
   play(inst, 'open');
-  if (inst.sg.mem.isshadow) {
+  if (inst.SoundEmitter.PlayingSound('hutchMusic')) {
+    inst.SoundEmitter.SetParameter('hutchMusic', 'intensity', 1);
+  }
+  if ('SpawnSwirl' in inst && inst.sg.mem.isshadow) {
     inst.sg.statemem.swirl = inst.SpawnSwirl(inst);
     inst.SoundEmitter.PlaySound('maxwell_rework/shadow_magic/storage_void_LP', 'loop');
   }
 }
 
-function OnOpenIdle(inst: ChesterInstance, swirl: ChesterSwirl | undefined): void {
+function OnOpenIdle(inst: Companion, swirl: ChesterSwirl | undefined): void {
   play(inst, 'idle_loop_open');
   if (!inst.sg.mem.pant_ducking || inst.sg.InNewState()) {
     inst.sg.mem.pant_ducking = 1;
@@ -170,14 +185,14 @@ function OnOpenIdle(inst: ChesterInstance, swirl: ChesterSwirl | undefined): voi
   inst.sg.statemem.swirl = swirl;
 }
 
-function OnOpenAnimationOver(inst: ChesterInstance): void {
+function OnOpenAnimationOver(inst: Companion): void {
   if (inst.AnimState.AnimDone()) {
     inst.sg.statemem.open = true;
     inst.sg.goToState('open_idle', inst.sg.statemem.swirl);
   }
 }
 
-function OnOpenExit(inst: ChesterInstance): void {
+function OnOpenExit(inst: Companion): void {
   const { open, swirl, closing } = inst.sg.statemem;
   if (!open && swirl) {
     swirl.ReleaseSwirl(swirl);
@@ -187,10 +202,12 @@ function OnOpenExit(inst: ChesterInstance): void {
   }
 }
 
-function OnTransition(inst: ChesterInstance): void {
+function OnTransition(inst: Companion): void {
   inst.physics.Stop();
   SetContainerCanBeOpened(inst, false);
-  inst.sg.statemem.light = inst.SpawnTransitionLight(inst);
+  if ('SpawnTransitionLight' in inst) {
+    inst.sg.statemem.light = inst.SpawnTransitionLight(inst);
+  }
   inst.SoundEmitter.PlaySound('dontstarve/creatures/chester/raise');
   play(inst, 'idle_loop');
   push(inst, 'idle_loop');
@@ -198,20 +215,20 @@ function OnTransition(inst: ChesterInstance): void {
   push(inst, 'transition', false);
 }
 
-function OnTransitionExit(inst: ChesterInstance): void {
+function OnTransitionExit(inst: Companion): void {
   SetContainerCanBeOpened(inst, true);
   inst.sg.statemem.light?.TurnOff();
 }
 
-function OnTransitionMorphFrame(inst: ChesterInstance): void {
+function OnTransitionMorphFrame(inst: Companion): void {
   inst.SoundEmitter.PlaySound(inst.sounds.pop);
-  if (inst.MorphChester) {
+  if ('MorphChester' in inst && inst.MorphChester) {
     inst.MorphChester(inst);
     SetContainerCanBeOpened(inst, false);
   }
 }
 
-function OnMorph(inst: ChesterInstance, morphfn: MorphFn | undefined): void {
+function OnMorph(inst: Companion, morphfn: MorphFn | undefined): void {
   inst.physics.Stop();
   inst.SoundEmitter.PlaySound('dontstarve/creatures/chester/raise');
   play(inst, 'transition', false);
@@ -219,7 +236,7 @@ function OnMorph(inst: ChesterInstance, morphfn: MorphFn | undefined): void {
   inst.sg.statemem.morphfn = morphfn;
 }
 
-function OnMorphFrame(inst: ChesterInstance): void {
+function OnMorphFrame(inst: Companion): void {
   const { morphfn } = inst.sg.statemem;
   if (morphfn) {
     inst.sg.statemem.morphfn = undefined;
@@ -229,7 +246,7 @@ function OnMorphFrame(inst: ChesterInstance): void {
   inst.SoundEmitter.PlaySound(inst.sounds.pop);
 }
 
-function OnMorphExit(inst: ChesterInstance): void {
+function OnMorphExit(inst: Companion): void {
   const { morphfn } = inst.sg.statemem;
   if (morphfn) {
     inst.sg.statemem.morphfn = undefined;
@@ -238,7 +255,7 @@ function OnMorphExit(inst: ChesterInstance): void {
   SetContainerCanBeOpened(inst, true);
 }
 
-function OnKnockbackLanded(inst: ChesterInstance, data: Knockback | undefined): void {
+function OnKnockbackLanded(inst: Companion, data: Knockback | undefined): void {
   ClearStatusAilments(inst);
   inst.components.locomotor.Stop();
   inst.ClearBufferedAction();
@@ -258,23 +275,23 @@ function OnKnockbackLanded(inst: ChesterInstance, data: Knockback | undefined): 
     inst.physics.SetMotorVel((mem.reverse ? -mem.speed : mem.speed) * WORLD_SCALE);
   }
   const at = inst.getPosition();
-  if (inst.chesterWorld.isPassable(at)) {
+  if (CompanionIsPassable(inst, at)) {
     mem.safepos = at.clone();
   } else if (knocker?.isValid()) {
     const center = knocker.getPosition();
-    if (inst.chesterWorld.isPassable(center)) {
+    if (CompanionIsPassable(inst, center)) {
       const radius = knocker.getPhysicsRadius(0) - inst.getPhysicsRadius(0);
       const candidate = at.clone().sub(center);
       if (radius > 0 && candidate.lengthSq() > 0) {
         candidate.setLength(radius).add(center);
       }
-      mem.safepos = (radius > 0 && inst.chesterWorld.isPassable(candidate) ? candidate : center).clone();
+      mem.safepos = (radius > 0 && CompanionIsPassable(inst, candidate) ? candidate : center).clone();
     }
   }
   inst.sg.setTimeout(11 * FRAMES);
 }
 
-function OnKnockbackUpdate(inst: ChesterInstance): void {
+function OnKnockbackUpdate(inst: Companion): void {
   const mem = inst.sg.statemem;
   if (mem.speed !== undefined) {
     mem.speed += mem.dspeed ?? 0;
@@ -289,7 +306,7 @@ function OnKnockbackUpdate(inst: ChesterInstance): void {
   }
   if (mem.safepos) {
     const at = inst.getPosition();
-    if (inst.chesterWorld.isPassable(at)) {
+    if (CompanionIsPassable(inst, at)) {
       mem.safepos.copy(at);
     } else if (mem.landed) {
       const mass = inst.physics.GetMass();
@@ -304,7 +321,7 @@ function OnKnockbackUpdate(inst: ChesterInstance): void {
   }
 }
 
-function OnKnockbackExit(inst: ChesterInstance): void {
+function OnKnockbackExit(inst: Companion): void {
   const { restoremass, speed } = inst.sg.statemem;
   if (restoremass !== undefined) {
     inst.physics.SetMass(restoremass);
@@ -314,7 +331,7 @@ function OnKnockbackExit(inst: ChesterInstance): void {
   }
 }
 
-function OnDevoured(inst: ChesterInstance, data: Devoured | undefined): void {
+function OnDevoured(inst: Companion, data: Devoured | undefined): void {
   if (!data) {
     return;
   }
@@ -334,7 +351,7 @@ function OnDevoured(inst: ChesterInstance, data: Devoured | undefined): void {
   }
 }
 
-function OnDevouredUpdate(inst: ChesterInstance): void {
+function OnDevouredUpdate(inst: Companion): void {
   const { attacker } = inst.sg.statemem;
   if (attacker?.isValid()) {
     inst.copyPosition(attacker.getPosition());
@@ -344,7 +361,7 @@ function OnDevouredUpdate(inst: ChesterInstance): void {
   }
 }
 
-function OnSpitout(inst: ChesterInstance, data: Spitout | undefined): void {
+function OnSpitout(inst: Companion, data: Spitout | undefined): void {
   const attacker = data?.spitter ?? inst.sg.statemem.attacker;
   if (attacker?.isValid()) {
     const rot = data?.rot ?? attacker.rotation + 180;
@@ -366,7 +383,7 @@ function OnSpitout(inst: ChesterInstance, data: Spitout | undefined): void {
   }
 }
 
-function OnDevouredExit(inst: ChesterInstance): void {
+function OnDevouredExit(inst: Companion): void {
   const { attacker } = inst.sg.statemem;
   if (inst.components.health.IsDead() && attacker?.isValid()) {
     inst.setRotation(attacker.rotation + 180);
@@ -375,7 +392,7 @@ function OnDevouredExit(inst: ChesterInstance): void {
       const radians = MathUtils.degToRad(attacker.rotation);
       const from = inst.getPosition();
       const at = new Vector3(from.x + Math.cos(radians) * radius, 0, from.z - Math.sin(radians) * radius);
-      if (inst.chesterWorld.isPassable(at)) {
+      if (CompanionIsPassable(inst, at)) {
         inst.copyPosition(at);
         inst.physics.Teleport();
       }
@@ -389,23 +406,23 @@ function OnDevouredExit(inst: ChesterInstance): void {
   inst.entityParent?.RemoveChild(inst);
 }
 
-function OnWalkStart(inst: ChesterInstance): void {
+function OnWalkStart(inst: Companion): void {
   inst.components.locomotor.WalkForward();
   play(inst, 'walk_pre');
 }
 
-function OnWalk(inst: ChesterInstance): void {
+function OnWalk(inst: Companion): void {
   inst.components.locomotor.WalkForward();
   play(inst, 'walk_loop', true);
   inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
 }
 
-function OnWalkStop(inst: ChesterInstance): void {
+function OnWalkStop(inst: Companion): void {
   inst.components.locomotor.StopMoving();
   push(inst, 'walk_pst', false);
 }
 
-function OnLocomote(inst: ChesterInstance): void {
+function OnLocomote(inst: Companion): void {
   const isMoving = inst.sg.hasStateTag('moving');
   const wantsToMove = inst.components.locomotor.WantsToMoveForward();
   if (isMoving && !wantsToMove) {
@@ -415,18 +432,18 @@ function OnLocomote(inst: ChesterInstance): void {
   }
 }
 
-function OnSleep(inst: ChesterInstance): void {
+function OnSleep(inst: Companion): void {
   if (!inst.components.health.IsDead() && !inst.sg.hasStateTag('electrocute')) {
     inst.sg.goToState(inst.sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');
   }
 }
 
-function OnSleepEnter(inst: ChesterInstance): void {
+function OnSleepEnter(inst: Companion): void {
   inst.components.locomotor.StopMoving();
   play(inst, 'sleep_pre');
 }
 
-function OnWakeEnter(inst: ChesterInstance): void {
+function OnWakeEnter(inst: Companion): void {
   inst.components.locomotor.StopMoving();
   play(inst, 'sleep_pst');
   if (inst.components.sleeper.IsAsleep()) {
@@ -434,13 +451,13 @@ function OnWakeEnter(inst: ChesterInstance): void {
   }
 }
 
-function OnElectrocute(inst: ChesterInstance, data: { duration?: number } | undefined): void {
+function OnElectrocute(inst: Companion, data: { duration?: number } | undefined): void {
   if (!inst.components.health.IsDead() && !inst.sg.hasStateTag('noelectrocute')) {
     inst.sg.goToState('electrocute', data);
   }
 }
 
-function OnElectrocuteEnter(inst: ChesterInstance, data: { duration?: number } | undefined): void {
+function OnElectrocuteEnter(inst: Companion, data: { duration?: number } | undefined): void {
   ClearStatusAilments(inst);
   inst.components.sleeper.WakeUp();
   inst.components.locomotor.StopMoving();
@@ -450,19 +467,19 @@ function OnElectrocuteEnter(inst: ChesterInstance, data: { duration?: number } |
   inst.PushEvent('startelectrocute');
 }
 
-function OnElectrocuteTimeout(inst: ChesterInstance): void {
+function OnElectrocuteTimeout(inst: Companion): void {
   inst.components.sleeper.WakeUp();
   inst.sg.statemem.not_interrupted = true;
   inst.sg.goToState('electrocute_pst');
 }
 
-function OnElectrocuteExit(inst: ChesterInstance): void {
+function OnElectrocuteExit(inst: Companion): void {
   if (!inst.sg.statemem.not_interrupted) {
     SetContainerCanBeOpened(inst, true);
   }
 }
 
-function OnAttacked(inst: ChesterInstance, data: EventData<'attacked'>): void {
+function OnAttacked(inst: Companion, data: EventData<'attacked'>): void {
   if (inst.components.health.IsDead() || inst.sg.hasStateTag('devoured')) {
     return;
   }
@@ -478,17 +495,108 @@ function OnAttacked(inst: ChesterInstance, data: EventData<'attacked'>): void {
 function State<N extends Name>(
   name: N,
   definition: Omit<Definition<N>, 'name' | 'tags' | 'onenter'>,
-  enter: (inst: ChesterInstance, data: Parameters<NonNullable<Definition<N>['onenter']>>[1]) => void,
+  enter: (inst: Companion, data: Parameters<NonNullable<Definition<N>['onenter']>>[1]) => void,
 ): Definition<N> {
   return { name, tags: CONFIG.stateTags[name], ...definition, onenter: (sg, data) => enter(sg.context, data) };
 }
 
-const idle = (inst: ChesterInstance) => inst.sg.goToState('idle');
-const closeSound = (inst: ChesterInstance) => inst.SoundEmitter.PlaySound(inst.sounds.close);
-const openSound = (inst: ChesterInstance) => inst.SoundEmitter.PlaySound(inst.sounds.open);
-const killLoop = (inst: ChesterInstance) => inst.SoundEmitter.KillSound('loop');
-const transformFx = (inst: ChesterInstance) => inst.SpawnTransformFx(inst);
-const clap = (inst: ChesterInstance) => inst.SoundEmitter.PlaySound('dontstarve/creatures/together/hutch/clap');
+const idle = (inst: Companion) => inst.sg.goToState('idle');
+const closeSound = (inst: Companion) => inst.SoundEmitter.PlaySound(inst.sounds.close);
+const openSound = (inst: Companion) => inst.SoundEmitter.PlaySound(inst.sounds.open);
+function OnCloseExit(inst: Companion): void {
+  if (!inst.sg.statemem.muffled && inst.SoundEmitter.PlayingSound('hutchMusic')) {
+    inst.SoundEmitter.SetParameter('hutchMusic', 'intensity', 0);
+  }
+  inst.SoundEmitter.KillSound('loop');
+}
+
+function OnCloseMuffleFrame(inst: Companion): void {
+  if (inst.SoundEmitter.PlayingSound('hutchMusic')) {
+    inst.sg.statemem.muffled = true;
+    inst.SoundEmitter.SetParameter('hutchMusic', 'intensity', 0);
+  }
+  inst.SoundEmitter.KillSound('loop');
+}
+
+function CompanionIsPassable(inst: Companion, point: Vector3): boolean {
+  return ('hutchWorld' in inst ? inst.hutchWorld : inst.chesterWorld).isPassable(point);
+}
+
+const SpawnMoveFx = luaFunction('SpawnMoveFx', (inst: HutchInstance, scale: number): void => {
+  const fx = inst.SpawnMoveFx(inst);
+  const recent = (inst.sg.mem.recentfx ??= []);
+  let variation = 1 + Math.floor(inst.random() * (7 - recent.length));
+  while (recent.includes(variation)) {
+    variation++;
+  }
+  if (recent.length >= 4) {
+    recent.shift();
+  }
+  recent.push(variation);
+  fx.SetVariation(variation, fx._min_scale + (fx._max_scale - fx._min_scale) * scale);
+  fx.copyPosition(inst.getPosition());
+});
+
+function OnWalkLaunchFrame(inst: Companion): void {
+  inst.SoundEmitter.PlaySound(inst.sounds.boing);
+  inst.components.locomotor.RunForward();
+  if ('leave_slime' in inst && inst.leave_slime) {
+    inst.sg.statemem.slimein = true;
+    const last = inst.sg.mem.lastspawnlandingmovefx;
+    if (last !== undefined && last + 2 > inst.GetTime()) {
+      inst.sg.statemem.slimeout = true;
+      SpawnMoveFx(inst, 0.45 + inst.random() * 0.1);
+    }
+  }
+}
+
+function OnWalkSlimeFrame2(inst: Companion): void {
+  if ('leave_slime' in inst && inst.sg.statemem.slimeout) {
+    SpawnMoveFx(inst, 0.2 + inst.random() * 0.1);
+  }
+}
+
+function OnWalkSlimeFrame4(inst: Companion): void {
+  if ('leave_slime' in inst && inst.sg.statemem.slimeout && inst.random() < 0.7) {
+    SpawnMoveFx(inst, 0.1 + inst.random() * 0.1);
+  }
+}
+
+function OnWalkSlimeFrame7(inst: Companion): void {
+  if ('leave_slime' in inst && inst.sg.statemem.slimeout && inst.random() < 0.3) {
+    SpawnMoveFx(inst, 0);
+  }
+}
+
+function OnWalkSlimeFrame10(inst: Companion): void {
+  if ('leave_slime' in inst && inst.sg.statemem.slimein && inst.random() < 0.6) {
+    SpawnMoveFx(inst, 0.05 + inst.random() * 0.1);
+  }
+}
+
+function OnWalkSlimeFrame12(inst: Companion): void {
+  if ('leave_slime' in inst && inst.sg.statemem.slimein) {
+    SpawnMoveFx(inst, 0.25 + inst.random() * 0.1);
+  }
+}
+
+function OnWalkLandFrame(inst: Companion): void {
+  if ('leave_slime' in inst && inst.sg.statemem.slimein) {
+    inst.SoundEmitter.PlaySound(inst.sounds.land);
+    SpawnMoveFx(inst, 0.8 + inst.random() * 0.2);
+    inst.sg.mem.lastspawnlandingmovefx = inst.GetTime();
+  }
+}
+
+function OnWalkStopLandFrame(inst: Companion): void {
+  if ('leave_slime' in inst && inst.sg.statemem.slimein) {
+    inst.SoundEmitter.PlaySound(inst.sounds.land);
+    SpawnMoveFx(inst, 0.4 + inst.random() * 0.2);
+    inst.sg.mem.lastspawnlandingmovefx = inst.GetTime();
+  }
+}
+const transformFx = (inst: Companion) => inst.SpawnTransformFx();
+const clap = (inst: Companion) => inst.SoundEmitter.PlaySound('dontstarve/creatures/together/hutch/clap');
 const sleepEvents = [Event('animover', sleeponanimover), Event('onwakeup', onwakeup)];
 
 const states: Definition[] = [
@@ -516,9 +624,9 @@ const states: Definition[] = [
   State(
     'close',
     {
-      onexit: sg => killLoop(sg.context),
+      onexit: sg => OnCloseExit(sg.context),
       events: [Event('animover', idle)],
-      timeline: Timeline('close', closeSound, killLoop),
+      timeline: Timeline('close', closeSound, OnCloseMuffleFrame),
     },
     inst => play(inst, 'closed'),
   ),
@@ -582,18 +690,15 @@ const states: Definition[] = [
     {
       timeline: Timeline(
         'walk',
+        OnWalkLaunchFrame,
+        OnWalkSlimeFrame2,
+        OnWalkSlimeFrame4,
+        OnWalkSlimeFrame7,
+        OnWalkSlimeFrame10,
+        OnWalkSlimeFrame12,
+        OnWalkLandFrame,
         inst => {
-          inst.SoundEmitter.PlaySound(inst.sounds.boing);
-          inst.components.locomotor.RunForward();
-        },
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        inst => {
-          inst.PlayFootstep(inst);
+          inst.PlayFootstep();
           inst.components.locomotor.WalkForward();
         },
       ),
@@ -601,7 +706,11 @@ const states: Definition[] = [
     },
     OnWalk,
   ),
-  State('walk_stop', { events: [Event('animqueueover', idleonanimover)] }, OnWalkStop),
+  State(
+    'walk_stop',
+    { events: [Event('animqueueover', idleonanimover)], timeline: Timeline('walk_stop', OnWalkStopLandFrame) },
+    OnWalkStop,
+  ),
   State('sleep', { events: sleepEvents, timeline: Timeline('sleep', closeSound) }, OnSleepEnter),
   State('sleeping', { events: sleepEvents }, onentersleeping),
   State('wake', { events: [Event('animover', idleonanimover)], timeline: Timeline('wake', openSound) }, OnWakeEnter),
@@ -630,7 +739,7 @@ const states: Definition[] = [
   ),
 ];
 
-export function CreateChesterGraph(inst: ChesterInstance, scheduler: GameTimeScheduler): ChesterGraph {
+export function CreateChesterGraph(inst: Companion, scheduler: GameTimeScheduler): ChesterGraph {
   const sg = new ChesterGraph(inst, states, [], scheduler);
   sg.listenForEvent('step', () => onstep(inst));
   sg.listenForEvent('locomote', () => OnLocomote(inst));

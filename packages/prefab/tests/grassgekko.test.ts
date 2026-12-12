@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { GRASSGEKKOHERD_ID, HerdInstance, herdPrefabs } from '../src/herds';
 import { PrefabDisplayGroup, SpriteState, prefabDisplay } from '@dontstarve-web/display';
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
@@ -65,10 +66,13 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
       getPlayers,
       isWalkable: () => true,
       spawnLoot,
+      spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     }),
   );
+  prefabs.register(herdPrefabs({ scheduler }));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.grassGekkos);
+  registry.registerPrefabs(PREFAB_DEFINITIONS.herds);
   const gekko = () => {
     const [inst] = prefabs.instances(ID);
     if (!(inst instanceof GrassGekkoInstance)) {
@@ -246,6 +250,8 @@ it('round-trips the real c_spawn and c_save path with the dropped tail, and refu
         transform: { position: [position.x, 0, position.z], rotationY: 0 },
         components: {
           health: { health: 100, maxhealth: CONFIG.health },
+          // herdmember made its herd 8.1 s in, which gathered it.
+          knownlocations: { locations: [{ name: 'herd', x: expect.any(Number), y: 0, z: expect.any(Number) }] },
           timer: {
             timers: {
               // Started on scare's frame 4, one frame before the 5 frames the test advanced, then 10 s.
@@ -449,7 +455,7 @@ function recordComparedCalls() {
         this: unknown,
         ...args: unknown[]
       ) {
-        if (!sunk) {
+        if (!sunk && !calledFromComponent()) {
           calls.push({
             call: `${target}.${method}`,
             source: brainDepth > 0 && callDepth === 0 ? 'brain' : 'stategraph',
@@ -469,6 +475,17 @@ function recordComparedCalls() {
     }
   }
   return calls;
+}
+
+/**
+ * recorder.lua records a component call only when a traced file (the prefab, stategraph or brain) makes it: a component
+ * calling a component, such as sleeper.lua's own onattacked waking it, is not an operation. The JS caller is the first
+ * stack frame past this harness and vitest's spy.
+ */
+function calledFromComponent(): boolean {
+  const frames = (new Error().stack ?? '').split('\n').slice(1);
+  const caller = frames.find(frame => !/grassgekko\.test\.ts|node_modules|tinyspy|@vitest/.test(frame));
+  return caller !== undefined && /packages\/componets\/src\//.test(caller);
 }
 
 /** Who made a recorded call, by the Lua file that made it. */
@@ -639,5 +656,48 @@ it.each(REPLAYS)('matches the original Lua grassgekko replay %s', async name => 
       target.remove();
     }
     context.dispose();
+  }
+});
+
+it('c_spawns an empty grassgekkoherd that gathers a gekko, and c_save keeps its members', async () => {
+  const position = new Vector3(3, 0, -6);
+  const s = setup(position);
+  const inventory = testInventoryStore([], SAVE_CATALOG.items);
+  try {
+    const spawn = (id: string) => s.registry.spawn(id);
+    expect((await executeDebugCommand(`c_spawn("${GRASSGEKKOHERD_ID}")`, inventory, spawn)).ok).toBe(true);
+    expect((await executeDebugCommand(`c_give("${GRASSGEKKOHERD_ID}")`, inventory)).ok).toBe(false);
+    expect((await executeDebugCommand(`c_spawn("${ID}")`, inventory, spawn)).ok).toBe(true);
+    // The herd's first update (6 to 8 s) gathers the gekko before its herdmember would make a herd at 8.1 s.
+    s.update(8);
+    s.update(1);
+    const herds = [...s.prefabs.instances(GRASSGEKKOHERD_ID)] as HerdInstance[];
+    expect(herds).toHaveLength(1);
+    expect([...herds[0].components.herd.members.keys()]).toEqual([s.gekko()]);
+
+    let exported = '';
+    const template = await readSave('initial-world.json');
+    const saved = await executeDebugCommand('c_save()', inventory, undefined, () => {
+      exported = serializeSave(
+        template,
+        {
+          entities: s.registry.exportRecords(),
+          inventory: inventory.exportSaved(),
+          playerTransform: { position: [position.x, 0, position.z], rotationY: 0 },
+          elapsedSeconds: s.scheduler.now,
+        },
+        SAVE_CATALOG,
+      );
+    });
+    expect(saved.ok).toBe(true);
+    expect(deserializeSave(exported, SAVE_CATALOG).world.entities[GRASSGEKKOHERD_ID]).toEqual([
+      {
+        id: herds[0].entityId,
+        transform: { position: [expect.any(Number), 0, expect.any(Number)], rotationY: 0 },
+        components: { herd: { members: [s.gekko().entityId] } },
+      },
+    ]);
+  } finally {
+    s.dispose();
   }
 });

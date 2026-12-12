@@ -138,6 +138,16 @@ const CREATURE_STORAGE_PANELS = {
     hudPosition: { x: 0, y: 200 },
     slotGrid: { x: -80, y: 80, columnSpacing: 80, rowSpacing: 80 },
   },
+  hutch: {
+    title: '哈奇',
+    type: 'chest',
+    slotCount: 9,
+    columns: 3,
+    singleItems: false,
+    panelArchive: 'ui_chest_3x3.zip',
+    hudPosition: { x: 0, y: 200 },
+    slotGrid: { x: -80, y: 80, columnSpacing: 80, rowSpacing: 80 },
+  },
   shadow_container: {
     title: '暗影储物空间',
     type: 'chest',

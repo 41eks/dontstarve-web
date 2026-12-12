@@ -1,9 +1,5 @@
-import {
-  chesterRegistration,
-  ShadowContainerInstance,
-  SHADOW_CONTAINER_ID,
-  type ChesterWorld,
-} from '@dontstarve-web/prefab/chester';
+import { hutchRegistration, type HutchWorld } from '@dontstarve-web/prefab/hutch';
+import { chesterRegistration, ShadowContainerInstance, SHADOW_CONTAINER_ID } from '@dontstarve-web/prefab/chester';
 import { LIGHTFLIER_FLOWER_ID, lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_flower';
 import { LightFlierHabitat } from '../../packages/prefab/src/lightflier';
 import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
@@ -251,6 +247,7 @@ export function registerBeefalos(
     spawnPoop(position) {
       inventory.entities.create({ itemId: 'poop', count: 1 }).setPosition(position.x, 0, position.z);
     },
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   prefabs.register(beefaloRegistration.create(beefaloWorld));
   registry.register(PREFAB_DEFINITIONS.beefalos, {
@@ -295,6 +292,7 @@ export function registerLightningGoats(
       );
       return undefined;
     },
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   prefabs.register(lightningGoatRegistration.create(goatWorld));
   registry.register(PREFAB_DEFINITIONS.lightningGoats, {
@@ -364,6 +362,7 @@ export function registerGrassGekkos(
     pathfinder,
     getPlayers: () => [playerInstance],
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     spawnLoot(id, position) {
       const item = SAVE_CATALOG.items[id];
       if (item) {
@@ -374,7 +373,7 @@ export function registerGrassGekkos(
   });
 }
 
-export function registerChesters(
+export function registerChestCompanions(
   target: ScenePrefabTarget,
   {
     worldState,
@@ -396,7 +395,7 @@ export function registerChesters(
     | 'onBuildingInteraction'
   >,
 ) {
-  const world: ChesterWorld = {
+  const world = {
     scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -416,14 +415,17 @@ export function registerChesters(
       inventory.configureItem(item);
       return item;
     },
+    mountFx: display => target.registry.mountPrefabDisplay(display),
+    onContainerInteraction: onBuildingInteraction,
+  } satisfies HutchWorld;
+  registerPrefabFamily(target, hutchRegistration, world);
+  registerPrefabFamily(target, chesterRegistration, {
+    ...world,
     getShadowContainer() {
       const existing = [...target.prefabs.instances(SHADOW_CONTAINER_ID)].find(
         inst => inst instanceof ShadowContainerInstance,
       );
       return existing ?? target.prefabs.spawnAs(ShadowContainerInstance, SHADOW_CONTAINER_ID, new THREE.Vector3());
     },
-    mountFx: display => target.registry.mountPrefabDisplay(display),
-    onContainerInteraction: onBuildingInteraction,
-  };
-  registerPrefabFamily(target, chesterRegistration, world);
+  });
 }

@@ -9,16 +9,20 @@ import {
 } from '../../signals/src';
 import type { Vector3Like } from 'three';
 import { ComponentTimer } from './timer';
+import type { EventListening } from './entityEvents';
 
 /** homeseeker.home as StandardSleepChecks reads it. */
 type SleeperHome = { isValid(): boolean; getPosition(): Vector3Like };
 
 /**
- * What components/sleeper.lua reads from its inst. Not ported (the beefalo has none of them yet):
- * teamattacker, freezable, light watching, and the sleepiness/diminishing-returns drugs.
+ * What components/sleeper.lua reads from its inst. The caves' branches of its default tests (TheWorld.state.iscavenight
+ * and iscaveday, and the light a LightWatcher or `watchlight` sleeper sees) are not ported: the project's world has no
+ * cave clock or light watcher, so every world sleeps by its day cycle.
  */
-export interface SleeperInst {
+export interface SleeperInst extends EventListening {
   isValid(): boolean;
+  /** inst.entity:IsVisible(): a hidden inst does not fall asleep. */
+  IsVisible?(): boolean;
   addTag(tag: string): void;
   removeTag(tag: string): void;
   PushEvent(name: string, data?: unknown): void;
@@ -30,8 +34,11 @@ export interface SleeperInst {
   readonly components: {
     homeseeker?: { home?: SleeperHome };
     health?: { IsDead?(): boolean; takingfiredamage?: boolean };
-    combat?: { target?: unknown };
+    combat?: { target?: unknown; SetTarget?(target: undefined): void };
     burnable?: { IsBurning?(): boolean };
+    freezable?: { IsFrozen(): boolean };
+    /** teamattacker.inteam: the component is not ported, so only an inst that has one is checked. */
+    teamattacker?: { inteam?: boolean };
     locomotor?: { Stop(): void };
     sleeper?: { readonly unitsPerMeter: number };
   };
@@ -39,22 +46,35 @@ export interface SleeperInst {
 
 export type SleeperTest = LuaFn<[inst: SleeperInst, cycle: WorldPhase], boolean>;
 
-/** sleeper.lua StandardSleepChecks, including home proximity; freezable/teamattacker are unported. */
+/** sleeper.lua StandardSleepChecks: away from home, no target, not burning, frozen, teaming up or busy. */
 export function StandardSleepChecks(inst: SleeperInst): boolean {
-  const { combat, burnable } = inst.components;
+  const { combat, burnable, freezable, teamattacker } = inst.components;
   const home = inst.components.homeseeker?.home;
   const unitsPerMeter = inst.components.sleeper?.unitsPerMeter ?? 1;
   return (
     !(home?.isValid() && inst.IsNear?.(home, 40 * unitsPerMeter)) &&
     !combat?.target &&
     !burnable?.IsBurning?.() &&
+    !freezable?.IsFrozen() &&
+    !teamattacker?.inteam &&
     !inst.sg?.hasStateTag('busy')
   );
 }
 
 export function StandardWakeChecks(inst: SleeperInst): boolean {
-  const { combat, burnable, health } = inst.components;
-  return !!combat?.target || !!burnable?.IsBurning?.() || !!health?.takingfiredamage;
+  const { combat, burnable, freezable, teamattacker, health } = inst.components;
+  return (
+    !!combat?.target ||
+    !!burnable?.IsBurning?.() ||
+    !!freezable?.IsFrozen() ||
+    !!teamattacker?.inteam ||
+    !!health?.takingfiredamage
+  );
+}
+
+/** sleeper.lua OnSave: the diminishing-returns resistance, to a tenth. */
+export interface SleeperSave {
+  extraresist: number;
 }
 
 export const DefaultSleepTest: SleeperTest = (inst, cycle) => StandardSleepChecks(inst) && cycle === 'night';
@@ -69,6 +89,15 @@ export class Sleeper {
   testperiod = 4;
   sleepiness = 0;
   readonly wearofftime = 10;
+  /** A hibernating sleeper stops testing for waking until something wakes it. */
+  hibernate = false;
+  /** Bosses: each fall asleep adds extra resistance, which decays by .1 every 30 seconds. */
+  diminishingreturns = false;
+  extraresist?: number;
+  /** GetTime() of the last fall asleep or wake. */
+  lasttransitiontime: number;
+  /** DoPeriodicTask(30, DecayExtraResist) while there is extra resistance. */
+  private readonly diminishing: ComponentTimer;
   private readonly state = createSignal(false);
   readonly isasleep = readonlySignal(this.state);
   private readonly test: ComponentTimer;
@@ -101,6 +130,19 @@ export class Sleeper {
     this.test = new ComponentTimer(scheduler, () => this.runTest());
     this.wearoff = new ComponentTimer(scheduler, () => this.WearOff());
     this.delayedSleep = new ComponentTimer(scheduler, () => this.GoToSleep(this.delayedSleepTime));
+    this.diminishing = new ComponentTimer(scheduler, () => this.SetExtraResist((this.extraresist ?? 0) - 0.1));
+    this.lasttransitiontime = scheduler.now;
+    const onattacked = () => this.WakeUp();
+    for (const event of ['onignite', 'firedamage', 'attacked']) {
+      this.cleanups.push(inst.ListenForEvent(event, onattacked));
+    }
+    this.cleanups.push(
+      inst.ListenForEvent('newcombattarget', (_inst, data) => {
+        if (data.target !== undefined) {
+          this.StartTesting();
+        }
+      }),
+    );
     createEffect(() => {
       // Always track cycle, even when testing is stopped or a custom test short-circuits.
       this.runTest(this.cycle.get());
@@ -125,11 +167,33 @@ export class Sleeper {
     this.StartTesting();
   }
 
+  SetDefaultTests(): void {
+    this.sleeptestfn = DefaultSleepTest;
+    this.waketestfn = DefaultWakeTest;
+  }
+
+  OnEntitySleep(): void {
+    this.StopTesting();
+  }
+
+  OnEntityWake(): void {
+    this.StartTesting();
+  }
+
   SetResistance(resist: number): void {
     this.resistance = resist;
   }
   IsAsleep(): boolean {
     return this.state.value;
+  }
+  IsHibernating(): boolean {
+    return this.hibernate;
+  }
+  GetTimeAwake(): number {
+    return this.IsAsleep() ? 0 : this.cycle.scheduler.now - this.lasttransitiontime;
+  }
+  GetTimeAsleep(): number {
+    return this.IsAsleep() ? this.cycle.scheduler.now - this.lasttransitiontime : 0;
   }
   /** Deep sleep means the sleeper was drugged, and shouldn't wake up to chase targets. */
   IsInDeepSleep(): boolean {
@@ -179,11 +243,33 @@ export class Sleeper {
     this.test.stop();
   }
 
+  /** Sleeper:SetExtraResist: clamped to the wear-off time, decaying while above zero. */
+  SetExtraResist(resist: number): void {
+    this.extraresist = Math.min(Math.max(resist, 0), this.wearofftime);
+    if (this.extraresist > 0) {
+      if (this.diminishing.snapshot.value.status !== 'scheduled' && !this.disposed) {
+        this.diminishing.start(30);
+      }
+    } else {
+      this.diminishing.stop();
+    }
+  }
+
+  /** Sleeper:GetSleepTimeMultiplier: extra resistance shortens a timed sleep, to a fifth at most. */
+  GetSleepTimeMultiplier(): number {
+    return this.extraresist !== undefined ? Math.max(0.2, 1 - this.extraresist * 0.1) : 1;
+  }
+
   private runTest(cycle: WorldPhase = this.cycle.value): void {
     if (this.disposed || !this.testing) {
       return;
     }
     if (this.IsAsleep()) {
+      // ShouldWakeUp: a hibernating sleeper stops testing.
+      if (this.hibernate) {
+        this.StopTesting();
+        return;
+      }
       if (this.waketestfn(this.inst, cycle)) {
         this.WakeUp();
       }
@@ -197,27 +283,34 @@ export class Sleeper {
 
   GoToSleep(sleeptime?: number): void {
     const { inst } = this;
-    if (this.disposed || !inst.isValid() || inst.components.health?.IsDead?.()) {
+    if (this.disposed || !inst.isValid() || !(inst.IsVisible?.() ?? true) || inst.components.health?.IsDead?.()) {
       return;
     }
     const wasasleep = this.IsAsleep();
+    this.lasttransitiontime = this.cycle.scheduler.now;
     this.state.set(true);
     this.wearoff.stop();
     inst.StopBrain?.('sleeper');
+    inst.components.combat?.SetTarget?.(undefined);
     if (!inst.sg?.hasStateTag('nosleep')) {
       inst.components.locomotor?.Stop();
     }
     if (!wasasleep) {
       inst.PushEvent('gotosleep');
+      if (this.diminishingreturns) {
+        this.SetExtraResist((this.extraresist ?? 0) + 1);
+      }
     }
-    this.StartTesting(sleeptime);
+    this.SetWakeTest(this.waketestfn, sleeptime !== undefined ? sleeptime * this.GetSleepTimeMultiplier() : sleeptime);
   }
 
   WakeUp(): void {
     const { inst } = this;
+    this.hibernate = false;
     if (!this.IsAsleep() || inst.components.health?.IsDead?.()) {
       return;
     }
+    this.lasttransitiontime = this.cycle.scheduler.now;
     this.state.set(false);
     this.sleepiness = 0;
     inst.RestartBrain?.('sleeper');
@@ -225,7 +318,19 @@ export class Sleeper {
     this.StartTesting();
   }
 
-  /** Sleeper:OnRemoveFromEntity: the "sleeper" tag goes with the tasks. */
+  OnSave(): SleeperSave | undefined {
+    return this.extraresist !== undefined && this.extraresist > 0
+      ? { extraresist: Math.floor(this.extraresist * 10) * 0.1 }
+      : undefined;
+  }
+
+  OnLoad(data: Partial<SleeperSave>): void {
+    if (data.extraresist !== undefined) {
+      this.SetExtraResist(data.extraresist);
+    }
+  }
+
+  /** Sleeper:OnRemoveFromEntity: the "sleeper" tag goes with the tasks and event callbacks. */
   OnRemoveFromEntity(): void {
     this.inst.removeTag('sleeper');
     this.dispose();
@@ -237,5 +342,6 @@ export class Sleeper {
     this.StopTesting();
     this.wearoff.stop();
     this.delayedSleep.stop();
+    this.diminishing.stop();
   }
 }

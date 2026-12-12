@@ -1,3 +1,5 @@
+import { hutchRegistration, HUTCH_SKINS } from '@dontstarve-web/prefab/hutch';
+import { HUTCH_CONFIG } from '../packages/prefab/src/generated/hutch.schema';
 import { chesterRegistration, CHESTER_ID, CHESTER_SKINS, SHADOW_CONTAINER_ID } from '@dontstarve-web/prefab/chester';
 import { CHESTER_CONFIG } from '../packages/prefab/src/generated/chester.schema';
 import { statueMarbleRegistration, STATUE_MARBLE_CONFIG } from '@dontstarve-web/prefab/statue_marble';
@@ -16,6 +18,7 @@ import { lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_
 import { molehillRegistration } from '@dontstarve-web/prefab/molehill';
 import { beefaloRegistration } from '@dontstarve-web/prefab/beefalo';
 import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat';
+import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { grassGekkoRegistration, GRASSGEKKO_ART } from '@dontstarve-web/prefab/grassgekko';
 import { GRASSGEKKO_CONFIG } from '../packages/prefab/src/generated/grassgekko.schema';
 import { worldFxRegistration } from '@dontstarve-web/prefab/world_fx';
@@ -280,6 +283,7 @@ export interface ArchiveSaveRecord {
   readonly skinname?: string;
   readonly components?: {
     readonly stack?: { readonly skinId?: string; readonly variant?: string };
+    readonly amorphous?: { readonly form: string };
     readonly ChesterState?: import('@dontstarve-web/prefab/chester').ChesterState;
     readonly rock_type?: import('@dontstarve-web/prefab/rocks').MoonglassRockType;
   };
@@ -1813,6 +1817,26 @@ const WORLD_PREFAB_DEFINITIONS = {
         : [],
     prefab => (prefab === CHESTER_ID ? CHESTER_SKINS : []),
   ),
+  hutches: describePrefabs(
+    hutchRegistration.families.hutches,
+    componentParser({
+      keys: ['amorphous', 'container', 'health', 'knownlocations'],
+      containerSlots: 9,
+      componentHealth: true,
+    }),
+    (_prefab, records) =>
+      records.flatMap(record => {
+        const form = record.components?.amorphous?.form;
+        const build =
+          form === 'FUGU' || form === 'MUSIC' ? HUTCH_CONFIG.forms[form].build : HUTCH_CONFIG.forms.NORMAL.build;
+        const skin = record.skinname && HUTCH_CONFIG.skins[record.skinname as keyof typeof HUTCH_CONFIG.skins];
+        return [
+          { animation: HUTCH_CONFIG.archive, build },
+          ...(skin ? [{ animation: HUTCH_CONFIG.archive, build: skin }] : []),
+        ];
+      }),
+    () => HUTCH_SKINS,
+  ),
   beefalos: describePrefabs(
     beefaloRegistration.families.beefalos,
     componentParser({
@@ -1830,6 +1854,7 @@ const WORLD_PREFAB_DEFINITIONS = {
     lightningGoatRegistration.families.lightningGoats,
     componentParser({ keys: ['health', 'knownlocations', 'lightninggoat'], componentHealth: true }),
   ),
+  herds: describePrefabs(herdRegistration.families.herds, componentParser({ keys: ['herd'] })),
   grassGekkos: describePrefabs(
     grassGekkoRegistration.families.grassGekkos,
     componentParser({

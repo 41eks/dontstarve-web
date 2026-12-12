@@ -22,6 +22,8 @@ import { Health } from '../../componets/src/health';
 import type { LocoMotorPathfinder } from '../../componets/src/locomotor';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { KnownLocations } from '../../componets/src/knownlocations';
+import { HerdMember } from '../../componets/src/herdmember';
+import { herdSpawn } from './herds';
 import { PeriodicSpawner } from '../../componets/src/periodicspawner';
 import { BeefaloBrain } from '../../brains/src/beefalobrain';
 import type { FaceEntityInst } from '../../behaviours/src/faceentity';
@@ -83,6 +85,8 @@ export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldCo
   spawnPoop(position: THREE.Vector3): void;
   /** math.random. */
   random?: () => number;
+  /** SpawnPrefab, for herdmember's herd. */
+  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 }
 
 /** The record saves from before the components saved themselves kept under `components.beefalo`; it loads once and is not written. */
@@ -99,6 +103,7 @@ export type BeefaloState = BeefaloStateName;
 type BeefaloComponents = PrefabComponents & {
   locomotor: LocoMotor;
   knownlocations: KnownLocations;
+  herdmember: HerdMember;
   periodicspawner: PeriodicSpawner;
   beard: Beard;
   sleeper: Sleeper;
@@ -181,7 +186,7 @@ const GetStatus: GetStatusFn = inst =>
 const CanSpawnPoop: CanSpawnPoopFn = inst => !inst.components.health.IsDead();
 
 /** The pristine tags of components that are not ported: their actions would find no component behind them. */
-const UNPORTED_TAGS: readonly string[] = ['trader', 'herdmember', 'saddleable', 'domesticatable', 'saltlicker'];
+const UNPORTED_TAGS: readonly string[] = ['trader', 'saddleable', 'domesticatable', 'saltlicker'];
 
 /** OnShaved: ApplyBuildOverrides, which the hairy memo below performs for the shaved build. */
 function OnShaved(): void {}
@@ -294,6 +299,8 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   addComponent(inst, 'inspectable', Inspectable).getstatus = (_inst, viewer) => GetStatus(inst, viewer);
 
   addComponent(inst, 'knownlocations', KnownLocations);
+  //Herdmember component is ONLY used when feral; domestication is not ported.
+  addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).Enable(true);
 
   const periodicspawner = addComponent(
     inst,
