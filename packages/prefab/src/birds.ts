@@ -163,8 +163,6 @@ export class BirdInstance extends ItemEntity implements BirdBrainInst, BirdState
   flyawaydistance = CONFIG.flyawaydistance;
   erosion?: ErodeAway;
   erosionAmount = 0;
-  /** Physics:SetMotorVel in source units: forward, up and right in the bird's frame. */
-  readonly motor = new Vector3();
   randomSource: () => number = Math.random;
   readonly cleanups: (() => void)[] = [];
 
@@ -183,21 +181,13 @@ export class BirdInstance extends ItemEntity implements BirdBrainInst, BirdState
   GetHeight(): number {
     return this.getPosition().y / WORLD_SCALE;
   }
-  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which SGbird calls on inst.
+  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which SGbird calls on inst in source units.
   setMotorVel(x: number, y: number, z: number): void {
-    this.motor.set(x, y, z);
+    this.physics.SetMotorVel(x * WORLD_SCALE, y * WORLD_SCALE, z * WORLD_SCALE);
   }
-  // conventions-allow instance-method: the engine's Physics:Stop, which SGbird and locomotor call on inst.
+  // conventions-allow instance-method: the engine's Physics:Stop, which SGbird calls on inst.
   stopMotor(): void {
-    this.motor.set(0, 0, 0);
-  }
-  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which locomotor calls on inst.
-  setMotorSpeed(speed: number): void {
-    this.motor.set(speed / WORLD_SCALE, 0, 0);
-  }
-  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
-  getMotorSpeed(): number {
-    return this.motor.x * WORLD_SCALE;
+    this.physics.Stop();
   }
   // conventions-allow instance-method: the engine's Physics:Teleport(x, 0, z), which SGbird calls on landing.
   land(): void {
@@ -399,15 +389,16 @@ export function UpdateBird(inst: BirdInstance, dt: number): void {
     inst.brain?.tick(inst.getTime());
   }
   inst.erosion?.update();
-  if (inst.motor.lengthSq() === 0 || inst.isRemoved) {
+  // Physics:SetMotorVel without a body: the bird moves itself, forward, up and right of its heading.
+  const [forward, up, side] = inst.physics.GetMotorVel();
+  if ((forward === 0 && up === 0 && side === 0) || inst.isRemoved) {
     return;
   }
   const angle = (inst.rotation * Math.PI) / 180;
-  const { x: forward, y: up, z: side } = inst.motor;
   right.set(Math.sin(angle), 0, Math.cos(angle));
   const step = new Vector3(Math.cos(angle) * forward, up, -Math.sin(angle) * forward)
     .addScaledVector(right, side)
-    .multiplyScalar(dt * WORLD_SCALE);
+    .multiplyScalar(dt);
   const next = inst.getPosition().clone().add(step);
   next.y = Math.max(0, next.y);
   if (next.y > 0 || (inst.birdWorld?.isWalkable(next) ?? true)) {

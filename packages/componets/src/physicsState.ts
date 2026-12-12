@@ -58,8 +58,11 @@ export class PhysicsState {
   private readonly state = new LazySignal<PhysicsJson | undefined>(undefined);
   private readonly teleports = new LazySignal(0);
   private collisionCallback?: (other: unknown) => void;
-  /** Physics:SetMotorVel's forward speed: per-step engine state, read by the binding, so not a signal. */
-  private motorSpeed = 0;
+  /**
+   * Physics:SetMotorVel's (forward, up, right) velocity in world units, in the entity's own frame. Per-step engine state
+   * read by the binding and by hosts that move themselves, so not a signal.
+   */
+  private readonly motor: [x: number, y: number, z: number] = [0, 0, 0];
   private stopPending = false;
   get json(): ReadonlySignal<PhysicsJson | undefined> {
     return this.state;
@@ -144,24 +147,31 @@ export class PhysicsState {
     this.teleports.set(this.teleports.value + 1);
   }
   /**
-   * Physics:SetMotorVel(speed, 0, 0): the binding drives the body forward along the entity's heading before every
-   * step until the motor changes, as the engine's motor does. 0 releases the motor, as Stop does.
+   * Physics:SetMotorVel(x, y, z): forward, up and right in the entity's frame, until the motor changes. The binding
+   * drives a body forward along the entity's heading before every step; a host without one moves itself by it.
+   * A zero motor releases the body, as Stop does.
    */
-  SetMotorVel(speed: number): void {
-    if (speed === 0) {
+  SetMotorVel(x: number, y = 0, z = 0): void {
+    if (x === 0 && y === 0 && z === 0) {
       this.Stop();
-    } else {
-      this.motorSpeed = speed;
+      return;
     }
+    this.motor[0] = x;
+    this.motor[1] = y;
+    this.motor[2] = z;
   }
-  /** Physics:Stop: no motor, and the body's horizontal velocity is cleared before the next step. */
+  /** Physics:Stop: no motor, and a body's horizontal velocity is cleared before the next step. */
   Stop(): void {
-    this.motorSpeed = 0;
+    this.motor.fill(0);
     this.stopPending = true;
   }
-  /** Physics:GetMotorSpeed. */
+  /** Physics:GetMotorVel. */
+  GetMotorVel(): readonly [x: number, y: number, z: number] {
+    return this.motor;
+  }
+  /** Physics:GetMotorSpeed: the forward motor speed, negative while it backs away. */
   GetMotorSpeed(): number {
-    return this.motorSpeed;
+    return this.motor[0];
   }
   /** The binding's read of a pending Stop, which it consumes. */
   takeStop(): boolean {

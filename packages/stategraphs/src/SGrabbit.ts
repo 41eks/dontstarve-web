@@ -61,7 +61,6 @@ export interface RabbitStateInst {
   readonly physics: PhysicsState;
   readonly animstate: AnimState;
   readonly AnimState: InstanceAnimState;
-  setMotorSpeed(speed: number): void;
   PerformBufferedAction(): boolean | undefined;
   ClearBufferedAction(): void;
   DropDeathLoot(inst: this): void;
@@ -160,7 +159,7 @@ const states: State[] = [
     tags: ['idle', 'canrotate'],
     onenter: (sg, playanim) => {
       const inst = sg.context;
-      inst.setMotorSpeed(0);
+      inst.physics.Stop();
       if (playanim) {
         play(inst, playanim);
         push(inst, 'idle', true);
@@ -174,7 +173,7 @@ const states: State[] = [
   {
     name: 'action',
     onenter: sg => {
-      sg.context.setMotorSpeed(0);
+      sg.context.physics.Stop();
       play(sg.context, 'idle');
       sg.context.PerformBufferedAction();
     },
@@ -184,7 +183,7 @@ const states: State[] = [
     name: 'eat',
     onenter: sg => {
       const inst = sg.context;
-      inst.setMotorSpeed(0);
+      inst.physics.Stop();
       play(inst, 'rabbit_eat_pre', false);
       push(inst, 'rabbit_eat_loop', true);
       sg.setTimeout(2 + inst.random() * 4);
@@ -199,7 +198,7 @@ const states: State[] = [
     tags: ['moving', 'canrotate', 'hopping'],
     timeline: [
       TimeEvent(5 * FRAMES, sg => {
-        sg.context.setMotorSpeed(0);
+        sg.context.physics.Stop();
         sg.context.SoundEmitter.PlaySound('dontstarve/rabbit/hop');
       }),
     ],
@@ -255,7 +254,7 @@ const states: State[] = [
       const inst = sg.context;
       inst.SoundEmitter.PlaySound(inst.sounds.scream);
       play(inst, 'death');
-      inst.setMotorSpeed(0);
+      inst.physics.Stop();
       RemovePhysicsColliders(inst);
       inst.DropDeathLoot(inst);
     },
@@ -266,7 +265,7 @@ const states: State[] = [
     tags: ['busy', 'stunned'],
     onenter: sg => {
       const inst = sg.context;
-      inst.setMotorSpeed(0);
+      inst.physics.Stop();
       play(inst, 'stunned_loop', true);
       sg.setTimeout(withVariance(inst, 6, 2));
       inst.components.inventoryitem.canbepickedup = true;
@@ -281,7 +280,7 @@ const states: State[] = [
     tags: ['busy', 'trapped', 'noelectrocute'],
     onenter: sg => {
       const inst = sg.context;
-      inst.setMotorSpeed(0);
+      inst.physics.Stop();
       inst.ClearBufferedAction();
       play(inst, 'stunned_loop', true);
       sg.setTimeout(1);
@@ -295,7 +294,7 @@ const states: State[] = [
       const inst = sg.context;
       inst.SoundEmitter.PlaySound(inst.sounds.hurt);
       play(inst, 'hit');
-      inst.setMotorSpeed(0);
+      inst.physics.Stop();
     },
     events: [Event('animover', sg => sg.goToState('idle'))],
   },

@@ -6,6 +6,7 @@ import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import type { PlayerAction } from '../../stategraphs/src/actionfns';
 import { createEmptyEntity } from '../src/prefabInstance';
 import { LocoMotor } from '../../componets/src/locomotor';
+import { PhysicsState } from '../../componets/src/physicsState';
 import { Pathfinder, STATUS_CALCULATING } from '../src/pathfinder';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { GroundCreep, GroundCreepEntity } from '../../componets/src/groundcreep';
@@ -156,8 +157,8 @@ it('moves a creature around a wall through the same search, and holds it at the 
   const pathfinder = new Pathfinder(land);
   wallLine(pathfinder);
   const position = { x: 0, y: 0, z: 0 };
-  let heading = 0,
-    speed = 0;
+  let heading = 0;
+  const physics = new PhysicsState();
   const inst = {
     isValid: () => true,
     getPosition: () => position,
@@ -170,10 +171,7 @@ it('moves a creature around a wall through the same search, and holds it at the 
     setRotation: (degrees: number) => {
       heading = degrees;
     },
-    setMotorSpeed: (value: number) => {
-      speed = value;
-    },
-    getMotorSpeed: () => speed,
+    physics,
     GetAngleToPoint: (x: number, _y: number, z: number) => (Math.atan2(position.z - z, x - position.x) * 180) / Math.PI,
   };
   const motor = new LocoMotor(inst, { arriveDistance: 0.45, pathfinder });
@@ -186,9 +184,9 @@ it('moves a creature around a wall through the same search, and holds it at the 
     motor.update(1 / 60);
     // WalkForward's motor: forward is (cos, -sin), as the stategraph would run it.
     const radians = (heading * Math.PI) / 180;
-    speed = 8;
-    position.x += (Math.cos(radians) * speed) / 60;
-    position.z -= (Math.sin(radians) * speed) / 60;
+    physics.SetMotorVel(8);
+    position.x += (Math.cos(radians) * physics.GetMotorSpeed()) / 60;
+    position.z -= (Math.sin(radians) * physics.GetMotorSpeed()) / 60;
     widest = Math.max(widest, Math.abs(position.z));
   }
   expect(motor.HasDestination()).toBe(false);
@@ -203,13 +201,20 @@ it('moves a creature around a wall through the same search, and holds it at the 
   shore.GoToPoint({ x: 60, y: 0, z: 0 });
   pathfinder.update(Infinity);
   shore.update(1 / 60);
-  expect(speed).toBe(0);
+  expect(physics.GetMotorSpeed()).toBe(0);
   expect(shore.HasDestination()).toBe(true);
 });
 
 it('keeps a running motor at walk speed, slows it within half a unit, and leaves a stopped one stopped', () => {
   const position = { x: 0, y: 0, z: 0 };
+  // Physics:SetMotorVel and Physics:Stop, recorded in order.
   const speeds: number[] = [];
+  const physics = {
+    SetMotorVel: (x: number) => speeds.push(x),
+    Stop: () => speeds.push(0),
+    GetMotorSpeed: () => speeds.at(-1) ?? 0,
+    GetMotorVel: () => [speeds.at(-1) ?? 0, 0, 0] as const,
+  };
   const inst = {
     isValid: () => true,
     getPosition: () => position,
@@ -221,8 +226,7 @@ it('keeps a running motor at walk speed, slows it within half a unit, and leaves
     addTag() {},
     removeTag() {},
     setRotation() {},
-    setMotorSpeed: (value: number) => speeds.push(value),
-    getMotorSpeed: () => speeds.at(-1) ?? 0,
+    physics,
     GetAngleToPoint: () => 0,
   };
   const motor = new LocoMotor(inst, { arriveDistance: 0.15 * WORLD_SCALE });
@@ -234,7 +238,7 @@ it('keeps a running motor at walk speed, slows it within half a unit, and leaves
   motor.update(1 / 30);
   expect(speeds).toEqual([5, 5, 5]);
   // ...until TimeEvent(5 * FRAMES)'s Physics:Stop, which holds while it still walks to the point.
-  inst.setMotorSpeed(0);
+  physics.Stop();
   for (let i = 0; i < 30; i++) {
     motor.update(1 / 30);
   }

@@ -251,8 +251,6 @@ export class ButterflyEntity extends ItemEntity implements BrainInst, LocoMotorI
   get removed(): boolean {
     return this.inInventory || this.isRemoved;
   }
-  /** Physics:SetMotorVel's speed along the heading. */
-  motorSpeed = 0;
   /** GetTime() of the creature's own frames. */
   time = 0;
   animation!: ButterflyAnimation;
@@ -276,14 +274,6 @@ export class ButterflyEntity extends ItemEntity implements BrainInst, LocoMotorI
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
     return this.randomSource();
-  }
-  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which locomotor calls on inst.
-  setMotorSpeed(speed: number): void {
-    this.motorSpeed = speed;
-  }
-  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
-  getMotorSpeed(): number {
-    return this.motorSpeed;
   }
 
   get state(): ButterflyState {
@@ -324,7 +314,7 @@ export function MakeButterflyCreature(
   inst.ListenForEvent('ondropped', OnDropped);
   inst.ListenForEvent('onputininventory', OnPutInInventory);
   inst.onRemove(() => {
-    inst.motorSpeed = 0;
+    inst.physics.Stop();
   });
   // OnDropped explicitly enters idle rather than the graph's initial takeoff.
   OnDropped(inst);
@@ -357,9 +347,7 @@ function stateContext(inst: ButterflyEntity): ButterflyStateInst {
       }
       return length;
     },
-    stopPhysics: () => {
-      inst.motorSpeed = 0;
-    },
+    stopPhysics: () => inst.physics.Stop(),
     // Flying creatures have no physics body in this world.
     removePhysicsColliders: () => {},
     landFlyingCreature: () => {
@@ -423,14 +411,16 @@ export function UpdateButterfly(inst: ButterflyEntity, dt: number): void {
   stepMotor(inst, step);
 }
 
+/** Physics:SetMotorVel without a body: the butterfly moves itself along its heading. */
 function stepMotor(inst: ButterflyEntity, dt: number): void {
-  if (inst.motorSpeed <= 0) {
+  const speed = inst.physics.GetMotorSpeed();
+  if (speed <= 0) {
     return;
   }
   const radians = inst.rotation / RADIANS;
   const position = inst.scratch.copy(inst.transform.position);
-  position.x += Math.cos(radians) * inst.motorSpeed * dt;
-  position.z -= Math.sin(radians) * inst.motorSpeed * dt;
+  position.x += Math.cos(radians) * speed * dt;
+  position.z -= Math.sin(radians) * speed * dt;
   inst.butterflyWorld.constrainPosition?.(position);
   inst.transform.setPosition(position.x, position.y, position.z);
 }

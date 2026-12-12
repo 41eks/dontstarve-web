@@ -3,7 +3,6 @@ import { Pickable } from './components/pickable';
 import { addComponent } from './components';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import * as THREE from 'three';
-import type * as CANNON from 'cannon-es';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import {
@@ -188,11 +187,6 @@ export class TumbleweedInstance extends PrefabInstance {
     });
   }
 
-  /** MakeCharacterPhysics's body, which the wind drives and the entity follows; the manager binds it at the spawn position. */
-  private get body(): CANNON.Body {
-    return this.physicsBody!;
-  }
-
   /** The spawn point inside the world's edge; the body moves with it. */
   placeOnSpawn(): void {
     const placed = this.position.clone();
@@ -208,20 +202,6 @@ export class TumbleweedInstance extends PrefabInstance {
   override setRotation(degrees: number): void {
     super.setRotation(degrees);
     this.sprite.setFacingRotation(degrees, 4);
-  }
-
-  /** Physics:SetMotorVel's speed, which Physics:GetMotorSpeed returns. */
-  private motorSpeed = 0;
-  /** Physics:SetMotorVel: the wind drives the body forward along the heading. */
-  setMotorSpeed(speed: number): void {
-    this.motorSpeed = speed;
-    const radians = this.rotation * DEGREES;
-    this.body.velocity.x = Math.cos(radians) * speed;
-    this.body.velocity.z = -Math.sin(radians) * speed;
-  }
-  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
-  getMotorSpeed(): number {
-    return this.motorSpeed;
   }
 
   private DoDirectionChange(change: WorldWindChange): void {
@@ -258,13 +238,9 @@ export class TumbleweedInstance extends PrefabInstance {
     this.components.blowinwind.Start();
   }
 
-  /** Physics:Stop: the body halts where it is. */
+  /** Physics:Stop: the body halts where it is before the next step. */
   stopBody(): void {
     this.locomotor.StopMoving();
-    const body = this.physicsBody;
-    if (body) {
-      body.velocity.set(0, body.velocity.y, 0);
-    }
   }
 
   /** OnLongAction: stop, settle, and roll again after two to six seconds. */

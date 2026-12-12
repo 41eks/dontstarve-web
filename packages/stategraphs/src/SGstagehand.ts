@@ -42,7 +42,6 @@ export interface StagehandStateInst {
   };
   CanStandUp(inst: this): boolean;
   ChangePhysics(inst: this, standing: boolean): void;
-  setMotorSpeed(speed: number): void;
   collapseAt(position: ReadonlyVector3): void;
   remove(): void;
 }
@@ -91,7 +90,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
 
   function OnHide(): void {
     inst.components.locomotor.StopMoving();
-    inst.setMotorSpeed(0);
+    inst.physics.Stop();
     mem.is_hiding = true;
     inst.ChangePhysics(inst, false);
   }
@@ -117,7 +116,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
       name: 'death',
       tags: ['busy'],
       onenter: () => {
-        inst.setMotorSpeed(0);
+        inst.physics.Stop();
         // standardcomponents.lua RemovePhysicsColliders preserves the ground mask of a moving body.
         if (inst.physics.GetMass() > 0) {
           inst.physics.SetCollisionMask(COLLISION.GROUND);
@@ -141,7 +140,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
         } else if (mem.is_hiding) {
           sg.goToState('standup');
         } else {
-          inst.setMotorSpeed(0);
+          inst.physics.Stop();
           play(inst, clips.awake_idle.name);
         }
       },
@@ -155,7 +154,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
           sg.goToState('hide');
           return;
         }
-        inst.setMotorSpeed(0);
+        inst.physics.Stop();
         const threshold = inst.phase === 'dusk' ? 0.02 : inst.phase === 'night' ? 0.2 : 0;
         const chance = threshold > 0 ? Math.random() : 1;
         play(
@@ -183,7 +182,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
       name: 'standup',
       tags: ['busy'],
       onenter: () => {
-        inst.setMotorSpeed(0);
+        inst.physics.Stop();
         play(inst, clips.awake_pre.name);
       },
       timeline: [...sounds('hit', 2), ...sounds('awake_pre', 11), ...sounds('footstep', 12, 22)],
@@ -199,7 +198,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
       name: 'hit',
       tags: ['busy'],
       onenter: sg => {
-        inst.setMotorSpeed(0);
+        inst.physics.Stop();
         play(inst, mem.is_hiding ? clips.hit.name : clips.awake_hit.name);
         sound(sg, 'hit');
       },
@@ -220,7 +219,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
           sg.goToState('hide');
           return;
         }
-        inst.setMotorSpeed(0);
+        inst.physics.Stop();
         play(inst, clips.extinguish.name);
       },
       timeline: [TimeEvent(20 * FRAMES, () => inst.components.burnable.Extinguish()), ...sounds('hit', 28)],
@@ -232,7 +231,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
       onenter: sg => {
         inst.components.workable.SetWorkable(false);
         if (mem.is_hiding) {
-          inst.setMotorSpeed(0);
+          inst.physics.Stop();
           play(inst, clips.extinguish.name);
         } else {
           OnHide();

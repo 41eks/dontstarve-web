@@ -100,15 +100,6 @@ export class StagehandInstance extends PrefabInstance implements StagehandStateI
     super.setRotation(degrees);
     this.sprite.setFacingRotation(degrees, CONFIG.facings);
   }
-
-  // conventions-allow instance-method: Physics:SetMotorVel and Physics:Stop, called by locomotor and the stategraph.
-  setMotorSpeed(speed: number): void {
-    this.physics.SetMotorVel(speed);
-  }
-  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
-  getMotorSpeed(): number {
-    return this.physics.GetMotorSpeed();
-  }
 }
 
 const onworked: OnWorkedCallback = inst => {

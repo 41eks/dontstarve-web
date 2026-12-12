@@ -276,8 +276,6 @@ export class LightFlier extends ItemEntity implements LightFlierBrainInst, LocoM
   _stopwatchingday?: () => void;
   /** OnEntitySleep's enterlimbo / exitlimbo listeners, as OnEntityWake removes them. */
   _limbolisteners?: (() => void)[];
-  /** Physics:SetMotorVel's speed along the heading. */
-  speed = 0;
   readonly cleanups: (() => void)[] = [];
 
   get home(): LightFlierFlowerInstance | undefined {
@@ -301,21 +299,6 @@ export class LightFlier extends ItemEntity implements LightFlierBrainInst, LocoM
   random(): number {
     return Math.random();
   }
-  /** Transform:SetRotation; the motor velocity follows the heading. */
-  // conventions-allow instance-method: the engine's Transform:SetRotation, which locomotor calls on inst.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    syncMotor(this);
-  }
-  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which locomotor calls on inst.
-  setMotorSpeed(speed: number): void {
-    this.speed = speed;
-    syncMotor(this);
-  }
-  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
-  getMotorSpeed(): number {
-    return this.speed;
-  }
   /** homeseeker:SetHome, with the home's position remembered as the wander centre. */
   // conventions-allow instance-method: childspawner:TakeOwnership calls it on the child.
   setHome(home?: LightFlierFlowerInstance): void {
@@ -332,16 +315,6 @@ function inWorld(inst: LightFlier): boolean {
 }
 function isDead(inst: LightFlier): boolean {
   return inst.components.health.IsDead();
-}
-
-function syncMotor(inst: LightFlier): void {
-  const body = inst.physicsBody;
-  if (!body) {
-    return;
-  }
-  const angle = (inst.rotation * Math.PI) / 180;
-  body.velocity.x = Math.cos(angle) * inst.speed;
-  body.velocity.z = -Math.sin(angle) * inst.speed;
 }
 
 /** lightflier.lua fn()'s creature: the sound emitter, ghost physics and the components that survive its world. */
@@ -451,7 +424,7 @@ function stateContext(inst: LightFlier): LightFlierStateInst {
     },
     playAnimation: (name, loop) => inst.animstate.PlayAnimation(name, loop),
     pushAnimation: (name, loop) => inst.animstate.PushAnimation(name, loop),
-    stopPhysics: () => inst.setMotorSpeed(0),
+    stopPhysics: () => inst.physics.Stop(),
     performBufferedAction: () => inst.PerformBufferedAction() === true,
     clearBufferedAction: () => inst.ClearBufferedAction(),
     validHomeAction: () => {
@@ -748,13 +721,11 @@ export function UpdateLightFlier(inst: LightFlier, dt: number): void {
   }
   inst.stategraph.update(dt);
   inst.erosion?.update();
-  if (!inst.stategraph.hasStateTag('busy') && inst.speed > 0) {
+  // Physics:SetMotorVel: the binding drives a body along the heading; without one the flier moves itself.
+  const speed = inst.physics.GetMotorSpeed();
+  if (!body && !inst.stategraph.hasStateTag('busy') && speed > 0) {
     const angle = (inst.rotation * Math.PI) / 180;
-    if (body) {
-      syncMotor(inst);
-    } else {
-      inst.transform.offsetPosition(Math.cos(angle) * inst.speed * step, 0, -Math.sin(angle) * inst.speed * step);
-    }
+    inst.transform.offsetPosition(Math.cos(angle) * speed * step, 0, -Math.sin(angle) * speed * step);
   }
 }
 

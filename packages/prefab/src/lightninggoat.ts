@@ -151,16 +151,6 @@ export class LightningGoatInstance extends PrefabInstance implements FaceEntityI
     super.setRotation(degrees);
     this.sprite.setFacingRotation(degrees, 4);
   }
-
-  /** Physics:SetMotorVel along the heading. */
-  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which locomotor calls on inst.
-  setMotorSpeed(speed: number): void {
-    this.physics.SetMotorVel(speed);
-  }
-  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
-  getMotorSpeed(): number {
-    return this.physics.GetMotorSpeed();
-  }
 }
 
 /** The day boundary task WatchWorldState("cycles", ReduceCharges) stands for, re-armed each day while charged. */

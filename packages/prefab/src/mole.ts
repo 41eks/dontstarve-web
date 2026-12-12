@@ -98,8 +98,6 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
   moleScheduler?: GameTimeScheduler;
   saved?: MoleSave;
   dropPending = false;
-  /** Physics:SetMotorVel's speed along the heading. */
-  speed = 0;
   readonly cleanups: (() => void)[] = [];
   stopfleetask?: EntityTask;
   homechecktask?: EntityTask;
@@ -123,21 +121,6 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
     return this.randomSource();
-  }
-  /** Transform:SetRotation; the motor velocity follows the heading. */
-  // conventions-allow instance-method: the engine's Transform:SetRotation, which locomotor calls on inst.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    syncMotor(this);
-  }
-  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which locomotor calls on inst.
-  setMotorSpeed(speed: number): void {
-    this.speed = speed;
-    syncMotor(this);
-  }
-  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
-  getMotorSpeed(): number {
-    return this.speed;
   }
   /** homeseeker:SetHome, with the hill's position remembered. */
   // conventions-allow instance-method: spawner:TakeOwnership calls it on the child.
@@ -202,16 +185,6 @@ function inWorld(inst: Mole): boolean {
 }
 function isDead(inst: Mole): boolean {
   return inst.components.health.IsDead();
-}
-
-function syncMotor(inst: Mole): void {
-  const body = inst.physicsBody;
-  if (!body) {
-    return;
-  }
-  const angle = (inst.rotation * Math.PI) / 180;
-  body.velocity.x = Math.cos(angle) * inst.speed;
-  body.velocity.z = -Math.sin(angle) * inst.speed;
 }
 
 /** mole.lua fn()'s creature: the sound emitter, physics, health, combat, knownlocations and homeseeker. */
@@ -295,7 +268,7 @@ function stateContext(inst: Mole): MoleStateInst {
     random: () => inst.random(),
     setUnder: () => SetUnderPhysics(inst),
     setAbove: () => SetAbovePhysics(inst),
-    stopPhysics: () => inst.setMotorSpeed(0),
+    stopPhysics: () => inst.physics.Stop(),
     playAnimation: (name, loop) => inst.animstate.PlayAnimation(name, loop),
     pushAnimation: (name, loop) => inst.animstate.PushAnimation(name, loop),
     performBufferedAction: () => inst.PerformBufferedAction() === true,
@@ -543,16 +516,16 @@ export function UpdateMole(inst: Mole, dt: number): void {
     inst.locomotor.update(dt);
   }
   inst.stategraph.update(dt);
-  if (inst.speed > 0) {
+  // Physics:SetMotorVel: the binding drives a body along the heading; without one the mole moves itself.
+  const speed = inst.physics.GetMotorSpeed();
+  if (speed > 0) {
     const angle = (inst.rotation * Math.PI) / 180;
     const p = inst
       .getPosition()
       .clone()
-      .add(new Vector3(Math.cos(angle) * inst.speed * dt, 0, -Math.sin(angle) * inst.speed * dt));
+      .add(new Vector3(Math.cos(angle) * speed * dt, 0, -Math.sin(angle) * speed * dt));
     if (inst.moleWorld?.isWalkable(p)) {
-      if (body) {
-        syncMotor(inst);
-      } else {
+      if (!body) {
         inst.setPosition(p.x, p.y, p.z);
       }
     } else {

@@ -18,6 +18,14 @@ export interface LocoMotorTarget extends BufferedActionObject {
 const isLocoMotorTarget = (target: BufferedActionObject | undefined): target is LocoMotorTarget =>
   target !== undefined && 'isValid' in target && 'getPosition' in target && 'getPhysicsRadius' in target;
 
+/** The part of inst.Physics locomotor.lua uses, in world units. */
+export interface LocoMotorPhysics {
+  SetMotorVel(x: number, y?: number, z?: number): void;
+  GetMotorVel(): readonly [x: number, y: number, z: number];
+  GetMotorSpeed(): number;
+  Stop(): void;
+}
+
 /** What components/locomotor.lua reads from and writes to its entity, its stategraph and its physics. */
 export interface LocoMotorInst {
   isValid(): boolean;
@@ -26,10 +34,8 @@ export interface LocoMotorInst {
   /** Transform:GetRotation in degrees; forward is (cos, -sin). */
   setRotation(degrees: number): void;
   GetAngleToPoint(x: number, y: number, z: number): number;
-  /** Physics:SetMotorVel / Physics:Stop: the entity moves forward at this speed. */
-  setMotorSpeed(speed: number): void;
-  /** Physics:GetMotorSpeed: the forward motor speed, negative while it backs away. */
-  getMotorSpeed(): number;
+  /** inst.Physics: the motor the locomotor and stategraph drive (`PhysicsState`). */
+  readonly physics: LocoMotorPhysics;
   readonly sg?: { hasStateTag(tag: string): boolean };
   readonly bufferedaction?: BufferedAction;
   readonly components: { health?: { IsDead?(): boolean }; drownable?: { CheckDrownable(): boolean } };
@@ -262,14 +268,14 @@ export class LocoMotor {
     if (direct) {
       this.wantstomoveforward = true;
     }
-    this.inst.setMotorSpeed(this.GetWalkSpeed());
+    this.SetMotorSpeed(this.GetWalkSpeed());
     this.updating = true;
   }
 
   /** LocoMotor:StopMoving only stops the motor; the brain's destination and movement intent survive. */
   StopMoving(): void {
     this.isrunning = false;
-    this.inst.setMotorSpeed(0);
+    this.inst.physics.Stop();
   }
 
   RunForward(direct = false): void {
@@ -277,7 +283,7 @@ export class LocoMotor {
     if (direct) {
       this.wantstomoveforward = true;
     }
-    this.inst.setMotorSpeed(this.GetRunSpeed());
+    this.SetMotorSpeed(this.GetRunSpeed());
     this.updating = true;
   }
 
@@ -396,7 +402,7 @@ export class LocoMotor {
     this.pathing?.Stop();
     this.wantstomoveforward = false;
     this.wantstorun = false;
-    this.inst.setMotorSpeed(0);
+    this.inst.physics.Stop();
     this.inst.PushEvent('locomote');
     this.updating = false;
   }
@@ -442,7 +448,7 @@ export class LocoMotor {
   }
   /** LocoMotor:SetMotorSpeed with no strafedir: Physics:SetMotorVel(speed, 0, 0). */
   SetMotorSpeed(speed: number): void {
-    this.inst.setMotorSpeed(speed);
+    this.inst.physics.SetMotorVel(speed, 0, 0);
   }
   /** LocoMotor:CheckDrownable: the drownable component's check, false without one. */
   CheckDrownable(): boolean {
@@ -545,7 +551,7 @@ export class LocoMotor {
           facedir = this.inst.GetAngleToPoint(facepos.x, facepos.y, facepos.z);
 
           // 1611-1626: Physics:GetMotorVel's x; strafedir is never set.
-          if (this.inst.getMotorSpeed() < 0) {
+          if (this.inst.physics.GetMotorVel()[0] < 0) {
             facedir += 180;
             this.SetMoveDir(facedir);
           } else if (!sg?.hasStateTag('busy')) {
@@ -583,7 +589,7 @@ export class LocoMotor {
     }
 
     // 1667-1668
-    const curSpeed = this.inst.getMotorSpeed();
+    const curSpeed = this.inst.physics.GetMotorSpeed();
     if (curSpeed > 0) {
       // 1669-1736: allow_platform_hopping — see above. 1737-1751, its else branch:
       if (!this.CheckDrownable()) {
@@ -610,7 +616,7 @@ export class LocoMotor {
    * Here a walker heading for a destination stops its motor when the ground ahead of its next stretch ends.
    */
   private stopAtGroundEdge(dt: number): void {
-    const speed = this.inst.getMotorSpeed();
+    const speed = this.inst.physics.GetMotorSpeed();
     const point = this.facepos;
     if (speed <= 0 || !this.pathing || !point || !this.dest?.isValid()) {
       return;
@@ -627,7 +633,7 @@ export class LocoMotor {
       z: position.z + (point.z - position.z) * reach,
     };
     if (!this.pathing.IsGroundAhead(position, ahead)) {
-      this.SetMotorSpeed(0);
+      this.inst.physics.Stop();
     }
   }
 }

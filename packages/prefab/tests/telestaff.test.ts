@@ -34,10 +34,6 @@ import * as CANNON from 'cannon-es';
 /** A creature with a motor, as the prefabs that add locomotor are. */
 class Creature extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { locomotor?: LocoMotor };
-  motorSpeed = 0;
-  setMotorSpeed(speed: number): void {
-    this.motorSpeed = speed;
-  }
 }
 
 vi.mock('../src/sound', () => ({

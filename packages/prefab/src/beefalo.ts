@@ -155,16 +155,6 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
     super.setRotation(degrees);
     this.sprite.setFacingRotation(degrees, 6);
   }
-
-  /** Physics:SetMotorVel along the heading. */
-  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which locomotor calls on inst.
-  setMotorSpeed(speed: number): void {
-    this.physics.SetMotorVel(speed);
-  }
-  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
-  getMotorSpeed(): number {
-    return this.physics.GetMotorSpeed();
-  }
 }
 
 /** OnResetBeard; brushable, domestication and skins are not ported. has_beard and the shaved build follow the beard's hairy memo. */

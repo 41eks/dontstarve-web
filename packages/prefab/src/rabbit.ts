@@ -108,8 +108,6 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   getWatchWorldContent?: GetWatchWorldContent;
   erosion?: ErodeAway;
   erosionAmount = 0;
-  /** Physics:SetMotorVel's speed along the heading. */
-  speed = 0;
   randomSource: () => number = Math.random;
   readonly cleanups: (() => void)[] = [];
 
@@ -128,20 +126,6 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   random(): number {
     return this.randomSource();
   }
-  // conventions-allow instance-method: the engine's Transform:SetRotation, which locomotor calls on inst.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    syncMotor(this);
-  }
-  // conventions-allow instance-method: the engine's Physics:SetMotorVel, which locomotor calls on inst.
-  setMotorSpeed(speed: number): void {
-    this.speed = speed;
-    syncMotor(this);
-  }
-  // conventions-allow instance-method: the engine's Physics:GetMotorSpeed, which locomotor reads on inst.
-  getMotorSpeed(): number {
-    return this.speed;
-  }
   // conventions-allow instance-method: item:IsOnPassablePoint(), which rabbitbrain's EatFoodAction calls.
   isOnPassablePoint(item: BrainEntity): boolean {
     const { x, y, z } = item.getPosition();
@@ -159,15 +143,6 @@ function inWorld(inst: RabbitInstance): boolean {
 }
 function isDead(inst: RabbitInstance): boolean {
   return inst.components.health.IsDead();
-}
-function syncMotor(inst: RabbitInstance): void {
-  const body = inst.physicsBody;
-  if (!body) {
-    return;
-  }
-  const angle = (inst.rotation * Math.PI) / 180;
-  body.velocity.x = Math.cos(angle) * inst.speed;
-  body.velocity.z = -Math.sin(angle) * inst.speed;
 }
 
 const IsNormalRabbit: RabbitLua.IsNormalRabbit = inst => inst.sounds === CONFIG.sounds;
@@ -480,16 +455,16 @@ export function UpdateRabbit(inst: RabbitInstance, dt: number): void {
   }
   inst.sg.update(dt);
   inst.erosion?.update();
-  if (inst.speed > 0) {
+  // Physics:SetMotorVel: the binding drives a body along the heading; without one the rabbit moves itself.
+  const speed = inst.physics.GetMotorSpeed();
+  if (speed > 0) {
     const angle = (inst.rotation * Math.PI) / 180;
     const p = inst
       .getPosition()
       .clone()
-      .add(new Vector3(Math.cos(angle) * inst.speed * dt, 0, -Math.sin(angle) * inst.speed * dt));
+      .add(new Vector3(Math.cos(angle) * speed * dt, 0, -Math.sin(angle) * speed * dt));
     if (inst.rabbitWorld?.isWalkable(p) ?? true) {
-      if (body) {
-        syncMotor(inst);
-      } else {
+      if (!body) {
         inst.setPosition(p.x, p.y, p.z);
       }
     } else {
