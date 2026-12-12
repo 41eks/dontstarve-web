@@ -7,6 +7,7 @@ import {
   returnsValue,
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
+import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
   const last = statements.at(-1);
@@ -196,6 +197,13 @@ export function todoHelper(todo, file) {
 export function scaffoldFunctionBody(source, node, { todo, returnType, unexecuted = [], moved = new Map() }) {
   const { body, loc } = node;
   let hasTodo = false;
+  let hasUnits = false;
+  // The Lua source of a hole, followed by the DST lengths it writes (see unit-hints.mjs).
+  const commented = luaNode => {
+    const hints = unitHints(source, luaNode);
+    hasUnits ||= hints.length > 0;
+    return [luaComment(source, luaNode), ...hints].join('\n');
+  };
   const hole = (line, type = 'void') => {
     hasTodo = true;
     return `${todo}<${type}>(${line})`;
@@ -226,11 +234,11 @@ export function scaffoldFunctionBody(source, node, { todo, returnType, unexecute
             }
             const keyword = index === 0 ? 'if' : '} else if';
             const condition = clause.condition;
-            return `${keyword} (\n${luaComment(source, condition)}\n${hole(condition.loc.start.line, 'boolean')}\n) {\n${marked(clause)}${render(clause.body)}`;
+            return `${keyword} (\n${commented(condition)}\n${hole(condition.loc.start.line, 'boolean')}\n) {\n${marked(clause)}${render(clause.body)}`;
           });
           return `${branches.join('\n')}\n}`;
         }
-        const comment = luaComment(source, statement);
+        const comment = commented(statement);
         const line = statement.loc.start.line;
         if (statement.type === 'ReturnStatement') {
           return statement.arguments.length ? `${comment}\nreturn ${hole(line, returnType)};` : `${comment}\nreturn;`;
@@ -244,6 +252,9 @@ export function scaffoldFunctionBody(source, node, { todo, returnType, unexecute
     returnsValue(body) && !alwaysReturns(body)
       ? `\n// Lua ${loc.end.line}: fill the fallthrough return.\nreturn ${hole(loc.end.line, returnType)};`
       : '';
+  if (hasUnits) {
+    header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
+  }
   return { header, statements: statements + fallthrough, hasTodo };
 }
 

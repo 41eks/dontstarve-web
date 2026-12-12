@@ -49,6 +49,15 @@ node tools/lua-extractor/pighead.mjs --scaffold OnFullMoon
 
 The command reads the Lua source and the checked-in snapshot, and prints TypeScript. The AST preserves the `if`/`elseif`/`else` structure and returns. Each condition, statement, or return value has a numbered `TODO` and its Lua source above it. A multiline Lua statement gets a single placeholder with the full line range. Other compound statements get one placeholder for the block.
 
+Lua lengths and speeds are DST units, while the project works in world units (`WORLD_SCALE` per DST unit). Under the Lua source of a hole, a `// Units:` line names each DST length the statement writes, and the scaffold header gives the import of `dstUnitsToWorld` (`@dontstarve-web/animation/units`) that converts them. `unit-hints.mjs` reads the statement AST:
+
+- `TUNING` constants named as a distance, range, radius or speed;
+- arguments in known length positions (`FindEntities`, `IsNear`, `FindWalkableOffset`, `RunAway`, `Wander`, `Follow`, `Leash`, `SetDist`, `SetRange`, the `Make*Physics` radius and others); a function passed there, such as the `max_dist` of `Wander`, returns the length;
+- `walkspeed` / `runspeed` assignments;
+- a value compared with a squared distance (`GetDistanceSqToInst`, `distsq`), written as `dstUnitsToWorld(d) ** 2`.
+
+It does not follow values through locals, so a length computed elsewhere still has to be found by reading the Lua. The notes apply to the function, SG, brain, behaviour and component scaffolds alike.
+
 The scaffold imports the generated signature from `./stickheads.schema`. When using the output as a file, place it beside that schema or adjust the import. Run the normal generation command first when the Lua declaration has changed. The placeholders throw with the Lua location so incomplete code fails immediately if invoked.
 
 ### A whole component
