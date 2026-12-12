@@ -101,8 +101,8 @@ local component_methods = {
     lootdropper = { "SetLoot", "SetLootSetupFn", "SetChanceLootTable", "AddChanceLoot", "SpawnLootPrefab", "DropLoot", "SetFlingTarget", "AddRandomLoot" },
     locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier" }, occupier = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
-    inspectable = {},
-    workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork" },
+    inspectable = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
+    workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy" },
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" },
     propagator = { "SetOnFlashPoint" },
@@ -275,7 +275,7 @@ local function create_entity()
         "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial", "SetPrefabNameOverride",
         "AddPlatformFollower", "SetClientSideInventoryImageOverride",
     })
-    methods.SetPhysicsRadiusOverride = physics_radius_override(entity, fields)
+    methods.SetPhysicsRadiusOverride = physics_radius_override(entity, fields); methods.SetPrefabName = function(_, name) record(entity, "inst", "call", "SetPrefabName", name) fields.prefab = name end; methods.GetPhysicsRadius = function(self, default) return fields.physicsradiusoverride or (self.Physics ~= nil and self.Physics:GetRadius()) or default end -- EntityScript.
     methods.WatchWorldState = function(_, name, callback)
         record(entity, "inst", "call", "WatchWorldState", name, callback)
         local watchers = world_watchers[entity] or {}
@@ -344,11 +344,11 @@ local function create_entity()
         local names = assert(component_methods[name], "unsupported component: " .. name)
         record(entity, "inst", "call", "AddComponent", name)
         local target = "components." .. name
-        local component_calls = name == "stackable" and stackable_methods(entity, target) or recorded_methods(entity, target, names)
+        local component_calls = name == "stackable" and stackable_methods(entity, target) or recorded_methods(entity, target, names); if name == "lootdropper" then component_calls.SetChanceLootTable = function(component, loot) record(entity, target, "call", "SetChanceLootTable", loot) proxy_values[component].chanceloottable = loot end end -- lootdropper.lua keeps the table name.
         if name == "workable" then
             local callbacks = {}
             work_callbacks[entity] = callbacks
-            for _, setter in ipairs({ "SetOnWorkCallback", "SetOnFinishCallback" }) do
+            for _, setter in ipairs({ "SetOnWorkCallback", "SetOnFinishCallback", "SetOnLoadFn" }) do
                 component_calls[setter] = function(_, callback)
                     record(entity, target, "call", setter, callback)
                     callbacks[setter] = callback
@@ -672,7 +672,7 @@ local function create_entity()
                     active = value
                 end
                 methods.IsActive = function() return active end
-                methods.GetMass = function() return assert(mass, "no recorded mass") end
+                methods.GetMass = function() return assert(mass, "no recorded mass") end; local radius methods.SetCapsule = function(_, value, height) record(entity, name, "call", "SetCapsule", value, height) radius = value end; methods.GetRadius = function() return radius end
             end
             local object = proxy(entity, name, {}, methods)
             fields[name] = object
@@ -795,7 +795,7 @@ local api = {
         return function(_, x, y, z) record(0, "Pathfinder", "call", name, x, y, z) end
     end,
     globalCall = function(name)
-        return function(...) record(0, "global", "call", name, ...) end
+        local call = function(...) record(0, "global", "call", name, ...) end engine_callbacks[call] = name return call
     end,
     netVariable = function()
         local current
@@ -865,7 +865,7 @@ local api = {
         for _, stub in ipairs(scenario.spawnStubs or {}) do
             if child == nil and name:find(stub) == 1 then
                 child = create_entity()
-                child.entity:AddTransform()
+                child.entity:AddTransform(); for _, creature in ipairs(scenario.creatureStubs or {}) do if name == creature then local id = proxies[child].entity proxy_methods[child].GetNearestPlayer = function() return nil end proxy_values[child].sg = proxy(id, "sg", {}, recorded_methods(id, "sg", { "GoToState" })) end end -- creatureStubs: a spawned creature's sg and nearest player (sculptures.lua Reanimate).
             end
         end
         child = child or resolve_prefab(name)

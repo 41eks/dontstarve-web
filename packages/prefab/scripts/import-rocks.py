@@ -70,6 +70,13 @@ ASSETS = {
     'telebase': ['staff_purple_base_ground.zip'],
     # walkingplank.lua MakeWalkingPlank("walkingplank", "boat_plank_build"): the plank bank and the boat's plank build.
     'walkingplank': ['boat_plank.zip', 'boat_plank_build.zip'],
+    # statue_marble.lua: the statue_small bank and build, and the four swap_statue builds SetStatueType picks from.
+    'statue_marble': ['statue_small.zip', *(f'statue_small_type{n}_build.zip' for n in range(1, 5))],
+    # statuemaxwell.lua: the bank, its build and invokecharliesanger's vine override build.
+    'statuemaxwell': ['statue_maxwell.zip', 'statue_maxwell_build.zip', 'statue_maxwell_vine_build.zip'],
+    # sculptures.lua makesculpture("knight", ...): "anim/sculpture_"..name..".zip" holds the knight bank and build. The
+    # rook and bishop sculptures are not ported.
+    'sculptures': ['sculpture_knight.zip'],
 }
 # skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
 SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
@@ -79,7 +86,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=Path('/data/copy/AssetArchive-Dev/data/DST/data'))
     parser.add_argument('--check', action='store_true')
-    parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker'])
+    parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
+                                                'statue_marble', 'statuemaxwell', 'sculptures'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}
@@ -90,6 +98,9 @@ def main():
             relative = Path('anim') / archive
             # pillar.lua's makeassetlist builds each path from the name its pillar() call passes.
             templated = any(f'"anim/"..{name}..".zip"' in lua for name in ('name', 'build')) and f'"{relative.stem}"' in lua
+            # sculptures.lua: makesculpture(name, ...) declares "anim/sculpture_"..name..".zip".
+            templated = templated or (prefab == 'sculptures' and '"anim/sculpture_"..name..".zip"' in lua
+                                      and f'makesculpture("{relative.stem.removeprefix("sculpture_")}",' in lua)
             # forest.lua preloads the common water symbols used by AddDefaultRippleSymbols.
             declared_in = lua
             if prefab == 'bullkelp_plant' and archive == 'swimming_ripple.zip':
