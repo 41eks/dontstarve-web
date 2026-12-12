@@ -1,23 +1,4 @@
-# 案例：加载时 GPU 进程内存不足（oceanvine_deco 的实例化合成）
 
-开发约束见 [AGENTS.md](../AGENTS.md)。本文记录 2026 年 11 月 21–22 日排查"录制时浏览器崩溃、canvas 黑屏"的过程：用到的证据、被排除的假设、根因、修复和遗留问题。实例化图集合成本身的设计见 [GPU 图集合成](dst-gpu-atlas-composition.md)。
-
-## 现象
-
-- 一台 Windows 笔记本（NVIDIA RTX 2070 Max-Q 8 GB + Intel UHD，Chrome 走 ANGLE D3D11）上，游戏运行或加载时 GPU 进程崩溃，两个 WebGL canvas 和约 20 个 2D canvas 同时丢失上下文。
-- 线上（GitHub Pages）加载时报 `Unable to start the game TypeError: Cannot read properties of null (reading 'precision')`：上下文丢失后预热仍在调用 `renderer.compile`，three.js 从丢失的上下文读到 `null` 的 shader 精度。
-- 运行中丢失上下文后，即使 `webglcontextrestored` 已触发、页面恢复到 60 fps，画面仍是黑的（另一个问题，见"遗留问题"）。
-
-## 证据
-
-| 来源 | 结论 |
-| --- | --- |
-| `chrome://gpu` 导出的 Log Messages | `GpuProcessHost: The GPU process died due to out of memory.` 在 11-21 17:43 到 11-22 中午出现二十多次：GPU 进程自身内存不足，不是驱动超时（TDR） |
-| DevTools 性能 trace | GPU 进程在一个 GPUTask 中途停止；之前约 1 秒里主线程忙于 `getProgramInfoLog`，调用栈全部来自 `rgbaSpriteAtlas.ts` 的 GPU 合成 |
-| 堆快照（`scripts/heap-snapshot-analyze.mjs`） | 渲染进程约 2 GB（JS 对象约 1.1 GB，ArrayBuffer 约 0.9 GB，主要是加载器缓存和拾取 alpha 掩码）；与 GPU 进程内存无关 |
-| 本地 WebGL 分配统计（见"测量方法"） | 加载默认 Cluster_1 Master 存档时，WebGL 分配在预热期间约 1 秒内从 0.3 GB 涨到 **6.4 GB**；本机 headless Chrome 每次都在这时丢失上下文 |
-
-峰值时刻的分配按纹理尺寸分成六组：36、36、36、24、24、15 张 SRGB8_A8 页，每张三四千像素见方。按外观 key 归属，它们正是 `oceanvine_deco` 的 `idle_1`～`idle_6`，同一个 build，合计约 5.7 GB，占峰值的 84%。
 
 ## 根因
 
@@ -51,7 +32,7 @@
 | 加载耗时 | 50–128 s（丢失后重新预热） | 约 21 s |
 | 合成页总量（RGBA8） | 6.8 GB / 328 页 | 937 MB / 260 页 |
 
-以上是本机测量，尚未在出问题的那台笔记本上复测。验证方法：部署后在那台机器上加载同一存档并走动，再导出 `chrome://gpu`，确认没有新的 out of memory 记录。另外，藤蔓 11-16 起就走实例化，OOM 记录从 11-21 才开始，中间放大它的变化（GPU 合成路径、预热合成全部外观等）没有逐个核对。
+
 
 ## 测量方法
 

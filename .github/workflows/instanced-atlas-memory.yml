@@ -1,4 +1,4 @@
-name: Instanced atlas memory (n100)
+name: Instanced atlas memory 
 
 on: workflow_dispatch
 
