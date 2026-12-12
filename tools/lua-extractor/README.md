@@ -371,7 +371,8 @@ a single archive and no skinned recording. Its scenarios:
 | `master-floating` | the real floater | `floating_items` `left` frame 13 with `swap_spear` from `swap_pickaxe_lunarplant`, and both ripples. |
 
 `clips` holds `idle` and `broken` from the mirrored bank; `clipsNotInBank` and `dynamicClips` are empty. The equipment
-row in `definitions.json` carries `keepsDepleted: true`, because `_onbroken` replaces finiteuses' removal.
+row in `definitions.json` carries `keepsDepleted: true`, because `_onbroken` replaces finiteuses' removal, and
+`useStep` 1/11: the smallest 1/n that makes every recorded consumption whole (a mine wears 25/11).
 
 Not recorded: the skin branches of `onequip`/`onunequip` (no skin exists); `_onbroken` while equipped
 (standardcomponents.lua:1853-1860, the owner's `inventory:Unequip` and `GiveItem`); the client's `isbrokendirty`

@@ -34,6 +34,7 @@ import { lightbulbPrefabs } from './lightbulb';
 import { lightflierPrefabs } from './lightflier';
 import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
 import { multitoolAxePickaxePrefab } from './multitool_axe_pickaxe';
+import { PICKAXE_LUNARPLANT_CONFIG, pickaxeLunarplantPrefab } from './pickaxe_lunarplant';
 import { OAR_ID, oarPrefab } from './oar';
 import { WATERINGCAN_ID, wateringcanPrefab } from './wateringcan';
 import { molePrefabs } from './mole';
@@ -68,6 +69,7 @@ export function itemPrefabs(
       [FOSSIL_PIECE_CONFIG.prefab]: fossilPiecePrefab(world),
       [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
       [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
+      [PICKAXE_LUNARPLANT_CONFIG.prefab]: pickaxeLunarplantPrefab(world),
     },
     Object.fromEntries(MOON_ALTAR_PIECE_IDS.map(id => [id, moonAltarPiecePrefab(id, world)])),
     burnableItemPrefabs(world, [
@@ -164,6 +166,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       WATERINGCAN_ID,
       OAR_ID,
       MULTITOOL_AXE_PICKAXE_CONFIG.prefab,
+      PICKAXE_LUNARPLANT_CONFIG.prefab,
       'dreadstone',
       'wagpunk_bits',
       'cutstone',

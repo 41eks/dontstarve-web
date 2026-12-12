@@ -549,7 +549,8 @@ def equipment_entity(prefab: str) -> Entity:
     """The recorded durability and skins for a non-stackable loose weapon or tool."""
     spec = EQUIPMENT[prefab]
     return entity({
-        'finiteuses': C['finite_uses'](spec['maxUses'], spec['useStep']),
+        # keepsDepleted: an item whose onfinished keeps it (MakeForgeRepairable) saves zero uses.
+        'finiteuses': C['finite_uses'](spec['maxUses'], spec['useStep'], 0 if spec.get('keepsDepleted') else None),
         'inventoryitemmoisture': inventory_item_moisture('clamped'),
     }, empty=True, skins=set(spec['skinArchives']), height='raised')
 
@@ -616,6 +617,7 @@ TELEBASE_SKINS = ('telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical
 ENTITIES = {
     'glasscutter': equipment_entity('glasscutter'),
     'multitool_axe_pickaxe': equipment_entity('multitool_axe_pickaxe'),
+    'pickaxe_lunarplant': equipment_entity('pickaxe_lunarplant'),
     # wateringcan.lua: SetDoesNotStartFull saves every can's uses (WATERINGCAN_USES = 40), an empty can's 0 among them.
     'wateringcan': entity({
         'finiteuses': C['finite_uses'](40, 1, minimum=0),

@@ -62,7 +62,9 @@ def item_components(
             continue
         if component == 'finiteuses' and 'maxUses' in spec:
             uses, step = value['uses'], spec.get('useStep', 1)
-            if not step <= uses <= spec['maxUses'] or uses / step != round(uses / step):
+            # keepsDepleted: the item stays when its uses run out (wateringcan, a broken pickaxe_lunarplant).
+            minimum = 0 if spec.get('keepsDepleted') else step
+            if not minimum <= uses <= spec['maxUses'] or abs(uses / step - round(uses / step)) >= 1e-9:
                 raise ValueError(f'{path}: {prefab} uses {uses} outside the project durability')
             components['finiteuses'] = {'uses': uses}
         elif component == 'fueled' and 'maxFuel' in spec:

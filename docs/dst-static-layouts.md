@@ -207,6 +207,8 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 多用斧镐 `multitool_axe_pickaxe` 的地面记录保留 `finiteuses.uses`（1～800 的整数）、可选的湿度及 `multitool_axe_pickaxe_pickaxeaxe` 皮肤。省略耐久字段时恢复满耐久。最新 Master 快照无地面记录，Caves 的两把全部导入，剩余耐久分别为 709 和 680。10 份玩家快照恢复了多用斧镐的耐久，两个分片的最新玩家记录均为 138。导入差异工具按物品槽和 prefab 核对玩家库存变化。
 
+亮茄粉碎者 `pickaxe_lunarplant` 的地面与物品栏记录保留 `finiteuses.uses`（0～600，步长 1/11，与原版浮点存值的误差在 1e-9 内即接受）和可选的湿度，没有皮肤；省略耐久字段时恢复满耐久，0 耐久按 `finiteuses:OnLoad` 的 `SetUses` 恢复损坏形态。目录行的 `keepsDepleted` 让地面导入、物品导入和 `deserializeSave` 都接受 0。最新 Master（`0000000333`）和 Caves（`0000000154`）快照的源与导入均为 0；较早的地表快照 `0000000328`、`0000000329` 各导入 1 把（源 1）。6 份玩家快照原先丢弃的耐久现在保留（`109.63636363637` 或 `250.54545454546`）。
+
 
 `chester.lua:565–581` 的 `ChesterState` 保留为 `NORMAL`、`SNOW` 或 `SHADOW`。转换器还校验 `health`、`knownlocations`、皮肤及一基的 `container.items`。普通和雪地形态有 9 格，旧版暗影存档有 12 格。新版暗影形态通过 `container_proxy` 使用本分片的 `shadow_container`。读档的 post pass 在两个实体恢复后附接共享容器，将旧档物品按原格位迁入，装不下的物品掉在 Chester 脚下。最新 Master 源与导入分别为 Chester 1／1、暗影储物空间 1／1。Caves 分别为 0／0、1／1。
 

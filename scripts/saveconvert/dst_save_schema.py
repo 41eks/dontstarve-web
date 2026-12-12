@@ -301,6 +301,7 @@ class ItemSpec(TypedDict):
     maxStack: int
     maxUses: NotRequired[Number]
     useStep: NotRequired[Number]
+    keepsDepleted: NotRequired[bool]
     maxFuel: NotRequired[Number]
     perishTime: NotRequired[Number]
     equippable: NotRequired[EquipKind]

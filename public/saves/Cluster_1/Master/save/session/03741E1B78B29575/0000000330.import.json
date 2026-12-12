@@ -391,6 +391,7 @@
   "entityWhitelist": [
     "glasscutter",
     "multitool_axe_pickaxe",
+    "pickaxe_lunarplant",
     "wateringcan",
     "pigking",
     "moonbase",
@@ -760,6 +761,10 @@
       "imported": 11
     },
     "multitool_axe_pickaxe": {
+      "source": 0,
+      "imported": 0
+    },
+    "pickaxe_lunarplant": {
       "source": 0,
       "imported": 0
     },
@@ -124908,11 +124913,6 @@
         "reason": "unknown item"
       },
       {
-        "path": "inventory.equip.hands",
-        "prefab": "pickaxe_lunarplant",
-        "reason": "not equippable in hands"
-      },
-      {
         "path": "inventory.equip.body.container.11",
         "prefab": "chester_eyebone",
         "reason": "unknown item"
@@ -124941,13 +124941,6 @@
           "beef_record",
           "leader",
           "clothing"
-        ]
-      },
-      {
-        "path": "inventory.equip.hands",
-        "prefab": "pickaxe_lunarplant",
-        "components": [
-          "finiteuses"
         ]
       },
       {

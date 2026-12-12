@@ -8,7 +8,6 @@ import { Weapon } from '../../componets/src/weapon';
 import { AXE_USES, configureAxeEntity, axeVisual } from './axe';
 import { BUGNET_USES, configureBugNetEntity, bugnetVisual } from './bugnet';
 import { configureFishingRodEntity, FISHINGROD_USES, fishingRodVisual } from './fishingrod';
-import { Equippable } from '../../componets/src/equippable';
 import {
   wornOwner,
   type EquipmentAnimState,
@@ -22,6 +21,13 @@ import { configureFarmHoeEntity, farmHoeVisual } from './farm_hoe';
 import { configureHammerEntity, HAMMER_USES, hammerVisual } from './hammer';
 import { configureLanternEntity, createLanternHandLifecycle, LANTERN_FUEL, lanternVisual } from './lantern';
 import { configureMultitoolAxePickaxeEntity, multitoolAxePickaxeVisual } from './multitool_axe_pickaxe';
+import { AddHandEquippable } from './handEquippable';
+import {
+  configurePickaxeLunarplantEntity,
+  createPickaxeLunarplantLifecycle,
+  pickaxeLunarplantVisual,
+} from './pickaxe_lunarplant';
+import { PICKAXE_LUNARPLANT_CONFIG } from './generated/pickaxe_lunarplant.schema';
 import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
 import { configureNightswordEntity, nightswordVisual } from './nightsword';
 import { configurePickaxeEntity, PICKAXE_USES, pickaxeVisual } from './pickaxe';
@@ -184,6 +190,15 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
     maxUses: MULTITOOL_AXE_PICKAXE_CONFIG.uses,
     configureEntity: configureMultitoolAxePickaxeEntity,
   },
+  // pickaxe_lunarplant.lua: MakeForgeRepairable keeps it, broken, when its uses run out.
+  pickaxe_lunarplant: {
+    visual: pickaxeLunarplantVisual,
+    maxUses: PICKAXE_LUNARPLANT_CONFIG.uses,
+    useStep: PICKAXE_LUNARPLANT_CONFIG.useStep,
+    keepsDepleted: true,
+    configureEntity: configurePickaxeLunarplantEntity,
+    createLifecycle: createPickaxeLunarplantLifecycle,
+  },
   // wateringcan.lua: its uses are water, kept when they run out; its weapon is configured at spawn.
   wateringcan: {
     visual: wateringcanVisual,
@@ -232,14 +247,6 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
 };
 const isCarryItem = (itemId: string): itemId is PlayerCarryItem => Object.hasOwn(definitions, itemId);
 
-function onequip(inst: ItemEntity, owner: EquipmentOwner): void {
-  inst.getComponent<HeldEquipment>('handequipment')?.onequip(owner);
-}
-
-function onunequip(inst: ItemEntity): void {
-  inst.getComponent<HeldEquipment>('handequipment')?.onunequip();
-}
-
 /** Prefab configuration for a hand inst: its own configureEntity, source tags, weapon and equippable onequip/onunequip. */
 export function configureEquipmentEntity(entity: ItemEntity): void {
   const entry = getHandEquipmentDefinition(entity.prefab);
@@ -247,16 +254,12 @@ export function configureEquipmentEntity(entity: ItemEntity): void {
     return;
   }
   const { definition } = entry;
-  definition.configureEntity?.(entity);
+  // The equippable comes first, once: a configureEntity that removes it (a broken pickaxe_lunarplant) keeps it off.
   if (!entity.getComponent('handequipment')) {
     entity.component('handequipment', () => new HeldEquipment(entity, definition));
-    const equippable = addComponent(entity, 'equippable', Equippable<ItemEntity>, 'hand');
-    if (definition.walkspeedmult !== undefined) {
-      equippable.walkspeedmult = definition.walkspeedmult;
-    }
-    equippable.SetOnEquip(onequip);
-    equippable.SetOnUnequip(onunequip);
+    AddHandEquippable(entity, definition.walkspeedmult);
   }
+  definition.configureEntity?.(entity);
   for (const tag of definition.tags ?? []) {
     entity.addTag(tag);
   }

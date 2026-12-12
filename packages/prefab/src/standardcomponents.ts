@@ -5,6 +5,8 @@ import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } fro
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable, HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
 import type { ItemEntity } from '@dontstarve-web/inventory';
+import type { EquipmentInventory } from '../../inventory/src/creatureInventory';
+import { ForgeRepairable, type ForgeRepairableOnRepairedFn } from '../../componets/src/forgerepairable';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import { releaseBuildingContainer } from './containers';
 import type { EntityTask, PrefabInstance } from './prefabInstance';
@@ -514,6 +516,40 @@ export const MakeHugeFreezableCharacter = (
   sym?: string,
   offset?: ShatterOffset,
 ) => MakeFreezableCharacter(inst, 5, 4, world, sym, offset);
+
+/**
+ * standardcomponents.lua MakeForgeRepairable(inst, material, onbroken, onrepaired), for an item with finiteuses (the
+ * armor and fueled branches have no ported forge item): running out of uses unequips the item into its owner's
+ * inventory and calls onbroken instead of removing it, and forgerepairable takes the material and onrepaired.
+ */
+export function MakeForgeRepairable(
+  inst: ItemEntity,
+  material: string,
+  onbroken?: (inst: ItemEntity) => void,
+  onrepaired?: ForgeRepairableOnRepairedFn<ItemEntity>,
+): void {
+  const _onbroken = (inst: ItemEntity): boolean => {
+    const equippable = inst.components.equippable;
+    if (equippable?.IsEquipped()) {
+      const owner = inst.components.inventoryitem.owner;
+      const inventory = (owner?.components as { inventory?: EquipmentInventory } | undefined)?.inventory;
+      if (owner && inventory) {
+        const item = inventory.Unequip(equippable.equipslot);
+        if (item) {
+          // inventory:GiveItem(item, nil, owner:GetPosition()): the position only aims the pickup animation.
+          inventory.GiveItem(item);
+        }
+      }
+    }
+    onbroken?.(inst);
+    // The item stays.
+    return true;
+  };
+  inst.components.finiteuses.setOnFinished(_onbroken);
+  const forgerepairable = addComponent(inst, 'forgerepairable', ForgeRepairable<ItemEntity>);
+  forgerepairable.SetRepairMaterial(material);
+  forgerepairable.SetOnRepaired(onrepaired);
+}
 
 /**
  * standardcomponents.lua MakeInventoryFloatable(inst, size, offset, scale, swap_bank, float_index, swap_data): the

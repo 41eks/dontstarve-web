@@ -536,7 +536,9 @@ def finite_uses(maximum: int, step: float, minimum: float | None = None) -> Call
     def rule(value: object, context: Context) -> None:
         state = table(value, context, 'finiteuses', ('uses',), ('uses',))
         uses = state['uses']
-        if not in_range(uses, step if minimum is None else minimum, maximum) or uses % step:
+        # Lua saves a fractional step (pickaxe_lunarplant's 25 / 11 per mine) with float noise, as the store's
+        # isWholeSteps allows.
+        if not in_range(uses, step if minimum is None else minimum, maximum) or abs(uses / step - round(uses / step)) >= 1e-9:
             context.fail('finiteuses.uses', uses)
         context.write('finiteuses', {'uses': uses})
     return rule

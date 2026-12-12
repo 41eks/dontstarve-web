@@ -391,6 +391,7 @@
   "entityWhitelist": [
     "glasscutter",
     "multitool_axe_pickaxe",
+    "pickaxe_lunarplant",
     "wateringcan",
     "pigking",
     "moonbase",
@@ -764,6 +765,10 @@
       "imported": 11
     },
     "multitool_axe_pickaxe": {
+      "source": 0,
+      "imported": 0
+    },
+    "pickaxe_lunarplant": {
       "source": 0,
       "imported": 0
     },
@@ -125888,13 +125893,6 @@
         "prefab": "monstermeat",
         "components": [
           "perishable"
-        ]
-      },
-      {
-        "path": "inventory.items.9",
-        "prefab": "pickaxe_lunarplant",
-        "components": [
-          "finiteuses"
         ]
       },
       {

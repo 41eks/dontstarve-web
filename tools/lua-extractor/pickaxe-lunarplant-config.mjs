@@ -119,6 +119,16 @@ function config(snapshot) {
     throw new Error('Unexpected pickaxe_lunarplant tool and durability declarations');
   }
 
+  // The uses move in whole multiples of 1 / n for the smallest n that makes every consumption whole: the step a save
+  // records them in (HAMMER_USES / PICKAXE_USES = 25 / 11 per mine).
+  const whole = value => Math.abs(value - Math.round(value)) < 1e-9;
+  const steps = Array.from({ length: 1000 }, (_, i) => i + 1).find(n =>
+    [...Object.values(consumption), 1].every(amount => whole(amount * n)),
+  );
+  if (steps === undefined) {
+    throw new Error('No whole use step for the pickaxe_lunarplant consumption');
+  }
+
   // SetBuffEnabled: equipping with the hat on multiplies the weapon damage and adds the planar set bonus.
   const damages = firstArgs(ops(master, 'components.weapon', 'SetDamage'));
   const [baseDamage] = damages;
@@ -171,6 +181,7 @@ function config(snapshot) {
     skins: {},
     equip,
     uses,
+    useStep: 1 / steps,
     efficiency,
     consumption,
     tough: args(master, 'components.tool', 'EnableToughWork')[0],
@@ -232,7 +243,7 @@ export default {
     [config.prefab]: {
       skinArchives: config.skins,
       maxUses: config.uses,
-      useStep: 1,
+      useStep: config.useStep,
       // MakeForgeRepairable's _onbroken replaces finiteuses' removal: a broken pickaxe keeps its zero uses.
       keepsDepleted: true,
       ground: heldItemGround(config),

@@ -423,7 +423,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
         spec.keepsDepleted ? 0 : step,
         spec.maxUses!,
       );
-      if (!Number.isSafeInteger(uses / step)) {
+      // A fractional step (pickaxe_lunarplant's 25 / 11 per mine) is saved with float noise, as the store allows.
+      if (Math.abs(uses / step - Math.round(uses / step)) >= 1e-9) {
         fail(`${path}.finiteuses.uses`, 'invalid durability increment');
       }
       data.finiteuses = { uses };

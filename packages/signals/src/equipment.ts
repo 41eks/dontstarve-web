@@ -61,6 +61,7 @@ export interface EquipmentOwnerView extends EquipmentOwner {
 
 /** An equipped inst as another equipment callback sees it through the owner's inventory. */
 export interface EquippedItem {
+  readonly prefab?: string;
   readonly components: {
     readonly armor?: { SetAbsorption(absorbPercent: number): void };
     readonly useableitem?: { StopUsingItem(): void };

@@ -171,9 +171,14 @@ export class FiniteUsesComponent implements DerivedTags {
   OnSave(): { uses: number } | undefined {
     return this.remaining === undefined ? undefined : { uses: this.remaining };
   }
+  /** finiteuses.lua OnLoad: SetUses, so a count loaded at zero from a positive one runs the prefab's onfinished. */
   OnLoad(data: { uses?: number }): void {
     if (data.uses !== undefined) {
+      const wasPositive = this.GetUses() > 0;
       this.remaining = data.uses;
+      if (data.uses <= 0 && wasPositive) {
+        this.onFinished?.(this.entity);
+      }
     }
   }
   get remaining(): number | undefined {
@@ -307,6 +312,8 @@ export interface ItemComponents {
   book?: import('../../componets/src/book').BookComponent;
   weapon?: import('../../componets/src/weapon').Weapon;
   damagetypebonus?: import('../../componets/src/damagetypebonus').DamageTypeBonus;
+  planardamage?: import('../../componets/src/planardamage').PlanarDamage;
+  forgerepairable?: import('../../componets/src/forgerepairable').ForgeRepairable<ItemEntity>;
   projectile?: import('../../componets/src/projectile').Projectile;
   repairer?: import('../../componets/src/repairer').Repairer;
   /** Its owner is the cage (occupiable) that holds it. */
@@ -692,7 +699,8 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
       'maxUses' | 'maxFuel' | 'perishTime' | 'perishReplacement' | 'equippable' | 'canGoInContainer' | 'configureEntity'
     >,
   ): void {
-    if (spec.equippable) {
+    // fn adds equippable once; a prefab that removes it later (pickaxe_lunarplant.lua DisableComponents) keeps it off.
+    if (spec.equippable && !this.configured) {
       addComponent(this, 'equippable', Equippable<ItemEntity>, spec.equippable).equipslot = spec.equippable;
     }
     this.components.inventoryitem.cangoincontainer = spec.canGoInContainer !== false;

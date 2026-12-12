@@ -699168,6 +699168,24 @@
           "skinname": "glasscutter_terraprisma"
         }
       ],
+      "pickaxe_lunarplant": [
+        {
+          "id": "dst_03741E1B78B29575_pickaxe_lunarplant_id_102716",
+          "transform": {
+            "position": [
+              1204.839,
+              0.0,
+              1009.137
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 250.54545454546
+            }
+          }
+        }
+      ],
       "wateringcan": [
         {
           "id": "dst_03741E1B78B29575_wateringcan_id_101696",

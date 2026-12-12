@@ -48,7 +48,7 @@
     "pickaxe_lunarplant": {
       "skinArchives": {},
       "maxUses": 600,
-      "useStep": 1,
+      "useStep": 0.09090909090909091,
       "minUses": 0,
       "ground": {
         "animationArchive": "pickaxe_lunarplant.zip",

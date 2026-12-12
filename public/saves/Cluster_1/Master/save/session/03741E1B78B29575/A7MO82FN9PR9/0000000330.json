@@ -128,6 +128,15 @@
         }
       },
       "equip": {
+        "hands": {
+          "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_hand",
+          "prefab": "pickaxe_lunarplant",
+          "components": {
+            "finiteuses": {
+              "uses": 250.54545454546
+            }
+          }
+        },
         "body": {
           "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body",
           "prefab": "krampus_sack",

@@ -195,6 +195,7 @@ export const PICKAXE_LUNARPLANT_CONFIG = {
     hideOnUnequip: 'ARM_carry',
   },
   uses: 600,
+  useStep: 0.09090909090909091,
   efficiency: {
     HAMMER: 1.3333333333333333,
     MINE: 1.3333333333333333,

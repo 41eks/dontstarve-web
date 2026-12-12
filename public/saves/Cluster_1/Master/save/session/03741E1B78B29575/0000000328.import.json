@@ -391,6 +391,7 @@
   "entityWhitelist": [
     "glasscutter",
     "multitool_axe_pickaxe",
+    "pickaxe_lunarplant",
     "wateringcan",
     "pigking",
     "moonbase",
@@ -763,6 +764,10 @@
     "multitool_axe_pickaxe": {
       "source": 0,
       "imported": 0
+    },
+    "pickaxe_lunarplant": {
+      "source": 1,
+      "imported": 1
     },
     "wateringcan": {
       "source": 1,
@@ -2339,6 +2344,18 @@
         -193.731
       ],
       "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pickaxe_lunarplant_id_102716",
+      "prefab": "pickaxe_lunarplant",
+      "sourceIndex": 1,
+      "sourceId": 102716,
+      "sourcePosition": [
+        387.613,
+        0,
+        -318.379
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },
     {
       "id": "dst_03741E1B78B29575_wateringcan_id_101696",
