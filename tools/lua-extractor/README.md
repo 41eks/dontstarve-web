@@ -51,6 +51,23 @@ The command reads the Lua source and the checked-in snapshot, and prints TypeScr
 
 The scaffold imports the generated signature from `./stickheads.schema`. When using the output as a file, place it beside that schema or adjust the import. Run the normal generation command first when the Lua declaration has changed. The placeholders throw with the Lua location so incomplete code fails immediately if invoked.
 
+### A whole component
+
+```sh
+pnpm extract:lua --scaffold components/cooker.lua
+```
+
+A `components/` file without `#<selector>` prints one TS module for the whole component. It reads only the Lua source; no snapshot or `--prefab` is involved.
+
+- Each `Class(...)` becomes a class, and the one the file `return`s is exported. A `return Class(...)` without a local name takes the file name in PascalCase (`birdspawner.lua` → `Birdspawner`). `Class(Base, fn)` and the property setter table of `Class(fn, nil, { prop = onprop })` are noted in the class doc comment. Lua runs a setter after each assignment of its property, so port it as a setter or derived memo.
+- The constructor's parameters follow the implicit `self`. `function X:M` and `function X.M(self, ...)` / `X.M = function(self, ...)` become methods. A dot function without a leading `self` becomes `static`. `X.A = X.B` becomes a method that forwards to `B`, and `X.A = localfn` one that calls `localfn(this, ...)`.
+- A constructor's own `function self:M`, `self.M = function` and `local function` statements (world managers define most of their behaviour this way) become methods, the local ones `private`. They keep all their Lua parameters, because they close over the constructor's `self` and locals. The constructor body keeps a comment where each one was.
+- Lua keeps the last definition of a name. An earlier method of the same name, and a constructor local function that shares a method's name, get the `_L<line>C<column>` suffix.
+- The file's local and global functions become module functions. Other top-level statements, such as requires, constants, tables and loops, are listed at the top as Lua to port by hand, and assignments to other class fields are listed in the class doc comment.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+
+The output type-checks for every file under `components/` that defines a `Class`. A file without one, such as a utility module, is rejected.
+
 ## Stategraph and brain declarations
 
 Set `declarations: true` on a representative scenario in a prefab profile. Generation writes the declarations to

@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { emitComponentScaffold, isComponentScaffold } from './component-scaffold.mjs';
+
+test('scaffolds a component class with its setters, methods, aliases and local functions', () => {
+  const source = [
+    'local MAX = 3', // 1
+    'local function onvalue(self, value)', // 2
+    '    self.inst:AddTag("full")',
+    'end',
+    'local function Cleanup(self, reason)', // 5
+    '    self.value = nil',
+    'end',
+    'local Counter = Class(function(self, inst)', // 8
+    '    self.inst = inst',
+    '    self.value = 0',
+    'end, nil, { value = onvalue })',
+    'function Counter:Add(n)', // 12
+    '    if n > MAX then',
+    '        return false',
+    '    end',
+    '    self.value = self.value + n',
+    '    return true',
+    'end',
+    'function Counter.Clamp(n) return math.min(n, MAX) end', // 19
+    'Counter.Increment = Counter.Add', // 20
+    'Counter.OnRemoveFromEntity = Cleanup', // 21
+    'Counter.defaults = { value = 0 }', // 22
+    'return Counter',
+  ].join('\n');
+  const output = emitComponentScaffold(source, 'components/counter.lua');
+
+  assert.match(output, /^\/\/ Scaffold from components\/counter\.lua\./);
+  assert.match(output, /\/\/ Module-level Lua to port by hand:\n\/\/ Lua 1: local MAX = 3/);
+  assert.match(output, /function onvalue\(self: unknown, value: unknown\): void \{/);
+  assert.match(output, /Property setters \(Lua 11\): `value` → `onvalue`/);
+  assert.match(output, /Lua 22: `Counter\.defaults = \{ value = 0 \}` \(port by hand\)/);
+  assert.match(
+    output,
+    /export class Counter \{\nconstructor\(inst: unknown\) \{\nvoid \[inst\];\n\/\/ Lua 9: self\.inst = inst\nTODO<void>\(9\);/,
+  );
+  assert.match(
+    output,
+    /Add\(n: unknown\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\nTODO<boolean>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn TODO<unknown>\(14\);/,
+  );
+  assert.match(output, /static Clamp\(n: unknown\): unknown \{/);
+  assert.match(
+    output,
+    /\/\/ Lua 20: Counter\.Increment = Counter\.Add\nIncrement\(n: unknown\): unknown \{\nreturn this\.Add\(n\);\n\}/,
+  );
+  assert.match(output, /OnRemoveFromEntity\(reason: unknown\): void \{\nCleanup\(this, reason\);\n\}/);
+  assert.ok(isComponentScaffold('components/counter.lua'));
+  assert.ok(!isComponentScaffold('components/counter.lua#Counter:Add'));
+});
+
+test("moves a manager constructor's own functions into methods and keeps the last of a redefined name", () => {
+  const source = [
+    'return Class(function(self, inst)', // 1
+    '    local _active = false',
+    '    local function Start(delay)', // 3
+    '        _active = true',
+    '    end',
+    '    function self:Start()', // 6
+    '        Start(0)',
+    '    end',
+    '    self.OnPlayerJoined = function(src, player)', // 9
+    '        Start(1)',
+    '    end',
+    'end)',
+  ].join('\n');
+  const output = emitComponentScaffold(source, 'components/spawn_manager.lua');
+
+  assert.match(output, /export class SpawnManager \{/);
+  assert.match(output, /\/\/ Lua 2: local _active = false\nTODO<void>\(2\);/);
+  assert.match(output, /\/\/ Lua 3-5: local function Start is scaffolded as the method Start_L3C5 below\./);
+  assert.match(output, /\/\/ Lua 6-8: self:Start is scaffolded as the method Start below\./);
+  assert.match(output, /private Start_L3C5\(delay: unknown\): void \{/);
+  assert.match(output, /\nStart\(\): void \{/);
+  assert.match(output, /\nOnPlayerJoined\(src: unknown, player: unknown\): void \{/);
+  assert.throws(() => emitComponentScaffold('return {}', 'components/util.lua'), /defines no Class/);
+});
