@@ -31,6 +31,7 @@ it('reacts to day/night after effects settle, preserves other checks and cancels
     {
       isValid: () => true,
       PushEvent,
+      ListenForEvent: () => () => undefined,
       components,
       addTag() {},
       removeTag() {},
@@ -111,7 +112,18 @@ it('nocturnal sleepers own independent cycle watches and wake at dusk or night',
   const events = [vi.fn(), vi.fn()];
   const sleepers = events.map(
     PushEvent =>
-      new Sleeper({ isValid: () => true, PushEvent, components: {}, addTag() {}, removeTag() {} }, watch, () => 0.5),
+      new Sleeper(
+        {
+          isValid: () => true,
+          PushEvent,
+          ListenForEvent: () => () => undefined,
+          components: {},
+          addTag() {},
+          removeTag() {},
+        },
+        watch,
+        () => 0.5,
+      ),
   );
   sleepers.forEach(sleeper => sleeper.SetNocturnal(true));
   expect(requests).toHaveBeenCalledTimes(2);
@@ -137,6 +149,89 @@ it('nocturnal sleepers own independent cycle watches and wake at dusk or night',
     expect(events[0]).toHaveBeenCalledTimes(disposedEvents);
   } finally {
     sleepers.forEach(sleeper => sleeper.dispose());
+    scheduler.dispose();
+  }
+});
+
+it('wakes on attack, retests on a new target, drops the target, hibernates and builds diminishing resistance', () => {
+  const scheduler = new GameTimeScheduler(),
+    cycle = createSignal<WorldPhase>('day');
+  const sources: WorldContentEnvironment = {
+    ...createTestWorldSources(scheduler),
+    playerpositions: createSignal<import('three').Vector3[]>([]),
+    snowLevel: createSignal(0),
+    wind: createSignal({ angle: 0, velocity: 1 }),
+    perishTick: createSignal({ time: 0, total: 0 }),
+    scheduler,
+    temperature: createSignal(30),
+    cycle,
+    season: createSignal({ season: 'spring', progress: 0.5 }),
+  };
+  const listeners = new Map<string, (inst: unknown, data: unknown) => void>();
+  const combat = { target: undefined as object | undefined, SetTarget: vi.fn() };
+  let frozen = false;
+  const sleeper = new Sleeper(
+    {
+      isValid: () => true,
+      PushEvent: vi.fn(),
+      ListenForEvent: (event, fn) => {
+        listeners.set(event, fn as (inst: unknown, data: unknown) => void);
+        return () => listeners.delete(event);
+      },
+      components: { combat, freezable: { IsFrozen: () => frozen } },
+      addTag() {},
+      removeTag() {},
+    },
+    (key, register) => getWatchWorldContent(key, register, sources),
+    () => 0.5,
+  );
+  try {
+    // A drugged sleep: deep, and the combat target goes.
+    sleeper.diminishingreturns = true;
+    sleeper.AddSleepiness(2, 30);
+    expect([sleeper.IsAsleep(), sleeper.IsInDeepSleep()]).toEqual([true, true]);
+    expect(combat.SetTarget).toHaveBeenCalledWith(undefined);
+    expect(sleeper.extraresist).toBe(1);
+    expect(sleeper.OnSave()).toEqual({ extraresist: 1 });
+    scheduler.advance(5);
+    expect(sleeper.GetTimeAsleep()).toBe(5);
+    listeners.get('attacked')!(undefined, {});
+    expect(sleeper.IsAsleep()).toBe(false);
+
+    // The second drugged sleep is shortened by its extra resistance of 2: 30 s * .8.
+    sleeper.AddSleepiness(2, 30);
+    expect(sleeper.extraresist).toBe(2);
+    scheduler.advance(30 * 0.8 + 0.1);
+    expect(sleeper.IsAsleep()).toBe(false);
+    // Every 30 s the extra resistance decays by .1.
+    scheduler.advance(30);
+    expect(sleeper.extraresist).toBeCloseTo(1.9);
+
+    // Hibernating: the wake test stops until something wakes it.
+    sleeper.GoToSleep();
+    sleeper.hibernate = true;
+    scheduler.advance(10);
+    expect(sleeper.IsAsleep()).toBe(true);
+    listeners.get('onignite')!(undefined, {});
+    expect([sleeper.IsAsleep(), sleeper.IsHibernating()]).toEqual([false, false]);
+
+    // A frozen inst does not fall asleep at night, and a new target restarts the tests.
+    frozen = true;
+    cycle.set('night');
+    scheduler.advance(5);
+    expect(sleeper.IsAsleep()).toBe(false);
+    frozen = false;
+    sleeper.OnEntitySleep();
+    scheduler.advance(10);
+    expect(sleeper.IsAsleep()).toBe(false);
+    listeners.get('newcombattarget')!(undefined, { target: {} });
+    scheduler.advance(5);
+    expect(sleeper.IsAsleep()).toBe(true);
+
+    sleeper.OnRemoveFromEntity();
+    expect(listeners.size).toBe(0);
+  } finally {
+    sleeper.dispose();
     scheduler.dispose();
   }
 });

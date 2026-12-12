@@ -455,7 +455,7 @@ function recordComparedCalls() {
         this: unknown,
         ...args: unknown[]
       ) {
-        if (!sunk) {
+        if (!sunk && !calledFromComponent()) {
           calls.push({
             call: `${target}.${method}`,
             source: brainDepth > 0 && callDepth === 0 ? 'brain' : 'stategraph',
@@ -475,6 +475,17 @@ function recordComparedCalls() {
     }
   }
   return calls;
+}
+
+/**
+ * recorder.lua records a component call only when a traced file (the prefab, stategraph or brain) makes it: a component
+ * calling a component, such as sleeper.lua's own onattacked waking it, is not an operation. The JS caller is the first
+ * stack frame past this harness and vitest's spy.
+ */
+function calledFromComponent(): boolean {
+  const frames = (new Error().stack ?? '').split('\n').slice(1);
+  const caller = frames.find(frame => !/grassgekko\.test\.ts|node_modules|tinyspy|@vitest/.test(frame));
+  return caller !== undefined && /packages\/componets\/src\//.test(caller);
 }
 
 /** Who made a recorded call, by the Lua file that made it. */

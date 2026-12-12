@@ -132,6 +132,7 @@ export class DragonflyInstance extends PrefabInstance {
     sleeper.SetResistance(4);
     sleeper.sleeptestfn = () => false;
     sleeper.waketestfn = () => true;
+    sleeper.diminishingreturns = true;
     addComponent(this, 'freezable', Freezable, world.scheduler).resistance = 8;
     addComponent(
       this,
@@ -166,16 +167,24 @@ export class DragonflyInstance extends PrefabInstance {
     // This project's record nests every component record under data.dragonfly; the components' own top-level
     // records are folded into it.
     this.OnSave = (_inst, data) => {
-      const { timer: _timer, knownlocations: _locations, explosiveresist: _resistance, ...saved } = this.saved;
+      const {
+        timer: _timer,
+        knownlocations: _locations,
+        explosiveresist: _resistance,
+        sleeper: _sleeper,
+        ...saved
+      } = this.saved;
       const locations = knownlocations.OnSave(),
         cooldown = timer.OnSave()?.timers.groundpound_cd;
       const resistance = explosiveresist.OnSave();
+      const sleeperState = sleeper.OnSave();
       clearPersistData(data);
       data.dragonfly = {
         ...structuredClone(saved),
         health: { ...this.saved.health, health: health.currenthealth },
         ...(locations ? { knownlocations: locations } : {}),
         ...(resistance ? { explosiveresist: resistance } : {}),
+        ...(sleeperState ? { sleeper: sleeperState } : {}),
         ...(cooldown ? { timer: { timers: { groundpound_cd: cooldown } } } : {}),
       };
     };
@@ -188,6 +197,9 @@ export class DragonflyInstance extends PrefabInstance {
       knownlocations.OnLoad(this.saved.knownlocations);
       timer.OnLoad(this.saved.timer);
       explosiveresist.OnLoad(this.saved.explosiveresist);
+      if (this.saved.sleeper) {
+        sleeper.OnLoad(this.saved.sleeper);
+      }
     };
   }
 }
