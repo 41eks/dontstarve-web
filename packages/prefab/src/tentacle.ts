@@ -1,4 +1,5 @@
 import { SpriteState } from '@dontstarve-web/display';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimState } from '../../componets/src/animstate';
@@ -74,7 +75,13 @@ export class TentacleInstance extends PrefabInstance {
  * either targets this tentacle or is a character, monster or animal.
  */
 function retargetfn(inst: TentacleInstance): PrefabInstance | undefined {
-  return inst.TheSim.FindEntities(inst.position, CONFIG.combat.range, RETARGET_MUST_TAGS, RETARGET_CANT_TAGS).find(
+  // TUNING.TENTACLE_ATTACK_DIST is a DST length; FindEntities searches world units.
+  return inst.TheSim.FindEntities(
+    inst.position,
+    dstUnitsToWorld(CONFIG.combat.range),
+    RETARGET_MUST_TAGS,
+    RETARGET_CANT_TAGS,
+  ).find(
     guy =>
       guy.prefab !== inst.prefab &&
       guy.IsVisible() &&
@@ -159,7 +166,7 @@ function fn(world: TentacleWorld): TentacleInstance {
   health.SetMaxHealth(CONFIG.health);
 
   const combat = addComponent(inst, 'combat', Combat);
-  combat.SetRange(CONFIG.combat.range);
+  combat.SetRange(dstUnitsToWorld(CONFIG.combat.range));
   combat.SetDefaultDamage(CONFIG.combat.damage);
   combat.SetAttackPeriod(CONFIG.combat.attackPeriod);
   const { base, variance } = CONFIG.combat.retarget;
