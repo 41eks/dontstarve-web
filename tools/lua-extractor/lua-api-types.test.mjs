@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { defaultCallbackContracts } from './lua-api-types.mjs';
 import { emitStickHeadScaffold } from './stickhead-scaffold.mjs';
+import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
 const callback = (name, parameters, startLine) => ({
   kind: 'callback',
@@ -82,5 +83,32 @@ test('notes the API map form under a scaffold hole that registers a shared callb
   assert.match(
     output,
     /\/\/ API map: WatchWorldState\("lunarhaillevel"\) is not in tools\/lua-extractor\/lua-api-types\.mjs/,
+  );
+});
+
+test('types a MakePlacer postinit_fn as the placer entity, unless the profile says otherwise', () => {
+  const postinit = {
+    name: 'placer_postinit',
+    file: 'prefabs/x.lua',
+    parameters: ['inst'],
+    startLine: 1,
+    startColumn: 0,
+    topLevel: true,
+    returnsValue: false,
+    staticUses: [{ kind: 'MakePlacer', line: 9 }],
+  };
+  const emit = staticContracts =>
+    emitPrefabSignatures([{ localFunctions: [postinit], recordings: [] }], {
+      registrations: [],
+      typeImports: [],
+      staticContracts,
+    });
+
+  const output = emit(new Map([['Prefab', { parameters: [], returnType: 'XInstance' }]]));
+  assert.match(output, /import type \{ PrefabInstance \} from .\.\.\/prefabInstance.;/);
+  assert.match(output, /export type placer_postinit = \(inst: PrefabInstance\) => void;/);
+  assert.match(
+    emit(new Map([['MakePlacer', { parameters: ['XPlacer'], returnType: 'void' }]])),
+    /export type placer_postinit = \(inst: XPlacer\) => void;/,
   );
 });

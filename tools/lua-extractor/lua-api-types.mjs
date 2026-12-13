@@ -15,7 +15,15 @@ export const API_TYPE_IMPORTS = [
   ['WorldNightmarePhase', '@dontstarve-web/signals'],
   ['WorldPhase', '@dontstarve-web/signals'],
   ['WorldSeason', '@dontstarve-web/signals'],
+  ['PrefabInstance', '../prefabInstance'],
 ];
+
+/**
+ * Contracts of the local functions a file passes to a shared builder, by the static use record.mjs lists:
+ * prefabutil.lua MakePlacer's postinit_fn runs on the placer entity, which DeployPlacer / BuildingPlacer create as a
+ * plain PrefabInstance (lua-api-map.md). A profile's own staticContracts win.
+ */
+export const API_STATIC_CONTRACTS = new Map([['MakePlacer', { parameters: ['PrefabInstance'], returnType: 'void' }]]);
 
 const CYCLE_PORT =
   'a createMemo on the world Cycle signal (WorldContentKey.Cycle) and a createEffect that calls fn only when the value changes, stopped in inst.onRemove (fireflies.ts WatchIsNight)';
