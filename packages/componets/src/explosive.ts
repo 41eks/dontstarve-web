@@ -26,7 +26,8 @@ export type ExplosiveInst = ExplosiveTarget &
   CombatActor &
   Worker & {
     readonly components: NonNullable<Worker['components']>;
-    remove(): boolean;
+    /** EntityScript:Remove; callers ignore its result. */
+    remove(): void;
   };
 export type ExplosiveOnExplodeFn = LuaFn<[inst: ExplosiveInst]>;
 

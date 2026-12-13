@@ -217,6 +217,12 @@ import {
   BEEHIVE_MAX_BEES,
 } from '@dontstarve-web/prefab/beehive';
 import { shadowForgeRegistration, SHADOW_FORGE_ARCHIVES } from '@dontstarve-web/prefab/shadow_forge';
+import {
+  slurtleholeRegistration,
+  SLURTLEHOLE_ARCHIVES,
+  SLURTLEHOLE_HEALTH,
+  SLURTLEHOLE_MAX_CHILDREN,
+} from '@dontstarve-web/prefab/slurtlehole';
 import { spiderdenRegistration, SPIDERDEN_ARCHIVES, SPIDERDEN_HEALTH } from '@dontstarve-web/prefab/spiderden';
 import { dropperwebRegistration, DROPPERWEB_HEALTH, DROPPERWEB_MAX_CHILDREN } from '@dontstarve-web/prefab/dropperweb';
 import {
@@ -1163,6 +1169,57 @@ const nightmareLight: PrefabComponentParser = (value, path) => {
   return childspawner === undefined
     ? {}
     : { childspawner: nightmareChildren(childspawner, `${path}.childspawner`, NIGHTMARELIGHT_MAXCHILDREN) };
+};
+/**
+ * slurtlehole.lua saves health, childspawner and worldsettingstimer. The spawner's external timers write the same
+ * childspawner flags and delays as the nightmare spawners; the mound has no emergency children.
+ */
+const slurtlehole: PrefabComponentParser = (value, path) => {
+  const { health, childspawner, worldsettingstimer } = object(value, path, [
+    'health',
+    'childspawner',
+    'worldsettingstimer',
+  ]);
+  const components: ReturnType<PrefabComponentParser> = {};
+  if (health !== undefined) {
+    const p = `${path}.health`;
+    const h = object(health, p, ['current', 'maximum']);
+    const maximum = number(h.maximum, `${p}.maximum`, SLURTLEHOLE_HEALTH, SLURTLEHOLE_HEALTH);
+    components.health = { current: number(h.current, `${p}.current`, 0, maximum), maximum };
+  }
+  if (childspawner !== undefined) {
+    components.childspawner = nightmareChildren(childspawner, `${path}.childspawner`, SLURTLEHOLE_MAX_CHILDREN);
+  }
+  if (worldsettingstimer !== undefined) {
+    const p = `${path}.worldsettingstimer`;
+    const timer = object(worldsettingstimer, p, ['timers']);
+    const names = [CHILD_SPAWN_TIMER, CHILD_REGEN_TIMER] as const;
+    const entries = object(timer.timers, `${p}.timers`, names);
+    const timers: NonNullable<ReturnType<PrefabComponentParser>['worldsettingstimer']>['timers'] = {};
+    for (const name of names) {
+      if (entries[name] === undefined) {
+        continue;
+      }
+      const field = `${p}.timers.${name}`;
+      const entry = object(entries[name], field, ['timeleft', 'paused', 'initial_time', 'blocklongupdate']);
+      if (
+        typeof entry.paused !== 'boolean' ||
+        (entry.blocklongupdate !== undefined && typeof entry.blocklongupdate !== 'boolean')
+      ) {
+        fail(field, 'expected boolean timer flags');
+      }
+      timers[name] = {
+        timeleft: number(entry.timeleft, `${field}.timeleft`, 0),
+        paused: entry.paused,
+        ...(entry.initial_time === undefined
+          ? {}
+          : { initial_time: number(entry.initial_time, `${field}.initial_time`, 0) }),
+        ...(entry.blocklongupdate === undefined ? {} : { blocklongupdate: entry.blocklongupdate }),
+      };
+    }
+    components.worldsettingstimer = { timers };
+  }
+  return components;
 };
 /** nightmarefissure.lua: childspawner, and the dreadstone work workable.savestate writes. */
 const fissure: PrefabComponentParser = (value, path) => {
@@ -2278,6 +2335,7 @@ const WORLD_PREFAB_DEFINITIONS = {
     hive(BEEHIVE_MAX_BEES, BEEHIVE_HEALTH, BEEHIVE_CONFIG.lunarHail.work),
     BEEHIVE_ARCHIVES,
   ),
+  slurtleholes: describePrefabs(slurtleholeRegistration.families.slurtleholes, slurtlehole, SLURTLEHOLE_ARCHIVES),
   // shadow_forge.lua has no OnSave, and its workable sets no savestate: the record is identity and position only.
   shadowForges: describePrefabs(shadowForgeRegistration.families.shadowForges, empty, SHADOW_FORGE_ARCHIVES),
   // spiderden.lua makes spiderden, spiderden_2 and spiderden_3; SetPrefabName saves every level as `spiderden`, so
