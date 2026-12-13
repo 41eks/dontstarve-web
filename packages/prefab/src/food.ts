@@ -169,10 +169,7 @@ export function configureFoodEntity(entity: ItemEntity): void {
     return;
   }
   if (!entity.components.edible) {
-    const perishable = entity.components.perishable;
-    const edible = addComponent(entity, 'edible', Edible, () =>
-      perishable.perishtime.value === undefined ? undefined : perishable.stage.value,
-    );
+    const edible = addComponent(entity, 'edible', Edible);
     edible.healthvalue = values.health;
     edible.hungervalue = values.hunger;
     edible.sanityvalue = values.sanity;

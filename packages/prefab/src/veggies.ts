@@ -194,7 +194,7 @@ export function configureVeggieEntity(entity: ItemEntity): void {
   if (entity.components.edible) {
     return;
   }
-  const edible = addComponent(entity, 'edible', Edible, () => entity.components.perishable.stage.value);
+  const edible = addComponent(entity, 'edible', Edible);
   edible.healthvalue = values.health;
   edible.hungervalue = values.hunger;
   edible.sanityvalue = values.sanity;

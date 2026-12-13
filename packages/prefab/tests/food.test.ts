@@ -276,6 +276,9 @@ it('applies secondary food types and keeps foods with no perish time fresh indef
     const feed = store.getEntity(inventorySlotAddress(0))!;
     expect(feed.components.edible).toMatchObject({ foodtype: 'ROUGHAGE', secondaryfoodtype: 'WOOD' });
     expect(feed.hasTag('edible_WOOD')).toBe(true);
+    // edible.lua OnRemoveFromEntity takes both food type tags off the item.
+    feed.components.edible!.OnRemoveFromEntity();
+    expect([feed.hasTag('edible_ROUGHAGE'), feed.hasTag('edible_WOOD')]).toEqual([false, false]);
     const jellybean = store.getEntity(inventorySlotAddress(1))!;
     expect(jellybean.components.edible?.foodtype).toBe('GOODIES');
     expect(jellybean.tile.value.freshnessPercent).toBeUndefined();

@@ -96,7 +96,8 @@ export class Eater {
     this.inst.PushEvent('oneat', { food, feeder });
     this.oneat?.(this.inst, food, feeder);
     edible.OnEaten(this.inst);
-    return edible.HandleEatRemove();
+    edible.HandleEatRemove();
+    return true;
   }
   dispose(): void {
     this.SetDiet([]);
