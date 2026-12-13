@@ -55,8 +55,14 @@ const declaration: BuildingDeclaration = {
   idleAnimation: CONFIG.idleAnimation,
   skinArchives: SEWING_MANNEQUIN_SKIN_ARCHIVES,
 };
-/** MakePlacer("sewing_mannequin_placer", "sewing_mannequin", "sewing_mannequin", "placer", ..., 12.5): the fixed camera offset is not ported. */
-export const SEWING_MANNEQUIN_PLACER = buildingPlacer(declaration, CONFIG.bank);
+/**
+ * MakePlacer("sewing_mannequin_placer", "sewing_mannequin", "sewing_mannequin", "placer", nil, nil, nil, nil, 12.5): it
+ * turns against the camera, but no facing is set, so it draws its default facing.
+ */
+export const SEWING_MANNEQUIN_PLACER = {
+  ...buildingPlacer(declaration, CONFIG.bank),
+  fixedcameraoffset: 12.5,
+} as const;
 
 /** Who gives to or swaps with the mannequin: an inventory that wears equipment (the player's). */
 export interface SewingMannequinDoer {

@@ -8,7 +8,7 @@ import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { fixedCamera } from '../src/followcamera';
 import { WOOD_CHAIR_BACK_ID, WoodChairBackInstance, WoodChairInstance } from '../src/furniture_chairs';
 import { WOOD_CHAIR_CONFIG } from '../src/generated/wood_chair.schema';
-import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
+import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { FireFxHost } from '../src/treeFire';
 import type { WorldContext } from '../src/worldContext';
@@ -20,6 +20,8 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
+import { disposePlacingPlayers, placingPlayer } from '../../../tests/fixtures/placingPlayer';
+import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
 
 const ID = 'wood_chair';
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -84,6 +86,8 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
     return inst as WoodChairInstance;
   };
   return {
+    world,
+    placement,
     scene,
     awake,
     scheduler,
@@ -297,5 +301,33 @@ it(`keeps a c_spawn ${ID} through c_save and a reload, and refuses c_give`, asyn
     first.dispose();
     second.dispose();
     inventory.dispose();
+  }
+});
+
+it('turns its four-faced placer against the camera and builds the chair at the placer rotation', async () => {
+  vi.spyOn(PointerRaycaster.prototype, 'trackPointer').mockImplementation(() => {});
+  vi.spyOn(PointerRaycaster.prototype, 'groundPoint').mockReturnValue(new THREE.Vector3(3, 0, 4));
+  const { world, placement, prefabs, chair, dispose } = setup();
+  try {
+    const player = placingPlayer(world, placement, (id, point, skin) => prefabs.spawn(id, point, undefined, skin));
+    player.pay(ID);
+    await placement.begin(ID);
+    const preview = world.scene.children
+      .map(child => prefabInstance(child))
+      .find(instance => instance?.prefab === `${ID}_placer`)!;
+    // MakePlacer(..., fixedcameraoffset 15, "four"): 15 - heading 45, drawn with four facings.
+    expect(preview.rotation).toBeCloseTo(-30);
+    expect(preview.sprite.sprite.value).toMatchObject({ facingRotation: -30, facingMode: 4 });
+    (world.cameraHeading as ReturnType<typeof createSignal<number>>).set(90);
+    placement.update(0);
+    expect(preview.sprite.sprite.value).toMatchObject({ facingRotation: -75, facingMode: 4 });
+
+    player.click();
+    player.place();
+    expect(chair().rotation).toBeCloseTo(-75);
+    expect(chair().sprite.sprite.value).toMatchObject({ facingRotation: -75, facingMode: 4 });
+  } finally {
+    disposePlacingPlayers();
+    dispose();
   }
 });

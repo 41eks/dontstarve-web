@@ -55,8 +55,12 @@ const declaration: BuildingDeclaration = {
   idleAnimation: CONFIG.idleAnimation,
   skinArchives: WOOD_CHAIR_SKIN_ARCHIVES,
 };
-/** MakePlacer("wood_chair_placer", bank, build, "idle", ..., 15, "four"); the fixed camera offset is not ported. */
-export const WOOD_CHAIR_PLACER = buildingPlacer(declaration, CONFIG.bank);
+/** MakePlacer("wood_chair_placer", bank, build, "idle", nil, nil, nil, nil, 15, "four"). */
+export const WOOD_CHAIR_PLACER = {
+  ...buildingPlacer(declaration, CONFIG.bank),
+  fixedcameraoffset: 15,
+  facing: 'four',
+} as const;
 
 export type WoodChairWorld = PrefabWorldContext;
 

@@ -1,6 +1,6 @@
 import type { ReadonlyVector3 } from './transform';
 import type { TheCamera } from './followcamera';
-import { PrefabDisplayGroup, SpriteResources, type PrefabDisplay } from '@dontstarve-web/display';
+import { PrefabDisplayGroup, SpriteResources, SpriteState, type PrefabDisplay } from '@dontstarve-web/display';
 import { PointerRaycaster } from '@dontstarve-web/stategraphs/pointerRaycaster';
 import type { MouseControlPointer, PlayerPlacement } from '@dontstarve-web/stategraphs';
 import { bindActionCancellation } from '@dontstarve-web/stategraphs/actionEvents';
@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { Placer, type PlacerWorld } from '../../componets/src/placer';
 import { BuildCursor, declarePlacer } from './buildCursor';
 import { addComponent } from './components';
-import { createArchiveEntity, prefabInstance, type PrefabInstance, type PrefabEntityManager } from './prefabInstance';
+import { createArchiveEntity, PrefabInstance, prefabInstance, type PrefabEntityManager } from './prefabInstance';
 import type { WorldContext } from './worldContext';
 
 /** The shared archive a placer draws: its bank, build and animation archives. */
@@ -29,6 +29,32 @@ export interface BuildingPlacerSpec {
    * instanced batches.
    */
   art(resources: SpriteResources, skinId?: string): PlacerArt;
+  /** MakePlacer's fixedcameraoffset: degrees, or a table `{ offset, nearestangle }`. */
+  readonly fixedcameraoffset?: number | { readonly offset: number; readonly nearestangle: number };
+  /** MakePlacer's facing: Transform:SetFourFaced / SetSixFaced / SetEightFaced. */
+  readonly facing?: 'four' | 'six' | 'eight';
+}
+
+/** The facings each MakePlacer `facing` draws with. */
+const FACINGS = { four: 4, six: 6, eight: 8 } as const;
+
+/**
+ * A MakePlacer inst whose Transform is SetFourFaced / SetSixFaced / SetEightFaced: SetRotation turns the root and picks
+ * its facing from the rotation and the camera heading, as the engine draws a faced transform.
+ */
+export class FacedPlacerInstance extends PrefabInstance {
+  private readonly facings: 4 | 6 | 8;
+
+  constructor(prefab: string, sprite: SpriteState, facings: 4 | 6 | 8) {
+    super(prefab, sprite);
+    this.facings = facings;
+  }
+
+  // conventions-allow instance-method: the engine's Transform:SetRotation, which the placer component calls on inst.
+  override setRotation(degrees: number): void {
+    super.setRotation(degrees);
+    this.sprite.setFacingRotation(degrees, this.facings);
+  }
 }
 
 /** This project draws placers translucent; MakePlacer itself only sets SetLightOverride(1). */
@@ -119,7 +145,11 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
       art = spec.art(this.sprites, skinId);
     // MakePlacer: PlayAnimation(anim, true) with the shared placer declarations.
     const prefab = `${buildId}_placer`,
-      clip = { name: spec.animation, billboard: true };
+      plainClip = { name: spec.animation, billboard: true };
+    // MakePlacer: Transform:SetFourFaced() and the like make the placer a faced inst, at rotation 0 until it turns.
+    const faced = spec.facing && new FacedPlacerInstance(prefab, new SpriteState(plainClip), FACINGS[spec.facing]);
+    faced?.setRotation(0);
+    const clip = faced ? { ...plainClip, instance: faced } : plainClip;
     const declare = (entity: PrefabInstance) => {
       declarePlacer(entity);
       entity.sprite.setOpacity(PLACER_OPACITY);
@@ -137,8 +167,15 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
     );
     this.ents?.track(instance);
     this.displays.mount(display);
-    // MakePlacer: inst:AddComponent("placer"); no ported building's placer snaps, turns or offsets.
+    // MakePlacer: inst:AddComponent("placer"); no ported building's placer snaps or offsets.
     const placer = addComponent(instance, 'placer', Placer<PrefabInstance>, this.placerWorld);
+    const { fixedcameraoffset } = spec;
+    if (typeof fixedcameraoffset === 'object') {
+      placer.fixedcameraoffset_nearestangle = fixedcameraoffset.nearestangle;
+      placer.fixedcameraoffset = fixedcameraoffset.offset;
+    } else {
+      placer.fixedcameraoffset = fixedcameraoffset;
+    }
     // playercontroller.lua StartBuildPlacementMode: SetBuilder(self.inst, recipe) and the builder's testfn.
     placer.SetBuilder(prefabInstance(this.player), buildId, undefined);
     placer.testfn = pt => [
