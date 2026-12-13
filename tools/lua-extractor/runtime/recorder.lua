@@ -104,7 +104,7 @@ local component_methods = {
     inspectable = { "RecordViews" }, container = { "WidgetSetup", "Close", "DropEverything" }, container_proxy = { "Close", "SetCanBeOpened", "SetMaster", "SetOnOpenFn", "SetOnCloseFn", "GetMaster" }, maprevealable = { "SetIconPrefab", "SetIcon" }, embarker = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
     workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy" },
     ghostgestalter = {},
-    burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" },
+    burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" }, explosive = { "SetOnExplodeFn" },
     propagator = { "SetOnFlashPoint" },
     hauntable = { "SetOnHauntFn", "SetHauntValue" },
     -- componentutil.lua MakeRoseTarget_CreateFuel / _IncreasedHorror.
@@ -141,7 +141,7 @@ local component_methods = {
     spawner = { "Configure", "CancelSpawning" },
     worldsettingstimer = { "AddTimer", "StartTimer" },
     childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
-        "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren" },
+        "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren", "SetRareChild", "StartRegen", "StopRegen" },
     timer = {},
     sanityaura = {}, damagereflect = { "SetDefaultDamage" },
     moonaltarlinktarget = { "TryEstablishLink" },
@@ -463,7 +463,7 @@ local function create_entity()
                 record(entity, target, "call", "GiveItem", item)
                 slot = item
             end
-            component_calls.GetItemInSlot = function() return slot end
+            component_calls.GetItemInSlot = function() return slot end component_calls.ForEachItem = function(_, fn) if slot ~= nil then fn(slot) end end component_calls.RemoveItemBySlot = function(_, index) local item = slot slot = nil record(entity, target, "call", "RemoveItemBySlot", index) return item end component_calls.DropItem = function(_, item, ...) record(entity, target, "call", "DropItem", item, ...) end component_calls.DropEverything = function(_, ...) record(entity, target, "call", "DropEverything", ...) end component_calls.TransferInventory = function(_, other) record(entity, target, "call", "TransferInventory", other) end
         elseif name == "bathbombable" then
             -- components/bathbombable.lua: prefab callbacks read its two state fields.
             local state, onbathbombed = { can_be_bathbombed = true, is_bathbombed = false }, nil
@@ -647,15 +647,15 @@ local function create_entity()
                 proxy_values[self].emergencychildreninside = max
             end
             component_calls.IsFull = function(self) return self.childreninside >= self.maxchildren end
-            component_calls.IsEmergencyFull = function(self) return self.emergencychildreninside >= self.maxemergencychildren end
-            components[name] = proxy(entity, target, { inst = self, childreninside = 1, regening = true }, component_calls)
+            component_calls.IsEmergencyFull = function(self) return self.emergencychildreninside >= self.maxemergencychildren end; component_calls.SpawnChild = function(_, name) local child = create_entity(); record(entity, target, "call", "SpawnChild", name, child); return child end; component_calls.CanSpawn = function() return true end
+            components[name] = proxy(entity, target, { inst = self, childreninside = 1, regening = true, maxchildren = 0, maxemergencychildren = 0, emergencychildreninside = 0, childrenoutside = {} }, component_calls)
         elseif name == "playerprox" then
             -- SetPlayerAliveMode(inst.components.playerprox.AliveModes.AliveOnly): the enum the constructor passes.
             component_calls.AliveModes = { AliveOnly = "AliveOnly" }
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
-            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or name == "forgerepair" or (name == "container_proxy" and scenario.pocketDimensions) then
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or name == "forgerepair" or name == "explosive" or (name == "container_proxy" and scenario.pocketDimensions) then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)

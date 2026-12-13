@@ -97,11 +97,12 @@ function retargetfn(inst: TentacleInstance): PrefabInstance | undefined {
 function shouldKeepTarget(inst: TentacleInstance, target: CombatInst | undefined): boolean {
   return (
     target !== undefined &&
-    (target.IsValid?.() ?? true) &&
-    (target.entity?.IsVisible() ?? false) &&
+    target.isValid?.() !== false &&
+    target.IsVisible?.() !== false &&
     target.components.health !== undefined &&
     !target.components.health.IsDead() &&
-    (target.IsNear?.(inst, CONFIG.attack.stopDistance) ?? false)
+    // Units: TUNING.TENTACLE_STOPATTACK_DIST is a DST length.
+    (target.IsNear?.(inst, dstUnitsToWorld(CONFIG.attack.stopDistance)) ?? false)
   );
 }
 

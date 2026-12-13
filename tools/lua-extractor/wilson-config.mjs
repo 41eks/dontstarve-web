@@ -1,11 +1,12 @@
 import { readdirSync } from 'node:fs';
+import { clipCatalog } from './clip-scan.mjs';
 import { args, bankClips, clipSeconds, prefabContract } from './config-helpers.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
 /**
  * prefabs/wilson.lua: MakePlayerCharacter("wilson", ...) from prefabs/player_common.lua with the real
  * player_classified.lua, on the MasterSim, which sets SGwilson (a player has no brain). The replays drive SGwilson's
- * idle, run, hit and death states.
+ * idle, run, hit, death and chair states.
  */
 const instance = 'PlayerInstance';
 /** The wilson bank's clips across the mirrored player_*.zip archives, which split them by kind of action. */
@@ -16,7 +17,19 @@ const wilsonClips = new Map(
     .flatMap(name => [...bankClips(`anim/${name}`, 'wilson')]),
 );
 /** Each clip's frame count, which GetCurrentAnimationNumFrames answers (hit, death). */
-const animationFrames = Object.fromEntries([...wilsonClips].map(([name, { entries }]) => [name, entries[0].frames]));
+const frameCounts = clips => Object.fromEntries([...clips].map(([name, { entries }]) => [name, entries[0].frames]));
+const animationFrames = frameCounts(wilsonClips);
+const chairBanks = {
+  wilson: { archive: 'player_sit_transition.zip' },
+  wilson_sit: { archive: 'player_sit.zip' },
+  wilson_sit_nofaced: { archive: 'player_sit_nofaced.zip' },
+};
+for (const [bank, config] of Object.entries(chairBanks)) {
+  config.clips = bankClips(`anim/${config.archive}`, bank);
+}
+const chairAnimationFrames = Object.fromEntries(
+  Object.entries(chairBanks).map(([bank, { clips }]) => [bank, frameCounts(clips)]),
+);
 /**
  * The player components and methods player_common.lua fn calls beyond the recorder defaults. Calls are recorded; the
  * components keep no state, as in the other construction profiles.
@@ -84,7 +97,7 @@ const componentMethods = {
   spellbookcooldowns: [],
   steeringwheeluser: [],
   stormwatcher: [],
-  talker: ['SetOffsetFn'],
+  talker: ['SetOffsetFn', 'Say'],
   temperature: [],
   touchstonetracker: [],
   walkableplatformplayer: [],
@@ -140,6 +153,33 @@ const replay = (name, seed, { queries, ...options }) =>
     replay: { world: true, random: 0.5, startTick: 90, entities: [], ...options },
   });
 
+const chairId = 'chair';
+const finishAnimation = [{ animationDone: 'animover' }, { advance: 1 }];
+const finishJumpOff = [{ advance: 13 }, ...finishAnimation, { advance: 4 }];
+const sitOnChair = [{ advance: 1 }, { bufferedAction: { name: 'SITON', target: chairId } }, { advance: 9 }];
+const landOnChair = [...finishAnimation, { advance: 13 }, ...finishAnimation];
+const standFromChair = [{ locomotor: ['WalkInDirection', 0] }, { advance: 10 }, ...finishAnimation, ...finishJumpOff];
+
+const chairReplay = (name, seed, steps, chair = {}) => {
+  const scenario = replay(name, seed, {
+    actions: ['SITON'],
+    sources: ['actions.lua', 'components/sittable.lua', 'componentutil.lua', 'worldtiledefs.lua'],
+    requires: ['componentutil'],
+    trackTeleport: true,
+    entities: [{ id: chairId, sittable: true, position: [1, 0, 0], rotation: 0, physicsRadius: 0.875, ...chair }],
+    animationBanks: chairAnimationFrames,
+    steps: [...sitOnChair, ...steps],
+  });
+  scenario.engineObjects = {
+    ...engineObjects,
+    AnimState: ['GetSymbolOverride'],
+    Transform: ['SetPredictedNoFaced', 'ClearPredictedFacingModel', 'ClearTransformationHistory'],
+  };
+  scenario.componentMethods = { ...componentMethods, locomotor: [...componentMethods.locomotor, 'TempGroundTile'] };
+  scenario.instanceMethods = [...instanceMethods, 'GetCurrentTileType'];
+  return scenario;
+};
+
 const profile = {
   file: 'prefabs/wilson.lua',
   requires: ['class', 'util', 'worldtiledefs', 'netvars', 'popupmanager'],
@@ -153,7 +193,9 @@ const profile = {
     // (ghosts enabled), and the numeric net variables it declares, which start at zero like net_tinybyte.
     'wilson/engine': [
       // recipes.lua AllRecipes: player_classified.lua declares a net bool per recipe; no recording crafts, so none.
-      'AllPlayers = {} AllRecipes = {}',
+      'AllPlayers = {} AllRecipes = {} CLOTHING_SFX = {}',
+      // Localization is outside the replay. The original OnActionFailed still selects and requests this text.
+      'GetActionFailString = function(_, action) return "ACTIONFAIL." .. action end',
       'IsRestrictedCharacter = function() return false end',
       'GetGhostEnabled = function() return true end',
       'GetServerGameMode = function() return "survival" end',
@@ -199,6 +241,12 @@ const profile = {
     // its timeline (WX-78 and were-form sounds only). animover's makeplayerghost runs player_common_extensions.lua's
     // ghost transformation and SGwilsonghost, which this profile does not record.
     replay('replay-death', 52, { steps: [{ advance: 1 }, { event: 'death', data: {} }, { advance: 60 }] }),
+    chairReplay('replay-chair', 54, [...landOnChair, ...standFromChair]),
+    chairReplay('replay-chair-occupied', 54, finishAnimation, { occupier: 'other-player' }),
+    chairReplay('replay-chair-ejected', 53, [...landOnChair, { ejectOccupier: chairId }, ...finishJumpOff]),
+    chairReplay('replay-rocking-chair', 54, [...landOnChair, ...standFromChair], {
+      tags: ['limited_chair', 'rocking_chair'],
+    }),
   ],
   typeImports: [[instance, '../player_common']],
   // GetCurrentAnimationLength (the run states' loop timeout).
@@ -208,7 +256,62 @@ const profile = {
 function config(snapshot) {
   const [master] = snapshot.recordings;
   const [stategraph] = args(master, 'inst', 'SetStateGraph');
-  return { prefab: snapshot.prefab, stategraph };
+  return { prefab: snapshot.prefab, stategraph, chairAnimations: chairAnimations(snapshot) };
+}
+
+function chairAnimations(snapshot) {
+  const [graph] = snapshot.declarations.stategraphs[0].graphs;
+  const lineOf = name =>
+    Number(
+      graph.states
+        .find(state => state.name === name)
+        .declaration.split(':')
+        .at(-1),
+    );
+  const start = lineOf('start_sitting');
+  const end = lineOf('slip');
+  const chairSource = ({ file, line }) => file === graph.file && line >= start && line < end;
+  const plays = Object.fromEntries(Object.keys(chairBanks).map(bank => [bank, []]));
+  for (const recording of snapshot.recordings.filter(({ scenario }) => scenario.replay?.animationBanks)) {
+    let bank = 'wilson';
+    let facings = 4;
+    for (const { target, name, kind, args, source } of recording.replay.operations) {
+      if (kind !== 'call' || !chairSource(source)) {
+        continue;
+      }
+      if (target === 'Transform') {
+        if (name === 'SetPredictedNoFaced' || name === 'SetNoFaced') {
+          facings = 1;
+        } else if (name === 'ClearPredictedFacingModel' || name === 'SetFourFaced') {
+          facings = 4;
+        }
+      } else if (target === 'AnimState') {
+        if (name === 'SetBank' || name === 'SetBankAndPlayAnimation') {
+          bank = args[0];
+        }
+        if (name === 'PlayAnimation' || name === 'SetBankAndPlayAnimation' || name === 'PushAnimation') {
+          const clip = args[name === 'SetBankAndPlayAnimation' ? 1 : 0];
+          const play = { ...source, clip, within: recording.scenario.name, facings };
+          plays[bank].push(play);
+        }
+      }
+    }
+  }
+  const banks = Object.fromEntries(
+    Object.entries(chairBanks).map(([bank, { archive, clips: bankClips }]) => {
+      const four = clipCatalog({ plays: plays[bank].filter(play => play.facings === 4), bankClips, facings: 4 });
+      const one = clipCatalog({ plays: plays[bank].filter(play => play.facings === 1), bankClips, facings: 1 });
+      const clipsNotInBank = { ...four.clipsNotInBank, ...one.clipsNotInBank };
+      if (Object.keys(clipsNotInBank).length) {
+        throw new Error(`Chair replays use missing clips in ${bank}: ${JSON.stringify(clipsNotInBank)}`);
+      }
+      return [bank, { archive, clips: four.clips, clipsNotInBank }];
+    }),
+  );
+  const dynamicClips = snapshot.clipPlays
+    .filter(play => chairSource(play) && play.dynamic !== undefined)
+    .map(({ dynamic, file, line, within }) => ({ expression: dynamic, at: `${file}:${line} ${within}` }));
+  return { banks, dynamicClips };
 }
 
 function signatures(snapshot) {

@@ -111,6 +111,7 @@
     "./beehive": "./src/beehive.ts",
     "./wasphive": "./src/wasphive.ts",
     "./spiderden": "./src/spiderden.ts",
+    "./slurtlehole": "./src/slurtlehole.ts",
     "./dropperweb": "./src/dropperweb.ts",
     "./seastack": "./src/seastack.ts",
     "./oceanvine_deco": "./src/oceanvine_deco.ts",

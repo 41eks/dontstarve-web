@@ -155,6 +155,11 @@ const steps = [
     'beehiveRegistration',
     '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, fx: services.worldFx, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.isOceanAtWorld(position) }',
   ),
+  family(
+    'slurtlehole',
+    'slurtleholeRegistration',
+    '{ scheduler: services.worldState.scheduler, worldEvents: services.worldEvents, fire: services.prefabFire }',
+  ),
   family('shadow_forge', 'shadowForgeRegistration', '{ scheduler: services.worldState.scheduler }'),
   family(
     'spiderden',
