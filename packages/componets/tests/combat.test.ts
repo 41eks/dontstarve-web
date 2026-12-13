@@ -3,6 +3,8 @@ import { expect, it, vi } from 'vitest';
 import { Combat, type CombatActor, type CombatInst } from '../src/combat';
 import { GetCreatureImpactSound } from '../src/componentutil';
 import type { Weapon } from '../src/weapon';
+import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 
 type Fixture = CombatInst &
   CombatActor & {
@@ -118,4 +120,101 @@ it('plays the impact sound for the struck armor or creature before the hurt soun
 
   expect(GetCreatureImpactSound(creature(['wet']))).toBe('dontstarve/impacts/impact_flesh_wet_dull');
   expect(GetCreatureImpactSound(creature(['wet', 'rocky']))).toBe('dontstarve/impacts/impact_stone_med_dull');
+});
+
+it('records the last target, the time the target last hit, and shares a target with allies in a spring-grown range', () => {
+  let now = 10;
+  const pig = creature();
+  const combat = new Combat(pig, () => now);
+  pig.components.combat = combat;
+  const spider = creature(['monster']);
+  const rabbit = creature();
+
+  expect(combat.HasTarget()).toBe(false);
+  combat.SetTarget(spider);
+  expect(combat.TargetIs(spider)).toBe(true);
+  expect(combat.TargetIs(undefined)).toBe(false);
+  // A hit from the target stamps the time; one from anyone else does not while there is a target.
+  now = 12;
+  combat.GetAttacked(rabbit, 1);
+  expect(combat.lastwasattackedbytargettime).toBe(0);
+  combat.GetAttacked(spider, 1);
+  expect(combat.lastwasattackedbytargettime).toBe(12);
+  expect(combat.lastwasattackedtime).toBe(12);
+  combat.DropTarget();
+  expect(combat.lastwasattackedbytargettime).toBe(0);
+  expect(combat.IsRecentTarget(spider)).toBe(true);
+  expect(combat.IsRecentTarget(rabbit)).toBe(false);
+  // A retarget suggestion that takes counts as being hit by it now.
+  now = 15;
+  combat.SetRetargetFunction(undefined, () => rabbit);
+  combat.TryRetarget();
+  expect(combat.target).toBe(rabbit);
+  expect(combat.lastwasattackedbytargettime).toBe(15);
+
+  // ShareTarget: living allies that pass fn and have no target take it, up to maxnum.
+  const allies = [creature(['shadow']), creature(['shadow']), creature(['shadow']), creature()];
+  const busy = allies[1]!;
+  busy.components.combat.SetTarget(rabbit);
+  const dead = creature(['shadow'], {
+    health: { IsDead: () => true, DoDelta: vi.fn() } as unknown as CombatInst['components']['health'],
+  });
+  const FindEntities = vi.fn(() => [pig, dead, ...allies]);
+  (pig as { TheSim?: unknown }).TheSim = { FindEntities };
+  const scheduler = new GameTimeScheduler();
+  const world = bindTestWorld(scheduler);
+  try {
+    combat.ShareTarget(spider, 30, helper => helper.hasTag('shadow'), 1);
+    expect(FindEntities).toHaveBeenLastCalledWith(pig.getPosition(), 30, undefined);
+    expect(allies.map(ally => ally.components.combat.target)).toEqual([spider, rabbit, undefined, undefined]);
+    world.season.set({ season: 'spring', progress: 0 });
+    combat.ShareTarget(spider, 30, helper => helper.hasTag('shadow'), 5);
+    expect(FindEntities).toHaveBeenLastCalledWith(pig.getPosition(), 30 * 1.33, undefined);
+    expect(allies.map(ally => ally.components.combat.target)).toEqual([spider, rabbit, spider, undefined]);
+    expect(dead.components.combat.target).toBeUndefined();
+  } finally {
+    world.unbind();
+  }
+});
+
+it('battle cries on a cooldown and calls onkilledbyother for a killing blow', () => {
+  let now = 0;
+  const goToStateIfPresent = vi.fn();
+  const horror = creature();
+  const sg = { hasStateTag: vi.fn(() => false), hasState: (name: string) => name === 'taunt', goToStateIfPresent };
+  (horror as { sg?: unknown }).sg = sg;
+  const combat = new Combat(horror, () => now);
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  try {
+    combat.BattleCry();
+    expect(goToStateIfPresent).toHaveBeenCalledWith('taunt');
+    expect(combat.nextbattlecrytime).toBe(5);
+    now = 5;
+    combat.BattleCry();
+    expect(goToStateIfPresent).toHaveBeenCalledTimes(1);
+    now = 5.1;
+    sg.hasStateTag.mockReturnValue(true);
+    combat.BattleCry();
+    expect(goToStateIfPresent).toHaveBeenCalledTimes(1);
+    expect(combat.nextbattlecrytime).toBeCloseTo(10.1);
+  } finally {
+    vi.restoreAllMocks();
+  }
+
+  let dead = false;
+  const victim = creature([], {
+    health: {
+      IsDead: () => dead,
+      DoDelta: vi.fn(() => (dead = true)),
+    } as unknown as CombatInst['components']['health'],
+  });
+  const player = creature(['player']);
+  const onkilledbyother = vi.fn();
+  victim.components.combat.onkilledbyother = onkilledbyother;
+  victim.components.combat.GetAttacked(player, 50);
+  expect(player.PushEvent).toHaveBeenCalledWith('killed', { victim, attacker: player });
+  expect(onkilledbyother).toHaveBeenCalledWith(victim, player);
+  // Already dead: no second call.
+  victim.components.combat.GetAttacked(player, 50);
+  expect(onkilledbyother).toHaveBeenCalledTimes(1);
 });
