@@ -327,7 +327,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
 end
 
 run_fixture_step = function(step, inst, env, recorder)
-    if step.callback then
+    if step.locomotor then local locomotor = inst.components.locomotor locomotor[step.locomotor[1]](locomotor, table.unpack(step.locomotor, 2)) return true elseif step.callback then -- locomotor: [method, ...args] on the replay entity's locomotor, as the player controller drives it (RunInDirection).
         local component, callback = assert(step.callback:match("^([%w_]+)%.([%w_]+)$"))
         inst.components[component][callback](inst)
         return true

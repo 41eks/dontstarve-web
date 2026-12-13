@@ -297,7 +297,7 @@ local function create_entity()
     local methods = recorded_methods(entity, "inst", {
         "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial", "SetPrefabNameOverride",
         "AddPlatformFollower", "SetClientSideInventoryImageOverride",
-    })
+    }) for _, name in ipairs(scenario.instanceMethods or {}) do methods[name] = function(_, ...) record(entity, "inst", "call", name, ...) end end -- instanceMethods: a profile's further recorded inst methods (player_common.lua AddInherentAction).
     methods.SetPhysicsRadiusOverride = physics_radius_override(entity, fields); methods.SetPrefabName = function(_, name) record(entity, "inst", "call", "SetPrefabName", name) fields.prefab = name end; methods.GetPhysicsRadius = function(self, default) return fields.physicsradiusoverride or (self.Physics ~= nil and self.Physics:GetRadius()) or default end -- EntityScript.
     methods.WatchWorldState = function(_, name, callback)
         record(entity, "inst", "call", "WatchWorldState", name, callback)
@@ -317,7 +317,7 @@ local function create_entity()
     methods.ListenForEvent = function(_, name, callback, ...)
         record(entity, "inst", "call", "ListenForEvent", name, callback, ...)
         local listeners = event_callbacks[entity] or {}
-        listeners[name] = callback; if scenario.sourceComponents and select("#", ...) == 0 then local entry = extra_listeners[entity] or {} extra_listeners[entity] = entry entry[name] = entry[name] or {} table.insert(entry[name], callback) end
+        listeners[name] = callback; if (scenario.sourceComponents or scenario.allListeners) and select("#", ...) == 0 then local entry = extra_listeners[entity] or {} extra_listeners[entity] = entry entry[name] = entry[name] or {} table.insert(entry[name], callback) end -- allListeners: every listener the entity registers on itself runs, in order (wilson.lua EmptyBeard after OnPlayerDeath).
         event_callbacks[entity] = listeners
     end
     methods.DoPeriodicTask = function(_, period, callback, initialdelay, ...)
@@ -364,7 +364,7 @@ local function create_entity()
         return tags[tag] == true end; methods.HasAnyTag = function(_, ...) for _, tag in ipairs(type((...)) == "table" and (...) or { ... }) do if tags[tag] then return true end end return false
     end
     methods.AddComponent = function(self, name)
-        for _, module in ipairs(scenario.sourceComponents or {}) do if module == name then record(entity, "inst", "call", "AddComponent", name) local component = source_component_loader("components/" .. name)(self) components[name] = component return component end end; local names = assert(component_methods[name], "unsupported component: " .. name)
+        for _, module in ipairs(scenario.sourceComponents or {}) do if module == name then record(entity, "inst", "call", "AddComponent", name) local component = source_component_loader("components/" .. name)(self) components[name] = component return component end end; local names = component_methods[name] if scenario.componentMethods and scenario.componentMethods[name] then names = { table.unpack(names or {}) } for _, method in ipairs(scenario.componentMethods[name]) do names[#names + 1] = method end end assert(names, "unsupported component: " .. name) -- componentMethods: a profile's further components and recorded component methods.
         record(entity, "inst", "call", "AddComponent", name)
         local target = "components." .. name
         local component_calls = name == "stackable" and stackable_methods(entity, target) or recorded_methods(entity, target, names); if name == "lootdropper" then component_calls.SetChanceLootTable = function(component, loot) record(entity, target, "call", "SetChanceLootTable", loot) proxy_values[component].chanceloottable = loot end end -- lootdropper.lua keeps the table name.
@@ -682,7 +682,7 @@ local function create_entity()
         return child
     end
 
-    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep" }) engine_methods.AddFollower = function() record(entity, "entity", "call", "AddFollower") local follower = proxy(entity, "Follower", {}, recorded_methods(entity, "Follower", { "FollowSymbol" })) fields.Follower = follower return follower end
+    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep", "Hide" }) engine_methods.AddFollower = function() record(entity, "entity", "call", "AddFollower") local follower = proxy(entity, "Follower", {}, recorded_methods(entity, "Follower", { "FollowSymbol" })) fields.Follower = follower return follower end
     local engine_objects = {
         Transform = { "SetNoFaced", "SetTwoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation", "SetFromProxy" },
         AnimState = {
@@ -700,7 +700,7 @@ local function create_entity()
         Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh", "SetMotorVel", "SetVel", "SetActive" },
         SoundEmitter = { "PlaySound", "PlaySoundWithParams", "KillSound", "PlayingSound", "SetParameter" },
         Network = {},
-    }
+    } for name, names in pairs(scenario.engineObjects or {}) do local listed = { table.unpack(engine_objects[name] or {}) } for _, method in ipairs(names) do listed[#listed + 1] = method end engine_objects[name] = listed end -- engineObjects: a profile's further engine objects and recorded methods (the player's LightWatcher).
     for name, names in pairs(engine_objects) do
         local method = "Add" .. name
         engine_methods[method] = function()

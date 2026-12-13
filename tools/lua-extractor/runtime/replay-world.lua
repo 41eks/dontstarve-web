@@ -54,7 +54,7 @@ local mutable_storage local function replay_world(env, recorder, inst, replay, r
                 diet = op.args
             end
         end
-        eater:SetDiet(table.unpack((assert(diet, "Missing recorded eater diet"))))
+        if diet then eater:SetDiet(table.unpack(diet)) end -- Without a recorded SetDiet (the player) the constructor's default diet stays.
         inst.components.eater = eater
     end
     if inst.components.locomotor then
@@ -72,7 +72,7 @@ local mutable_storage local function replay_world(env, recorder, inst, replay, r
             end
         end
         recorder.extend(inst.components.locomotor, nil, {
-            WantsToRun = function() return motion.running end,
+            WantsToRun = function() return motion.running end, WantsToMoveForward = function() return motion.moving end,
             IsAquatic = function() return false end,
             CanPathfindOnWater = function() return false end,
             GoToPoint = function(self, point, action, run)
