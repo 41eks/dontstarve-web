@@ -759,6 +759,21 @@ const sounds = {
   // gunpowder.lua / explode_small.lua → dontstarve.fev sounddefs 614 (fuse loop, common file_index 146) and 615
   // (blackpowder_explo_1..3, file_index 143–145), each + 1 for vgmstream.
   'dontstarve/common/blackpowder_fuse_LP': { bank: 'common', streams: [147], loop: true, volume: 0.25118863582611084 },
+  // slurtlehole.lua OnEntityWake / OnDoKilled → dontstarve.fev sounddefs 827 / 828, slurtle file_index 48 / 5.
+  'dontstarve/creatures/slurtle/mound_LP': {
+    bank: 'slurtle',
+    streams: [49],
+    loop: true,
+    volume: 0.1412537544965744,
+    pitchOctaves: -0.375,
+  },
+  'dontstarve/creatures/slurtle/mound_explode': {
+    bank: 'slurtle',
+    streams: [6],
+    loop: false,
+    volume: 0.3981071710586548,
+    pitchOctaves: -0.3333333432674408,
+  },
   'dontstarve/common/blackpowder_explo': {
     bank: 'common',
     streams: [144, 145, 146],

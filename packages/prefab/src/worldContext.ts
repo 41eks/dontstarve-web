@@ -17,6 +17,8 @@ export interface WorldEvents {
   ms_deltamoisture: number;
   itemplanted: { doer: unknown; pos: THREE.Vector3 };
   plantkilled: { doer: import('@dontstarve-web/stategraphs/pick').PickActor | undefined; pos: THREE.Vector3 };
+  /** TheWorld.net's endquake: slurtlehole.lua starts spawning again after it. */
+  endquake: undefined;
 }
 export type WorldEventEmitter = EventEmitter<WorldEvents>;
 

@@ -69,6 +69,9 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
   maxchildren = 1;
   /** childspawner.childname: the prefab SpawnChild makes. Here children come from ConfigureSpawning's function. */
   childname?: string;
+  /** childspawner.lua SetRareChild: the rare child prefab and the chance of choosing it. */
+  rarechild?: string;
+  rarechildchance = 0.1;
   /** The emergency children's settings and inside count. */
   emergencychildname?: string;
   emergencychildrenperplayer = 1;
@@ -170,6 +173,11 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     this.regenPeriod = period;
     this.regenVariance = variance;
     this.nextRegen = this.GetTimeToNextRegen();
+  }
+  /** childspawner.lua ChildSpawner:SetRareChild, scaffolded from components/childspawner.lua:143. */
+  SetRareChild(childname: string, chance: number): void {
+    this.rarechild = childname;
+    this.rarechildchance = chance;
   }
   /** ChildSpawner:SetMaxChildren: every child not outside is inside, so a full spawner stops regenerating. */
   SetMaxChildren(max: number): void {
@@ -440,11 +448,15 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     this.spawnTick.stop();
     this.syncExternalTimers();
   }
-  private SpawnChild(target?: ChildSpawnerTarget, override?: string): Child | undefined {
+  /** childspawner.lua ChildSpawner:SpawnChild(target, prefab, radius); the radius branch is not ported. */
+  SpawnChild(target?: ChildSpawnerTarget, override?: string): Child | undefined {
     if (!this.CanSpawn() || target?.components.health?.IsInvincible?.()) {
       return;
     }
-    const name = override ?? this.childname;
+    // GetChildPrefab's rare-child draw; there is no luck value, so TryLuckRoll is the chance roll itself.
+    const name =
+      override ??
+      (this.rarechild !== undefined && this.random() <= this.rarechildchance ? this.rarechild : this.childname);
     const child = this.releaseOptions
       ? name
         ? this.releaseOptions.spawn(name, target)
