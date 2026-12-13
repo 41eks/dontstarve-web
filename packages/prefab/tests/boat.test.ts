@@ -105,8 +105,15 @@ it('loads an imported boat with its idle clip, tags, layering, lip and plank as 
     await context.registry.restoreAll({ [ID]: [record] });
     const boat = context.boat();
     expect(boat.status.value).toBe('active');
-    // create_common_pre's tags, then walkableplatform's, repairable's and, as the hull is damaged, health's.
-    expect(boat.listTags()).toEqual([...CONFIG.tags, 'walkableplatform', 'repairable_wood', 'healthrepairable']);
+    // create_common_pre's tags, then walkableplatform's, health's replica tag, repairable's and, as the hull is
+    // damaged, health's.
+    expect(boat.listTags()).toEqual([
+      ...CONFIG.tags,
+      'walkableplatform',
+      '_health',
+      'repairable_wood',
+      'healthrepairable',
+    ]);
     expect(Object.keys(boat.components)).toEqual([
       ...CONFIG.components.filter(name => name !== 'repairable'),
       'repairable',

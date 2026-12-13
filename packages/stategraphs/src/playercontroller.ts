@@ -243,7 +243,7 @@ export class PlayerController {
     let nearest: PlayerActionTarget | undefined,
       nearestDistance = Infinity;
     // TheSim:FindEntities around the doer for "_combat" insts, excluding INLIMBO.
-    for (const target of this.doer.TheSim.FindEntities(position, reach + 5 * WORLD_SCALE, [], ['INLIMBO'])) {
+    for (const target of this.doer.TheSim.FindEntities(position, reach + 5 * WORLD_SCALE, ['_combat'], ['INLIMBO'])) {
       if (!target.components.combat || !this.isValidAttackTarget(target, forceAttack)) {
         continue;
       }

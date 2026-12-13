@@ -165,11 +165,11 @@ it('records the last target, the time the target last hit, and shares a target w
   const world = bindTestWorld(scheduler);
   try {
     combat.ShareTarget(spider, 30, helper => helper.hasTag('shadow'), 1);
-    expect(FindEntities).toHaveBeenLastCalledWith(pig.getPosition(), 30, undefined);
+    expect(FindEntities).toHaveBeenLastCalledWith(pig.getPosition(), 30, ['_combat']);
     expect(allies.map(ally => ally.components.combat.target)).toEqual([spider, rabbit, undefined, undefined]);
     world.season.set({ season: 'spring', progress: 0 });
     combat.ShareTarget(spider, 30, helper => helper.hasTag('shadow'), 5);
-    expect(FindEntities).toHaveBeenLastCalledWith(pig.getPosition(), 30 * 1.33, undefined);
+    expect(FindEntities).toHaveBeenLastCalledWith(pig.getPosition(), 30 * 1.33, ['_combat']);
     expect(allies.map(ally => ally.components.combat.target)).toEqual([spider, rabbit, spider, undefined]);
     expect(dead.components.combat.target).toBeUndefined();
   } finally {

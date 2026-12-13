@@ -164,6 +164,7 @@ it('loads the imported mannequins with the Lua clip, tags, layers, rotation, wor
     expect([...inst.listTags()].sort()).toEqual(
       [
         ...SEWING_MANNEQUIN_CONFIG.tags,
+        '_inventory',
         'inspectable',
         'trader',
         'alltrader',

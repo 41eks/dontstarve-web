@@ -18,6 +18,7 @@ export const FULL_ABSORPTION = 1;
 const DROPTARGETS_DELAY = 5;
 /** droptargets: TheSim:FindEntities(x, y, z, 20, TARGET_MUST_TAGS, TARGET_CANT_TAGS). */
 const DROPTARGETS_RANGE = 20;
+const TARGET_MUST_TAGS = ['_combat'];
 const TARGET_CANT_TAGS = ['INLIMBO'];
 
 /**
@@ -63,8 +64,7 @@ class ArmorSnurtleshell implements ItemRuntimeComponent {
     if (!owner || !position || !owner.sg?.hasStateTag('shell')) {
       return;
     }
-    // TARGET_MUST_TAGS { "_combat" } is the combat component's replica tag.
-    for (const v of this.inst.TheSim.FindEntities(position, DROPTARGETS_RANGE, [], TARGET_CANT_TAGS)) {
+    for (const v of this.inst.TheSim.FindEntities(position, DROPTARGETS_RANGE, TARGET_MUST_TAGS, TARGET_CANT_TAGS)) {
       const combat = (v.components as { combat?: Combat }).combat;
       if ((combat?.target as object | undefined) === owner) {
         combat!.DropTarget();

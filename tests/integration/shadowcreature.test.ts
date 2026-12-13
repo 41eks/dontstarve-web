@@ -160,6 +160,8 @@ it('appears, targets a crazy player, attacks it, and dies to it with loot and a 
     expect(creature.sg?.stateName).toBe('appear');
     expect(PlaySound).toHaveBeenCalledWith(horror.sounds.appear, expect.anything());
     expect(creature.sprite.getMultColour()).toEqual(horror.multColour);
+    // The drawn sprite takes that colour and opacity: its display owns them.
+    await vi.waitFor(() => expect(creature.sprite.loaded).toBe(true));
 
     // A sane player is no target: with no player it was spawned for, the creature wanders.
     world.run(4);

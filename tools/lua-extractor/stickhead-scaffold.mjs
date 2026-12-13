@@ -79,9 +79,12 @@ export function emitStickHeadScaffold(
   return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, unexecuted);
 }
 
-/** Lua sources `--scaffold <file>#<selector>` reads by name or position: stategraphs, brains, behaviours, components. */
+/**
+ * Lua sources `--scaffold <file>#<selector>` reads by name or position: stategraphs, brains, behaviours, components,
+ * and EntityScript's own entityscript.lua / entityreplica.lua.
+ */
 const SOURCE_SCAFFOLD_FILE =
-  /^(?:(?:stategraphs|brains|behaviours|components)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree)\.lua$/;
+  /^(?:(?:stategraphs|brains|behaviours|components)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree|entityscript|entityreplica)\.lua$/;
 
 /**
  * Splits `--scaffold <file>#<name or @line:column>`; undefined when the value names no source file selector. `sources`
@@ -94,7 +97,7 @@ export function parseSourceScaffold(value, sources = []) {
   const [file, selector, ...extra] = value.split('#');
   if (!(SOURCE_SCAFFOLD_FILE.test(file) || sources.includes(file)) || !selector || extra.length) {
     throw new Error(
-      'Expected --scaffold <SG, brain, behaviour, component or replay.sources file>.lua#<name or @line:column>',
+      'Expected --scaffold <SG, brain, behaviour, component, EntityScript or replay.sources file>.lua#<name or @line:column>',
     );
   }
   return { file, selector };

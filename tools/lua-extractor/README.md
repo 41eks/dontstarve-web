@@ -127,8 +127,8 @@ Brain declarations come from the recorded module and its literal `brains/` and `
 expands unique local bindings and retains other computed arguments as source expressions. Loading a dependency or
 listing a node adds no execution coverage. The prefab coverage reported by `--unexecuted` keeps its current scope.
 
-For SG callbacks, brain methods, behaviour methods and component methods (`components/`, such as `LocoMotor:OnUpdate`),
-use `<relative Lua file>#<Lua name>` or
+For SG callbacks, brain methods, behaviour methods, component methods (`components/`, such as `LocoMotor:OnUpdate`)
+and EntityScript methods (`entityscript.lua` and `entityreplica.lua`, such as `EntityScript:AddComponent`), use `<relative Lua file>#<Lua name>` or
 `<relative Lua file>#@<line>:<column>`. The source position selector also covers anonymous timeline callbacks and
 shared callbacks listed in the JSON. Lines in the snapshot are one-based and columns are zero-based. Pass the listed
 column plus one to the selector. If several callbacks share a Lua line, the snapshot reports the candidate columns.
@@ -141,6 +141,7 @@ pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#@158'
 pnpm extract:lua --scaffold 'brains/stagehandbrain.lua#StagehandBrain:OnStart'
 pnpm extract:lua --scaffold 'behaviours/wander.lua#Wander:Visit'
 pnpm extract:lua --scaffold 'components/locomotor.lua#LocoMotor:OnUpdate'
+pnpm extract:lua --scaffold 'entityscript.lua#EntityScript:AddComponent'
 ```
 
 ### Functions the graph and brain use
@@ -222,6 +223,12 @@ node --test tools/lua-extractor/*.test.mjs
 - With `world: true` and `physics.lua` in `requires`, `bit` (LuaBitOp) is supplied, `EntityScript.is_instance`
   accepts the replay entity, and `Physics:GetCollisionMask()` returns the last mask the constructor or replay set, so
   `CollisionMaskBatcher` (`LandFlyingCreature` / `RaiseFlyingCreature`) commits the real mask.
+- `{ locomotor: ['RunInDirection', 0] }` calls a method of the replay entity's locomotor, as the player controller
+  drives the player's. With `world: true`, `WantsToMoveForward()` and `WantsToRun()` answer the movement the replay
+  requested, and `locomote` is pushed with no data whenever the state's `moving` / `running` tags disagree with it, as
+  `locomotor.lua`'s `OnUpdate` does for an entity without `pusheventwithdirection`.
+- With `world: true`, an `eater` keeps `eater.lua`'s default diet when the constructor called no `SetDiet` (the
+  player).
 
 Function-level calls are recorded as `functionCall` operations: a call of a Lua function defined in the prefab file or
 under `stategraphs/`, `brains/` or `behaviours/`, and a `components/` method called from one of them. Graph callbacks
@@ -1449,6 +1456,56 @@ supplies the stategraph and brain declarations. `brains/fruitdragonbrain.lua` ca
 without requiring them, so the replay requires both. `SGfruitdragon.lua` passes the global `PlayFootstep` to
 `TimeEvent` as the graph is built, so the profile requires `worldtiledefs`; the recorder lists the `entitytracker`
 methods. The replay never finds a home or a rival, so the home, challenge, nap and save callbacks are unexecuted.
+
+## Wilson (`SGwilson`)
+
+`wilson-config.mjs` records `prefabs/wilson.lua`, which returns `MakePlayerCharacter` from
+`prefabs/player_common.lua`, on the MasterSim only, into `generated/wilson.schema.ts` (the stategraph name and the
+callback types). `SpawnPrefab("player_classified")` runs the real `prefabs/player_classified.lua` from
+`prefabFiles`, because SGwilson and `player_common.lua` read its net variables. A player sets no brain, so the
+declarations hold SGwilson alone: 479 states and the 2559 functions they can reach.
+
+```sh
+pnpm extract:lua --prefab wilson
+pnpm extract:lua --prefab wilson --replay
+pnpm extract:lua --prefab wilson --scaffold 'stategraphs/SGwilson.lua#funnyidle.onenter'
+```
+
+The player's construction goes beyond the recorder defaults, which these scenario options extend without changing
+other profiles:
+
+- `componentMethods: { name: [methods] }` adds components, and recorded methods of existing ones, that
+  `player_common.lua` constructs (about 70: `age`, `areaaware`, `builder`, `petleash`, `skinner` and others), as the
+  built-in table in `recorder.lua` does for every profile.
+- `engineObjects: { Name: [methods] }` adds `inst.entity:AddName()` engine objects and their recorded methods
+  (`LightWatcher`, `MapExplorer`) or methods of existing ones (`Network:RemoveUserFlag`).
+- `instanceMethods: [names]` records further inst methods (`AddInherentAction`, `DoStaticTaskInTime`).
+- `allListeners: true` keeps every listener the entity registers on itself, in order, for the replay. Without it the
+  last listener for an event wins, and `wilson.lua`'s `EmptyBeard` would replace `OnPlayerDeath`, which sets the
+  `deathcause` that the `death` state asserts.
+
+The profile also requires `worldtiledefs` (`PlayFootstep`, passed to `TimeEvent` by value), `netvars`
+(`GetIdealUnsignedNetVarForCount`) and `popupmanager` (`POPUPS`, closed on death). It stubs modules and engine globals
+the MasterSim construction needs but does not use: the HUD screen and skill tree definitions, `AllPlayers`,
+`AllRecipes` (empty, so no recipe net variables), the survival game mode answers, the net variable types that
+`player_classified.lua` declares beyond the sandbox's, `TheSim:HasPlayerSkeletons`, Lua 5.1's `table.getn`, client
+RPCs, `TheNet:GetClientTableForUser` and `TheShard:GetShardId`. Frame counts and clip lengths come from the `wilson`
+bank across the mirrored `player_*.zip` archives.
+
+The four replays start at tick 90 with an unencumbered player: on foot, empty-handed, comfortably warm, full, sane in
+insanity mode, alive, unfrozen, not pinned and not falling, with no skill activated and nothing equipped.
+
+| Replay | Steps | SGwilson path |
+| --- | --- | --- |
+| `replay-idle` | 125 ticks, `animqueueover` | `init` → `idle`; the 4 s timeout finds no royalty (`GetRoyaltyTarget`) → `funnyidle` plays `idle_wilson` → `idle` |
+| `replay-run` | `RunInDirection(0)`, `animover` | `locomote` → `run_start` (`run_pre`, frame 4 footstep) → `run` (`run_loop`, 16-frame timeout, `DoRunSounds`) |
+| `replay-hit` | `attacked` with no attacker | `hit` (`ForceStopHeavyLifting`, `DoHurtSound`) → `idle` after 0.2 s |
+| `replay-death` | `death`, 60 ticks | `OnPlayerDeath` and `EmptyBeard`, then `death` (`ClearStatusAilments`, `DropAllItemsForDeath`) and its timeline |
+
+`death`'s `animover` pushes `makeplayerghost`, whose listener (`player_common_extensions.lua`
+`OnMakePlayerGhost`) spawns the skeleton, announces the death and switches to `SGwilsonghost`. That transformation
+needs its own scenario and is not recorded. Neither are mounted, carrying, equipped-item or action states, nor
+`run_stop`: the replay's locomotor has no stop request.
 
 ## Wormlight plant
 

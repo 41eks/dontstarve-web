@@ -64,6 +64,15 @@ test('scaffolds a component method by name, and only from the Lua source folders
   });
   assert.equal(parseSourceScaffold('OnFullMoon'), undefined);
   assert.throws(() => parseSourceScaffold('prefabs/rabbit.lua#fn'), /Expected --scaffold/);
+  // EntityScript's methods, as addComponent ports AddComponent and entityreplica.lua's ReplicateComponent.
+  assert.deepEqual(parseSourceScaffold('entityscript.lua#EntityScript:AddComponent'), {
+    file: 'entityscript.lua',
+    selector: 'EntityScript:AddComponent',
+  });
+  assert.deepEqual(parseSourceScaffold('entityreplica.lua#EntityScript:ReplicateComponent'), {
+    file: 'entityreplica.lua',
+    selector: 'EntityScript:ReplicateComponent',
+  });
   assert.throws(() => parseSourceScaffold('components/locomotor.lua#'), /Expected --scaffold/);
   // A module the prefab's replays trace through replay.sources, and only then.
   assert.deepEqual(parseSourceScaffold('ocean_util.lua#LandFlyingCreature', ['ocean_util.lua']), {
