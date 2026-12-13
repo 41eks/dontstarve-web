@@ -46,6 +46,9 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   >
 > = {
   cutgrass: { burnTime: 30 * 0.25, tags: ['cattoy', 'renewable', 'cutgrass'] },
+  // mandrake_inactive.lua commonfn: MakeSmallBurnable(inst), whose burn time defaults to 10, and MakeSmallPropagator.
+  // configureMandrakeEntity adds its cookable tag.
+  mandrake: { burnTime: 10, tags: [] },
   twigs: { burnTime: 30 * 0.25, tags: ['cattoy', 'renewable', 'oceanfishing_bobber', 'twigs'] },
   beefalowool: { burnTime: 30 * 0.5, tags: ['cattoy'] },
   charcoal: { burnTime: 30 * 0.5, tags: ['molebait'], fxLevel: 3, propagatorSize: 'medium' },

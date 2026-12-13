@@ -20,6 +20,7 @@ import { beefaloRegistration } from '@dontstarve-web/prefab/beefalo';
 import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat';
 import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { grassGekkoRegistration, GRASSGEKKO_ART } from '@dontstarve-web/prefab/grassgekko';
+import { mandrakeActiveRegistration, MANDRAKE_ACTIVE_ART } from '@dontstarve-web/prefab/mandrake_active';
 import { fruitDragonRegistration, FRUITDRAGON_ART } from '@dontstarve-web/prefab/fruitdragon';
 import { FRUITDRAGON_CONFIG } from '../packages/prefab/src/generated/fruitdragon.schema';
 import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/prefab/shadowcreature';
@@ -2062,6 +2063,12 @@ const WORLD_PREFAB_DEFINITIONS = {
       timers: { growTail: GRASSGEKKO_CONFIG.tailRegrowTime },
     }),
     [{ animation: GRASSGEKKO_ART.animationArchive, build: GRASSGEKKO_ART.buildArchives[0] }],
+  ),
+  // mandrake_active.lua has no OnSave of its own: its health is the saved component.
+  mandrakes: describePrefabs(
+    mandrakeActiveRegistration.families.mandrakes,
+    componentParser({ keys: ['health'], componentHealth: true }),
+    [{ animation: MANDRAKE_ACTIVE_ART.animationArchive, build: MANDRAKE_ACTIVE_ART.buildArchives[0] }],
   ),
   // fruitdragon.lua: health, its panic and fire cooldown timers, the tracked home heater, and OnSave's _is_ripe.
   fruitDragons: describePrefabs(

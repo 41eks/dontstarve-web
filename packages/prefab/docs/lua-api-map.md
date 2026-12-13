@@ -55,6 +55,7 @@
 | `PushAnimation(x, loop)` | `inst.AnimState.PushAnimation(x, loop)`（即 `sprite.pushAnimation`） | `birdcage.ts`、`atrium_gate.ts` | TS 默认 `loop = false`。Lua 不传 `loop` 时的行为由引擎决定，脚本里查不到（见下方说明），要显式传 |
 | 不播放动画（只有 bank、build） | `{ none: true }` 或 `sprite.clearAnimation()` | `fireflies.ts` | 不绘制，直到有 clip |
 | `SetPercent(x, p)` | `sprite.setPercent(x, p)` | `winterometer.ts` | |
+| `PlayAnimation(x)` 后 `SetTime(GetCurrentAnimationLength())`（停在最后一帧） | `inst.AnimState.SetPercent(x, 1)` | `mandrake_active.ts`（`ondeath`） | `InstanceAnimState` 没有 `SetTime`；停在末帧且不再发 `animover`，与 Lua 用法等价 |
 | `SetFrame(n)` | `sprite.setFrame(n)`；随机帧用 `sprite.setFrameAt(fraction)` | `monkeypillar.ts` | `setFrameAt` 取 0–1 比例，未加载时也能声明 |
 | `SetDeltaTimeMultiplier` | `inst.AnimState.SetDeltaTimeMultiplier(rate)`（写入 `sprite.setPlaybackRate`） | `SGwilson.ts` | |
 | `GetCurrentAnimationLength`、`GetCurrentAnimationNumFrames` | 声明了 ANIM 资源（`DeclareAnimationAssets`）的实体用 `inst.AnimState.GetCurrentAnimationLength()`，按源 anim.bin 时长计算，可用于业务计时；其余用 `sprite.currentAnimationLength`、`sprite.numFrames` | `SGwilson.ts`；`moonbaseFx.ts`、`cactus.ts` | sprite 上的两项**未绘制时为 0**，业务计时不能依赖 |
@@ -112,6 +113,7 @@
 | --- | --- | --- | --- |
 | `inst:AddComponent("x")` | `const x = addComponent(this, 'x', X, ...args)`（`src/components.ts`） | `moontree.ts` | 只能这样加组件，见 [AGENTS.md](../AGENTS.md#components)；`inst:RemoveComponent("x")` 用 `removeComponent`；`entityreplica.lua` 可复制组件（`combat`、`health`、`inventory` 等）由它们按 `ReplicateComponent`／`UnreplicateComponent` 增删 `_x`／`__x` 标签，`FindEntities` 照 Lua 用 `_combat` 等必需标签；查有没有实现：`dst-lua-inventory.py` |
 | `edible.foodtype`、`edible.secondaryfoodtype` | `Edible` 的同名属性 | `food.ts` | 组件为两种食物类型各添加 `edible_<type>` 标签，普通锅料理的类型来自 `preparedfoods.ts` |
+| `edible:SetOnEatenFn(fn)` | `Edible.SetOnEatenFn(fn)`，`OnEaten` 在推送 `oneaten` 前调用 `fn(inst, eater)` | `mandrake.ts`（`oneaten_raw`） | 香料温度与 `eatensound` 未移植 |
 | `damagetypebonus:AddBonus(tag, source, multiplier)`、`weapon:GetDamage(attacker, target)` | `DamageTypeBonus.AddBonus(tag, source, multiplier)`、`Weapon.GetDamage(attacker, target)` | `glasscutter.ts`、`componets/src/weapon.ts` | 武器组件按目标标签读取倍率，`Combat.CalcDamage` 传入实际目标 |
 | `tool:EnableToughWork(true)`、`workable:ShouldRecoil(worker, tool, numworks)` | `Tool.EnableToughWork`、`Workable.ShouldRecoil` | `multitool_axe_pickaxe.ts`、`stategraphs/src/componentactions.ts` | 共享动作把工具传给 `WorkedBy`，由目标组件判断是否把工作量减为 0。反冲动画事件未接入 |
 | `inst:AddComponent("watersource")`、`watersource.available`、`onusefn`、`override_fill_uses` | `addComponent(inst, 'watersource', WaterSource<Inst>)`（`componets/src/watersource.ts`） | `pond.ts`、`ice.ts` | `available` 的 setter 增删 `watersource` 标签；结冰的池塘设为 `false` |

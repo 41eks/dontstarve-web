@@ -12,6 +12,7 @@ import { dragonflyRegistration, DRAGONFLY_ID } from '@dontstarve-web/prefab/drag
 import { dragonflySpawnerRegistration } from '@dontstarve-web/prefab/dragonfly_spawner';
 import { stagehandRegistration } from '@dontstarve-web/prefab/stagehand';
 import { grassGekkoRegistration } from '@dontstarve-web/prefab/grassgekko';
+import { mandrakeActiveRegistration } from '@dontstarve-web/prefab/mandrake_active';
 import { fruitDragonRegistration } from '@dontstarve-web/prefab/fruitdragon';
 import { shadowCreatureRegistration } from '@dontstarve-web/prefab/shadowcreature';
 import { NightmareCreatureInstance, nightmareCreatureRegistration } from '@dontstarve-web/prefab/nightmarecreature';
@@ -374,6 +375,34 @@ export function registerGrassGekkos(
       }
       return undefined;
     },
+  });
+}
+
+/** mandrake_active on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
+export function registerMandrakes(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    worldFx,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    playerInstance,
+  }: ScenePrefabInputs<
+    'worldState' | 'world' | 'worldFx' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'
+  >,
+) {
+  registerPrefabFamily(target, mandrakeActiveRegistration, {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    fx: worldFx,
+    physics: world,
+    pathfinder,
+    getPlayers: () => [playerInstance],
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
   });
 }
 

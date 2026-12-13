@@ -693,6 +693,17 @@ interface WalkHost extends CommonStateHost<'walk' | 'idle'> {
   readonly components: { locomotor: { WalkForward(): void; StopMoving(): void } };
 }
 
+/** Lua 560-564: `local function get_loco_anim`; an override clip is a name or a function of the inst. */
+const get_loco_anim = luaFunction(
+  'get_loco_anim',
+  <Inst>(inst: Inst, override: string | ((inst: Inst) => string) | undefined, defaultAnim: string): string => {
+    if (override === undefined) {
+      return defaultAnim;
+    }
+    return typeof override !== 'function' ? override : override(inst);
+  },
+);
+
 /**
  * CommonStates.AddWalkStates(states, timelines, anims, softstop, delaystart), Lua 677-759. Not ported: softstop's
  * PushAnimation of the stop clip (Lua 741-742) and the `fns` hooks (Lua 683-685, 694, 696, 711-713, 726, 728, 737-739,
@@ -705,7 +716,7 @@ function AddWalkStates<Inst extends WalkHost, Name extends string, Spec extends 
     walktimeline: Timeline<Inst, Name, Spec>;
     endtimeline?: Timeline<Inst, Name, Spec>;
   },
-  anims = { startwalk: 'walk_pre', walk: 'walk_loop', stopwalk: 'walk_pst' },
+  anims?: { startwalk?: string; walk?: string; stopwalk?: string },
   _softstop?: undefined,
   delaystart = false,
 ): void {
@@ -716,16 +727,16 @@ function AddWalkStates<Inst extends WalkHost, Name extends string, Spec extends 
     } else {
       inst.components.locomotor.WalkForward();
     }
-    inst.AnimState.PlayAnimation(anims.startwalk);
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.startwalk, 'walk_pre'));
   });
   const walk_onenter = luaFunction('walk.onenter', (inst: Inst) => {
     inst.components.locomotor.WalkForward();
-    inst.AnimState.PlayAnimation(anims.walk, true);
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.walk, 'walk_loop'), true);
     inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
   });
   const walk_stop_onenter = luaFunction('walk_stop.onenter', (inst: Inst) => {
     inst.components.locomotor.StopMoving();
-    inst.AnimState.PlayAnimation(anims.stopwalk);
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.stopwalk, 'walk_pst'));
   });
   states.push(
     State<Inst, Name, Spec>({
@@ -780,7 +791,7 @@ function AddRunStates<Inst extends RunHost, Name extends string, Spec extends St
     runtimeline?: Timeline<Inst, Name, Spec>;
     endtimeline?: Timeline<Inst, Name, Spec>;
   },
-  anims = { startrun: 'run_pre', run: 'run_loop', stoprun: 'run_pst' },
+  anims?: { startrun?: string; run?: string; stoprun?: string },
   _softstop?: undefined,
   delaystart = false,
 ): void {
@@ -791,16 +802,16 @@ function AddRunStates<Inst extends RunHost, Name extends string, Spec extends St
     } else {
       inst.components.locomotor.RunForward();
     }
-    inst.AnimState.PlayAnimation(anims.startrun);
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.startrun, 'run_pre'));
   });
   const run_onenter = luaFunction('run.onenter', (inst: Inst) => {
     inst.components.locomotor.RunForward();
-    inst.AnimState.PlayAnimation(anims.run, true);
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.run, 'run_loop'), true);
     inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
   });
   const run_stop_onenter = luaFunction('run_stop.onenter', (inst: Inst) => {
     inst.components.locomotor.StopMoving();
-    inst.AnimState.PlayAnimation(anims.stoprun);
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.stoprun, 'run_pst'));
   });
   states.push(
     // Lua 578-604.
