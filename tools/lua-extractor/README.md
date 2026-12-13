@@ -1112,6 +1112,36 @@ Only the three pickable callbacks are left unexecuted: `onpickedfn` (pickup soun
 listeners, `MakeNoGrowInWinter`'s winter watch, the burn/ignite/extinguish/burnt callbacks and the `SoundEmitter` are
 recorded but, like the existing TS port's note, remain unimplemented behaviour for the TS port to fill.
 
+## Carrot planted
+
+```sh
+pnpm extract:lua --prefab carrot_planted
+pnpm extract:lua --prefab carrot_planted --unexecuted
+pnpm extract:lua --prefab carrot_planted --scaffold fn
+pnpm extract:lua --prefab carrot_planted --check
+```
+
+`prefabs/carrot.lua` registers one world prefab, `carrot_planted`; the edible `carrot` item is `veggies.lua`'s. It sets
+no Transform face mode (one facing), has no skins, and sets no SG or brain, so the profile has no `declarations` or
+`replay`. The client returns at the pristine boundary after declaring the `carrot` bank/build and the `planted` clip.
+MasterSim adds `inspectable`, `pickable`, `MakeSmallBurnable`, `AddToRegrowthManager`, `MakeSmallPropagator`,
+`halloweenmoonmutable` and `hauntable`. Two MasterSim seeds expose `MakeSmallPropagator`'s random values, which the
+config checks against the `small` preset; the tuning row gives `HAUNT_TINY`, which the config compares with the haunt
+value.
+
+The generated schema supplies the `carrot.zip` archive, bank and build, the `planted` clip whose `PlayAnimation` omits
+the loop argument, the eight-clip bank table (the planted art shares the item's bank: `cooked`, `idle`, `planted`,
+`snowman_decor`, `snowman_decor_flip`, `spin_loop`, `spin_pre`, `spin_pst`), no tags from the prefab file itself,
+`scrapbook_anim` (`planted`), `pickable.product` (`carrot`) / regrow time (10) / `picksound` / `remove_when_picked` /
+`quickpick`, the `burnable` `fxLevel` / `burnTime` / `burnFx` (`fire`), the `small` propagator preset, the haunt value
+(1) and `halloweenmoonmutable`'s mutated prefab (`carrat_planted`, the source's spelling). `clipsNotInBank` is `{}` and
+`dynamicClips` is `[]`.
+
+`--unexecuted` lists nothing: the client and MasterSim scenarios together run every prefab line and branch. Recorded
+but not implemented in TS yet: `AddToRegrowthManager`'s `onremove` / `despawnedfromhaunt` listeners (the
+`regrowthmanager` world component), `halloweenmoonmutable`'s mutation, the burn callbacks, and the picked product
+spawning through `pickable`.
+
 ## Tentacle
 
 ```sh
