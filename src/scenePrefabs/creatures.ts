@@ -12,6 +12,7 @@ import { dragonflyRegistration, DRAGONFLY_ID } from '@dontstarve-web/prefab/drag
 import { dragonflySpawnerRegistration } from '@dontstarve-web/prefab/dragonfly_spawner';
 import { stagehandRegistration } from '@dontstarve-web/prefab/stagehand';
 import { grassGekkoRegistration } from '@dontstarve-web/prefab/grassgekko';
+import { fruitDragonRegistration } from '@dontstarve-web/prefab/fruitdragon';
 import { shadowCreatureRegistration } from '@dontstarve-web/prefab/shadowcreature';
 import { NightmareCreatureInstance, nightmareCreatureRegistration } from '@dontstarve-web/prefab/nightmarecreature';
 import { nightmareLightRegistration } from '@dontstarve-web/prefab/nightmarelight';
@@ -366,6 +367,37 @@ export function registerGrassGekkos(
     getPlayers: () => [playerInstance],
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+}
+
+/** fruitdragon on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
+export function registerFruitDragons(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    worldFx,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+  }: ScenePrefabInputs<'worldState' | 'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder'>,
+) {
+  registerPrefabFamily(target, fruitDragonRegistration, {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    fx: worldFx,
+    physics: world,
+    pathfinder,
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot(id, position) {
       const item = SAVE_CATALOG.items[id];
       if (item) {

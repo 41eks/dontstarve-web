@@ -176,7 +176,7 @@ local component_methods = {
     herdmember = { "Enable", "SetHerdPrefab" },
     uniqueid = {},
     beefalometrics = {},
-    drownable = {},
+    drownable = {}, entitytracker = { "TrackEntity", "ForgetEntity" },
     skinner_beefalo = { "ClearAllClothing" },
     named = { "SetName" },
     writeable = { "SetDefaultWriteable", "SetAutomaticDescriptionEnabled", "SetWriteableDistance", "SetOnWrittenFn", "SetOnWritingEndedFn" },

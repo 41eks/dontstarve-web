@@ -617,8 +617,17 @@ export class Combat {
     );
   }
 
-  /** A ranged weapon launches its projectile; the projectile's hit re-enters with `projectile` set. */
-  DoAttack(target: CombatInst | undefined = this.target, weapon = this.getWeapon(), projectile?: object): boolean {
+  /**
+   * A ranged weapon launches its projectile; the projectile's hit re-enters with `projectile` set. `instancemult`
+   * scales this one hit (Lua 1178). Not ported: `stimuli` and the rest of the Lua parameters past `instancemult`.
+   */
+  DoAttack(
+    target: CombatInst | undefined = this.target,
+    weapon = this.getWeapon(),
+    projectile?: object,
+    stimuli?: string,
+    instancemult?: number,
+  ): boolean {
     if (target === undefined) {
       throw new Error('combat.DoAttack needs a target');
     }
@@ -626,12 +635,14 @@ export class Combat {
       this.inst.PushEvent?.('onmissother', { target, weapon });
       return false;
     }
+    // Lua 1141.
+    this.inst.PushEvent?.('onattackother', { target, weapon, projectile, stimuli });
     if (weapon && projectile === undefined && weapon.CanRangedAttack()) {
       weapon.LaunchProjectile(this.inst, target);
       return true;
     }
     // Only combat targets take damage; a lit burnable is handled by the weapon's onattack.
-    const damage = target.components.combat ? this.CalcDamage(target, weapon) : 0;
+    const damage = target.components.combat ? this.CalcDamage(target, weapon) * (instancemult ?? 1) : 0;
     const reflected =
       projectile === undefined && !this.ignoredamagereflect
         ? (target.components.damagereflect?.GetReflectedDamage(this.inst, damage, weapon) ?? 0)
@@ -737,7 +748,7 @@ export class Combat {
 }
 
 /** IsValid for an inst that may not define it: one not yet removed. */
-function isValidInst(inst: CombatInst): boolean {
+export function isValidInst(inst: CombatInst): boolean {
   return inst.isValid?.() ?? !inst.isRemoved;
 }
 

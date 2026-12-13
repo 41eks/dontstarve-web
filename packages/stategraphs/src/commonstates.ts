@@ -553,6 +553,7 @@ function handler<Inst, Name extends string, Spec extends StateGraphSpec, E exten
 /** CommonHandlers.OnSleep, OnFreeze, OnElectrocute, OnAttacked() and OnDeath, in that order. */
 export const CommonHandlers = {
   OnLocomote,
+  TryElectrocuteOnAttacked: try_electrocute_onattacked,
   OnSleepEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
     handler<Inst, Name, Spec, 'gotosleep'>('gotosleep', onsleepex),
   OnWakeEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
@@ -590,7 +591,10 @@ function asData(data: unknown): ElectrocuteEventData | undefined {
   return data === undefined || data === null ? undefined : (data as ElectrocuteEventData);
 }
 
-/** CommonStates.AddSleepStates(states, timelines): no `fns` hooks. */
+/**
+ * CommonStates.AddSleepStates(states, timelines, fns), Lua 1199-1264. Not ported: fns.onsleepexit (Lua 1229); no
+ * ported graph passes it.
+ */
 function AddSleepStates<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
   states: StateDefinition<Inst, Name, Spec>[],
   timelines?: {
@@ -598,6 +602,7 @@ function AddSleepStates<Inst extends CommonStatesInst, Name extends string, Spec
     sleeptimeline?: Timeline<Inst, Name, Spec>;
     waketimeline?: Timeline<Inst, Name, Spec>;
   },
+  fns?: { onsleep?: (inst: Inst) => void; onwake?: (inst: Inst) => void },
 ): void {
   const on = <E extends string>(name: E, fn: (inst: Inst) => void) => handler<Inst, Name, Spec, E>(name, fn);
   states.push(
@@ -608,6 +613,10 @@ function AddSleepStates<Inst extends CommonStatesInst, Name extends string, Spec
         const inst = sg.context;
         inst.components.locomotor?.StopMoving();
         inst.AnimState.PlayAnimation('sleep_pre');
+        // Lua 1208-1210.
+        if (fns !== undefined && fns.onsleep !== undefined) {
+          fns.onsleep(inst);
+        }
       },
       timeline: timelines?.starttimeline,
       events: [on('animover', sleeponanimover), on('onwakeup', onwakeup)],
@@ -628,6 +637,10 @@ function AddSleepStates<Inst extends CommonStatesInst, Name extends string, Spec
         inst.AnimState.PlayAnimation('sleep_pst');
         if (inst.components.sleeper !== undefined && inst.components.sleeper.IsAsleep()) {
           inst.components.sleeper.WakeUp();
+        }
+        // Lua 1251-1253.
+        if (fns !== undefined && fns.onwake !== undefined) {
+          fns.onwake(inst);
         }
       },
       timeline: timelines?.waketimeline,
@@ -680,14 +693,29 @@ interface WalkHost extends CommonStateHost<'walk' | 'idle'> {
   readonly components: { locomotor: { WalkForward(): void; StopMoving(): void } };
 }
 
-/** CommonStates.AddWalkStates(states, timelines) with a direct start and hard stop. */
+/**
+ * CommonStates.AddWalkStates(states, timelines, anims, softstop, delaystart), Lua 677-759. Not ported: softstop's
+ * PushAnimation of the stop clip (Lua 741-742) and the `fns` hooks (Lua 683-685, 694, 696, 711-713, 726, 728, 737-739,
+ * 750, 752); no ported graph passes them.
+ */
 function AddWalkStates<Inst extends WalkHost, Name extends string, Spec extends StateGraphSpec>(
   states: StateDefinition<Inst, Name, Spec>[],
-  timelines: { walktimeline: Timeline<Inst, Name, Spec> },
+  timelines: {
+    starttimeline?: Timeline<Inst, Name, Spec>;
+    walktimeline: Timeline<Inst, Name, Spec>;
+    endtimeline?: Timeline<Inst, Name, Spec>;
+  },
   anims = { startwalk: 'walk_pre', walk: 'walk_loop', stopwalk: 'walk_pst' },
+  _softstop?: undefined,
+  delaystart = false,
 ): void {
   const walk_start_onenter = luaFunction('walk_start.onenter', (inst: Inst) => {
-    inst.components.locomotor.WalkForward();
+    // Lua 686-690.
+    if (delaystart) {
+      inst.components.locomotor.StopMoving();
+    } else {
+      inst.components.locomotor.WalkForward();
+    }
     inst.AnimState.PlayAnimation(anims.startwalk);
   });
   const walk_onenter = luaFunction('walk.onenter', (inst: Inst) => {
@@ -704,6 +732,7 @@ function AddWalkStates<Inst extends WalkHost, Name extends string, Spec extends 
       name: 'walk_start' as Name,
       tags: ['moving', 'canrotate'],
       onenter: sg => walk_start_onenter(sg.context),
+      timeline: timelines.starttimeline,
       events: [handler<Inst, Name, Spec, 'animover'>('animover', walkonanimover)],
     }),
     State<Inst, Name, Spec>({
@@ -717,6 +746,85 @@ function AddWalkStates<Inst extends WalkHost, Name extends string, Spec extends 
       name: 'walk_stop' as Name,
       tags: ['canrotate'],
       onenter: sg => walk_stop_onenter(sg.context),
+      timeline: timelines.endtimeline,
+      events: [handler<Inst, Name, Spec, 'animqueueover'>('animqueueover', idleonanimover)],
+    }),
+  );
+}
+
+export const runonanimover = luaFunction('runonanimover', (inst: CommonStateHost<'run'>): void => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState('run');
+  }
+});
+
+export const runontimeout = luaFunction('runontimeout', (inst: CommonStateHost<'run'>): void => {
+  inst.sg.goToState('run');
+});
+
+interface RunHost extends CommonStateHost<'run' | 'idle'> {
+  readonly sg: CommonStateHost<'run' | 'idle'>['sg'] & Pick<CommonStatesSG, 'setTimeout'>;
+  readonly AnimState: AnimationStateHost['AnimState'] & { GetCurrentAnimationLength(): number };
+  readonly components: { locomotor: { RunForward(): void; StopMoving(): void } };
+}
+
+/**
+ * CommonStates.AddRunStates(states, timelines, anims, softstop, delaystart), Lua 577-659. Not ported: softstop's
+ * PushAnimation of the stop clip (Lua 641-642) and the `fns` hooks (Lua 583-585, 594, 596, 611-613, 622, 624, 637-639,
+ * 650, 652); no ported graph passes them.
+ */
+function AddRunStates<Inst extends RunHost, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines?: {
+    starttimeline?: Timeline<Inst, Name, Spec>;
+    runtimeline?: Timeline<Inst, Name, Spec>;
+    endtimeline?: Timeline<Inst, Name, Spec>;
+  },
+  anims = { startrun: 'run_pre', run: 'run_loop', stoprun: 'run_pst' },
+  _softstop?: undefined,
+  delaystart = false,
+): void {
+  const run_start_onenter = luaFunction('run_start.onenter', (inst: Inst) => {
+    // Lua 586-590.
+    if (delaystart) {
+      inst.components.locomotor.StopMoving();
+    } else {
+      inst.components.locomotor.RunForward();
+    }
+    inst.AnimState.PlayAnimation(anims.startrun);
+  });
+  const run_onenter = luaFunction('run.onenter', (inst: Inst) => {
+    inst.components.locomotor.RunForward();
+    inst.AnimState.PlayAnimation(anims.run, true);
+    inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+  });
+  const run_stop_onenter = luaFunction('run_stop.onenter', (inst: Inst) => {
+    inst.components.locomotor.StopMoving();
+    inst.AnimState.PlayAnimation(anims.stoprun);
+  });
+  states.push(
+    // Lua 578-604.
+    State<Inst, Name, Spec>({
+      name: 'run_start' as Name,
+      tags: ['moving', 'running', 'canrotate'],
+      onenter: sg => run_start_onenter(sg.context),
+      timeline: timelines?.starttimeline,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', runonanimover)],
+    }),
+    // Lua 606-630.
+    State<Inst, Name, Spec>({
+      name: 'run' as Name,
+      tags: ['moving', 'running', 'canrotate'],
+      onenter: sg => run_onenter(sg.context),
+      timeline: timelines?.runtimeline,
+      ontimeout: sg => runontimeout(sg.context),
+    }),
+    // Lua 632-658.
+    State<Inst, Name, Spec>({
+      name: 'run_stop' as Name,
+      tags: ['idle'],
+      onenter: sg => run_stop_onenter(sg.context),
+      timeline: timelines?.endtimeline,
       events: [handler<Inst, Name, Spec, 'animqueueover'>('animqueueover', idleonanimover)],
     }),
   );
@@ -906,6 +1014,63 @@ function AddCombatStates<Inst extends CommonStatesInst, Name extends string, Spe
   );
 }
 
+/** CommonStates.AddHitState(states, timeline, anim), Lua 1471-1502. Not ported: an `anim` function (Lua 1482). */
+function AddHitState<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timeline?: Timeline<Inst, Name, Spec>,
+  anim?: string,
+): void {
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'hit' as Name,
+      tags: ['hit', 'busy'],
+      onenter: sg => {
+        const inst = sg.context;
+        inst.components.locomotor?.StopMoving();
+
+        const hitanim = anim === undefined ? 'hit' : anim;
+
+        inst.AnimState.PlayAnimation(hitanim);
+
+        if (inst.SoundEmitter !== undefined && inst.sounds !== undefined && inst.sounds.hit !== undefined) {
+          inst.SoundEmitter.PlaySound(inst.sounds.hit);
+        }
+
+        update_hit_recovery_delay(inst);
+      },
+      timeline,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', idleonanimover)],
+    }),
+  );
+}
+
+/** CommonStates.AddDeathState(states, timeline, anim, fns, data), Lua 1595-1622. Not ported: the `fns` hooks (Lua 1606-1608, 1620). */
+function AddDeathState<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timeline?: Timeline<Inst, Name, Spec>,
+  anim?: string,
+  _fns?: undefined,
+  data?: { has_corpse_handler?: boolean },
+): void {
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'death' as Name,
+      tags: ['busy'],
+      onenter: sg => {
+        const inst = sg.context;
+        inst.components.locomotor?.StopMoving();
+        inst.AnimState.PlayAnimation(anim ?? 'death');
+        RemovePhysicsColliders(inst);
+        inst.DropDeathLoot();
+      },
+      timeline,
+      events: data?.has_corpse_handler
+        ? [handler<Inst, Name, Spec, 'animover'>('animover', oncorpsedeathanimover)]
+        : undefined,
+    }),
+  );
+}
+
 /** CommonStates.AddElectrocuteStates(states, timelines): the default shock_loop / shock_pst clips, no `fns` hooks. */
 function AddElectrocuteStates<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
   states: StateDefinition<Inst, Name, Spec>[],
@@ -995,6 +1160,9 @@ function AddInitState<Inst extends object, Name extends string, Spec extends Sta
 
 export const CommonStates = {
   AddWalkStates,
+  AddRunStates,
+  AddHitState,
+  AddDeathState,
   AddSleepStates,
   AddSleepExStates,
   AddFrozenStates,

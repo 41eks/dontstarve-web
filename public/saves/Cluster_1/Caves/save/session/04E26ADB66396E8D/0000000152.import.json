@@ -673,6 +673,7 @@
     "grassgekkoherd",
     "lightninggoat",
     "grassgekko",
+    "fruitdragon",
     "dragonfly",
     "dragonfly_spawner",
     "amulet",
@@ -1528,6 +1529,10 @@
       "imported": 0
     },
     "grassgekko": {
+      "source": 0,
+      "imported": 0
+    },
+    "fruitdragon": {
       "source": 0,
       "imported": 0
     },

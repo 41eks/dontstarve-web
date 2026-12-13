@@ -843041,6 +843041,286 @@
           }
         }
       ],
+      "fruitdragon": [
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109289",
+          "transform": {
+            "position": [
+              1521.969,
+              0.0,
+              909.066
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109291",
+          "transform": {
+            "position": [
+              1537.71,
+              0.0,
+              928.032
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108413
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109292",
+          "transform": {
+            "position": [
+              1534.137,
+              0.0,
+              1101.999
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109293",
+          "transform": {
+            "position": [
+              1542.294,
+              0.0,
+              995.337
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108414
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109294",
+          "transform": {
+            "position": [
+              1664.436,
+              0.0,
+              999.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108416
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109295",
+          "transform": {
+            "position": [
+              1682.586,
+              0.0,
+              925.242
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109296",
+          "transform": {
+            "position": [
+              1695.06,
+              0.0,
+              1064.511
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108420
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109297",
+          "transform": {
+            "position": [
+              1596.798,
+              0.0,
+              934.158
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109298",
+          "transform": {
+            "position": [
+              1610.31,
+              0.0,
+              880.587
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109299",
+          "transform": {
+            "position": [
+              1675.221,
+              0.0,
+              967.188
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109300",
+          "transform": {
+            "position": [
+              1731.054,
+              0.0,
+              990.795
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109301",
+          "transform": {
+            "position": [
+              1660.668,
+              0.0,
+              820.617
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109302",
+          "transform": {
+            "position": [
+              1295.646,
+              0.0,
+              1220.211
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109290",
+          "transform": {
+            "position": [
+              1513.824,
+              0.0,
+              869.157
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108417
+                }
+              ]
+            }
+          }
+        }
+      ],
       "dragonfly_spawner": [
         {
           "id": "dst_03741E1B78B29575_dragonfly_spawner_id_109883",

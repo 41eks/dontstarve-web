@@ -1,4 +1,4 @@
-interface TrackedEntity {
+export interface TrackedEntity {
   readonly entityId?: string;
   readonly isRemoved: boolean;
   onRemove(fn: () => void): () => void;
@@ -8,16 +8,19 @@ export interface EntityTrackerSave {
   entities: { name: string; GUID: string | number }[];
 }
 
-/** Hold the saved references until the world has indexed all entities in the load. */
-export class EntityTracker {
+/**
+ * Hold the saved references until the world has indexed all entities in the load. `E` is what the owner tracks, so
+ * GetEntity hands back the entity it was given.
+ */
+export class EntityTracker<E extends TrackedEntity = TrackedEntity> {
   private readonly entities = new Map<
     string,
-    { readonly guid: string | number; readonly entity?: TrackedEntity; readonly stop?: () => void }
+    { readonly guid: string | number; readonly entity?: E; readonly stop?: () => void }
   >();
 
   constructor(_inst: object) {}
 
-  TrackEntity(name: string, entity: TrackedEntity): void {
+  TrackEntity(name: string, entity: E): void {
     if (entity.entityId === undefined || entity.isRemoved || this.GetEntity(name) === entity) {
       return;
     }
@@ -34,7 +37,7 @@ export class EntityTracker {
     this.entities.delete(name);
   }
 
-  GetEntity(name: string): TrackedEntity | undefined {
+  GetEntity(name: string): E | undefined {
     return this.entities.get(name)?.entity;
   }
 
@@ -56,7 +59,7 @@ export class EntityTracker {
     }
   }
 
-  LoadPostPass(find: (id: string) => TrackedEntity | undefined, data: EntityTrackerSave): void {
+  LoadPostPass(find: (id: string) => E | undefined, data: EntityTrackerSave): void {
     for (const { name, GUID } of data.entities) {
       const entity = find(String(GUID));
       if (entity) {

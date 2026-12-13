@@ -1108,6 +1108,14 @@ ENTITIES = {
                           'knownlocations': known_locations(names=('herd',), unique=True, plus_zero=True),
                           'timer': timers({'growTail': ordered(960)}, into='timer', write_empty=False)},
                          defaults={'health': {'health': 150}}),
+    # fruitdragon.lua OnSave (_is_ripe, always written) plus the component OnSaves: health (TUNING.FRUITDRAGON.HEALTH),
+    # the panicing and fire_cd timers (CHALLENGE_LOST_PANIC_TIME and FIREATTACK_COOLDOWN) and the tracked home heater.
+    'fruitdragon': entity({'health': health(900, shape='max', positive=True),
+                           'timer': timers({'panicing': ordered(6), 'fire_cd': ordered(6)}, into='timer',
+                                           write_empty=False),
+                           'entitytracker': entity_tracker(('home',), keep=True),
+                           '_is_ripe': boolean('_is_ripe')},
+                          defaults={'health': {'health': 900}}),
     # dragonfly.lua OnSave playercombat; component OnSave: health, inventory, moisture and rampingspawner always write,
     # while knownlocations/timer/resistances write only when populated. The project's dragonfly restores them all.
     'dragonfly': entity({

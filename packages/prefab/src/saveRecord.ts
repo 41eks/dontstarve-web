@@ -100,6 +100,8 @@ export interface EntityPersistData {
   burnt?: true;
   /** cave_banana_tree.lua tree_onsave (a burning tree without a banana) and burnt_onsave. */
   no_banana?: true;
+  /** fruitdragon.lua OnSave: data._is_ripe, written whether or not the dragon is ripe. */
+  _is_ripe?: boolean;
   /** grower.lua OnSave: the farm plot's crops (their GetSaveRecord) and its fertility cycles. */
   grower?: import('../../componets/src/grower').GrowerSave<import('./plant_normal').PlantNormalRecord>;
   /** crop.lua OnSave. */

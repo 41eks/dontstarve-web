@@ -20,6 +20,8 @@ import { beefaloRegistration } from '@dontstarve-web/prefab/beefalo';
 import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat';
 import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { grassGekkoRegistration, GRASSGEKKO_ART } from '@dontstarve-web/prefab/grassgekko';
+import { fruitDragonRegistration, FRUITDRAGON_ART } from '@dontstarve-web/prefab/fruitdragon';
+import { FRUITDRAGON_CONFIG } from '../packages/prefab/src/generated/fruitdragon.schema';
 import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/prefab/shadowcreature';
 import type { ChildSpawnerSave } from '../packages/componets/src/childspawner';
 import { nightmareCreatureRegistration, NIGHTMARECREATURE_ART } from '@dontstarve-web/prefab/nightmarecreature';
@@ -1899,6 +1901,58 @@ const WORLD_PREFAB_DEFINITIONS = {
       timers: { growTail: GRASSGEKKO_CONFIG.tailRegrowTime },
     }),
     [{ animation: GRASSGEKKO_ART.animationArchive, build: GRASSGEKKO_ART.buildArchives[0] }],
+  ),
+  // fruitdragon.lua: health, its panic and fire cooldown timers, the tracked home heater, and OnSave's _is_ripe.
+  fruitDragons: describePrefabs(
+    fruitDragonRegistration.families.fruitDragons,
+    (value, path, context) => {
+      const { _is_ripe, entitytracker, ...rest } = object(value, path, [
+        'health',
+        'timer',
+        'entitytracker',
+        '_is_ripe',
+      ]);
+      const components = componentParser({
+        keys: ['health', 'timer'],
+        componentHealth: true,
+        timers: {
+          panicing: FRUITDRAGON_CONFIG.tuning.CHALLENGE_LOST_PANIC_TIME,
+          fire_cd: FRUITDRAGON_CONFIG.tuning.FIREATTACK_COOLDOWN,
+        },
+      })(rest, path, context);
+      if (_is_ripe !== undefined) {
+        if (typeof _is_ripe !== 'boolean') {
+          fail(`${path}._is_ripe`, 'expected a boolean');
+        }
+        components._is_ripe = _is_ripe;
+      }
+      if (entitytracker !== undefined) {
+        const entities = array(
+          object(entitytracker, `${path}.entitytracker`, ['entities']).entities,
+          `${path}.entitytracker.entities`,
+        );
+        components.entitytracker = {
+          entities: entities.map((entry, index) => {
+            const field = `${path}.entitytracker.entities.${index}`,
+              item = object(entry, field, ['name', 'GUID']);
+            if (item.name !== 'home') {
+              fail(`${field}.name`, 'unsupported target');
+            }
+            return {
+              name: item.name,
+              GUID:
+                typeof item.GUID === 'string'
+                  ? string(item.GUID, `${field}.GUID`)
+                  : integer(item.GUID, `${field}.GUID`),
+            };
+          }),
+        };
+      }
+      return components;
+    },
+    FRUITDRAGON_ART.buildArchives
+      .filter(build => build !== 'frozen.zip')
+      .map(build => ({ animation: FRUITDRAGON_ART.animationArchive, build })),
   ),
   // nightmarecreature.lua: they persist, with health and the home knownlocations remembers; the light owns them by id.
   nightmareCreatures: describePrefabs(
