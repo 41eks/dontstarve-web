@@ -18405,7 +18405,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -21364,7 +21364,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 40

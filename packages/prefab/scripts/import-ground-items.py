@@ -393,6 +393,9 @@ def main():
     # MakeHealingSalve('healingsalve_acid' / 'healingsalve_fumarole', ...): ACID_DATA / FUMAROLE_DATA bank and build.
     for salve in ('healingsalve_acid', 'healingsalve_fumarole'):
         add(salve, salve, salve, 'idle', 'healingsalve')
+    # mandrake_inactive.lua rawfn: commonfn('object', true), bank and build mandrake. mandrake_active.lua (the walking
+    # mandrake) plays its live clips from the same archive.
+    add('mandrake', 'mandrake', 'mandrake', 'object', 'mandrake_inactive')
     # forge_repair_kits.lua MakeKit('lunarplant_kit', ...): bank and build are the kit name, PlayAnimation('idle').
     add('lunarplant_kit', 'lunarplant_kit', 'lunarplant_kit', 'idle', 'forge_repair_kits')
     # nightsword.lua: ground nightmaresword bank/build; equip uses swap_nightmaresword.

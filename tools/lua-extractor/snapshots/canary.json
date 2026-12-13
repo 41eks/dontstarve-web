@@ -18820,7 +18820,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 50
@@ -22160,7 +22160,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 2
@@ -27728,7 +27728,7 @@
             "name": "ondropped",
             "source": {
               "file": "replay.lua",
-              "line": 299
+              "line": 307
             },
             "target": "inst",
             "tick": 0
@@ -27982,7 +27982,7 @@
             "name": "attacked",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 2
@@ -28353,7 +28353,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 5
@@ -28463,7 +28463,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 6
@@ -41739,7 +41739,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 64
@@ -42161,7 +42161,7 @@
             "name": "trapped",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 66
@@ -43750,7 +43750,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 98
@@ -50169,7 +50169,7 @@
             "name": "death",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 70

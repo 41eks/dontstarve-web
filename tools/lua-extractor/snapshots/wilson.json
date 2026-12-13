@@ -156123,7 +156123,11 @@
           "strum_pre": 7,
           "strum_lag": 13,
           "strum": 61,
-          "ref_idle": 2
+          "ref_idle": 2,
+          "wrap_pre": 10,
+          "wrap_idle_loop": 27,
+          "wrap_loop": 16,
+          "wrap_pst": 4
         },
         "replay": {
           "world": true,
@@ -173966,7 +173970,7 @@
             "name": "animqueueover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 125
@@ -174618,7 +174622,11 @@
           "strum_pre": 7,
           "strum_lag": 13,
           "strum": 61,
-          "ref_idle": 2
+          "ref_idle": 2,
+          "wrap_pre": 10,
+          "wrap_idle_loop": 27,
+          "wrap_loop": 16,
+          "wrap_pst": 4
         },
         "replay": {
           "world": true,
@@ -188344,7 +188352,7 @@
             "name": "RunInDirection",
             "source": {
               "file": "replay.lua",
-              "line": 330
+              "line": 338
             },
             "target": "components.locomotor",
             "tick": 1
@@ -188866,7 +188874,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 5
@@ -192004,7 +192012,11 @@
           "strum_pre": 7,
           "strum_lag": 13,
           "strum": 61,
-          "ref_idle": 2
+          "ref_idle": 2,
+          "wrap_pre": 10,
+          "wrap_idle_loop": 27,
+          "wrap_loop": 16,
+          "wrap_pst": 4
         },
         "replay": {
           "world": true,
@@ -205645,7 +205657,7 @@
             "name": "attacked",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 1
@@ -205787,7 +205799,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 2
@@ -205996,7 +206008,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 8
@@ -206703,7 +206715,11 @@
           "strum_pre": 7,
           "strum_lag": 13,
           "strum": 61,
-          "ref_idle": 2
+          "ref_idle": 2,
+          "wrap_pre": 10,
+          "wrap_idle_loop": 27,
+          "wrap_loop": 16,
+          "wrap_pst": 4
         },
         "replay": {
           "world": true,
@@ -220366,7 +220382,7 @@
             "name": "death",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 1
@@ -220709,7 +220725,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 2
@@ -221566,7 +221582,11 @@
           "strum_pre": 7,
           "strum_lag": 13,
           "strum": 61,
-          "ref_idle": 2
+          "ref_idle": 2,
+          "wrap_pre": 10,
+          "wrap_idle_loop": 27,
+          "wrap_loop": 16,
+          "wrap_pst": 4
         },
         "replay": {
           "world": true,
@@ -235747,7 +235767,7 @@
             "name": "ACTIONS.SITON",
             "source": {
               "file": "replay.lua",
-              "line": 345
+              "line": 353
             },
             "target": "components.locomotor",
             "tick": 1
@@ -235802,7 +235822,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -236099,7 +236119,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 10
@@ -236266,7 +236286,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 11
@@ -236448,7 +236468,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 24
@@ -236715,7 +236735,7 @@
             "name": "WalkInDirection",
             "source": {
               "file": "replay.lua",
-              "line": 330
+              "line": 338
             },
             "target": "components.locomotor",
             "tick": 25
@@ -236968,7 +236988,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 26
@@ -237089,7 +237109,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 35
@@ -238569,7 +238589,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 49
@@ -239620,7 +239640,11 @@
           "strum_pre": 7,
           "strum_lag": 13,
           "strum": 61,
-          "ref_idle": 2
+          "ref_idle": 2,
+          "wrap_pre": 10,
+          "wrap_idle_loop": 27,
+          "wrap_loop": 16,
+          "wrap_pst": 4
         },
         "replay": {
           "world": true,
@@ -253467,7 +253491,7 @@
             "name": "ACTIONS.SITON",
             "source": {
               "file": "replay.lua",
-              "line": 345
+              "line": 353
             },
             "target": "components.locomotor",
             "tick": 1
@@ -253522,7 +253546,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -253737,7 +253761,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 10
@@ -253941,7 +253965,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 11
@@ -254571,7 +254595,11 @@
           "strum_pre": 7,
           "strum_lag": 13,
           "strum": 61,
-          "ref_idle": 2
+          "ref_idle": 2,
+          "wrap_pre": 10,
+          "wrap_idle_loop": 27,
+          "wrap_loop": 16,
+          "wrap_pst": 4
         },
         "replay": {
           "world": true,
@@ -268716,7 +268744,7 @@
             "name": "ACTIONS.SITON",
             "source": {
               "file": "replay.lua",
-              "line": 345
+              "line": 353
             },
             "target": "components.locomotor",
             "tick": 1
@@ -268771,7 +268799,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -269068,7 +269096,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 10
@@ -269235,7 +269263,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 11
@@ -269417,7 +269445,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 24
@@ -271233,7 +271261,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 38
@@ -272284,7 +272312,11 @@
           "strum_pre": 7,
           "strum_lag": 13,
           "strum": 61,
-          "ref_idle": 2
+          "ref_idle": 2,
+          "wrap_pre": 10,
+          "wrap_idle_loop": 27,
+          "wrap_loop": 16,
+          "wrap_pst": 4
         },
         "replay": {
           "world": true,
@@ -286487,7 +286519,7 @@
             "name": "ACTIONS.SITON",
             "source": {
               "file": "replay.lua",
-              "line": 345
+              "line": 353
             },
             "target": "components.locomotor",
             "tick": 1
@@ -286542,7 +286574,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -286865,7 +286897,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 10
@@ -287032,7 +287064,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 11
@@ -287240,7 +287272,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 24
@@ -287604,7 +287636,7 @@
             "name": "WalkInDirection",
             "source": {
               "file": "replay.lua",
-              "line": 330
+              "line": 338
             },
             "target": "components.locomotor",
             "tick": 25
@@ -287857,7 +287889,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 26
@@ -288004,7 +288036,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 35
@@ -289484,7 +289516,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 49

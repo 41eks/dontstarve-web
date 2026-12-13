@@ -16,7 +16,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             MINE = { kind = "symbol", name = "ACTIONS.MINE" },
         },
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
-        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return scenario.dedicated == true end, GetServerGameMode = function() return "survival" end }, net_tinybyte = function() return recorder.netVariable(0) end, net_bool = function() return recorder.netVariable(false) end, net_event = function() return recorder.netVariable() end, ErodeAway = recorder.globalCall("ErodeAway"), FindWalkableOffset = recorder.globalCall("FindWalkableOffset"),
+        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return scenario.dedicated == true end, GetServerGameMode = function() return "survival" end, GetPVPEnabled = function() return scenario.pvp == true end }, net_tinybyte = function() return recorder.netVariable(0) end, net_bool = function() return recorder.netVariable(false) end, net_event = function() return recorder.netVariable() end, ErodeAway = recorder.globalCall("ErodeAway"), FindWalkableOffset = recorder.globalCall("FindWalkableOffset"),
         ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities), CountEntities = function() return 0 end },
         TheWorld = setmetatable({ ismastersim = scenario.master, components = scenario.worldComponents, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Map = recorder.map, Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end, cancrossbarriers_flying = true, CanFlyingCrossBarriers = function(world) return world.has_ocean or world.cancrossbarriers_flying end } }), -- forest.lua:745 / cave.lua:540 cancrossbarriers_flying, world.lua:395 CanFlyingCrossBarriers.
         CreateEntity = recorder.createEntity,
@@ -56,6 +56,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
     end
     -- A profile can stub a source module the prefab file requires at its top level but whose data the recording does not
     -- need (tentacle_pillar.lua's map/object_layout). The stub source is loaded in the sandbox env and cached as required.
+    if scenario.players then env.AllPlayers = recorder.players() end -- scenario.players: AllPlayers (recorder.players).
     for name, source in pairs(extra_stubs or {}) do
         loaded[name] = assert(load(source, "@stub:" .. name, "t", env))()
     end
@@ -268,6 +269,10 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     recorder.runPeriodicTask(entity)
                 elseif step.task then
                     recorder.runNextTask(entity)
+                elseif step.doerTask then
+                    recorder.runDoerTask()
+                elseif step.spawnedTask then
+                    recorder.runSpawnedTask(step.spawnedTask)
                 elseif step.taskAt then
                     -- `taskAt`: the one-shot task started with that delay.
                     if type(step.taskAt) == "table" then

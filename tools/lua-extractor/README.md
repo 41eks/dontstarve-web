@@ -1622,3 +1622,128 @@ the saved fields (`lives_left`, `delay_remaining`, `_inv_age`). `clipsNotInBank`
 Still unexecuted: the item-removing closures inside `ForEachItem` (the den starts empty), `OnInventoryFull` and
 `OnCachedItemAtHome` (they need `TheWorld.components.worldstate:GetWorldAge()`), and the ransack branches for an
 existing child or a cached item.
+
+## Mandrake
+
+```sh
+uv run packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab mandrake
+pnpm extract:lua --prefab mandrake --unexecuted
+pnpm extract:lua --prefab mandrake --scaffold rawfn
+pnpm extract:lua --prefab mandrake --scaffold doareasleep
+pnpm extract:lua --prefab mandrake --check
+pnpm extract:lua --prefab mandrake_active
+pnpm extract:lua --prefab mandrake_active --unexecuted
+pnpm extract:lua --prefab mandrake_active --declarations
+pnpm extract:lua --prefab mandrake_active --replay
+pnpm extract:lua --prefab mandrake_active --scaffold fn
+pnpm extract:lua --prefab mandrake_active --scaffold onpicked
+pnpm extract:lua --prefab mandrake_active --scaffold 'stategraphs/SGMandrake.lua#death.onenter'
+pnpm extract:lua --prefab mandrake_active --scaffold 'stategraphs/SGMandrake.lua#@9:27'
+pnpm extract:lua --prefab mandrake_active --scaffold 'brains/mandrakebrain.lua#MandrakeBrain:OnStart'
+pnpm extract:lua --prefab mandrake_active --check
+```
+
+`--declarations` lists every SG callback selector under `functions[].scaffold`: `#@9:27` is the `attacked` handler and
+`#@110:38` the `picked` animover.
+
+Two profiles share `mandrake.zip` (bank and build `mandrake`):
+
+- `mandrake` (`mandrake-config.mjs`): `prefabs/mandrake_inactive.lua` registers `mandrake` (`rawfn`) and
+  `cookedmandrake` (`cookedfn`), both through `commonfn`. Only `mandrake` is recorded. `cookedfn` and `oneaten_cooked`
+  (135–147, 62–67) belong to `cookedmandrake` and do not apply.
+- `mandrake_active` (`mandrake-active-config.mjs`): `prefabs/mandrake_active.lua` `fn` with `SGMandrake` and
+  `brains/mandrakebrain.lua`. `mandrake_inactive.lua` and `mandrake_planted.lua` build what its callbacks spawn;
+  `mandrake_planted` itself is outside this scope.
+
+### Shared recorder additions
+
+- `edible`, `cookable` and `inventoryitem` keep their setter callbacks for `run` steps. `pickable:Regen`,
+  `AnimState:SetTime` and `freezable:Unfreeze` are recorded.
+- The `doer` callback argument has `components`, a `Transform` at `scenario.doer.position` and `HasTag` answering
+  `scenario.doer.tags`. Its `DoTaskInTime` is recorded and kept; the `{ doerTask: true }` step runs the oldest one.
+- `{ spawnedTask: '<prefab>' }` runs the newest one-shot task of the last entity `SpawnPrefab('<prefab>')` returned.
+- `players: [{ position, ghost }]` fills `AllPlayers` for the `FindClosestPlayer*` queries in `simutil.lua`.
+- `pvp` answers `TheNet:GetPVPEnabled()`.
+- `findEntities` entries also take:
+  - `tags`, answered by `HasTag`;
+  - `frozen`, `stuck` and `fossilized`, answered by `IsFrozen`, `IsStuck` and `IsFossilized`;
+  - `mount: true`, a rider whose mount records `PushEvent`;
+  - `sleeper` and `grogginess`, whose `AddSleepiness` and `AddGrogginess` are recorded;
+  - `doer: true`, which returns the doer itself.
+- Replay option `burning: true`: `burnable:IsBurning()` answers true until `Extinguish`, which is recorded.
+
+### `mandrake` scenarios
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` (42) | Client | Bank and build `mandrake`, `object` without a loop (also `scrapbook_anim`), the tag `cookable`, floater `med` / 0.2 / 0.8. |
+| `master` (42) | `oneaten_raw(self, doer)`, `oncooked(self, doer)`, `onputininventory(self)` | Stack size 40, `VEGGIE`, health 60 (`HEALING_HUGE`), hunger 75 (`CALORIES_HUGE`), product `cookedmandrake`. Each callback plays `dontstarve/creatures/mandrake/death` on the doer and schedules a 0.5 s doer task; putting it in the inventory plays `object`. |
+| `master-seed` (43) | None | The second `small` propagator draw. |
+| `master-floating` (42) | Floating | The floater effects. |
+| `master-areasleep` (44) | A player doer at (2, 0, 3), PVP off. It eats one, runs the task, cooks one and runs the task. `FindEntities` returns the doer, a second player, frozen, pinned and fossilized sleepers, a rider with a mount, a sleeper, a grogginess-only creature and one with neither. | Range 15, then 25 (cooked), with `CANT` `playerghost FX DECOR INLIMBO` and `ONEOF` `sleeper player`. The doer gets `yawn` `{ grogginess = 4, knockoutduration = 10 + random }`. The second player and the frozen, pinned and fossilized creatures are skipped. The mount gets `ridersleep` `{ sleepiness = 7 }` and its rider `AddSleepiness(7, …)`. The sleeper gets `AddSleepiness`, the grogginess creature `AddGrogginess(4, …)` and the last one `knockedout`. |
+
+The schema supplies the archive, bank, build, clip, tags, floater and effects, stack size, `edible`, cook product,
+the put-in clip and the sleep settings `{ sound, delay 0.5, range 15, rangeCooked 25, time 10 }`. `clipsNotInBank` is
+`{}` and `dynamicClips` is `[]`. `--unexecuted` lists only the two `cookedmandrake` functions above, which do not apply.
+
+### `mandrake_active` construction scenarios
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` (42) | Client | Four faces, shadow 1.75 × 0.5, character physics (mass 10, radius 0.25), `idle_loop`, tags `character small smallcreature`. |
+| `master` (42, night) | Leader task tick, `startfollowing`, `stopfollowing`, `onpicked`, its task | Components in Lua order; health 20 with `nofadeout`; walkspeed 6; the burnable at FX level 1, burn time 8 (6 × `PLANTMOB_BURNTIME_MULT`), `nocharring`, `swap_fire`; fire damage scale 1.25; freezable; `SGMandrake` with `sg.mem.burn_on_electrocute`; the brain; `startday` and both follow listeners. `startfollowing` cancels the 1 s leader task and `stopfollowing` starts another. `onpicked` goes to `picked` and schedules `CheckDay` at 26 frames, which does nothing by night. |
+| `master-leader` (48) | A living player 3 units away; the leader task runs | `follower:SetLeader(player)` (range 5). |
+| `master-day` (43) | `onpicked` by day, its task | `health:Kill()`. |
+| `master-day-frozen` (49) | The same, frozen | `freezable:Unfreeze()`, then `Kill()`. |
+| `master-replant` (44) | `startday` | `SpawnPrefab("mandrake_planted")` at its position. The planted mandrake plays `plant`, pushes looping `ground` and plays the two plant sounds; the active one is removed. |
+| `master-replant-burning` (45) | `startday` while burning, then five retries | Five 1 s `DoTaskInTime(replant)` retries (`DEATH_TIMER` 5), then `CheckDay` kills it by day; it is not removed. |
+| `master-death` (46) | `ondeath` | `SpawnPrefab("mandrake")` at its position, which plays `death` and `SetTime(1.4)` (the death clip length); the active one is removed. |
+| `master-cooked` (47) | `oncooked`, then the task of the cooked mandrake with a player, a rider, a sleeper, a grogginess creature and one with neither in range | `cookedmandrake` launched with `Launch2(…, 1, 1, 0.2, 0, 4)`, a 0.5 s task, removal. The task sleeps range 15 (`MANDRAKE_SLEEP_RANGE`, not the cooked range): the player yawns (the cooked mandrake is no player, so PVP is not asked), the mount gets `ridersleep`, then `AddSleepiness`, `AddGrogginess` and `knockedout`. |
+
+### `mandrake_active` replays
+
+All run on open ground at tick 90 by night, with `math.random()` fixed at 0.5. SGManager delivers an event pushed at
+tick T at T + 1.
+
+| Replay | Steps | Lua result |
+| --- | --- | --- |
+| `replay-idle` (60, declarations) | 26 ticks, `animover`, 40 | `idle` with `idle_loop`; the walk sound at frame 3 (tick 4); `idle` again at 27. |
+| `replay-wander` (61) | 120, `animover`, 8, `animover`, 120 | Wander `GoToPoint` at 77; `walk_start` (`walk_pre`) at 78; `walk` with looping `walk_loop` at 121 and every 8 ticks; footsteps at frame 3 (+4 ticks). |
+| `replay-picked` (62) | `goToState picked`, 27, `animover`, 2 | The pullout sound and `picked` at 0, the pop at tick 11 (frame 10), `idle` at 28 (no `item` tag). |
+| `replay-plant` (63) | `goToState plant`, 41, `animover`, 2, `goToState item`, 2 | `plant` with the plant and dirt sounds; looping `ground` at 42; `item` plays `object`. |
+| `replay-hit` (64) | `attacked`, 21, `animover`, 2 | `hit` at 1 with the hit sound twice (handler and `onenter`), `idle` at 22. |
+| `replay-attacked-electric` (72) | `attacked` with an electric weapon, 3 | `TryElectrocuteOnAttacked`: `electrocute` at 1 with looping `shock_loop`, `electrocute_fx` and the hit sound. |
+| `replay-death` (65) | `death`, 42, `animover`, 2 | `death` at 1: the death sound, `SetNoFaced`, `death`. At 43 `ondeath` spawns `mandrake` and removes the active one. |
+| `replay-death-burning` (66, burning) | `death`, 24 | `death` at 1 calls `Extinguish` and sets a 21-frame timeout; at 23 `oncooked` spawns `cookedmandrake` and removes it. |
+| `replay-follow` (67) | Leader 10 away: 4, `animover`, 15, leader removed, 8, `animqueueover`, 2 | Follow `GoToPoint(10, 0, 0)` from tick 1, `walk_start` at 2, `walk` at 5. Once the leader is gone: `Stop`, `walk_stop` (`walk_pst`) at 25, `idle` at 28. |
+| `replay-face` (68) | Leader 5 away: 20, leader removed, 20 | FaceEntity holds it in `idle` without movement; `Stop` once the leader is gone. |
+| `replay-freeze` (69) | `freeze`, 3, `unfreeze`, 3 | `frozen` at 1 (looping `frozen`, the freeze sound), `hit` at 4. |
+| `replay-thaw` (71) | `freeze` while thawing, 3, `onthaw`, 6, `unfreeze`, 2 | `frozen` passes straight to `thaw` at 1 (looping `frozen_loop_pst`, `freezethaw`); `unfreeze` leaves for `hit` at 10 and kills the `thawing` sound. |
+| `replay-electrocute` (70) | `electrocute`, 35, `animover`, 6, `animover`, 2 | `electrocute` at 1, `electrocute_pst` (`shock_pst`) at 14 with `burnable:Ignite` (`burn_on_electrocute`), `idle` at 36. |
+
+The schema supplies:
+
+- the archive, bank, build, initial clip and four facings, the 15-clip bank table and `clipSeconds`;
+- tags, physics, shadow, `SGMandrake`, the brain module, components, health and walkspeed;
+- the burnable, fire-damage scale, freezable and `burnOnElectrocute`;
+- the leader search (1 s, range 5) and `checkDayDelay` (26 frames);
+- replant (`mandrake_planted`, 1 s retries, `DEATH_TIMER` 5), the death and cooked spawns, sleep range and time;
+- the brain period (0.25) with follow distances 2 / 3 / 8.
+
+`clipsNotInBank` is `{}` and `dynamicClips` is `[]`. `idle_loop` and the walk clips have four facings, the rest one.
+
+### `mandrake_active` coverage
+
+The prefab file's `--unexecuted` list is empty. Replays did not reach:
+
+- `doareasleep` and the task of the cooked mandrake (36–60, 99–101). `master-cooked` runs them; the replays stop
+  before the task.
+- `SGMandrake.lua` `death.onexit` (70–73): `ondeath` removes the entity while it is in `death`.
+- The walk footstep at frame 7 (155): `walk_loop` is 8 frames, and its `animover` re-enters `walk` on the tick the
+  event would fire.
+- `commonstates.lua`: the electrocute recovery delays and alternative entry states, walk `fns` and soft stop, running,
+  the `ClearStatusAilments` frozen and pinned branches, `onstep`, the `frozen_pst` checks inside `thaw`, and
+  `onexitthaw`. These hooks are unset for this graph or need inputs outside the scope.
+- `behaviours`: `AvoidElectricFence` and `Panic` (no fence or panic trigger); the function distances, platforms,
+  back-off and in-range branches of Follow; the home, aquatic, wall and custom-direction branches of Wander.
