@@ -95,7 +95,7 @@ function registeredTypes(snapshots, registrations) {
   return contracts;
 }
 
-function uniqueIdentifier(name, used) {
+export function uniqueIdentifier(name, used) {
   let identifier = name;
   while (used.has(identifier) || ts.stringToToken(identifier) !== undefined) {
     identifier = '_' + identifier;

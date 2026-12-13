@@ -8,6 +8,7 @@ import {
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 import { apiHints } from './lua-api-types.mjs';
+import { draftPairsLoop, renderDraftCondition, renderDraftStatement } from './scaffold-js-draft.mjs';
 import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
@@ -76,7 +77,7 @@ export function emitStickHeadScaffold(
 
   const { exportName, parameterNames } = names[index];
   const signature = `import type { ${exportName} as LuaSignature } from './${schema}.schema';`;
-  return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, unexecuted);
+  return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, { unexecuted });
 }
 
 /**
@@ -158,11 +159,13 @@ export function emitSourceScaffold(source, file, selector, unexecuted = []) {
   const { loc } = node;
   const name = location ? `callback_L${loc.start.line}C${loc.start.column + 1}` : selector.replace(/[^\w]/g, '_');
   const { parameters, exportName, parameterNames, signature } = sourceFunctionSignature(node, name);
-  const regions = unexecuted.filter(region => region.file === file);
-  return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, regions);
+  return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
+    unexecuted: unexecuted.filter(region => region.file === file),
+    jsDraft: true,
+  });
 }
 
-function emitFunctionScaffold(source, file, node, exportName, parameterNames, signature, unexecuted) {
+function emitFunctionScaffold(source, file, node, exportName, parameterNames, signature, { unexecuted, jsDraft }) {
   const { parameters, loc } = node;
   const occupiedNames = new Set([exportName, ...parameterNames]);
   let todo = 'TODO';
@@ -173,6 +176,7 @@ function emitFunctionScaffold(source, file, node, exportName, parameterNames, si
     todo,
     returnType: 'ReturnType<LuaSignature>',
     unexecuted,
+    jsDraft,
   });
   const helper = hasTodo ? todoHelper(todo, file) : '';
   const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
@@ -193,12 +197,16 @@ export function todoHelper(todo, file) {
 }
 
 /**
- * The TS statements of a Lua function body: its `if`/`elseif`/`else` structure and returns, with each condition,
- * statement and returned value a numbered `todo` hole under its Lua source, and the fallthrough return when the body
- * returns a value on some paths only. `header` notes the `unexecuted` regions inside the function. `moved` maps body
- * statements ported elsewhere (a constructor's `function self:Method`) to the note that replaces them.
+ * The TS statements of a Lua function body with its Lua source and TODOs for unresolved code. Source function
+ * scaffolds can include JS syntax drafts and preserve the boolean structure of conditions around the TODOs.
+ * `header` notes the `unexecuted` regions. `moved` maps statements ported elsewhere to the note that replaces them.
+ * `prepared` maps whole-component constructor statements to their translation or draft note.
  */
-export function scaffoldFunctionBody(source, node, { todo, returnType, unexecuted = [], moved = new Map() }) {
+export function scaffoldFunctionBody(
+  source,
+  node,
+  { todo, returnType, unexecuted = [], moved = new Map(), prepared, jsDraft = false },
+) {
   const { body, loc } = node;
   let hasTodo = false;
   let hasUnits = false;
@@ -222,8 +230,8 @@ export function scaffoldFunctionBody(source, node, { todo, returnType, unexecute
     ...(self ? [`// No recorded scenario runs this function: every line below comes from the Lua source alone.`] : []),
     ...inside.map(regionNote),
   ];
-  const marked = clause => {
-    const region = inside.find(({ kind, startLine }) => kind === 'branch' && startLine === clause.loc.start.line);
+  const marked = (node, regionKind = 'branch') => {
+    const region = inside.find(({ kind, startLine }) => kind === regionKind && startLine === node.loc.start.line);
     return region ? `${regionNote(region)}\n` : '';
   };
   const render = statements =>
@@ -239,12 +247,26 @@ export function scaffoldFunctionBody(source, node, { todo, returnType, unexecute
             }
             const keyword = index === 0 ? 'if' : '} else if';
             const condition = clause.condition;
-            return `${keyword} (\n${commented(condition)}\n${hole(condition.loc.start.line, 'boolean')}\n) {\n${marked(clause)}${render(clause.body)}`;
+            const comment = commented(condition);
+            const test = jsDraft ? renderDraftCondition(condition, hole) : hole(condition.loc.start.line, 'boolean');
+            return `${keyword} (\n${comment}\n${test}\n) {\n${marked(clause)}${render(clause.body)}`;
           });
           return `${branches.join('\n')}\n}`;
         }
+        const loop = jsDraft ? draftPairsLoop(statement, todo, hole) : undefined;
+        if (loop) {
+          return `${commented(loop.iterator)}\n${loop.opening}\n${marked(statement, 'loop')}${loop.unused}\n${render(statement.body)}\n}`;
+        }
         const comment = commented(statement);
         const line = statement.loc.start.line;
+        const initializer = prepared?.get(statement);
+        if (initializer) {
+          return `${comment}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
+        }
+        const draft = jsDraft ? renderDraftStatement(statement, hole, returnType) : undefined;
+        if (draft !== undefined) {
+          return `${comment}\n${draft}`;
+        }
         if (statement.type === 'ReturnStatement') {
           return statement.arguments.length ? `${comment}\nreturn ${hole(line, returnType)};` : `${comment}\nreturn;`;
         }

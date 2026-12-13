@@ -51963,6 +51963,33 @@
       },
       {
         "file": "stategraphs/commonstates.lua",
+        "name": "DoHopLandSound",
+        "startLine": 784,
+        "startColumn": 0,
+        "endLine": 788,
+        "endColumn": 3,
+        "parameters": [
+          "inst",
+          "land_sound"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/commonstates.lua:953 hop_pst.onexit"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [
+            "inst:GetCurrentPlatform"
+          ],
+          "other": []
+        },
+        "scaffold": "stategraphs/commonstates.lua#DoHopLandSound",
+        "signature": "type LuaSignature = (inst: unknown, land_sound: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/commonstates.lua",
         "name": "hop_pre.onenter",
         "startLine": 799,
         "startColumn": 18,
@@ -52281,7 +52308,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "DoHopLandSound"
+          ],
           "components": [],
           "entity": [
             "inst:DoTaskInTime"
@@ -53640,6 +53669,54 @@
       },
       {
         "file": "stategraphs/SGwilson.lua",
+        "name": "ClearRegalJokerTask",
+        "startLine": 81,
+        "startColumn": 0,
+        "endLine": 83,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:4490 function@4490"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#ClearRegalJokerTask",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "name": "ClearRefuseBowTask",
+        "startLine": 85,
+        "startColumn": 0,
+        "endLine": 87,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:4470 function@4470"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#ClearRefuseBowTask",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
         "name": "DoEquipmentFoleySounds",
         "startLine": 89,
         "startColumn": 0,
@@ -54633,6 +54710,32 @@
       },
       {
         "file": "stategraphs/SGwilson.lua",
+        "name": "DoForcedEmoteSound",
+        "startLine": 339,
+        "startColumn": 0,
+        "endLine": 341,
+        "endColumn": 3,
+        "parameters": [
+          "inst",
+          "soundpath"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:18730 emote.onenter",
+          "stategraphs/SGwilson.lua:23674 function@23674"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#DoForcedEmoteSound",
+        "signature": "type LuaSignature = (inst: unknown, soundpath: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
         "name": "DoEmoteSound",
         "startLine": 343,
         "startColumn": 0,
@@ -54651,7 +54754,9 @@
           "stategraphs/SGwilson.lua:23674 function@23674"
         ],
         "calls": {
-          "functions": [],
+          "functions": [
+            "loop"
+          ],
           "components": [],
           "entity": [
             "inst:HasTag"
@@ -54879,6 +54984,33 @@
       },
       {
         "file": "stategraphs/SGwilson.lua",
+        "name": "UpdateActionMeter",
+        "startLine": 398,
+        "startColumn": 0,
+        "endLine": 400,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:402 StartActionMeter"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "math.min",
+            "math.floor"
+          ]
+        },
+        "scaffold": "stategraphs/SGwilson.lua#UpdateActionMeter",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
         "name": "StartActionMeter",
         "startLine": 402,
         "startColumn": 0,
@@ -54895,7 +55027,9 @@
           "stategraphs/SGwilson.lua:12783 raiseanchor.onenter"
         ],
         "calls": {
-          "functions": [],
+          "functions": [
+            "UpdateActionMeter"
+          ],
           "components": [],
           "entity": [
             "inst:GetPosition",
@@ -55062,26 +55196,39 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
+          "stategraphs/SGwilson.lua:9921 book.onenter",
           "stategraphs/SGwilson.lua:9972 book.onexit",
           "stategraphs/SGwilson.lua:10228 book2.onexit",
           "stategraphs/SGwilson.lua:10146 function@10146",
+          "stategraphs/SGwilson.lua:15986 castspell.onenter",
           "stategraphs/SGwilson.lua:16057 castspell.onexit",
           "stategraphs/SGwilson.lua:16028 function@16028",
+          "stategraphs/SGwilson.lua:16798 castspellmind.onenter",
           "stategraphs/SGwilson.lua:16886 castspellmind.onexit",
           "stategraphs/SGwilson.lua:17492 combat_leap.onexit",
           "stategraphs/SGwilson.lua:17437 function@17437",
+          "stategraphs/SGwilson.lua:17349 combat_leap_start.onenter",
           "stategraphs/SGwilson.lua:17386 combat_leap_start.onexit",
           "stategraphs/SGwilson.lua:17652 combat_superjump.onexit",
           "stategraphs/SGwilson.lua:17625 function@17625",
+          "stategraphs/SGwilson.lua:17519 combat_superjump_start.onenter",
           "stategraphs/SGwilson.lua:17556 combat_superjump_start.onexit",
+          "stategraphs/SGwilson.lua:16901 remotecast_pre.onenter",
           "stategraphs/SGwilson.lua:16939 remotecast_pre.onexit",
+          "stategraphs/SGwilson.lua:16953 remotecast_trigger.onenter",
           "stategraphs/SGwilson.lua:17038 remotecast_trigger.onexit",
           "stategraphs/SGwilson.lua:16996 function@16996",
+          "stategraphs/SGwilson.lua:18615 throw_line.onenter",
           "stategraphs/SGwilson.lua:18682 throw_line.onexit",
+          "stategraphs/SGwilson.lua:18647 throw_line.onupdate",
+          "stategraphs/SGwilson.lua:18665 function@18665",
+          "stategraphs/SGwilson.lua:515 OnRemoveCleanupTargetFX",
           "stategraphs/SGwilson.lua:10147 fn50"
         ],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [],
           "entity": [],
           "other": []
@@ -55105,7 +55252,8 @@
         "calledBy": [
           "stategraphs/SGwilson.lua:5637 parry_pre.onenter",
           "stategraphs/SGwilson.lua:536 ValidateHelmSplitter",
-          "stategraphs/SGwilson.lua:532 ValidateMultiThruster"
+          "stategraphs/SGwilson.lua:532 ValidateMultiThruster",
+          "stategraphs/SGwilson.lua:5646 oncombatparry"
         ],
         "calls": {
           "functions": [],
@@ -55234,6 +55382,33 @@
         },
         "scaffold": "stategraphs/SGwilson.lua#DoHelmSplit",
         "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "name": "IsMinigameItem",
+        "startLine": 555,
+        "startColumn": 0,
+        "endLine": 557,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:14176 knockback.onenter",
+          "stategraphs/SGwilson.lua:14352 knockbacklanded.onenter"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [
+            "inst:HasTag"
+          ],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#IsMinigameItem",
+        "signature": "type LuaSignature = (inst: unknown) => unknown;"
       },
       {
         "file": "stategraphs/SGwilson.lua",
@@ -55549,6 +55724,56 @@
       },
       {
         "file": "stategraphs/SGwilson.lua",
+        "name": "find_abigail_flower",
+        "startLine": 681,
+        "startColumn": 0,
+        "endLine": 683,
+        "endColumn": 3,
+        "parameters": [
+          "item"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:24871 applyelixir.onenter"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "item:HasTag"
+          ]
+        },
+        "scaffold": "stategraphs/SGwilson.lua#find_abigail_flower",
+        "signature": "type LuaSignature = (item: unknown) => unknown;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "name": "find_lucy",
+        "startLine": 685,
+        "startColumn": 0,
+        "endLine": 687,
+        "endColumn": 3,
+        "parameters": [
+          "item"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:8419 carvewood.onenter"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#find_lucy",
+        "signature": "type LuaSignature = (item: unknown) => unknown;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
         "name": "TryReturnItemToFeeder",
         "startLine": 689,
         "startColumn": 0,
@@ -55588,6 +55813,30 @@
       },
       {
         "file": "stategraphs/SGwilson.lua",
+        "name": "IsPlayerFloater",
+        "startLine": 724,
+        "startColumn": 0,
+        "endLine": 726,
+        "endColumn": 3,
+        "parameters": [
+          "item"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:728 FindPlayerFloater"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#IsPlayerFloater",
+        "signature": "type LuaSignature = (item: unknown) => unknown;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
         "name": "FindPlayerFloater",
         "startLine": 728,
         "startColumn": 0,
@@ -55611,7 +55860,9 @@
           "stategraphs/SGwilson.lua:13332 sink_instant.onenter"
         ],
         "calls": {
-          "functions": [],
+          "functions": [
+            "IsPlayerFloater"
+          ],
           "components": [
             "inventory:FindItem"
           ],
@@ -63255,7 +63506,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "ClearRefuseBowTask"
+          ],
           "components": [
             "inventory:EquipHasTag",
             "talker:Say"
@@ -63286,7 +63539,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "ClearRegalJokerTask"
+          ],
           "components": [
             "inventory:EquipHasTag",
             "talker:Say"
@@ -66286,7 +66541,8 @@
         "calledBy": [],
         "calls": {
           "functions": [
-            "IsWeaponEquipped"
+            "IsWeaponEquipped",
+            "oncombatparry"
           ],
           "components": [
             "locomotor:Stop",
@@ -66301,6 +66557,35 @@
         },
         "scaffold": "stategraphs/SGwilson.lua#parry_pre.onenter",
         "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "name": "oncombatparry",
+        "startLine": 5646,
+        "startColumn": 12,
+        "endLine": 5664,
+        "endColumn": 15,
+        "parameters": [
+          "inst",
+          "data"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:5637 parry_pre.onenter"
+        ],
+        "calls": {
+          "functions": [
+            "IsWeaponEquipped"
+          ],
+          "components": [
+            "parryweapon:TryParry"
+          ],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#oncombatparry",
+        "signature": "type LuaSignature = (inst: unknown, data: unknown) => void;"
       },
       {
         "file": "stategraphs/SGwilson.lua",
@@ -72907,7 +73192,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "find_lucy"
+          ],
           "components": [
             "locomotor:Stop",
             "inventory:FindItem"
@@ -77185,7 +77472,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [
             "locomotor:Stop",
             "inventory:ReturnActiveActionItem",
@@ -86651,7 +86940,8 @@
           "functions": [
             "ClearStatusAilments",
             "ForceStopHeavyLifting",
-            "ToggleOffPhysicsExceptWorld"
+            "ToggleOffPhysicsExceptWorld",
+            "IsMinigameItem"
           ],
           "components": [
             "rider:ActualDismount",
@@ -86898,7 +87188,8 @@
         "calls": {
           "functions": [
             "ClearStatusAilments",
-            "ForceStopHeavyLifting"
+            "ForceStopHeavyLifting",
+            "IsMinigameItem"
           ],
           "components": [
             "rider:ActualDismount",
@@ -90197,7 +90488,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [
             "playercontroller:Enable",
             "locomotor:Stop",
@@ -92049,7 +92342,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [
             "locomotor:Stop",
             "inventory:ReturnActiveActionItem",
@@ -92242,7 +92537,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [
             "locomotor:Stop",
             "inventory:ReturnActiveActionItem",
@@ -92325,7 +92622,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [
             "locomotor:Stop",
             "inventory:ReturnActiveActionItem",
@@ -93077,7 +93376,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [
             "locomotor:Stop",
             "inventory:GetEquippedItem",
@@ -93469,7 +93770,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [
             "locomotor:Stop",
             "inventory:GetEquippedItem",
@@ -95952,7 +96255,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [
             "inventory:GetEquippedItem",
             "locomotor:Stop",
@@ -95988,7 +96293,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [],
           "entity": [
             "inst:PerformBufferedAction"
@@ -96014,7 +96321,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnRemoveCleanupTargetFX"
+          ],
           "components": [],
           "entity": [
             "inst:PerformBufferedAction"
@@ -96223,6 +96532,7 @@
         "calls": {
           "functions": [
             "DoEmoteFX",
+            "DoForcedEmoteSound",
             "DoEmoteSound"
           ],
           "components": [
@@ -107356,6 +107666,7 @@
         "calls": {
           "functions": [
             "PlayAnim",
+            "loop",
             "PushAnim",
             "DoEmoteSound",
             "DoTalkSound"
@@ -108310,6 +108621,7 @@
             "inst.sg.statemem.interrupt_emote",
             "inst.sg.statemem.push_sit_loop",
             "DoEmoteFX",
+            "DoForcedEmoteSound",
             "DoEmoteSound"
           ],
           "components": [],
@@ -110752,7 +111064,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "find_abigail_flower"
+          ],
           "components": [
             "locomotor:Stop",
             "inventory:FindItem"
@@ -119004,6 +119318,108 @@
       },
       {
         "file": "stategraphs/SGwilson.lua",
+        "name": "landed_in_falling_state",
+        "startLine": 28509,
+        "startColumn": 0,
+        "endLine": 28526,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [
+          "wilson argument of CommonStates.AddHopStates"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [],
+          "components": [
+            "drownable:GetFallingReason"
+          ],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#landed_in_falling_state",
+        "signature": "type LuaSignature = (inst: unknown) => unknown;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "name": "loop",
+        "startLine": 28531,
+        "startColumn": 8,
+        "endLine": 28531,
+        "endColumn": 163,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwilson.lua:23192 acting_action.onenter",
+          "stategraphs/SGwilson.lua:343 DoEmoteSound"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [
+            "inventory:IsHeavyLifting",
+            "rider:IsRiding"
+          ],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#loop",
+        "signature": "type LuaSignature = (inst: unknown) => unknown;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "name": "hop_land_sound",
+        "startLine": 28545,
+        "startColumn": 0,
+        "endLine": 28547,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [
+          "wilson argument of CommonStates.AddHopStates"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#hop_land_sound",
+        "signature": "type LuaSignature = (inst: unknown) => unknown;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "name": "hop_checknopredict",
+        "startLine": 28549,
+        "startColumn": 0,
+        "endLine": 28554,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [
+          "wilson argument of CommonStates.AddHopStates"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwilson.lua#hop_checknopredict",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
         "name": "pre_onenter",
         "startLine": 28559,
         "startColumn": 15,
@@ -119163,6 +119579,32 @@
       },
       {
         "file": "stategraphs/SGwx78_common.lua",
+        "name": "DelayedWX78ScreechWake",
+        "startLine": 39,
+        "startColumn": 0,
+        "endLine": 43,
+        "endColumn": 3,
+        "parameters": [
+          "v"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwx78_common.lua:44 DoWX78Screech"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [
+            "sleeper:WakeUp"
+          ],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwx78_common.lua#DelayedWX78ScreechWake",
+        "signature": "type LuaSignature = (v: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwx78_common.lua",
         "name": "DoWX78Screech",
         "startLine": 44,
         "startColumn": 0,
@@ -119178,7 +119620,8 @@
         ],
         "calls": {
           "functions": [
-            "GetWX78ScreechRange"
+            "GetWX78ScreechRange",
+            "DelayedWX78ScreechWake"
           ],
           "components": [
             "combat:CanTarget",
@@ -119210,7 +119653,8 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/SGwx78_common.lua:123 ApplyWX78ShieldingDefense"
+          "stategraphs/SGwx78_common.lua:123 ApplyWX78ShieldingDefense",
+          "stategraphs/SGwx78_common.lua:147 ClearWX78ShieldingDefense"
         ],
         "calls": {
           "functions": [],
@@ -119219,6 +119663,96 @@
           "other": []
         },
         "scaffold": "stategraphs/SGwx78_common.lua#UpdateWX78ShieldingDefense",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwx78_common.lua",
+        "name": "WX78ShieldOnAttacked",
+        "startLine": 71,
+        "startColumn": 0,
+        "endLine": 82,
+        "endColumn": 3,
+        "parameters": [
+          "inst",
+          "data"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwx78_common.lua:123 ApplyWX78ShieldingDefense",
+          "stategraphs/SGwx78_common.lua:147 ClearWX78ShieldingDefense"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGwx78_common.lua#WX78ShieldOnAttacked",
+        "signature": "type LuaSignature = (inst: unknown, data: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGwx78_common.lua",
+        "name": "IsTauntable",
+        "startLine": 90,
+        "startColumn": 0,
+        "endLine": 102,
+        "endColumn": 3,
+        "parameters": [
+          "inst",
+          "target"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwx78_common.lua:112 TauntCreatures"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [
+            "health:IsDead",
+            "combat:TargetIs",
+            "combat:CanTarget",
+            "combat:HasTarget",
+            "combat:IsAlly"
+          ],
+          "entity": [],
+          "other": [
+            "target.components.combat.target:HasTag"
+          ]
+        },
+        "scaffold": "stategraphs/SGwx78_common.lua#IsTauntable",
+        "signature": "type LuaSignature = (inst: unknown, target: unknown) => unknown;"
+      },
+      {
+        "file": "stategraphs/SGwx78_common.lua",
+        "name": "TauntCreatures",
+        "startLine": 112,
+        "startColumn": 0,
+        "endLine": 121,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGwx78_common.lua:123 ApplyWX78ShieldingDefense"
+        ],
+        "calls": {
+          "functions": [
+            "IsTauntable"
+          ],
+          "components": [
+            "combat:SetTarget"
+          ],
+          "entity": [],
+          "other": [
+            "ipairs",
+            "TheSim:FindEntities"
+          ]
+        },
+        "scaffold": "stategraphs/SGwx78_common.lua#TauntCreatures",
         "signature": "type LuaSignature = (inst: unknown) => void;"
       },
       {
@@ -119240,7 +119774,9 @@
         ],
         "calls": {
           "functions": [
-            "UpdateWX78ShieldingDefense"
+            "TauntCreatures",
+            "UpdateWX78ShieldingDefense",
+            "WX78ShieldOnAttacked"
           ],
           "components": [],
           "entity": [
@@ -119272,7 +119808,10 @@
           "stategraphs/SGwx78_common.lua:937 wx_shield_on.onexit"
         ],
         "calls": {
-          "functions": [],
+          "functions": [
+            "UpdateWX78ShieldingDefense",
+            "WX78ShieldOnAttacked"
+          ],
           "components": [
             "wx78_abilitycooldowns:RestartAbilityCooldown"
           ],
@@ -121341,6 +121880,22 @@
       },
       {
         "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
+        "name": "ClearRegalJokerTask",
+        "startLine": 81,
+        "endLine": 83,
+        "text": "local function ClearRegalJokerTask(inst)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
+        "name": "ClearRefuseBowTask",
+        "startLine": 85,
+        "endLine": 87,
+        "text": "local function ClearRefuseBowTask(inst)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
         "kind": "loop",
         "within": "DoEquipmentFoleySounds",
         "startLine": 90,
@@ -121559,6 +122114,14 @@
       {
         "file": "stategraphs/SGwilson.lua",
         "kind": "function",
+        "name": "DoForcedEmoteSound",
+        "startLine": 339,
+        "endLine": 341,
+        "text": "local function DoForcedEmoteSound(inst, soundpath)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
         "name": "DoEmoteSound",
         "startLine": 343,
         "endLine": 353,
@@ -121587,6 +122150,14 @@
         "startLine": 387,
         "endLine": 396,
         "text": "local function DoneTeleporting(inst)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
+        "name": "UpdateActionMeter",
+        "startLine": 398,
+        "endLine": 400,
+        "text": "local function UpdateActionMeter(inst)"
       },
       {
         "file": "stategraphs/SGwilson.lua",
@@ -121735,6 +122306,14 @@
       {
         "file": "stategraphs/SGwilson.lua",
         "kind": "function",
+        "name": "IsMinigameItem",
+        "startLine": 555,
+        "endLine": 557,
+        "text": "local function IsMinigameItem(inst)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
         "name": "DoWortoxPortalTint",
         "startLine": 559,
         "endLine": 572,
@@ -121807,10 +122386,34 @@
       {
         "file": "stategraphs/SGwilson.lua",
         "kind": "function",
+        "name": "find_abigail_flower",
+        "startLine": 681,
+        "endLine": 683,
+        "text": "local function find_abigail_flower(item)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
+        "name": "find_lucy",
+        "startLine": 685,
+        "endLine": 687,
+        "text": "local function find_lucy(item)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
         "name": "TryReturnItemToFeeder",
         "startLine": 689,
         "endLine": 720,
         "text": "local function TryReturnItemToFeeder(inst)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
+        "name": "IsPlayerFloater",
+        "startLine": 724,
+        "endLine": 726,
+        "text": "local function IsPlayerFloater(item)"
       },
       {
         "file": "stategraphs/SGwilson.lua",
@@ -141314,6 +141917,38 @@
       {
         "file": "stategraphs/SGwilson.lua",
         "kind": "function",
+        "name": "landed_in_falling_state",
+        "startLine": 28509,
+        "endLine": 28526,
+        "text": "local function landed_in_falling_state(inst)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
+        "name": "loop",
+        "startLine": 28531,
+        "endLine": 28531,
+        "text": "loop = function(inst) return inst.components.inventory:IsHeavyLifting() and not inst.components.rider:IsRiding() and \"boat_jumpheavy_loop\" or \"boat_jump_loop\" end,"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
+        "name": "hop_land_sound",
+        "startLine": 28545,
+        "endLine": 28547,
+        "text": "local function hop_land_sound(inst)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
+        "name": "hop_checknopredict",
+        "startLine": 28549,
+        "endLine": 28554,
+        "text": "local function hop_checknopredict(inst)"
+      },
+      {
+        "file": "stategraphs/SGwilson.lua",
+        "kind": "function",
         "name": "pre_onenter",
         "startLine": 28559,
         "endLine": 28564,
@@ -141546,6 +142181,14 @@
       {
         "file": "stategraphs/SGwx78_common.lua",
         "kind": "function",
+        "name": "DelayedWX78ScreechWake",
+        "startLine": 39,
+        "endLine": 43,
+        "text": "local function DelayedWX78ScreechWake(v)"
+      },
+      {
+        "file": "stategraphs/SGwx78_common.lua",
+        "kind": "function",
         "name": "DoWX78Screech",
         "startLine": 44,
         "endLine": 64,
@@ -141558,6 +142201,30 @@
         "startLine": 67,
         "endLine": 69,
         "text": "local function UpdateWX78ShieldingDefense(inst)"
+      },
+      {
+        "file": "stategraphs/SGwx78_common.lua",
+        "kind": "function",
+        "name": "WX78ShieldOnAttacked",
+        "startLine": 71,
+        "endLine": 82,
+        "text": "local function WX78ShieldOnAttacked(inst, data)"
+      },
+      {
+        "file": "stategraphs/SGwx78_common.lua",
+        "kind": "function",
+        "name": "IsTauntable",
+        "startLine": 90,
+        "endLine": 102,
+        "text": "local function IsTauntable(inst, target)"
+      },
+      {
+        "file": "stategraphs/SGwx78_common.lua",
+        "kind": "function",
+        "name": "TauntCreatures",
+        "startLine": 112,
+        "endLine": 121,
+        "text": "local function TauntCreatures(inst)"
       },
       {
         "file": "stategraphs/SGwx78_common.lua",
@@ -142182,6 +142849,14 @@
         "startLine": 769,
         "endLine": 781,
         "text": "function(inst)"
+      },
+      {
+        "file": "stategraphs/commonstates.lua",
+        "kind": "function",
+        "name": "DoHopLandSound",
+        "startLine": 784,
+        "endLine": 788,
+        "text": "local function DoHopLandSound(inst, land_sound)"
       },
       {
         "file": "stategraphs/commonstates.lua",

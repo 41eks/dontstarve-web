@@ -1833,7 +1833,9 @@
           "brain FindObjectToFollow",
           "brain tree 1.1 Follow argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/sporebrain.lua:24 SporeBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [],
@@ -1862,6 +1864,7 @@
         "calledBy": [],
         "calls": {
           "functions": [
+            "FindObjectToFollow",
             "Follow",
             "Wander"
           ],
@@ -8416,6 +8419,12 @@
                   "file": "replay.lua",
                   "startLine": 82,
                   "endLine": 82
+                },
+                "IsInLimbo": {
+                  "kind": "engineFunction",
+                  "file": "replay-world.lua",
+                  "startLine": 106,
+                  "endLine": 106
                 },
                 "IsOnPassablePoint": {
                   "kind": "engineFunction",

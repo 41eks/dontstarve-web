@@ -4,7 +4,7 @@ import test from 'node:test';
 import { LuaFactory } from 'wasmoon';
 
 import { unexecutedRegions } from './lua-source.mjs';
-import { emitStickHeadScaffold } from './stickhead-scaffold.mjs';
+import { emitSourceScaffold, emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 
 test('scaffolds branch conditions, multiline statements and early returns in source order', () => {
   const source = [
@@ -29,6 +29,110 @@ test('scaffolds branch conditions, multiline statements and early returns in sou
   assert.match(output, /} else {\n\/\/ Lua 8: reset_value\(\)\nTODO<void>\(8\);/);
   assert.match(output, /\/\/ Lua 10: fill the fallthrough return\.\nreturn TODO<ReturnType<LuaSignature>>\(10\);/);
   assert.throws(() => emitStickHeadScaffold(source, 'prefabs/stickheads.lua', 'missing'), /Available: update/);
+});
+
+test('scaffolds boolean control flow and drafts calls while leaving unresolved Lua values as TODOs', () => {
+  const source = [
+    'local function onenter(inst)',
+    '    if not (inst:CanStandUp() or inst.ready and inst:WantsToMoveForward()) then',
+    '        inst.sg:GoToState("idle_hiding")',
+    '        return true',
+    '    end',
+    '    inst:Configure({})',
+    '    return 0',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'stategraphs/SGexample.lua', 'onenter');
+
+  assert.match(
+    output,
+    /!\(\n\/\/ JS draft: inst.CanStandUp\(\)\nTODO<boolean>\(2\) \|\|\n\(\n\/\/ JS draft: inst.ready\nTODO<boolean>\(2\) &&\n\/\/ JS draft: inst.WantsToMoveForward\(\)\nTODO<boolean>\(2\)\n\)\n\)/,
+  );
+  assert.match(
+    output,
+    /\/\/ Lua 3: inst.sg:GoToState\("idle_hiding"\)\n\/\/ JS draft: inst.sg.GoToState\("idle_hiding"\);\nTODO<void>\(3\);/,
+  );
+  assert.match(output, /\/\/ Lua 4: return true\nreturn true;/);
+  assert.match(output, /\/\/ Lua 6: inst:Configure\(\{\}\)\nTODO<void>\(6\);/);
+  assert.match(output, /\/\/ Lua 7: return 0\n\/\/ JS draft: return 0;\nreturn TODO<ReturnType<LuaSignature>>\(7\);/);
+});
+
+test('scaffolds nil comparisons and returns while drafting equality between unresolved values', () => {
+  const source = [
+    'local function update(inst)',
+    '    if inst.target ~= nil then',
+    '        inst:SetTarget(nil)',
+    '    elseif nil == inst.fallback then',
+    '        return nil',
+    '    elseif inst.target ~= inst.fallback then',
+    '        return false',
+    '    elseif nil then',
+    '        return true',
+    '    end',
+    '    return inst.target == nil',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'stategraphs/SGexample.lua', 'update');
+
+  assert.match(
+    output,
+    /if \(\n\/\/ Lua 2: inst.target ~= nil\n\/\/ JS draft: \(inst.target !== undefined\)\nTODO<unknown>\(2\) !== undefined\n\) \{/,
+  );
+  assert.match(output, /\/\/ JS draft: inst.SetTarget\(undefined\);\nTODO<void>\(3\);/);
+  assert.match(
+    output,
+    /} else if \(\n\/\/ Lua 4: nil == inst.fallback\n\/\/ JS draft: \(undefined === inst.fallback\)\nundefined === TODO<unknown>\(4\)\n\) \{\n\/\/ Lua 5: return nil\nreturn undefined;/,
+  );
+  assert.match(output, /\/\/ JS draft: \(inst.target !== inst.fallback\)\nTODO<boolean>\(6\)/);
+  assert.match(output, /\/\/ Lua 8: nil\nfalse\n\) \{/);
+  assert.match(
+    output,
+    /\/\/ Lua 11: return inst.target == nil\n\/\/ JS draft: return \(inst.target === undefined\);\nreturn TODO<unknown>\(11\) === undefined;/,
+  );
+});
+
+test('scaffolds pairs loops with a choice of entry iterator and drafts indexed updates', () => {
+  const file = 'components/crittertraits.lua';
+  const source = [
+    'function CritterTraits:DecayTraits()',
+    '    for k,v in pairs(self.traitscore) do',
+    '        if v == nil then break end',
+    '        self.traitscore[k] = math.max(v - (TUNING.CRITTER_TRAITS[k].decay * DECAY_TICK_RATE), TRAIT_MIN)',
+    '    end',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, file, 'CritterTraits:DecayTraits', [
+    { file, kind: 'loop', startLine: 2, endLine: 4 },
+  ]);
+
+  assert.match(
+    output,
+    /\/\/ Lua 2: pairs\(self.traitscore\)\n\/\/ JS draft: for \(let \[k, v\] of Object.entries\(self.traitscore\)\) \{/,
+  );
+  assert.match(
+    output,
+    /for \(let \[k, v\] of TODO<Iterable<\[unknown, unknown\]>>\(2\)\) \{\n\/\/ Lua 2-4 \(loop body\): no recorded scenario/,
+  );
+  assert.match(output, /\/\/ Lua 3: break\nbreak;/);
+  assert.match(
+    output,
+    /\/\/ JS draft: self.traitscore\[k\] = Math.max\(\(v - \(TUNING.CRITTER_TRAITS\[k\].decay \* DECAY_TICK_RATE\)\), TRAIT_MIN\);\nTODO<void>\(4\);/,
+  );
+});
+
+test('leaves custom pairs iterators as one TODO and generates valid loop bindings for Lua names', () => {
+  const source = [
+    'local function update(inst)',
+    '    for class,TODO in pairs(inst.scores) do end',
+    '    local pairs = inst.iterator',
+    '    for k,v in pairs(inst.scores) do inst:Update(k, v) end',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'components/example.lua', 'update');
+
+  assert.match(output, /for \(let \[_class, _TODO\] of TODO<Iterable<\[unknown, unknown\]>>\(2\)\)/);
+  assert.match(output, /\/\/ Lua 4: for k,v in pairs\(inst.scores\) do inst:Update\(k, v\) end\nTODO<void>\(4\);/);
+  assert.doesNotMatch(output, /JS draft: inst.Update/);
 });
 
 test('lists the functions, branches and loop bodies a run did not reach, and marks them in the scaffold', async () => {

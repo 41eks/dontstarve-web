@@ -219,6 +219,14 @@ export function declareGraphFunctions({ graphs, brains, prefabFile, readSource, 
         return;
       }
       const { base } = call;
+      // A same-file function passed by name to a call runs later through it: `inst:DoTaskInTime(0, _DoStopSoundLoop)`.
+      for (const argument of call.type === 'CallExpression' ? call.arguments : []) {
+        const target = argument.type === 'Identifier' ? resolveName(index, argument.name, call.range[0]) : undefined;
+        if (target) {
+          add(record.calls.functions, argument.name);
+          list(index, target, { calledBy: caller });
+        }
+      }
       const text = luaText(index.source, base);
       const component = /\.components\.(\w+)[:.](\w+)$/.exec(text);
       if (component) {
@@ -308,9 +316,20 @@ export function declareGraphFunctions({ graphs, brains, prefabFile, readSource, 
       }
       const builder = luaText(index.source, call.base);
       for (const argument of call.arguments) {
-        walkLua(argument, node => {
+        walkLua(argument, (node, within, parent) => {
           if (node.type === 'FunctionDeclaration') {
             list(index, node, { referencedBy: `${label} argument of ${builder}` });
+            return;
+          }
+          // A function passed by name, outside any function of the argument: `{ walkonenter = StartWalkSound }`.
+          const passed =
+            node.type === 'Identifier' &&
+            within === undefined &&
+            parent?.type !== 'MemberExpression' &&
+            !(parent?.type === 'TableKeyString' && parent.key === node);
+          const target = passed ? resolveName(index, node.name, node.range[0]) : undefined;
+          if (target) {
+            list(index, target, { referencedBy: `${label} argument of ${builder}` });
           }
         });
       }

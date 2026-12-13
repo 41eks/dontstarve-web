@@ -2484,6 +2484,30 @@
       },
       {
         "file": "stategraphs/SGtentacle.lua",
+        "name": "OnEntitySleep",
+        "startLine": 28,
+        "startColumn": 0,
+        "endLine": 30,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGtentacle.lua:41 StartRumbleSound"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGtentacle.lua#OnEntitySleep",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGtentacle.lua",
         "name": "OnEntityWake",
         "startLine": 32,
         "startColumn": 0,
@@ -2526,6 +2550,7 @@
         ],
         "calls": {
           "functions": [
+            "OnEntitySleep",
             "OnEntityWake"
           ],
           "components": [],
@@ -3151,6 +3176,14 @@
         "startLine": 7,
         "endLine": 8,
         "text": "if CommonHandlers.TryElectrocuteOnAttacked(inst, data) then"
+      },
+      {
+        "file": "stategraphs/SGtentacle.lua",
+        "kind": "function",
+        "name": "OnEntitySleep",
+        "startLine": 28,
+        "endLine": 30,
+        "text": "local function OnEntitySleep(inst)"
       },
       {
         "file": "stategraphs/SGtentacle.lua",

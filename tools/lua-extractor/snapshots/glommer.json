@@ -3183,6 +3183,31 @@
     "functions": [
       {
         "file": "behaviours/avoidelectricfence.lua",
+        "name": "onelectrocute",
+        "startLine": 1,
+        "startColumn": 0,
+        "endLine": 3,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "behaviours/avoidelectricfence.lua:5 AvoidElectricFence._ctor",
+          "behaviours/avoidelectricfence.lua:22 AvoidElectricFence:OnStop"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "behaviours/avoidelectricfence.lua#onelectrocute",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "behaviours/avoidelectricfence.lua",
         "name": "AvoidElectricFence._ctor",
         "startLine": 5,
         "startColumn": 42,
@@ -3199,7 +3224,8 @@
         "calledBy": [],
         "calls": {
           "functions": [
-            "AvoidElectricFence:GetRunAngle"
+            "AvoidElectricFence:GetRunAngle",
+            "onelectrocute"
           ],
           "components": [],
           "entity": [
@@ -3226,7 +3252,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "onelectrocute"
+          ],
           "components": [],
           "entity": [
             "self.inst:RemoveEventCallback"
@@ -4227,7 +4255,9 @@
           "brain GetFaceTargetFn",
           "brain tree 1.5 FaceEntity argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/glommerbrain.lua:40 GlommerBrain:OnStart"
+        ],
         "calls": {
           "functions": [
             "GetLeader"
@@ -4255,7 +4285,9 @@
           "brain KeepFaceTargetFn",
           "brain tree 1.5 FaceEntity argument 3"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/glommerbrain.lua:40 GlommerBrain:OnStart"
+        ],
         "calls": {
           "functions": [
             "GetLeader"
@@ -4282,7 +4314,9 @@
           "brain GetFollowPos",
           "brain tree 1.6 Wander argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/glommerbrain.lua:40 GlommerBrain:OnStart"
+        ],
         "calls": {
           "functions": [
             "GetLeader"
@@ -4313,7 +4347,9 @@
           "brain WanderOff",
           "brain tree 1.3 DoAction argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/glommerbrain.lua:40 GlommerBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [],
@@ -4340,9 +4376,13 @@
         "calledBy": [],
         "calls": {
           "functions": [
+            "WanderOff",
             "Follow",
             "GetLeader",
+            "GetFaceTargetFn",
+            "KeepFaceTargetFn",
             "FaceEntity",
+            "GetFollowPos",
             "Wander"
           ],
           "components": [],
