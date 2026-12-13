@@ -139,6 +139,19 @@ shared callbacks listed in the JSON. Lines in the snapshot are one-based and col
 column plus one to the selector. If several callbacks share a Lua line, the snapshot reports the candidate columns.
 These scaffolds infer arity and the implicit `self` argument of a Lua method, with
 `unknown` parameter types for the TS port to fill in.
+They translate `if … then` / `elseif … then` / `else` / `end` to JavaScript branches with braces, and translate
+`not`, `and` and `or` in conditions to `!`, `&&` and `||`. Unresolved truth tests use `TODO<boolean>` for the
+Lua truth value, where zero and empty strings are true. A bare `nil` condition becomes `false`, a `return nil`
+becomes `return undefined`, and `== nil` / `~= nil` become `=== undefined` / `!== undefined` with a TODO for
+the value being compared.
+Simple references, equality comparisons and calls get a `// JS draft` showing the syntax and arguments, including
+`undefined` for a `nil` argument. Use the original Lua and the project API to fill each TODO, including the
+receiver, implicit `self`, and any unit conversions.
+
+A loop over the global `pairs(table)` with one or two variables gets a destructuring `for … of` and scaffolds
+its body statement by statement. The iterable TODO is where the port chooses `Object.entries` for a plain object
+with string keys or a map's `entries()` for typed keys. Check how reads and writes during iteration should work
+for the chosen collection. The object form in the draft is a starting point.
 
 ```sh
 pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#idle.onenter'
@@ -146,6 +159,7 @@ pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#@158'
 pnpm extract:lua --scaffold 'brains/stagehandbrain.lua#StagehandBrain:OnStart'
 pnpm extract:lua --scaffold 'behaviours/wander.lua#Wander:Visit'
 pnpm extract:lua --scaffold 'components/locomotor.lua#LocoMotor:OnUpdate'
+pnpm extract:lua --scaffold 'components/crittertraits.lua#CritterTraits:DecayTraits'
 pnpm extract:lua --scaffold 'entityscript.lua#EntityScript:AddComponent'
 ```
 
@@ -156,11 +170,12 @@ brain can reach, read from the Lua source:
 
 - graph roots: each state's `onenter` / `onexit` / `onupdate` / `ontimeout`, its event and timeline callbacks, the
   graph's event handlers and `ActionHandler`s, and every function the SG file passes to a `CommonStates.*` /
-  `CommonHandlers.*` builder;
+  `CommonHandlers.*` builder, written inline or by name (`{ walkonenter = StartWalkSound }`);
 - brain roots: the brain's callbacks and `OnStart`, the `BrainCommon` functions its tree calls, and every method (and
   `_ctor`) of the behaviour classes the tree or those functions construct;
 - each function a listed one calls: a same-file local or global function, a method through `self` of its own class,
-  or a prefab instance function (`inst.name = fn` in the prefab file) called on `inst`.
+  or a prefab instance function (`inst.name = fn` in the prefab file) called on `inst`; a same-file function a listed
+  one passes by name to a call (`inst:DoTaskInTime(0, _DoStopSoundLoop, ...)`) counts as called by it.
 
 Each entry has `file`, `name`, its zero-based-column position, `parameters`, `method` (an implicit `self`),
 `referencedBy` (the graph or tree reference, such as `grassgekko scare timeline 4` or `brain tree 1.5 Wander
@@ -212,7 +227,7 @@ node --test tools/lua-extractor/*.test.mjs
   updates the replay entity's position after `Physics:Teleport`.
 - `{ goToState: 'emerge', data }` enters a state the way an external caller does (grassgekko's `emerge` comes from
   `grass.lua`'s morph). `{ removeTarget: 'hunter' }` makes a target from `entities` invalid and invisible, as when it
-  is removed, so a `RunAway` holding it stops.
+  is removed, so a `RunAway` holding it stops. Targets answer `IsInLimbo()` from their `INLIMBO` tag.
 - With `world: true`, `locations` answers `knownlocations:GetLocation(name)` and `nearestPlayer` names the target
   `GetNearestPlayer` returns. `PlayFootstep` (`worldtiledefs.lua:89`) is recorded as a global call.
 - The constructor's `inst.sg.mem` writes (such as `MakeSmallBurnableCharacter`'s `burn_on_electrocute`) are copied into
@@ -2053,3 +2068,108 @@ stop branch (25-26) needs a moving state without `hopping`, which SGfrog does no
 (40-41) is lunarfrog's; ChaseAndAttack's dead or invalid target (56-63) and the ocean target (74-80) are not recorded.
 commonstates.lua: the boat hop states (`hop_*`, `AddHopStates`), sink / washed ashore, void fall and the corpse
 states need a platform, ocean or void falling and `CanEntityBecomeCorpse`, which the replays do not model.
+
+## Lightcrab
+
+```sh
+python3 packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab lightcrab
+pnpm extract:lua --prefab lightcrab --unexecuted
+pnpm extract:lua --prefab lightcrab --declarations
+pnpm extract:lua --prefab lightcrab --replay
+pnpm extract:lua --prefab lightcrab --scaffold fn
+pnpm extract:lua --prefab lightcrab --scaffold OnDropped
+pnpm extract:lua --prefab lightcrab --scaffold OnCookedFn
+pnpm extract:lua --prefab lightcrab --scaffold ShouldWake
+pnpm extract:lua --prefab lightcrab --check
+```
+
+`prefabs/lightcrab.lua` registers only `lightcrab` (`fn`); `lightcrabcorpse` (`corpses_defs.lua:811`) is another
+prefab and not applicable. `fn` calls `SetStateGraph("SGlightcrab")` and `SetBrain(brains/lightcrabbrain.lua)`; the
+crab has no skins and no children. `MakeFeedableSmallLivestock` (standardcomponents.lua) wraps `OnDropped` as the
+inventoryitem's `ondropped`. `import-ground-items.py` mirrors `anim/lightcrab.zip` (the lightcrab bank and build).
+`replay-world.lua` gives replay targets `IsInLimbo()`, which `EatFoodAction`'s `validfn` (lightcrabbrain.lua:41)
+calls.
+
+The `--declarations` output lists the 26 states (SGlightcrab's `idle`, `eat`, `death`, `portal_spawn`, `stunned`,
+`trapped` and `hit`, with `CommonStates.AddWalkStates`, `AddRunStates`, `AddSleepStates`, `AddFrozenStates`,
+`AddElectrocuteStates`, `AddSimpleState` (`idle2`, `idle3`), `AddInitState` and `AddCorpseStates` expanded), the 9
+events (`attacked`, `chomped`, `death`, `electrocute`, `freeze`, `gotosleep`, `locomote`, `stunbomb`, `trapped`) and
+the `EAT` action handler. `declarations.functions` lists 124 functions: 26 in `SGlightcrab.lua`, 60 in
+`commonstates.lua`, 5 in `lightcrabbrain.lua`, 4 in `braincommon.lua` and the `doaction`, `panic`, `runaway`,
+`wander` and `avoidelectricfence` behaviours. The SG and brain ones, each with its `--scaffold` selector:
+
+```sh
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#@19:29'           # event trapped
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#@24:30'           # event stunbomb
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#idle.onenter'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#@56:38'           # idle animover
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#eat.onenter'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#@72:43'           # eat animqueueover
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#death.onenter'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#portal_spawn.onenter'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#portal_spawn.onupdate'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#portal_spawn.onexit'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#stunned.onenter'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#stunned.onexit'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#stunned.ontimeout'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#trapped.onenter'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#trapped.ontimeout'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#hit.onenter'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#@176:38'          # hit animover
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#StartSoundLoop'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#_DoStopSoundLoop'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#StopSoundLoop'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#StartWalkSound'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#StopWalkSound'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#StartRunSound'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#StopRunSound'
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#@253:15'          # idle2 onenter
+pnpm extract:lua --prefab lightcrab --scaffold 'stategraphs/SGlightcrab.lua#@258:15'          # idle3 onenter
+pnpm extract:lua --prefab lightcrab --scaffold 'brains/lightcrabbrain.lua#LightCrabBrain:OnStart'
+pnpm extract:lua --prefab lightcrab --scaffold 'brains/lightcrabbrain.lua#EatFoodAction'
+pnpm extract:lua --prefab lightcrab --scaffold 'brains/lightcrabbrain.lua#GoHomeAction'
+pnpm extract:lua --prefab lightcrab --scaffold 'brains/lightcrabbrain.lua#@50:19'             # WhileNode jumping
+pnpm extract:lua --prefab lightcrab --scaffold 'brains/lightcrabbrain.lua#@51:24'             # Standby ActionNode
+```
+
+The commonstates.lua helpers (`--declarations`' `functions` with `file: stategraphs/commonstates.lua`) belong in the
+shared commonstates module and give their selectors the same way. `functionCall` records in each replay carry the
+callee, its source range, the caller's source position, the arguments (entities as IDs), the returns and the tick;
+the walk and run states' `fns` record under their field names (`startonenter`, `runonenter`, `endonenter`) with the
+function `StartWalkSound` / `StartRunSound`, and the `_DoStopSoundLoop` task under `fn`.
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client` (42) | Client | `MakeCharacterPhysics(inst, 20, .5)` then capsule .25 × .5; shadow .8 × .5; six-faced; bank and build `lightcrab`, `idle` once; light override .25; light radius 1, intensity .75, falloff .5, colour 125/255; tags `animal`, `prey`, `smallcreature`, `canbetrapped`, `cattoy`, `catfood`, `stunnedbybomb`, `lightbattery`, `cookable`, plus `show_spoilage` and `small_livestock` from the livestock helpers. |
+| `master` (42) | `run` steps for `cookable:SetOnCookedFn`, `sleeper:SetWakeTest` and `inventoryitem:SetOnDroppedFn` | Walk 1, run 6.1; SGlightcrab, lightcrabbrain; OMNI diet; inventoryitem `nobounce`, `canbepickedup` false, `canbepickedupalive` true, sinks; cooks to `fishmeat_small_cooked`; health 25 (murder sound `monkeyisland/lightcrab/hit`, incinerate sound `monkeyisland/lightcrab/death`); one random loot of `fishmeat_small` .25 / `lightbulb` .25 / `slurtle_shellpieces` .5; hit symbol `body`; small burnable and tiny freezable on `body`; panic haunt; perish 2400 s. `OnCookedFn` plays the death sound, `ShouldWake` returns true, `ondropped` stops perishing and enters `stunned`. |
+| `master-seed` (43) | Second seed | `MakeSmallPropagator`'s random values inside the `small` preset. |
+| `replay-idle` (44) | Graph only, random .5, then .85 and .95 | `idle` (`math.random(10) - 7` ≤ 1 plays `idle`) on each animover; at .85 `idle3`, at .95 `idle2`, each with its sound and back to `idle`. |
+| `replay-flee` (45) | A `scarytoprey` hunter at 2 | `RunAway`'s `GetRunAngle` (180) and `RunInDirection`; `5:run_start` (`run_pre`, run sound loop) → `7:run` (`run_loop`) re-entered on its timeout at 20 and 33; the hunter removed, `Stop` at 40 → `41:run_stop` (`run_pst`); `animqueueover` → `51:idle`. Each state's `onexit` queues `_DoStopSoundLoop` for the next tick, so the loop sound is killed one tick after each new state starts it. |
+| `replay-wander` (49) | No targets | Wander waits 15 s (10 + 10 × .5): `453:walk_start` (`walk_pre`) → `walk` at 465, 490, 515 and 540 → `559:walk_stop` (`walk_pst`); `animqueueover` → `669:idle`. |
+| `replay-eat` (47) | Bait food at .5, random .01 | `EatFoodAction` (`EAT` intent at 1) → `eat` (`idle3` played, `eat` pushed); `animqueueover` with `math.random() < .125`: `PerformBufferedAction` commits `EAT` on the bait at 3, which is removed; → idle. |
+| `replay-eat-refused` (46) | The same, random .5 | `animqueueover` clears the buffered action instead; idle at 3, and the brain picks `EAT` again at 4. |
+| `replay-stunned-hit-death` (48) | `drop`, then `attacked`, `trapped`, `stunbomb`, `death` | `ondropped` → `stunned` (`stunned_loop`, timeout 6 s at random .5, `canbepickedup` true) → `181:idle` (`canbepickedup` false); `attacked` → `201:hit` → idle; `trapped` → `205:trapped` (`stunned_loop`, 1 s) → `236:idle`; `stunbomb` → `240:stunned` (timeout 4.04 s at random .01); `death` → `242:death` (light off, `death` clip and sound, `DropDeathLoot`); its `animover` keeps `death` (`is_corpsing` nil). |
+| `replay-sleep` (50) | `gotosleep`, two `animover`s, `onwakeup` | `sleep` (`sleep_pre`) → `sleeping` (`sleep_loop`) twice → `wake` (`sleep_pst`) → idle. |
+| `replay-freeze` (51) | `freeze`, `onthaw`, `unfreeze` (`IsFrozen` true) | `frozen` (looped) → `thaw` (`frozen_loop_pst` looped) → `hit` → idle. |
+| `replay-portal-spawn` (53) | `goToState: 'portal_spawn'` (monkeyisland_portal.lua:126) | `stunned_loop` looped, damping 0; on the ground at once its `onupdate` enters `hit`, and `onexit` restores damping 5 and sets y to 0; → idle. |
+| `replay-electrocute` (52) | `electrocute` | `electrocute` (`shock_loop`) → its timeout → `27:electrocute_pst` (`shock_pst`) → idle. |
+
+`lightcrab.schema.ts` supplies the archive, bank, build, initial clip, six facings, the clip table (every lightcrab
+bank clip with its facings and frames) and clip seconds, light override and light, tags, physics, shadow,
+stategraph, components, locomotor speeds, the brain period and constants, diet, inventoryitem flags, cook product,
+health and sounds, perish time, loot, hit symbol, burnable, freezable, the propagator preset, hauntable and tuning.
+`config()` fails generation and `--check` when an assumption the port relies on changes (one archive, six facings,
+graph and brain, the replay paths above). `clipsNotInBank` is empty: every clip SGlightcrab and its common states
+play is in the bank with all six facings. `dynamicClips` are idle's `playanim` (`SGlightcrab.lua:42`) and the
+corpse start clip (`SGlightcrab.lua:264`, `AddCorpseStates`).
+
+Coverage. Prefab: every function and branch ran. SGlightcrab: idle's `playanim` branch (41-42) needs a caller passing
+a clip, which nothing in the source does; `StartSoundLoop`'s pending-stop branch (187-189) needs a state to start the
+loop again while the previous state's stop task is still pending, which the one-tick task never leaves. Brain:
+`GoHomeAction` (18-25) is not in the tree; the jumping `Standby` action (51) needs the `jumping` tag outside
+`portal_spawn`, where the brain is not running in the graph-only replay. Not recorded: `Panic`
+(`BrainCommon.PanicTrigger`, a haunt or fire), `AvoidElectricFence` (an electric fence), `DoAction`'s timeout and
+invalid action (doaction.lua 46-47, 53-54), the RunAway and Wander options lightcrabbrain does not pass, the
+commonstates sink / void falling (needs `drownable`), the electrified attack (`stimuli: 'electric'`), hit-react
+cooldowns, and the corpse states (`CanEntityBecomeCorpse` / `lightcrabcorpse`).

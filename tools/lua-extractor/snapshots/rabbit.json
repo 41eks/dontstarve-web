@@ -3748,6 +3748,31 @@
     "functions": [
       {
         "file": "behaviours/avoidelectricfence.lua",
+        "name": "onelectrocute",
+        "startLine": 1,
+        "startColumn": 0,
+        "endLine": 3,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "behaviours/avoidelectricfence.lua:5 AvoidElectricFence._ctor",
+          "behaviours/avoidelectricfence.lua:22 AvoidElectricFence:OnStop"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "behaviours/avoidelectricfence.lua#onelectrocute",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "behaviours/avoidelectricfence.lua",
         "name": "AvoidElectricFence._ctor",
         "startLine": 5,
         "startColumn": 42,
@@ -3764,7 +3789,8 @@
         "calledBy": [],
         "calls": {
           "functions": [
-            "AvoidElectricFence:GetRunAngle"
+            "AvoidElectricFence:GetRunAngle",
+            "onelectrocute"
           ],
           "components": [],
           "entity": [
@@ -3791,7 +3817,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "onelectrocute"
+          ],
           "components": [],
           "entity": [
             "self.inst:RemoveEventCallback"
@@ -4768,7 +4796,9 @@
           "brain tree 1.6.3 DoAction argument 2",
           "brain tree 1.7.3 DoAction argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/rabbitbrain.lua:51 RabbitBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [],
@@ -4795,7 +4825,9 @@
           "brain EatFoodAction",
           "brain tree 1.8 DoAction argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/rabbitbrain.lua:51 RabbitBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [
@@ -4831,7 +4863,9 @@
         "calls": {
           "functions": [
             "RunAway",
+            "GoHomeAction",
             "DoAction",
+            "EatFoodAction",
             "Wander"
           ],
           "components": [
@@ -7451,6 +7485,14 @@
       }
     ],
     "unexecuted": [
+      {
+        "file": "behaviours/avoidelectricfence.lua",
+        "kind": "function",
+        "name": "onelectrocute",
+        "startLine": 1,
+        "endLine": 3,
+        "text": "local function onelectrocute(inst)"
+      },
       {
         "file": "behaviours/avoidelectricfence.lua",
         "kind": "function",

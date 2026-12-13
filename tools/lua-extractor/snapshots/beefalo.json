@@ -6840,6 +6840,31 @@
       },
       {
         "file": "behaviours/avoidelectricfence.lua",
+        "name": "onelectrocute",
+        "startLine": 1,
+        "startColumn": 0,
+        "endLine": 3,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "behaviours/avoidelectricfence.lua:5 AvoidElectricFence._ctor",
+          "behaviours/avoidelectricfence.lua:22 AvoidElectricFence:OnStop"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "behaviours/avoidelectricfence.lua#onelectrocute",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "behaviours/avoidelectricfence.lua",
         "name": "AvoidElectricFence._ctor",
         "startLine": 5,
         "startColumn": 42,
@@ -6856,7 +6881,8 @@
         "calledBy": [],
         "calls": {
           "functions": [
-            "AvoidElectricFence:GetRunAngle"
+            "AvoidElectricFence:GetRunAngle",
+            "onelectrocute"
           ],
           "components": [],
           "entity": [
@@ -6883,7 +6909,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "onelectrocute"
+          ],
           "components": [],
           "entity": [
             "self.inst:RemoveEventCallback"
@@ -7927,7 +7955,9 @@
           "brain GetFaceTargetFn",
           "brain tree 1.11 FaceEntity argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/beefalobrain.lua:197 BeefaloBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [
@@ -7959,7 +7989,9 @@
           "brain KeepFaceTargetFn",
           "brain tree 1.11 FaceEntity argument 3"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/beefalobrain.lua:197 BeefaloBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [],
@@ -7991,7 +8023,9 @@
           "brain GetWanderDistFn",
           "brain tree 1.16 Wander argument 3"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/beefalobrain.lua:197 BeefaloBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [],
@@ -8046,7 +8080,8 @@
         "calledBy": [
           "brains/beefalobrain.lua:84 GetGreetTargetPosition",
           "brains/beefalobrain.lua:115 TryBeginGreetingState",
-          "brains/beefalobrain.lua:160 GetWaitForHeavyLifter"
+          "brains/beefalobrain.lua:160 GetWaitForHeavyLifter",
+          "brains/beefalobrain.lua:197 BeefaloBrain:OnStart"
         ],
         "calls": {
           "functions": [],
@@ -8206,7 +8241,8 @@
           "brain ShouldWaitForHeavyLifter"
         ],
         "calledBy": [
-          "brains/beefalobrain.lua:160 GetWaitForHeavyLifter"
+          "brains/beefalobrain.lua:160 GetWaitForHeavyLifter",
+          "brains/beefalobrain.lua:197 BeefaloBrain:OnStart"
         ],
         "calls": {
           "functions": [],
@@ -8239,7 +8275,9 @@
         "referencedBy": [
           "brain GetWaitForHeavyLifter"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/beefalobrain.lua:197 BeefaloBrain:OnStart"
+        ],
         "calls": {
           "functions": [
             "GetGreetTarget",
@@ -8267,7 +8305,9 @@
           "brain gottohitchspot",
           "brain tree 1.8.3 DoAction argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/beefalobrain.lua:197 BeefaloBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [
@@ -8362,15 +8402,22 @@
           "functions": [
             "AttackWall",
             "ChaseAndAttack",
+            "gottohitchspot",
             "Follow",
             "GetLeader",
+            "GetFaceTargetFn",
+            "KeepFaceTargetFn",
             "FaceEntity",
             "InState",
             "TryBeginGreetingState",
+            "GetGreetTarget",
             "TryBeginLoiterState",
             "GetLoiterTarget",
+            "GetWaitForHeavyLifter",
+            "ShouldWaitForHeavyLifter",
             "Wander",
             "GetGreetTargetPosition",
+            "GetWanderDistFn",
             "GetLoiterAnchor"
           ],
           "components": [
@@ -8651,6 +8698,36 @@
       },
       {
         "file": "brains/braincommon.lua",
+        "name": "OnSaltlickPlaced",
+        "startLine": 9,
+        "startColumn": 0,
+        "endLine": 12,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "brains/braincommon.lua:51 AnchorToSaltlick",
+          "brains/braincommon.lua:17 FindSaltlick",
+          "brains/braincommon.lua:9 OnSaltlickPlaced"
+        ],
+        "calls": {
+          "functions": [
+            "OnSaltlickPlaced"
+          ],
+          "components": [],
+          "entity": [
+            "inst:RemoveEventCallback"
+          ],
+          "other": []
+        },
+        "scaffold": "brains/braincommon.lua#OnSaltlickPlaced",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "brains/braincommon.lua",
         "name": "FindSaltlick",
         "startLine": 17,
         "startColumn": 0,
@@ -8665,7 +8742,9 @@
           "brains/braincommon.lua:51 AnchorToSaltlick"
         ],
         "calls": {
-          "functions": [],
+          "functions": [
+            "OnSaltlickPlaced"
+          ],
           "components": [
             "burnable:IsBurning"
           ],
@@ -8679,6 +8758,35 @@
           ]
         },
         "scaffold": "brains/braincommon.lua#FindSaltlick",
+        "signature": "type LuaSignature = (inst: unknown) => unknown;"
+      },
+      {
+        "file": "brains/braincommon.lua",
+        "name": "WanderFromSaltlickDistFn",
+        "startLine": 37,
+        "startColumn": 0,
+        "endLine": 43,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "brains/braincommon.lua:51 AnchorToSaltlick"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [
+            "timer:GetTimeLeft"
+          ],
+          "entity": [],
+          "other": [
+            "Remap",
+            "math.max"
+          ]
+        },
+        "scaffold": "brains/braincommon.lua#WanderFromSaltlickDistFn",
         "signature": "type LuaSignature = (inst: unknown) => unknown;"
       },
       {
@@ -8699,7 +8807,9 @@
         "calls": {
           "functions": [
             "FindSaltlick",
-            "Wander"
+            "WanderFromSaltlickDistFn",
+            "Wander",
+            "OnSaltlickPlaced"
           ],
           "components": [],
           "entity": [
@@ -13815,6 +13925,14 @@
       {
         "file": "behaviours/avoidelectricfence.lua",
         "kind": "function",
+        "name": "onelectrocute",
+        "startLine": 1,
+        "endLine": 3,
+        "text": "local function onelectrocute(inst)"
+      },
+      {
+        "file": "behaviours/avoidelectricfence.lua",
+        "kind": "function",
         "name": "AvoidElectricFence._ctor",
         "startLine": 5,
         "endLine": 20,
@@ -14207,10 +14325,26 @@
       {
         "file": "brains/braincommon.lua",
         "kind": "function",
+        "name": "OnSaltlickPlaced",
+        "startLine": 9,
+        "endLine": 12,
+        "text": "local function OnSaltlickPlaced(inst)"
+      },
+      {
+        "file": "brains/braincommon.lua",
+        "kind": "function",
         "name": "FindSaltlick",
         "startLine": 17,
         "endLine": 35,
         "text": "local function FindSaltlick(inst)"
+      },
+      {
+        "file": "brains/braincommon.lua",
+        "kind": "function",
+        "name": "WanderFromSaltlickDistFn",
+        "startLine": 37,
+        "endLine": 43,
+        "text": "local function WanderFromSaltlickDistFn(inst)"
       },
       {
         "file": "brains/braincommon.lua",

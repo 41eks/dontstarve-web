@@ -2464,7 +2464,9 @@
           "brain SafeLightDist",
           "brain tree 1.2.3 FindClosest argument 3"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/stagehandbrain.lua:21 StagehandBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [
@@ -2496,6 +2498,7 @@
         "calls": {
           "functions": [
             "inst.CanStandUp",
+            "SafeLightDist",
             "FindClosest",
             "StandStill"
           ],

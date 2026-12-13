@@ -3380,6 +3380,31 @@
     "functions": [
       {
         "file": "behaviours/avoidelectricfence.lua",
+        "name": "onelectrocute",
+        "startLine": 1,
+        "startColumn": 0,
+        "endLine": 3,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "behaviours/avoidelectricfence.lua:5 AvoidElectricFence._ctor",
+          "behaviours/avoidelectricfence.lua:22 AvoidElectricFence:OnStop"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "behaviours/avoidelectricfence.lua#onelectrocute",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "behaviours/avoidelectricfence.lua",
         "name": "AvoidElectricFence._ctor",
         "startLine": 5,
         "startColumn": 42,
@@ -3396,7 +3421,8 @@
         "calledBy": [],
         "calls": {
           "functions": [
-            "AvoidElectricFence:GetRunAngle"
+            "AvoidElectricFence:GetRunAngle",
+            "onelectrocute"
           ],
           "components": [],
           "entity": [
@@ -3423,7 +3449,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "onelectrocute"
+          ],
           "components": [],
           "entity": [
             "self.inst:RemoveEventCallback"
@@ -4269,7 +4297,9 @@
           "brain GetWanderDistFn",
           "brain tree 1.5 Wander argument 3"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/grassgekkobrain.lua:33 GrassgekkoBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [],
@@ -4295,6 +4325,7 @@
         "calls": {
           "functions": [
             "RunAway",
+            "GetWanderDistFn",
             "Wander"
           ],
           "components": [
