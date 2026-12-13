@@ -381,6 +381,22 @@ broken swap data comes from `SetIsBroken(true)`'s recorded arguments); and `luna
 `OnAttack` spawns `lunarplanttentacle` only for an owner with the `wormwood_allegiance_lunar_plant_gear_2` skill
 (components/lunarplant_tentacle_weapon.lua:1-4).
 
+## Forge repair kit (`lunarplant_kit`)
+
+The `lunarplant_kit` profile loads `prefabs/forge_repair_kits.lua`, which builds three kits from `MakeKit`; the
+recorded prefab is `lunarplant_kit`. It has no stategraph or brain, so `--declarations` and `--replay` do not apply.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | not MasterSim | Bank/build `lunarplant_kit`, `idle`, the `small` float (offset 0.2, scale 1.4/1/1) with no bank swap, `scrapbook_specialinfo` `LUNARPLANTKIT`. |
+| `master` | `skins: true`; forgerepair's onrepaired with a `pickaxe_lunarplant` target and a doer | Stack size `STACK_SIZE_LARGEITEM` (10), forge material `lunarplant`, launch haunt, no skins; `OnRepaired` pushes `repair` to the doer. |
+| `master-floating` | the real floater | Both ripples. |
+
+The recorder's `doer` argument now also records `PushEvent`. `clips` holds `idle`; `clipsNotInBank` and
+`dynamicClips` are empty. `--unexecuted` lists only the `voidcloth_kit` scrapbook branch
+(forge_repair_kits.lua:28-29). Not recorded: `forgerepair:OnRepair` itself (a component method, ported from
+components/forgerepair.lua) and the other two kits.
+
 ## Wooden oar
 
 The `oar` profile records the client and two MasterSim seeds from `prefabs/oar.lua`. It captures both skin initializers, the unskinned and skinned equipment callbacks, and the two attached ripples from the original floater. The oar keeps its own bank in the ocean. Its schema includes the small propagator preset and the clip tables for the oar and each ripple bank. The generated equipment row supplies the save converter with the durability bound and allowed skin archives.

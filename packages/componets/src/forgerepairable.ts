@@ -1,20 +1,28 @@
 import { createMemo, createSignal, readonlySignal, type Memo, type ReadonlySignal } from '../../signals/src';
 import { NO_TAGS, type DerivedTags } from './derivedTags';
+import type { ForgeRepairDoer, ForgeRepairTarget } from './forgerepair';
 import type { LuaFn } from './luaFn';
 
 /** The inst whose finiteuses decides whether it can be repaired (finiteuses.lua onfiniteuses). */
-export interface ForgeRepairableInst {
-  readonly components: { readonly finiteuses?: { readonly percent: ReadonlySignal<number | undefined> } };
+export interface ForgeRepairableInst extends ForgeRepairTarget {
+  readonly components: ForgeRepairTarget['components'] & {
+    readonly finiteuses?: { readonly percent: ReadonlySignal<number | undefined> };
+  };
 }
 
 /** components/forgerepair.lua on the repair kit, which the kit prefab owns. */
 export interface ForgeRepairItem {
   readonly components: {
-    readonly forgerepair?: { readonly repairmaterial?: string; OnRepair(target: unknown, doer: unknown): boolean };
+    readonly forgerepair?: {
+      readonly repairmaterial?: string;
+      OnRepair(target: ForgeRepairTarget, doer: ForgeRepairDoer): boolean;
+    };
   };
 }
 
-export type ForgeRepairableOnRepairedFn<Inst> = LuaFn<[inst: Inst, doer: unknown, repair_item: ForgeRepairItem]>;
+export type ForgeRepairableOnRepairedFn<Inst> = LuaFn<
+  [inst: Inst, doer: ForgeRepairDoer, repair_item: ForgeRepairItem]
+>;
 
 /**
  * components/forgerepairable.lua: the material that repairs the inst, and `forgerepairable_<material>` while it is
@@ -47,7 +55,7 @@ export class ForgeRepairable<Inst extends ForgeRepairableInst = ForgeRepairableI
     this.onrepaired = fn;
   }
 
-  Repair(doer: unknown, repair_item: ForgeRepairItem): boolean {
+  Repair(doer: ForgeRepairDoer, repair_item: ForgeRepairItem): boolean {
     const forgerepair = repair_item.components.forgerepair;
     if (forgerepair === undefined || this.material.value !== forgerepair.repairmaterial) {
       // wrong material

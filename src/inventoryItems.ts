@@ -19,6 +19,7 @@ import { configureFarmPlowItemEntity } from '@dontstarve-web/prefab/farm_plow';
 import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bathbomb';
 import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
 import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
+import { configureLunarplantKitEntity, LUNARPLANT_KIT_CONFIG } from '../packages/prefab/src/lunarplant_kit';
 import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
 import { TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
@@ -117,9 +118,11 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
               ? FOSSIL_PIECE_CONFIG.stackSize
               : itemId === BEDROLL_STRAW_CONFIG.prefab
                 ? BEDROLL_STRAW_CONFIG.stackSize
-                : itemId === OAR_ID || isRelicItem(itemId) || isMoonAltarPiece(itemId)
-                  ? 1
-                  : inventoryItemMaxStack(itemId),
+                : itemId === LUNARPLANT_KIT_CONFIG.prefab
+                  ? LUNARPLANT_KIT_CONFIG.stackSize
+                  : itemId === OAR_ID || isRelicItem(itemId) || isMoonAltarPiece(itemId)
+                    ? 1
+                    : inventoryItemMaxStack(itemId),
           configureEntity: withTradable(
             itemId,
             isRelicItem(itemId)
@@ -160,11 +163,13 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                                 ? configureIceEntity
                                                 : itemId === BEDROLL_STRAW_CONFIG.prefab
                                                   ? configureBedrollStrawEntity
-                                                  : handEquipment
-                                                    ? configureEquipmentEntity
-                                                    : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                      ? configureBurnableItemEntity
-                                                      : undefined,
+                                                  : itemId === LUNARPLANT_KIT_CONFIG.prefab
+                                                    ? configureLunarplantKitEntity
+                                                    : handEquipment
+                                                      ? configureEquipmentEntity
+                                                      : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                        ? configureBurnableItemEntity
+                                                        : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(itemId === OAR_ID ? { equippable: 'hand', maxUses: OAR_MAX_USES, useStep: OAR_USE_STEP } : {}),

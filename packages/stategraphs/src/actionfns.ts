@@ -223,13 +223,20 @@ export const ACTION_FNS = {
       return true;
     },
   },
-  // The mounted and forgerepairable branches are not ported.
+  // The mounted branch is not ported: no doer has a mount.
   REPAIR: {
     fn: act => {
       const repairable = act.target?.components.repairable;
-      const inventory = act.doer?.components.inventory;
-      const material = inventory?.IsHeavyLifting() ? inventory.GetEquippedItem('body') : act.invobject;
-      return !!repairable && !!material?.components.repairer && repairable.Repair(act.doer, material);
+      if (repairable) {
+        const inventory = act.doer?.components.inventory;
+        const material = inventory?.IsHeavyLifting() ? inventory.GetEquippedItem('body') : act.invobject;
+        return !!material?.components.repairer && repairable.Repair(act.doer, material);
+      }
+      const forgerepairable = act.target?.components.forgerepairable;
+      const material = act.invobject;
+      return (
+        !!forgerepairable && !!material?.components.forgerepair && forgerepairable.Repair(playerDoer(act), material)
+      );
     },
   },
   SHAVE: {
