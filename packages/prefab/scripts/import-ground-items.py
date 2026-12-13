@@ -380,6 +380,8 @@ def main():
     assets.add('anim/swap_multitool_axe_pickaxe.zip')
     # pickaxe_lunarplant.lua: one build holds the ground idle / broken clips and the held swap_pickaxe_lunarplant.
     add('pickaxe_lunarplant', 'pickaxe_lunarplant', 'pickaxe_lunarplant', 'idle', 'pickaxe_lunarplant')
+    # forge_repair_kits.lua MakeKit('lunarplant_kit', ...): bank and build are the kit name, PlayAnimation('idle').
+    add('lunarplant_kit', 'lunarplant_kit', 'lunarplant_kit', 'idle', 'forge_repair_kits')
     # nightsword.lua: ground nightmaresword bank/build; equip uses swap_nightmaresword.
     add('nightsword', 'nightmaresword', 'nightmaresword', 'idle', 'nightsword')
     assets.add('anim/swap_nightmaresword.zip')

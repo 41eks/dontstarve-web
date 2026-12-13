@@ -8,6 +8,7 @@ import { Workable } from '../../packages/componets/src/workable';
 import { prefabDisplay } from '../../packages/display/src';
 import { equipmentSlotAddress, inventorySlotAddress } from '../../packages/inventory/src';
 import { addComponent } from '../../packages/prefab/src/components';
+import { LUNARPLANT_KIT_CONFIG as KIT } from '../../packages/prefab/src/generated/lunarplant_kit.schema';
 import { PICKAXE_LUNARPLANT_CONFIG as CONFIG } from '../../packages/prefab/src/generated/pickaxe_lunarplant.schema';
 import { performToolWork } from '../../packages/stategraphs/src/componentactions';
 import { executeDebugCommand } from '../../src/debugCommands';
@@ -25,19 +26,6 @@ import { testPlayer } from '../fixtures/testPlayer';
 import { createTestArea } from '../fixtures/tileMapFixture';
 
 const position = new THREE.Vector3(3, 0, -6);
-const kit = {
-  // forgerepair.lua OnRepair with the lunarplant_kit's material: SetPercent(1) of a worn finiteuses.
-  components: {
-    forgerepair: {
-      repairmaterial: CONFIG.repairMaterial,
-      OnRepair(target: unknown) {
-        const finiteuses = (target as { components: { finiteuses: { setPercent(p: number, step: number): boolean } } })
-          .components.finiteuses;
-        return finiteuses.setPercent(1, 1);
-      },
-    },
-  },
-};
 
 async function setup() {
   const unbind = BindTileMapSize(1000);
@@ -144,10 +132,18 @@ it('loads a saved broken pickaxe, keeps it broken through tile sleep and floatin
     expect(state().clip.name).toBe(CONFIG.clips.broken.name);
     expect(item.hasTag(CONFIG.broken.tag)).toBe(true);
 
-    // ACTIONS.REPAIR with the kit: forgerepairable:Repair, then OnRepaired.
+    // ACTIONS.REPAIR with a lunarplant_kit: forgerepairable:Repair, the kit's OnRepair, then OnRepaired.
     const forgerepairable = item.components.forgerepairable!;
-    expect(forgerepairable.Repair(undefined, { components: {} })).toBe(false);
-    expect(forgerepairable.Repair(undefined, kit)).toBe(true);
+    const doer = { PushEvent: vi.fn() };
+    scene.world.restore(KIT.prefab, {
+      id: 'saved:lunarplant_kit',
+      transform: { position: [position.x, position.y, position.z], rotationY: 0 },
+      components: { stackable: { stack: 2 } },
+    });
+    const kit = scene.world.entities.get('saved:lunarplant_kit')!;
+    expect(forgerepairable.Repair(doer, { components: {} })).toBe(false);
+    expect(forgerepairable.Repair(doer, kit)).toBe(true);
+    expect(kit.components.stackable.count).toBe(1);
     expect(item.components.finiteuses.GetUses()).toBe(CONFIG.uses);
     expect(state().clip.name).toBe(CONFIG.clips.idle.name);
     expect(item.hasTag(CONFIG.broken.tag)).toBe(false);
@@ -158,7 +154,7 @@ it('loads a saved broken pickaxe, keeps it broken through tile sleep and floatin
     expect(floater.float_index).toBe(CONFIG.floater.bankSwap.floatIndex);
     expect(floater.size).toBe(CONFIG.floater.size);
     // Not repairable at full uses.
-    expect(forgerepairable.Repair(undefined, kit)).toBe(false);
+    expect(forgerepairable.Repair(doer, kit)).toBe(false);
   } finally {
     scene.dispose();
   }

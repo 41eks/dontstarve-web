@@ -81,6 +81,9 @@ export interface ComponentActionEntity extends WorkInst {
     weapon?: import('../../componets/src/weapon').Weapon;
     repairable?: import('../../componets/src/repairable').Repairable;
     repairer?: import('../../componets/src/repairer').Repairer;
+    forgerepair?: import('../../componets/src/forgerepair').ForgeRepair<ItemEntity>;
+    forgerepairable?: import('../../componets/src/forgerepairable').ForgeRepairable<ItemEntity>;
+    floater?: { IsFloating(): boolean };
     /** Picked from the class: its inst type parameter is the owning prefab's, which actions do not read. */
     fueled?: Pick<
       import('../../componets/src/fueled').Fueled,
@@ -226,6 +229,8 @@ const MATERIALS = [
   'salt',
   'vitae',
 ] as const;
+/** constants.lua FORGEMATERIALS: the forgerepair_<material> tags USEITEM.forgerepair looks for. */
+const FORGEMATERIALS = ['lunarplant', 'voidcloth', 'wagpunk_bits'] as const;
 /** constants.lua OCCUPANTTYPE. */
 const OCCUPANTTYPE = ['bird'] as const;
 export type InventoryAction = 'EAT' | 'PLAY' | 'READ' | 'CASTSPELL' | 'SLEEPIN';
@@ -352,6 +357,20 @@ export const COMPONENT_ACTIONS: {
       for (const type of OCCUPANTTYPE) {
         if (target.hasTag(`${type}_occupiable`) && inst.hasTag(type)) {
           actions.push('STORE');
+          return;
+        }
+      }
+    },
+    // The rider branch is not ported: no doer has a mount.
+    forgerepair: (inst, doer, target, actions, right) => {
+      if (!right || target.components.floater?.IsFloating() || doer.components?.inventory?.IsHeavyLifting?.()) {
+        return;
+      }
+      for (const material of FORGEMATERIALS) {
+        if (inst.hasTag(`forgerepair_${material}`)) {
+          if (target.hasTag(`forgerepairable_${material}`)) {
+            actions.push('REPAIR');
+          }
           return;
         }
       }

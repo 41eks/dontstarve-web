@@ -160,7 +160,7 @@ local component_methods = {
     shelf = { "SetOnShelfItem", "SetOnTakeItem", "PutItemOnShelf" },
     sleeper = { "SetSleepTest", "SetWakeTest", "WakeUp", "SetResistance" },
     -- beefalo.lua.
-    planardamage = { "SetBaseDamage", "AddBonus", "RemoveBonus" }, forgerepairable = { "SetRepairMaterial", "SetOnRepaired" }, lunarplant_tentacle_weapon = {}, -- and pickaxe_lunarplant.lua.
+    planardamage = { "SetBaseDamage", "AddBonus", "RemoveBonus" }, forgerepairable = { "SetRepairMaterial", "SetOnRepaired" }, forgerepair = { "SetRepairMaterial", "SetOnRepaired" }, lunarplant_tentacle_weapon = {}, -- and pickaxe_lunarplant.lua.
     beard = { "EnableGrowth" },
     brushable = { "SetOnBrushed", "SetBrushable" },
     eater = { "SetDiet", "SetAbsorptionModifiers", "SetOnEatFn" },
@@ -257,7 +257,7 @@ end
 -- Callback arguments by name: `self`, the `occupant`, the entity's `lootdropper`, or `item:<prefab>:<foodtype>`.
 local argument_items = {} local sleeper_inst, doer_inst -- `sleeper`: the entity a sleepingbag puts to sleep; only its AnimState overrides are recorded.
 local function callback_argument(inst, value)
-    if value == "self" then return inst end if value == "sleeper" then if sleeper_inst == nil then next_entity = next_entity + 1 local id = next_entity sleeper_inst = proxy(id, "inst", { AnimState = proxy(id, "AnimState", {}, recorded_methods(id, "AnimState", { "OverrideSymbol", "OverrideItemSkinSymbol", "ClearOverrideSymbol" })) }, {}) end return sleeper_inst end if value == "doer" then if doer_inst == nil then next_entity = next_entity + 1 local id = next_entity doer_inst = proxy(id, "inst", { SoundEmitter = proxy(id, "SoundEmitter", {}, recorded_methods(id, "SoundEmitter", { "PlaySound" })) }, {}) end return doer_inst end -- `doer`: a bundle unwrapper; only its sounds are recorded.
+    if value == "self" then return inst end if value == "sleeper" then if sleeper_inst == nil then next_entity = next_entity + 1 local id = next_entity sleeper_inst = proxy(id, "inst", { AnimState = proxy(id, "AnimState", {}, recorded_methods(id, "AnimState", { "OverrideSymbol", "OverrideItemSkinSymbol", "ClearOverrideSymbol" })) }, {}) end return sleeper_inst end if value == "doer" then if doer_inst == nil then next_entity = next_entity + 1 local id = next_entity doer_inst = proxy(id, "inst", { SoundEmitter = proxy(id, "SoundEmitter", {}, recorded_methods(id, "SoundEmitter", { "PlaySound" })) }, recorded_methods(id, "inst", { "PushEvent" })) end return doer_inst end -- `doer`: a bundle unwrapper or a repairer; only its sounds and events are recorded.
     if value == "occupant" then return occupant_inst() end
     -- `point:x,y,z`: a Vector3, such as the point an ondeploy receives.
     local x, y, z = tostring(value):match("^point:([^,]+),([^,]+),([^,]+)$")
@@ -655,7 +655,7 @@ local function create_entity()
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
-            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or (name == "container_proxy" and scenario.pocketDimensions) then
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or name == "forgerepair" or (name == "container_proxy" and scenario.pocketDimensions) then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)

@@ -155,9 +155,9 @@ it('restores burnt art and hail, then round-trips a debug spawn and the shared s
     expect(chest.components.workable?.GetWorkLeft()).toBe(CONFIG.burntWorkLeft);
     expect(chest.minimap.enabled).toBe(false);
     expect(chest.GetPersistData()).toMatchObject(burnt.components);
-    expect(collectSceneActions(chest, { components: { inventory: context.inventory } }, false)).not.toContain(
-      'RUMMAGE',
-    );
+    expect(
+      collectSceneActions(chest, { components: { inventory: context.inventory }, hasTag: () => false }, false),
+    ).not.toContain('RUMMAGE');
     expect(context.fetch.mock.calls.flat()).toEqual(
       expect.arrayContaining(['/dst/data/anim/magician_chest.zip', '/dst/data/anim/dynamic/magician_chest_shadow.zip']),
     );
@@ -176,9 +176,9 @@ it('restores burnt art and hail, then round-trips a debug spawn and the shared s
       executeDebugCommand(source, context.inventory, id => context.registry.spawn(id), save);
     expect((await command('c_spawn("magician_chest")')).ok).toBe(true);
     expect((await command('c_give("magician_chest")')).ok).toBe(false);
-    const spawned = [...context.prefabs.instances(ID)].find(
-      inst => inst instanceof MagicianChestInstance && inst !== chest,
-    )!;
+    const spawned = [...context.prefabs.instances(ID)]
+      .filter(inst => inst instanceof MagicianChestInstance)
+      .find(inst => inst !== chest)!;
     expect(spawned.components.container_proxy?.GetMaster()).toBe(context.shadow().components.container);
     let json = '';
     expect(
