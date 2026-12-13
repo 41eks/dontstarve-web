@@ -102,6 +102,8 @@ export interface PlantPrefabWorld {
   readonly scheduler: import('./components/gameTimeScheduler').GameTimeScheduler;
   readonly fire: import('./treeFire').FireFxHost;
   readonly getWatchWorldContent?: import('@dontstarve-web/signals').GetWatchWorldContent;
+  /** TheCamera heading in degrees, for two- and four-facing art. */
+  readonly cameraHeading?: import('@dontstarve-web/signals').ReadonlySignal<number>;
   /** Rain belongs to the injected world. */
   rain?: import('@dontstarve-web/signals').ReadonlySignal<'none' | 'rain' | 'snow'>;
   /** Without it every plant is active. */

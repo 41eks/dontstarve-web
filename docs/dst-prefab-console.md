@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-13 补充 `wormlight_plant`（发光蠕虫植物）。`prefabs/wormlight_plant.lua` 以 `Prefab("wormlight_plant", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("wormlight_plant")`，不能放入物品栏（物品是 `wormlight_lesser`，未移植）。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("wormlight_plant")` 拒绝。`fn` 使用 `anim/worm.zip` 的 bank／build `worm`，两向朝向，循环 `berry_idle`，自带灯光（半径 1.5、强度 0.8、衰减 0.5、白色）。存档字段：该 prefab 没有自己的 `OnSave`，只有 `pickable` 的 `caninteractwith`（项目默认省略）。`Cluster_65` 洞穴快照 `0000000154` 有 74 株，全部导入；地表没有。同文件的 `wormlight`／`wormlight_lesser` 是独立 prefab，未在此扩展。
+
 2026-12-13 补充 `healingsalve`（治疗药膏）、`bandage_butterflywings`（扑腾绷带）和 `tillweedsalve`（犁地草膏）。`prefabs/healingsalve.lua` 由 `MakeHealingSalve("healingsalve", …)` 注册，`prefabs/bandage_butterflywings.lua`、`prefabs/tillweedsalve.lua` 各以 `Prefab(…)` 注册，三者的 `fn` 都添加 `inventoryitem`、`stackable`（`STACK_SIZE_SMALLITEM`）、`healer` 和 `MakeHauntableLaunch`，所以都能 `c_spawn` 在玩家脚点生成、`c_give(<ID>, count)` 给出堆叠物品。`c_save()` 保留位置、ID、堆叠数和湿度。同文件的 `healingsalve_acid`（黏糊糊的药膏）和 `healingsalve_fumarole`（避火膏）也已补充，同样可以 `c_spawn`、`c_give` 和 `c_save()`；它们的 `healingsalve_acidbuff`、`healingsalve_fumarolebuff` 和 `tillweedsalve_buff` 不是独立物品，由对应的药膏挂在目标上（`debuffable`），不能 `c_spawn`。
 
 2026-12-13 补充 `bandage`（蜂蜜药膏）。原版 `prefabs/bandage.lua` 以 `Prefab("bandage", fn, assets)` 注册，`fn` 添加 `stackable`（`STACK_SIZE_SMALLITEM`）、`inspectable`、`inventoryitem`、`healer`（`HEALING_MEDLARGE`）和 `MakeHauntableLaunch`，所以 `c_spawn("bandage")` 在玩家脚点生成、`c_give("bandage", count)` 给出堆叠物品（省略数量时一个）。`c_save()` 保留位置、ID、堆叠数和湿度。

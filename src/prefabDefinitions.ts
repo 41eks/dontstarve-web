@@ -186,6 +186,12 @@ import {
   REEDS_BUILD_ARCHIVE,
   REEDS_REGROW_TIME,
 } from '@dontstarve-web/prefab/reeds';
+import {
+  wormlightPlantRegistration,
+  WORMLIGHT_PLANT_ANIMATION_ARCHIVE,
+  WORMLIGHT_PLANT_BUILD_ARCHIVE,
+  WORMLIGHT_PLANT_REGROW_TIME,
+} from '@dontstarve-web/prefab/wormlight_plant';
 import { FARMPLOT_ARCHIVES, farmPlotRegistration } from '@dontstarve-web/prefab/farmplot';
 import {
   PLANT_DUG_FX_ARCHIVE,
@@ -2320,6 +2326,11 @@ const WORLD_PREFAB_DEFINITIONS = {
     reedsRegistration.families.reeds,
     componentParser({ keys: ['pickable'], regrowTime: REEDS_REGROW_TIME }),
     [{ animation: REEDS_ANIM_ARCHIVE, build: REEDS_BUILD_ARCHIVE }],
+  ),
+  wormlightPlants: describePrefabs(
+    wormlightPlantRegistration.families.wormlightPlants,
+    componentParser({ keys: ['pickable'], regrowTime: WORMLIGHT_PLANT_REGROW_TIME }),
+    [{ animation: WORMLIGHT_PLANT_ANIMATION_ARCHIVE, build: WORMLIGHT_PLANT_BUILD_ARCHIVE }],
   ),
   caveFerns: describePrefabs(
     caveFernRegistration.families.caveFerns,

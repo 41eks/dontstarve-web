@@ -99,7 +99,7 @@
 | `Follower:FollowSymbol` | `sprite.followSymbol`、`attachFx` | `display/src/spriteState.ts` | |
 | 只播 clip 的装饰 FX（不换肤、不覆盖符号、不着色、不按朝向选帧）：符号跟随者，或画在宿主之后的子实体 billboard | `new PrefabInstance(id, new SpriteState({ ...clip, plainClips: sprites.archive(...) }), undefined, owner.status)` + `attachFx(key, { sprite, active, sortLayer, composite? })`，不建 display | `acidsmoke_endless.ts`（跟随者）、`flies.ts` 的宿主 `poop.ts`／`stickheads.ts`、`acidsmoke_fx.ts`（子实体） | `plainClips` 声明该 sprite 只播这个 archive 的 clip，`SpriteState` 拒绝其他写入（队列、帧、外观、着色、朝向、跟随者、FX）；display 据此从共享帧画它：有 `composite` 的合成进宿主的帧，没有的（`sortLayer` 2、非 background）作为共享批次里位于宿主原点的实例，都没有自己的 display、sprite 或 model；标签、计时和 `AnimState` 仍在实例上。需要逐实体外观的跟随者照旧用 `createArchiveEntity` 的 `display` |
 | `SetFourFaced`、`SetEightFaced` | `sprite.setFacing`、`setFacingRotation` | `lightflier.ts` | |
-| `SetTwoFaced` | `sprite.setFacing(twoFacingFromRotation(rotation, heading))` | `birds.ts` | 左右两向；clip 同时列出左右时左侧镜像绘制 |
+| `SetTwoFaced` | `sprite.setFacing(twoFacingFromRotation(rotation, heading))` | `birds.ts`、`wormlight_plant.ts` | 左右两向；clip 同时列出左右时左侧镜像绘制。静态实体用短路的 `watchSignal(cameraHeading, …, active)` 跟随镜头朝向 |
 | `Physics:SetMotorVel(x, y, z)` 带竖直分量、`Physics:Stop`、落地 `Teleport(x, 0, z)` | 实例的 `motor`（源单位，前／上／右）由逐帧更新积分到位置，`GetHeight()` 返回源单位高度 | `birds.ts` | 不绑定刚体；只有飞离和下落的鸟会离开地面 |
 | `SetSkin`、皮肤 | `sprite.setSkinSource`，换肤写 `inst.skinId` | `wormhole.ts` | 没有源皮肤就不做 |
 | 皮肤 init_fn 生成 `SKIN_FX_PREFAB` 子实体（`SpawnPrefab(skin_fx[1])` + `entity:SetParent` + `OverrideItemSkinSymbol`），`clear_fn` 移除它 | 在 `fn` 里用 `createRenderEffect` 跟随 `inst.sprite.skinId`：换肤先执行 `clear_fn` 再执行 `init_fn`；子实体按上面 `entity:SetParent` 的写法构造并 `attachFx`，皮肤符号用子实体的 `setSkinSource({ symbols })` 与 `skinId` | `rabbithouse.ts` | 皮肤在读档的 `OnLoad` 之前生效，烧毁的读档再由 `burntup` 移除子实体 |
@@ -203,7 +203,7 @@
 | `Physics:CollidesWith(group)` | `inst.physics.CollidesWith(group)` | `stagehand.ts` | 把组的位加入现有 mask；`SetCollisionMask` 替换整个 mask |
 | `inst:IsInLight()`（无 LightWatcher） | 使用世界注入的点光照查询，按 `EntityScript` 的 0.1、0.05 双阈值更新 `inst.inLight` | `stagehand.ts` | 光照值来自项目的场景光照 |
 | `MiniMapEntity:SetIcon` | 定义的 `minimapIcon` | `archive_pillar.ts` | |
-| `inst.Light` | `inst.light.set({ radius, falloff, intensity, colour })` | `atrium_gate.ts` | 项目单位，见示例换算 |
+| `inst.Light` | `inst.light.set({ radius, falloff, intensity, colour })`；`Light:Enable(false)` 为 `inst.light.set(null)` | `atrium_gate.ts`、`wormlight_plant.ts` | 项目单位，见示例换算 |
 | `inst.entity:AddSoundEmitter()`、`inst.SoundEmitter:PlaySound(path, name)` 等 | `inst.AddSoundEmitter()`；之后 prefab 和状态图都调用 `inst.SoundEmitter` 同名方法，状态图接口声明 `SoundEmitter: Pick<SoundEmitter, ...>` | `nightmarerock.ts`、`SGmole.ts` | 路径写源码原文；其余见 [sound](sound.md) |
 | `inst:Hide()`、`inst:Show()` | `inst.Hide()`、`inst.Show()`（`PrefabInstance`） | `SGnightmarerock.ts` | 只停止绘制实体 |
 | `TheWorld.Map:IsPassableAtPoint(x, y, z)` | 含平台：`IsPassableAtPoint(sim, isGround, x, z)`（`walkablePlatformMap.ts`）；只看地皮：`TurfMap.isPassableAtPoint(point)`。经注入的 world 接口传给 prefab／组件 | `wortoxPlayer.ts`、`staff.ts` | 陆地格加陆地裙边，再加平台半径内的点（只看找到的第一个平台，与原版一致）。`staff.ts` 等仍只看地皮。见 [陆地裙边](../../../docs/dst-visual-ground.md) |

@@ -505,8 +505,9 @@ def pickable_plant(*, morphs=False):
 
 
 def pickable_only():
-    """cactus.lua, lichen.lua and reeds.lua have no OnSave of their own: only pickable state is saved. cactus's has_flower
-    follows the season on load; reeds.lua SetUp leaves max_cycles nil, so pickable saves no cycles."""
+    """cactus.lua, lichen.lua, reeds.lua and wormlight_plant.lua have no OnSave of their own: only pickable state is
+    saved. cactus's has_flower follows the season on load; reeds.lua SetUp leaves max_cycles nil, so pickable saves no
+    cycles."""
     return entity({'pickable': pickable()})
 
 
@@ -927,6 +928,8 @@ ENTITIES = {
     'oasis_cactus': pickable_only(),
     'lichen': pickable_only(),
     'reeds': pickable_only(),
+    # wormlight_plant.lua: the Light is rebuilt from fn; only pickable state is saved.
+    'wormlight_plant': pickable_only(),
     # cave_banana_tree.lua: the tree saves pickable and, while burning, burnt and no_banana (tree_onsave); the stump
     # saves burnt (stump_onsave), the burnt tree no_banana (burnt_onsave).
     'cave_banana_tree': entity({'pickable': pickable(), 'burnt': flag('burnt'), 'no_banana': flag('no_banana')}),

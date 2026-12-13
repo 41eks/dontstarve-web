@@ -102,6 +102,7 @@
     "./oceanvine": "./src/oceanvine.ts",
     "./bullkelp_plant": "./src/bullkelp_plant.ts",
     "./reeds": "./src/reeds.ts",
+    "./wormlight_plant": "./src/wormlight_plant.ts",
     "./rope_bridge": "./src/rope_bridge.ts",
     "./mast_malbatross": "./src/mast_malbatross.ts",
     "./support_pillar": "./src/support_pillar.ts",

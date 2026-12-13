@@ -516,6 +516,7 @@
     "oasis_cactus",
     "lichen",
     "reeds",
+    "wormlight_plant",
     "cave_banana_tree",
     "cave_banana_stump",
     "cave_banana_burnt",
@@ -1272,6 +1273,10 @@
     "reeds": {
       "source": 56,
       "imported": 56
+    },
+    "wormlight_plant": {
+      "source": 0,
+      "imported": 0
     },
     "cave_banana_tree": {
       "source": 0,
