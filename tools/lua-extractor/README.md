@@ -1101,9 +1101,10 @@ pnpm extract:lua --prefab tentacle --check
 ```
 
 `prefabs/tentacle.lua` registers one world prefab, `tentacle`, with no brain: it fights through `combat`'s retarget
-function. Its `fn` sets `SGtentacle`, so the profile records the client and two MasterSim seeds, and three MasterSim
+function. Its `fn` sets `SGtentacle`, so the profile records the client and two MasterSim seeds, and five MasterSim
 replays. `tentacle.zip` holds both the `tentacle` bank and its build; the one archive is mirrored by `import-rocks.py`.
-The schema supplies the archive, bank, build, looping `idle` clip, the 20-clip bank table, the six constructor tags,
+The schema supplies the archive, bank, build, `buildArchives` (`SetBuild`'s `tentacle.zip` first, then `frozen.zip`
+from the frozen replay's recorded `swap_frozen` override), looping `idle` clip, the 20-clip bank table, the six constructor tags,
 the 0.25 / 2 cylinder, the stategraph name, health 500, combat range 4 / damage 34 / attack period 2 with the retarget
 preset (2 ± 0.5), the sanity aura (-`SANITYAURA_MED`), the large freezable preset (shatter FX level 4, resistance 3),
 `acidinfusible` (FX level 1, `ACID_INFUSION_MULT.BERSERKER`), and the shared `tentacle` loot table with the
@@ -1127,6 +1128,7 @@ Shared recorder additions for this profile:
 | `replay-attack` | A `_combat` `_health` `character` target enters `taunt` (`breach_pre` → looping `breach_loop`); after .75 s `TryAttack` enters `attack_pre`, whose frame-20 timeline plays the emerge voice; `animover` enters `attack` (`atk_loop` → `atk_idle`) and the timeline fires both `DoAttack` hits, then `RemoveStateTag("attack")`; `animqueueover` attacks again while the target stays; clearing the target and `animqueueover` enters `attack_post` (`atk_pst`), whose `animover` kills the sounds and returns to `idle`. |
 | `replay-taunt-cancel` | The target is cleared in `taunt`: its onupdate plays `breach_pst` and returns to `idle`. |
 | `replay-hit-death` | `attacked` enters `hit`, whose `animover` enters `attack`; `death` enters `death` (death voice, `death` clip, dead colliders cleared, loot dropped); the frame-20 timeline plays the splat; the death `animover` runs the corpse handler, which finds `is_corpsing` false and stays in `death`. |
+| `replay-frozen` | `freeze` enters CommonStates' `frozen` with the stubbed freezable frozen and not thawing (`queries`): looping `frozen` clip, freeze sound, `OverrideSymbol("swap_frozen", "frozen", "frozen")`. The TS replay test applies the same `queries` to the real freezable. |
 
 `--unexecuted` lists three prefab functions: `retargetfn`, `shouldKeepTarget` and `OnAttacked`. The retarget function
 and keep-target function are only called by `combat`'s own update, which the replay does not run, and no replay attacks
