@@ -16,6 +16,7 @@ import {
 } from '../prefabDefinitions';
 import { componentParser, type EntitySaveContext } from './prefabComponents';
 import { TILLWEEDSALVE_BUFF_DURATION, TILLWEEDSALVE_BUFF_ID } from '../../packages/prefab/src/tillweedsalve_buff';
+import { HEALINGSALVE_ACIDBUFF_ID, HEALINGSALVE_FUMAROLEBUFF_ID } from '../../packages/prefab/src/healingsalve_buffs';
 
 /** tillweedsalve_buff's timer.lua OnSave: its regenover timer, started for BUFF_DURATION. */
 const TILLWEEDSALVE_BUFF_COMPONENTS = componentParser({
@@ -659,27 +660,35 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     }
     return { recipeId, ...(skinId === undefined ? {} : { skinId }) };
   });
-  /** debuffable.lua OnSave: each held buff GetSaveRecord, by its debuff name (the ported buff names its prefab). */
+  /** healingsalve.lua buff_OnSave: the seconds left on a salve buff's expiry task. */
+  const salveBuffComponents = (value: unknown, path: string) => {
+    const o = object(value, path, ['remaining']);
+    return o.remaining === undefined ? {} : { remaining: number(o.remaining, `${path}.remaining`) };
+  };
+  /** Each ported buff prefab and its save record's persist data. */
+  const buffComponents: Readonly<Record<string, (value: unknown, path: string) => EntityPersistData>> = {
+    [TILLWEEDSALVE_BUFF_ID]: (value, path) =>
+      TILLWEEDSALVE_BUFF_COMPONENTS(value, path, context(TILLWEEDSALVE_BUFF_ID)),
+    [HEALINGSALVE_ACIDBUFF_ID]: salveBuffComponents,
+    [HEALINGSALVE_FUMAROLEBUFF_ID]: salveBuffComponents,
+  };
+  /** debuffable.lua OnSave: each held buff GetSaveRecord, by its debuff name (each ported buff names its prefab). */
   const debuffable = (value: unknown, path: string) => {
-    const debuffs = object(object(value, path, ['debuffs']).debuffs, `${path}.debuffs`, [TILLWEEDSALVE_BUFF_ID]);
+    const debuffs = object(object(value, path, ['debuffs']).debuffs, `${path}.debuffs`, Object.keys(buffComponents));
     return {
       debuffs: Object.fromEntries(
         Object.entries(debuffs).map(([name, record]) => {
           const p = `${path}.debuffs.${name}`,
             r = object(record, p, ['id', 'prefab', 'components']);
-          if (r.prefab !== TILLWEEDSALVE_BUFF_ID) {
-            fail(`${p}.prefab`, `expected ${TILLWEEDSALVE_BUFF_ID}`);
+          if (r.prefab !== name) {
+            fail(`${p}.prefab`, `expected ${name}`);
           }
           return [
             name,
             {
               id: entityId(r.id, `${p}.id`),
-              prefab: TILLWEEDSALVE_BUFF_ID,
-              components: TILLWEEDSALVE_BUFF_COMPONENTS(
-                r.components ?? {},
-                `${p}.components`,
-                context(TILLWEEDSALVE_BUFF_ID),
-              ),
+              prefab: name,
+              components: buffComponents[name]!(r.components ?? {}, `${p}.components`),
             },
           ];
         }),

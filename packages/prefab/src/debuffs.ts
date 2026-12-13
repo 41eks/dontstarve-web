@@ -3,6 +3,12 @@ import { addComponent } from './components';
 import type { PrefabInstance } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
 import { TILLWEEDSALVE_BUFF_ID, tillweedsalveBuff } from './tillweedsalve_buff';
+import {
+  HEALINGSALVE_ACIDBUFF_ID,
+  HEALINGSALVE_FUMAROLEBUFF_ID,
+  healingsalveAcidbuff,
+  healingsalveFumarolebuff,
+} from './healingsalve_buffs';
 
 /** A debuffable entity\x27s debuffable, holding buff entities whose records the save keeps. */
 export type EntityDebuffable = Debuffable<PrefabInstance, HeldEntityRecord, PrefabInstance>;
@@ -12,6 +18,8 @@ const DEBUFF_PREFABS: Readonly<
   Record<string, (scheduler: import('../../componets/src/gameTimeScheduler').GameTimeScheduler) => PrefabInstance>
 > = {
   [TILLWEEDSALVE_BUFF_ID]: tillweedsalveBuff,
+  [HEALINGSALVE_ACIDBUFF_ID]: healingsalveAcidbuff,
+  [HEALINGSALVE_FUMAROLEBUFF_ID]: healingsalveFumarolebuff,
 };
 
 /** SpawnPrefab and SpawnSaveRecord of the buff prefabs, in the inst\x27s own world. */

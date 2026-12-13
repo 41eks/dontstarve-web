@@ -5733,6 +5733,46 @@
         "scale": 0.95
       }
     },
+    "healingsalve_acid": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/healingsalve.lua",
+      "name": "黏糊糊的药膏",
+      "icon": "healingsalve_acid.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "healingsalve_acid.zip",
+      "buildArchives": [
+        "healingsalve_acid.zip"
+      ],
+      "bank": "healingsalve_acid",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": 0.95
+      }
+    },
+    "healingsalve_fumarole": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/healingsalve.lua",
+      "name": "避火膏",
+      "icon": "healingsalve_fumarole.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "healingsalve_fumarole.zip",
+      "buildArchives": [
+        "healingsalve_fumarole.zip"
+      ],
+      "bank": "healingsalve_fumarole",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": 0.95
+      }
+    },
     "lunarplant_kit": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/forge_repair_kits.lua",
       "name": "亮茄修补套件",

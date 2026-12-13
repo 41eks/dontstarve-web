@@ -25,7 +25,14 @@ import {
   BANDAGE_BUTTERFLYWINGS_ID,
   configureBandageButterflywingsEntity,
 } from '../packages/prefab/src/bandage_butterflywings';
-import { configureHealingSalveEntity, HEALINGSALVE_ID } from '../packages/prefab/src/healingsalve';
+import {
+  configureHealingSalveAcidEntity,
+  configureHealingSalveEntity,
+  configureHealingSalveFumaroleEntity,
+  HEALINGSALVE_ACID_ID,
+  HEALINGSALVE_FUMAROLE_ID,
+  HEALINGSALVE_ID,
+} from '../packages/prefab/src/healingsalve';
 import { configureTillweedSalveEntity, TILLWEEDSALVE_ID } from '../packages/prefab/src/tillweedsalve';
 import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
@@ -114,6 +121,12 @@ function withTradable(
     }
     if (itemId === HEALINGSALVE_ID) {
       configureHealingSalveEntity(entity);
+    }
+    if (itemId === HEALINGSALVE_ACID_ID) {
+      configureHealingSalveAcidEntity(entity);
+    }
+    if (itemId === HEALINGSALVE_FUMAROLE_ID) {
+      configureHealingSalveFumaroleEntity(entity);
     }
     if (itemId === TILLWEEDSALVE_ID) {
       configureTillweedSalveEntity(entity);

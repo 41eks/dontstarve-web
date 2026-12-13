@@ -1,4 +1,5 @@
 import type { LuaFn } from './luaFn';
+import { SourceModifierList } from './sourcemodifierlist';
 import {
   batch,
   createMemo,
@@ -76,6 +77,11 @@ export class Health {
   /** Healing action capability; Lua still allows repair and other direct DoDelta calls when false. */
   canheal = true;
   nofadeout = false;
+  /**
+   * health.lua externalfiredamagemultipliers, a factor of GetFireDamageScale. DoFireDamage and GetFireDamageScale are not
+   * ported, so nothing reads it yet; the fumarole salve buff sets its 0.
+   */
+  readonly externalfiredamagemultipliers = new SourceModifierList();
   ondelta?: LuaFn<
     [
       inst: HealthInst,
