@@ -31,6 +31,8 @@ export const ACTIONS = {
   PLANTSOIL: { priority: 0, strings: { GENERIC: '栽种' } },
   EAT: { priority: 0, strings: { GENERIC: '吃', DRINK: '饮用', PROCESS: '处理' } },
   PICK: { priority: 0, strings: { GENERIC: '采集' } },
+  BAIT: { priority: 0, strings: { GENERIC: '放置诱饵' } },
+  CHECKTRAP: { priority: 2, strings: { GENERIC: '检查陷阱' } },
   HARVEST: { priority: 0, strings: { GENERIC: '采收' } },
   // stroverridefn's SPICE for a spicer target is not ported: no spicer is.
   COOK: { priority: 1, strings: { GENERIC: '烹饪' } },

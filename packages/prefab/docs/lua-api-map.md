@@ -143,6 +143,8 @@
 | `finiteuses:SetModifyUseConsumption(fn)`、`OnUsedAsItem(action, doer, target)` | `FiniteUses`／`FiniteUsesComponent` 同名方法，动作键用 TS 字符串；成功使用后先应用效率倍率，再调用 prefab 注册的倍率回调 | `oar.ts` | 木桨的划船入口尚未接入，组件可结算三种动作的耐久 |
 | `inventoryitem:MakeMoistureAtLeast(min)` | `InventoryItem.MakeMoistureAtLeast(min)` 调实体的同名接口；木桨把它转发给 `InventoryItemMoisture` | `oar.ts`、`floater.ts` | 海面着水走常规落地事件。湿度与湿润状态由组件存档 |
 | `workable:Destroy(destroyer)` | `workable.Destroy(destroyer)` | `nightmaregrowth.ts` | 以剩余的全部工作量调用 `WorkedBy` |
+| `trap:SetBait`、`trap:Harvest`、`trap:DoSpring` | `Trap` 同名方法 | `components/trap.ts` | 组件保存诱饵与捕获物，SG 在夹合动画结束时提交捕获，`CHECKTRAP` 在玩家动作点提交收获 |
+| `inventoryitem.trappable`、`lootdropper.trappable`、`perishable:LongUpdate(dt)` | 同名字段及方法 | `packages/componets/src/` | 捕获组件根据原版标志选择收留方式，取出捕获物后结算陷阱内经过的时间 |
 | `lootdropper:SetLootSetupFn(fn)` | `lootdropper.SetLootSetupFn(fn)` | `support_pillar.ts` | 每次生成掉落前调用，通常在里面 `SetLoot` |
 | `lootdropper:AddRandomLoot(prefab, weight)`、`numrandomloot`、`chancerandomloot`、`AddRandomHauntedLoot`、`ClearRandomLoot`、`GetLuckyUser()`、`GetChance(chance)` | 同名方法和字段 | `packages/componets/src/lootdropper.ts` | 与 Lua 一样，`SetLoot` 也会清空几率掉落和随机掉落；`SetLoot(undefined)` 表示没有固定掉落。`GetLuckyUser` 依次取仍有效的 `health.causeofdeath` 和 `workable.lastworker`。没有幸运值，所以 `GetChance` 原样返回概率 |
 | `inst:AddComponent("cookable")`、`cookable.product`、`cookable:SetOnCookedFn(fn)`、`cookable:Cook(cooker, chef)` | `addComponent(inst, 'cookable', Cookable, spawn)`，`spawn` 是 `prefab => spawnWorldItem(inst, { itemId: prefab, count: 1 })`；`product` 为字符串或 `(inst, cooker, chef) => prefab` | `rabbit.ts` | 构造时加 `cookable` 标签。`Cook` 先调 `oncooked`，再生成产物；非 `smallcreature` 的产物保留生食损失新鲜度的一半。`cooker` 组件和 COOK 的火堆分支未移植，产物的放置或给予由调用方负责 |

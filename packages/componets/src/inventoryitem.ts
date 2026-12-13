@@ -210,6 +210,7 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
       this.inst.RemoveFromScene?.();
     }
   }
+  trappable = true; // Lua 74.
   canbepickedup = true;
   canbepickedupalive = false;
   cangoincontainer = true;

@@ -43,6 +43,7 @@ export type LootSpawn = (
 ) => LootEntity | undefined;
 
 export class LootDropper {
+  trappable = true; // Lua 13.
   droprecipeloot = true;
   /** y_speed: the upward fling speed of dropped loot; flinging is not ported. */
   y_speed?: number;

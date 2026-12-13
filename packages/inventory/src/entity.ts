@@ -283,6 +283,8 @@ export interface ItemComponents {
   /** MakeInventoryPhysics, added by an item prefab in a world that advances its flights. */
   inventoryphysics?: import('../../componets/src/inventoryphysics').InventoryPhysics;
   perishable: Perishable;
+  timer?: import('../../componets/src/timer').Timer;
+  trap?: import('../../prefab/src/components/trap').Trap;
   equippable?: Equippable<ItemEntity>;
   container?: Container<InventoryStack, ItemEntity, StorageSlot>;
   waterproofer?: import('../../componets/src/waterproofer').WaterProofer;

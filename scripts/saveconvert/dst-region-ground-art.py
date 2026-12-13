@@ -7,18 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GROUND_ART_WITH_ENTITY_RULES = {'mole', 'rabbit', 'butterfly', 'moonbutterfly', 'fireflies', 'lightflier',
                      'bernie_inactive', 'crow', 'robin', 'robin_winter', 'canary', 'glasscutter', 'multitool_axe_pickaxe',
-                     'pickaxe_lunarplant', 'wateringcan', 'oar', 'bedroll_straw', 'bundle', 'bundlewrap'}
+                     'pickaxe_lunarplant', 'wateringcan', 'oar', 'bedroll_straw', 'bundle', 'bundlewrap', 'trap'}
 
 
 def ground_art_catalog():
     catalog = json.loads((ROOT / 'packages/prefab/src/groundItems.json').read_text())
     return {key: value for key, value in (catalog['items'] | catalog['staticItems']).items()
             if key not in GROUND_ART_WITH_ENTITY_RULES}, catalog['staticVariants']
-
-
-def trap_state(trap):
-    # trap.lua OnSave: a sprung trap shows whether it caught loot.
-    return ('full' if trap.get('loot') is not None else 'empty') if (trap or {}).get('sprung') else None
 
 
 # The saved component or OnSave field that picks an item's art, with the variant it selects from the saved value (or
@@ -29,7 +24,6 @@ GROUND_VARIANTS = (
     ('variation', lambda value, data: str(value if value is not None else 1)),  # singingshell.lua _variation
     ('is_rare', lambda value, data: 'rare' if value else None),  # blueprint.lua
     ('playingcard', lambda value, data: str((value or {}).get('card_id')) if data.get('faceup') else None),
-    ('trap', lambda value, data: trap_state(value)),
 )
 
 

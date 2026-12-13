@@ -569,6 +569,7 @@ function MoleOnSave(inst: Mole): MoleSave {
 
 /** The inventory item's side of mole.lua: tags, the ELEMENTAL eater and perishing while held. */
 export function configureMoleEntity(entity: ItemEntity): void {
+  entity.components.inventoryitem.trappable = false; // Lua 243.
   for (const tag of [
     'animal',
     'prey',

@@ -9,6 +9,7 @@ import type { FarmTillerMap } from '../../componets/src/farmtiller';
 
 /** Discrete requests emitted by prefabs; the running scene owns the handlers. */
 export interface WorldEvents {
+  starvedtrapsouls: { numsouls: number; trap: import('../../inventory/src/entity').ItemEntity };
   atriumpowered: boolean;
   calling_moon_relics: { caller: { RegisterDevice(device: import('./prefabInstance').PrefabInstance): void } };
   spawnAsh: THREE.Vector3;

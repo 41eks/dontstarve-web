@@ -2966,6 +2966,14 @@ const applicationStates: WilsonState[] = [
 ];
 
 /** SGwilson.lua action handlers for the supported, unmounted player/tool branches. */
+// SGwilson.lua:1138.
+function callback_L1138C9(_inst: WilsonStateInst, _action: PlayerAction): 'doshortaction' {
+  // Not ported (Lua 1139): riding is absent from the player runtime.
+  // return (inst.components.rider ~= nil and inst.components.rider:IsRiding() and "domediumaction")
+  // Lua 1140.
+  return 'doshortaction';
+}
+
 const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, WilsonStateSpec>[] = [
   // A soul hop without an item is Wortox's; any other BLINK is a blinkstaff's quicktele.
   ActionHandler('BLINK', (inst, action) =>
@@ -3026,6 +3034,8 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
   ActionHandler('PICKUP', 'doshortaction'),
   ActionHandler('MIGRATE', 'migrate'),
   ActionHandler('JUMPIN', 'jumpin_pre'),
+  ActionHandler('CHECKTRAP', (sg, action) => callback_L1138C9(sg.context.entity, action)),
+  ActionHandler('BAIT', 'doshortaction'), // Lua 1156.
   ActionHandler('HARVEST', 'dolongaction'),
   ActionHandler('COOK', inst => (inst.context.entity.hasTag('expertchef') ? 'domediumaction' : 'dolongaction')),
   ActionHandler('HEAL', inst => (inst.context.entity.hasTag('fasthealer') ? 'domediumaction' : 'dolongaction')),

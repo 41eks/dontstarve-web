@@ -517,6 +517,7 @@
     "bedroll_straw",
     "bundle",
     "bundlewrap",
+    "trap",
     "oar",
     "insanityrock",
     "mast_malbatross",
@@ -749,7 +750,6 @@
     "thulecite",
     "thulecite_pieces",
     "torch",
-    "trap",
     "trinket_1",
     "trinket_14",
     "trinket_19",
@@ -909,6 +909,10 @@
     "bundlewrap": {
       "source": 0,
       "imported": 0
+    },
+    "trap": {
+      "source": 3,
+      "imported": 3
     },
     "oar": {
       "source": 0,
@@ -1835,10 +1839,6 @@
       "imported": 21
     },
     "torch": {
-      "source": 3,
-      "imported": 3
-    },
-    "trap": {
       "source": 3,
       "imported": 3
     },
@@ -7676,6 +7676,42 @@
         -348
       ],
       "sourceNode": "GreenForest:BG_103:BGGreenMush"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_trap_id_115172",
+      "prefab": "trap",
+      "sourceIndex": 1,
+      "sourceId": 115172,
+      "sourcePosition": [
+        737.734,
+        0,
+        -306.544
+      ],
+      "sourceNode": "TheLabyrinth:BG_89:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_trap_id_115174",
+      "prefab": "trap",
+      "sourceIndex": 2,
+      "sourceId": 115174,
+      "sourcePosition": [
+        -299.14,
+        0,
+        -566.57
+      ],
+      "sourceNode": "GreenForest:7:GreenMushForest"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_trap_id_115176",
+      "prefab": "trap",
+      "sourceIndex": 3,
+      "sourceId": 115176,
+      "sourcePosition": [
+        -53.63,
+        0,
+        -387.18
+      ],
+      "sourceNode": "ToadStoolTask3:1:ToadstoolArenaBGMud"
     },
     {
       "id": "dst_04E26ADB66396E8D_insanityrock_index_000001",
@@ -101451,42 +101487,6 @@
       "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
     },
     {
-      "id": "dst_04E26ADB66396E8D_trap_id_115172",
-      "prefab": "trap",
-      "sourceIndex": 1,
-      "sourceId": 115172,
-      "sourcePosition": [
-        737.734,
-        0,
-        -306.544
-      ],
-      "sourceNode": "TheLabyrinth:BG_89:Labyrinth"
-    },
-    {
-      "id": "dst_04E26ADB66396E8D_trap_id_115174",
-      "prefab": "trap",
-      "sourceIndex": 2,
-      "sourceId": 115174,
-      "sourcePosition": [
-        -299.14,
-        0,
-        -566.57
-      ],
-      "sourceNode": "GreenForest:7:GreenMushForest"
-    },
-    {
-      "id": "dst_04E26ADB66396E8D_trap_id_115176",
-      "prefab": "trap",
-      "sourceIndex": 3,
-      "sourceId": 115176,
-      "sourcePosition": [
-        -53.63,
-        0,
-        -387.18
-      ],
-      "sourceNode": "ToadStoolTask3:1:ToadstoolArenaBGMud"
-    },
-    {
       "id": "dst_04E26ADB66396E8D_trinket_1_id_113443",
       "prefab": "trinket_1",
       "sourceIndex": 1,
@@ -103350,14 +103350,6 @@
       "quantity": 3,
       "sourceComponents": [
         "fueled"
-      ]
-    },
-    "trap": {
-      "entities": 3,
-      "quantity": 3,
-      "sourceComponents": [
-        "finiteuses",
-        "trap"
       ]
     },
     "trinket_1": {

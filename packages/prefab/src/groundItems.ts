@@ -384,7 +384,7 @@ export function bindItemWorld(
   inst: ItemEntity,
   world: ItemPrefabWorld,
   floatingArt?: Pick<FloaterSwapData, 'floating' | 'skinArchives'> & {
-    effects: readonly FloatEffectDefinition[];
+    effects?: readonly FloatEffectDefinition[];
     floater?: ItemFloater;
   },
 ): void {

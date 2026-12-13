@@ -1,3 +1,4 @@
+import { TRAP_CONFIG, TRAP_ID } from '../packages/prefab/src/trap';
 import { ONEMANBAND_ID, ONEMANBAND_FUEL, configureOneManBandEntity } from '../packages/prefab/src/onemanband';
 import { configureRuinsRelicItem, isRelicItem } from '@dontstarve-web/prefab/ruinsrelic';
 import { configureLightFlierEntity, LIGHTFLIER_PERISH_TIME } from '../packages/prefab/src/lightflier';
@@ -218,6 +219,7 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                                           : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
+          ...(itemId === TRAP_ID ? { maxUses: TRAP_CONFIG.maxUses } : {}),
           ...(itemId === OAR_ID ? { equippable: 'hand', maxUses: OAR_MAX_USES, useStep: OAR_USE_STEP } : {}),
           ...(handEquipment?.maxUses === undefined ? {} : { maxUses: handEquipment.maxUses }),
           ...(handEquipment?.useStep === undefined ? {} : { useStep: handEquipment.useStep }),

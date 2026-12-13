@@ -1,3 +1,4 @@
+import { TRAP_ID, trapPrefab } from './trap';
 import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS, birdPrefabs } from './birds';
 import { BEDROLL_STRAW_ID, bedrollStrawPrefab } from './bedroll';
@@ -110,6 +111,7 @@ export function itemPrefabs(
       [BUNDLE_ID]: bundlePrefab(world),
       [BUNDLEWRAP_ID]: bundlewrapPrefab(world),
     },
+    { [TRAP_ID]: trapPrefab(world) },
     wallItemPrefabs(world),
     {
       [HEATROCK_ID]: groundItemPrefab(HEATROCK_ID, world, {

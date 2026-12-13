@@ -425,6 +425,7 @@
     "bedroll_straw",
     "bundle",
     "bundlewrap",
+    "trap",
     "oar",
     "insanityrock",
     "mast_malbatross",
@@ -727,7 +728,6 @@
     "terrarium",
     "thulecite",
     "torch",
-    "trap",
     "trinket_1",
     "trinket_11",
     "trinket_20",
@@ -912,6 +912,10 @@
     "bundlewrap": {
       "source": 0,
       "imported": 0
+    },
+    "trap": {
+      "source": 7,
+      "imported": 7
     },
     "oar": {
       "source": 8,
@@ -2120,10 +2124,6 @@
     "torch": {
       "source": 5,
       "imported": 5
-    },
-    "trap": {
-      "source": 7,
-      "imported": 7
     },
     "trinket_1": {
       "source": 3,
@@ -4389,6 +4389,90 @@
         -293.85
       ],
       "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_id_117930",
+      "prefab": "trap",
+      "sourceIndex": 1,
+      "sourceId": 117930,
+      "sourcePosition": [
+        -216.229,
+        0,
+        6.724
+      ],
+      "sourceNode": "Great Plains:BG_40:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_id_117932",
+      "prefab": "trap",
+      "sourceIndex": 2,
+      "sourceId": 117932,
+      "sourcePosition": [
+        385.317,
+        0,
+        -304.687
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_id_117934",
+      "prefab": "trap",
+      "sourceIndex": 3,
+      "sourceId": 117934,
+      "sourcePosition": [
+        391.108,
+        0,
+        -303.526
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_id_117936",
+      "prefab": "trap",
+      "sourceIndex": 4,
+      "sourceId": 117936,
+      "sourcePosition": [
+        387.414,
+        0,
+        -304.921
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_id_117938",
+      "prefab": "trap",
+      "sourceIndex": 5,
+      "sourceId": 117938,
+      "sourcePosition": [
+        385.411,
+        0,
+        -303.189
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_id_117940",
+      "prefab": "trap",
+      "sourceIndex": 6,
+      "sourceId": 117940,
+      "sourcePosition": [
+        386.274,
+        0,
+        -305.514
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_trap_id_117942",
+      "prefab": "trap",
+      "sourceIndex": 7,
+      "sourceId": 117942,
+      "sourcePosition": [
+        387.09,
+        0,
+        -303.79
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },
     {
       "id": "dst_03741E1B78B29575_oar_id_107416",
@@ -117011,90 +117095,6 @@
       "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
     },
     {
-      "id": "dst_03741E1B78B29575_trap_id_117930",
-      "prefab": "trap",
-      "sourceIndex": 1,
-      "sourceId": 117930,
-      "sourcePosition": [
-        -216.229,
-        0,
-        6.724
-      ],
-      "sourceNode": "Great Plains:BG_40:BGSavanna"
-    },
-    {
-      "id": "dst_03741E1B78B29575_trap_id_117932",
-      "prefab": "trap",
-      "sourceIndex": 2,
-      "sourceId": 117932,
-      "sourcePosition": [
-        385.317,
-        0,
-        -304.687
-      ],
-      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
-    },
-    {
-      "id": "dst_03741E1B78B29575_trap_id_117934",
-      "prefab": "trap",
-      "sourceIndex": 3,
-      "sourceId": 117934,
-      "sourcePosition": [
-        391.108,
-        0,
-        -303.526
-      ],
-      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
-    },
-    {
-      "id": "dst_03741E1B78B29575_trap_id_117936",
-      "prefab": "trap",
-      "sourceIndex": 4,
-      "sourceId": 117936,
-      "sourcePosition": [
-        387.414,
-        0,
-        -304.921
-      ],
-      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
-    },
-    {
-      "id": "dst_03741E1B78B29575_trap_id_117938",
-      "prefab": "trap",
-      "sourceIndex": 5,
-      "sourceId": 117938,
-      "sourcePosition": [
-        385.411,
-        0,
-        -303.189
-      ],
-      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
-    },
-    {
-      "id": "dst_03741E1B78B29575_trap_id_117940",
-      "prefab": "trap",
-      "sourceIndex": 6,
-      "sourceId": 117940,
-      "sourcePosition": [
-        386.274,
-        0,
-        -305.514
-      ],
-      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
-    },
-    {
-      "id": "dst_03741E1B78B29575_trap_id_117942",
-      "prefab": "trap",
-      "sourceIndex": 7,
-      "sourceId": 117942,
-      "sourcePosition": [
-        387.09,
-        0,
-        -303.79
-      ],
-      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
-    },
-    {
       "id": "dst_03741E1B78B29575_trinket_1_index_000001",
       "prefab": "trinket_1",
       "sourceIndex": 1,
@@ -126376,14 +126376,6 @@
       "quantity": 5,
       "sourceComponents": [
         "fueled"
-      ]
-    },
-    "trap": {
-      "entities": 7,
-      "quantity": 7,
-      "sourceComponents": [
-        "finiteuses",
-        "trap"
       ]
     },
     "trinket_1": {

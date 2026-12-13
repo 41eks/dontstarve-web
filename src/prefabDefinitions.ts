@@ -1,3 +1,4 @@
+import { TRAP_ID } from '../packages/prefab/src/trap';
 import { hutchRegistration, HUTCH_SKINS } from '@dontstarve-web/prefab/hutch';
 import { HUTCH_CONFIG } from '../packages/prefab/src/generated/hutch.schema';
 import { chesterRegistration, CHESTER_ID, CHESTER_SKINS, SHADOW_CONTAINER_ID } from '@dontstarve-web/prefab/chester';
@@ -275,7 +276,7 @@ import { componentParser, PLANT_NORMAL_COMPONENTS, type PrefabComponentParser } 
 import { fail } from './save/validation';
 import { CHILD_REGEN_TIMER, CHILD_SPAWN_TIMER } from '../packages/componets/src/childspawner';
 import { BEEHIVE_CONFIG } from '../packages/prefab/src/generated/beehive.schema';
-import { array, integer, number, object, string } from './save/validation';
+import { array, field, integer, number, object, string } from './save/validation';
 import type { EntityPersistData } from '@dontstarve-web/prefab/saveRecord';
 import { TORCH_ID } from '@dontstarve-web/prefab/torch';
 import { LANTERN_ID } from '@dontstarve-web/prefab/lantern';
@@ -1562,6 +1563,63 @@ function itemRecord(extra: readonly (keyof EntityPersistData)[] = []): PrefabCom
   return (value, path, context) => context.item(value, path, context.prefab, extra);
 }
 
+// trap.lua saves the caught prefab(s), a reference to the bait entity and the remaining foodspoil timer.
+const trapTimer = componentParser({ keys: ['timer'], timers: { foodspoil: Infinity } });
+const trap: PrefabComponentParser = (value, path, context) => {
+  const components = context.item(value, path, context.prefab, ['trap', 'timer']);
+  const saved = field(value, 'trap');
+  const timer = field(value, 'timer');
+  if (timer !== undefined) {
+    components.timer = trapTimer({ timer }, path, context).timer;
+  }
+  if (saved !== undefined) {
+    const p = `${path}.trap`;
+    const data = object(saved, p, [
+      'sprung',
+      'isset',
+      'bait',
+      'loot',
+      'souls',
+      'starvedsouls',
+      'starvedloot',
+      'lootdata',
+    ]);
+    const result: NonNullable<EntityPersistData['trap']> = {};
+    for (const key of ['sprung', 'isset'] as const) {
+      if (data[key] !== undefined) {
+        if (data[key] !== true) {
+          fail(`${p}.${key}`, 'expected true');
+        }
+        result[key] = true;
+      }
+    }
+    for (const key of ['loot', 'starvedloot'] as const) {
+      const names = data[key];
+      if (names !== undefined) {
+        const q = `${p}.${key}`;
+        result[key] =
+          typeof names === 'string' ? string(names, q) : array(names, q).map((name, i) => string(name, `${q}[${i}]`));
+      }
+    }
+    for (const key of ['souls', 'starvedsouls'] as const) {
+      if (data[key] !== undefined) {
+        result[key] = integer(data[key], `${p}.${key}`, 0);
+      }
+    }
+    if (data.bait !== undefined) {
+      result.bait = string(data.bait, `${p}.bait`);
+    }
+    if (data.lootdata !== undefined) {
+      const q = `${p}.lootdata`;
+      const { beardlingtime } = object(data.lootdata, q, ['beardlingtime']);
+      result.lootdata =
+        beardlingtime === undefined ? {} : { beardlingtime: number(beardlingtime, `${q}.beardlingtime`, 0) };
+    }
+    components.trap = result;
+  }
+  return components;
+};
+
 /** One declaration supplies saved IDs, debug aliases and component schemas to both consumers. */
 /** stagehand.lua's workable uses the default savestate=false. Lunar hail is its only persistent component. */
 const parseStagehandComponents: PrefabComponentParser = (value, path) => {
@@ -2586,6 +2644,7 @@ export const PREFAB_DEFINITIONS = {
     ITEM_PREFAB_REGISTRATION.families.groundItems,
     perPrefab(ITEM_PREFAB_IDS, itemRecord(), {
       [OAR_ID]: oar,
+      [TRAP_ID]: trap,
       [TORCH_ID]: itemRecord(['torch']),
       [LANTERN_ID]: itemRecord(['machine']),
       [PHONOGRAPH_ID]: itemRecord(['phonograph']),

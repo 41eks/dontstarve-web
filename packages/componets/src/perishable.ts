@@ -316,7 +316,20 @@ export class Perishable {
     if (accumulatedPerish === 0 && timer.remainingSeconds > 0) {
       return;
     }
-    const remainingSeconds = Math.min(perishtime, timer.remainingSeconds - accumulatedPerish * this.rateModifier());
+    this.updateRemainingTime(timer.remainingSeconds, perishtime, accumulatedPerish);
+  }
+
+  /** perishable.lua:253. Spoil the time spent in a trap after placing the released item. */
+  LongUpdate(dt: number): void {
+    const timer = this.timerState.value;
+    const perishtime = this.perishTimeState.value;
+    if (timer.status === 'perishing' && perishtime !== undefined && !this.inst.isRemoved) {
+      this.updateRemainingTime(timer.remainingSeconds, perishtime, dt);
+    }
+  }
+
+  private updateRemainingTime(remaining: number, perishtime: number, accumulatedPerish: number): void {
+    const remainingSeconds = Math.min(perishtime, remaining - accumulatedPerish * this.rateModifier());
     if (remainingSeconds > 0) {
       this.timerState.set(Object.freeze({ status: 'perishing', remainingSeconds }));
       return;

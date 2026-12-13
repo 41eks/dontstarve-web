@@ -13,6 +13,7 @@ DESTINATION = ROOT / 'public/dst/data/sound'
 SOURCE = Path('/data/copy/AssetArchive-Dev/data/DST/data/sound')
 # Each prefab's (FEV project, events) pairs.
 EVENTS_BY_PREFAB = {
+    'trap': (('dontstarve', ('common/trap_close', 'common/trap_rustle')),),
     'moon_altar': (
         ('hookline_2', tuple(f'common/moon_alter/idol/{event}' for event in
                             ('place1', 'place2', 'place3', 'prox_pre', 'prox_pst', 'use', 'LP'))),

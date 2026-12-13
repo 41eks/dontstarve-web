@@ -6,6 +6,8 @@ An item keeps GetSaveRecord's shape: its prefab, its skinname and the records of
 HeldEntityRecord declares it.
 """
 
+from pathlib import Path
+import runpy
 from typing import Any, cast
 
 from pydantic import JsonValue
@@ -13,6 +15,8 @@ from typing_extensions import TypedDict
 
 from dst_save_schema import HeldEntityRecord, ItemSpec, SaveCatalog, SlotItemsSave
 
+
+C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
 
 class SkippedItem(TypedDict):
     path: str
@@ -50,6 +54,19 @@ def item_components(
     report: ItemImportReport,
 ) -> tuple[dict[str, JsonValue], list[str]]:
     """An item's component records the project keeps, and the names of the ones it drops."""
+    if prefab == 'trap':
+        rules = C['trap_saved_fields'](spec['maxUses'])
+        context = C['Context'](prefab, {}, data, {})
+        for key in data:
+            if key not in rules:
+                raise ValueError(f'{path}: unsupported {prefab} save field {key}')
+        for key, rule in rules.items():
+            if key in data:
+                rule(data[key], context)
+        # A held trap has no linked bait. The world converter resolves GUIDs across loose entities.
+        if context.links:
+            raise ValueError(f'{path}: held trap references bait')
+        return context.out, []
     components: dict[str, JsonValue] = {}
     dropped: list[str] = []
     count = (data.get('stackable') or {}).get('stack', 1)

@@ -255219,6 +255219,62 @@
           }
         }
       ],
+      "trap": [
+        {
+          "id": "dst_04E26ADB66396E8D_trap_id_115139",
+          "transform": {
+            "position": [
+              2261.202,
+              0.0,
+              859.632
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 7
+            },
+            "trap": {
+              "isset": true,
+              "starvedloot": [
+                "spoiled_food"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_trap_id_115141",
+          "transform": {
+            "position": [
+              -849.42,
+              0.0,
+              1639.71
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 3
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_trap_id_115143",
+          "transform": {
+            "position": [
+              -112.89,
+              0.0,
+              1101.54
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 1
+            }
+          }
+        }
+      ],
       "insanityrock": [
         {
           "id": "dst_04E26ADB66396E8D_insanityrock_index_000001",
@@ -380000,44 +380056,6 @@
           },
           "components": {},
           "skinname": "torch_barber"
-        }
-      ],
-      "trap": [
-        {
-          "id": "dst_04E26ADB66396E8D_trap_id_115139",
-          "transform": {
-            "position": [
-              2261.202,
-              0.0,
-              859.632
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_trap_id_115141",
-          "transform": {
-            "position": [
-              -849.42,
-              0.0,
-              1639.71
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_trap_id_115143",
-          "transform": {
-            "position": [
-              -112.89,
-              0.0,
-              1101.54
-            ],
-            "rotationY": 0
-          },
-          "components": {}
         }
       ],
       "trinket_1": [

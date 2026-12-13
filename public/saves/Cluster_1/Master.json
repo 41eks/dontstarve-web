@@ -702645,6 +702645,162 @@
           "skinname": "bundle_kitchen"
         }
       ],
+      "trap": [
+        {
+          "id": "dst_03741E1B78B29575_trap_id_117930",
+          "transform": {
+            "position": [
+              -606.687,
+              0.0,
+              33.828
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 4
+            },
+            "trap": {
+              "isset": true,
+              "starvedloot": [
+                "spoiled_food"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_id_117932",
+          "transform": {
+            "position": [
+              1197.951,
+              0.0,
+              968.061
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 6
+            },
+            "trap": {
+              "isset": true,
+              "starvedloot": [
+                "spoiled_food"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_id_117934",
+          "transform": {
+            "position": [
+              1215.324,
+              0.0,
+              964.578
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 3
+            },
+            "trap": {
+              "isset": true,
+              "starvedloot": [
+                "spoiled_food"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_id_117936",
+          "transform": {
+            "position": [
+              1204.242,
+              0.0,
+              968.763
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 6
+            },
+            "trap": {
+              "isset": true,
+              "starvedloot": [
+                "spoiled_food"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_id_117938",
+          "transform": {
+            "position": [
+              1198.233,
+              0.0,
+              963.567
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 4
+            },
+            "trap": {
+              "isset": true,
+              "starvedloot": [
+                "spoiled_food"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_id_117940",
+          "transform": {
+            "position": [
+              1200.822,
+              0.0,
+              970.542
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 7
+            },
+            "trap": {
+              "isset": true,
+              "starvedloot": [
+                "spoiled_food"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_trap_id_117942",
+          "transform": {
+            "position": [
+              1203.27,
+              0.0,
+              965.37
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 5
+            },
+            "trap": {
+              "isset": true,
+              "starvedloot": [
+                "spoiled_food"
+              ]
+            }
+          }
+        }
+      ],
       "oar": [
         {
           "id": "dst_03741E1B78B29575_oar_id_107416",
@@ -880663,92 +880819,6 @@
           },
           "components": {},
           "skinname": "torch_barber"
-        }
-      ],
-      "trap": [
-        {
-          "id": "dst_03741E1B78B29575_trap_id_117930",
-          "transform": {
-            "position": [
-              -606.687,
-              0.0,
-              33.828
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_trap_id_117932",
-          "transform": {
-            "position": [
-              1197.951,
-              0.0,
-              968.061
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_trap_id_117934",
-          "transform": {
-            "position": [
-              1215.324,
-              0.0,
-              964.578
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_trap_id_117936",
-          "transform": {
-            "position": [
-              1204.242,
-              0.0,
-              968.763
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_trap_id_117938",
-          "transform": {
-            "position": [
-              1198.233,
-              0.0,
-              963.567
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_trap_id_117940",
-          "transform": {
-            "position": [
-              1200.822,
-              0.0,
-              970.542
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_trap_id_117942",
-          "transform": {
-            "position": [
-              1203.27,
-              0.0,
-              965.37
-            ],
-            "rotationY": 0
-          },
-          "components": {}
         }
       ],
       "trinket_1": [

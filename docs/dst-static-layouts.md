@@ -55,7 +55,7 @@ python3 packages/prefab/scripts/import-static-layouts.py --source /path/to/DST/d
 
 `scripts/saveconvert/import-dst-region.py` 读取完整快照中的最终 `map.tiles`，不重新运行静态布局；实体从 `savedata.ents` 的白名单分组读取。只接受可读的开发版 Lua 世界快照，使用字面量解析器读取 table，不执行存档 Lua；压缩的正式版快照暂不支持。
 
-入口脚本只负责读取快照、组装存档外壳和写入／校验输出，转换按职责拆分到同目录模块（经 `runpy` 加载）：`dst-region-tile.py` 负责地皮栅格、底层地皮、坐标投影和出生点；`dst-region-components.py` 按源组件组织转换规则：每个 Lua 组件（`pickable`、`witherable`、`growable`、`workable`、`timer`、`health`、`childspawner`、`knownlocations`、`container` 等）及 prefab OnSave 字段类型各有一条规则，按传入的 tuning 上限校验存档值，再写入对应的项目组件或校验后丢弃，规则本身不判断 prefab 名；`dst-region-entities.py` 的 `ENTITIES` 为每个导入的 prefab 声明它保存的键与对应规则（组件顺序、默认值、皮肤、高度、跨字段的 OnLoad 校验和另存的 prefab 名），未声明的键导致导入失败；`dst-region-prefab.py` 按声明执行转换，完成实体 ID、坐标、跳过记录与子实体链接；`dst-region-ground-art.py` 处理静态散落物品，外观变体由存档中的组件或字段（`anim`、`unwrappable`、`trap` 等）选取；`dst-region-item.py` 将物品的 `GetSaveRecord` 转为项目的持有记录 `{ id, prefab, skinname?, components }`（组件数据保持 Lua 记录，只保留物品规格具有的组件），由玩家背包和箱子内容物共用；`dst-region-player.py` 负责玩家重置、位置与背包迁移。
+入口脚本只负责读取快照、组装存档外壳和写入／校验输出，转换按职责拆分到同目录模块（经 `runpy` 加载）：`dst-region-tile.py` 负责地皮栅格、底层地皮、坐标投影和出生点；`dst-region-components.py` 按源组件组织转换规则：每个 Lua 组件（`pickable`、`witherable`、`growable`、`workable`、`timer`、`health`、`childspawner`、`knownlocations`、`container` 等）及 prefab OnSave 字段类型各有一条规则，按传入的 tuning 上限校验存档值，再写入对应的项目组件或校验后丢弃，规则本身不判断 prefab 名；`dst-region-entities.py` 的 `ENTITIES` 为每个导入的 prefab 声明它保存的键与对应规则（组件顺序、默认值、皮肤、高度、跨字段的 OnLoad 校验和另存的 prefab 名），未声明的键导致导入失败；`dst-region-prefab.py` 按声明执行转换，完成实体 ID、坐标、跳过记录与子实体链接；`dst-region-ground-art.py` 处理静态散落物品，外观变体由存档中的组件或字段（`anim`、`unwrappable` 等）选取；`dst-region-item.py` 将物品的 `GetSaveRecord` 转为项目的持有记录 `{ id, prefab, skinname?, components }`（组件数据保持 Lua 记录，只保留物品规格具有的组件），由玩家背包和箱子内容物共用；`dst-region-player.py` 负责玩家重置、位置与背包迁移。
 
 ```bash
 # 同时转换 forest 与 cave，输出两个独立的分片 JSON 和来源报告
@@ -223,3 +223,5 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 `chester.lua:565–581` 的 `ChesterState` 保留为 `NORMAL`、`SNOW` 或 `SHADOW`。转换器还校验 `health`、`knownlocations`、皮肤及一基的 `container.items`。普通和雪地形态有 9 格，旧版暗影存档有 12 格。新版暗影形态通过 `container_proxy` 使用本分片的 `shadow_container`。读档的 post pass 在两个实体恢复后附接共享容器，将旧档物品按原格位迁入，装不下的物品掉在 Chester 脚下。最新 Master 源与导入分别为 Chester 1／1、暗影储物空间 1／1。Caves 分别为 0／0、1／1。
 
 `hutch.lua:454–463` 通过 `components/amorphous.lua:27–46` 保存非默认形态为 `amorphous.form`，接受 `FUGU` 或 `MUSIC`。普通形态省略该字段。转换器按原版九格验证一基 `container.items`，同时严格校验 `health`、`knownlocations` 和皮肤。读档后重查槽内电池并恢复光效及燃料消耗。最新 Master 源和导入均为 0，Caves 源和导入均为 1。
+
+`trap` 由实体规则导入。保留 `finiteuses.uses`、`trap` 的 `isset`／`sprung`、捕获与饥饿后掉落、灵魂计数、捕获数据及 `timer.timers.foodspoil`。诱饵 GUID 在通用读档后阶段通过导入 ID 重连。旧 `groundVariant` 记录仍能恢复空或满的外观。默认快照的 Master 导入 7／7 个，Caves 导入 3／3 个。

@@ -787,6 +787,8 @@ ENTITIES = {
     # bundle.lua MakeWrap("bundle", ...): stackable (STACK_SIZE_MEDITEM 20) and moisture; bundlemaker saves nothing.
     'bundlewrap': entity({'stackable': stackable(20), 'inventoryitemmoisture': inventory_item_moisture('source')},
                          skins=set(GROUND_ART['staticItems']['bundlewrap']['skinArchives']), height='raised'),
+    'trap': entity(C['trap_saved_fields'](8),
+                   skins=set(GROUND_ART['staticItems']['trap']['skinArchives']), height='raised'),
     'oar': entity({'inventoryitemmoisture': inventory_item_moisture('source'), 'finiteuses': oar_finite_uses},
                   skins=set(DEFINITIONS['equipment']['oar']['skinArchives'])),
     # nightmarerock.lua has no OnSave; the refresh task derives activation from nearby players.

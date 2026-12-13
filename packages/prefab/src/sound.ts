@@ -4,6 +4,21 @@ import { TILE_SIZE } from './tile';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // SGtrap.lua close and rustle; dontstarve.fev sounddefs 22 and 23.
+  'dontstarve/common/trap_close': {
+    bank: 'common',
+    streams: [291, 292, 293],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'dontstarve/common/trap_rustle': {
+    bank: 'common',
+    streams: [294, 295, 296, 297],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.5011872053146362,
+  },
   // chester.lua and SGchester.lua: FEV stream mapping verified by import-chester-sounds.py.
   'dontstarve/creatures/chester/hurt': {
     bank: 'chester',

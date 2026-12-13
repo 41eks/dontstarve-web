@@ -51,6 +51,7 @@ export interface PlayerInventorySave extends SlotItemsSave {
 
 /** GetPersistData's record: each component's and the prefab OnSave's data, under the name it saves as. */
 export interface EntityPersistData {
+  trap?: import('./components/trap').TrapSave;
   /** healingsalve.lua buff_OnSave: seconds left on a salve buff's expiry task. */
   remaining?: number;
   /**

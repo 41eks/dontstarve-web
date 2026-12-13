@@ -76,6 +76,7 @@ export interface PrefabComponents extends ActionComponents {
     | import('../../inventory/src/entity').FiniteUsesComponent;
   knownlocations?: import('../../componets/src/knownlocations').KnownLocations;
   lootdropper?: import('../../componets/src/lootdropper').LootDropper;
+  perishable?: import('../../componets/src/perishable').Perishable;
   explosiveresist?: import('../../componets/src/explosiveresist').ExplosiveResist;
   growable?: import('../../componets/src/growable').Growable;
   pickable?: import('./components/pickable').Pickable;

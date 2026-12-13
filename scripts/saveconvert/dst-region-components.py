@@ -854,3 +854,47 @@ def burnt_structure(*components):
             for component in components:
                 context.out.pop(component, None)
     return check
+
+
+def trap_state(value, context):
+    """Trap:OnSave and LoadPostPass. Older saves may name a single loot prefab as a string."""
+    fields = ('sprung', 'isset', 'bait', 'loot', 'souls', 'starvedsouls', 'starvedloot', 'lootdata')
+    saved = table(value, context, 'trap', fields)
+    converted = {}
+    for key in ('sprung', 'isset'):
+        if key in saved:
+            if saved[key] is not True:
+                context.fail(f'trap.{key}', saved[key])
+            converted[key] = True
+    for key in ('loot', 'starvedloot'):
+        if key in saved:
+            loot = [] if saved[key] == {} else saved[key]
+            names = [loot] if isinstance(loot, str) else loot
+            if not isinstance(names, list) or any(not isinstance(name, str) or not name for name in names):
+                context.fail(f'trap.{key}', loot)
+            converted[key] = loot
+    for key in ('souls', 'starvedsouls'):
+        if key in saved:
+            if not is_count(saved[key]):
+                context.fail(f'trap.{key}', saved[key])
+            converted[key] = saved[key]
+    if 'lootdata' in saved:
+        data = table(saved['lootdata'], context, 'trap.lootdata', ('beardlingtime',))
+        if 'beardlingtime' in data and not in_range(data['beardlingtime'], 0, math.inf):
+            context.fail('trap.lootdata.beardlingtime', data['beardlingtime'])
+        converted['lootdata'] = data
+    if 'bait' in saved:
+        bait = saved['bait']
+        if not is_count(bait):
+            context.fail('trap.bait', bait)
+
+        def link(imported_ids):
+            if bait in imported_ids:
+                converted['bait'] = imported_ids[bait]
+        context.link(link)
+    context.write('trap', converted)
+
+
+def trap_saved_fields(max_uses):
+    return {'inventoryitemmoisture': inventory_item_moisture('source'), 'finiteuses': finite_uses(max_uses, 1),
+            'trap': trap_state, 'timer': timers({'foodspoil': ordered(math.inf)}, into='timer')}

@@ -18,7 +18,12 @@ export interface ComponentActionEntity extends WorkInst {
   readonly prefab: string;
   getPhysicsRadius?(): number;
   readonly components: {
-    inventoryitem?: { readonly owner?: unknown; CanBePickedUp(doer: object): boolean; GetGrandOwner(): object | null };
+    inventoryitem?: {
+      readonly trappable?: boolean;
+      readonly owner?: unknown;
+      CanBePickedUp(doer: object): boolean;
+      GetGrandOwner(): object | null;
+    };
     container?: import('../../prefab/src/containers').BuildingContainer;
     container_proxy?: import('./rummage').RummageContainer;
     stewer?: import('../../componets/src/stewer').Stewer;
@@ -34,6 +39,8 @@ export interface ComponentActionEntity extends WorkInst {
     sleepingbag?: import('../../componets/src/sleepingbag').SleepingBag;
     unwrappable?: Pick<import('../../componets/src/unwrappable').Unwrappable, 'canbeunwrapped' | 'Unwrap'>;
     /** bundlemaker.lua: a wrap that starts bundling (ACTIONS.BUNDLE). */
+    trap?: Pick<import('../../prefab/src/components/trap').Trap, 'AcceptingBait' | 'SetBait' | 'Harvest' | 'IsSprung'>;
+    bait?: import('../../componets/src/bait').Bait;
     bundlemaker?: import('../../componets/src/bundlemaker').BundleMaker<ItemEntity>;
     hauntable?: import('../../componets/src/hauntable').Hauntable;
     builder?: import('../../componets/src/builder').Builder;
@@ -160,6 +167,7 @@ export type SceneAction =
   | 'REPAIR'
   | 'LOOKAT'
   | 'PICKUP'
+  | 'CHECKTRAP'
   | 'PICK'
   | 'HARVEST'
   | 'TURNON'
@@ -205,6 +213,7 @@ export type EquippedAction =
   | 'POUR_WATER'
   | 'POUR_WATER_GROUNDTILE';
 export type UseItemAction =
+  | 'BAIT'
   | 'GIVE'
   | 'PLANT'
   | 'FILL'
@@ -358,6 +367,12 @@ export const COMPONENT_ACTIONS: {
       }
       if (target.hasTag('alltrader') && !right) {
         actions.push('GIVE');
+      }
+    },
+    // Lua 1046–1050.
+    bait: (_inst, _doer, target, actions) => {
+      if (target.hasTag('canbait')) {
+        actions.push('BAIT');
       }
     },
     // The rider gates of these entries are not ported: no doer has a mount.
@@ -564,6 +579,12 @@ export const COMPONENT_ACTIONS: {
         !(right && inst.components.container && !inst.components.equippable)
       ) {
         actions.push('PICKUP');
+      }
+    },
+    // Lua 890–894.
+    trap: (inst, _doer, actions) => {
+      if (inst.hasTag('trapsprung')) {
+        actions.push('CHECKTRAP');
       }
     },
     machine: (inst, _doer, actions, right) => {

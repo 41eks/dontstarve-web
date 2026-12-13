@@ -15,6 +15,22 @@ import { reskinEntity } from '../../packages/prefab/src/reskin_tool';
 import { workTargets } from '../fixtures/workTargets';
 import { miniMapEntities } from '../../packages/map/src/minimapEntities';
 
+import { inventorySlotAddress } from '../../packages/inventory/src';
+import { removeComponent } from '../../packages/prefab/src/components';
+import { TrapItem, TRAP_CONFIG } from '../../packages/prefab/src/trap';
+import type { TrapSave } from '../../packages/prefab/src/components/trap';
+import { WORLD_SCALE } from '../../packages/prefab/src/tile';
+import { createBufferedAction } from '../../packages/stategraphs/src/actionfns';
+import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
+import { EntityRegistry } from '../../src/entityRegistry';
+import { executeDebugCommand } from '../../src/debugCommands';
+import { PREFAB_DEFINITIONS } from '../../src/prefabDefinitions';
+import { SAVE_CATALOG } from '../../src/save/catalog';
+import { deserializeSave } from '../../src/save/deserialize';
+import { loadSavedInventory } from '../../src/save/inventoryState';
+import { serializeSave } from '../../src/save/serialize';
+import { useTestTileMap } from '../fixtures/tileMapFixture';
+
 vi.mock('@dontstarve-web/animation/imageAtlas', () => ({
   loadImageAtlas: async () => ({
     require: () => ({ width: 1, height: 1, pixels: new Uint8Array([255, 255, 255, 255]) }),
@@ -520,5 +536,312 @@ describe('ground item save records', () => {
     expect(pickup).toHaveBeenCalledTimes(2);
     await vi.waitFor(() => expect(scene.children).toHaveLength(0));
     expect(manager.exportRecords()).toHaveLength(0);
+  });
+});
+
+describe('trap', () => {
+  useTestTileMap();
+
+  const position = new THREE.Vector3(3, 0, -6);
+  function trapAt(manager: ItemWorldFixture, id?: string): TrapItem {
+    const trap = id ? manager.prefabs.get(id) : manager.prefabs.instances('trap').next().value;
+    if (!(trap instanceof TrapItem)) {
+      throw new Error('Expected a trap from the shared manager');
+    }
+    return trap;
+  }
+
+  it('restores world and held traps from the real debug save, including linked bait, uses, skin and catch timer', async () => {
+    const source = setup();
+    const restored = setup();
+    const registry = new EntityRegistry([], source.manager.prefabs, () => position, source.manager.displays);
+    const loaded = new EntityRegistry([], restored.manager.prefabs, () => position, restored.manager.displays);
+    registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
+    loaded.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
+    const command = (text: string, save?: () => void) =>
+      executeDebugCommand(text, source.inventory, prefab => registry.spawn(prefab), save);
+    try {
+      expect((await command('c_spawn("trap"); c_spawn("trap"); c_give("trap")')).ok).toBe(true);
+      const [ground, caught] = [...source.manager.prefabs.instances('trap')].filter(inst => !inst.inlimbo);
+      const armed = trapAt(source.manager, ground.entityId);
+      const full = trapAt(source.manager, caught.entityId);
+      const held = source.inventory.getEntity(inventorySlotAddress(0)) as TrapItem;
+      expect(held).toBeInstanceOf(TrapItem);
+      held.components.finiteuses.setUses(5);
+
+      armed.components.inventoryitem.OnDropped();
+      const bait = itemAt(source.manager.prefabs.spawn('carrot', position).transform.model);
+      expect(source.inventory.GiveItem(bait)).toBe(true);
+      const baitAction = createBufferedAction('BAIT', {
+        doer: pickupDoer(source.player, source.inventory),
+        target: armed,
+        invobject: bait,
+      });
+      expect(baitAction.do()).toBe(true);
+      expect(baitAction.do()).toBe(false);
+      armed.skinId = 'trap_metal';
+      armed.components.finiteuses.setUses(3);
+      full.components.trap.OnLoad({ sprung: true, loot: ['rabbit'] });
+      full.components.timer.StartTimer('foodspoil', 4);
+      source.manager.scheduler.advance(0.1);
+
+      let json = '';
+      expect(
+        (
+          await command('c_save()', () => {
+            json = serializeSave(
+              deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+              {
+                entities: registry.exportRecords(),
+                inventory: source.inventory.exportSaved(),
+                elapsedSeconds: 0,
+                playerTransform: { position: [3, 0, -6], rotationY: 0 },
+              },
+              SAVE_CATALOG,
+            );
+          })
+        ).ok,
+      ).toBe(true);
+      const save = deserializeSave(json, SAVE_CATALOG);
+      await loaded.restoreAll(save.world.entities);
+      loadSavedInventory(restored.inventory, save, SAVE_CATALOG.recipes);
+      restored.manager.scheduler.advance(0.01);
+      const restoredArmed = trapAt(restored.manager, armed.id);
+      const restoredFull = trapAt(restored.manager, full.id);
+      const restoredHeld = restored.inventory.getEntity(inventorySlotAddress(0));
+      expect(restoredHeld?.id).toBe(held.id);
+      expect(restoredHeld?.components.finiteuses.GetUses()).toBe(5);
+      expect(restoredArmed.position.toArray()).toEqual(position.toArray());
+      expect(restoredArmed.components.finiteuses.GetUses()).toBe(3);
+      expect(restoredArmed.components.trap.OnSave().bait).toBe(bait.entityId);
+      expect(restoredArmed.components.trap.IsBaited()).toBe(true);
+      expect(restoredArmed.hasTag('canbait')).toBe(false);
+      expect(restoredFull.components.timer.GetTimeLeft('foodspoil')).toBeCloseTo(3.89);
+      expect(restoredFull.hasTag('trapsprung')).toBe(true);
+      expect(restoredFull.sprite.sprite.value.clip).toMatchObject({ name: 'trap_loop', loop: false });
+
+      restoredArmed.setActive(false);
+      expect(restoredArmed.status.value).toBe('asleep');
+      restoredArmed.setActive(true);
+      expect(restoredArmed.status.value).toBe('active');
+      expect(restoredArmed.skinId).toBe('trap_metal');
+      expect(restoredArmed.sprite.sprite.value.clip).toMatchObject({ name: 'idle', loop: false });
+      await prefabDisplay(restoredArmed.transform.model)!.artLoaded();
+      expect(restoredArmed.sprite.loaded).toBe(true);
+
+      const current = restoredFull.sprite.sprite.value.clip;
+      restored.manager.scheduler.advance(TRAP_CONFIG.clipSeconds.trap_loop);
+      expect(restoredFull.sg?.stateName).toBe('full');
+      expect(restoredFull.sprite.sprite.value.clip).not.toBe(current);
+      const check = createBufferedAction('CHECKTRAP', {
+        doer: pickupDoer(restored.player, restored.inventory),
+        target: restoredFull,
+      });
+      expect(check.do()).toBe(true);
+      restored.manager.scheduler.advance(0.01);
+      expect(restoredFull.sg?.stateName).toBe('idle');
+      expect(restoredFull.components.finiteuses.GetUses()).toBe(7);
+      expect(check.do()).toBe(false);
+      expect(restored.inventory.getEntity(inventorySlotAddress(1))?.prefab).toBe('rabbit');
+    } finally {
+      loaded.dispose();
+      registry.dispose();
+      restored.manager.dispose();
+      source.manager.dispose();
+      restored.inventory.dispose();
+      source.inventory.dispose();
+    }
+  });
+
+  interface TrapReplay {
+    scenario: {
+      name: string;
+      asleep?: boolean;
+      replay?: {
+        random: number;
+        entities: { id: string; position: [number, number, number]; trappable: boolean; perishTime: number }[];
+        steps: (
+          | { advance: number }
+          | { event: string }
+          | { animationDone: 'animover' }
+          | { removeTarget: string }
+          | { componentCall: ['trap', 'Harvest'] | ['trap', 'OnLoad', TrapSave] | ['finiteuses', 'SetUses', number] }
+        )[];
+      };
+    };
+    replay?: {
+      secondsPerTick: number;
+      operations: { tick: number; kind: string; target: string; name: string; args: unknown[]; returns?: unknown[] }[];
+    };
+  }
+
+  it.each([
+    'awake-catch-and-harvest',
+    'awake-safe-disarm',
+    'asleep-catch',
+    'restore-full-then-empty',
+    'target-lost-before-close',
+    'last-use-still-delivers-loot',
+    'starvation-timer',
+  ])('matches the original SGtrap playback and component calls in %s', async name => {
+    const snapshot: { recordings: TrapReplay[] } = JSON.parse(
+      await readFile(new URL('../../tools/lua-extractor/snapshots/trap.json', import.meta.url), 'utf8'),
+    );
+    const recording = snapshot.recordings.find(entry => entry.scenario.name === name);
+    const input = recording?.scenario.replay;
+    const replay = recording?.replay;
+    if (!input || !replay) {
+      throw new Error(`Missing trap replay ${name}`);
+    }
+    const { manager, inventory } = setup();
+    try {
+      vi.spyOn(Math, 'random').mockReturnValue(input.random);
+      const targets = new Map(
+        input.entities.map(target => {
+          const at = new THREE.Vector3(...target.position).multiplyScalar(WORLD_SCALE).add(position);
+          const entity = itemAt(manager.prefabs.spawn('rabbit', at).transform.model);
+          entity.addTag('canbetrapped');
+          removeComponent(entity, 'lootdropper');
+          entity.components.inventoryitem.trappable = target.trappable;
+          entity.components.perishable!.OnLoad({ time: target.perishTime, paused: true });
+          return [target.id, entity];
+        }),
+      );
+      const trap = manager.prefabs.spawnAs(TrapItem, 'trap', position);
+      const graph = trap.sg!;
+      const component = trap.components.trap;
+      const { scheduler } = manager;
+      trap.setActive(!recording.scenario.asleep);
+      expect(trap.IsAsleep()).toBe(recording.scenario.asleep === true);
+      const states = [{ name: graph.stateName, tick: 0 }];
+      const calls: [string, unknown[], unknown[]][] = [
+        ['transition', [graph.stateName], []],
+        ['PlayAnimation', [trap.sprite.sprite.value.clip.name, false], []],
+      ];
+      const goToState = graph.goToState.bind(graph);
+      vi.spyOn(graph, 'goToState').mockImplementation((state, ...args) => {
+        calls.push(['transition', [state], []]);
+        goToState(state, ...args);
+      });
+      graph.onNewState(({ name }) => states.push({ name, tick: scheduler.now / replay.secondsPerTick }));
+      const plays = [['PlayAnimation', trap.sprite.sprite.value.clip.name, false]];
+      const play = trap.AnimState.PlayAnimation.bind(trap.AnimState);
+      vi.spyOn(trap.AnimState, 'PlayAnimation').mockImplementation((clip, loop = false) => {
+        plays.push(['PlayAnimation', clip, loop]);
+        calls.push(['PlayAnimation', [clip, loop], []]);
+        play(clip, loop);
+      });
+      const push = vi.spyOn(trap.AnimState, 'PushAnimation');
+      const pushEvent = trap.PushEvent.bind(trap);
+      // The snapshot supplies the engine's animover signal explicitly. Preserve the real playback but mirror that input.
+      vi.spyOn(trap, 'PushEvent').mockImplementation((event, ...data) => {
+        if (event !== 'animover' && event !== 'animqueueover') {
+          pushEvent(event, ...data);
+        }
+      });
+      vi.spyOn(trap.SoundEmitter!, 'PlaySound').mockImplementation(() => undefined);
+
+      function trace<Args extends unknown[], Result>(name: string, run: (...args: Args) => Result) {
+        return (...args: Args): Result => {
+          const entry: [string, unknown[], unknown[]] = [name, args, []];
+          calls.push(entry);
+          const result = run(...args);
+          entry[2] = result === undefined ? [] : [result];
+          return result;
+        };
+      }
+      const spring = trace('DoSpring', component.DoSpring.bind(component));
+      vi.spyOn(component, 'DoSpring').mockImplementation(spring);
+      const startTimer = trap.components.timer.StartTimer.bind(trap.components.timer);
+      vi.spyOn(trap.components.timer, 'StartTimer').mockImplementation((timer, duration, ...args) => {
+        calls.push(['StartTimer', [timer, duration], []]);
+        const started = startTimer(timer, duration, ...args);
+        expect(started).toBe(true);
+        return started;
+      });
+      const use = trap.components.finiteuses.use.bind(trap.components.finiteuses);
+      vi.spyOn(trap.components.finiteuses, 'use').mockImplementation(amount => {
+        calls.push(['Use', [amount], []]);
+        return use(amount);
+      });
+      const remove = trap.remove.bind(trap);
+      vi.spyOn(trap, 'remove').mockImplementation(() => {
+        calls.push(['Remove', [], []]);
+        return remove();
+      });
+      trap.ListenForEvent('harvesttrap', () => calls.push(['harvesttrap', [], []]));
+      const spawn = manager.prefabs.spawn.bind(manager.prefabs);
+      vi.spyOn(manager.prefabs, 'spawn').mockImplementation((id, point, ...args) => {
+        const loot = spawn(id, point, ...args);
+        calls.push(['SpawnPrefab', [id], [{ entity: loot.prefab }]]);
+        expect(loot.position.toArray()).toEqual(position.toArray());
+        return loot;
+      });
+
+      let tick = 0;
+      for (const step of input.steps) {
+        if ('advance' in step) {
+          tick += step.advance;
+          scheduler.advanceTo(tick * replay.secondsPerTick);
+        } else if ('event' in step) {
+          trap.PushEvent(step.event);
+        } else if ('animationDone' in step) {
+          const clip = trap.sprite.sprite.value.clip.name;
+          expect(clip).toBe(
+            graph.stateName === 'sprung' ? TRAP_CONFIG.clips.trap_pre.name : TRAP_CONFIG.clips.trap_loop.name,
+          );
+          pushEvent(step.animationDone);
+        } else if ('removeTarget' in step) {
+          targets.get(step.removeTarget)!.remove();
+        } else if (step.componentCall[1] === 'OnLoad') {
+          component.OnLoad(step.componentCall[2]);
+        } else if (step.componentCall[1] === 'SetUses') {
+          trap.components.finiteuses.setUses(step.componentCall[2]);
+        } else {
+          component.Harvest();
+        }
+      }
+      const expected = replay.operations.filter(
+        operation => operation.kind === 'transition' && operation.name !== 'init',
+      );
+      expect(states.map(state => state.name)).toEqual(expected.map(state => state.name));
+      states.forEach((state, index) => expect(Math.abs(state.tick - expected[index].tick)).toBeLessThanOrEqual(1.0001));
+      expect(plays).toEqual(
+        replay.operations
+          .filter(op => op.target === 'AnimState' && op.name === 'PlayAnimation')
+          .map(op => [op.name, op.args[0], op.args[1] === true]),
+      );
+      expect(push).not.toHaveBeenCalled();
+      const expectedCalls = replay.operations.flatMap(({ kind, target, name, args, returns }) => {
+        if (kind === 'transition' && name !== 'init') {
+          return [['transition', [name], []]];
+        }
+        if (target === 'AnimState' && name === 'PlayAnimation') {
+          return [[name, [args[0], args[1] === true], []]];
+        }
+        if (kind === 'functionCall' && name === 'DoSpring') {
+          return [[name, args.slice(1), returns]];
+        }
+        if (kind === 'functionCall' && (name === 'StartTimer' || name === 'Use')) {
+          return [[name, args.slice(1, name === 'Use' ? 2 : 3), returns]];
+        }
+        if (
+          (target === 'inst' && name === 'Remove') ||
+          (target === 'inst' && kind === 'event' && name === 'harvesttrap')
+        ) {
+          return [[name, args, []]];
+        }
+        if (target === 'global' && name === 'SpawnPrefab') {
+          expect(returns).toEqual([args[1]]);
+          return [[name, [args[0]], [{ entity: args[0] }]]];
+        }
+        return [];
+      });
+      expect([...calls]).toEqual(expectedCalls);
+      expect(trap.isRemoved).toBe(name === 'last-use-still-delivers-loot');
+    } finally {
+      manager.dispose();
+      inventory.dispose();
+    }
   });
 });

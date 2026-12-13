@@ -165,11 +165,44 @@ function deploy(act: PlayerAction): boolean {
   }
 }
 
+// actions.lua:1594.
+function callback_L1594C19(act: PlayerAction): boolean {
+  const trap = components(act).trap;
+  // Lua 1595–1597.
+  if (trap && act.invobject) {
+    const bait = playerDoer(act).components.inventory.RemoveItem(act.invobject);
+    if (bait) {
+      trap.SetBait(bait);
+      return true;
+    }
+  }
+  return false;
+}
+
+// actions.lua:1680.
+function callback_L1680C24(act: PlayerAction): boolean {
+  const trap = components(act).trap;
+  // Lua 1681–1683.
+  if (trap) {
+    trap.Harvest(playerDoer(act));
+    return true;
+  }
+  return false;
+}
+
 export const ACTION_FNS = {
   BUILD: {
     fn: act =>
       !!act.recipe &&
       (playerDoer(act).components.builder?.DoBuild(act.recipe, actionPoint(act), act.rotation, act.skin) ?? false),
+  },
+  BAIT: {
+    validfn: act => !!act.invobject?.components.bait && components(act).trap?.AcceptingBait() === true,
+    fn: callback_L1594C19,
+  },
+  CHECKTRAP: {
+    validfn: act => components(act).trap?.IsSprung() === true,
+    fn: callback_L1680C24,
   },
   GIVE: {
     fn: act => {
