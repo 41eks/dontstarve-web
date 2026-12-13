@@ -36,7 +36,7 @@ export interface UnwrapDoer {
 
 /**
  * What Unwrap reaches through TheWorld: SpawnPrefab of a saved record with SetPersistData, the released item's
- * Physics:Teleport and inventoryitem:OnDropped(true, .5), and FindWalkableOffset with NoHoles.
+ * Physics:Teleport and inventoryitem:OnDropped(true, .5), and FindWalkableOffset.
  */
 export interface UnwrappableWorld<Item extends UnwrappableItem> {
   /** SpawnPrefab(v.prefab, v.skinname, v.skin_id, creator) and item:SetPersistData(v.data). */
@@ -44,8 +44,8 @@ export interface UnwrappableWorld<Item extends UnwrappableItem> {
   /** item.Physics:Teleport(pos:Get()) (or Transform:SetPosition), then inventoryitem:OnDropped(true, .5). */
   dropAt(item: Item, position: Vector3): void;
   /**
-   * FindWalkableOffset(pos, angle, radius, attempts, false, true, NoHoles), `radius` in DST units and the offset in
-   * scene units; undefined when none is found.
+   * FindWalkableOffset(pos, angle, radius, attempts, false, true), `radius` in DST units and the offset in scene units;
+   * undefined when none is found.
    */
   findWalkableOffset?(position: UnwrapPoint, angle: number, radius: number, attempts: number): UnwrapPoint | undefined;
   /** SpawnPrefab(v) of a prefab name WrapItems is given, so its save record can be taken. */
@@ -63,30 +63,52 @@ export type UnwrappableOnUnwrappedFn<Inst, Doer> = LuaFn<[inst: Inst, pos: Vecto
 
 const DEGREES = Math.PI / 180;
 
+/** Lua 1-7. */
+function oncanbeunwrapped(self: { readonly inst: UnwrappableInst }, canbeunwrapped: boolean): void {
+  if (canbeunwrapped) {
+    self.inst.addTag('unwrappable');
+  } else {
+    self.inst.removeTag('unwrappable');
+  }
+}
+
+// Not ported (Lua 72-74): TheWorld.Map:IsPointNearHole is not modelled; FindWalkableOffset runs without it.
+// /** Lua 72-74. */
+// function NoHoles(pt: unknown): unknown {
+//   // Lua 73: return not TheWorld.Map:IsPointNearHole(pt)
+// }
+
+// Not ported (Lua 76-78): only the gift's SetUnwrapDelayFn schedules it, and no gift is ported.
+// /** Lua 76-78. */
+// function DoUnwrap(inst: unknown, self: unknown, doer: unknown): void {
+//   // Lua 77: self:Unwrap(doer and doer:IsValid() and doer or nil, true)
+// }
+
 /**
- * components/unwrappable.lua. `canbeunwrapped` and SetPeekContainer write the `unwrappable` and `canpeek` tags as the
- * Lua setters do. The unwrap delay (SetUnwrapDelayFn, the gift's jiggle), the pocket-dimension owner branch, the
- * creator session and PeekInContainer have no ported user.
+ * Lua 9-24: components/unwrappable.lua `Unwrappable`, from `pnpm extract:lua --scaffold components/unwrappable.lua`.
+ * The `canbeunwrapped` setter runs `oncanbeunwrapped` on each assignment, the constructor's first one included.
  */
 export class Unwrappable<
   Inst extends UnwrappableInst = UnwrappableInst,
   Item extends UnwrappableItem = UnwrappableItem,
   Doer extends UnwrapDoer = UnwrapDoer,
 > {
+  readonly inst: Inst;
   itemdata?: HeldEntityRecord[];
-  origin?: string;
-  peekcontainer?: string;
   onwrappedfn?: UnwrappableOnWrappedFn<Inst, Doer>;
   onunwrappedfn?: UnwrappableOnUnwrappedFn<Inst, Doer>;
+  origin?: string;
+  peekcontainer?: string;
   private canbeunwrappedValue = true;
-  private readonly inst: Inst;
   private readonly world: UnwrappableWorld<Item>;
 
   constructor(inst: Inst, world: UnwrappableWorld<Item>) {
+    // Lua 10: self.inst = inst
     this.inst = inst;
     this.world = world;
-    // The constructor's canbeunwrapped = true adds the tag.
-    inst.addTag('unwrappable');
+    // Lua 12: self.canbeunwrapped = true
+    this.canbeunwrapped = true;
+    // Not ported (Lua 15): self.unwrapdelayfn = nil; no ported bundle sets a delay.
   }
 
   get canbeunwrapped(): boolean {
@@ -94,22 +116,29 @@ export class Unwrappable<
   }
   set canbeunwrapped(value: boolean) {
     this.canbeunwrappedValue = value;
-    if (value) {
-      this.inst.addTag('unwrappable');
-    } else {
-      this.inst.removeTag('unwrappable');
-    }
+    oncanbeunwrapped(this, value);
   }
 
+  /** Lua 26-28. */
   SetOnWrappedFn(fn: UnwrappableOnWrappedFn<Inst, Doer> | undefined): void {
     this.onwrappedfn = fn;
   }
+
+  /** Lua 30-32. */
   SetOnUnwrappedFn(fn: UnwrappableOnUnwrappedFn<Inst, Doer> | undefined): void {
     this.onunwrappedfn = fn;
   }
+
+  // Not ported (Lua 34-36): only the gift sets an unwrap delay, and no gift is ported.
+  // /** Lua 34-36. */
+  // SetUnwrapDelayFn(fn: unknown): void {
+  //   // Lua 35: self.unwrapdelayfn = fn
+  // }
+
+  /** Lua 38-45. */
   SetPeekContainer(peekcontainer: string | undefined): void {
     this.peekcontainer = peekcontainer;
-    if (peekcontainer) {
+    if (this.peekcontainer) {
       this.inst.addTag('canpeek');
     } else {
       this.inst.removeTag('canpeek');
@@ -117,43 +146,58 @@ export class Unwrappable<
   }
 
   /**
-   * Each item's save record and `wrappeditem` on it; a prefab name is spawned for its record and removed. The caller
-   * removes the wrapped insts, as bundler.lua's container does.
+   * Lua 47-70. Each item's save record and `wrappeditem` on it; a prefab name is spawned for its record and removed.
+   * The caller removes the wrapped insts, as bundler.lua's container does.
    */
   WrapItems(items: readonly (Item | string)[], doer?: Doer): void {
-    if (items.length === 0) {
-      return;
-    }
-    // self.origin = TheWorld.meta.session_identifier: no session identifier is modelled.
-    this.itemdata = [];
-    for (const v of items) {
-      const item = typeof v === 'string' ? this.world.spawnItem?.(v) : v;
-      if (item === undefined) {
-        throw new Error(`SpawnPrefab(${String(v)}) made nothing to wrap`);
+    if (items.length > 0) {
+      // Not ported (Lua 49): self.origin = TheWorld.meta.session_identifier; no session identifier is modelled.
+      this.itemdata = [];
+      for (const v of items) {
+        const is_string = typeof v === 'string';
+        const item = is_string ? this.world.spawnItem?.(v) : v;
+        if (item === undefined) {
+          throw new Error(`SpawnPrefab(${String(v)}) made nothing to wrap`);
+        }
+        const data = item.GetSaveRecord();
+        this.itemdata.push(data);
+        item.PushEvent('wrappeditem', { bundle: this.inst, doer });
+        if (is_string) {
+          item.remove();
+        }
       }
-      this.itemdata.push(item.GetSaveRecord());
-      item.PushEvent('wrappeditem', { bundle: this.inst, doer });
-      if (typeof v === 'string') {
-        item.remove();
+      if (this.onwrappedfn !== undefined) {
+        this.onwrappedfn(this.inst, this.itemdata.length, doer);
       }
     }
-    this.onwrappedfn?.(this.inst, this.itemdata.length, doer);
   }
 
+  /** Lua 80-138. */
   Unwrap(doer?: Doer, _nodelay?: boolean): void {
-    // local pos = self.inst:GetPosition(); pos.y = 0
+    // Not ported (Lua 81): local delay = not nodelay and self.unwrapdelayfn and self.unwrapdelayfn(self.inst, doer) or nil
+    // Lua 82-83: local pos = self.inst:GetPosition(); pos.y = 0. A held bundle's Transform is its holder's.
     const at = this.inst.GetWorldPosition();
     const pos = new Vector3(at.x, 0, at.z);
     if (this.itemdata !== undefined) {
       if (doer !== undefined && this.inst.components.inventoryitem !== undefined) {
         const owner = this.inst.components.inventoryitem.GetGrandOwner();
-        // The pocketdimension_container owner is not ported.
-        if (owner !== null && owner === doer) {
-          const doerpos = doer.getPosition();
-          const offset = this.world.findWalkableOffset?.(doerpos, doer.rotation * DEGREES, 1, 8);
-          pos.set(doerpos.x + (offset?.x ?? 0), doerpos.y + (offset?.y ?? 0), doerpos.z + (offset?.z ?? 0));
+        if (owner !== null && owner !== undefined) {
+          // Not ported (Lua 88-96): a pocketdimension_container owner; no pocket-dimension container is ported.
+          if (owner === doer) {
+            const doerpos = doer.getPosition();
+            // Units: radius 1 is in DST units; findWalkableOffset takes DST units and returns scene units.
+            const offset = this.world.findWalkableOffset?.(doerpos, doer.rotation * DEGREES, 1, 8);
+            if (offset !== undefined) {
+              pos.x = doerpos.x + offset.x;
+              pos.z = doerpos.z + offset.z;
+            } else {
+              pos.x = doerpos.x;
+              pos.z = doerpos.z;
+            }
+          }
         }
       }
+      // Not ported (Lua 116): the creator session of an item wrapped in another session; sessions are not modelled.
       for (const v of this.itemdata) {
         const item = this.world.restoreItem(v);
         if (item !== undefined && item.isValid()) {
@@ -164,20 +208,34 @@ export class Unwrappable<
       this.itemdata = undefined;
     }
     this.inst.PushEvent('unwrapped', { doer });
-    this.onunwrappedfn?.(this.inst, pos, doer);
+    if (this.onunwrappedfn !== undefined) {
+      this.onunwrappedfn(this.inst, pos, doer);
+    }
   }
 
+  // Not ported (Lua 141-180): peeking needs bundle_container, its read-only container UI and SGwilson's bundling state,
+  // none of which is ported.
+  // /** Lua 141-180. */
+  // PeekInContainer(doer: unknown): unknown {
+  //   // Lua 142-178: open a read-only peekcontainer holding the wrapped items and go to "bundling".
+  //   // Lua 179: return false
+  // }
+
+  /** Lua 182-189. */
   OnSave(): UnwrappableSave | undefined {
     return this.itemdata !== undefined
       ? { items: this.itemdata, ...(this.origin === undefined ? {} : { origin: this.origin }) }
       : undefined;
   }
 
+  /** Lua 191-199. */
   OnLoad(data: UnwrappableSave): void {
     if (data.items.length > 0) {
       this.itemdata = data.items;
       this.origin = data.origin;
-      this.onwrappedfn?.(this.inst, this.itemdata.length, undefined);
+      if (this.onwrappedfn !== undefined) {
+        this.onwrappedfn(this.inst, this.itemdata.length, undefined);
+      }
     }
   }
 }

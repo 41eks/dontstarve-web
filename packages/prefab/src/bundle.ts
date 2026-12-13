@@ -53,6 +53,9 @@ function inventoryImage(name: string): { readonly icon: string; readonly atlas: 
   return image;
 }
 
+/** What OnUnwrapped's SpawnPrefab reaches: the ground loot and the unwrap fx. */
+export type BundleWorld = Pick<ItemPrefabWorld, 'spawnGroundItem' | 'fx'>;
+
 /** The bundle's inst fields bundle.lua sets: inst.suffix, inst.burnt and the scrapbook / scanner names. */
 export class BundleInstance extends ItemEntity {
   suffix?: string;
@@ -61,6 +64,8 @@ export class BundleInstance extends ItemEntity {
   scrapbook_specialinfo?: typeof CONFIG.scrapbookSpecialInfo;
   SCANNABLE_RECIPENAME?: typeof CONFIG.scannableRecipeName;
   UpdateInventoryImage?: UpdateInventoryImageFn;
+  /** SpawnPrefab of OnUnwrapped's loot and fx: the item world fn spawned the bundle into. */
+  world!: BundleWorld;
   declare readonly components: ItemEntity['components'] & {
     unwrappable: Unwrappable<ItemEntity, ItemEntity, UnwrapDoer>;
   };
@@ -117,41 +122,39 @@ const OnWrapped: OnWrappedFn = (inst, num, doer) => {
   // The jiggle branch is the gift's (MakeJiggle); the bundle has none.
 };
 
+/** SpawnPrefab(prefab) at pos: a ground stack of one, with its ground art. */
+function SpawnLoot(world: BundleWorld, prefab: string, pos: THREE.Vector3): ItemEntity | undefined {
+  const art = GROUND_ART_DEFINITIONS[prefab];
+  return world.spawnGroundItem!({ ...art, icon: art.icon ?? '', itemId: prefab, count: 1 }, pos);
+}
+
 /**
  * bundle.lua OnUnwrapped: a burnt bundle leaves ash; otherwise its loot (waxpaper) takes the bundle's moisture where
  * Unwrap put the items, and bundle_unwrap plays there. The doer hears it, and the bundle is removed.
  */
-function makeOnUnwrapped(world: ItemPrefabWorld): OnUnwrappedFn {
-  if (!world.spawnGroundItem) {
-    throw new Error('The bundle requires the item world ground spawner');
-  }
-  const spawn = (prefab: string, pos: THREE.Vector3) => {
-    const art = GROUND_ART_DEFINITIONS[prefab];
-    return world.spawnGroundItem!({ ...art, icon: art.icon ?? '', itemId: prefab, count: 1 }, pos);
-  };
-  return (inst, pos, doer) => {
-    if (asBundle(inst).burnt) {
-      spawn(CONFIG.burntLoot, pos);
-    } else {
-      // setupdata.lootfn is nil for the bundle: its loot table.
-      // inventoryitem:GetMoisture() is not kept, only whether the item is wet: a wet bundle passes a moisture that
-      // keeps the loot wet, as any moisture above MOISTURE_WET_THRESHOLD does.
-      const iswet = inst.GetIsWet();
-      const moisture = iswet ? 100 : 0;
-      for (const v of CONFIG.loot) {
-        const item = spawn(v, pos);
-        if (item !== undefined) {
-          // spawnGroundItem places the loot at pos (Physics:Teleport); tossloot is nil, so it is not dropped.
-          item.components.inventoryitem.InheritMoisture(moisture, iswet);
-          item.PushEvent('unwrappeditem', { bundle: inst, doer });
-        }
+const OnUnwrapped: OnUnwrappedFn = (inst, pos, doer) => {
+  const { world } = asBundle(inst);
+  if (asBundle(inst).burnt) {
+    SpawnLoot(world, CONFIG.burntLoot, pos);
+  } else {
+    // setupdata.lootfn is nil for the bundle: its loot table.
+    // Not ported (Lua 277): inventoryitem:GetMoisture() is not kept, only whether the item is wet: a wet bundle passes
+    // a moisture that keeps the loot wet, as any moisture above MOISTURE_WET_THRESHOLD does.
+    const iswet = inst.GetIsWet();
+    const moisture = iswet ? 100 : 0;
+    for (const v of CONFIG.loot) {
+      const item = SpawnLoot(world, v, pos);
+      if (item !== undefined) {
+        // spawnGroundItem places the loot at pos (Physics:Teleport); tossloot is nil, so it is not dropped.
+        item.components.inventoryitem.InheritMoisture(moisture, iswet);
+        item.PushEvent('unwrappeditem', { bundle: inst, doer });
       }
-      world.fx?.spawn(CONFIG.unwrapFx, pos);
     }
-    doerSound(doer)?.PlaySound(skinWrapSound(inst) ?? CONFIG.wrapSound);
-    inst.remove();
-  };
-}
+    world.fx?.spawn(CONFIG.unwrapFx, pos);
+  }
+  doerSound(doer)?.PlaySound(skinWrapSound(inst) ?? CONFIG.wrapSound);
+  inst.remove();
+};
 
 /** bundle.lua onburnt: the bundle burns open at once, without a delay. */
 const onburnt: OnBurnt = inst => {
@@ -197,7 +200,11 @@ function unwrapWorld(world: ItemPrefabWorld): UnwrappableWorld<ItemEntity> {
  * comes from the ground art, the burnable and haunt from the definition's onSpawned.
  */
 function bundleFn(world: ItemPrefabWorld): ReturnType<LuaBundle> {
+  if (!world.spawnGroundItem) {
+    throw new Error('The bundle requires the item world ground spawner');
+  }
   const inst = asBundle(world.newItem(BUNDLE_ID));
+  inst.world = world;
   inst.sprite.resetPresentation({ name: CONFIG.clips[CONFIG.idle].name, held: !CONFIG.loop, billboard: true });
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
   for (const tag of CONFIG.tags) {
@@ -216,7 +223,7 @@ function bundleFn(world: ItemPrefabWorld): ReturnType<LuaBundle> {
     unwrapWorld(world),
   );
   unwrappable.SetOnWrappedFn(OnWrapped);
-  unwrappable.SetOnUnwrappedFn(makeOnUnwrapped(world));
+  unwrappable.SetOnUnwrappedFn(OnUnwrapped);
   unwrappable.SetPeekContainer(CONFIG.peekContainer);
   inst.UpdateInventoryImage = UpdateInventoryImage;
   // prefabskin.lua bundle_init_fn / bundle_clear_fn: a skin change names the image again.
