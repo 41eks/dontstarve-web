@@ -2,8 +2,8 @@
  * Notes for the lengths a scaffolded Lua statement writes in DST units. The project's positions, physics and
  * EntityQuery radii are world units (`WORLD_SCALE` per DST unit), so the port converts each such value with
  * `dstUnitsToWorld` from `@dontstarve-web/animation/units`. The scan reads the statement's AST only: a TUNING constant
- * named as a distance or speed, an argument in a known length position, a speed field assignment, or a squared
- * distance compared against a value.
+ * named as a distance or speed, an argument in a known length position, a speed field assignment, a number written
+ * to a field or local named as a length, or a squared distance compared against a value.
  */
 
 export const UNIT_IMPORT = "import { dstUnitsToWorld } from '@dontstarve-web/animation/units';";
@@ -50,6 +50,27 @@ const LENGTH_ARGUMENTS = new Map([
 
 /** Fields holding a speed in DST units per second. */
 const SPEED_FIELDS = new Set(['walkspeed', 'runspeed']);
+
+/** Fields and locals named as a length (`attackrange`, `hitdist`, `MAX_RADIUS`), and as a squared one (`attackrangesq`). */
+const LENGTH_NAME = /(?:range|radius|dist|distance|(?:^|_)rad)$/i;
+const SQUARED_LENGTH_NAME = /(?:range|radius|dist|distance|(?:^|_)rad)_?sq$/i;
+
+/** A number literal, negated or not, other than zero. */
+function isLengthLiteral(node) {
+  const value = node.type === 'UnaryExpression' && node.operator === '-' ? node.argument : node;
+  return value.type === 'NumericLiteral' && value.value !== 0;
+}
+
+/** The name a field or local is written or read by. */
+function variableName(node) {
+  if (node.type === 'Identifier') {
+    return node.name;
+  }
+  if (node.type === 'MemberExpression') {
+    return node.identifier.name;
+  }
+  return undefined;
+}
 
 /** Calls returning a squared distance. */
 const SQUARED_DISTANCE = new Set(['GetDistanceSqToInst', 'GetDistanceSqToPoint', 'distsq', 'DistSq', 'VecUtil_DistSq']);
@@ -143,20 +164,35 @@ export function unitHints(source, node) {
           );
         }
       }
-    } else if (child.type === 'AssignmentStatement') {
+    } else if (child.type === 'AssignmentStatement' || child.type === 'LocalStatement') {
       child.variables.forEach((variable, index) => {
         const init = child.init[index];
-        if (variable.type === 'MemberExpression' && SPEED_FIELDS.has(variable.identifier.name) && init) {
-          const value = text(source, init);
-          note(
-            value,
-            `${variable.identifier.name} ${value} is in DST units per second; write dstUnitsToWorld(${value}).`,
-          );
+        const name = variableName(variable);
+        if (!init || name === undefined) {
+          return;
+        }
+        const value = text(source, init);
+        if (variable.type === 'MemberExpression' && SPEED_FIELDS.has(name)) {
+          note(value, `${name} ${value} is in DST units per second; write dstUnitsToWorld(${value}).`);
+        } else if (isLengthLiteral(init) && SQUARED_LENGTH_NAME.test(name)) {
+          note(`sq ${value}`, `${name} ${value} is a squared length in DST units; write dstUnitsToWorld(d) ** 2.`);
+        } else if (isLengthLiteral(init) && LENGTH_NAME.test(name)) {
+          note(value, `${name} ${value} is a length in DST units; write dstUnitsToWorld(${value}).`);
         }
       });
     } else if (child.type === 'BinaryExpression' && COMPARISONS.has(child.operator)) {
       const squared = side => side.type === 'CallExpression' && SQUARED_DISTANCE.has(calleeName(side.base));
-      const other = squared(child.left) ? child.right : squared(child.right) ? child.left : undefined;
+      // A variable named as a squared length only marks a number it is compared with.
+      const squaredName = side => SQUARED_LENGTH_NAME.test(variableName(side) ?? '');
+      const other = squared(child.left)
+        ? child.right
+        : squared(child.right)
+          ? child.left
+          : squaredName(child.left) && isLengthLiteral(child.right)
+            ? child.right
+            : squaredName(child.right) && isLengthLiteral(child.left)
+              ? child.left
+              : undefined;
       if (other && !isUnitless(other)) {
         const value = text(source, other);
         note(

@@ -57,6 +57,7 @@ Lua lengths and speeds are DST units, while the project works in world units (`W
 - `TUNING` constants named as a distance, range, radius or speed;
 - arguments in known length positions (`FindEntities`, `IsNear`, `FindWalkableOffset`, `RunAway`, `Wander`, `Follow`, `Leash`, `SetDist`, `SetRange`, the `Make*Physics` radius and others); a function passed there, such as the `max_dist` of `Wander`, returns the length;
 - `walkspeed` / `runspeed` assignments;
+- a number written to a field or local named as a length (`attackrange`, `hitdist`, `MAX_RADIUS`; combat.lua `self.attackrange = 3`), or as a squared one (`attackrangesq`), and a number compared with such a squared name (`attackrangesq > 4`);
 - a value compared with a squared distance (`GetDistanceSqToInst`, `distsq`), written as `dstUnitsToWorld(d) ** 2`.
 
 It does not follow values through locals, so a length computed elsewhere still has to be found by reading the Lua. The notes apply to the function, SG, brain, behaviour and component scaffolds alike.

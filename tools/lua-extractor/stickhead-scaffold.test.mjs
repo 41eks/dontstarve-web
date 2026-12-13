@@ -127,6 +127,13 @@ test('notes each DST length a hole writes, so the port converts it with dstUnits
     '        inst.brain = Wander(inst, nil, GetDist)',
     '    end',
     '    inst.components.health:SetMaxHealth(TUNING.GEKKO_HEALTH)',
+    '    inst.components.combat.attackrange = 3',
+    '    local attackrangesq = inst.components.combat:CalcAttackRangeSq()',
+    '    if attackrangesq > 4 then',
+    '        inst.hitrangesq = 9',
+    '    end',
+    '    inst.attackrange = nil',
+    '    inst.lastrange = range',
     'end',
   ].join('\n');
   const output = emitStickHeadScaffold(source, 'prefabs/gekko.lua', 'setup');
@@ -149,6 +156,20 @@ test('notes each DST length a hole writes, so the port converts it with dstUnits
     output,
     /\/\/ Units: GetDist \(Wander argument 3\) returns a length in DST units; return dstUnitsToWorld\(\.\.\.\) from it\./,
   );
-  // A zero, a non-length TUNING constant and plain coordinates need no note.
-  assert.doesNotMatch(output, /\/\/ Units: .*(?:SetDist argument 2|GEKKO_HEALTH|GetWorldPosition)/);
+  // combat.lua's `self.attackrange = 3` and `attackrangesq > 4`: a number written to or compared with a length name.
+  assert.match(output, /\/\/ Units: attackrange 3 is a length in DST units; write dstUnitsToWorld\(3\)\./);
+  assert.match(
+    output,
+    /\/\/ Units: 4 is compared with a squared distance; write it from DST lengths as dstUnitsToWorld\(d\) \*\* 2\./,
+  );
+  assert.match(
+    output,
+    /\/\/ Units: hitrangesq 9 is a squared length in DST units; write dstUnitsToWorld\(d\) \*\* 2\./,
+  );
+  // A zero, a non-length TUNING constant, plain coordinates, nil, a value computed elsewhere and a copied length need
+  // no note.
+  assert.doesNotMatch(
+    output,
+    /\/\/ Units: .*(?:SetDist argument 2|GEKKO_HEALTH|GetWorldPosition|attackrange nil|CalcAttackRangeSq|lastrange)/,
+  );
 });
