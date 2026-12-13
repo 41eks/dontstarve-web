@@ -423,6 +423,8 @@ def main():
     add('wateringcan', 'wateringcan', 'wateringcan', 'idle', 'wateringcan')
     add('oar', 'oar', 'oar', 'idle', 'oar')
     assets.add('anim/swap_oar.zip')
+    # wormlight.lua item_commonfn("worm_light_lesser", "worm_light_lesser", lesseritemfn): the edible glowing worm light.
+    add('wormlight_lesser', 'worm_light_lesser', 'worm_light_lesser', 'idle', 'wormlight')
     assets.update(['anim/swap_wateringcan.zip', 'anim/player_actions_farming.zip'])
     assets.add('levels/textures/Ground_noise_dirt.tex')
     for item in ['axe', 'goldenaxe', 'pickaxe', 'goldenpickaxe', 'shovel', 'goldenshovel']:

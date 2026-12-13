@@ -6139,6 +6139,26 @@
         "scale": 0.68
       }
     },
+    "wormlight_lesser": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/wormlight.lua",
+      "name": "小发光浆果",
+      "icon": "wormlight_lesser.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "worm_light_lesser.zip",
+      "buildArchives": [
+        "worm_light_lesser.zip"
+      ],
+      "bank": "worm_light_lesser",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.1,
+        "scale": 0.9
+      }
+    },
     "axe": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/axe.lua",
       "name": "斧头",

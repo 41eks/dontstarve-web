@@ -205,7 +205,7 @@ local component_methods = {
     boatphysics = { "SetHalting" },
     boatdrifter = {},
     walkingplank = {},
-    edible = {}, oar = {},
+    edible = { "SetOnEatenFn" }, oar = {}, vasedecoration = {},
 }
 -- With scenario.taskHandles, DoTaskInTime and DoPeriodicTask return a handle whose Cancel is recorded. The other
 -- profiles' recordings keep the nil they were written with.
@@ -691,7 +691,7 @@ local function create_entity()
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
-            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "UsePointFiltering", "SetInheritsSortKey", "SetClientsideBuildOverride", "SetSymbolMultColour",
+            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "UsePointFiltering", "SetInheritsSortKey", "SetClientsideBuildOverride", "SetSymbolMultColour", "SetBloomEffectHandle", "ClearBloomEffectHandle",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
         PhysicsWaker = { "SetTimeBetweenWakeTests" },

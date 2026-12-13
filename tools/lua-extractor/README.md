@@ -1529,3 +1529,28 @@ looping `berry_idle` clip, the 27-clip bank table, two facings, the `plant` tag,
 (1920), the `wormlight_lesser` product and pick sound, the medium burnable (FX level 3, 20 s), the `small`
 propagator and the haunt cooldown. Every prefab function runs in the recordings, so `--unexecuted` is empty.
 `clipsNotInBank` is `{}` and `dynamicClips` is `[]`.
+
+## Wormlight lesser
+
+```sh
+python3 packages/prefab/scripts/import-ground-items.py
+pnpm extract:lua --prefab wormlight_lesser
+pnpm extract:lua --prefab wormlight_lesser --unexecuted
+pnpm extract:lua --prefab wormlight_lesser --scaffold lesseritemfn
+pnpm extract:lua --prefab wormlight_lesser --check
+```
+
+`prefabs/wormlight.lua` registers eight prefabs: the wormlight items, the spell lights and their fx lights.
+`wormlight_lesser` is the edible lesser wormlight, built by `item_commonfn("worm_light_lesser", "worm_light_lesser",
+lesseritemfn)`. The client records the glow (bloom handle, light), the inventory physics and floater and the tags; the
+MasterSim adds the edible, perishable, fuel and stackable configuration, and a floating scenario runs the real floater.
+`worm_light_lesser.zip` holds the bank and build; `import-ground-items.py` mirrors it with the item's ground art. The
+schema supplies the archive, bank and build, the one-clip (`idle`, 4 frames) table, tags, the bloom handle, the light,
+the floater (size, offset, scale and the front/back water effects), the inventory physics, the edible values
+(`VEGGIE`, +3 health, +12.5 hunger, -10 sanity), the perish time (4800 s, replacing with `spoiled_food`), the
+`WORMLIGHT` fuel value (45) and the stack size (10).
+
+The unexecuted functions are the spell-light system (`create_light`, `light_commonfn`, `light_ontarget`,
+`OnOwnerChange`, the fx light updaters and their helpers) and the sibling prefabs' constructors (`itemfn`): the
+on-eaten callback spawns `wormlight_light_lesser`, whose `spell` component is not ported. Anything they share with the
+item constructor is recorded.
