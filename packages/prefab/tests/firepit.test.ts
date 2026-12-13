@@ -205,8 +205,9 @@ it("flickers through the world's component updates, and a removed pit stops its 
     expect(pit.position).toBe(model.position);
 
     pit.remove();
-    // EntityScript:Remove tears the components down and leaves them on inst.components.
-    expect(pit.components.burnable?.IsBurning()).toBe(false);
+    // EntityScript:Remove tears the components down and leaves them on inst.components. burnable.lua
+    // OnRemoveEntity kills the fx without extinguishing, so the removed burnable still reads as burning.
+    expect(pit.components.burnable?.phase.value).toBe('removed');
     expect(stop).toHaveBeenCalled();
     const left = fueled.currentfuel;
     scheduler.advance(30);

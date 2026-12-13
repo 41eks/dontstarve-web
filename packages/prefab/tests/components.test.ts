@@ -44,7 +44,7 @@ it('detaches before teardown, permits reattachment and tears down exactly once o
   inst.ListenForEvent('onextinguish', extinguishEvents);
   burnable.SetOnExtinguishFn(extinguished);
   burnable.Ignite();
-  const dispose = vi.spyOn(burnable, 'dispose');
+  const dispose = vi.spyOn(burnable, 'OnRemoveFromEntity');
   removeComponent(inst, 'burnable');
   removeComponent(inst, 'burnable');
   expect(extinguished).toHaveBeenCalledOnce();
@@ -52,7 +52,7 @@ it('detaches before teardown, permits reattachment and tears down exactly once o
   expect(dispose).toHaveBeenCalledOnce();
 
   const replacement = addComponent(inst, 'burnable', Burnable, scheduler);
-  const removed = vi.spyOn(replacement, 'dispose'),
+  const removed = vi.spyOn(replacement, 'OnRemoveEntity'),
     burnt = vi.fn();
   expect(replacement).not.toBe(burnable);
   replacement.SetBurnTime(1);
