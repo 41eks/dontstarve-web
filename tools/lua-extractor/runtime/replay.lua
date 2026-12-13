@@ -1,4 +1,4 @@
-local run_fixture_step, configure_graph_random local traced_callbacks = setmetatable({}, { __mode = "k" }) local function location(info, line) -- traced_callbacks: graph callbacks and node visits, which have their own operations.
+local run_fixture_step, configure_graph_random, configure_banked_animation local traced_callbacks = setmetatable({}, { __mode = "k" }) local function location(info, line) -- traced_callbacks: graph callbacks and node visits, which have their own operations.
     return { file = assert(info.source:match("^@(.+)$")), line = line or info.linedefined }
 end
 
@@ -251,7 +251,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
             end,
         })
     end
-    local targets_by_id, container_step = {} if replay.world then make_target, hold_target, remove_target, move_target, container_step = replay_world(env, recorder, inst, replay, read_action, emit, motion, operations) local raw_make_target = make_target make_target = function(config, target) targets_by_id[config.id] = target return raw_make_target(config, target) end end
+    if replay.animationBanks then configure_banked_animation(inst, recorder, replay.animationBanks, function(clip) current_clip = clip animation_done = false end) end; local targets_by_id, container_step = {} if replay.world then make_target, hold_target, remove_target, move_target, container_step = replay_world(env, recorder, inst, replay, read_action, emit, motion, operations) local raw_make_target = make_target make_target = function(config, target) targets_by_id[config.id] = target return raw_make_target(config, target) end end
     env.TheSim.FindEntities = world_query(env, replay.entities, emit, make_target)
     local coverage, sources = {}, {} for _, path in ipairs(replay.sources or {}) do sources[path] = true end -- replay.sources: other files whose functions the graph calls directly, such as ocean_util.lua's LandFlyingCreature.
     local function hook(event, line)
@@ -297,7 +297,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
         elseif step.drop then
             recorder.runItemCallback(inst, "SetOnDroppedFn")
             inst:PushEvent("ondropped")
-        elseif step.goToState then inst.sg:GoToState(step.goToState, step.data) elseif step.target ~= nil then inst.components.combat:SetTarget(step.target and assert(targets_by_id[step.target], "Unknown replay target " .. step.target) or nil) elseif run_fixture_step(step, inst, env, recorder) or (container_step and container_step(step)) then elseif step.removeTarget then assert(remove_target, "Removing replay targets requires the world adapter")(step.removeTarget) elseif step.moveTarget then assert(move_target, "Moving replay targets requires the world adapter")(table.unpack(step.moveTarget)) elseif step.random then replay.random = step.random elseif step.run then recorder.runComponentCallback(inst, table.unpack(step.run)) else -- goToState: a state an outside caller enters, such as grass.lua morphing into emerge; target: the combat target by replay entity id (false clears it); removeTarget: a target leaves the world; moveTarget: a target stands at a new point; random: the value math.random() returns from here on; run: a component setter's callback with named arguments, as periodicspawner.lua TrySpawn calls onspawn.
+        elseif step.goToState then inst.sg:GoToState(step.goToState, step.data) elseif step.target ~= nil then inst.components.combat:SetTarget(step.target and assert(targets_by_id[step.target], "Unknown replay target " .. step.target) or nil) elseif run_fixture_step(step, inst, env, recorder, targets_by_id) or (container_step and container_step(step)) then elseif step.removeTarget then assert(remove_target, "Removing replay targets requires the world adapter")(step.removeTarget) elseif step.moveTarget then assert(move_target, "Moving replay targets requires the world adapter")(table.unpack(step.moveTarget)) elseif step.random then replay.random = step.random elseif step.run then recorder.runComponentCallback(inst, table.unpack(step.run)) else -- goToState: a state an outside caller enters, such as grass.lua morphing into emerge; target: the combat target by replay entity id (false clears it); removeTarget: a target leaves the world; moveTarget: a target stands at a new point; random: the value math.random() returns from here on; run: a component setter's callback with named arguments, as periodicspawner.lua TrySpawn calls onspawn.
             error("Unknown replay step")
         end
     end
@@ -326,7 +326,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
     return { secondsPerTick = env.FRAMES, endTick = tick, coverage = files, operations = ordered }
 end
 
-run_fixture_step = function(step, inst, env, recorder)
+run_fixture_step = function(step, inst, env, recorder, targets)
     if step.locomotor then local locomotor = inst.components.locomotor locomotor[step.locomotor[1]](locomotor, table.unpack(step.locomotor, 2)) return true elseif step.callback then -- locomotor: [method, ...args] on the replay entity's locomotor, as the player controller drives it (RunInDirection).
         local component, callback = assert(step.callback:match("^([%w_]+)%.([%w_]+)$"))
         inst.components[component][callback](inst)
@@ -335,6 +335,18 @@ run_fixture_step = function(step, inst, env, recorder)
         local name, value = table.unpack(step.worldState)
         env.TheWorld.state[name] = value
         recorder.runWorldWatcher(inst, name, value)
+        return true
+    elseif step.bufferedAction then
+        local input = step.bufferedAction
+        local target = assert(targets[input.target], "Unknown replay target " .. input.target)
+        local action = assert(env.ACTIONS[input.name], "Unknown replay action " .. input.name)
+        assert(type(action.fn) == "function", "Add " .. input.name .. " to replay.actions")
+        action.id = input.name -- actions.lua assigns this when it registers the action table.
+        inst.components.locomotor:PushAction(env.BufferedAction(inst, target, action))
+        return true
+    elseif step.ejectOccupier then
+        local target = assert(targets[step.ejectOccupier], "Unknown replay target " .. step.ejectOccupier)
+        target.components.sittable:EjectOccupier()
         return true
     end
 end
@@ -350,6 +362,36 @@ configure_graph_random = function(env, replay)
             return seeded_random(...)
         end
     end
+end
+
+-- SetBankAndPlayAnimation replaces the current clip just as PlayAnimation does. Its frames come from the active bank.
+configure_banked_animation = function(inst, recorder, banks, on_play)
+    local anim = inst.AnimState
+    local set_bank, play_in_bank, play, original_frames =
+        anim.SetBank, anim.SetBankAndPlayAnimation, anim.PlayAnimation, anim.GetCurrentAnimationNumFrames
+    local bank, clip
+    recorder.extend(anim, nil, {
+        SetBank = function(self, name)
+            bank = name
+            return set_bank(self, name)
+        end,
+        SetBankAndPlayAnimation = function(self, name, next_clip, ...)
+            bank, clip = name, next_clip
+            on_play(clip)
+            return play_in_bank(self, name, clip, ...)
+        end,
+        PlayAnimation = function(self, next_clip, ...)
+            clip = next_clip
+            return play(self, clip, ...)
+        end,
+        GetCurrentAnimationNumFrames = function(self)
+            local frames = banks[bank]
+            if frames then
+                return assert(frames[clip], "No mirrored frames for " .. bank .. "/" .. tostring(clip))
+            end
+            return original_frames(self)
+        end,
+    })
 end
 
 return replay_graph
