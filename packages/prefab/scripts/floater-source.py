@@ -316,6 +316,9 @@ def floater(scripts, item, source, read):
         sizes = lua_value('{' + table_entry(text, 'FLOATER_SIZES') + '}')
         octave = sizes['octave' + item.rsplit('octave', 1)[1]]
         return settings([octave['size'], 0.0, octave['scale']])
+    if source == 'bundle' and item.endswith('wrap'):
+        # MakeWrap(name, ...) fn has no MakeInventoryFloatable.
+        return None
     if source == 'bundle':
         # MakeBundle(name, ..., setupdata): the setupdata's common_postinit floats it, when it does.
         setup = split_args(re.search(r'MakeBundle\("' + re.escape(item) + r'",([^\n]*)\)', text)[1])[-1]

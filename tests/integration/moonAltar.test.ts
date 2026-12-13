@@ -81,6 +81,7 @@ async function setup() {
   const doer: PlayerActionDoer = {
     position,
     getPosition: () => position,
+    rotation: 0,
     hasTag: tag => tag === 'player',
     addTag: () => {},
     removeTag: () => {},

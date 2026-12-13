@@ -79,7 +79,10 @@ def read_static_items(add, items, read):
     art('trap', 'trap', 'trap', 'idle', 'trap', tags=['trap'])
     # The source's INV_IMAGE is misspelled kullkelp_root; this world-only replacement has no usable icon.
     art('bullkelp_beachedroot', 'bullkelp', 'bullkelp', 'dropped_beached', 'bullkelp_beached', icon=False)
-    art('bundle', 'bundle', 'bundle', 'idle_small', 'bundle', icon='bundle_small', tags=['bundle', 'unwrappable', 'canpeek'])
+    # bundle.lua MakeBundle("bundle", 3, ...) fn: PlayAnimation("idle_large") and ChangeImageName("bundle_large"); OnWrapped
+    # picks the size art. MakeWrap("bundle", ...) makes bundlewrap from the same bank and build.
+    art('bundle', 'bundle', 'bundle', 'idle_large', 'bundle', icon='bundle_large', tags=['bundle', 'unwrappable', 'canpeek'])
+    art('bundlewrap', 'bundle', 'bundle', 'idle', 'bundle', archive='bundle.zip')
     art('hermit_bundle', 'hermit_bundle', 'hermit_bundle', 'idle_onesize', 'bundle', tags=['bundle', 'unwrappable'])
     art('playbill_the_doll', 'playbill', 'playbill', 'idle', 'playbill', icon='playbill', tags=['playbill', 'furnituredecor'])
     # Card icons are replica OverrideImage assets, outside inventoryimages*.xml; no inventory UI is ported here.
@@ -158,7 +161,6 @@ def read_static_variants():
                 for item in ['rocks', 'ice', 'moonglass']}
     variants['blueprint'] = {'rare': {'animationArchive': 'blueprint_rare.zip',
                                      'buildArchives': ['blueprint_rare.zip'], 'bank': 'blueprint_rare'}}
-    variants['bundle'] = {size: {'animation': 'idle_' + size} for size in ['small', 'medium', 'large']}
     for octave in [3, 4, 5]:
         variants[f'singingshell_octave{octave}'] = {
             str(n): {'symbolOverrides': {'shell_placeholder': {'archive': 'singingshell.zip', 'symbol': f'octave{octave}_{n}'}}}

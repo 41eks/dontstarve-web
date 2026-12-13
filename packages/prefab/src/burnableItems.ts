@@ -17,6 +17,8 @@ import type { ItemPrefabWorld } from './groundPrefab';
 import { GROUND_ART_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import { WALLS_CONFIG } from './generated/walls.schema';
 import { BEDROLL_STRAW_CONFIG } from './generated/bedroll_straw.schema';
+import { BUNDLE_CONFIG } from './generated/bundle.schema';
+import { BUNDLEWRAP_CONFIG } from './generated/bundlewrap.schema';
 import catalog from './groundItems.json' with { type: 'json' };
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { TILE_SIZE } from './tile';
@@ -38,6 +40,8 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
       igniteSound?: SoundEventPath;
       loopSound?: SoundEventPath;
       explosive?: true;
+      /** propagator.flashpoint = low + math.random() * span, set after MakeSmallPropagator. */
+      flashpoint?: { readonly low: number; readonly span: number };
     }
   >
 > = {
@@ -82,6 +86,19 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
     tags: [],
     fxLevel: BEDROLL_STRAW_CONFIG.burnable.fxLevel,
   },
+  // bundle.lua MakeBundle / MakeWrap: MakeSmallBurnable(SMALL_BURNTIME), MakeSmallPropagator, flashpoint 10 + random * 5.
+  bundle: {
+    burnTime: BUNDLE_CONFIG.burnable.burnTime,
+    tags: [],
+    fxLevel: BUNDLE_CONFIG.burnable.fxLevel,
+    flashpoint: BUNDLE_CONFIG.propagator.flashpoint,
+  },
+  bundlewrap: {
+    burnTime: BUNDLEWRAP_CONFIG.burnable.burnTime,
+    tags: [],
+    fxLevel: BUNDLEWRAP_CONFIG.burnable.fxLevel,
+    flashpoint: BUNDLEWRAP_CONFIG.propagator.flashpoint,
+  },
   // boat.lua common_item_fn_pst: MakeLargeBurnable (FX level 4, 30 seconds) and MakeLargePropagator.
   boat_item: { burnTime: 30, tags: [], fxLevel: 4, propagatorSize: 'large' },
 };
@@ -107,6 +124,7 @@ export class BurnableItemController {
       burnTimeVariance = 0,
       propagatorSize = 'small',
       explosive,
+      flashpoint,
     } = BURNABLE_ITEM_DEFINITIONS[entity.prefab];
     for (const tag of tags) {
       entity.addTag(tag);
@@ -124,6 +142,8 @@ export class BurnableItemController {
       radius => entity.TheSim.FindEntities(entity.position, radius, undefined, PROPAGATOR_CANT_TAGS),
       TILE_SIZE / 4,
       scheduler,
+      undefined,
+      flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
     );
     this.burnable.SetOnIgniteFn(() => {
       entity.persists = false;

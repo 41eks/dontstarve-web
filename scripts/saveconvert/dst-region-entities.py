@@ -179,6 +179,38 @@ def rabbithouse_spawner(value, context):
 
 
 # inventory.lua EQUIPSLOTS names -> the project equip kind an item declares.
+# containers.lua bundle_container: four slots; itemtestfn refuses irreplaceable, _container, bundle and nobundling items.
+BUNDLE_CONTAINER_SLOTS = 4
+
+
+@needs_items
+def bundle_unwrappable(value, context):
+    """unwrappable.lua OnSave: each wrapped item's GetSaveRecord (its x / z are not read back: Unwrap drops every item at
+    the bundle) and the session that wrapped them. OnLoad ignores an empty list. An item the project has no rule for is
+    reported with the container items and left off."""
+    state = table(value, context, 'unwrappable', ('items', 'origin'), ('items',))
+    records = state['items']
+    if isinstance(records, dict) and set(records) == {str(i) for i in range(1, len(records) + 1)}:
+        records = [records[str(i)] for i in range(1, len(records) + 1)]
+    if not isinstance(records, list) or len(records) > BUNDLE_CONTAINER_SLOTS:
+        context.fail('unwrappable.items', records)
+    if 'origin' in state and not isinstance(state['origin'], str):
+        context.fail('unwrappable.origin', state['origin'])
+    items = []
+    for i, record in enumerate(records):
+        if not isinstance(record, dict) or set(record) - {'prefab', 'data', 'skinname', 'skin_id', 'x', 'z'}:
+            context.fail(f'unwrappable.items.{i + 1}', record)
+        item = context.item(record, f'unwrappable_{i}')
+        if item is None:
+            continue
+        # A bundle never wraps another; a container item cannot be in the save either (its _container tag).
+        if item['prefab'] == 'bundle':
+            context.fail(f'unwrappable.items.{i + 1}', item['prefab'])
+        items.append(item)
+    if items:
+        context.write('unwrappable', {'items': items, **({'origin': state['origin']} if 'origin' in state else {})})
+
+
 MANNEQUIN_EQUIP_SLOTS = {'hands': 'hand', 'head': 'head', 'body': 'body'}
 
 
@@ -718,6 +750,13 @@ ENTITIES = {
     # moisture. Burnable and sleepingbag save nothing for a roll at rest; any other key fails.
     'bedroll_straw': entity({'stackable': stackable(10), 'inventoryitemmoisture': inventory_item_moisture('source')},
                             height='raised'),
+    # bundle.lua MakeBundle("bundle", ...) has no prefab OnSave (variations is nil): unwrappable's wrapped items and the
+    # inventory item's moisture. Burnable saves nothing for a bundle at rest; any other key fails.
+    'bundle': entity({'unwrappable': bundle_unwrappable, 'inventoryitemmoisture': inventory_item_moisture('source')},
+                     skins=set(GROUND_ART['staticItems']['bundle']['skinArchives']), height='raised'),
+    # bundle.lua MakeWrap("bundle", ...): stackable (STACK_SIZE_MEDITEM 20) and moisture; bundlemaker saves nothing.
+    'bundlewrap': entity({'stackable': stackable(20), 'inventoryitemmoisture': inventory_item_moisture('source')},
+                         skins=set(GROUND_ART['staticItems']['bundlewrap']['skinArchives']), height='raised'),
     'oar': entity({'inventoryitemmoisture': inventory_item_moisture('source'), 'finiteuses': oar_finite_uses},
                   skins=set(DEFINITIONS['equipment']['oar']['skinArchives'])),
     # nightmarerock.lua has no OnSave; the refresh task derives activation from nearby players.
