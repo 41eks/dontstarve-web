@@ -328,6 +328,8 @@ function MakeWallType(
     }
     if ('burnable' in data) {
       makeBurnable(inst, data.burnable, world);
+    } else {
+      health.fire_damage_scale = 0;
     }
     const workable = addComponent(inst, 'workable', Workable);
     workable.SetWorkAction(data.workable.action);

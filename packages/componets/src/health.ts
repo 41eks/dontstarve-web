@@ -49,7 +49,27 @@ export interface HealthInst {
   PushEvent?(name: string, data: unknown): void;
   readonly sg?: { hasStateTag(tag: string): boolean };
   readonly is_teleporting?: boolean;
+  /** GetTime(), for DoFireDamage's timing. */
+  GetTime?(): number;
+  /** The entity's task, cancelled with it: what stands in for StartUpdatingComponent while taking fire damage. */
+  DoTaskInTime?(time: number, fn: () => void): { Cancel(): void };
+  readonly prefab?: string;
 }
+
+/** What DoFireDamage names as the cause: the doer's nameoverride or prefab. */
+export interface FireDamageDoer extends HealthAfflicter {
+  readonly nameoverride?: string;
+  readonly prefab?: string;
+}
+
+/** health.lua FIRE_TIMEOUT: fire damage stops counting this long after the last DoFireDamage. */
+const FIRE_TIMEOUT = 0.5;
+/** tuning.lua PLANTMOB_FIRE_DAMAGE_SCALE: plant creatures burn faster. */
+export const PLANTMOB_FIRE_DAMAGE_SCALE = 1.25;
+/** tuning.lua MAX_FIRE_DAMAGE_PER_SECOND. */
+export const MAX_FIRE_DAMAGE_PER_SECOND = 120;
+/** One simulation frame: OnUpdate sees the timeout passed on the first frame after it. */
+const FRAMES = 1 / 30;
 
 export interface HealthAfflicter {
   hasTag(tag: string): boolean;
@@ -77,11 +97,24 @@ export class Health {
   /** Healing action capability; Lua still allows repair and other direct DoDelta calls when false. */
   canheal = true;
   nofadeout = false;
-  /**
-   * health.lua externalfiredamagemultipliers, a factor of GetFireDamageScale. DoFireDamage and GetFireDamageScale are not
-   * ported, so nothing reads it yet; the fumarole salve buff sets its 0.
-   */
+  // Not ported (Lua 28-34): the replica's SetIsTakingFireDamage / SetIsTakingFireDamageLow; there is no client replica.
+  // local function ontakingfiredamage(self, takingfiredamage) ... end
+  // local function ontakingfiredamagelow(self, takingfiredamagelow) ... end
+  takingfiredamage = false;
+  takingfiredamagetime = 0;
+  takingfiredamagelow?: boolean;
+  takingfiredamagestarttime?: number;
+  lastfiredamagetime?: number;
+  fire_damage_scale = 1;
+  /** health.lua externalfiredamagemultipliers: a factor of GetFireDamageScale (the fumarole salve buff sets 0). */
   readonly externalfiredamagemultipliers = new SourceModifierList();
+  fire_timestart = 1;
+  firedamageinlastsecond = 0;
+  firedamagecaptimer = 0;
+  /** propagator.lua reads it: nil counts as vulnerable. */
+  vulnerabletoheatdamage?: boolean;
+  /** The pending OnUpdate check while takingfiredamage. */
+  private fireUpdateTask?: { Cancel(): void };
   ondelta?: LuaFn<
     [
       inst: HealthInst,
@@ -198,6 +231,115 @@ export class Health {
   }
 
   /** Positive amounts heal; negative amounts damage after absorption. Returns the applied delta, as in Lua. */
+  GetFireDamageScale(): number {
+    // Not ported (Lua 191): the burnable's GetControlledBurn().damage factor; controlled burns are not ported.
+    // ... * (self.inst.components.burnable and self.inst.components.burnable:GetControlledBurn() and self.inst.components.burnable:GetControlledBurn().damage or 1)
+    return this.fire_damage_scale * this.externalfiredamagemultipliers.Get();
+  }
+
+  DoFireDamage(amount: number, doer?: FireDamageDoer, instant?: boolean): void {
+    //V2C: "not instant" generally means that we are burning or being set on fire at the same time
+    const mult = this.GetFireDamageScale();
+    if (!this.IsInvincible() && (!instant || mult > 0)) {
+      const time = this.GetTime();
+      if (!this.takingfiredamage) {
+        this.takingfiredamage = true;
+        this.takingfiredamagestarttime = time;
+        if ((this.fire_timestart > 1 && !instant) || mult <= 0) {
+          this.takingfiredamagelow = true;
+        }
+        this.StartUpdatingComponent();
+        this.inst.PushEvent?.('startfiredamage', { low: this.takingfiredamagelow });
+        // Not ported (Lua 207): ProfileStatsAdd("onfire"), a profiling counter.
+      }
+
+      this.lastfiredamagetime = time;
+
+      if ((instant || time - this.takingfiredamagestarttime! > this.fire_timestart) && amount > 0) {
+        if (mult > 0) {
+          if (this.takingfiredamagelow) {
+            this.takingfiredamagelow = undefined;
+            this.inst.PushEvent?.('changefiredamage', { low: false });
+          }
+
+          //We're going to take damage at this point, so make sure it's not over the cap/second
+          if (this.firedamagecaptimer <= time) {
+            this.firedamageinlastsecond = 0;
+            this.firedamagecaptimer = time + 1;
+          }
+
+          if (this.firedamageinlastsecond + amount > MAX_FIRE_DAMAGE_PER_SECOND) {
+            amount = MAX_FIRE_DAMAGE_PER_SECOND - this.firedamageinlastsecond;
+          }
+
+          this.DoDelta(
+            -amount * mult,
+            false,
+            doer !== undefined ? (doer.nameoverride ?? doer.prefab) : 'fire',
+            undefined,
+            doer,
+          );
+          this.inst.PushEvent?.('firedamage', undefined);
+
+          this.firedamageinlastsecond = this.firedamageinlastsecond + amount;
+        } else if (!this.takingfiredamagelow) {
+          this.takingfiredamagelow = true;
+          this.inst.PushEvent?.('changefiredamage', { low: true });
+        }
+      }
+    }
+  }
+
+  OnUpdate(_dt?: number): void {
+    const time = this.GetTime();
+
+    if (time - this.lastfiredamagetime! > FIRE_TIMEOUT) {
+      this.takingfiredamage = false;
+      if (this.takingfiredamagelow) {
+        this.takingfiredamagelow = undefined;
+      }
+      this.StopUpdatingComponent();
+      this.inst.PushEvent?.('stopfiredamage', undefined);
+      // Not ported (Lua 251): ProfileStatsAdd("fireout").
+    } else {
+      this.ScheduleFireUpdate(this.lastfiredamagetime! + FIRE_TIMEOUT + FRAMES - time);
+    }
+  }
+
+  /** GetTime(): the entity's, or the scheduler's for health on a plain inst. */
+  private GetTime(): number {
+    const time = this.inst.GetTime?.() ?? this.scheduler?.now;
+    if (time === undefined) {
+      throw new Error('Health fire damage needs the entity time or a scheduler');
+    }
+    return time;
+  }
+
+  /**
+   * inst:StartUpdatingComponent(self). OnUpdate only acts once FIRE_TIMEOUT has passed since the last fire damage, so
+   * instead of every frame it runs on the first frame after that, and again whenever more damage moved the time on.
+   */
+  private StartUpdatingComponent(): void {
+    this.ScheduleFireUpdate(FIRE_TIMEOUT + FRAMES);
+  }
+
+  private StopUpdatingComponent(): void {
+    this.fireUpdateTask?.Cancel();
+    this.fireUpdateTask = undefined;
+  }
+
+  private ScheduleFireUpdate(delay: number): void {
+    this.StopUpdatingComponent();
+    if (this.inst.DoTaskInTime !== undefined) {
+      this.fireUpdateTask = this.inst.DoTaskInTime(delay, () => this.OnUpdate());
+    } else if (this.scheduler !== undefined) {
+      const cancel = this.scheduler.schedule(delay, () => this.OnUpdate());
+      this.fireUpdateTask = { Cancel: cancel };
+    } else {
+      throw new Error('Health fire damage needs the entity tasks or a scheduler');
+    }
+  }
+
   DoDelta(
     amount: number,
     overtime?: boolean,

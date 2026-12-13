@@ -202,6 +202,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): FenceInstance 
   combat.onhitfn = onhit;
   const health = addComponent(inst, 'health', Health, 1);
   health.absorb = 1;
+  health.fire_damage_scale = 0;
   health.canheal = false;
   health.nofadeout = true;
   inst.ListenForEvent('death', onhammered);

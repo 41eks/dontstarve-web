@@ -701,3 +701,34 @@ it('c_spawns an empty grassgekkoherd that gathers a gekko, and c_save keeps its 
     s.dispose();
   }
 });
+
+it('takes fire damage from its own propagator while burning, at the plant creature fire damage scale', async () => {
+  const position = new Vector3(3, 0, -6);
+  const scene = setup(position);
+  const inventory = testInventoryStore([], SAVE_CATALOG.items);
+  try {
+    expect((await executeDebugCommand(`c_spawn("${ID}")`, inventory, id => scene.registry.spawn(id))).ok).toBe(true);
+    const gekko = scene.gekko();
+    const { health, propagator, burnable } = gekko.components;
+    expect(health.fire_damage_scale).toBe(1.25);
+    burnable!.Ignite();
+    // propagator.lua: heatoutput * dt each half second from 0.5 s, hurting once more than fire_timestart (1 s) has
+    // passed since the first, scaled by 1.25.
+    scene.update(1.5);
+    expect([health.takingfiredamage, health.currenthealth]).toEqual([true, health.maxhealth]);
+    scene.update(0.5);
+    expect(health.currenthealth).toBeCloseTo(health.maxhealth - propagator!.heatoutput * 0.5 * 1.25);
+    // The fire burns out after its burn time; the damage stops FIRE_TIMEOUT later.
+    for (let i = 0; i < 200 && burnable!.IsBurning(); i++) {
+      scene.update(0.5);
+    }
+    expect(burnable!.IsBurning()).toBe(false);
+    scene.update(1);
+    const burnt = health.currenthealth;
+    expect([health.takingfiredamage, burnt < health.maxhealth - 10]).toEqual([false, true]);
+    scene.update(5);
+    expect(health.currenthealth).toBe(burnt);
+  } finally {
+    scene.dispose();
+  }
+});

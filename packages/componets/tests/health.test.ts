@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { GameTimeScheduler } from '../src/gameTimeScheduler';
 import { Health } from '../src/health';
 
 describe('basic health component', () => {
@@ -118,5 +119,84 @@ describe('basic health component', () => {
     expect(() => health.SetMaxHealth(-1)).toThrow(RangeError);
     expect(() => health.OnLoad({ maxhealth: 0, health: 0 })).toThrow(RangeError);
     expect(health.OnSave()).toEqual({ health: 100, maxhealth: 100 });
+  });
+});
+
+describe('fire damage', () => {
+  it('waits fire_timestart, caps damage per second, goes low under a zero multiplier and stops after FIRE_TIMEOUT', () => {
+    const scheduler = new GameTimeScheduler();
+    const events = vi.fn();
+    const health = new Health({ PushEvent: events }, 500, scheduler);
+    const names = () => events.mock.calls.map(([name]) => name).filter(name => name !== 'healthdelta');
+
+    // Burning: the first second only starts it.
+    health.DoFireDamage(10);
+    expect([health.takingfiredamage, health.currenthealth]).toEqual([true, 500]);
+    expect(events).toHaveBeenCalledWith('startfiredamage', { low: undefined });
+    scheduler.advance(0.4);
+    health.DoFireDamage(10);
+    expect(health.currenthealth).toBe(500);
+    scheduler.advance(0.4);
+    health.DoFireDamage(10);
+    scheduler.advance(0.3);
+    health.DoFireDamage(10, { hasTag: () => false, prefab: 'campfire' });
+    expect(health.currenthealth).toBe(490);
+    expect(events).toHaveBeenCalledWith('healthdelta', expect.objectContaining({ cause: 'campfire' }));
+
+    // MAX_FIRE_DAMAGE_PER_SECOND: 120 within one second.
+    health.DoFireDamage(100);
+    health.DoFireDamage(100);
+    expect(health.currenthealth).toBe(380);
+    scheduler.advance(0.2);
+    expect(health.takingfiredamage).toBe(true);
+
+    // A zero multiplier (the fumarole salve) turns it low instead of hurting.
+    health.externalfiredamagemultipliers.SetModifier('salve', 0);
+    scheduler.advance(1);
+    expect(health.takingfiredamage).toBe(false);
+    health.DoFireDamage(10);
+    expect([health.takingfiredamagelow, health.currenthealth]).toEqual([true, 380]);
+    expect(events).toHaveBeenLastCalledWith('startfiredamage', { low: true });
+    // Instant damage is skipped altogether under a zero multiplier.
+    health.DoFireDamage(10, undefined, true);
+    expect(health.currenthealth).toBe(380);
+    // Once the multiplier is gone, the burn past fire_timestart hurts and is no longer low.
+    health.externalfiredamagemultipliers.RemoveModifier('salve');
+    scheduler.advance(0.4);
+    health.DoFireDamage(10);
+    scheduler.advance(0.4);
+    health.DoFireDamage(10);
+    scheduler.advance(0.3);
+    health.DoFireDamage(10);
+    expect([health.takingfiredamagelow, health.currenthealth]).toEqual([undefined, 370]);
+    expect(names()).toEqual([
+      'startfiredamage',
+      'firedamage',
+      'firedamage',
+      'firedamage',
+      'stopfiredamage',
+      'startfiredamage',
+      'changefiredamage',
+      'firedamage',
+    ]);
+    expect(events).toHaveBeenCalledWith('changefiredamage', { low: false });
+
+    // Instant damage hurts at once, and the update stops FIRE_TIMEOUT after the last damage.
+    scheduler.advance(1);
+    events.mockClear();
+    health.DoFireDamage(3, undefined, true);
+    expect(health.currenthealth).toBe(367);
+    expect(events).toHaveBeenCalledWith('healthdelta', expect.objectContaining({ cause: 'fire' }));
+    scheduler.advance(0.5);
+    expect(health.takingfiredamage).toBe(true);
+    scheduler.advance(0.1);
+    expect([health.takingfiredamage, names().at(-1)]).toEqual([false, 'stopfiredamage']);
+
+    // Invincible: nothing at all.
+    health.SetInvincible(true);
+    events.mockClear();
+    health.DoFireDamage(10, undefined, true);
+    expect([health.takingfiredamage, names()]).toEqual([false, ['invincibletoggle'].slice(1)]);
+    scheduler.dispose();
   });
 });

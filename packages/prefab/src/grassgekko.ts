@@ -17,7 +17,7 @@ import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
 import { Hauntable } from '../../componets/src/hauntable';
-import { Health } from '../../componets/src/health';
+import { Health, PLANTMOB_FIRE_DAMAGE_SCALE } from '../../componets/src/health';
 import { HerdMember } from '../../componets/src/herdmember';
 import { herdSpawn } from './herds';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -94,7 +94,7 @@ type GrassGekkoComponents = PrefabInstance['components'] & {
 
 /**
  * grassgekko.lua's inst: the fields fn keeps on it, and the engine's AnimState clock its stategraph waits on. Not
- * ported: DynamicShadow, drownable, health.fire_damage_scale (health takes no fire damage in this port), the
+ * ported: DynamicShadow, drownable, the
  * burning character fx and the grassgekkoherd / grassgekkocorpse prefabs.
  */
 export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStateInst {
@@ -293,6 +293,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
 
   const health = addComponent(inst, 'health', Health, undefined, scheduler);
   health.SetMaxHealth(CONFIG.health);
+  health.fire_damage_scale = PLANTMOB_FIRE_DAMAGE_SCALE;
 
   addComponent(inst, 'combat', Combat, () => inst.getTime()).SetHurtSound(CONFIG.hurtSound);
 
