@@ -653,7 +653,7 @@ local function create_entity()
             -- SetPlayerAliveMode(inst.components.playerprox.AliveModes.AliveOnly): the enum the constructor passes.
             component_calls.AliveModes = { AliveOnly = "AliveOnly" }
         end
-        if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
+        if name == "trap" or name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
             or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or name == "forgerepair" or name == "explosive" or name == "edible" or name == "cookable" or name == "inventoryitem" or name == "perishable" or (name == "container_proxy" and scenario.pocketDimensions) then
             for method, call in pairs(component_calls) do
@@ -996,7 +996,7 @@ local api = {
             end
         end
         child = child or resolve_prefab(name)
-        record(0, "global", "call", "SpawnPrefab", name, child)
+        record(0, "global", "call", "SpawnPrefab", name, child); if replay_clock and scenario.replay and scenario.replay.trap then operations[#operations].returns = { capture(child) } end
         spawned[name] = child
         return child
     end,

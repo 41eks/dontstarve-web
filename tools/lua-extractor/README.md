@@ -2023,3 +2023,50 @@ stop branch (25-26) needs a moving state without `hopping`, which SGfrog does no
 (40-41) is lunarfrog's; ChaseAndAttack's dead or invalid target (56-63) and the ocean target (74-80) are not recorded.
 commonstates.lua: the boat hop states (`hop_*`, `AddHopStates`), sink / washed ashore, void fall and the corpse
 states need a platform, ocean or void falling and `CanEntityBecomeCorpse`, which the replays do not model.
+
+## trap
+
+`prefabs/trap.lua:92` registers the carried and placed forms of one prefab. MasterSim sets
+`SGtrap` at line 87. The SG has four states, no CommonStates builders, timeline, timeout or ActionHandler.
+The player owns CHECKTRAP and BAIT. No brain or owned child is registered. The two skins set
+the build and inventory image in `prefabskin.lua:106–128`. The skin names and shared bank are in the schema.
+The bank has eight clips. All four clips played by the prefab/SG have a valid facing (mask 255).
+`clipsNotInBank` and `dynamicClips` are empty.
+
+```sh
+pnpm extract:lua --prefab trap
+pnpm extract:lua --prefab trap --unexecuted
+pnpm extract:lua --prefab trap --scaffold fn
+pnpm extract:lua --scaffold components/trap.lua
+pnpm extract:lua --prefab trap --declarations
+pnpm extract:lua --prefab trap --replay
+for selector in '@3:31' idle.onenter '@18:40' full.onenter '@40:41' '@41:38' empty.onenter '@53:41' sprung.onenter '@68:38' sprung.onexit; do
+  pnpm extract:lua --prefab trap --scaffold "stategraphs/SGtrap.lua#$selector"
+done
+pnpm extract:lua --prefab trap --check
+```
+
+The replay runs original Trap, Timer and FiniteUses. The scene fixtures provide target removal, validity,
+a perishable animal with four seconds of life, and a SpawnPrefab boundary. Every PlayAnimation omits the
+loop argument. The graph reenters full after `animover` to repeat both the animation and the rustle.
+No PushAnimation is used.
+
+| Scenario | Input and result |
+| --- | --- |
+| `client`, `master`, `master-used-up`, `master-quagmire` | Client plays idle before pristine. Master adds eight uses and two skins, then floating runs side and idle. Exhaustion removes the item from its owner before removal. Quagmire omits finiteuses and harvesting skips Use. |
+| `awake-catch-and-harvest` | Drop, detect a rabbit at distance 1 with fixed RNG 0.5, enter sprung at tick 17. Complete the 21-frame trap_pre at tick 38, play close and call DoSpring, then full plays trap_loop and rustle. Another animation completion at 105 reenters full. Harvest uses one charge, returns a rabbit prefab reference and rearms with idle at 106. |
+| `awake-safe-disarm` | The nearby entity can trigger but lacks a trappable component. It receives safelydisarmedtrap. Tick 38 closes into empty and CheckTrap reenters idle at 39. |
+| `asleep-catch` | IsAwake returns false. DoSpring precedes the direct transition to full at tick 17. |
+| `restore-full-then-empty` | Load legacy string loot with sprung=true, observe full at tick 1, loop at 68. Harvest followed by a separate empty save load produces idle at 69 and empty at 70. |
+| `target-lost-before-close` | Remove rabbit after springtrap. DoSpring returns before consuming it. Tick 38 enters empty. |
+| `last-use-still-delivers-loot` | One use remains. After catch, Harvest emits harvesttrap, calls Use(1), removes from owner, removes the trap, then calls SpawnPrefab for the cached rabbit. |
+| `starvation-timer` | Trap closes at 38. Timer expiry at 158 calls OnTrappedStarve, spends one use, spawns spoiled_food and enters empty with the sprung tag retained. |
+
+`--unexecuted` lists the durability branch at prefab lines 16–17 in the construction phase.
+It runs in SG-driven harvest and starvation through `onharvested`, as shown by replay coverage. All 11
+SG callbacks run. The fixed source has no brain/behaviour coverage. `declarations.functions` and
+`--replay` hold each referenced callback's signature and ordered runtime calls, including DoSpring,
+IsAwake results, durability use, and spawned handles. The replay fixture does not simulate actual
+animal buffers or creature SGs, player action dispatch, boat/platform behavior, or Wortox soul delivery.
+The additional component branches at `components/trap.lua:282–336,367–387,400–489` require
+item/loot, bait and save-resolution capabilities in the TS port.

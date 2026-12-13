@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import glommerPrefab from './glommer-config.mjs';
 import { recordPrefab } from './record.mjs';
 import stagehandPrefab from './stagehand-config.mjs';
+import trapPrefab from './trap-config.mjs';
 import wilsonPrefab from './wilson-config.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
@@ -459,3 +460,55 @@ test(
     assert.deepEqual(named(rocking, 'call', 'SetBankAndPlayAnimation').args, ['wilson_sit_nofaced', 'sit_jump']);
   },
 );
+
+test('records SGtrap settling the original trap component and its engine returns', { skip: !sourceRoot }, async () => {
+  const { profile } = trapPrefab;
+  const snapshot = await recordPrefab(sourceRoot, profile.file, 'trap', profile);
+  const ops = name => snapshot.recordings.find(record => record.scenario.name === name).replay.operations;
+  const named = (rows, kind, name) => rows.find(op => op.kind === kind && op.name === name);
+  const states = rows => rows.filter(op => op.kind === 'transition').map(({ tick, name }) => [tick, name]);
+
+  const awake = ops('awake-catch-and-harvest');
+  assert.deepEqual(states(awake), [
+    [0, 'idle'],
+    [1, 'idle'],
+    [17, 'sprung'],
+    [38, 'full'],
+    [105, 'full'],
+    [106, 'idle'],
+  ]);
+  assert.deepEqual(named(awake, 'call', 'IsAwake').returns, [true]);
+  const asleep = ops('asleep-catch');
+  assert.deepEqual(states(asleep), [
+    [0, 'idle'],
+    [1, 'idle'],
+    [17, 'full'],
+  ]);
+  assert.deepEqual(named(asleep, 'call', 'IsAwake').returns, [false]);
+
+  const last = ops('last-use-still-delivers-loot');
+  assert.deepEqual(states(last), [
+    [0, 'idle'],
+    [1, 'idle'],
+    [17, 'sprung'],
+    [38, 'full'],
+  ]);
+  const spring = named(last, 'functionCall', 'DoSpring');
+  assert.equal(spring.function.file, 'components/trap.lua');
+  assert.equal(spring.caller.file, 'stategraphs/SGtrap.lua');
+  assert.equal(spring.tick, 38);
+  assert.deepEqual(spring.returns, []);
+  const wear = named(last, 'functionCall', 'Use');
+  assert.equal(wear.args[1], 1);
+  const indices = [
+    named(last, 'event', 'harvesttrap'),
+    wear,
+    named(last, 'call', 'RemoveFromOwner'),
+    named(last, 'call', 'SpawnPrefab'),
+  ].map(op => last.indexOf(op));
+  assert.ok(indices.every((index, i) => index >= 0 && (!i || index > indices[i - 1])));
+  const loot = named(last, 'call', 'SpawnPrefab');
+  assert.equal(loot.args[0], 'rabbit');
+  assert.deepEqual(loot.returns, [loot.args[1]]);
+  assert.ok(snapshot.declarations.functions.some(fn => fn.scaffold === 'stategraphs/SGtrap.lua#sprung.onexit'));
+});

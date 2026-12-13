@@ -1,5 +1,5 @@
 -- Engine boundaries for open ground and fixture food. AI, graph, action and eater logic use the source modules.
-local mutable_storage, add_sittable, track_teleport local function replay_world(env, recorder, inst, replay, read_action, emit, motion, replay_operations)
+local mutable_storage, add_sittable, track_teleport, trap_target, trap_lifetime local function replay_world(env, recorder, inst, replay, read_action, emit, motion, replay_operations)
     env.require("simutil")
     env.STRINGS = env.STRINGS or { UI = { OPTIONS = {} } } -- componentutil.lua reads UI labels while declaring unrelated placement options.
     for _, module in ipairs(replay.requires or {}) do
@@ -8,7 +8,7 @@ local mutable_storage, add_sittable, track_teleport local function replay_world(
     env.math.atan2 = env.math.atan
     env.IsTeleportingPermittedFromPointToPoint = function() return true end env.bit = env.bit or { bor = function(a, ...) for i = 1, select("#", ...) do a = a | select(i, ...) end return a end, band = function(a, b) return a & b end, bnot = function(a) return ~a end } -- The engine's LuaBitOp, as physics.lua's CollisionMaskBatcher uses it.
     env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end, IsPassableAtPoint = function() return true end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end, GetPlatformAtPoint = function() return nil end, IsPointInAnyVault = function() return false end }
-    env.TheWorld.Pathfinder.IsClear = function() return true end
+    env.TheWorld.Pathfinder.IsClear = function() return true end; if replay.trap then trap_lifetime(recorder, inst); recorder.extend(inst.entity, nil, { IsAwake = function() local call = recorder.replaySink(inst, "entity", "IsAwake") call(inst.entity) return not inst:IsAsleep() end }); env.ProfileStatsAdd = recorder.replaySink(inst, "global", "ProfileStatsAdd") end
     if replay.random ~= nil then
         local seeded_random = env.math.random
         env.math.random = function(...)
@@ -127,7 +127,7 @@ local mutable_storage, add_sittable, track_teleport local function replay_world(
                 end,
             }
         end
-        if config.childspawner then local spawner = "target." .. config.id .. ".childspawner" local go_home, release = recorder.replaySink(inst, spawner, "GoHome"), recorder.replaySink(inst, spawner, "ReleaseAllChildren") target.components.childspawner = { childreninside = config.childspawner.inside or 0, GoHome = function(self, child) go_home(self, child) return true end, ReleaseAllChildren = function(self, target, prefab) release(self, target ~= nil and target.replayId or target, prefab) end } end if config.burning ~= nil then target.components.burnable = { IsBurning = function() return config.burning end } end if config.electricattacks then target.components.electricattacks = {} end if config.fueled then target.components.fueled = { StartConsuming = recorder.replaySink(inst, "target." .. config.id .. ".fueled", "StartConsuming"), StopConsuming = recorder.replaySink(inst, "target." .. config.id .. ".fueled", "StopConsuming") } end; if config.finiteuses then target.components.finiteuses = { Use = recorder.replaySink(inst, "target." .. config.id .. ".finiteuses", "Use") } target.components.weapon = { attackwear = config.finiteuses } end; if config.health then target.components.health = { IsDead = function() return config.health.dead == true end } end; if config.inventory then target.components.inventory = {} end; return target -- childspawner: a hive that took the bee out (childspawner.lua:701 GoHome finds it outside); burning: burnable:IsBurning; electricattacks: an attacker whose attacks electrocute (commonstates.lua:206). health: { dead } answers health:IsDead(); inventory: an empty inventory component (frog.lua retargetfn tests both).
+        if config.childspawner then local spawner = "target." .. config.id .. ".childspawner" local go_home, release = recorder.replaySink(inst, spawner, "GoHome"), recorder.replaySink(inst, spawner, "ReleaseAllChildren") target.components.childspawner = { childreninside = config.childspawner.inside or 0, GoHome = function(self, child) go_home(self, child) return true end, ReleaseAllChildren = function(self, target, prefab) release(self, target ~= nil and target.replayId or target, prefab) end } end if config.burning ~= nil then target.components.burnable = { IsBurning = function() return config.burning end } end if config.electricattacks then target.components.electricattacks = {} end if config.fueled then target.components.fueled = { StartConsuming = recorder.replaySink(inst, "target." .. config.id .. ".fueled", "StartConsuming"), StopConsuming = recorder.replaySink(inst, "target." .. config.id .. ".fueled", "StopConsuming") } end; if config.finiteuses then target.components.finiteuses = { Use = recorder.replaySink(inst, "target." .. config.id .. ".finiteuses", "Use") } target.components.weapon = { attackwear = config.finiteuses } end; if config.health then target.components.health = { IsDead = function() return config.health.dead == true end } end; if config.inventory then target.components.inventory = {} end; if replay.trap then trap_target(env, recorder, inst, config, target, emit, function() valid = false end) end; return target -- childspawner: a hive that took the bee out (childspawner.lua:701 GoHome finds it outside); burning: burnable:IsBurning; electricattacks: an attacker whose attacks electrocute (commonstates.lua:206). health: { dead } answers health:IsDead(); inventory: an empty inventory component (frog.lua retargetfn tests both).
     end
     local function hold_target(id)
         local target = assert(targets[id], "Unknown replay target " .. id)
@@ -254,6 +254,34 @@ track_teleport = function(recorder, inst, vector)
         Teleport = function(self, x1, y1, z1)
             x, y, z = x1, y1, z1
             return teleport(self, x1, y1, z1)
+        end,
+    })
+end
+
+-- Engine stand-ins for a catchable target. The original Trap component selects and settles it.
+trap_target = function(env, recorder, inst, config, target, emit, remove)
+    target.IsInLimbo = function() return false end
+    target.Remove = function()
+        local caller = debug.getinfo(2, "Sl")
+        emit("target", "call", "Remove", { file = caller.source:sub(2), line = caller.currentline }, config.id)
+        remove()
+    end
+    if config.trappable then
+        target.components.inventoryitem = { trappable = true }
+        target.components.perishable = { perishremainingtime = config.perishTime }
+    end
+end
+
+
+-- EntityScript:Remove finally retires the entity; SGManager skips invalid entities and their pending events.
+trap_lifetime = function(recorder, inst)
+    local valid, remove = true, inst.Remove
+    recorder.extend(inst, nil, {
+        IsValid = function() return valid end,
+        Remove = function(self)
+            remove(self)
+            valid = false
+            self:CancelAllPendingTasks()
         end,
     })
 end

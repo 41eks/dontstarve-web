@@ -66,7 +66,7 @@ local function trace_nodes(node, path, emit)
     end
 end
 
-local function world_query(env, entities, emit, make_target)
+local function world_query(env, entities, emit, make_target, sort_one_of)
     local targets = {}
     for _, config in ipairs(entities or {}) do
         local position = env.Vector3(table.unpack(config.position))
@@ -112,7 +112,7 @@ local function world_query(env, entities, emit, make_target)
         for i, target in ipairs(matches) do
             ids[i] = target.replayId
         end
-        local caller = debug.getinfo(2, "Sl")
+        local caller = debug.getinfo(2, "Sl"); if sort_one_of and one_of then one_of = { table.unpack(one_of) }; table.sort(one_of) end
         emit("TheSim", "query", "FindEntities", location(caller, caller.currentline),
             { radius = radius, must = must, cant = cant, oneOf = one_of, matches = ids })
         return matches
@@ -260,7 +260,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
         })
     end
     if replay.animationBanks then configure_banked_animation(inst, recorder, replay.animationBanks, function(clip) current_clip = clip animation_done = false end) end; local targets_by_id, container_step = {} if replay.world then make_target, hold_target, remove_target, move_target, container_step = replay_world(env, recorder, inst, replay, read_action, emit, motion, operations) local raw_make_target = make_target make_target = function(config, target) targets_by_id[config.id] = target return raw_make_target(config, target) end end
-    env.TheSim.FindEntities = world_query(env, replay.entities, emit, make_target)
+    env.TheSim.FindEntities = world_query(env, replay.entities, emit, make_target, replay.trap)
     local coverage, sources = {}, {} for _, path in ipairs(replay.sources or {}) do sources[path] = true end -- replay.sources: other files whose functions the graph calls directly, such as ocean_util.lua's LandFlyingCreature.
     local function hook(event, line)
         local info = debug.getinfo(3, "S") -- Level 3: the hook wrapper below calls this.
