@@ -38,14 +38,20 @@ test('scaffolds a component class with its setters, methods, aliases and local f
   assert.match(output, /Lua 22: `Counter\.defaults = \{ value = 0 \}` \(port by hand\)/);
   assert.match(
     output,
-    /export class Counter \{\nconstructor\(inst: unknown\) \{\nvoid \[inst\];\n\/\/ Lua 9: self\.inst = inst\nTODO<void>\(9\);/,
+    /export class Counter \{\nconstructor\(inst: unknown\) \{\nvoid \[inst\];\n\/\/ Lua 9: self\.inst = inst\n\/\/ JS draft: this\.inst = inst;\nTODO<void>\(9\);/,
   );
-  assert.match(output, /\/\/ Lua 10: self\.value = 0\nTODO<void>\(10\);/);
+  assert.match(output, /\/\/ Lua 10: self\.value = 0\n\/\/ JS draft: this\.value = 0;\nTODO<void>\(10\);/);
   assert.match(
     output,
-    /Add\(n: unknown\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\nTODO<boolean>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn TODO<unknown>\(14\);/,
+    /Add\(n: unknown\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\nTODO<boolean>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn false;/,
   );
-  assert.match(output, /static Clamp\(n: unknown\): unknown \{/);
+  // Method bodies are drafted with `this` for the Lua `self`; a module function keeps its `self` parameter.
+  assert.match(output, /\/\/ JS draft: this\.value = \(this\.value \+ n\);\nTODO<void>\(16\);/);
+  assert.match(output, /\/\/ JS draft: self\.inst\.addTag\("full"\);\nTODO<void>\(3\);/);
+  assert.match(
+    output,
+    /static Clamp\(n: unknown\): unknown \{\nvoid \[n\];\n\/\/ Lua 19[^\n]*\n\/\/ JS draft: return Math\.min\(n, MAX\);/,
+  );
   assert.match(
     output,
     /\/\/ Lua 20: Counter\.Increment = Counter\.Add\nIncrement\(n: unknown\): unknown \{\nreturn this\.Add\(n\);\n\}/,
@@ -77,7 +83,10 @@ test('translates plain constructor fields in place and drafts collection and ent
   );
   assert.match(output, /\/\/ JS draft: this.callbacks = \{\};\nTODO<void>\(5\);/);
   assert.match(output, /\/\/ Lua 6: self.prize = nil\ndelete this.prize;/);
-  assert.match(output, /\/\/ Lua 7: self.attackrange = 5\n\/\/ Units: [^\n]+\nTODO<void>\(7\);/);
+  assert.match(
+    output,
+    /\/\/ Lua 7: self.attackrange = 5\n\/\/ Units: [^\n]+\n\/\/ JS draft: this.attackrange = 5;\nTODO<void>\(7\);/,
+  );
   assert.match(output, /\/\/ JS draft: inst.ListenForEvent\("ms_respawnedfromghost", OnRespawn\);\nTODO<void>\(8\);/);
   assert.match(output, /\/\/ JS draft: this.inst.removeTag\("shaven"\);\nTODO<void>\(9\);/);
 });

@@ -11,10 +11,10 @@ const EQUALITY_OPERATORS = new Map([
 const ARITHMETIC_OPERATORS = new Set(['+', '-', '*', '/']);
 
 // `self` is how a draft writes the Lua `self`: `'this'` in a class body, `'self'` where the scaffold keeps it a
-// parameter, and undefined where it has no JS form, which leaves any draft that uses it out.
+// parameter, and null or undefined where it has no JS form, which leaves any draft that uses it out.
 function draftReference(node, self) {
   if (node.type === 'Identifier') {
-    return node.name === 'self' ? self : node.name;
+    return node.name === 'self' ? (self ?? undefined) : node.name;
   }
   if (node.type === 'MemberExpression') {
     const base = draftReference(node.base, self);
@@ -126,8 +126,8 @@ function pairsIterator(statement) {
   return undefined;
 }
 
-function draftNote(expression, prefix = '', suffix = '') {
-  const draft = draftExpression(expression, 'self');
+function draftNote(expression, self, prefix = '', suffix = '') {
+  const draft = draftExpression(expression, self);
   return draft ? `// JS draft: ${prefix}${draft}${suffix}\n` : '';
 }
 
@@ -144,14 +144,15 @@ function renderNilComparison(expression, hole) {
   return `${operand(left)} ${operator} ${operand(right)}`;
 }
 
-export function renderDraftCondition(condition, hole, group = false) {
+/** `self` is how the drafts write the Lua `self`, as for draftReference. */
+export function renderDraftCondition(condition, hole, self, group = false) {
   if (condition.type === 'LogicalExpression') {
     const op = condition.operator === 'and' ? '&&' : '||';
-    const expression = `${renderDraftCondition(condition.left, hole, true)} ${op}\n${renderDraftCondition(condition.right, hole, true)}`;
+    const expression = `${renderDraftCondition(condition.left, hole, self, true)} ${op}\n${renderDraftCondition(condition.right, hole, self, true)}`;
     return group ? `(\n${expression}\n)` : expression;
   }
   if (condition.type === 'UnaryExpression' && condition.operator === 'not') {
-    return `!(\n${renderDraftCondition(condition.argument, hole)}\n)`;
+    return `!(\n${renderDraftCondition(condition.argument, hole, self)}\n)`;
   }
   if (condition.type === 'BooleanLiteral') {
     return String(condition.value);
@@ -160,46 +161,49 @@ export function renderDraftCondition(condition, hole, group = false) {
     return 'false';
   }
   const comparison = renderNilComparison(condition, hole);
-  return `${draftNote(condition)}${comparison ?? hole(condition.loc.start.line, 'boolean')}`;
+  return `${draftNote(condition, self)}${comparison ?? hole(condition.loc.start.line, 'boolean')}`;
 }
 
-export function draftPairsLoop(statement, todo, hole) {
+export function draftPairsLoop(statement, todo, hole, self) {
   const iterator = pairsIterator(statement);
   if (!iterator) {
     return undefined;
   }
   const used = new Set([todo, 'eval', 'arguments']);
   const names = statement.variables.map(variable => uniqueIdentifier(variable.name, used)).join(', ');
-  const note = draftNote(iterator.arguments[0], `for (let [${names}] of Object.entries(`, ')) {');
+  const note = draftNote(iterator.arguments[0], self, `for (let [${names}] of Object.entries(`, ')) {');
   const entries = hole(iterator.loc.start.line, 'Iterable<[unknown, unknown]>');
   return { iterator, opening: `${note}for (let [${names}] of ${entries}) {`, unused: `void [${names}];` };
 }
 
 /** Return the JS draft for a statement, if it has a translation or a syntax note. */
-export function renderDraftStatement(statement, hole, returnType) {
+export function renderDraftStatement(statement, hole, returnType, self) {
   if (statement.type === 'BreakStatement') {
     return 'break;';
   }
   if (statement.type === 'ReturnStatement' && statement.arguments.length === 1) {
     const [value] = statement.arguments;
     if (value.type === 'BooleanLiteral' || value.type === 'NilLiteral') {
-      return `return ${draftExpression(value, 'self')};`;
+      return `return ${draftExpression(value, self)};`;
     }
-    const note = draftNote(value, 'return ', ';');
+    const note = draftNote(value, self, 'return ', ';');
     const comparison = renderNilComparison(value, hole);
     return `${note}return ${comparison ?? hole(statement.loc.start.line, returnType)};`;
   }
-  let note = statement.type === 'CallStatement' ? draftNote(statement.expression, '', ';') : '';
+  let note = statement.type === 'CallStatement' ? draftNote(statement.expression, self, '', ';') : '';
   if (statement.type === 'AssignmentStatement' && statement.variables.length === 1 && statement.init.length === 1) {
-    const target = draftReference(statement.variables[0], 'self');
+    const target = draftReference(statement.variables[0], self);
     if (target !== undefined) {
-      note = draftNote(statement.init[0], `${target} = `, ';');
+      note = draftNote(statement.init[0], self, `${target} = `, ';');
     }
   }
   return note ? `${note}${hole(statement.loc.start.line)};` : undefined;
 }
 
-/** Keep constructor assignments in Lua source order. Class declarations only provide their TypeScript types. */
+/**
+ * Keep constructor assignments in Lua source order. Class declarations only provide their TypeScript types. `self` is
+ * how drafts in the class write the constructor's `self`: 'this', or null when the constructor reassigns it.
+ */
 export function draftComponentConstructor(source, ctor, { plainClass, memberNames }) {
   const fields = new Set();
   const statements = new Map();
@@ -209,7 +213,7 @@ export function draftComponentConstructor(source, ctor, { plainClass, memberName
       selfIsThis = false;
     }
   });
-  const self = selfIsThis ? 'this' : undefined;
+  const self = selfIsThis ? 'this' : null;
   const useFields = plainClass && selfIsThis;
   const occupied = new Set(['constructor', '__proto__', ...memberNames]);
 
@@ -251,5 +255,5 @@ export function draftComponentConstructor(source, ctor, { plainClass, memberName
       }
     }
   }
-  return { fields, statements };
+  return { fields, statements, self };
 }

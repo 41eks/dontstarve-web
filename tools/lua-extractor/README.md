@@ -81,6 +81,19 @@ The scaffold imports the generated signature from `./stickheads.schema`. When us
   form; their holes keep the Lua name or an `// API map:` line.
 - Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
 
+### Comment out unported functions
+
+```sh
+pnpm extract:lua --scaffold components/beard.lua --unported OnRespawn,GetInsulation --unported UpdateBeardInventory
+```
+
+`--unported <name>` works with every `--scaffold` form. It comments out the named functions whole, as AGENTS.md asks
+for a function the port does not implement: from the doc comment through the closing brace, keeping the code
+indentation after `//`. Names are the TS names the scaffold prints: module functions, class methods and the
+`export const` of a function scaffold. Repeat the option or separate names with commas. A name the scaffold does not
+define fails with the list of names it does. A function that only the commented ones call is then unused; comment
+it out too or use it.
+
 ### A whole component
 
 ```sh
@@ -94,12 +107,16 @@ A `components/` file without `#<selector>` prints one TS module for the whole co
 - A constructor's own `function self:M`, `self.M = function` and `local function` statements (world managers define most of their behaviour this way) become methods, the local ones `private`. So do `local X = function`, and a function guarded as `X = cond and function ... end` or `... end or nil` (master-only handlers under `_ismastersim`), whose doc comment names the guard. They keep all their Lua parameters, because they close over the constructor's `self` and locals. The constructor body keeps a comment where each one was.
 - Lua keeps the last definition of a name. An earlier method of the same name, and a constructor local function that shares a method's name, get the `_L<line>C<column>` suffix.
 - The file's local and global functions become module functions. Other top-level statements, such as requires, constants, tables and loops, are listed at the top as Lua to port by hand, and assignments to other class fields are listed in the class doc comment.
-- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with the JS drafts,
+  branches and loops of the single-function scaffolds (`<file>.lua#<name>`, below). Parameters are `unknown`, and a function that
+  returns a value returns `unknown`. The drafts write the Lua `self` as `this` in the constructor and in instance
+  methods, including the constructor's own functions. A function with a parameter named `self`, such as a module
+  function `local function onvalue(self, value)`, keeps `self`; a static method has no `self`, so a draft that uses
+  it is left out.
 - In a class without a base or property setters, simple constructor assignments to `self` fields become JavaScript
   assignments in Lua source order. Assigning `nil` deletes the field. Empty tables and entity calls such as
   `AddTag` and `ListenForEvent` get JS drafts beside their TODOs so the port can choose the collection and wire the entity.
-  Entity calls are drafted in their lua-api-map form (see [Shared API types](#shared-api-types)), and `self` in the
-  constructor is drafted as `this`.
+  Entity calls are drafted in their lua-api-map form (see [Shared API types](#shared-api-types)).
 
 The output type-checks for every file under `components/` that defines a `Class`. A file without one, such as a utility module, is rejected.
 

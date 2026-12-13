@@ -142,7 +142,7 @@ export function emitComponentScaffold(source, file) {
   }
 
   // A function the constructor defines is an instance method that keeps its Lua parameters: it closes over `self`.
-  const closureMember = (name, statement, fn, guard) => ({ kind: 'method', name, statement, fn, guard });
+  const closureMember = (name, statement, fn, guard) => ({ kind: 'method', name, statement, fn, guard, closure: true });
   // Each constructor's own `function self:M` and `self.M = function` become methods, and its local functions become
   // private methods: they close over the constructor's locals, which the port keeps on the instance.
   for (const owner of classes.values()) {
@@ -213,8 +213,12 @@ export function emitComponentScaffold(source, file) {
       forward: names.map((name, i) => (parameters[i].type === 'VarargLiteral' ? `...${name}` : name)),
     };
   };
-  const body = (fn, { moved, prepared, returnType = 'unknown' } = {}) => {
-    const result = scaffoldFunctionBody(source, fn, { todo, returnType, moved, prepared });
+  // How the JS drafts of a body write the Lua `self`: a TS parameter named `self` keeps its name, and otherwise `self`
+  // is `outer`: 'this' in an instance member, null (no draft) in a static method or module function.
+  const selfIn = (parameters, outer) =>
+    parameters.some(parameter => parameter.type === 'Identifier' && parameter.name === 'self') ? 'self' : outer;
+  const body = (fn, { moved, prepared, returnType = 'unknown', self = null } = {}) => {
+    const result = scaffoldFunctionBody(source, fn, { todo, returnType, moved, prepared, jsDraft: true, self });
     hasTodo ||= result.hasTodo;
     return result.statements;
   };
@@ -224,7 +228,7 @@ export function emitComponentScaffold(source, file) {
   const functions = localFunctions.map((fn, index) => {
     const { list, names } = signature(fn.parameters);
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
-    return `${lua(fn)}\nfunction ${functionNames[index].exportName}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn)}\n}`;
+    return `${lua(fn)}\nfunction ${functionNames[index].exportName}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn, { self: selfIn(fn.parameters, null) })}\n}`;
   });
 
   const classTexts = [...classes.values()].map(owner => {
@@ -250,7 +254,11 @@ export function emitComponentScaffold(source, file) {
       docs.push(`Lua ${lineLabel(note)}: \`${luaText(source, note).split('\n')[0].trim()}\` (port by hand).`);
     }
     const ctorParameters = signature(ctor.parameters.slice(1));
-    const { fields, statements } = draftComponentConstructor(source, ctor, {
+    const {
+      fields,
+      statements,
+      self: ctorSelf,
+    } = draftComponentConstructor(source, ctor, {
       plainClass,
       memberNames: owner.members.map(member => member.name),
     });
@@ -259,19 +267,25 @@ export function emitComponentScaffold(source, file) {
       moved: owner.moved,
       prepared: statements,
       returnType: 'never',
+      self: selfIn(ctor.parameters.slice(1), ctorSelf),
     })}\n}`;
     const methods = owner.members.map(entry => {
       if (entry.kind === 'alias' || entry.kind === 'local alias') {
         return aliasText(entry);
       }
-      const { fn, name, isStatic } = entry;
+      const { fn, name, isStatic, closure } = entry;
       const parameters = isStatic ? fn.parameters : fn.parameters.slice(entry.explicitSelf ? 1 : 0);
       const { list, names } = signature(parameters);
       const returns = returnsValue(fn.body) ? 'unknown' : 'void';
       const prefix = entry.private ? 'private ' : isStatic ? 'static ' : '';
       const note = entry.private ? " A constructor local function: it closes over the constructor's locals." : '';
       const guard = entry.guard ? ` Defined only when \`${luaText(source, entry.guard)}\`; otherwise nil.` : '';
-      return `/** Lua ${lineLabel(entry.statement)}.${note}${guard} */\n${prefix}${name}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn)}\n}`;
+      return `/** Lua ${lineLabel(entry.statement)}.${note}${guard} */\n${prefix}${name}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(
+        fn,
+        {
+          self: selfIn(parameters, isStatic ? null : closure ? ctorSelf : 'this'),
+        },
+      )}\n}`;
     });
 
     function aliasText({ kind, name, statement, target }) {

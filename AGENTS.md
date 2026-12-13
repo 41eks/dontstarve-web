@@ -52,7 +52,7 @@
   - SG、brain、behaviour 或组件的单个函数：`pnpm extract:lua --scaffold '<文件>.lua#<Lua 名或 @行:列>'`。
 - 实现 component、stategraph、brain 或 behaviour（包括 `behaviourtree.lua` 的节点和 `BrainCommon` 函数）时，无论是新增、补齐已有实现的分支，还是修复核对中发现的缺口，都必须先生成 scaffold 模板代码，再在模板上做最小实现：只填写任务用到的函数和分支，其余按下一条注释标明。SG、brain、behaviour 没有整文件 scaffold，逐个为要实现的函数或方法生成：方法用 `<文件>.lua#Class:Method`（如 `behaviours/useshield.lua#UseShield:Visit`）；`Class(Base, function(self, ...))` 构造函数没有名字，用 `<文件>.lua#@<行>`；已有 profile 的 prefab 可从 `--declarations` 的 `declarations.functions` 读取每个函数的 `scaffold` 选择器。
 - 名字和结构以 scaffold 为准：保留它给出的 Lua 名字、参数、`if`／`return` 结构、语句顺序和 `// Lua <行>` 标注，`// Units:` 标出的 DST 长度用 `dstUnitsToWorld` 换算。因此 prefab 的 `local function` 是模块顶层的同名函数，组件构造函数的参数是 Lua 去掉 `self` 后的参数，标签、`AddComponent` 和回调注册都出现在 Lua 的位置。
-- 只实现任务需要的源码分支，不发明行为。未实现的部分一律用注释标明，不留可运行的占位：整个函数未实现时，把它的 scaffold 函数或方法整段注释掉（文档注释、签名、各个 hole 和结尾括号，`//` 之后保留代码缩进）；已实现的函数里未实现的语句，在原位置写 `// Not ported (Lua a-b): <原因>.` 并附上原 Lua。不写空方法、`return undefined` 之类的桩。
+- 只实现任务需要的源码分支，不发明行为。未实现的部分一律用注释标明，不留可运行的占位：整个函数未实现时，把它的 scaffold 函数或方法整段注释掉（文档注释、签名、各个 hole 和结尾括号，`//` 之后保留代码缩进；生成时加 `--unported <名字>` 可直接得到注释掉的函数）；已实现的函数里未实现的语句，在原位置写 `// Not ported (Lua a-b): <原因>.` 并附上原 Lua。不写空方法、`return undefined` 之类的桩。
 - scaffold 不决定归属：代码放在哪个 package、状态由谁持有、用哪个项目接口（`addComponent`、`inst.addTag`、`DoTaskInTime`、signal 等）仍按本文件和各 package 的规则。
 
 

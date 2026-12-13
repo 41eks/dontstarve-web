@@ -8,6 +8,7 @@ import { format } from 'prettier';
 import { recordPrefab } from './record.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
+import { commentOutFunctions } from './comment-out.mjs';
 import { emitComponentScaffold, isComponentScaffold } from './component-scaffold.mjs';
 import { emitPrefabScaffold, isPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
@@ -22,6 +23,7 @@ const { values } = parseArgs({
     declarations: { type: 'boolean' },
     replay: { type: 'boolean' },
     scaffold: { type: 'string' },
+    unported: { type: 'string', multiple: true },
     unexecuted: { type: 'boolean' },
     prefab: { type: 'string' },
     'sound-emitter': { type: 'boolean' },
@@ -151,6 +153,21 @@ async function checkedSnapshot(prefab, file, source) {
   return snapshot;
 }
 
+/** The formatted scaffold, with the functions `--unported` names commented out whole (comment-out.mjs). */
+async function printScaffold(text) {
+  const formatted = await format(text, {
+    parser: 'typescript',
+    singleQuote: true,
+    printWidth: 120,
+    arrowParens: 'avoid',
+  });
+  const unported = (values.unported ?? [])
+    .flatMap(names => names.split(','))
+    .map(name => name.trim())
+    .filter(Boolean);
+  process.stdout.write(commentOutFunctions(formatted, unported));
+}
+
 async function main() {
   if (!values['source-root']) {
     throw new Error('Pass --source-root <DST scripts directory> or set DST_LUA_ROOT');
@@ -164,6 +181,9 @@ async function main() {
     values.unexecuted,
     values['sound-emitter'],
   ].filter(Boolean).length;
+  if (values.unported && !scaffold) {
+    throw new Error('--unported names functions of a --scaffold');
+  }
   if (printed + (values.check ? 1 : 0) > 1) {
     throw new Error(
       'Use only one of --check, --callback-source, --declarations, --replay, --scaffold, --unexecuted and --sound-emitter',
@@ -205,14 +225,7 @@ async function main() {
     const file = values.scaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
     const emit = isComponentScaffold(file) ? emitComponentScaffold : emitPrefabScaffold;
-    process.stdout.write(
-      await format(emit(source, file), {
-        parser: 'typescript',
-        singleQuote: true,
-        printWidth: 120,
-        arrowParens: 'avoid',
-      }),
-    );
+    await printScaffold(emit(source, file));
     return;
   }
   const replaySources = Object.hasOwn(PROFILES, values.prefab ?? '')
@@ -229,14 +242,7 @@ async function main() {
       const prefabSource = await readFile(resolve(values['source-root'], prefabFile), 'utf8');
       replayRegions = (await checkedSnapshot(values.prefab, prefabFile, prefabSource)).declarations?.unexecuted ?? [];
     }
-    process.stdout.write(
-      await format(emitSourceScaffold(source, file, selector, replayRegions), {
-        parser: 'typescript',
-        singleQuote: true,
-        printWidth: 120,
-        arrowParens: 'avoid',
-      }),
-    );
+    await printScaffold(emitSourceScaffold(source, file, selector, replayRegions));
     return;
   }
   // Generation and --check cover every snapshot unless --prefab names one: the profiles share the recorder and
@@ -291,9 +297,7 @@ async function extract(prefab, scaffold) {
       ...(generated ? { schema: prefab, typeImports: profile.typeImports } : {}),
       unexecuted,
     });
-    process.stdout.write(
-      await format(output, { parser: 'typescript', singleQuote: true, printWidth: 120, arrowParens: 'avoid' }),
-    );
+    await printScaffold(output);
     return;
   }
   const snapshot = await recordPrefab(values['source-root'], file, prefab, {
