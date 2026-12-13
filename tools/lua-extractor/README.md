@@ -75,6 +75,10 @@ The scaffold imports the generated signature from `./stickheads.schema`. When us
 - Profile signatures: `emitPrefabSignatures` types each such callback the recorded entity registers, without a profile `registrations` entry. A listener gets `(inst, data: EventData<'event'>)`. A world-state watcher gets `(inst, value)`, with the value type of `worldstate.lua` (`boolean` for `isday`, `WorldSeason | undefined` for `season`, `WorldMoonPhase | undefined` for `moonphase` and so on), and `start<toggle>` / `stop<toggle>` watchers get `(inst)`. A task callback gets `(inst, ...extra arguments)`. A callback registered more than once gets the union of the types at each position. The instance is the return type of the profile's `Prefab` static contract, or its `instance` option when that contract is a union of several prefabs.
 - Static uses: the snapshot's `localFunctions` list each local function a file passes to `Prefab`, `inst:DoTaskInTime` or `MakePlacer` (its `postinit_fn`) as a `staticUses` entry, and a profile's `staticContracts` types it by that kind. Without one, the table types a `MakePlacer` postinit as `(inst: PrefabInstance)`: the placer entity, which `DeployPlacer` creates as a plain `PrefabInstance`. Helpers a postinit calls (boat.lua's `_set_placer_layer`) still need `localContracts`.
 - Precedence: profile `registrations`, then `localContracts`, then `staticContracts`, then the shared table. A listener with a `source` argument calls `fn(source, data)`, so the table leaves it to the profile, as `support-pillar-config.mjs` does for `startquake` on `TheWorld.net`.
+- JS drafts: `ENTITY_METHODS` lists the EntityScript methods whose map form is the same call under the TS name
+  (`AddTag` → `addTag`, `Remove` → `remove`, `ListenForEvent` / `PushEvent` / `DoTaskInTime` unchanged), and which
+  take their tags as one array. `AddComponent`, `TheWorld` events and `animover` need a choice, so they have no draft
+  form; their holes keep the Lua name or an `// API map:` line.
 - Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
 
 ### A whole component
@@ -94,6 +98,8 @@ A `components/` file without `#<selector>` prints one TS module for the whole co
 - In a class without a base or property setters, simple constructor assignments to `self` fields become JavaScript
   assignments in Lua source order. Assigning `nil` deletes the field. Empty tables and entity calls such as
   `AddTag` and `ListenForEvent` get JS drafts beside their TODOs so the port can choose the collection and wire the entity.
+  Entity calls are drafted in their lua-api-map form (see [Shared API types](#shared-api-types)), and `self` in the
+  constructor is drafted as `this`.
 
 The output type-checks for every file under `components/` that defines a `Class`. A file without one, such as a utility module, is rejected.
 
@@ -148,8 +154,11 @@ Lua truth value, where zero and empty strings are true. A bare `nil` condition b
 becomes `return undefined`, and `== nil` / `~= nil` become `=== undefined` / `!== undefined` with a TODO for
 the value being compared.
 Simple references, equality comparisons and calls get a `// JS draft` showing the syntax and arguments, including
-`undefined` for a `nil` argument. Use the original Lua and the project API to fill each TODO, including the
-receiver, implicit `self`, and any unit conversions.
+`undefined` for a `nil` argument. Calls of the EntityScript methods in `ENTITY_METHODS` on an entity receiver (a name such as
+`inst` or `target` other than `self` and `TheWorld`, or an `.inst` field) use the TS form of the map:
+`inst:AddTag("x")` drafts `inst.addTag("x")`, `inst:Remove()` drafts `inst.remove()`, and `HasTags` / `HasOneOfTags`
+and their aliases take the tags as one array. Other methods, such as `inst.entity:AddTag`, keep their Lua names. Use the
+original Lua and the project API to fill each TODO, including the receiver, implicit `self`, and any unit conversions.
 
 A loop over the global `pairs(table)` with one or two variables gets a destructuring `for … of` and scaffolds
 its body statement by statement. The iterable TODO is where the port chooses `Object.entries` for a plain object

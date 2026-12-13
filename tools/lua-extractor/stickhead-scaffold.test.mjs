@@ -91,6 +91,25 @@ test('scaffolds nil comparisons and returns while drafting equality between unre
   );
 });
 
+test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {
+  const source = [
+    'local function OnHit(self, inst)',
+    '    if inst:HasTags("a", "b") or inst:HasAnyTag({ "c" }) then',
+    '        inst:AddTag("NOCLICK")',
+    '    end',
+    '    inst.entity:AddTag("FX")',
+    '    self.inst:Remove()',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'components/example.lua', 'OnHit');
+
+  assert.match(output, /\/\/ JS draft: inst.HasTags\(\["a", "b"\]\)\nTODO<boolean>\(2\)/);
+  assert.match(output, /\/\/ JS draft: inst.HasOneOfTags\(\["c"\]\)\nTODO<boolean>\(2\)/);
+  assert.match(output, /\/\/ JS draft: inst.addTag\("NOCLICK"\);\nTODO<void>\(3\);/);
+  assert.match(output, /\/\/ JS draft: inst.entity.AddTag\("FX"\);\nTODO<void>\(5\);/);
+  assert.match(output, /\/\/ JS draft: self.inst.remove\(\);\nTODO<void>\(6\);/);
+});
+
 test('scaffolds pairs loops with a choice of entry iterator and drafts indexed updates', () => {
   const file = 'components/crittertraits.lua';
   const source = [

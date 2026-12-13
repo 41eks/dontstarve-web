@@ -65,6 +65,7 @@ test('translates plain constructor fields in place and drafts collection and ent
     '    self.prize = nil',
     '    self.attackrange = 5',
     '    inst:ListenForEvent("ms_respawnedfromghost", OnRespawn)',
+    '    self.inst:RemoveTag("shaven")',
     'end)',
   ].join('\n');
   const output = emitComponentScaffold(source, 'components/beard.lua');
@@ -78,6 +79,7 @@ test('translates plain constructor fields in place and drafts collection and ent
   assert.match(output, /\/\/ Lua 6: self.prize = nil\ndelete this.prize;/);
   assert.match(output, /\/\/ Lua 7: self.attackrange = 5\n\/\/ Units: [^\n]+\nTODO<void>\(7\);/);
   assert.match(output, /\/\/ JS draft: inst.ListenForEvent\("ms_respawnedfromghost", OnRespawn\);\nTODO<void>\(8\);/);
+  assert.match(output, /\/\/ JS draft: this.inst.removeTag\("shaven"\);\nTODO<void>\(9\);/);
 });
 
 test("moves a manager constructor's own functions into methods and keeps the last of a redefined name", () => {

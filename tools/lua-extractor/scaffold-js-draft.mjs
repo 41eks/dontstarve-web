@@ -1,3 +1,4 @@
+import { ENTITY_METHODS } from './lua-api-types.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
@@ -9,19 +10,21 @@ const EQUALITY_OPERATORS = new Map([
 ]);
 const ARITHMETIC_OPERATORS = new Set(['+', '-', '*', '/']);
 
-function draftReference(node) {
+// `self` is how a draft writes the Lua `self`: `'this'` in a class body, `'self'` where the scaffold keeps it a
+// parameter, and undefined where it has no JS form, which leaves any draft that uses it out.
+function draftReference(node, self) {
   if (node.type === 'Identifier') {
-    return node.name;
+    return node.name === 'self' ? self : node.name;
   }
   if (node.type === 'MemberExpression') {
-    const base = draftReference(node.base);
+    const base = draftReference(node.base, self);
     if (base !== undefined) {
       return `${base}.${node.identifier.name}`;
     }
   }
   if (node.type === 'IndexExpression') {
-    const base = draftReference(node.base);
-    const index = draftExpression(node.index);
+    const base = draftReference(node.base, self);
+    const index = draftExpression(node.index, self);
     if (base !== undefined && index !== undefined) {
       return `${base}[${index}]`;
     }
@@ -29,8 +32,42 @@ function draftReference(node) {
   return undefined;
 }
 
+/** A receiver drafted as an entity: a name such as `inst` or `target` (not `self` or `TheWorld`), or an `.inst` field. */
+function isEntityReceiver(node) {
+  if (node.type === 'Identifier') {
+    return node.name !== 'self' && node.name !== 'TheWorld';
+  }
+  return node.type === 'MemberExpression' && node.identifier.name === 'inst';
+}
+
+/** The TS form lua-api-map.md gives an EntityScript method call on an entity, or undefined for any other call. */
+function draftEntityCall(node, self) {
+  const { base } = node;
+  const method = base.type === 'MemberExpression' && base.indexer === ':' && ENTITY_METHODS.get(base.identifier.name);
+  if (!method || !isEntityReceiver(base.base)) {
+    return undefined;
+  }
+  let args = node.arguments;
+  const [first] = args;
+  const tagTable = method.tags && args.length === 1 && first.type === 'TableConstructorExpression';
+  if (tagTable) {
+    if (!first.fields.every(field => field.type === 'TableValue')) {
+      return undefined;
+    }
+    args = first.fields.map(field => field.value);
+  }
+  const receiver = draftReference(base.base, self);
+  const drafted = args.map(arg => draftExpression(arg, self));
+  if (receiver === undefined || drafted.some(arg => arg === undefined)) {
+    return undefined;
+  }
+  // A single tags argument that is not a literal may already hold a table: pass it through.
+  const asArray = method.tags && (tagTable || args.length !== 1 || first.type === 'StringLiteral');
+  return `${receiver}.${method.name}(${asArray ? `[${drafted.join(', ')}]` : drafted.join(', ')})`;
+}
+
 // These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
-function draftExpression(node) {
+function draftExpression(node, self) {
   switch (node.type) {
     case 'BinaryExpression': {
       const operator =
@@ -38,17 +75,21 @@ function draftExpression(node) {
       if (operator === undefined) {
         return undefined;
       }
-      const left = draftExpression(node.left);
-      const right = draftExpression(node.right);
+      const left = draftExpression(node.left, self);
+      const right = draftExpression(node.right, self);
       return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
     }
     case 'CallExpression': {
+      const entityCall = draftEntityCall(node, self);
+      if (entityCall !== undefined) {
+        return entityCall;
+      }
       const base = node.base;
-      let callee = draftReference(base);
+      let callee = draftReference(base, self);
       if ((callee === 'math.max' || callee === 'math.min') && base.indexer === '.' && !base.base.isLocal) {
         callee = `Math.${base.identifier.name}`;
       }
-      const args = node.arguments.map(draftExpression);
+      const args = node.arguments.map(arg => draftExpression(arg, self));
       return callee !== undefined && args.every(arg => arg !== undefined) ? `${callee}(${args.join(', ')})` : undefined;
     }
     case 'StringLiteral': {
@@ -64,7 +105,7 @@ function draftExpression(node) {
     case 'NumericLiteral':
       return Number.isFinite(node.value) ? String(node.value) : undefined;
     default:
-      return draftReference(node);
+      return draftReference(node, self);
   }
 }
 
@@ -86,7 +127,7 @@ function pairsIterator(statement) {
 }
 
 function draftNote(expression, prefix = '', suffix = '') {
-  const draft = draftExpression(expression);
+  const draft = draftExpression(expression, 'self');
   return draft ? `// JS draft: ${prefix}${draft}${suffix}\n` : '';
 }
 
@@ -142,7 +183,7 @@ export function renderDraftStatement(statement, hole, returnType) {
   if (statement.type === 'ReturnStatement' && statement.arguments.length === 1) {
     const [value] = statement.arguments;
     if (value.type === 'BooleanLiteral' || value.type === 'NilLiteral') {
-      return `return ${draftExpression(value)};`;
+      return `return ${draftExpression(value, 'self')};`;
     }
     const note = draftNote(value, 'return ', ';');
     const comparison = renderNilComparison(value, hole);
@@ -150,7 +191,7 @@ export function renderDraftStatement(statement, hole, returnType) {
   }
   let note = statement.type === 'CallStatement' ? draftNote(statement.expression, '', ';') : '';
   if (statement.type === 'AssignmentStatement' && statement.variables.length === 1 && statement.init.length === 1) {
-    const target = draftReference(statement.variables[0]);
+    const target = draftReference(statement.variables[0], 'self');
     if (target !== undefined) {
       note = draftNote(statement.init[0], `${target} = `, ';');
     }
@@ -162,31 +203,22 @@ export function renderDraftStatement(statement, hole, returnType) {
 export function draftComponentConstructor(source, ctor, { plainClass, memberNames }) {
   const fields = new Set();
   const statements = new Map();
-  let useFields = plainClass && ctor.parameters[0]?.name === 'self';
+  let selfIsThis = ctor.parameters[0]?.name === 'self';
   walkLua(ctor, node => {
     if (node.variables?.some(variable => variable.type === 'Identifier' && variable.name === 'self')) {
-      useFields = false;
+      selfIsThis = false;
     }
   });
+  const self = selfIsThis ? 'this' : undefined;
+  const useFields = plainClass && selfIsThis;
   const occupied = new Set(['constructor', '__proto__', ...memberNames]);
 
   for (const statement of ctor.body) {
+    // Entity calls with a lua-api-map.md form (ENTITY_METHODS), such as AddTag and ListenForEvent.
     if (statement.type === 'CallStatement' && statement.expression.type === 'CallExpression') {
-      const { base, arguments: args } = statement.expression;
-      if (base?.indexer === ':' && base.base.type === 'Identifier' && base.base.name === 'inst') {
-        const name = base.identifier.name;
-        const method =
-          name === 'AddTag' && args.length === 1
-            ? 'addTag'
-            : name === 'ListenForEvent' && args.length === 2
-              ? name
-              : undefined;
-        if (method) {
-          const drafted = args.map(draftExpression);
-          if (drafted.every(arg => arg !== undefined)) {
-            statements.set(statement, { draft: `// JS draft: inst.${method}(${drafted.join(', ')});\n` });
-          }
-        }
+      const drafted = draftEntityCall(statement.expression, self);
+      if (drafted !== undefined) {
+        statements.set(statement, { draft: `// JS draft: ${drafted};\n` });
       }
     }
     if (
@@ -212,7 +244,7 @@ export function draftComponentConstructor(source, ctor, { plainClass, memberName
       fields.add(name);
       statements.set(statement, { code: `delete this.${name};` });
     } else if (value.type === 'BooleanLiteral' || value.type === 'NumericLiteral' || value.type === 'StringLiteral') {
-      const literal = draftExpression(value);
+      const literal = draftExpression(value, 'this');
       if (literal !== undefined && unitHints(source, statement).length === 0) {
         fields.add(name);
         statements.set(statement, { code: `this.${name} = ${literal};` });
