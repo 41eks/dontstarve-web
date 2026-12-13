@@ -699952,6 +699952,39 @@
           "components": {}
         }
       ],
+      "bundle": [
+        {
+          "id": "dst_03741E1B78B29575_bundle_id_108338",
+          "transform": {
+            "position": [
+              1308.204,
+              0.0,
+              935.55
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "unwrappable": {
+              "items": [
+                {
+                  "id": "dst_03741E1B78B29575_bundle_id_108338_unwrappable_0",
+                  "prefab": "bananajuice",
+                  "components": {
+                    "stackable": {
+                      "stack": 10
+                    },
+                    "perishable": {
+                      "time": 5326.0350889104
+                    }
+                  }
+                }
+              ],
+              "origin": "03741E1B78B29575"
+            }
+          },
+          "skinname": "bundle_kitchen"
+        }
+      ],
       "oar": [
         {
           "id": "dst_03741E1B78B29575_oar_id_107416",
@@ -850311,23 +850344,6 @@
             "rotationY": 0
           },
           "components": {}
-        }
-      ],
-      "bundle": [
-        {
-          "id": "dst_03741E1B78B29575_bundle_id_108338",
-          "transform": {
-            "position": [
-              1308.204,
-              0.0,
-              935.55
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "small"
-          },
-          "skinname": "bundle_kitchen"
         }
       ],
       "charcoal": [

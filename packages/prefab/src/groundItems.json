@@ -10772,14 +10772,14 @@
     "bundle": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/bundle.lua",
       "name": "捆绑物资",
-      "icon": "bundle_small.tex",
+      "icon": "bundle_large.tex",
       "atlas": "images/inventoryimages.xml",
       "animationArchive": "bundle.zip",
       "buildArchives": [
         "bundle.zip"
       ],
       "bank": "bundle",
-      "animation": "idle_small",
+      "animation": "idle_large",
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
@@ -10790,13 +10790,123 @@
         "bundle_mystical": "dynamic/bundle_mystical.zip",
         "bundle_vintage": "dynamic/bundle_vintage.zip"
       },
-      "pickupSound": "paper",
       "sinks": true,
       "tags": [
         "bundle",
         "unwrappable",
         "canpeek"
-      ]
+      ],
+      "inventoryImageVariants": {
+        "bundle_small.tex": {
+          "icon": "bundle_small.tex",
+          "atlas": "images/inventoryimages.xml"
+        },
+        "bundle_medium.tex": {
+          "icon": "bundle_medium.tex",
+          "atlas": "images/inventoryimages.xml"
+        },
+        "bundle_large.tex": {
+          "icon": "bundle_large.tex",
+          "atlas": "images/inventoryimages.xml"
+        },
+        "bundle_cawnival_small.tex": {
+          "icon": "bundle_cawnival_small.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_cawnival_medium.tex": {
+          "icon": "bundle_cawnival_medium.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_cawnival_large.tex": {
+          "icon": "bundle_cawnival_large.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_gothic_small.tex": {
+          "icon": "bundle_gothic_small.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_gothic_medium.tex": {
+          "icon": "bundle_gothic_medium.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_gothic_large.tex": {
+          "icon": "bundle_gothic_large.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_kitchen_small.tex": {
+          "icon": "bundle_kitchen_small.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_kitchen_medium.tex": {
+          "icon": "bundle_kitchen_medium.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_kitchen_large.tex": {
+          "icon": "bundle_kitchen_large.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_metal_small.tex": {
+          "icon": "bundle_metal_small.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_metal_medium.tex": {
+          "icon": "bundle_metal_medium.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_metal_large.tex": {
+          "icon": "bundle_metal_large.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_mystical_small.tex": {
+          "icon": "bundle_mystical_small.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_mystical_medium.tex": {
+          "icon": "bundle_mystical_medium.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_mystical_large.tex": {
+          "icon": "bundle_mystical_large.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_vintage_small.tex": {
+          "icon": "bundle_vintage_small.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_vintage_medium.tex": {
+          "icon": "bundle_vintage_medium.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "bundle_vintage_large.tex": {
+          "icon": "bundle_vintage_large.tex",
+          "atlas": "images/inventoryimages1.xml"
+        }
+      }
+    },
+    "bundlewrap": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/bundle.lua",
+      "name": "捆绑包装",
+      "icon": "bundlewrap.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "bundle.zip",
+      "buildArchives": [
+        "bundle.zip"
+      ],
+      "bank": "bundle",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "bundlewrap_cawnival": "dynamic/bundle_cawnival.zip",
+        "bundlewrap_gothic": "dynamic/bundle_gothic.zip",
+        "bundlewrap_kitchen": "dynamic/bundle_kitchen.zip",
+        "bundlewrap_metal": "dynamic/bundle_metal.zip",
+        "bundlewrap_mystical": "dynamic/bundle_mystical.zip",
+        "bundlewrap_vintage": "dynamic/bundle_vintage.zip"
+      },
+      "pickupSound": "paper",
+      "sinks": true,
+      "tags": []
     },
     "hermit_bundle": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/bundle.lua",
@@ -10812,7 +10922,6 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
-      "pickupSound": "paper",
       "sinks": true,
       "tags": [
         "bundle",
@@ -11224,17 +11333,6 @@
           "blueprint_rare.zip"
         ],
         "bank": "blueprint_rare"
-      }
-    },
-    "bundle": {
-      "small": {
-        "animation": "idle_small"
-      },
-      "medium": {
-        "animation": "idle_medium"
-      },
-      "large": {
-        "animation": "idle_large"
       }
     },
     "singingshell_octave3": {
@@ -12089,6 +12187,42 @@
       "itemId": "bugnet",
       "name": "巨穴蛛网",
       "icon": "bugnet_spider_white.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "bundle_cawnival": {
+      "itemId": "bundle",
+      "name": "鸦年华包装纸",
+      "icon": "bundle_cawnival_small.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "bundle_gothic": {
+      "itemId": "bundle",
+      "name": "忧郁包装纸",
+      "icon": "bundle_gothic_small.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "bundle_kitchen": {
+      "itemId": "bundle",
+      "name": "布包裹",
+      "icon": "bundle_kitchen_small.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "bundle_metal": {
+      "itemId": "bundle",
+      "name": "铁质收容舱",
+      "icon": "bundle_metal_small.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "bundle_mystical": {
+      "itemId": "bundle",
+      "name": "神秘编织包裹",
+      "icon": "bundle_mystical_small.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "bundle_vintage": {
+      "itemId": "bundle",
+      "name": "包装纸",
+      "icon": "bundle_vintage_small.tex",
       "atlas": "images/inventoryimages1.xml"
     },
     "decor_phonograph_cawnival": {

@@ -420,6 +420,8 @@
     "telebase",
     "boat",
     "bedroll_straw",
+    "bundle",
+    "bundlewrap",
     "oar",
     "insanityrock",
     "mast_malbatross",
@@ -587,7 +589,6 @@
     "boneshard",
     "bugnet",
     "bullkelp_beachedroot",
-    "bundle",
     "charcoal",
     "chester_eyebone",
     "chum",
@@ -873,6 +874,14 @@
     "bedroll_straw": {
       "source": 2,
       "imported": 2
+    },
+    "bundle": {
+      "source": 1,
+      "imported": 1
+    },
+    "bundlewrap": {
+      "source": 0,
+      "imported": 0
     },
     "oar": {
       "source": 8,
@@ -1541,10 +1550,6 @@
     "bullkelp_beachedroot": {
       "source": 17,
       "imported": 17
-    },
-    "bundle": {
-      "source": 1,
-      "imported": 1
     },
     "charcoal": {
       "source": 20,
@@ -2746,6 +2751,18 @@
         276.56
       ],
       "sourceNode": "The hunters:BG_13:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_bundle_id_108338",
+      "prefab": "bundle",
+      "sourceIndex": 1,
+      "sourceId": 108338,
+      "sourcePosition": [
+        422.068,
+        0,
+        -293.85
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
     },
     {
       "id": "dst_03741E1B78B29575_oar_id_107416",
@@ -93459,18 +93476,6 @@
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },
     {
-      "id": "dst_03741E1B78B29575_bundle_id_108338",
-      "prefab": "bundle",
-      "sourceIndex": 1,
-      "sourceId": 108338,
-      "sourcePosition": [
-        422.068,
-        0,
-        -293.85
-      ],
-      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
-    },
-    {
       "id": "dst_03741E1B78B29575_charcoal_index_000001",
       "prefab": "charcoal",
       "sourceIndex": 1,
@@ -122365,13 +122370,6 @@
       "quantity": 17,
       "sourceComponents": [
         "inventoryitemmoisture"
-      ]
-    },
-    "bundle": {
-      "entities": 1,
-      "quantity": 1,
-      "sourceComponents": [
-        "unwrappable"
       ]
     },
     "charcoal": {

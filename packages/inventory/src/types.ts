@@ -53,6 +53,8 @@ export interface InventoryItemSpec {
   creatureState?: 'mole' | 'lightflier' | 'butterfly' | 'rabbit' | 'canary';
   /** inventory.lua on the item: the one item it holds and how many, as the phonograph holds a record. */
   holds?: { itemId: string; slots: number };
+  /** unwrappable.lua on the item: it saves the records of up to this many wrapped items, as a bundle does. */
+  wrapsItems?: number;
 }
 
 export interface InventorySkinSpec {

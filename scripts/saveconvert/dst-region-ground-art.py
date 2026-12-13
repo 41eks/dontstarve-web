@@ -7,19 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GROUND_ART_WITH_ENTITY_RULES = {'mole', 'rabbit', 'butterfly', 'moonbutterfly', 'fireflies', 'lightflier',
                      'bernie_inactive', 'crow', 'robin', 'robin_winter', 'canary', 'glasscutter', 'multitool_axe_pickaxe',
-                     'wateringcan', 'oar', 'bedroll_straw'}
+                     'wateringcan', 'oar', 'bedroll_straw', 'bundle', 'bundlewrap'}
 
 
 def ground_art_catalog():
     catalog = json.loads((ROOT / 'packages/prefab/src/groundItems.json').read_text())
     return {key: value for key, value in (catalog['items'] | catalog['staticItems']).items()
             if key not in GROUND_ART_WITH_ENTITY_RULES}, catalog['staticVariants']
-
-
-def bundle_size(unwrappable):
-    # unwrappable.lua: the wrapped items choose the bundle's small, medium or large art.
-    size = len((unwrappable or {}).get('items') or [])
-    return 'large' if size > 3 else 'medium' if size > 1 else 'small'
 
 
 def trap_state(trap):
@@ -34,7 +28,6 @@ GROUND_VARIANTS = (
     ('glassname', lambda value, data: value),  # moonglass.lua
     ('variation', lambda value, data: str(value if value is not None else 1)),  # singingshell.lua _variation
     ('is_rare', lambda value, data: 'rare' if value else None),  # blueprint.lua
-    ('unwrappable', lambda value, data: bundle_size(value)),
     ('playingcard', lambda value, data: str((value or {}).get('card_id')) if data.get('faceup') else None),
     ('trap', lambda value, data: trap_state(value)),
 )

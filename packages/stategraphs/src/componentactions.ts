@@ -24,6 +24,7 @@ export interface ComponentActionEntity extends WorkInst {
     worldmigrator?: import('../../componets/src/worldmigrator').WorldMigrator;
     teleporter?: import('../../componets/src/teleporter').Teleporter;
     sleepingbag?: import('../../componets/src/sleepingbag').SleepingBag;
+    unwrappable?: Pick<import('../../componets/src/unwrappable').Unwrappable, 'canbeunwrapped' | 'Unwrap'>;
     hauntable?: import('../../componets/src/hauntable').Hauntable;
     builder?: import('../../componets/src/builder').Builder;
     prototyper?: import('../../componets/src/prototyper').Prototyper;
@@ -142,7 +143,8 @@ export type SceneAction =
   | 'JUMPIN'
   | 'TAKEITEM'
   | 'HAUNT'
-  | 'INCINERATE';
+  | 'INCINERATE'
+  | 'UNWRAP';
 type SceneFn = (inst: ComponentActionEntity, doer: SceneActionDoer, actions: SceneAction[], right: boolean) => void;
 /** The acting player as EQUIPPED / POINT entries read it. */
 export interface EquippedActionDoer {
@@ -205,7 +207,7 @@ const MATERIALS = [
 ] as const;
 /** constants.lua OCCUPANTTYPE. */
 const OCCUPANTTYPE = ['bird'] as const;
-export type InventoryAction = 'EAT' | 'PLAY' | 'READ' | 'CASTSPELL' | 'SLEEPIN';
+export type InventoryAction = 'EAT' | 'PLAY' | 'READ' | 'CASTSPELL' | 'SLEEPIN' | 'UNWRAP';
 type InventoryFn = (
   inst: ComponentActionEntity,
   doer: SceneActionDoer,
@@ -286,6 +288,12 @@ export const COMPONENT_ACTIONS: {
     sleepingbag: (inst, doer, actions) => {
       if (canSleepIn(inst, doer)) {
         actions.push('SLEEPIN');
+      }
+    },
+    // A bundle opened from its slot, unless it is the one on the cursor.
+    unwrappable: (inst, doer, actions) => {
+      if (doer.components?.inventory?.GetActiveItem?.() !== inst && inst.hasTag('unwrappable')) {
+        actions.push('UNWRAP');
       }
     },
   },
@@ -493,6 +501,11 @@ export const COMPONENT_ACTIONS: {
     sleepingbag: (inst, doer, actions) => {
       if (canSleepIn(inst, doer)) {
         actions.push('SLEEPIN');
+      }
+    },
+    unwrappable: (inst, _doer, actions, right) => {
+      if (right && inst.hasTag('unwrappable')) {
+        actions.push('UNWRAP');
       }
     },
     // The readytocook / full-container COOK branch is the cook pot panel's.

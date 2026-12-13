@@ -283,6 +283,14 @@ export interface ItemComponents {
   bathbomb?: import('../../componets/src/bathbomb').BathBomb;
   /** bedroll.lua: the bedroll an inventory SLEEPIN sleeps in. */
   sleepingbag?: import('../../componets/src/sleepingbag').SleepingBag;
+  /** bundle.lua MakeBundle: the wrapped items and Unwrap. */
+  unwrappable?: import('../../componets/src/unwrappable').Unwrappable<
+    ItemEntity,
+    ItemEntity,
+    import('../../componets/src/unwrappable').UnwrapDoer
+  >;
+  /** bundle.lua MakeWrap: the bundling container and bundle it makes. */
+  bundlemaker?: import('../../componets/src/bundlemaker').BundleMaker<ItemEntity>;
   shaver?: import('../../componets/src/shaver').Shaver;
   deployable?: import('../../componets/src/deployable').Deployable;
   instrument?: ItemRuntimeComponent & { Play(musician: unknown): boolean };

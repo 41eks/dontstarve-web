@@ -72,6 +72,9 @@ def main():
             return None
         if source == 'rock_avocado_fruit' and item != source:
             return None
+        # bundle.lua: only MakeWrap sets inst.pickupsound; MakeBundle's bundles have none.
+        if source == 'bundle' and not item.endswith('wrap'):
+            return None
         sounds = set(re.findall(r'^\s*inst\.pickupsound\s*=\s*"([^"]+)"', source_text, re.M))
         if len(sounds) > 1:
             raise ValueError(f'Multiple pickup sounds in {source}.lua for {item}')
@@ -498,6 +501,10 @@ def main():
                  for clip in (['idle', 'broken', 'hit', 'repair'] if name in ['table', 'chair', 'vase'] else ['idle', 'broken'])}
     static_source['check_animation_clips'](items | static_items | relic_art, static_variants, args.source)
 
+    # bundle.lua UpdateInventoryImage of the unskinned bundle: bundle_small / _medium / _large.
+    static_items['bundle']['inventoryImageVariants'] = {
+        f'bundle{size}.tex': {'icon': f'bundle{size}.tex', 'atlas': icons[f'bundle{size}.tex']}
+        for size in ('_small', '_medium', '_large')}
     # Skin builds replace matching symbols while the original bank keeps its pose.
     skin_specs = {}
     staff_morph_skins = {}
@@ -511,8 +518,17 @@ def main():
         path = f'dynamic/{build}.zip'
         (items | static_items)[base[1]]['skinArchives'][match[1]] = path
         icon = match[1] + (heatrock_range if base[1] == 'heatrock' else '') + '.tex'
-        if base[1] in static_items:
-            # Bundle skins use size-suffixed icons; they are not inventory specs in this port.
+        if base[1] == 'bundle':
+            # bundle.lua UpdateInventoryImage: ChangeImageName(skin_name..suffix), "_small" before any wrap
+            # (prefabskin.lua bundle_init_fn); every size of every skin is an inventory image.
+            for size in ('_small', '_medium', '_large'):
+                image = match[1] + size + '.tex'
+                if image not in icons:
+                    raise ValueError(f'No inventory icon for {image}')
+                static_items['bundle']['inventoryImageVariants'][image] = {'icon': image, 'atlas': icons[image]}
+            icon = match[1] + '_small.tex'
+        elif base[1] in static_items:
+            # Other static art skins (bundlewrap's come from its recipe's skins) are not inventory specs here.
             assets.update(['anim/' + path, 'anim/' + str(Path(path).with_suffix('.dyn'))])
             continue
         if base[1] == 'heatrock':

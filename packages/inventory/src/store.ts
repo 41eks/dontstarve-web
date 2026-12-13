@@ -103,9 +103,12 @@ export interface DropLaunch {
   ySpeed: { min: number; range: number };
 }
 
-/** inventoryitem.lua DoDropPhysics(randomdir): speed (2 + random), 1 for heavy items, vertical speed = 3 × speed, from y = 1 (.5 heavy). */
-export function randomDropLaunch(heavy: boolean, random = Math.random): DropLaunch {
-  const speed = (heavy ? 1 : 2) + random();
+/**
+ * inventoryitem.lua DoDropPhysics(randomdir, speedmult): speed (2 + random) × speedmult, 1 for heavy items, vertical
+ * speed = 3 × speed, from y = 1 (.5 heavy).
+ */
+export function randomDropLaunch(heavy: boolean, random = Math.random, speedmult = 1): DropLaunch {
+  const speed = ((heavy ? 1 : 2) + random()) * speedmult;
   const angle = random() * Math.PI * 2;
   return {
     angle: -angle,

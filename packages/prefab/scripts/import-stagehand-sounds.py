@@ -60,6 +60,8 @@ EVENTS_BY_PREFAB = {
     'canary': (('dontstarve', ('birds/takeoff_canary', 'birds/flyin', 'wilson/hit_animal')),),
     # bedroll.lua: SGwilson's bedroll state plays use_bedroll as the sleeper lies down on the roll.
     'bedroll_straw': (('dontstarve', ('wilson/use_bedroll',)),),
+    # bundle.lua OnWrapped / OnUnwrapped on the doer: the wrap sound, or bundle_metal's skin_wrap_sound.
+    'bundle': (('dontstarve', ('common/together/packaged',)), ('skin_sfx', ('common/bundle_metal_wrap',))),
     # sculptures.lua DoStruggle and MakeFixed.
     'sculptures': (('dontstarve', ('common/together/sculptures/shake',)),),
     # magicprototyper.lua onactivate's run loop and doonact's ding.

@@ -65,8 +65,12 @@ export interface ItemPrefabWorld
   spawnItem(state: InventoryStack): ItemEntity;
   /** SpawnSaveRecord of an item a holder saved, as a container's or inventory's OnLoad makes its contents. */
   restoreItem(record: import('./saveRecord').HeldEntityRecord): ItemEntity;
-  /** inventoryitem:OnDropped of an inst a holder lets go of, at `position`. */
-  dropItem?(entity: ItemEntity, position: ReadonlyVector3): void;
+  /** inventoryitem:OnDropped of an inst a holder lets go of, at `position`, thrown along `launch` when given. */
+  dropItem?(
+    entity: ItemEntity,
+    position: ReadonlyVector3,
+    launch?: import('../../componets/src/inventoryphysics').LootLaunch,
+  ): void;
   /** Whether `prefab` is an inventory item; ground art alone is never picked up. */
   isInventoryItem(prefab: string): boolean;
   /** The inventory item metadata's components (stack size, perish time, uses, equip slot). */

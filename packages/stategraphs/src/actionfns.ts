@@ -24,6 +24,8 @@ export type PlayerActionTarget = ComponentActionTarget & {
 
 /** act.doer of the player's actions: the player, and the wortox.lua soul-hop functions it may have. */
 export interface PlayerActionDoer extends PickupDoer {
+  /** Transform:GetRotation in degrees, as UNWRAP reads it. */
+  readonly rotation: number;
   /** The instance's declared facing, applied by display. */
   readonly sprite?: { facePoint(from: Vector3, to: Vector3): void };
   readonly components: PickupDoer['components'] & {
@@ -451,6 +453,17 @@ export const ACTION_FNS = {
       return (
         !!sleepingbag && !sleepingbag.InUse() && !act.target?.hasTag('burnt') && (finiteuses?.GetUses?.() ?? 1) > 0
       );
+    },
+  },
+  /** actions.lua UNWRAP.fn: the target, or the inventory object, that can be unwrapped is opened by the doer. */
+  UNWRAP: {
+    fn: act => {
+      const unwrappable = act.target?.components.unwrappable ?? act.invobject?.components.unwrappable;
+      if (unwrappable === undefined || !unwrappable.canbeunwrapped) {
+        return false;
+      }
+      unwrappable.Unwrap(playerDoer(act));
+      return true;
     },
   },
   // In jumpin_pre, an active teleporter sends the doer into jumpin; anything else back to idle.

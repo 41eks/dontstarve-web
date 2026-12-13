@@ -39,6 +39,7 @@ const ITEM_RECORDS = [
   'lowTemp',
   'inventoryitemmoisture',
   'container',
+  'unwrappable',
   'inventory',
   'health',
   'knownlocations',
@@ -489,6 +490,23 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       data.container = slotItems(o.container, `${path}.container`, spec.containerSlots!, child =>
         catalog.items[child].containerSlots !== undefined ? 'a container cannot hold another' : inContainer(child),
       );
+    }
+    if (has('unwrappable', spec.wrapsItems)) {
+      // unwrappable.lua OnSave of a bundle: bundle_container's four slots refuse a bundle and any container item.
+      const saved = object(o.unwrappable, `${path}.unwrappable`, ['items', 'origin']);
+      const items = array(saved.items, `${path}.unwrappable.items`, spec.wrapsItems!).map((child, i) =>
+        held(child, `${path}.unwrappable.items[${i}]`, child =>
+          child === prefab || catalog.items[child].containerSlots !== undefined ? 'a bundle cannot wrap it' : undefined,
+        ),
+      );
+      // unwrappable.lua OnLoad ignores an empty list, and OnSave only writes what WrapItems stored.
+      if (!items.length) {
+        fail(`${path}.unwrappable.items`, 'expected wrapped items');
+      }
+      data.unwrappable = {
+        items,
+        ...(saved.origin === undefined ? {} : { origin: string(saved.origin, `${path}.unwrappable.origin`) }),
+      };
     }
     if (has('inventory', spec.holds ?? spec.creatureState === 'mole')) {
       const holds = spec.holds;

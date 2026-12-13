@@ -2927,6 +2927,8 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
     }
     return 'tent';
   }),
+  // SGwilson.lua UNWRAP: domediumaction only for quagmire_fasthands, a Gorge tag no ported player has.
+  ActionHandler('UNWRAP', 'dolongaction'),
   ActionHandler('TERRAFORM', 'terraform'),
   ActionHandler('FISH', 'fishing_pre'),
   ActionHandler('EAT', (inst, action) => {

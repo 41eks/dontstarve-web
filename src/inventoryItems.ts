@@ -18,9 +18,10 @@ import { configureFarmPlowItemEntity } from '@dontstarve-web/prefab/farm_plow';
 import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bathbomb';
 import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
 import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
+import { BUNDLE_CONFIG, BUNDLE_CONTAINER_SLOTS, BUNDLEWRAP_CONFIG } from '../packages/prefab/src/bundle';
 import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
-import { TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
+import { GROUND_ART_DEFINITIONS, TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
 import { configureLightbulbEntity, LIGHTBULB_ID } from '@dontstarve-web/prefab/lightbulb';
 import { RECORD_ID, RECORD_ITEM_SPECS } from '@dontstarve-web/prefab/records';
 import { PHONOGRAPH_ID, configurePhonographEntity } from '@dontstarve-web/prefab/phonograph';
@@ -113,9 +114,11 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
               ? FOSSIL_PIECE_CONFIG.stackSize
               : itemId === BEDROLL_STRAW_CONFIG.prefab
                 ? BEDROLL_STRAW_CONFIG.stackSize
-                : itemId === OAR_ID || isRelicItem(itemId) || isMoonAltarPiece(itemId)
-                  ? 1
-                  : inventoryItemMaxStack(itemId),
+                : itemId === BUNDLEWRAP_CONFIG.prefab
+                  ? BUNDLEWRAP_CONFIG.stackSize
+                  : itemId === OAR_ID || isRelicItem(itemId) || isMoonAltarPiece(itemId)
+                    ? 1
+                    : inventoryItemMaxStack(itemId),
           configureEntity: withTradable(
             itemId,
             isRelicItem(itemId)
@@ -204,6 +207,15 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
     maxStack: 1,
     canGoInContainer: false,
     containerSlots: KRAMPUS_SACK_SLOT_COUNT,
+  },
+  // bundle.lua MakeBundle: no recipe makes the bundle, so its name and default image are its ground art's. It has no
+  // stackable, and bundle_container's four slots bound what it wraps.
+  [BUNDLE_CONFIG.prefab]: {
+    name: GROUND_ART_DEFINITIONS[BUNDLE_CONFIG.prefab].name,
+    icon: `${BUNDLE_CONFIG.inventoryImage}.tex`,
+    atlas: GROUND_ART_DEFINITIONS[BUNDLE_CONFIG.prefab].atlas,
+    maxStack: 1,
+    wrapsItems: BUNDLE_CONTAINER_SLOTS,
   },
   ...HAT_ITEM_SPECS,
   ...RECORD_ITEM_SPECS,
