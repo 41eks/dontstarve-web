@@ -127,8 +127,8 @@ Brain declarations come from the recorded module and its literal `brains/` and `
 expands unique local bindings and retains other computed arguments as source expressions. Loading a dependency or
 listing a node adds no execution coverage. The prefab coverage reported by `--unexecuted` keeps its current scope.
 
-For SG callbacks, brain methods, behaviour methods and component methods (`components/`, such as `LocoMotor:OnUpdate`),
-use `<relative Lua file>#<Lua name>` or
+For SG callbacks, brain methods, behaviour methods, component methods (`components/`, such as `LocoMotor:OnUpdate`)
+and EntityScript methods (`entityscript.lua` and `entityreplica.lua`, such as `EntityScript:AddComponent`), use `<relative Lua file>#<Lua name>` or
 `<relative Lua file>#@<line>:<column>`. The source position selector also covers anonymous timeline callbacks and
 shared callbacks listed in the JSON. Lines in the snapshot are one-based and columns are zero-based. Pass the listed
 column plus one to the selector. If several callbacks share a Lua line, the snapshot reports the candidate columns.
@@ -141,6 +141,7 @@ pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#@158'
 pnpm extract:lua --scaffold 'brains/stagehandbrain.lua#StagehandBrain:OnStart'
 pnpm extract:lua --scaffold 'behaviours/wander.lua#Wander:Visit'
 pnpm extract:lua --scaffold 'components/locomotor.lua#LocoMotor:OnUpdate'
+pnpm extract:lua --scaffold 'entityscript.lua#EntityScript:AddComponent'
 ```
 
 ### Functions the graph and brain use
