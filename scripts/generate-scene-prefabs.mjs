@@ -137,6 +137,11 @@ const steps = [
     '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem }',
   ),
   family(
+    'wormlight_plant',
+    'wormlightPlantRegistration',
+    '{ scheduler: services.worldState.scheduler, fire: services.prefabFire, getWatchWorldContent: services.worldState.getWatchWorldContent, spawnGroundItem: services.groundItems.spawnGroundItem, cameraHeading: services.view.cameraHeading }',
+  ),
+  family(
     'tentacle',
     'tentacleRegistration',
     '{ scheduler: services.worldState.scheduler, componentUpdates: services.worldState.componentUpdates, fx: services.worldFx, spawnGroundItem: services.groundItems.spawnGroundItem }',

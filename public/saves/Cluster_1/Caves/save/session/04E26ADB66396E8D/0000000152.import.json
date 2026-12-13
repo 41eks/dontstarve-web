@@ -607,6 +607,7 @@
     "oasis_cactus",
     "lichen",
     "reeds",
+    "wormlight_plant",
     "cave_banana_tree",
     "cave_banana_stump",
     "cave_banana_burnt",
@@ -1267,6 +1268,10 @@
     "reeds": {
       "source": 0,
       "imported": 0
+    },
+    "wormlight_plant": {
+      "source": 74,
+      "imported": 74
     },
     "cave_banana_tree": {
       "source": 43,
@@ -46473,6 +46478,894 @@
         -82.16
       ],
       "sourceNode": "LichenLand:6:LichenLand"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105219",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 1,
+      "sourceId": 105219,
+      "sourcePosition": [
+        -273.8,
+        0,
+        -249.97
+      ],
+      "sourceNode": "MudLights:BG_17:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105220",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 2,
+      "sourceId": 105220,
+      "sourcePosition": [
+        -230.65,
+        0,
+        -225.96
+      ],
+      "sourceNode": "MudLights:BG_17:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105221",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 3,
+      "sourceId": 105221,
+      "sourcePosition": [
+        -237.36,
+        0,
+        -250.52
+      ],
+      "sourceNode": "MudLights:BG_17:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105222",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 4,
+      "sourceId": 105222,
+      "sourcePosition": [
+        -338.06,
+        0,
+        -286.82
+      ],
+      "sourceNode": "MudLights:BG_19:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105223",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 5,
+      "sourceId": 105223,
+      "sourcePosition": [
+        -334.75,
+        0,
+        -290.7
+      ],
+      "sourceNode": "MudLights:BG_19:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105224",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 6,
+      "sourceId": 105224,
+      "sourcePosition": [
+        -342.08,
+        0,
+        -290.23
+      ],
+      "sourceNode": "MudLights:BG_19:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105225",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 7,
+      "sourceId": 105225,
+      "sourcePosition": [
+        -161.2,
+        0,
+        85.43
+      ],
+      "sourceNode": "CaveJungle:BG_52:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105226",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 8,
+      "sourceId": 105226,
+      "sourcePosition": [
+        -137.92,
+        0,
+        97.63
+      ],
+      "sourceNode": "CaveJungle:BG_52:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105227",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 9,
+      "sourceId": 105227,
+      "sourcePosition": [
+        -137.82,
+        0,
+        66.7
+      ],
+      "sourceNode": "CaveJungle:BG_52:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105228",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 10,
+      "sourceId": 105228,
+      "sourcePosition": [
+        -193.19,
+        0,
+        26.96
+      ],
+      "sourceNode": "CaveJungle:BG_52:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105229",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 11,
+      "sourceId": 105229,
+      "sourcePosition": [
+        -197.68,
+        0,
+        70.76
+      ],
+      "sourceNode": "CaveJungle:BG_52:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105230",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 12,
+      "sourceId": 105230,
+      "sourcePosition": [
+        21.33,
+        0,
+        22.86
+      ],
+      "sourceNode": "CaveJungle:BG_55:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105231",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 13,
+      "sourceId": 105231,
+      "sourcePosition": [
+        25.46,
+        0,
+        22.57
+      ],
+      "sourceNode": "CaveJungle:BG_55:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105232",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 14,
+      "sourceId": 105232,
+      "sourcePosition": [
+        -109.22,
+        0,
+        173.01
+      ],
+      "sourceNode": "CaveJungle:BG_53:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105233",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 15,
+      "sourceId": 105233,
+      "sourcePosition": [
+        -230.44,
+        0,
+        137.66
+      ],
+      "sourceNode": "CaveJungle:BG_54:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105234",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 16,
+      "sourceId": 105234,
+      "sourcePosition": [
+        -269.12,
+        0,
+        138.66
+      ],
+      "sourceNode": "CaveJungle:BG_54:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105235",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 17,
+      "sourceId": 105235,
+      "sourcePosition": [
+        -245.72,
+        0,
+        157.79
+      ],
+      "sourceNode": "CaveJungle:BG_54:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105236",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 18,
+      "sourceId": 105236,
+      "sourcePosition": [
+        -249.09,
+        0,
+        161.31
+      ],
+      "sourceNode": "CaveJungle:BG_54:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105237",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 19,
+      "sourceId": 105237,
+      "sourcePosition": [
+        -242.61,
+        0,
+        158.13
+      ],
+      "sourceNode": "CaveJungle:BG_54:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105238",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 20,
+      "sourceId": 105238,
+      "sourcePosition": [
+        -261.73,
+        0,
+        186.53
+      ],
+      "sourceNode": "CaveJungle:BG_56:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105239",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 21,
+      "sourceId": 105239,
+      "sourcePosition": [
+        702.34,
+        0,
+        -229.15
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105240",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 22,
+      "sourceId": 105240,
+      "sourcePosition": [
+        717.04,
+        0,
+        -258.72
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105241",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 23,
+      "sourceId": 105241,
+      "sourcePosition": [
+        669.24,
+        0,
+        -194.72
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105242",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 24,
+      "sourceId": 105242,
+      "sourcePosition": [
+        713.46,
+        0,
+        -297.81
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105243",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 25,
+      "sourceId": 105243,
+      "sourcePosition": [
+        666.22,
+        0,
+        -249.8
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105244",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 26,
+      "sourceId": 105244,
+      "sourcePosition": [
+        729.44,
+        0,
+        -246.07
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105245",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 27,
+      "sourceId": 105245,
+      "sourcePosition": [
+        718.08,
+        0,
+        -250.99
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105246",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 28,
+      "sourceId": 105246,
+      "sourcePosition": [
+        -125.06,
+        0,
+        -69.73
+      ],
+      "sourceNode": "MudWorld:3:LightPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105247",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 29,
+      "sourceId": 105247,
+      "sourcePosition": [
+        190.23,
+        0,
+        -50.01
+      ],
+      "sourceNode": "LichenLand:BG_84:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105248",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 30,
+      "sourceId": 105248,
+      "sourcePosition": [
+        198.64,
+        0,
+        -105.27
+      ],
+      "sourceNode": "LichenLand:BG_84:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105249",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 31,
+      "sourceId": 105249,
+      "sourcePosition": [
+        185.16,
+        0,
+        -54.25
+      ],
+      "sourceNode": "LichenLand:BG_84:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105250",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 32,
+      "sourceId": 105250,
+      "sourcePosition": [
+        237.1,
+        0,
+        -105.37
+      ],
+      "sourceNode": "LichenLand:BG_84:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105251",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 33,
+      "sourceId": 105251,
+      "sourcePosition": [
+        33.6,
+        0,
+        -29.84
+      ],
+      "sourceNode": "LichenLand:BG_81:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105252",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 34,
+      "sourceId": 105252,
+      "sourcePosition": [
+        37.65,
+        0,
+        -34.5
+      ],
+      "sourceNode": "LichenLand:BG_81:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105253",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 35,
+      "sourceId": 105253,
+      "sourcePosition": [
+        49.44,
+        0,
+        -26.2
+      ],
+      "sourceNode": "LichenLand:BG_81:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105254",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 36,
+      "sourceId": 105254,
+      "sourcePosition": [
+        53.24,
+        0,
+        -141.83
+      ],
+      "sourceNode": "LichenLand:0:LichenMeadow"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105255",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 37,
+      "sourceId": 105255,
+      "sourcePosition": [
+        161.38,
+        0,
+        -21.4
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105256",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 38,
+      "sourceId": 105256,
+      "sourcePosition": [
+        165.71,
+        0,
+        25.65
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105257",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 39,
+      "sourceId": 105257,
+      "sourcePosition": [
+        149.35,
+        0,
+        -10.81
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105258",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 40,
+      "sourceId": 105258,
+      "sourcePosition": [
+        177.58,
+        0,
+        18.58
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105259",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 41,
+      "sourceId": 105259,
+      "sourcePosition": [
+        157.23,
+        0,
+        18.39
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105260",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 42,
+      "sourceId": 105260,
+      "sourcePosition": [
+        130.14,
+        0,
+        45.9
+      ],
+      "sourceNode": "LichenLand:BG_82:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105261",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 43,
+      "sourceId": 105261,
+      "sourcePosition": [
+        74.06,
+        0,
+        -81.51
+      ],
+      "sourceNode": "LichenLand:BG_83:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105262",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 44,
+      "sourceId": 105262,
+      "sourcePosition": [
+        134.97,
+        0,
+        -346.81
+      ],
+      "sourceNode": "Residential2:BG_12:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105263",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 45,
+      "sourceId": 105263,
+      "sourcePosition": [
+        122.94,
+        0,
+        -349.65
+      ],
+      "sourceNode": "Residential2:BG_12:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105264",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 46,
+      "sourceId": 105264,
+      "sourcePosition": [
+        142.83,
+        0,
+        -321.43
+      ],
+      "sourceNode": "Residential2:BG_12:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105265",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 47,
+      "sourceId": 105265,
+      "sourcePosition": [
+        69.58,
+        0,
+        -241.34
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105266",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 48,
+      "sourceId": 105266,
+      "sourcePosition": [
+        97.72,
+        0,
+        -249.12
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105267",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 49,
+      "sourceId": 105267,
+      "sourcePosition": [
+        34.4,
+        0,
+        -237.95
+      ],
+      "sourceNode": "Residential2:BG_11:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105268",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 50,
+      "sourceId": 105268,
+      "sourcePosition": [
+        38.98,
+        0,
+        -278.76
+      ],
+      "sourceNode": "Residential2:BG_11:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105269",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 51,
+      "sourceId": 105269,
+      "sourcePosition": [
+        50.41,
+        0,
+        -234.51
+      ],
+      "sourceNode": "Residential2:BG_11:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105270",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 52,
+      "sourceId": 105270,
+      "sourcePosition": [
+        42.72,
+        0,
+        -297.43
+      ],
+      "sourceNode": "Residential2:BG_11:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105271",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 53,
+      "sourceId": 105271,
+      "sourcePosition": [
+        -86.33,
+        0,
+        -150.52
+      ],
+      "sourceNode": "MudCave:4:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105272",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 54,
+      "sourceId": 105272,
+      "sourcePosition": [
+        -109.84,
+        0,
+        -146.73
+      ],
+      "sourceNode": "MudCave:4:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105273",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 55,
+      "sourceId": 105273,
+      "sourcePosition": [
+        -214.18,
+        0,
+        -293.98
+      ],
+      "sourceNode": "MudLights:BG_18:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105274",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 56,
+      "sourceId": 105274,
+      "sourcePosition": [
+        -222.67,
+        0,
+        -274.51
+      ],
+      "sourceNode": "MudLights:BG_18:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105275",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 57,
+      "sourceId": 105275,
+      "sourcePosition": [
+        -217.38,
+        0,
+        -286.97
+      ],
+      "sourceNode": "MudLights:BG_18:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105276",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 58,
+      "sourceId": 105276,
+      "sourcePosition": [
+        -254.23,
+        0,
+        -258.25
+      ],
+      "sourceNode": "MudLights:2:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105277",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 59,
+      "sourceId": 105277,
+      "sourcePosition": [
+        -310.62,
+        0,
+        -178.98
+      ],
+      "sourceNode": "MudLights:BG_20:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105278",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 60,
+      "sourceId": 105278,
+      "sourcePosition": [
+        -310.37,
+        0,
+        -166.31
+      ],
+      "sourceNode": "MudLights:BG_20:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105279",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 61,
+      "sourceId": 105279,
+      "sourcePosition": [
+        -297.21,
+        0,
+        -150.47
+      ],
+      "sourceNode": "MudLights:BG_20:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105280",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 62,
+      "sourceId": 105280,
+      "sourcePosition": [
+        -301.58,
+        0,
+        -154.18
+      ],
+      "sourceNode": "MudLights:BG_20:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105281",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 63,
+      "sourceId": 105281,
+      "sourcePosition": [
+        -294.37,
+        0,
+        -173.37
+      ],
+      "sourceNode": "MudLights:BG_20:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105282",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 64,
+      "sourceId": 105282,
+      "sourcePosition": [
+        -253.64,
+        0,
+        -214.35
+      ],
+      "sourceNode": "MudLights:BG_17:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105283",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 65,
+      "sourceId": 105283,
+      "sourcePosition": [
+        -229.16,
+        0,
+        -250.26
+      ],
+      "sourceNode": "MudLights:BG_17:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105284",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 66,
+      "sourceId": 105284,
+      "sourcePosition": [
+        -269.42,
+        0,
+        -213.23
+      ],
+      "sourceNode": "MudLights:BG_17:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105285",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 67,
+      "sourceId": 105285,
+      "sourcePosition": [
+        -266.78,
+        0,
+        -237.39
+      ],
+      "sourceNode": "MudLights:BG_17:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105286",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 68,
+      "sourceId": 105286,
+      "sourcePosition": [
+        201.07,
+        0,
+        -122.73
+      ],
+      "sourceNode": "LichenLand:BG_84:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105287",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 69,
+      "sourceId": 105287,
+      "sourcePosition": [
+        -353.93,
+        0,
+        -297.5
+      ],
+      "sourceNode": "MudLights:BG_19:WormPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105288",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 70,
+      "sourceId": 105288,
+      "sourcePosition": [
+        682.68,
+        0,
+        -254.96
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105289",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 71,
+      "sourceId": 105289,
+      "sourcePosition": [
+        730.85,
+        0,
+        -250.1
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105290",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 72,
+      "sourceId": 105290,
+      "sourcePosition": [
+        725.6,
+        0,
+        -269.08
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105291",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 73,
+      "sourceId": 105291,
+      "sourcePosition": [
+        670.7,
+        0,
+        -202.03
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_wormlight_plant_id_105292",
+      "prefab": "wormlight_plant",
+      "sourceIndex": 74,
+      "sourceId": 105292,
+      "sourcePosition": [
+        41.61,
+        0,
+        -38.34
+      ],
+      "sourceNode": "LichenLand:BG_81:BGWilds"
     },
     {
       "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100199",
