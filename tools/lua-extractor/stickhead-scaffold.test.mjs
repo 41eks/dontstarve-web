@@ -57,6 +57,40 @@ test('scaffolds boolean control flow and drafts calls while leaving unresolved L
   assert.match(output, /\/\/ Lua 7: return 0\n\/\/ JS draft: return 0;\nreturn TODO<ReturnType<LuaSignature>>\(7\);/);
 });
 
+test('scaffolds nil comparisons and returns while drafting equality between unresolved values', () => {
+  const source = [
+    'local function update(inst)',
+    '    if inst.target ~= nil then',
+    '        inst:SetTarget(nil)',
+    '    elseif nil == inst.fallback then',
+    '        return nil',
+    '    elseif inst.target ~= inst.fallback then',
+    '        return false',
+    '    elseif nil then',
+    '        return true',
+    '    end',
+    '    return inst.target == nil',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'stategraphs/SGexample.lua', 'update');
+
+  assert.match(
+    output,
+    /if \(\n\/\/ Lua 2: inst.target ~= nil\n\/\/ JS draft: \(inst.target !== undefined\)\nTODO<unknown>\(2\) !== undefined\n\) \{/,
+  );
+  assert.match(output, /\/\/ JS draft: inst.SetTarget\(undefined\);\nTODO<void>\(3\);/);
+  assert.match(
+    output,
+    /} else if \(\n\/\/ Lua 4: nil == inst.fallback\n\/\/ JS draft: \(undefined === inst.fallback\)\nundefined === TODO<unknown>\(4\)\n\) \{\n\/\/ Lua 5: return nil\nreturn undefined;/,
+  );
+  assert.match(output, /\/\/ JS draft: \(inst.target !== inst.fallback\)\nTODO<boolean>\(6\)/);
+  assert.match(output, /\/\/ Lua 8: nil\nfalse\n\) \{/);
+  assert.match(
+    output,
+    /\/\/ Lua 11: return inst.target == nil\n\/\/ JS draft: return \(inst.target === undefined\);\nreturn TODO<unknown>\(11\) === undefined;/,
+  );
+});
+
 test('lists the functions, branches and loop bodies a run did not reach, and marks them in the scaffold', async () => {
   const source = [
     'local function OnHit(inst)', // 1: never called

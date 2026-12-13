@@ -139,11 +139,14 @@ shared callbacks listed in the JSON. Lines in the snapshot are one-based and col
 column plus one to the selector. If several callbacks share a Lua line, the snapshot reports the candidate columns.
 These scaffolds infer arity and the implicit `self` argument of a Lua method, with
 `unknown` parameter types for the TS port to fill in.
-They also translate `not`, `and` and `or` in conditions to `!`, `&&` and `||`, and emit boolean literal returns
-directly. Each unresolved condition operand has a `TODO<boolean>` for its Lua truth value, where zero and empty
-strings are true.
-Simple references and calls get a `// JS draft` showing the syntax and arguments. Use the original Lua and the
-project API to fill the TODO, including the receiver, implicit `self`, and any unit conversions.
+They translate `if … then` / `elseif … then` / `else` / `end` to JavaScript branches with braces, and translate
+`not`, `and` and `or` in conditions to `!`, `&&` and `||`. Unresolved truth tests use `TODO<boolean>` for the
+Lua truth value, where zero and empty strings are true. A bare `nil` condition becomes `false`, a `return nil`
+becomes `return undefined`, and `== nil` / `~= nil` become `=== undefined` / `!== undefined` with a TODO for
+the value being compared.
+Simple references, equality comparisons and calls get a `// JS draft` showing the syntax and arguments, including
+`undefined` for a `nil` argument. Use the original Lua and the project API to fill each TODO, including the
+receiver, implicit `self`, and any unit conversions.
 
 ```sh
 pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#idle.onenter'

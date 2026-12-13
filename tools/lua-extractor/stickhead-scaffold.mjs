@@ -196,7 +196,11 @@ export function todoHelper(todo, file) {
   return `function ${todo}<T>(line: number): T {\n  throw new Error(${JSON.stringify('Fill ' + file + ':')} + line);\n}\n`;
 }
 
-// These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
+const EQUALITY_OPERATORS = new Map([
+  ['==', '==='],
+  ['~=', '!=='],
+]);
+
 function draftReference(node) {
   if (node.type === 'Identifier') {
     return node.name;
@@ -210,8 +214,18 @@ function draftReference(node) {
   return undefined;
 }
 
+// These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
 function draftExpression(node) {
   switch (node.type) {
+    case 'BinaryExpression': {
+      const operator = EQUALITY_OPERATORS.get(node.operator);
+      if (operator === undefined) {
+        return undefined;
+      }
+      const left = draftExpression(node.left);
+      const right = draftExpression(node.right);
+      return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
+    }
     case 'CallExpression': {
       const callee = draftReference(node.base);
       const args = node.arguments.map(draftExpression);
@@ -225,6 +239,8 @@ function draftExpression(node) {
     }
     case 'BooleanLiteral':
       return String(node.value);
+    case 'NilLiteral':
+      return 'undefined';
     case 'NumericLiteral':
       return Number.isFinite(node.value) ? String(node.value) : undefined;
     default:
@@ -260,6 +276,18 @@ export function scaffoldFunctionBody(
     const draft = jsDraft && draftExpression(expression);
     return draft ? `// JS draft: ${prefix}${draft}${suffix}\n` : '';
   };
+  const renderNilComparison = expression => {
+    if (!jsDraft || expression.type !== 'BinaryExpression') {
+      return undefined;
+    }
+    const { left, right } = expression;
+    const operator = EQUALITY_OPERATORS.get(expression.operator);
+    if (!operator || (left.type !== 'NilLiteral' && right.type !== 'NilLiteral')) {
+      return undefined;
+    }
+    const operand = value => (value.type === 'NilLiteral' ? 'undefined' : hole(value.loc.start.line, 'unknown'));
+    return `${operand(left)} ${operator} ${operand(right)}`;
+  };
   const renderCondition = (condition, group = false) => {
     if (jsDraft) {
       if (condition.type === 'LogicalExpression') {
@@ -273,8 +301,12 @@ export function scaffoldFunctionBody(
       if (condition.type === 'BooleanLiteral') {
         return String(condition.value);
       }
+      if (condition.type === 'NilLiteral') {
+        return 'false';
+      }
     }
-    return `${draftNote(condition)}${hole(condition.loc.start.line, 'boolean')}`;
+    const comparison = renderNilComparison(condition);
+    return `${draftNote(condition)}${comparison ?? hole(condition.loc.start.line, 'boolean')}`;
   };
 
   const inside = unexecuted.filter(
@@ -313,11 +345,16 @@ export function scaffoldFunctionBody(
           if (!value) {
             return `${comment}\nreturn;`;
           }
-          if (jsDraft && statement.arguments.length === 1 && value.type === 'BooleanLiteral') {
-            return `${comment}\nreturn ${value.value};`;
+          if (
+            jsDraft &&
+            statement.arguments.length === 1 &&
+            (value.type === 'BooleanLiteral' || value.type === 'NilLiteral')
+          ) {
+            return `${comment}\nreturn ${draftExpression(value)};`;
           }
           const note = statement.arguments.length === 1 ? draftNote(value, 'return ', ';') : '';
-          return `${comment}\n${note}return ${hole(line, returnType)};`;
+          const comparison = statement.arguments.length === 1 ? renderNilComparison(value) : undefined;
+          return `${comment}\n${note}return ${comparison ?? hole(line, returnType)};`;
         }
         const note = statement.type === 'CallStatement' ? draftNote(statement.expression, '', ';') : '';
         return `${comment}\n${note}${hole(line)};`;
