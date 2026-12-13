@@ -115,7 +115,7 @@ local component_methods = {
     playerprox = { "SetDist", "SetOnPlayerNear", "SetOnPlayerFar", "SetPlayerAliveMode" },
     combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget", "SetHurtSound", "SetRange", "SetAttackPeriod", "StartAttack", "TryAttack", "DoAttack" },
     teleporter = { "SetEnabled" },
-    pickable = { "SetUp", "Pick", "Pause", "Resume", "WatchWorldState", "StopWatchingWorldState" },
+    pickable = { "SetUp", "Pick", "Regen", "Pause", "Resume", "WatchWorldState", "StopWatchingWorldState" },
     witherable = {},
     growable = { "SetStage", "StartGrowing", "StopGrowing" },
     simplemagicgrower = { "SetLastStage" },
@@ -171,7 +171,7 @@ local component_methods = {
     rideable = { "SetRequiredObedience", "SetCustomRiderTest", "SetSaddleable", "SetShouldSave", "Buck" },
     hunger = { "SetMax", "SetRate", "SetPercent", "SetOverrideStarveFn", "Pause" },
     domesticatable = { "SetDomesticationTrigger", "SetMinObedience", "DeltaDomestication", "DeltaObedience", "DeltaTendency", "TryBecomeDomesticated", "PauseDomesticationDecay" },
-    freezable = { "SetShatterFXLevel", "SetResistance", "AddShatterFX" }, acidinfusible = { "SetFXLevel", "SetMultipliers" },
+    freezable = { "SetShatterFXLevel", "SetResistance", "AddShatterFX", "Unfreeze" }, acidinfusible = { "SetFXLevel", "SetMultipliers" },
     saltlicker = { "SetUp" },
     herdmember = { "Enable", "SetHerdPrefab" },
     uniqueid = {},
@@ -255,9 +255,9 @@ local function occupant_inst()
 end
 
 -- Callback arguments by name: `self`, the `occupant`, the entity's `lootdropper`, or `item:<prefab>:<foodtype>`.
-local argument_items = {} local sleeper_inst, doer_inst -- `sleeper`: the entity a sleepingbag puts to sleep; only its AnimState overrides are recorded.
+local argument_items = {} local doer_tasks = {} local spawned = {} -- spawned: the last SpawnPrefab child of each name. local sleeper_inst, doer_inst -- `sleeper`: the entity a sleepingbag puts to sleep; only its AnimState overrides are recorded.
 local function callback_argument(inst, value)
-    if value == "self" then return inst end if value == "sleeper" then if sleeper_inst == nil then next_entity = next_entity + 1 local id = next_entity sleeper_inst = proxy(id, "inst", { AnimState = proxy(id, "AnimState", {}, recorded_methods(id, "AnimState", { "OverrideSymbol", "OverrideItemSkinSymbol", "ClearOverrideSymbol" })) }, {}) end return sleeper_inst end if value == "doer" then if doer_inst == nil then next_entity = next_entity + 1 local id = next_entity doer_inst = proxy(id, "inst", { SoundEmitter = proxy(id, "SoundEmitter", {}, recorded_methods(id, "SoundEmitter", { "PlaySound" })) }, recorded_methods(id, "inst", { "PushEvent" })) end return doer_inst end if value == "catcher" then next_entity = next_entity + 1 local id = next_entity return proxy(id, "inst", { components = { inventory = proxy(id, "components.inventory", {}, recorded_methods(id, "components.inventory", { "GiveItem" })) } }, {}) end -- `doer`: a bundle unwrapper or a repairer; only its sounds and events are recorded. `catcher`: a worker whose inventory:GiveItem is recorded, such as a bug net catching a bee.
+    if value == "self" then return inst end if value == "sleeper" then if sleeper_inst == nil then next_entity = next_entity + 1 local id = next_entity sleeper_inst = proxy(id, "inst", { AnimState = proxy(id, "AnimState", {}, recorded_methods(id, "AnimState", { "OverrideSymbol", "OverrideItemSkinSymbol", "ClearOverrideSymbol" })) }, {}) end return sleeper_inst end if value == "doer" then if doer_inst == nil then next_entity = next_entity + 1 local id = next_entity local doer = scenario.doer or {} local methods = recorded_methods(id, "inst", { "PushEvent" }) methods.DoTaskInTime = function(_, seconds, callback, ...) record(id, "inst", "call", "DoTaskInTime", seconds, callback, ...) doer_tasks[#doer_tasks + 1] = { callback = callback, args = table.pack(...) } end methods.HasTag = function(_, tag) for _, own in ipairs(doer.tags or {}) do if own == tag then return true end end return false end doer_inst = proxy(id, "inst", { components = {}, SoundEmitter = proxy(id, "SoundEmitter", {}, recorded_methods(id, "SoundEmitter", { "PlaySound" })), Transform = { GetWorldPosition = function() return table.unpack(doer.position or { 0, 0, 0 }) end } }, methods) end return doer_inst end if value == "catcher" then next_entity = next_entity + 1 local id = next_entity return proxy(id, "inst", { components = { inventory = proxy(id, "components.inventory", {}, recorded_methods(id, "components.inventory", { "GiveItem" })) } }, {}) end -- `doer`: a bundle unwrapper, a repairer or an eater; only its sounds, events and task registrations are recorded. `catcher`: a worker whose inventory:GiveItem is recorded, such as a bug net catching a bee.
     if value == "occupant" then return occupant_inst() end
     -- `point:x,y,z`: a Vector3, such as the point an ondeploy receives.
     local x, y, z = tostring(value):match("^point:([^,]+),([^,]+),([^,]+)$")
@@ -655,7 +655,7 @@ local function create_entity()
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
-            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or name == "forgerepair" or name == "explosive" or name == "inventoryitem" or (name == "container_proxy" and scenario.pocketDimensions) then
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or name == "forgerepair" or name == "explosive" or name == "edible" or name == "cookable" or name == "inventoryitem" or (name == "container_proxy" and scenario.pocketDimensions) then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)
@@ -690,7 +690,7 @@ local function create_entity()
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
-            "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
+            "SetBankAndPlayAnimation", "SetFrame", "SetTime", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
             "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "UsePointFiltering", "SetInheritsSortKey", "SetClientsideBuildOverride", "SetSymbolMultColour", "SetBloomEffectHandle", "ClearBloomEffectHandle",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
@@ -769,6 +769,30 @@ local api = {
     end,
     -- TheSim:FindEntities answers with the scenario's entities: `workable` says whether each can be worked; `position`,
     -- `hidden`, `placer` and `parented` are what a query about players reads.
+    -- AllPlayers for simutil.lua's FindClosestPlayer* queries: scenario.players gives each player's position and
+    -- whether it is a ghost. The query's distance check and the player passed on are recorded through the entity.
+    players = function()
+        local players = {}
+        for i, state in ipairs(scenario.players or {}) do
+            next_entity = next_entity + 1
+            local id = next_entity
+            local px, py, pz = table.unpack(state.position or { 0, 0, 0 })
+            players[i] = proxy(id, "inst", {
+                prefab = "wilson",
+                components = {},
+                replica = {},
+                entity = { IsVisible = function() return true end },
+            }, {
+                IsValid = function() return true end,
+                HasTag = function(_, tag) return tag == "player" or (tag == "playerghost" and state.ghost == true) end,
+                GetDistanceSqToPoint = function(_, x, _, z)
+                    if type(x) == "table" then x, z = x.x, x.z end
+                    return (px - x) * (px - x) + (pz - z) * (pz - z)
+                end,
+            })
+        end
+        return players
+    end,
     findEntities = function(found)
         return function(_, x, y, z, radius, must, cant, oneof)
             record(0, "global", "call", "FindEntities", x, y, z, radius, must, cant, oneof)
@@ -787,8 +811,26 @@ local api = {
                     CanBeAttacked = function() return state.attackable end,
                     GetAttacked = function(_, ...) record(id, "components.combat", "call", "GetAttacked", ...) end,
                 }) or nil
+                -- doareasleep (mandrake_inactive.lua:21-45): `frozen`, `stuck`, `fossilized` answer the checks; `mount`
+                -- gives a rider whose mount's PushEvent is recorded; `sleeper` and `grogginess` record their Add* call.
+                local function query(name, method, value)
+                    return value ~= nil and proxy(id, "components." .. name, {}, { [method] = function() return value end }) or nil
+                end
+                local mount = state.mount and proxy(id + 1000, "inst", {}, recorded_methods(id + 1000, "inst", { "PushEvent" })) or nil
+                local rider = state.mount and proxy(id, "components.rider", {}, { GetMount = function() return mount end }) or nil
+                local sleeper = state.sleeper and proxy(id, "components.sleeper", {}, recorded_methods(id, "components.sleeper", { "AddSleepiness" })) or nil
+                local grogginess = state.grogginess and proxy(id, "components.grogginess", {}, recorded_methods(id, "components.grogginess", { "AddGrogginess" })) or nil
+                if state.doer then
+                    entities[i] = callback_argument(nil, "doer")
+                else
                 entities[i] = proxy(id, "inst", {
-                    components = { workable = workable, placer = state.placer and {} or nil, combat = combat },
+                    components = {
+                        workable = workable, placer = state.placer and {} or nil, combat = combat,
+                        freezable = query("freezable", "IsFrozen", state.frozen),
+                        pinnable = query("pinnable", "IsStuck", state.stuck),
+                        fossilizable = query("fossilizable", "IsFossilized", state.fossilized),
+                        rider = rider, sleeper = sleeper, grogginess = grogginess,
+                    },
                     Transform = {
                         GetWorldPosition = function() return table.unpack(state.position or { 0, 0, 0 }) end,
                     },
@@ -796,7 +838,8 @@ local api = {
                         IsVisible = function() return not state.hidden end,
                         GetParent = function() return state.parented and {} or nil end,
                     },
-                }, { IsValid = function() return true end, HasTag = function(_, tag) return tag == "INLIMBO" and state.inlimbo == true end, PushEvent = function(_, name, data) record(id, "inst", "call", "PushEvent", name, data) end })
+                }, { IsValid = function() return true end, HasTag = function(_, tag) if tag == "INLIMBO" then return state.inlimbo == true end for _, own in ipairs(state.tags or {}) do if own == tag then return true end end return false end, PushEvent = function(_, name, data) record(id, "inst", "call", "PushEvent", name, data) end })
+                end
             end
             return entities
         end
@@ -813,6 +856,19 @@ local api = {
     runPeriodicTask = function(inst)
         local task = assert(periodic_callbacks[proxies[inst].entity], "no periodic task")
         task.callback(inst, table.unpack(task.args, 1, task.args.n))
+    end,
+    -- The doer's oldest pending DoTaskInTime callback, such as the area sleep an eaten mandrake schedules.
+    runDoerTask = function()
+        local task = assert(table.remove(doer_tasks, 1), "no doer task")
+        task.callback(doer_inst, table.unpack(task.args, 1, task.args.n))
+    end,
+    -- The newest one-shot task of the last spawned `name`, such as the area sleep a cooked mandrake schedules.
+    runSpawnedTask = function(name)
+        local child = assert(spawned[name], "no spawned " .. name)
+        local entity = proxies[child].entity
+        local task = assert(next_tasks[entity], "no new one-shot task on " .. name)
+        next_tasks[entity] = nil
+        task.callback(child, table.unpack(task.args, 1, task.args.n))
     end,
     runNextTask = function(inst)
         local entity = proxies[inst].entity
@@ -941,6 +997,7 @@ local api = {
         end
         child = child or resolve_prefab(name)
         record(0, "global", "call", "SpawnPrefab", name, child)
+        spawned[name] = child
         return child
     end,
     entityId = function(entity)

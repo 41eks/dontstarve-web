@@ -5275,7 +5275,7 @@
           "name": "AddTransform",
           "source": {
             "file": "recorder.lua",
-            "line": 939
+            "line": 995
           },
           "target": "entity"
         },

@@ -586,6 +586,7 @@
     "grassgekkoherd",
     "lightninggoat",
     "grassgekko",
+    "mandrake_active",
     "fruitdragon",
     "dragonfly",
     "dragonfly_spawner",
@@ -1555,6 +1556,10 @@
     "grassgekko": {
       "source": 85,
       "imported": 85
+    },
+    "mandrake_active": {
+      "source": 0,
+      "imported": 0
     },
     "fruitdragon": {
       "source": 14,

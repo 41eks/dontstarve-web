@@ -7537,7 +7537,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -7561,7 +7561,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -7601,7 +7601,7 @@
             "name": "worked",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 2
@@ -7727,7 +7727,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 4
@@ -7784,7 +7784,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 8
@@ -11845,7 +11845,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 237
+              "line": 245
             },
             "target": "inst",
             "tick": 1
@@ -12350,7 +12350,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 3
@@ -17010,7 +17010,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 25
@@ -17880,7 +17880,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 28
@@ -19274,7 +19274,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 34

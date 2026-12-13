@@ -48020,7 +48020,7 @@
             "name": "walk_start",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "sg",
             "tick": 80
@@ -48130,7 +48130,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 80
@@ -48377,7 +48377,7 @@
             "name": "walk_stop",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "sg",
             "tick": 123
@@ -48483,7 +48483,7 @@
             "name": "animqueueover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 123
@@ -48580,7 +48580,7 @@
             "name": "gotosleep",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 124
@@ -48677,7 +48677,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 125
@@ -48773,7 +48773,7 @@
             "name": "onwakeup",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 172
@@ -48913,7 +48913,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 173
@@ -49019,7 +49019,7 @@
             "name": "alert",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "sg",
             "tick": 174

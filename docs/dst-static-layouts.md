@@ -98,6 +98,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `moon_tree`：迁移 `size`、`growable`、树桩／烧毁标记及 `timer.decay` → `moonTreeTimer`，保留剩余时间和暂停状态；当前快照新增 198 棵。`moonbutterfly_sapling`：`timer.grow` → `saplingTimer`，保留幼苗生长计时器，按原版不创建地图图标。
 - `pinecone_sapling`：`planted_tree.lua` 的 `timer.grow` → `saplingTimer.timers.grow`，校验录制得到的 150～300 秒初始时长范围以及剩余时间和暂停状态。没有计时器记录时使用构造时生成的生长计时。最新地表快照 `0000000333` 有 1 条，全部导入，洞穴快照没有。
 - `evergreen_sparse` 使用常青树的组件转换规则。原版 `build = "sparse"` 校验后由独立 prefab ID 表达，生长、腐朽、烧毁和积层数据继续按常青树字段保存。最新地表快照 `0000000333` 导入 402 棵，洞穴快照没有。
+- `mandrake_active`：迁移 `health`（上限 20）；源 prefab 没有自己的 `OnSave`，`follower` 不跨存档保留领队。地表与洞穴的最新快照都没有该实体（源 0 条，导入 0 条）。
 - `grassgekko`：迁移 `health`（上限 150）、`knownlocations.herd` 和 `timer.growTail` → `timer.timers.growTail`；脚本校验 960 秒初始时长、剩余时间和暂停状态，没有计时器的记录不写该字段。源 prefab 没有自己的 `OnSave`，草壁虎群（`grassgekkoherd`）不移植。最新地表快照 `0000000333` 有 85 条（15 条正在长尾巴），全部导入；洞穴快照没有。
 - `deciduoustree`：迁移正常桦树的 `growable`、`build`、`leaf_state`、`target_leaf_state`、`leaveschangetime`、树桩／烧毁标记及 `timer.decay` → `deciduousTimer`。树桩可没有 `target_leaf_state`；腐朽任务由逻辑树持有，模型卸载时保留，保存／读档恢复剩余时间，移除时取消。拒绝尚未移植的 `monster` 敌对分支；自然繁殖 `plantregrowth` 沿用其他树木的现有限制，不迁移。
 - `flower`：`anim` → `flower.animation`，支持 `f1`～`f10` 和 `rose`；只在源 `planted = true` 时写入该标记，自然花不改为种植花。只接受未采摘、可交互的持久花。

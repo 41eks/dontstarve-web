@@ -3189,6 +3189,62 @@ const sounds = {
     pitchOctaves: -0.25,
     playMode: 'randomNoRepeat',
   },
+  // mandrake_inactive.lua, mandrake_active.lua and SGMandrake.lua: dontstarve.fev creatures/mandrake, verified by
+  // import-mandrake-sounds.py. plant, pop and pullout use FEV play mode 4, which fev-events.py leaves unverified, so
+  // they pick a stream at random.
+  'dontstarve/creatures/mandrake/death': {
+    bank: 'mandrake',
+    streams: [1, 2, 3],
+    loop: false,
+    volume: 0.2818382978439331,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/mandrake/footstep': {
+    bank: 'mandrake',
+    streams: [37, 38, 39, 40],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/mandrake/hit': {
+    bank: 'mandrake',
+    streams: [8, 9, 10, 11, 12, 13, 14, 15],
+    loop: false,
+    volume: 0.2818382978439331,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/mandrake/plant': {
+    bank: 'mandrake',
+    streams: [16, 17, 18, 19],
+    loop: false,
+    volume: 0.2818382978439331,
+  },
+  'dontstarve/creatures/mandrake/plant_dirt': {
+    bank: 'mandrake',
+    streams: [20],
+    loop: false,
+    volume: 0.2818382978439331,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/mandrake/pop': {
+    bank: 'wilson',
+    streams: [67],
+    loop: false,
+    volume: 0.19952623546123505,
+  },
+  'dontstarve/creatures/mandrake/pullout': {
+    bank: 'mandrake',
+    streams: [21, 22, 23],
+    loop: false,
+    volume: 0.19952623546123505,
+  },
+  'dontstarve/creatures/mandrake/walk': {
+    bank: 'mandrake',
+    streams: [4, 6, 24, 33, 34, 35, 36, 25, 26, 27, 28, 29, 30, 31, 32],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+  },
 } as const;
 export type SoundEventPath = keyof typeof sounds;
 /** Whether the FMOD project has `path`: a script that builds an event name plays nothing for one it lacks. */

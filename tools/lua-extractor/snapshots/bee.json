@@ -13284,7 +13284,7 @@
           "name": "AddTransform",
           "source": {
             "file": "recorder.lua",
-            "line": 939
+            "line": 995
           },
           "target": "entity"
         },
@@ -23286,7 +23286,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -26611,7 +26611,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 237
+              "line": 245
             },
             "target": "inst",
             "tick": 77
@@ -26773,7 +26773,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 84
@@ -30145,7 +30145,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 183
@@ -35162,7 +35162,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 237
+              "line": 245
             },
             "target": "inst",
             "tick": 259
@@ -38947,7 +38947,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 321
@@ -48022,7 +48022,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 32
@@ -59804,7 +59804,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 125
@@ -59866,7 +59866,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 147
@@ -64032,7 +64032,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -64851,7 +64851,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 32
@@ -65007,7 +65007,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 35
@@ -65036,7 +65036,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 35
@@ -65260,7 +65260,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 38
@@ -67219,7 +67219,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 66
@@ -70137,7 +70137,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 102
@@ -75018,7 +75018,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -75847,7 +75847,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 237
+              "line": 245
             },
             "target": "inst",
             "tick": 32
@@ -76108,7 +76108,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 35
@@ -76715,7 +76715,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 41
@@ -101825,7 +101825,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 335
@@ -102452,7 +102452,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 336
@@ -107306,7 +107306,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 7
@@ -114387,7 +114387,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -115206,7 +115206,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 32
@@ -115362,7 +115362,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 35
@@ -115391,7 +115391,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 35
@@ -115615,7 +115615,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 38
@@ -117574,7 +117574,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 66
@@ -120492,7 +120492,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 102
@@ -125978,7 +125978,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -131954,7 +131954,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 5
@@ -136644,7 +136644,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 7
@@ -143415,7 +143415,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 5
@@ -148103,7 +148103,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -148151,7 +148151,7 @@
             "name": "attacked",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 1
@@ -148501,7 +148501,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 25
@@ -152240,7 +152240,7 @@
             "name": "death",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 0
@@ -153402,7 +153402,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -153521,7 +153521,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 26
@@ -157388,7 +157388,7 @@
             "name": "gotosleep",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 0
@@ -158370,7 +158370,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -159902,7 +159902,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 34
@@ -162119,7 +162119,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 237
+              "line": 245
             },
             "target": "inst",
             "tick": 77
@@ -162467,7 +162467,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 88
@@ -162957,7 +162957,7 @@
             "name": "onwakeup",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 93
@@ -168870,7 +168870,7 @@
             "name": "freeze",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 0
@@ -170167,7 +170167,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -170229,7 +170229,7 @@
             "name": "onthaw",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 3
@@ -170904,7 +170904,7 @@
             "name": "unfreeze",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 6
@@ -171343,7 +171343,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 30
@@ -176509,7 +176509,7 @@
             "name": "electrocute",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 0
@@ -176972,7 +176972,7 @@
             ],
             "source": {
               "file": "recorder.lua",
-              "line": 939
+              "line": 995
             },
             "target": "entity",
             "tick": 1
@@ -177984,7 +177984,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -179484,7 +179484,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 34
@@ -184363,7 +184363,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 5
@@ -189466,7 +189466,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -193045,7 +193045,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 237
+              "line": 245
             },
             "target": "inst",
             "tick": 77
@@ -193207,7 +193207,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 84
@@ -196960,7 +196960,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 183
@@ -202358,7 +202358,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 237
+              "line": 245
             },
             "target": "inst",
             "tick": 259
@@ -204602,7 +204602,7 @@
             "name": "AddTransform",
             "source": {
               "file": "recorder.lua",
-              "line": 939
+              "line": 995
             },
             "target": "entity",
             "tick": 297
@@ -209710,7 +209710,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 5
@@ -214355,7 +214355,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -215512,7 +215512,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 32
@@ -220704,7 +220704,7 @@
             "name": "catchbreath",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "sg",
             "tick": 0
@@ -221680,7 +221680,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -221952,7 +221952,7 @@
             "name": "attacked",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 25
@@ -222486,7 +222486,7 @@
             "name": "land",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "sg",
             "tick": 27
@@ -223212,7 +223212,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 237
+              "line": 245
             },
             "target": "inst",
             "tick": 32
@@ -225051,7 +225051,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 58
@@ -225482,7 +225482,7 @@
             "name": "attacked",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 60
@@ -226082,7 +226082,7 @@
             "name": "pollinate",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "sg",
             "tick": 62
@@ -226625,7 +226625,7 @@
             "name": "attacked",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 64
@@ -231947,7 +231947,7 @@
             "name": "locomote",
             "source": {
               "file": "replay.lua",
-              "line": 230
+              "line": 238
             },
             "target": "inst",
             "tick": 1
@@ -231995,7 +231995,7 @@
             "name": "attacked",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 1
@@ -232685,7 +232685,7 @@
             ],
             "source": {
               "file": "recorder.lua",
-              "line": 939
+              "line": 995
             },
             "target": "entity",
             "tick": 2

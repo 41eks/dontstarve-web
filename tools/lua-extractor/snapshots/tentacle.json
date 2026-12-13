@@ -7837,7 +7837,7 @@
             "name": "SetTarget",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "components.combat",
             "tick": 1
@@ -9132,7 +9132,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 48
@@ -9397,7 +9397,7 @@
             "name": "animqueueover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 68
@@ -9666,7 +9666,7 @@
             "name": "SetTarget",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "components.combat",
             "tick": 88
@@ -9678,7 +9678,7 @@
             "name": "animqueueover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 88
@@ -9787,7 +9787,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 89
@@ -11165,7 +11165,7 @@
             "name": "SetTarget",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "components.combat",
             "tick": 1
@@ -11420,7 +11420,7 @@
             "name": "SetTarget",
             "source": {
               "file": "replay.lua",
-              "line": 300
+              "line": 308
             },
             "target": "components.combat",
             "tick": 3
@@ -12858,7 +12858,7 @@
             "name": "attacked",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 1
@@ -13090,7 +13090,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 19
@@ -13188,7 +13188,7 @@
             "name": "death",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 20
@@ -13377,7 +13377,7 @@
             "name": "animover",
             "source": {
               "file": "replay.lua",
-              "line": 294
+              "line": 302
             },
             "target": "inst",
             "tick": 41
@@ -14606,7 +14606,7 @@
             "name": "freeze",
             "source": {
               "file": "replay.lua",
-              "line": 291
+              "line": 299
             },
             "target": "inst",
             "tick": 1

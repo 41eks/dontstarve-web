@@ -218,7 +218,15 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
         recorder.extend(inst.Physics, nil, { Stop = recorder.replaySink(inst, "Physics", "Stop") })
     end
     if inst.components.burnable then
-        recorder.extend(inst.components.burnable, nil, { IsBurning = function() return false end })
+        -- replay.burning: the burnable burns until Extinguish, which is recorded (SGMandrake death puts it out).
+        local burning = replay.burning == true
+        recorder.extend(inst.components.burnable, nil, {
+            IsBurning = function() return burning end,
+            Extinguish = function()
+                emit("components.burnable", "call", "Extinguish", from_caller())
+                burning = false
+            end,
+        })
     end
     if inst.components.locomotor then
         recorder.extend(inst.components.locomotor, nil, {

@@ -1185,6 +1185,10 @@ ENTITIES = {
                           'knownlocations': known_locations(names=('herd',), unique=True, plus_zero=True),
                           'timer': timers({'growTail': ordered(960)}, into='timer', write_empty=False)},
                          defaults={'health': {'health': 150}}),
+    # mandrake_active.lua has no OnSave of its own; health (20) is its only component OnSave. Its follower keeps no
+    # leader across a save, and the other components save nothing in the wild.
+    'mandrake_active': entity({'health': health(20, shape='max', positive=True)},
+                               defaults={'health': {'health': 20}}),
     # fruitdragon.lua OnSave (_is_ripe, always written) plus the component OnSaves: health (TUNING.FRUITDRAGON.HEALTH),
     # the panicing and fire_cd timers (CHALLENGE_LOST_PANIC_TIME and FIREATTACK_COOLDOWN) and the tracked home heater.
     'fruitdragon': entity({'health': health(900, shape='max', positive=True),

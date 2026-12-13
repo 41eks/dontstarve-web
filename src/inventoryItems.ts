@@ -22,6 +22,7 @@ import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/p
 import { BUNDLE_CONFIG, BUNDLE_CONTAINER_SLOTS, BUNDLEWRAP_CONFIG } from '../packages/prefab/src/bundle';
 import { configureLunarplantKitEntity, LUNARPLANT_KIT_CONFIG } from '../packages/prefab/src/lunarplant_kit';
 import { BANDAGE_ID, configureBandageEntity } from '../packages/prefab/src/bandage';
+import { MANDRAKE_ID, configureMandrakeEntity } from '../packages/prefab/src/mandrake';
 import {
   BANDAGE_BUTTERFLYWINGS_ID,
   configureBandageButterflywingsEntity,
@@ -121,6 +122,9 @@ function withTradable(
     }
     if (itemId === BANDAGE_ID) {
       configureBandageEntity(entity);
+    }
+    if (itemId === MANDRAKE_ID) {
+      configureMandrakeEntity(entity);
     }
     if (itemId === BANDAGE_BUTTERFLYWINGS_ID) {
       configureBandageButterflywingsEntity(entity);

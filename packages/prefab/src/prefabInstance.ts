@@ -82,6 +82,8 @@ export interface PrefabComponents extends ActionComponents {
   timer?: import('../../componets/src/timer').Timer;
   shelf?: import('../../componets/src/shelf').Shelf<import('@dontstarve-web/inventory').ItemEntity, PrefabInstance>;
   sleeper?: import('../../componets/src/sleeper').Sleeper;
+  /** freezable.lua, which TheSim queries such as mandrake doareasleep check on any entity they find. */
+  freezable?: import('../../componets/src/freezable').Freezable;
   phonograph?: import('./phonograph').PhonographController;
   sanityaura?: import('../../componets/src/sanityaura').SanityAura;
   inspectable?: import('../../componets/src/inspectable').Inspectable;

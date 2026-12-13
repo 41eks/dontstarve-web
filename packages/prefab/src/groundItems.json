@@ -5773,6 +5773,26 @@
         "scale": 0.95
       }
     },
+    "mandrake": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/mandrake_inactive.lua",
+      "name": "曼德拉草",
+      "icon": "mandrake.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "mandrake.zip",
+      "buildArchives": [
+        "mandrake.zip"
+      ],
+      "bank": "mandrake",
+      "animation": "object",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "med",
+        "verticalOffset": 0.2,
+        "scale": 0.8
+      }
+    },
     "lunarplant_kit": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/forge_repair_kits.lua",
       "name": "亮茄修补套件",

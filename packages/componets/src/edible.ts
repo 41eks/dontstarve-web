@@ -1,3 +1,4 @@
+import type { LuaFn } from './luaFn';
 import type { PerishStage } from './perishable';
 
 // tuning.lua
@@ -7,7 +8,7 @@ const STALE_FOOD_HEALTH = 0.333;
 const SPOILED_FOOD_HEALTH = 0;
 const SANITY_SMALL = 10;
 
-interface EdibleInstance {
+export interface EdibleInstance {
   readonly isRemoved: boolean;
   readonly components: { stackable?: { Consume(): boolean } };
   remove(): boolean | void;
@@ -16,9 +17,13 @@ interface EdibleInstance {
   removeTag(tag: string): void;
 }
 
+/** edible.lua oneaten(inst, eater): the food and whoever ate it; each food prefab narrows both. */
+export type EdibleOnEatenFn = LuaFn<[inst: EdibleInstance, eater: unknown]>;
+
 /** components/edible.lua value getters for an eater without eater-specific spoilage rules. */
 export class Edible {
   private readonly inst?: EdibleInstance;
+  private oneaten?: EdibleOnEatenFn;
   private type = 'GENERIC';
   private secondaryType?: string;
   healthvalue = 10;
@@ -67,7 +72,19 @@ export class Edible {
     }
   }
 
+  /** edible.lua SetOnEatenFn: the food prefab's callback, which OnEaten runs with the food and its eater. */
+  SetOnEatenFn(fn: EdibleOnEatenFn | undefined): void {
+    this.oneaten = fn;
+  }
+
+  /**
+   * edible.lua OnEaten: the prefab callback (183-186), then the event (209). Not ported (Lua 188-207, 210-212): the
+   * spiced temperature in the belly and the food's eatensound.
+   */
   OnEaten(eater: unknown): void {
+    if (this.oneaten !== undefined && this.inst !== undefined) {
+      this.oneaten(this.inst, eater);
+    }
     this.inst?.PushEvent('oneaten', { eater });
   }
 

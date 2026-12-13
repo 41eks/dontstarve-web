@@ -13,6 +13,7 @@
     "./livingtree": "./src/livingtree.ts",
     "./stagehand": "./src/stagehand.ts",
     "./grassgekko": "./src/grassgekko.ts",
+    "./mandrake_active": "./src/mandrake_active.ts",
     "./fruitdragon": "./src/fruitdragon.ts",
     "./shadowcreature": "./src/shadowcreature.ts",
     "./nightmarecreature": "./src/nightmarecreature.ts",
