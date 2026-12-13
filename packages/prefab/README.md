@@ -363,6 +363,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("lunarplant_kit")` 在玩家脚点生成亮茄修补套件。`c_give("lunarplant_kit", count)` 给予指定数量，默认一个，每堆最多 10 个。把它拖到耐久不满的亮茄装备（当前只有 `pickaxe_lunarplant`）上右键执行 `REPAIR`（长动作）：目标耐久回满，损坏形态随之恢复，套件消耗一个，玩家收到 `repair` 事件。目标在水面漂浮或玩家搬运重物时不提供该动作；耐久已满时动作失败，不消耗套件。配方需要月亮锻造台，未移植，只能用调试命令获得。`c_save()` 保留 ID、地面位置、堆叠数和湿度。
 
+`c_spawn("bandage")` 在玩家脚点生成蜂蜜药膏。`c_give("bandage", count)` 给予指定数量，默认一个，每堆最多 40 个。在物品栏中使用（`INVENTORY.healer`）给自己 `HEAL`，拖到其他有 `health` 的生物上（`USEITEM.healer`）给对方 `HEAL`：长动作 1 秒（带 `fasthealer` 标签时 0.5 秒）后回复 30 点生命（`HEALING_MEDLARGE`）并消耗一个。不能被治疗的对象（`health.canheal` 为假，如鬼魂）不提供该动作；目标已死亡或是鬼魂时动作失败，不消耗药膏。未移植：`efficientuser` 的倍率、`maxhealer`、骑乘分支、`ExtraHealRange`、控制器下的“治疗自己”字样。`c_save()` 保留 ID、地面位置、堆叠数和湿度。
+
 `c_spawn("glasscutter")` 在玩家脚点生成玻璃刀。`c_give("glasscutter", count)` 给予指定数量的独立玻璃刀，默认一把。装备在手部，满耐久 75，基础伤害 68。带有 `shadowsubmissive` 的目标受到 1.25 倍伤害，攻击纯暗影目标消耗 0.5 点耐久，其他命中消耗 1 点。入水切换到浮动姿势并显示两层波纹。支持 `glasscutter_mystical` 与 `glasscutter_terraprisma`。`c_save()` 保存 ID、位置、皮肤、耐久和湿度。
 
 `c_spawn("krampus_sack")` 在玩家脚点生成坎普斯背包。`c_give("krampus_sack", 2)` 给予两个独立背包，省略数量时给予一个。装备到身体槽会打开 Lua 的 2 列 × 7 行侧边容器，卸下即关闭，背包不能放入储物容器。地面显示原版美术和小地图图标，`reskin_tool` 支持 `krampus_sack_basket`、`krampus_sack_garden` 和 `krampus_sack_voidbag`。执行 `c_save()` 后，读档会恢复背包的身份、地面位置或装备槽、皮肤，以及包内物品的槽位和数量。

@@ -315,6 +315,11 @@ export interface ItemComponents {
   planardamage?: import('../../componets/src/planardamage').PlanarDamage;
   forgerepairable?: import('../../componets/src/forgerepairable').ForgeRepairable<ItemEntity>;
   forgerepair?: import('../../componets/src/forgerepair').ForgeRepair<ItemEntity>;
+  healer?: import('../../componets/src/healer').Healer<
+    ItemEntity,
+    import('../../componets/src/healer').HealTarget,
+    object
+  >;
   projectile?: import('../../componets/src/projectile').Projectile;
   repairer?: import('../../componets/src/repairer').Repairer;
   /** Its owner is the cage (occupiable) that holds it. */

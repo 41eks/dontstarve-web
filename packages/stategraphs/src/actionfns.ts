@@ -601,6 +601,21 @@ export const ACTION_FNS = {
     fn: act => act.doer?.sg?.beginPortalJump?.(actionPoint(act), true) ?? false,
     validfn: act => !!act.doer?.CanSoulhop?.() && !!act.doer.CanBlinkFromWithMap?.(actionPoint(act)),
   },
+  /**
+   * actions.lua HEAL: the target, or the doer itself, alive and not a ghost, healed by the item. The maxhealer branch
+   * and extra_arrive_dist ExtraHealRange (a target whose physics radius exceeds its body) are not ported.
+   */
+  HEAL: {
+    fn: act => {
+      const target = act.target ?? playerDoer(act),
+        health = target.components.health,
+        healer = act.invobject?.components.healer;
+      if (health === undefined || health.IsDead() || target.hasTag('playerghost') || healer === undefined) {
+        return false;
+      }
+      return healer.Heal(target, playerDoer(act))[0];
+    },
+  },
   // The souleater and oceanfishable branches are not ported.
   EAT: {
     fn: act => {

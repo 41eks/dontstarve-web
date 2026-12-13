@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-13 补充 `bandage`（蜂蜜药膏）。原版 `prefabs/bandage.lua` 以 `Prefab("bandage", fn, assets)` 注册，`fn` 添加 `stackable`（`STACK_SIZE_SMALLITEM`）、`inspectable`、`inventoryitem`、`healer`（`HEALING_MEDLARGE`）和 `MakeHauntableLaunch`，所以 `c_spawn("bandage")` 在玩家脚点生成、`c_give("bandage", count)` 给出堆叠物品（省略数量时一个）。`c_save()` 保留位置、ID、堆叠数和湿度。同类的 `bandage_butterflywings`（扑腾绷带）、`healingsalve`、`tillweedsalve` 未移植。
+
 2026-12-13 补充 `lunarplant_kit`（亮茄修补套件）。原版 `prefabs/forge_repair_kits.lua` 由 `MakeKit("lunarplant_kit", FORGEMATERIALS.LUNARPLANT)` 注册，`fn` 添加 `inventoryitem`、`stackable`（`STACK_SIZE_LARGEITEM`）和 `forgerepair`，所以 `c_spawn("lunarplant_kit")` 在玩家脚点生成、`c_give("lunarplant_kit", count)` 给出堆叠物品（省略数量时一个）。`c_save()` 保留位置、ID、堆叠数和湿度。同文件的 `voidcloth_kit`、`wagpunkbits_kit` 没有对应的可修复装备，未移植；`recipes.lua` 的配方需要 `lunar_forge` 科技站，同样未移植。
 
 2026-12-13 补充 `pickaxe_lunarplant`（亮茄粉碎者）。原版 `prefabs/pickaxe_lunarplant.lua` 以 `Prefab("pickaxe_lunarplant", fn, assets, prefabs)` 注册，构造函数添加 `inventoryitem` 和手部 `equippable`，所以 `c_spawn("pickaxe_lunarplant")` 在玩家脚点生成、`c_give("pickaxe_lunarplant", count)` 给出独立工具（省略数量时一把）。`c_save()` 保留位置、ID、耐久（损坏时为 0）和湿度；没有原版皮肤。依赖未移植接口的部分：`lunarplant_tentacle_weapon`（需要沃姆伍德技能树 `skilltreeupdater`，生成 `lunarplanttentacle`）、战斗对 `planardamage` 的结算（`combat.lua` 的 spdamage 与 `planardefense`）、`show_broken_ui` 的物品栏损坏图标。

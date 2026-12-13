@@ -149,6 +149,8 @@ export interface SceneActionDoer {
       GetEquippedItem?(slot: 'body'): ItemEntity | null;
       CanAccessItem?(item: import('../../inventory/src/entity').ItemEntity): boolean;
     };
+    /** health_replica CanHeal, read for INVENTORY.healer. */
+    health?: { readonly canheal: boolean };
   };
 }
 export type SceneAction =
@@ -202,6 +204,7 @@ export type UseItemAction =
   | 'ADDFUEL'
   | 'ADDWETFUEL'
   | 'COOK'
+  | 'HEAL'
   | 'PLANTSOIL'
   | 'FERTILIZE'
   | 'BATHBOMB'
@@ -233,7 +236,7 @@ const MATERIALS = [
 const FORGEMATERIALS = ['lunarplant', 'voidcloth', 'wagpunk_bits'] as const;
 /** constants.lua OCCUPANTTYPE. */
 const OCCUPANTTYPE = ['bird'] as const;
-export type InventoryAction = 'EAT' | 'PLAY' | 'READ' | 'CASTSPELL' | 'SLEEPIN';
+export type InventoryAction = 'EAT' | 'PLAY' | 'READ' | 'CASTSPELL' | 'SLEEPIN' | 'HEAL';
 type InventoryFn = (
   inst: ComponentActionEntity,
   doer: SceneActionDoer,
@@ -300,6 +303,13 @@ export const COMPONENT_ACTIONS: {
         ) || FOODTYPE.some(type => inst.hasTag(`edible_${type}`) && doer.hasTag(`${type}_eater`));
       if (eats) {
         actions.push('EAT');
+      }
+    },
+    // health_replica CanHeal: the doer has no cannotheal, which health.canheal sets.
+    healer: (inst, doer, actions) => {
+      const health = doer.components?.health;
+      if (health !== undefined && (health.canheal || inst.hasTag('healerbuffs'))) {
+        actions.push('HEAL');
       }
     },
     instrument: (_inst, _doer, actions) => {
@@ -429,6 +439,13 @@ export const COMPONENT_ACTIONS: {
         (!target.hasTag('dangerouscooker') || doer.hasTag('expertchef'))
       ) {
         actions.push('COOK');
+      }
+    },
+    // The riding branches are not ported: riding is not.
+    healer: (inst, _doer, target, actions) => {
+      const health = target.components.health;
+      if (health !== undefined && (health.canheal || inst.hasTag('healerbuffs'))) {
+        actions.push('HEAL');
       }
     },
     farmplantable: (_inst, _doer, target, actions) => {

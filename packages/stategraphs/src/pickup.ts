@@ -30,6 +30,8 @@ export interface PickupDoer extends InventoryActor {
     combat?: import('../../componets/src/combat').Combat;
     sleepingbaguser?: import('../../componets/src/sleepingbag').SleepingBagSleeper;
     staffsanity?: { doCastingDelta(delta: number): void };
+    /** health.lua, which ACTIONS.HEAL heals when the doer heals itself. */
+    health?: import('../../componets/src/health').Health;
     /** eater.lua, which ACTIONS.EAT reaches on the doer. */
     eater?: import('../../componets/src/eater').Eater;
     /** reader.lua, which ACTIONS.READ reaches on the doer. */

@@ -2885,6 +2885,7 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
   ActionHandler('JUMPIN', 'jumpin_pre'),
   ActionHandler('HARVEST', 'dolongaction'),
   ActionHandler('COOK', inst => (inst.context.entity.hasTag('expertchef') ? 'domediumaction' : 'dolongaction')),
+  ActionHandler('HEAL', inst => (inst.context.entity.hasTag('fasthealer') ? 'domediumaction' : 'dolongaction')),
   ActionHandler('STORE', 'doshortaction'),
   ActionHandler('ADDFUEL', 'doshortaction'),
   ActionHandler('ADDWETFUEL', 'doshortaction'),

@@ -20,6 +20,7 @@ import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bat
 import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
 import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
 import { configureLunarplantKitEntity, LUNARPLANT_KIT_CONFIG } from '../packages/prefab/src/lunarplant_kit';
+import { BANDAGE_ID, configureBandageEntity } from '../packages/prefab/src/bandage';
 import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
 import { TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
@@ -98,6 +99,9 @@ function withTradable(
     }
     if (itemId === BATHBOMB_ID) {
       configureBathbombEntity(entity);
+    }
+    if (itemId === BANDAGE_ID) {
+      configureBandageEntity(entity);
     }
     if (hasTradableGoldValue(itemId)) {
       configureTradableEntity(entity);

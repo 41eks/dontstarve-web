@@ -2267,6 +2267,24 @@
       "skinArchives": {},
       "sinks": true
     },
+    "bandage": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/bandage.lua",
+      "name": "蜂蜜药膏",
+      "icon": "bandage.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "bandage.zip",
+      "buildArchives": [
+        "bandage.zip"
+      ],
+      "bank": "bandage",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small"
+      }
+    },
     "rocks": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/inv_rocks.lua",
       "name": "石头",
