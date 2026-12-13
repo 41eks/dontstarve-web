@@ -142,6 +142,7 @@ test(
 local brain = require("brains/replay_fixture")
 return Prefab("replay_fixture", function()
     local inst = CreateEntity()
+    inst.entity:AddAnimState()
     inst:AddComponent("locomotor")
     inst:SetStateGraph("SGreplay_fixture")
     inst:SetBrain(brain)
@@ -160,6 +161,7 @@ end
 return TestBrain
 `,
         'stategraphs/SGreplay_fixture.lua': `
+require("stategraphs/commonstates")
 ACTIONS.TEST.fn = function(action)
     action.doer.committed = true
     return true
@@ -171,13 +173,17 @@ local function mark(inst, value)
     inst.marked = value
     return value + 1
 end
-return StateGraph("fixture", {
+local states = {
     State{ name = "idle" },
     State{ name = "marked", onenter = function(inst) mark(inst, 1) end },
     State{ name = "work", timeline = {
         TimeEvent(3 * FRAMES, function(inst) inst:PerformBufferedAction() end),
     } },
-}, {}, "idle", { ActionHandler(ACTIONS.TEST, "work") })
+}
+local function stop(inst) inst.stopped = true end
+local function later(inst) inst:DoTaskInTime(0, stop) end
+CommonStates.AddSimpleState(states, "simple", "idle", nil, nil, nil, { onenter = later })
+return StateGraph("fixture", states, {}, "idle", { ActionHandler(ACTIONS.TEST, "work") })
 `,
       };
       const fixtureDirs = new Set(Object.keys(fixture).map(file => file.split('/')[0]));
@@ -203,7 +209,10 @@ return StateGraph("fixture", {
             master: true,
             seed: 1,
             declarations: true,
-            replay: { steps: [{ goToState: 'marked' }, { advance: 1 }] },
+            replay: {
+              scheduler: true,
+              steps: [{ goToState: 'marked' }, { advance: 1 }, { goToState: 'simple' }, { advance: 2 }],
+            },
           },
         ],
       });
@@ -226,7 +235,7 @@ return StateGraph("fixture", {
       const goto = snapshot.recordings[1].replay.operations;
       assert.ok(goto.some(op => op.kind === 'transition' && op.name === 'marked' && op.source.file === 'replay.lua'));
       const mark = goto.find(op => op.kind === 'functionCall' && op.name === 'mark');
-      assert.deepEqual(mark.caller, { file: 'stategraphs/SGreplay_fixture.lua', function: 15, line: 15 });
+      assert.deepEqual(mark.caller, { file: 'stategraphs/SGreplay_fixture.lua', function: 16, line: 16 });
       assert.deepEqual(mark.args, [{ kind: 'reference', entity: mark.entity, target: 'inst' }, 1]);
       assert.deepEqual(mark.returns, [2]);
       // The graph functions: onenter is a graph root, mark is listed through its call, with its --scaffold selector and
@@ -238,14 +247,23 @@ return StateGraph("fixture", {
       assert.deepEqual(fixtureFunctions.find(fn => fn.name === 'marked.onenter').referencedBy, [
         'fixture marked.onenter',
       ]);
-      assert.deepEqual(declared.calledBy, ['stategraphs/SGreplay_fixture.lua:15 marked.onenter']);
+      assert.deepEqual(declared.calledBy, ['stategraphs/SGreplay_fixture.lua:16 marked.onenter']);
       assert.equal(declared.scaffold, 'stategraphs/SGreplay_fixture.lua#mark');
       assert.equal(declared.signature, 'type LuaSignature = (inst: unknown, value: unknown) => unknown;');
+      // A function passed to a CommonStates builder by name is a root, and one it passes to DoTaskInTime by name is
+      // listed as called by it; the replay records the task's call.
+      assert.deepEqual(fixtureFunctions.find(fn => fn.name === 'later').referencedBy, [
+        'fixture argument of CommonStates.AddSimpleState',
+      ]);
+      assert.deepEqual(fixtureFunctions.find(fn => fn.name === 'stop').calledBy, [
+        'stategraphs/SGreplay_fixture.lua:22 later',
+      ]);
+      assert.ok(goto.some(op => op.kind === 'functionCall' && op.function.name === 'stop'));
       assert.deepEqual(
         snapshot.declarations.unexecuted
           .filter(region => region.file === 'stategraphs/SGreplay_fixture.lua')
           .map(({ kind, within, startLine }) => [kind, within, startLine]),
-        [['branch', 'mark', 7]],
+        [['branch', 'mark', 8]],
       );
     } finally {
       await rm(root, { recursive: true, force: true });

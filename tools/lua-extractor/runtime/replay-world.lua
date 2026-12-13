@@ -103,7 +103,7 @@ local mutable_storage, add_sittable, track_teleport local function replay_world(
         local valid = true
         target.IsValid = function() return valid end
         target.IsOnPassablePoint = function() return true end
-        target.GetCurrentPlatform = function() return nil end
+        target.GetCurrentPlatform = function() return nil end target.IsInLimbo = function(self) return self:HasTag("INLIMBO") end -- EntityScript:IsInLimbo: a held food is INLIMBO (lightcrabbrain.lua:41's validfn).
         target.PushEvent = function(_, name)
             local caller = debug.getinfo(2, "Sl")
             emit("target", "event", name, { file = caller.source:sub(2), line = caller.currentline }, config.id)

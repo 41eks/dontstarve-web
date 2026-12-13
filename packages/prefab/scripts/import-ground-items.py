@@ -326,6 +326,9 @@ def main():
     assets.add('anim/player_wrap_bundle.zip')
     assets.add('anim/ui_bundle_2x2.zip')
     assets.add('anim/mole_move_fx.zip')
+    # lightcrab.lua Asset("ANIM", "anim/lightcrab.zip"): the lightcrab bank and build, mirrored for its extractor
+    # profile's clip table until the prefab is ported.
+    assets.add('anim/lightcrab.zip')
 
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.
     add('mole', 'mole', 'mole_build', 'idle_under', 'mole', animation_archive='mole_basic.zip', loop=True)

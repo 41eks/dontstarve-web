@@ -3499,7 +3499,9 @@
           "brain teleport",
           "brain tree 1.2.3 DoAction argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/shadowcreaturebrain.lua:81 ShadowCreatureBrain:OnStart"
+        ],
         "calls": {
           "functions": [],
           "components": [],
@@ -3528,6 +3530,7 @@
           "functions": [
             "ShadowCreatureBrain:SetTarget",
             "targetatsea",
+            "teleport",
             "ShouldAttack",
             "ChaseAndAttack",
             "ShouldHarass",
@@ -4272,6 +4275,60 @@
       },
       {
         "file": "stategraphs/SGshadowcreature.lua",
+        "name": "onattackreflected",
+        "startLine": 39,
+        "startColumn": 0,
+        "endLine": 41,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGshadowcreature.lua:131 function@131"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "stategraphs/SGshadowcreature.lua#onattackreflected",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGshadowcreature.lua",
+        "name": "FinishExtendedSound",
+        "startLine": 43,
+        "startColumn": 0,
+        "endLine": 49,
+        "endColumn": 3,
+        "parameters": [
+          "inst",
+          "soundid"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/SGshadowcreature.lua:51 PlayExtendedSound"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [
+            "inst:Remove"
+          ],
+          "other": [
+            "tostring",
+            "next"
+          ]
+        },
+        "scaffold": "stategraphs/SGshadowcreature.lua#FinishExtendedSound",
+        "signature": "type LuaSignature = (inst: unknown, soundid: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGshadowcreature.lua",
         "name": "PlayExtendedSound",
         "startLine": 51,
         "startColumn": 0,
@@ -4292,7 +4349,9 @@
           "stategraphs/SGshadowcreature.lua:190 taunt.onenter"
         ],
         "calls": {
-          "functions": [],
+          "functions": [
+            "FinishExtendedSound"
+          ],
           "components": [],
           "entity": [
             "inst:DoTaskInTime"
@@ -4516,7 +4575,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "onattackreflected"
+          ],
           "components": [
             "combat:DoAttack"
           ],

@@ -5097,6 +5097,31 @@
     "functions": [
       {
         "file": "behaviours/avoidelectricfence.lua",
+        "name": "onelectrocute",
+        "startLine": 1,
+        "startColumn": 0,
+        "endLine": 3,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "behaviours/avoidelectricfence.lua:5 AvoidElectricFence._ctor",
+          "behaviours/avoidelectricfence.lua:22 AvoidElectricFence:OnStop"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "behaviours/avoidelectricfence.lua#onelectrocute",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "behaviours/avoidelectricfence.lua",
         "name": "AvoidElectricFence._ctor",
         "startLine": 5,
         "startColumn": 42,
@@ -5113,7 +5138,8 @@
         "calledBy": [],
         "calls": {
           "functions": [
-            "AvoidElectricFence:GetRunAngle"
+            "AvoidElectricFence:GetRunAngle",
+            "onelectrocute"
           ],
           "components": [],
           "entity": [
@@ -5140,7 +5166,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "onelectrocute"
+          ],
           "components": [],
           "entity": [
             "self.inst:RemoveEventCallback"
@@ -8674,11 +8702,13 @@
           "bee land_idle.onexit",
           "bee takeoff.onexit",
           "bee wake.onexit",
-          "bee wake timeline 1"
+          "bee wake timeline 1",
+          "bee argument of CommonStates.AddSleepExStates"
         ],
         "calledBy": [
           "stategraphs/SGbee.lua:182 catchbreath.onexit",
           "stategraphs/SGbee.lua:240 pollinate.onexit",
+          "stategraphs/SGbee.lua:333 CleanupIfSleepInterrupted",
           "stategraphs/SGbee.lua:369 function@369"
         ],
         "calls": {
@@ -8704,7 +8734,8 @@
         ],
         "method": false,
         "referencedBy": [
-          "bee sleep timeline 23"
+          "bee sleep timeline 23",
+          "bee argument of CommonStates.AddSleepExStates"
         ],
         "calledBy": [
           "stategraphs/SGbee.lua:164 function@164",
@@ -9455,6 +9486,34 @@
       },
       {
         "file": "stategraphs/SGbee.lua",
+        "name": "CleanupIfSleepInterrupted",
+        "startLine": 333,
+        "startColumn": 0,
+        "endLine": 338,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [
+          "bee argument of CommonStates.AddSleepExStates"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [
+            "StartBuzz"
+          ],
+          "components": [],
+          "entity": [],
+          "other": [
+            "RaiseFlyingCreature"
+          ]
+        },
+        "scaffold": "stategraphs/SGbee.lua#CleanupIfSleepInterrupted",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/SGbee.lua",
         "name": "function@350",
         "startLine": 350,
         "startColumn": 55,
@@ -9994,6 +10053,15 @@
         "startLine": 142,
         "endLine": 144,
         "text": "if start_anim then"
+      },
+      {
+        "file": "stategraphs/SGbee.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "CleanupIfSleepInterrupted",
+        "startLine": 334,
+        "endLine": 335,
+        "text": "if not inst.sg.statemem.continuesleeping then"
       },
       {
         "file": "stategraphs/commonstates.lua",
@@ -232765,6 +232833,12 @@
                       "file": "replay.lua",
                       "startLine": 82,
                       "endLine": 82
+                    },
+                    "IsInLimbo": {
+                      "kind": "engineFunction",
+                      "file": "replay-world.lua",
+                      "startLine": 106,
+                      "endLine": 106
                     },
                     "IsOnPassablePoint": {
                       "kind": "engineFunction",

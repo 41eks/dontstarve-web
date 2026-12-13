@@ -4368,6 +4368,31 @@
     "functions": [
       {
         "file": "behaviours/avoidelectricfence.lua",
+        "name": "onelectrocute",
+        "startLine": 1,
+        "startColumn": 0,
+        "endLine": 3,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "behaviours/avoidelectricfence.lua:5 AvoidElectricFence._ctor",
+          "behaviours/avoidelectricfence.lua:22 AvoidElectricFence:OnStop"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "behaviours/avoidelectricfence.lua#onelectrocute",
+        "signature": "type LuaSignature = (inst: unknown) => void;"
+      },
+      {
+        "file": "behaviours/avoidelectricfence.lua",
         "name": "AvoidElectricFence._ctor",
         "startLine": 5,
         "startColumn": 42,
@@ -4384,7 +4409,8 @@
         "calledBy": [],
         "calls": {
           "functions": [
-            "AvoidElectricFence:GetRunAngle"
+            "AvoidElectricFence:GetRunAngle",
+            "onelectrocute"
           ],
           "components": [],
           "entity": [
@@ -4411,7 +4437,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "onelectrocute"
+          ],
           "components": [],
           "entity": [
             "self.inst:RemoveEventCallback"
@@ -5411,7 +5439,9 @@
           "brain GetFaceTargetFn",
           "brain tree 1.4 FaceEntity argument 2"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/chesterbrain.lua:29 ChesterBrain:OnStart"
+        ],
         "calls": {
           "functions": [
             "GetLeader"
@@ -5439,7 +5469,9 @@
           "brain KeepFaceTargetFn",
           "brain tree 1.4 FaceEntity argument 3"
         ],
-        "calledBy": [],
+        "calledBy": [
+          "brains/chesterbrain.lua:29 ChesterBrain:OnStart"
+        ],
         "calls": {
           "functions": [
             "GetLeader"
@@ -5468,6 +5500,8 @@
           "functions": [
             "Follow",
             "GetLeader",
+            "GetFaceTargetFn",
+            "KeepFaceTargetFn",
             "FaceEntity",
             "Wander"
           ],
@@ -6223,6 +6257,33 @@
       },
       {
         "file": "stategraphs/commonstates.lua",
+        "name": "DoHopLandSound",
+        "startLine": 784,
+        "startColumn": 0,
+        "endLine": 788,
+        "endColumn": 3,
+        "parameters": [
+          "inst",
+          "land_sound"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "stategraphs/commonstates.lua:953 hop_pst.onexit"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [
+            "inst:GetCurrentPlatform"
+          ],
+          "other": []
+        },
+        "scaffold": "stategraphs/commonstates.lua#DoHopLandSound",
+        "signature": "type LuaSignature = (inst: unknown, land_sound: unknown) => void;"
+      },
+      {
+        "file": "stategraphs/commonstates.lua",
         "name": "hop_pre.onenter",
         "startLine": 799,
         "startColumn": 18,
@@ -6541,7 +6602,9 @@
         ],
         "calledBy": [],
         "calls": {
-          "functions": [],
+          "functions": [
+            "DoHopLandSound"
+          ],
           "components": [],
           "entity": [
             "inst:DoTaskInTime"
@@ -10290,6 +10353,14 @@
         "startLine": 769,
         "endLine": 781,
         "text": "function(inst)"
+      },
+      {
+        "file": "stategraphs/commonstates.lua",
+        "kind": "function",
+        "name": "DoHopLandSound",
+        "startLine": 784,
+        "endLine": 788,
+        "text": "local function DoHopLandSound(inst, land_sound)"
       },
       {
         "file": "stategraphs/commonstates.lua",
