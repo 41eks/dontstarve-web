@@ -220,3 +220,46 @@ it('retargets a character found by the _combat and _health replica tags, and eme
     dispose();
   }
 });
+
+it('drops a target that walks past TENTACLE_STOPATTACK_DIST and retracts through attack_post to idle', async () => {
+  const [record] = (await importedTentacles()) as [EntitySaveRecord];
+  const { spawn, prefabs, scheduler, updates, dispose } = setup();
+  try {
+    const inst = spawn(record);
+    const creature = new Creature('pigman', new SpriteState({ name: 'idle_loop' }));
+    prefabs.track(creature);
+    creature.BindScheduler(scheduler);
+    creature.addTag('character');
+    creature.setPosition(inst.position.x + dstUnitsToWorld(3), 0, inst.position.z);
+    addComponent(creature, 'health', Health);
+    addComponent(creature, 'combat', Combat);
+    const states: string[] = [];
+    const step = (seconds: number) => {
+      for (let t = 0; t < seconds; t += 1 / 30) {
+        scheduler.advance(1 / 30);
+        updates.update(1 / 30);
+        const name = inst.sg!.stateName;
+        if (states.at(-1) !== name) {
+          states.push(name);
+        }
+      }
+    };
+    step(4);
+    expect(inst.components.combat.target).toBe(creature);
+    expect(states).toContain('attack');
+
+    // 7 DST units away: past TENTACLE_STOPATTACK_DIST (6). Combat's keep-target update runs once a second.
+    creature.setPosition(inst.position.x + dstUnitsToWorld(7), 0, inst.position.z);
+    const lost = vi.fn();
+    inst.ListenForEvent('losttarget', lost);
+    states.length = 0;
+    step(1.1);
+    expect(lost).toHaveBeenCalledTimes(1);
+    expect(inst.components.combat.target).toBeUndefined();
+    step(5);
+    expect(states).toContain('attack_post');
+    expect(inst.sg!.stateName).toBe('idle');
+  } finally {
+    dispose();
+  }
+});
