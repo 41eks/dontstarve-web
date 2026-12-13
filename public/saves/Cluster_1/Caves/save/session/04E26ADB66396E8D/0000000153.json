@@ -307266,6 +307266,1100 @@
           "components": {}
         }
       ],
+      "carrot_planted": [
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113536",
+          "transform": {
+            "position": [
+              -559.32,
+              0.0,
+              232.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113537",
+          "transform": {
+            "position": [
+              -559.32,
+              0.0,
+              235.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113538",
+          "transform": {
+            "position": [
+              -571.5,
+              0.0,
+              235.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113539",
+          "transform": {
+            "position": [
+              -568.5,
+              0.0,
+              235.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113540",
+          "transform": {
+            "position": [
+              -568.5,
+              0.0,
+              232.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113541",
+          "transform": {
+            "position": [
+              842.43,
+              0.0,
+              -654.36
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113542",
+          "transform": {
+            "position": [
+              845.43,
+              0.0,
+              -654.36
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113543",
+          "transform": {
+            "position": [
+              834.36,
+              0.0,
+              -662.79
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113544",
+          "transform": {
+            "position": [
+              834.36,
+              0.0,
+              -665.79
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113545",
+          "transform": {
+            "position": [
+              941.82,
+              0.0,
+              -640.89
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113546",
+          "transform": {
+            "position": [
+              811.65,
+              0.0,
+              -605.34
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113547",
+          "transform": {
+            "position": [
+              -1362.39,
+              0.0,
+              314.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113548",
+          "transform": {
+            "position": [
+              -1362.39,
+              0.0,
+              317.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113549",
+          "transform": {
+            "position": [
+              -163.5,
+              0.0,
+              427.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113550",
+          "transform": {
+            "position": [
+              -1172.46,
+              0.0,
+              976.5
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113551",
+          "transform": {
+            "position": [
+              -1172.25,
+              0.0,
+              951.75
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113552",
+          "transform": {
+            "position": [
+              -1171.89,
+              0.0,
+              956.64
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113553",
+          "transform": {
+            "position": [
+              -1168.14,
+              0.0,
+              956.25
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113554",
+          "transform": {
+            "position": [
+              -1167.75,
+              0.0,
+              952.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113555",
+          "transform": {
+            "position": [
+              -1172.25,
+              0.0,
+              981.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113556",
+          "transform": {
+            "position": [
+              -1168.14,
+              0.0,
+              976.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113557",
+          "transform": {
+            "position": [
+              -1119.21,
+              0.0,
+              999.96
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113558",
+          "transform": {
+            "position": [
+              -1123.14,
+              0.0,
+              1003.89
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113559",
+          "transform": {
+            "position": [
+              -1119.39,
+              0.0,
+              1003.89
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113560",
+          "transform": {
+            "position": [
+              -1123.89,
+              0.0,
+              951.96
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113561",
+          "transform": {
+            "position": [
+              -1119.57,
+              0.0,
+              951.96
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113562",
+          "transform": {
+            "position": [
+              -556.32,
+              0.0,
+              235.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113563",
+          "transform": {
+            "position": [
+              -556.32,
+              0.0,
+              232.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113564",
+          "transform": {
+            "position": [
+              -571.5,
+              0.0,
+              232.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113565",
+          "transform": {
+            "position": [
+              -1192.86,
+              0.0,
+              855.69
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113566",
+          "transform": {
+            "position": [
+              523.38,
+              0.0,
+              -511.86
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113567",
+          "transform": {
+            "position": [
+              -666.21,
+              0.0,
+              1471.83
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113568",
+          "transform": {
+            "position": [
+              837.36,
+              0.0,
+              -662.79
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113569",
+          "transform": {
+            "position": [
+              837.36,
+              0.0,
+              -665.79
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113570",
+          "transform": {
+            "position": [
+              -1443.42,
+              0.0,
+              368.28
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113571",
+          "transform": {
+            "position": [
+              -1444.71,
+              0.0,
+              320.91
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113572",
+          "transform": {
+            "position": [
+              -1434.99,
+              0.0,
+              392.88
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113573",
+          "transform": {
+            "position": [
+              -1352.01,
+              0.0,
+              403.14
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113574",
+          "transform": {
+            "position": [
+              -1275.48,
+              0.0,
+              1035.51
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113575",
+          "transform": {
+            "position": [
+              -1265.19,
+              0.0,
+              1004.76
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113576",
+          "transform": {
+            "position": [
+              -1207.68,
+              0.0,
+              989.67
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113577",
+          "transform": {
+            "position": [
+              -1325.43,
+              0.0,
+              1052.7
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113578",
+          "transform": {
+            "position": [
+              -1375.2,
+              0.0,
+              1083.09
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113579",
+          "transform": {
+            "position": [
+              -1448.13,
+              0.0,
+              1123.11
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113580",
+          "transform": {
+            "position": [
+              -1397.13,
+              0.0,
+              1112.52
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113581",
+          "transform": {
+            "position": [
+              -1193.07,
+              0.0,
+              811.35
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113582",
+          "transform": {
+            "position": [
+              -1157.07,
+              0.0,
+              856.92
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113583",
+          "transform": {
+            "position": [
+              -1184.79,
+              0.0,
+              820.86
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113584",
+          "transform": {
+            "position": [
+              -1168.77,
+              0.0,
+              819.42
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113585",
+          "transform": {
+            "position": [
+              -1185.0,
+              0.0,
+              835.62
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113586",
+          "transform": {
+            "position": [
+              -1171.56,
+              0.0,
+              832.17
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113587",
+          "transform": {
+            "position": [
+              -1085.1,
+              0.0,
+              891.66
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113588",
+          "transform": {
+            "position": [
+              929.34,
+              0.0,
+              -692.1
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113589",
+          "transform": {
+            "position": [
+              788.34,
+              0.0,
+              -690.9
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113590",
+          "transform": {
+            "position": [
+              800.37,
+              0.0,
+              -711.99
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113591",
+          "transform": {
+            "position": [
+              857.7,
+              0.0,
+              -592.05
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113592",
+          "transform": {
+            "position": [
+              521.43,
+              0.0,
+              -436.23
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113593",
+          "transform": {
+            "position": [
+              596.73,
+              0.0,
+              -476.85
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113594",
+          "transform": {
+            "position": [
+              543.72,
+              0.0,
+              -495.66
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113595",
+          "transform": {
+            "position": [
+              572.91,
+              0.0,
+              -464.1
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113596",
+          "transform": {
+            "position": [
+              572.34,
+              0.0,
+              -487.95
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113597",
+          "transform": {
+            "position": [
+              546.87,
+              0.0,
+              -484.74
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113598",
+          "transform": {
+            "position": [
+              -764.64,
+              0.0,
+              1432.74
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113599",
+          "transform": {
+            "position": [
+              -773.55,
+              0.0,
+              1398.57
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113600",
+          "transform": {
+            "position": [
+              -640.71,
+              0.0,
+              1458.18
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113601",
+          "transform": {
+            "position": [
+              -702.54,
+              0.0,
+              1459.62
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113602",
+          "transform": {
+            "position": [
+              -632.19,
+              0.0,
+              1444.86
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113603",
+          "transform": {
+            "position": [
+              -653.04,
+              0.0,
+              1448.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113604",
+          "transform": {
+            "position": [
+              -740.31,
+              0.0,
+              1423.11
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113605",
+          "transform": {
+            "position": [
+              -713.61,
+              0.0,
+              1468.08
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113606",
+          "transform": {
+            "position": [
+              -1365.39,
+              0.0,
+              317.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113607",
+          "transform": {
+            "position": [
+              -1365.39,
+              0.0,
+              314.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113608",
+          "transform": {
+            "position": [
+              -1370.82,
+              0.0,
+              306.39
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113609",
+          "transform": {
+            "position": [
+              -1373.82,
+              0.0,
+              306.39
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113610",
+          "transform": {
+            "position": [
+              -1370.82,
+              0.0,
+              309.39
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113611",
+          "transform": {
+            "position": [
+              -1373.82,
+              0.0,
+              309.39
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113612",
+          "transform": {
+            "position": [
+              -172.71,
+              0.0,
+              427.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113613",
+          "transform": {
+            "position": [
+              -172.71,
+              0.0,
+              424.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113614",
+          "transform": {
+            "position": [
+              -175.71,
+              0.0,
+              424.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113615",
+          "transform": {
+            "position": [
+              -175.71,
+              0.0,
+              427.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113616",
+          "transform": {
+            "position": [
+              -160.5,
+              0.0,
+              427.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113617",
+          "transform": {
+            "position": [
+              -160.5,
+              0.0,
+              424.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113618",
+          "transform": {
+            "position": [
+              -163.5,
+              0.0,
+              424.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113619",
+          "transform": {
+            "position": [
+              -1148.46,
+              0.0,
+              951.57
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113620",
+          "transform": {
+            "position": [
+              -1148.46,
+              0.0,
+              955.5
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113621",
+          "transform": {
+            "position": [
+              -1144.5,
+              0.0,
+              955.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113622",
+          "transform": {
+            "position": [
+              -1147.5,
+              0.0,
+              976.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113623",
+          "transform": {
+            "position": [
+              845.43,
+              0.0,
+              -657.36
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113624",
+          "transform": {
+            "position": [
+              842.43,
+              0.0,
+              -657.36
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113625",
+          "transform": {
+            "position": [
+              -1145.19,
+              0.0,
+              831.36
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_carrot_planted_id_113626",
+          "transform": {
+            "position": [
+              -738.42,
+              0.0,
+              1387.74
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
       "wormlight_plant": [
         {
           "id": "dst_04E26ADB66396E8D_wormlight_plant_id_114754",

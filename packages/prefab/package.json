@@ -68,6 +68,7 @@
     "./cavein_boulder": "./src/cavein_boulder.ts",
     "./moonrockseed": "./src/moonrockseed.ts",
     "./cave_fern": "./src/cave_fern.ts",
+    "./carrot_planted": "./src/carrot_planted.ts",
     "./grass": "./src/grass.ts",
     "./lichen": "./src/lichen.ts",
     "./houndbone": "./src/houndbone.ts",

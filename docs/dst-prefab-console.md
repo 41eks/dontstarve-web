@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-13 补充 `carrot_planted`（种下的胡萝卜）。`prefabs/carrot.lua` 以 `Prefab("carrot_planted", fn, assets)` 注册（同文件没有其他 Prefab；可食用的 `carrot` 物品在 `veggies.lua`）。`fn` 没有 `inventoryitem`，原版可 `c_spawn("carrot_planted")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("carrot_planted")` 拒绝。`fn` 使用 `anim/carrot.zip` 的同名 bank／build，`planted` 播一次，`SetRayTestOnBB(true)`；MasterSim 加 `inspectable`、`pickable`（`SetUp("carrot", 10)`、`picksound`、`remove_when_picked`、`quickpick`）、`MakeSmallBurnable`、`MakeSmallPropagator`、`hauntable`（`HAUNT_TINY`）。存档字段：该 prefab 没有自己的 `OnSave`，只有 `pickable`（项目省略默认的 `caninteractwith`）。`Cluster_65` 最新地表快照 `0000000333` 有 45 株、洞穴快照 `0000000154` 有 91 株，全部导入。未移植：`AddToRegrowthManager`（regrowthmanager 世界组件）和 `halloweenmoonmutable` 的万圣节变形。
+
 2026-12-13 补充 `mandrake`（曼德拉草）和 `mandrake_active`（活曼德拉草）。`prefabs/mandrake_inactive.lua` 以 `Prefab("mandrake", rawfn, assets, prefabs)` 注册，`commonfn` 添加 `inventoryitem`、`stackable`（`STACK_SIZE_SMALLITEM`）、`edible`、`tradable` 和 `cookable`，原版可 `c_spawn("mandrake")`、`c_give("mandrake", count)`；项目两者都支持，`c_save()` 保留位置、ID 和堆叠数（`cookable` 的产物 `cookedmandrake` 未移植，所以没有 `cookable` 组件）。`prefabs/mandrake_active.lua` 以 `Prefab("mandrake_active", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("mandrake_active")`、不能放入物品栏；项目接入 `c_spawn`（玩家脚点，无额外参数）、`c_save()` 与读档，`c_give("mandrake_active")` 拒绝，存档字段只有 `health`。同文件的 `cookedmandrake` 与 `mandrake_planted` 未移植。
 
 2026-12-13 补充 `punchingbag`（拳击袋）。`prefabs/punchingbag.lua` 以 `Prefab("punchingbag", defaultfn, assets, prefabs)` 与 `MakePlacer("punchingbag_placer", …)` 注册，`defaultfn` 只调用 `basefn()`，没有 `inventoryitem`，原版可 `c_spawn("punchingbag")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("punchingbag")` 拒绝。存档字段：`on_save` 的 `burnt`（烧毁或燃烧中，存为 `building.burnt`）、`health` 的 `health`（项目存为 `health`／`maxhealth`），以及 `inventory:OnSave` 的已装备物品（`inventory.equip`，只会有 `head`／`body`；`maxslots` 为 0）；无皮肤。`Cluster_1` 地表和洞穴都没有该实体。同文件的 `punchingbag_lunar`、`punchingbag_shadow`（另用 `anim/punchingbag_lunar.zip`／`punchingbag_shadow.zip` 的 build，加 `planarentity`）及其放置器未移植。
@@ -618,6 +620,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `ruins_statue_head_nogem` | 可生成 | 不能入栏 | `prefabs/statueruins.lua` |
 | `lichen` | 可生成 | 不能入栏 | `prefabs/lichen.lua` |
 | `reeds` | 可生成 | 不能入栏 | `prefabs/reeds.lua` |
+| `carrot_planted` | 可生成 | 不能入栏 | `prefabs/carrot.lua`：野生的种下胡萝卜，采一次后移除 |
 | `slow_farmplot` | 可生成 | 不能入栏 | `prefabs/farmplot.lua` |
 | `fast_farmplot` | 可生成 | 不能入栏 | `prefabs/farmplot.lua` |
 | `plant_normal` | 可生成 | 不能入栏 | `prefabs/plant_normal.lua` |
