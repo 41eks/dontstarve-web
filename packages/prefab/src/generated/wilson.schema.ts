@@ -37,4 +37,268 @@ export type master_postinit = (inst: PlayerInstance) => void;
 export const WILSON_CONFIG = {
   prefab: 'wilson',
   stategraph: 'SGwilson',
+  chairAnimations: {
+    banks: {
+      wilson: {
+        archive: 'player_sit_transition.zip',
+        clips: {
+          sit_jump_off: {
+            name: 'sit_jump_off',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 13,
+          },
+          sit_lag: {
+            name: 'sit_lag',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 15,
+          },
+          sit_lag_nofaced: {
+            name: 'sit_lag_nofaced',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 15,
+          },
+          sit_off_pst: {
+            name: 'sit_off_pst',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 14,
+          },
+          sit_pre: {
+            name: 'sit_pre',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 9,
+          },
+          sit_pre_nofaced: {
+            name: 'sit_pre_nofaced',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 9,
+          },
+        },
+        clipsNotInBank: {},
+      },
+      wilson_sit: {
+        archive: 'player_sit.zip',
+        clips: {
+          sit1_loop: {
+            name: 'sit1_loop',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 36,
+          },
+          sit2_loop: {
+            name: 'sit2_loop',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 38,
+          },
+          sit_dial: {
+            name: 'sit_dial',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 51,
+          },
+          sit_item_hat: {
+            name: 'sit_item_hat',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 11,
+          },
+          sit_item_in: {
+            name: 'sit_item_in',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 22,
+          },
+          sit_item_out: {
+            name: 'sit_item_out',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 13,
+          },
+          sit_jump: {
+            name: 'sit_jump',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 13,
+          },
+          sit_jump_off: {
+            name: 'sit_jump_off',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 13,
+          },
+          sit_lag: {
+            name: 'sit_lag',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 15,
+          },
+          sit_loop_pre: {
+            name: 'sit_loop_pre',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 14,
+          },
+          sit_off: {
+            name: 'sit_off',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 9,
+          },
+          sit_off_lag: {
+            name: 'sit_off_lag',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 15,
+          },
+          sit_off_pst: {
+            name: 'sit_off_pst',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 14,
+          },
+          sit_pre: {
+            name: 'sit_pre',
+            facings: ['right', 'up', 'left', 'down'],
+            frames: 9,
+          },
+        },
+        clipsNotInBank: {},
+      },
+      wilson_sit_nofaced: {
+        archive: 'player_sit_nofaced.zip',
+        clips: {
+          rocking_hat_loop: {
+            name: 'rocking_hat_loop',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 50,
+          },
+          rocking_hat_pre: {
+            name: 'rocking_hat_pre',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 66,
+          },
+          rocking_hat_pst: {
+            name: 'rocking_hat_pst',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 12,
+          },
+          rocking_loop: {
+            name: 'rocking_loop',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 50,
+          },
+          rocking_pre: {
+            name: 'rocking_pre',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 66,
+          },
+          rocking_pst: {
+            name: 'rocking_pst',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 12,
+          },
+          rocking_smile_loop: {
+            name: 'rocking_smile_loop',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 50,
+          },
+          rocking_smile_pre: {
+            name: 'rocking_smile_pre',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 66,
+          },
+          rocking_smile_pst: {
+            name: 'rocking_smile_pst',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 12,
+          },
+          sit1_loop: {
+            name: 'sit1_loop',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 36,
+          },
+          sit2_loop: {
+            name: 'sit2_loop',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 38,
+          },
+          sit_dial: {
+            name: 'sit_dial',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 51,
+          },
+          sit_item_hat: {
+            name: 'sit_item_hat',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 11,
+          },
+          sit_item_in: {
+            name: 'sit_item_in',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 22,
+          },
+          sit_item_out: {
+            name: 'sit_item_out',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 13,
+          },
+          sit_jump: {
+            name: 'sit_jump',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 13,
+          },
+          sit_jump_off: {
+            name: 'sit_jump_off',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 13,
+          },
+          sit_lag: {
+            name: 'sit_lag',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 15,
+          },
+          sit_loop_pre: {
+            name: 'sit_loop_pre',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 14,
+          },
+          sit_mime1: {
+            name: 'sit_mime1',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 57,
+          },
+          sit_off: {
+            name: 'sit_off',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 9,
+          },
+          sit_off_lag: {
+            name: 'sit_off_lag',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 15,
+          },
+          sit_off_pst: {
+            name: 'sit_off_pst',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 14,
+          },
+          sit_pre: {
+            name: 'sit_pre',
+            facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+            frames: 9,
+          },
+        },
+        clipsNotInBank: {},
+      },
+    },
+    dynamicClips: [
+      {
+        expression: '"sit"..math.random(2).."_loop"',
+        at: 'stategraphs/SGwilson.lua:23576 inst.sg.statemem.play_sit_loop',
+      },
+      {
+        expression: '"sit"..math.random(2).."_loop"',
+        at: 'stategraphs/SGwilson.lua:23579 inst.sg.statemem.push_sit_loop',
+      },
+      {
+        expression: 'anim',
+        at: 'stategraphs/SGwilson.lua:23698 function@23674',
+      },
+      {
+        expression: 'anim[1]',
+        at: 'stategraphs/SGwilson.lua:23703 function@23674',
+      },
+      {
+        expression: 'anim[i]',
+        at: 'stategraphs/SGwilson.lua:23705 function@23674',
+      },
+    ],
+  },
 } as const;

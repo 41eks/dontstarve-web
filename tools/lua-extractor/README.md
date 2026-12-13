@@ -201,6 +201,11 @@ node --test tools/lua-extractor/*.test.mjs
   completion comes from the steps, so a replay does not require a renderer, pathfinding or physics.
   `PushAction` models an in-range action and routes it through the original buffered action and entity methods.
   `actionIntent` marks the request and `actionCommit` marks the graph's attempt to perform it.
+- `{ bufferedAction: { name: 'SITON', target: 'chair' } }` creates the original `BufferedAction` for an in-range
+  replay entity and submits it via `PushAction`. Include the action in `replay.actions` to load its original `fn`.
+  `{ ejectOccupier: 'chair' }` calls the original `Sittable:EjectOccupier()` on a target with `sittable: true`.
+- `animationBanks` supplies mirrored frame counts by bank and clip for `SetBankAndPlayAnimation`. `trackTeleport`
+  updates the replay entity's position after `Physics:Teleport`.
 - `{ goToState: 'emerge', data }` enters a state the way an external caller does (grassgekko's `emerge` comes from
   `grass.lua`'s morph). `{ removeTarget: 'hunter' }` makes a target from `entities` invalid and invisible, as when it
   is removed, so a `RunAway` holding it stops.
@@ -1464,14 +1469,20 @@ methods. The replay never finds a home or a rival, so the home, challenge, nap a
 
 `wilson-config.mjs` records `prefabs/wilson.lua`, which returns `MakePlayerCharacter` from
 `prefabs/player_common.lua`, on the MasterSim only, into `generated/wilson.schema.ts` (the stategraph name and the
-callback types). `SpawnPrefab("player_classified")` runs the real `prefabs/player_classified.lua` from
+callback types and the audited chair animation banks). `SpawnPrefab("player_classified")` runs the real `prefabs/player_classified.lua` from
 `prefabFiles`, because SGwilson and `player_common.lua` read its net variables. A player sets no brain, so the
 declarations hold SGwilson alone: 479 states and the 2559 functions they can reach.
 
 ```sh
+python3 packages/prefab/scripts/import-player-art.py --chairs --check
 pnpm extract:lua --prefab wilson
+pnpm extract:lua --prefab wilson --declarations
 pnpm extract:lua --prefab wilson --replay
-pnpm extract:lua --prefab wilson --scaffold 'stategraphs/SGwilson.lua#funnyidle.onenter'
+pnpm extract:lua --prefab wilson --unexecuted
+pnpm extract:lua --prefab wilson --scaffold 'stategraphs/SGwilson.lua#start_sitting.onenter'
+pnpm extract:lua --prefab wilson --scaffold 'stategraphs/SGwilson.lua#GetRockingChairStateAnim'
+pnpm extract:lua --scaffold 'components/sittable.lua#Sittable:SetOccupier'
+pnpm extract:lua --prefab wilson --check
 ```
 
 The player's construction goes beyond the recorder defaults, which these scenario options extend without changing
@@ -1495,7 +1506,7 @@ the MasterSim construction needs but does not use: the HUD screen and skill tree
 RPCs, `TheNet:GetClientTableForUser` and `TheShard:GetShardId`. Frame counts and clip lengths come from the `wilson`
 bank across the mirrored `player_*.zip` archives.
 
-The four replays start at tick 90 with an unencumbered player: on foot, empty-handed, comfortably warm, full, sane in
+All replays start at tick 90 with an unencumbered player: on foot, empty-handed, comfortably warm, full, sane in
 insanity mode, alive, unfrozen, not pinned and not falling, with no skill activated and nothing equipped.
 
 | Replay | Steps | SGwilson path |
@@ -1505,9 +1516,34 @@ insanity mode, alive, unfrozen, not pinned and not falling, with no skill activa
 | `replay-hit` | `attacked` with no attacker | `hit` (`ForceStopHeavyLifting`, `DoHurtSound`) → `idle` after 0.2 s |
 | `replay-death` | `death`, 60 ticks | `OnPlayerDeath` and `EmptyBeard`, then `death` (`ClearStatusAilments`, `DropAllItemsForDeath`) and its timeline |
 
+| `replay-chair` | `SITON`, jump and land, then `WalkInDirection(0)` and finish the dismount | `start_sitting` → `sit_jumpon` → `sitting` → `stop_sitting` → `sit_jumpoff` → `stop_sitting_pst` → `idle` |
+| `replay-chair-occupied` | `SITON` on a chair with another occupier, finish `sit_pre` | `actionfailed`; `sit_jumpon` immediately returns to `idle` |
+| `replay-chair-ejected` | Sit, call `EjectOccupier()`, finish the dismount | `becomeunsittable` takes `sitting` directly to `sit_jumpoff`, and the chair becomes available on exit |
+| `replay-rocking-chair` | Sit and stand with `limited_chair` and `rocking_chair` | `sit_pre_nofaced` and `wilson_sit_nofaced`; queues `rocking_pre` then `rocking_loop` and emits `ms_sync_chair_rocking` |
+
+`SGwilson.lua:1635` registers `SITON`, and `actions.lua:5990` checks the current state and the target's
+occupancy. The fixture models a chair one DST unit away on dry, passable ground, with the wood chair's radius
+(0.875 from `furniture_chairs.lua:352`) and zero rotation. The original `sittable.lua` owns occupancy and the
+cross-entity event listeners run through `EntityScript`. Failure localization uses the marker
+`ACTIONFAIL.SITON`. The floor is untyped for footsteps, and the replay records motor velocities without moving
+the entity between frames. Explicit `animationDone` steps supply the end-of-clip signal.
+
+The normal run commits at replay tick 1, jumps on at tick 11 and lands at tick 25. The two frame-11 callbacks
+run at ticks 23 and 48, and the post-dismount frame-3 callback returns to idle at tick 54. The normal sit
+queues `sit2_loop` with the loop argument omitted. The tape retains the pose bank, `PlayAnimation` and
+`PushAnimation` order, motor and teleport arguments, action result, and acquisition/release calls.
+`chairAnimations` in the generated schema carries the three seat archives' clip tables and audits the observed
+plays against the corresponding bank and face mode. Its `dynamicClips` lists computed sit loops and emotes
+from the seating states.
+
+The rocking scenario covers Wilson's plain rocking animations. The chair prefab's own animation response to
+`ms_sync_chair_rocking` (`furniture_chairs.lua:323`), the `yeehaw` hat/smile choice
+(`SGwilson.lua:825–827`), removal of the chair, talk, emotes and equipment events are outside these runs.
+Use each recording's `coverage` and `--unexecuted` for the source locations.
+
 `death`'s `animover` pushes `makeplayerghost`, whose listener (`player_common_extensions.lua`
 `OnMakePlayerGhost`) spawns the skeleton, announces the death and switches to `SGwilsonghost`. That transformation
-needs its own scenario and is not recorded. Neither are mounted, carrying, equipped-item or action states, nor
+needs its own scenario and is not recorded. Neither are mounted, carrying, equipped-item or other action states, nor
 `run_stop`: the replay's locomotor has no stop request.
 
 ## Wormlight plant
