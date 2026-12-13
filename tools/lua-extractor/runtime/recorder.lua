@@ -141,7 +141,7 @@ local component_methods = {
     spawner = { "Configure", "CancelSpawning" },
     worldsettingstimer = { "AddTimer", "StartTimer" },
     childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
-        "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren" },
+        "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren", "StartRegen", "StopRegen" },
     timer = {},
     sanityaura = {}, damagereflect = { "SetDefaultDamage" },
     moonaltarlinktarget = { "TryEstablishLink" },
@@ -463,7 +463,7 @@ local function create_entity()
                 record(entity, target, "call", "GiveItem", item)
                 slot = item
             end
-            component_calls.GetItemInSlot = function() return slot end
+            component_calls.GetItemInSlot = function() return slot end component_calls.ForEachItem = function(_, fn) if slot ~= nil then fn(slot) end end component_calls.RemoveItemBySlot = function(_, index) local item = slot slot = nil record(entity, target, "call", "RemoveItemBySlot", index) return item end component_calls.DropItem = function(_, item, ...) record(entity, target, "call", "DropItem", item, ...) end component_calls.DropEverything = function(_, ...) record(entity, target, "call", "DropEverything", ...) end component_calls.TransferInventory = function(_, other) record(entity, target, "call", "TransferInventory", other) end
         elseif name == "bathbombable" then
             -- components/bathbombable.lua: prefab callbacks read its two state fields.
             local state, onbathbombed = { can_be_bathbombed = true, is_bathbombed = false }, nil
@@ -648,7 +648,7 @@ local function create_entity()
             end
             component_calls.IsFull = function(self) return self.childreninside >= self.maxchildren end
             component_calls.IsEmergencyFull = function(self) return self.emergencychildreninside >= self.maxemergencychildren end
-            components[name] = proxy(entity, target, { inst = self, childreninside = 1, regening = true }, component_calls)
+            components[name] = proxy(entity, target, { inst = self, childreninside = 1, maxchildren = 0, childrenoutside = {}, emergencychildreninside = 0, maxemergencychildren = 0, regening = true }, component_calls)
         elseif name == "playerprox" then
             -- SetPlayerAliveMode(inst.components.playerprox.AliveModes.AliveOnly): the enum the constructor passes.
             component_calls.AliveModes = { AliveOnly = "AliveOnly" }

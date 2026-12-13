@@ -1556,3 +1556,33 @@ The unexecuted functions are the spell-light system (`create_light`, `light_comm
 `OnOwnerChange`, the fx light updaters and their helpers) and the sibling prefabs' constructors (`itemfn`): the
 on-eaten callback spawns `wormlight_light_lesser`, whose `spell` component is not ported. Anything they share with the
 item constructor is recorded.
+
+## Catcoonden
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab catcoonden
+pnpm extract:lua --prefab catcoonden
+pnpm extract:lua --prefab catcoonden --unexecuted
+pnpm extract:lua --prefab catcoonden --scaffold fn
+pnpm extract:lua --prefab catcoonden --scaffold OnRansacked
+pnpm extract:lua --prefab catcoonden --check
+```
+
+`prefabs/catcoonden.lua` registers one structure, `catcoonden`, with no stategraph and no brain. The profile records the
+client and a MasterSim scenario that wakes and sleeps the den, hits it, saves, loads a dead den (before and after its
+repair delay), runs the activate verb, loads cached-slot ages, calls the canspawn and preload callbacks, ransacks it,
+runs a child-killed callback, caches items and finally hammers it; `inspections: 1` runs `getstatus`. A third scenario
+turns `CATCOONDEN_ENABLED` off. `catcoon_den.zip` holds the bank and build.
+
+Shared recorder additions: the childspawner starts with Lua's fields (`maxchildren`, `childrenoutside`,
+`emergencychildreninside`, `maxemergencychildren`) and accepts `StartRegen` / `StopRegen`; the inventory stub accepts
+`ForEachItem`, `RemoveItemBySlot`, `DropItem`, `DropEverything` and `TransferInventory`.
+
+The schema supplies the archive, bank and build, the looping `idle` clip, the five-clip bank table, the four
+constructor tags, the minimap icon, the shared `catcoonden` loot table, HAMMER work of 4, `MAX_LIVES` 9, the repair time
+and variance, the childspawn tuning (regen 120 s, release 15 s, 1 child, enabled, 20 inventory slots, 30-unit leash) and
+the saved fields (`lives_left`, `delay_remaining`, `_inv_age`). `clipsNotInBank` is `{}` and `dynamicClips` is `[]`.
+
+Still unexecuted: the item-removing closures inside `ForEachItem` (the den starts empty), `OnInventoryFull` and
+`OnCachedItemAtHome` (they need `TheWorld.components.worldstate:GetWorldAge()`), and the ransack branches for an
+existing child or a cached item.

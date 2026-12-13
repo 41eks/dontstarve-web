@@ -85,6 +85,8 @@ ASSETS = {
     'tentacle': ['tentacle.zip'],
     # wormlight_plant.lua: one archive holds the worm bank and build.
     'wormlight_plant': ['worm.zip'],
+    # catcoonden.lua: one archive holds the catcoon_den bank and build.
+    'catcoonden': ['catcoon_den.zip'],
     # glommer.lua Asset("ANIM", "anim/glommer.zip"): the glommer bank and build. Its glommer_fantasy skin build is
     # glommerflower_fantasy's too, mirrored by import-ground-items.py.
     'glommer': ['glommer.zip'],
@@ -99,7 +101,8 @@ def main():
     parser.add_argument('--check', action='store_true')
     parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
-                                                'grassgekko', 'tentacle', 'glommer', 'wormlight_plant'])
+                                                'grassgekko', 'tentacle', 'glommer', 'wormlight_plant',
+                                                'catcoonden'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}
