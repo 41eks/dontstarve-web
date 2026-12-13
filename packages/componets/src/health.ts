@@ -210,9 +210,29 @@ export class Health {
     this.playerabsorb = finite(amount, 'playerabsorb');
   }
 
+  /** health.lua self.minhealth: SetVal never takes health below it. */
+  minhealth = 0;
+
+  /** Lua 509-511. */
+  SetMinHealth(amount: number): void {
+    // Lua 510
+    this.minhealth = amount;
+  }
+
   SetVal(value: number, cause?: string, afflicter?: HealthAfflicter): void {
     const old = this.currentState.value;
-    this.currentState.set(clamp(finite(value, 'health'), this.GetMaxWithPenalty()));
+    // Lua 567-568
+    const max_health = this.GetMaxWithPenalty();
+    const min_health = Math.min(this.minhealth, max_health);
+    // Not ported (Lua 570): PushEvent("pre_health_setval"); nothing listens to it.
+    // Lua 572-581
+    const val = clamp(finite(value, 'health'), max_health);
+    if (val <= min_health) {
+      this.currentState.set(min_health);
+      this.inst.PushEvent?.('minhealth', { cause, afflicter });
+    } else {
+      this.currentState.set(val);
+    }
     // health.lua pushes "death" when health first reaches zero.
     if (old > 0 && this.currentState.value <= 0) {
       this.causeofdeath = afflicter;

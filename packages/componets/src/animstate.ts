@@ -12,9 +12,17 @@ export class AnimState {
   private readonly playback: AnimationPlayback<PlaybackClip>;
   private completeTask?: () => void;
   private readonly lengths: ReadonlyMap<string, number>;
+  /** Each clip's anim.bin frame rate, for GetCurrentAnimationFrame. */
+  private readonly frameRates?: ReadonlyMap<string, number>;
 
-  constructor(scheduler: GameTimeScheduler, lengths: ReadonlyMap<string, number>, event: (name: string) => void) {
+  constructor(
+    scheduler: GameTimeScheduler,
+    lengths: ReadonlyMap<string, number>,
+    event: (name: string) => void,
+    frameRates?: ReadonlyMap<string, number>,
+  ) {
     this.lengths = lengths;
+    this.frameRates = frameRates;
     this.task = new ComponentTimer(scheduler, () => {
       const complete = this.completeTask;
       this.completeTask = undefined;
@@ -50,6 +58,15 @@ export class AnimState {
   /** AnimState:GetCurrentAnimationTime, in seconds on the logical playback clock. */
   GetCurrentAnimationTime(): number {
     return Math.max(0, this.length - (this.task.remainingSeconds ?? 0));
+  }
+  /** AnimState:GetCurrentAnimationFrame(): the frame index of the current clip on the logical playback clock. */
+  GetCurrentAnimationFrame(): number {
+    const name = this.state.value.name;
+    const frameRate = this.frameRates?.get(name);
+    if (frameRate === undefined) {
+      throw new Error(`Missing frame rate of ${name}`);
+    }
+    return Math.floor(this.GetCurrentAnimationTime() * frameRate);
   }
   PlayAnimation(name: string, loop = false): void {
     this.playback.play([{ name, loop }]);

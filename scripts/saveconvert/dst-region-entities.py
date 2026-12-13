@@ -216,8 +216,9 @@ MANNEQUIN_EQUIP_SLOTS = {'hands': 'hand', 'head': 'head', 'body': 'body'}
 
 @needs_items
 def mannequin_equipment(value, context):
-    """sewing_mannequin.lua's inventory (maxslots 0): Inventory:OnSave's worn items by EQUIPSLOTS name. An item the project
-    does not have is reported with the container items and left off; one that is not worn in its saved slot fails."""
+    """sewing_mannequin.lua's and punchingbag.lua's inventory (maxslots 0): Inventory:OnSave's worn items by EQUIPSLOTS
+    name. An item the project does not have is reported with the container items and left off; one that is not worn in its
+    saved slot fails."""
     state = table(value, context, 'inventory', ('items', 'equip'), ('items', 'equip'))
     items, equipped = table(state['items'], context, 'inventory.items'), table(state['equip'], context, 'inventory.equip')
     if items or set(equipped) - MANNEQUIN_EQUIP_SLOTS.keys():
@@ -807,6 +808,11 @@ ENTITIES = {
     'sewing_mannequin': entity({'burnt': flag(('building', 'burnt')), 'savedrotation': saved_rotation,
                                 'inventory': mannequin_equipment}, base={'building': {}},
                                onload=(mannequin_burnt,), skins=building_skins()),
+    # punchingbag.lua on_save saves burnt (when burnt or burning); health.lua the health (SetMaxHealth(MAX_NUM + 10));
+    # inventory.lua the worn head and body items. on_burnt removes health and drops everything, so a burnt bag has
+    # neither. It has no skins.
+    'punchingbag': entity({'burnt': flag(('building', 'burnt')), 'health': health(10009, shape='max'),
+                           'inventory': mannequin_equipment}, base={'building': {}}, onload=(mannequin_burnt,)),
     # nightlight.lua has no OnSave; fueled.lua saves fuel when it is not full (NIGHTLIGHT_FUEL_MAX).
     'nightlight': entity({'fueled': nightlight_fuel}, base={'building': {}}, skins=building_skins()),
     'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},

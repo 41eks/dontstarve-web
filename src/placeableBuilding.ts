@@ -60,6 +60,7 @@ import {
   SEWING_MANNEQUIN_PLACER,
   sewingMannequinPrefabs,
 } from '@dontstarve-web/prefab/sewing_mannequin';
+import { PUNCHINGBAG_ID, PUNCHINGBAG_PLACER, punchingBagPrefabs } from '@dontstarve-web/prefab/punchingbag';
 import { STICK_HEAD_PLACERS, stickHeadPrefabs } from '@dontstarve-web/prefab/stickheads';
 import { WINTEROMETER_ID, WINTEROMETER_PLACER, winterometerPrefabs } from '@dontstarve-web/prefab/winterometer';
 import { LIGHTNING_ROD_ID, LIGHTNING_ROD_PLACER, lightningRodPrefabs } from '@dontstarve-web/prefab/lightning_rod';
@@ -90,6 +91,7 @@ const MANAGED_BUILDING_PLACERS = {
   [MOONDIAL_ID]: MOONDIAL_PLACER,
   [WOOD_CHAIR_ID]: WOOD_CHAIR_PLACER,
   [SEWING_MANNEQUIN_ID]: SEWING_MANNEQUIN_PLACER,
+  [PUNCHINGBAG_ID]: PUNCHINGBAG_PLACER,
   [SCULPTING_TABLE_ID]: SCULPTING_TABLE_PLACER,
   [WINTEROMETER_ID]: WINTEROMETER_PLACER,
   [LIGHTNING_ROD_ID]: LIGHTNING_ROD_PLACER,
@@ -166,6 +168,7 @@ export class PlaceableBuildingPlacement implements PlayerPlacement {
       ...moondialPrefabs(services),
       ...woodChairPrefabs(services),
       ...sewingMannequinPrefabs(services),
+      ...punchingBagPrefabs(services),
       ...sculptingTablePrefabs(services),
       ...winterometerPrefabs(services),
       ...lightningRodPrefabs(services),

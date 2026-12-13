@@ -683,6 +683,12 @@
         "sewing_mannequin_an": "dynamic/sewing_mannequin_an.zip"
       }
     },
+    "punchingbag": {
+      "archive": "punchingbag.zip",
+      "buildLabel": "拳击袋",
+      "idleAnimation": "idle",
+      "name": "PunchingBag"
+    },
     "wood_chair": {
       "archive": "wood_chair.zip",
       "buildArchive": "wood_chair_chair.zip",

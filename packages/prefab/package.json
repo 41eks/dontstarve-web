@@ -195,6 +195,7 @@
     "./moondial": "./src/moondial.ts",
     "./furniture_chairs": "./src/furniture_chairs.ts",
     "./sewing_mannequin": "./src/sewing_mannequin.ts",
+    "./punchingbag": "./src/punchingbag.ts",
     "./dock_kit": "./src/dock_kit.ts",
     "./sculptingtable": "./src/sculptingtable.ts",
     "./winterometer": "./src/winterometer.ts",

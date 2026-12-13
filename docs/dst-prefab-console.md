@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-13 补充 `punchingbag`（拳击袋）。`prefabs/punchingbag.lua` 以 `Prefab("punchingbag", defaultfn, assets, prefabs)` 与 `MakePlacer("punchingbag_placer", …)` 注册，`defaultfn` 只调用 `basefn()`，没有 `inventoryitem`，原版可 `c_spawn("punchingbag")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("punchingbag")` 拒绝。存档字段：`on_save` 的 `burnt`（烧毁或燃烧中，存为 `building.burnt`）、`health` 的 `health`（项目存为 `health`／`maxhealth`），以及 `inventory:OnSave` 的已装备物品（`inventory.equip`，只会有 `head`／`body`；`maxslots` 为 0）；无皮肤。`Cluster_1` 地表和洞穴都没有该实体。同文件的 `punchingbag_lunar`、`punchingbag_shadow`（另用 `anim/punchingbag_lunar.zip`／`punchingbag_shadow.zip` 的 build，加 `planarentity`）及其放置器未移植。
+
 2026-12-13 补充 `catcoonden`（猫窝）。`prefabs/catcoonden.lua` 以 `Prefab("catcoonden", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("catcoonden")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("catcoonden")` 拒绝。`fn` 使用 `anim/catcoon_den.zip` 的同名 bank／build，`idle` 播一次，`MakeSmallObstaclePhysics(inst, .5)`，小地图 `catcoonden.png`。存档字段：`onsave` 的 `lives_left`（有命时）或 `delay_remaining`（空窝未修复时）与 `_inv_age`，以及 `childspawner`、`worldsettingstimer`、缓存的 `inventory`；`lunarhailbuildup` 未移植，校验后丢弃。`Cluster_65` 最新地表快照 `0000000333` 有 8 条，全部导入；洞穴没有。`catcoon` 子代本身未移植。
 
 2026-12-13 补充 `slurtlehole`（蛞蝓龟窝）。`prefabs/slurtlehole.lua` 以 `Prefab("slurtlehole", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("slurtlehole")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("slurtlehole")` 拒绝。`fn` 使用 `anim/slurtle_mound.zip` 的同名 bank／build，循环 `idle`，`MakeObstaclePhysics(inst, 2)`，小地图 `slurtle_den.png`；标签 `blocker`、`cavedweller`、`hostile`、`explosive`、`structure`。存档字段：`health`（`current`／`maximum`）、`childspawner`（`childreninside`、`childrenoutside`、`spawning`、`regening`、`queued_spawn`、`timetonextspawn`、`timetonextregen`、`emergencychildreninside`）和 `worldsettingstimer.timers` 的 `ChildSpawner_SpawnPeriod`／`ChildSpawner_RegenPeriod`。`slurtle`、`snurtle`、`explode_small_slurtlehole` 与地震系统未移植；`Cluster_1` 地表和洞穴都没有该实体。
@@ -571,6 +573,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `moondial` | 可生成 | 不能入栏 | `prefabs/moondial.lua` |
 | `wood_chair` | 可生成 | 不能入栏 | `prefabs/furniture_chairs.lua` |
 | `sewing_mannequin` | 可生成 | 不能入栏 | `prefabs/sewing_mannequin.lua` |
+| `punchingbag` | 可生成 | 不能入栏 | `prefabs/punchingbag.lua` |
 | `nightlight` | 可生成 | 不能入栏 | `prefabs/nightlight.lua`：噩梦燃料 fueled（4 段）、`nightlight_flame`、按火光半径的 sanityaura、作祟熄灭；项目存档 `fueled.fuel`（满燃料时省略）；`nightlightmanager` 未移植 |
 | `mushroom_light` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua` |
 | `mushroom_light2` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua` |

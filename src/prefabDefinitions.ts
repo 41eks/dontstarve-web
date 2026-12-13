@@ -290,6 +290,7 @@ import { stagehandRegistration, STAGEHAND_ART } from '@dontstarve-web/prefab/sta
 import { STAGEHAND_CONFIG } from '../packages/prefab/src/generated/stagehand.schema';
 import { WOOD_CHAIR_ID } from '@dontstarve-web/prefab/furniture_chairs';
 import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
+import { PUNCHINGBAG_ID } from '@dontstarve-web/prefab/punchingbag';
 import { BIRDCAGE_CONFIG } from '../packages/prefab/src/generated/birdcage.schema';
 import { RABBITHOUSE_ID } from '@dontstarve-web/prefab/rabbithouse';
 import { LUA_EQUIPSLOTS } from '../packages/inventory/src/creatureInventory';
@@ -1381,41 +1382,55 @@ const nightlight = componentParser({ keys: ['building', 'fueled'], maxFuel: NIGH
 const moonbase = componentParser({ keys: ['building', 'workable', 'moonbase'] });
 /** furniture_chairs.lua OnSave writes only burnt (as building.burnt); savedrotation saves its own record. */
 const woodChair = componentParser({ keys: ['building', 'savedrotation'], burntStructure: true });
-const sewingMannequinBuilding = componentParser({ keys: ['building', 'savedrotation'], burntStructure: true });
 /**
- * sewing_mannequin.lua OnSave writes only burnt (as building.burnt) and savedrotation its own record; inventory.lua OnSave
- * the items the mannequin wears, by EQUIPSLOTS name. It has no item slots (maxslots 0), and mannequin_onburnt drops
- * everything, so a burnt mannequin wears nothing.
+ * An equipmentmodel structure: its prefab OnSave writes only burnt (as building.burnt), `buildingKeys` their own records,
+ * and inventory.lua OnSave the items it wears, by EQUIPSLOTS name. It has no item slots (maxslots 0), and its onburnt
+ * drops everything, so a burnt one wears nothing.
  */
-const sewingMannequin: PrefabComponentParser = (value, path, context) => {
-  const { inventory, ...rest } = object(value, path, ['building', 'savedrotation', 'inventory']);
-  const components = sewingMannequinBuilding(rest, path, context);
-  if (inventory === undefined) {
+function equipmentModel(
+  buildingKeys: readonly (keyof EntityPersistData)[],
+  name: string,
+  componentHealth = false,
+): PrefabComponentParser {
+  const building = componentParser({
+    keys: buildingKeys,
+    burntStructure: true,
+    ...(componentHealth ? { componentHealth: true } : {}),
+  });
+  return (value, path, context) => {
+    const { inventory, ...rest } = object(value, path, [...buildingKeys, 'inventory']);
+    const components = building(rest, path, context);
+    if (inventory === undefined) {
+      return components;
+    }
+    const p = `${path}.inventory`;
+    const saved = object(inventory, p, ['items', 'equip']);
+    object(saved.items ?? {}, `${p}.items`, []);
+    const equipped = object(saved.equip ?? {}, `${p}.equip`, Object.values(LUA_EQUIPSLOTS));
+    if (components.building?.burnt && Object.keys(equipped).length) {
+      fail(`${p}.equip`, `a burnt ${name} wears nothing`);
+    }
+    components.inventory = {
+      items: {},
+      equip: Object.fromEntries(
+        Object.entries(equipped).map(([equipslot, record]) => [
+          equipslot,
+          context.held(record, `${p}.equip.${equipslot}`, prefab => {
+            const kind = context.catalog.items[prefab].equippable;
+            return kind !== undefined && LUA_EQUIPSLOTS[kind] === equipslot
+              ? undefined
+              : `item cannot be equipped in ${equipslot}`;
+          }),
+        ]),
+      ),
+    };
     return components;
-  }
-  const p = `${path}.inventory`;
-  const saved = object(inventory, p, ['items', 'equip']);
-  object(saved.items ?? {}, `${p}.items`, []);
-  const equipped = object(saved.equip ?? {}, `${p}.equip`, Object.values(LUA_EQUIPSLOTS));
-  if (components.building?.burnt && Object.keys(equipped).length) {
-    fail(`${p}.equip`, 'a burnt mannequin wears nothing');
-  }
-  components.inventory = {
-    items: {},
-    equip: Object.fromEntries(
-      Object.entries(equipped).map(([equipslot, record]) => [
-        equipslot,
-        context.held(record, `${p}.equip.${equipslot}`, prefab => {
-          const kind = context.catalog.items[prefab].equippable;
-          return kind !== undefined && LUA_EQUIPSLOTS[kind] === equipslot
-            ? undefined
-            : `item cannot be equipped in ${equipslot}`;
-        }),
-      ]),
-    ),
   };
-  return components;
-};
+}
+/** sewing_mannequin.lua; savedrotation saves its own record. */
+const sewingMannequin = equipmentModel(['building', 'savedrotation'], 'mannequin');
+/** punchingbag.lua on_save; health.lua saves its own record. */
+const punchingBag = equipmentModel(['building', 'health'], 'punching bag', true);
 const tent = componentParser({ keys: ['building', 'finiteuses'], finiteUses: TENT_USES });
 const cookPot = componentParser({ keys: ['building', 'container', 'stewer'], burntStructure: true });
 const wall = componentParser({ keys: ['health'] });
@@ -1948,6 +1963,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       [MOONBASE_ID]: moonbase,
       [WOOD_CHAIR_ID]: woodChair,
       [SEWING_MANNEQUIN_ID]: sewingMannequin,
+      [PUNCHINGBAG_ID]: punchingBag,
       // rabbithouse.lua OnSave writes only burnt (as building.burnt). spawner.lua's child (bunnyman) is not ported, so a
       // project record never carries spawner state.
       [RABBITHOUSE_ID]: burntBuilding,

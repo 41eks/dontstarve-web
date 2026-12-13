@@ -129,6 +129,13 @@ export class InstanceAnimState extends AnimState {
     return this.playback.GetCurrentAnimationTime();
   }
 
+  GetCurrentAnimationFrame(): number {
+    if (!this.playback) {
+      throw new Error('AnimState has no logical playback clock');
+    }
+    return this.playback.GetCurrentAnimationFrame();
+  }
+
   /** AnimState:SetDeltaTimeMultiplier(multiplier). */
   SetDeltaTimeMultiplier(multiplier: number): void {
     if (!this.sprite.setPlaybackRate) {

@@ -4010,5 +4010,43 @@
       "frameRate": 30.0,
       "frames": 12
     }
+  ],
+  "punchingbag.zip": [
+    {
+      "name": "place",
+      "bank": 3867061940,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "idle",
+      "bank": 3867061940,
+      "frameRate": 30.0,
+      "frames": 72
+    },
+    {
+      "name": "placer",
+      "bank": 3867061940,
+      "frameRate": 30.0,
+      "frames": 1
+    },
+    {
+      "name": "hit",
+      "bank": 3867061940,
+      "frameRate": 30.0,
+      "frames": 22
+    },
+    {
+      "name": "swap",
+      "bank": 3867061940,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "burnt",
+      "bank": 3867061940,
+      "frameRate": 30.0,
+      "frames": 1
+    }
   ]
 }

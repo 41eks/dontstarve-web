@@ -16,7 +16,7 @@ import {
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
-const instance = 'PrefabInstance';
+const instance = 'PunchingBagInstance';
 
 /** A bag that is not burning: do_digits plays the scale sound and OnSave writes nothing. */
 const queries = { burnable: { IsBurning: false } };
@@ -119,7 +119,8 @@ const profile = {
     },
   ],
   typeImports: [
-    [instance, '../prefabInstance'],
+    [instance, '../punchingbag'],
+    ['PrefabInstance', '../prefabInstance'],
     ['EntityPersistData', '../saveRecord'],
     ['ItemEntity', '@dontstarve-web/inventory'],
     ['TradeAcceptance', '../../../componets/src/trader'],
@@ -321,14 +322,14 @@ function signatures(snapshot) {
         target: 'components.trader',
         name: 'SetAbleToAcceptTest',
         kind: 'call',
-        parameters: [instance, 'ItemEntity', `${instance} | undefined`],
+        parameters: [instance, 'ItemEntity', 'PrefabInstance | undefined'],
         returnType: 'TradeAcceptance',
       },
       {
         target: 'components.trader',
         name: 'onaccept',
         kind: 'write',
-        parameters: [instance, `${instance} | undefined`, 'ItemEntity'],
+        parameters: [instance, 'PrefabInstance | undefined', 'ItemEntity'],
         returnType: 'void',
       },
       ...workableRegistrations(instance),

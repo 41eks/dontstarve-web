@@ -11,6 +11,11 @@ export function animationLengths(archive: TimedArchive): ReadonlyMap<string, num
   return new Map(timings[archive].map(clip => [clip.name, clip.frames / clip.frameRate]));
 }
 
+/** Each clip's anim.bin frame rate, for AnimState:GetCurrentAnimationFrame on the logical clock. */
+export function animationFrameRates(archive: TimedArchive): ReadonlyMap<string, number> {
+  return new Map(timings[archive].map(clip => [clip.name, clip.frameRate]));
+}
+
 /**
  * The timing of `bank`'s clip `name` in whichever of the entity's ANIM assets holds it, as AnimState:PlayAnimation finds
  * it; a clip found in two of them is ambiguous.
