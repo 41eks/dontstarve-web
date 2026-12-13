@@ -91,8 +91,9 @@ it('loads the imported save records with the clip, tags, bank and component valu
     );
     expect(clip(inst)).toMatchObject({ name: 'idle', loop: false });
     expect(inst.sprite.sprite.value.billboard).toBe(true);
+    // The tentacle build comes first: frozen.zip only adds swap_frozen.
     expect(definitions.tentacle).toMatchObject({
-      assets: { animationArchive: 'tentacle.zip', bank: 'tentacle' },
+      assets: { animationArchive: 'tentacle.zip', buildArchives: ['tentacle.zip', 'frozen.zip'], bank: 'tentacle' },
       physics: { radius: 0.25, height: 2 },
     });
     const { health, combat, sanityaura, acidinfusible, freezable } = inst.components;
@@ -105,6 +106,13 @@ it('loads the imported save records with the clip, tags, bank and component valu
     expect(inst.sg).toBeDefined();
     await prefabDisplay(inst.transform.model)!.artLoaded();
     expect(requested('tentacle.zip')).toBe(true);
+    // The underground idle frame is empty; an emerged clip draws the tentacle's own symbols.
+    inst.AnimState.PlayAnimation('breach_loop', true);
+    await settle();
+    const drawn = inst.transform.model
+      .getObjectsByProperty('isMesh', true)
+      .map(mesh => (mesh as THREE.Mesh).geometry.drawRange.count);
+    expect(Math.max(0, ...drawn)).toBeGreaterThan(0);
   } finally {
     dispose();
   }

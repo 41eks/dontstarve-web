@@ -207,7 +207,7 @@ export function tentaclePrefabs(
       fn: () => fn(world),
       assets: {
         animationArchive: CONFIG.archive,
-        buildArchives: ['frozen.zip'],
+        buildArchives: [CONFIG.archive, 'frozen.zip'],
         bank: CONFIG.bank,
       },
       physics: {
