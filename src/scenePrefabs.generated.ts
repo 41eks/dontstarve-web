@@ -38,6 +38,7 @@ import {
   registerSaplings,
   registerCaveBananaTrees,
   registerCaveFerns,
+  registerCarrotPlants,
   registerLichens,
   registerCacti,
   registerPlantNormal,
@@ -195,6 +196,7 @@ export function registerScenePrefabs(
   registerSaplings(target, services);
   registerCaveBananaTrees(target, services);
   registerCaveFerns(target, services);
+  registerCarrotPlants(target, services);
   registerLichens(target, services);
   registerCacti(target, services);
   registerPlantNormal(target, services);

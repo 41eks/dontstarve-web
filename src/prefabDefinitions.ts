@@ -257,6 +257,11 @@ import {
   CAVE_FERN_ANIMATIONS,
   CAVE_FERN_BUILD_ARCHIVES,
 } from '@dontstarve-web/prefab/cave_fern';
+import {
+  carrotPlantedRegistration,
+  CARROT_PLANTED_ARCHIVE,
+  CARROT_PLANTED_REGROW_TIME,
+} from '@dontstarve-web/prefab/carrot_planted';
 import { cactusRegistration, CACTUS_REGROW_TIME } from '@dontstarve-web/prefab/cactus';
 import {
   caveBananaTreeRegistration,
@@ -2516,6 +2521,12 @@ const WORLD_PREFAB_DEFINITIONS = {
     caveFernRegistration.families.caveFerns,
     componentParser({ keys: ['pickable', 'variant'], plantVariants: CAVE_FERN_ANIMATIONS }),
     prefab => [{ animation: CAVE_FERN_ANIM_ARCHIVE, build: CAVE_FERN_BUILD_ARCHIVES[prefab] }],
+  ),
+  // carrot.lua has no OnSave of its own: only pickable saves state.
+  carrotPlants: describePrefabs(
+    carrotPlantedRegistration.families.carrotPlants,
+    componentParser({ keys: ['pickable'], regrowTime: CARROT_PLANTED_REGROW_TIME }),
+    [{ animation: CARROT_PLANTED_ARCHIVE, build: CARROT_PLANTED_ARCHIVE }],
   ),
   cacti: describePrefabs(
     cactusRegistration.families.cacti,
