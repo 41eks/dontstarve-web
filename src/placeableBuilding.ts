@@ -3,6 +3,7 @@ import { FENCE_ITEM_ID } from '@dontstarve-web/prefab/fenceSkins';
 import type { PlayerPlacement } from '@dontstarve-web/stategraphs';
 import { COOK_POT_ID, COOK_POT_PLACER, cookPotPrefabs } from '@dontstarve-web/prefab/cook_pot';
 import { performCookAction } from '@dontstarve-web/stategraphs/cook';
+import { performWrapBundleAction, type WrapBundleDoer } from '../packages/stategraphs/src/bundle';
 import { RESEARCH_LAB_PLACERS, researchLabPrefabs } from '@dontstarve-web/prefab/scienceprototyper';
 import { TREASURE_CHEST_ID, TREASURE_CHEST_PLACER, treasureChestPrefabs } from '@dontstarve-web/prefab/treasurechest';
 import { WALL_IDS, wallPrefabs, type WallId } from '@dontstarve-web/prefab/walls';
@@ -226,6 +227,10 @@ export class PlaceableBuildingPlacement implements PlayerPlacement {
     const inst = prefabInstance(model);
     if (inst === undefined || inst.isRemoved || !model.visible) {
       return false;
+    }
+    if (action === 'WRAPBUNDLE') {
+      // containers.lua bundle_container button: BufferedAction(doer, inst, ACTIONS.WRAPBUNDLE):Do().
+      return performWrapBundleAction(inst, doer as WrapBundleDoer);
     }
     return action === 'COOK' ? performCookAction(inst, doer) : (inst.components.incinerator?.Incinerate(doer) ?? false);
   }

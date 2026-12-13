@@ -151,6 +151,7 @@ const applicationBindings = createApplicationBindings({
   isActionInterrupting: () => input.isActionInterrupting.get(),
   updateCursor: () => cursorUi.update(),
   turfMap,
+  savedBundler: initialSave.players.local.bundler,
 });
 const sceneResources = await lightingReady
   .then(lighting => {

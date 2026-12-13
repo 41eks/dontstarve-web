@@ -86,6 +86,24 @@ class WortoxSave(TypedDict):
     soulhopcost: int
 
 
+class BundlingContainerData(TypedDict):
+    container: SlotItemsSave
+
+
+class BundlingRecord(TypedDict):
+    prefab: Literal['bundle_container']
+    data: BundlingContainerData
+
+
+class BundlerSave(TypedDict):
+    """bundler.lua OnSave; the importer does not convert it from DST player files."""
+    item: NotRequired[Literal['bundlewrap']]
+    wrapped: NotRequired[Literal['bundle']]
+    wrappedskinname: NotRequired[str]
+    wrappedskin_id: NotRequired[str]
+    bundling: NotRequired[BundlingRecord]
+
+
 class SavedPlayer(TypedDict):
     prefab: Literal['wilson']
     shardId: str
@@ -95,6 +113,7 @@ class SavedPlayer(TypedDict):
     stats: NotRequired[PlayerStatsSave]
     ghost: NotRequired[TrueFlag]
     wortox: NotRequired[WortoxSave]
+    bundler: NotRequired[BundlerSave]
 
 
 class PlayerMigration(TypedDict):

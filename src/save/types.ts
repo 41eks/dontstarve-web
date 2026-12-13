@@ -31,6 +31,8 @@ export interface SavedPlayer {
   ghost?: true;
   /** wortox.lua OnSave counters; the transient finishportalhoptask is not saved. */
   wortox?: import('../../packages/prefab/src/wortox').WortoxSave;
+  /** bundler.lua OnSave: the wrap being bundled, and the bundling container's items when it has any. */
+  bundler?: import('../../packages/componets/src/bundler').BundlerSave;
 }
 
 /** The project's JSON counterpart of a DST per-shard Session player file. */

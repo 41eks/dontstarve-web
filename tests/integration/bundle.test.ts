@@ -8,9 +8,22 @@ import { SpriteResources } from '../../packages/display/src';
 import { ItemEntity, inventorySlotAddress } from '../../packages/inventory/src';
 import {
   BUNDLE_CONFIG as CONFIG,
+  BUNDLE_CONTAINER_ID,
   BUNDLEWRAP_CONFIG as WRAP_CONFIG,
   BundleInstance,
+  BundleWrapInstance,
+  bundleContainerId,
+  bundleContainerPrefab,
 } from '../../packages/prefab/src/bundle';
+import { addComponent, removeComponent } from '../../packages/prefab/src/components';
+import { prefabInstance } from '../../packages/prefab/src/prefabInstance';
+import { storagePanelDefinition } from '../../packages/prefab/src/containers';
+import { hasPlayerInventory } from '../../packages/prefab/src/player_common';
+import { STRINGS } from '../../packages/componets/src/stringutil';
+import { Talker } from '../../packages/componets/src/talker';
+import { performWrapBundleAction } from '../../packages/stategraphs/src/bundle';
+import { bindPlayerBundler } from '../../src/playerBundler';
+import type { SaveDocument } from '../../src/save/types';
 import type { HeldEntityRecord, SavedTransform } from '../../packages/prefab/src/saveRecord';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { createBufferedAction } from '../../packages/stategraphs/src';
@@ -428,6 +441,178 @@ it('replays the recorded Lua wrap, unwrap and burn scenarios on the TS bundle', 
       vi.restoreAllMocks();
     }
   } finally {
+    context.dispose();
+  }
+});
+
+it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empty refusal, the wrapped bundle and cancelling', async () => {
+  const context = await setup();
+  const stops: (() => void)[] = [];
+  try {
+    vi.stubGlobal('window', new EventTarget());
+    const scheduler = new GameTimeScheduler();
+    const { instance } = await createPlayerPrefab('/dst/data/anim', new World(), { scheduler });
+    const doer = testPlayer({ entity: instance, inventory: context.inventory, position });
+    const interactions = vi.fn();
+    context.world.prefabs.register({
+      [BUNDLE_CONTAINER_ID]: bundleContainerPrefab({
+        inventory: context.inventory,
+        spawnItem: state => {
+          const item = context.inventory.entities.create(state);
+          context.inventory.configureItem(item);
+          return item;
+        },
+        restoreItem: record => {
+          const item = context.inventory.entities.restore(record);
+          context.inventory.configureItem(item);
+          return item;
+        },
+        onContainerInteraction: interactions,
+      }),
+    });
+    if (!hasPlayerInventory(instance)) {
+      throw new Error('Expected the test player to hold the inventory');
+    }
+    const bundler = bindPlayerBundler(instance, context.world.prefabs, undefined, stop => stops.push(stop));
+    const talker = addComponent(instance, 'talker', Talker, scheduler);
+    const say = vi.spyOn(talker, 'Say');
+    expect((await context.command('c_give("bundlewrap", 2)')).ok).toBe(true);
+    expect((await context.command('c_give("twigs", 5)')).ok).toBe(true);
+    const wrap = context.inventory.getEntity(inventorySlotAddress(0));
+    if (!(wrap instanceof BundleWrapInstance)) {
+      throw new Error('Expected a held bundlewrap');
+    }
+    wrap.skinId = 'bundlewrap_kitchen';
+    expect(collectInventoryActions(wrap, doer, true)).toContain('BUNDLE');
+    const advance = (seconds: number, until: () => boolean = () => false) => {
+      for (let t = 0; t < seconds && !until(); t += 1 / 30) {
+        advancePlayer(instance, 1 / 30);
+      }
+    };
+    const startBundling = () => {
+      expect(instance.sg.pushBufferedAction(createBufferedAction('BUNDLE', { doer, invobject: wrap }))).toBe(true);
+      expect(instance.sg.stateName).toBe('bundle');
+      // Frame 9 performs BUNDLE: bundler:StartBundling opens bundle_container and goes on to bundling.
+      advance(1, () => instance.sg.stateName === 'bundling');
+      expect(instance.sg.stateName).toBe('bundling');
+      return bundler.bundlinginst!;
+    };
+
+    const container = startBundling();
+    expect(container.prefab).toBe(BUNDLE_CONTAINER_ID);
+    expect(container.persists).toBe(false);
+    expect(container.parent).toBe(instance);
+    expect(container.components.container.IsOpenedBy(instance)).toBe(true);
+    expect(interactions).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        buildId: BUNDLE_CONTAINER_ID,
+        isOpen: true,
+        containerId: bundleContainerId(container),
+      }),
+    );
+    // OnStartBundling takes one bundlewrap from the stack; the wrap's skin names the bundle's.
+    expect(wrap.components.stackable.count).toBe(1);
+    expect([bundler.itemprefab, bundler.wrappedprefab, bundler.wrappedskinname]).toEqual([
+      'bundlewrap',
+      'bundle',
+      'bundle_kitchen',
+    ]);
+    expect(instance.sg.currentAnimation).toBe('wrap_loop');
+    expect(storagePanelDefinition(BUNDLE_CONTAINER_ID).button?.action).toBe('WRAPBUNDLE');
+    // The panel's button resolves the container from the model it opened with, as performContainerAction does.
+    const { model } = interactions.mock.lastCall![0];
+    expect([prefabInstance(model), model.visible]).toEqual([container, true]);
+
+    // An empty container refuses the wrap with the character's ACTIONFAIL.WRAPBUNDLE.EMPTY: the test player is Wortox.
+    expect(performWrapBundleAction(container, instance)).toBe(true);
+    expect(say).toHaveBeenCalledWith(STRINGS.CHARACTERS.WORTOX.ACTIONFAIL.WRAPBUNDLE.EMPTY);
+    expect(instance.sg.stateName).toBe('bundling');
+
+    // containers.lua itemtestfn: no bundle and no container in the slots.
+    const slot = (index: number) => ({ containerId: bundleContainerId(container), slotKey: String(index) });
+    expect(context.inventory.transfer(inventorySlotAddress(1), slot(0), 3)).toBe(true);
+    expect(container.components.container.IsEmpty()).toBe(false);
+    expect(performWrapBundleAction(container, instance)).toBe(true);
+    expect(instance.sg.stateName).toBe('bundle_pst');
+    expect(container.components.container.IsOpenedBy(instance)).toBe(false);
+    // The 0.7 s timeout wraps the twigs into a bundle_kitchen given to the player, then wrap_pst returns to idle.
+    advance(0.8, () => bundler.bundlinginst === undefined);
+    expect(container.isRemoved).toBe(true);
+    const heldItems = () =>
+      Array.from({ length: 15 }, (_, i) => context.inventory.getEntity(inventorySlotAddress(i))).filter(
+        (item): item is ItemEntity => item !== null,
+      );
+    const made = heldItems().find((item): item is BundleInstance => item instanceof BundleInstance);
+    expect(made?.skinId).toBe('bundle_kitchen');
+    expect(made?.components.inventoryitem.owner).toBe(instance);
+    expect(made?.components.unwrappable.itemdata?.map(record => [record.prefab, record.components.stackable])).toEqual([
+      ['twigs', { stack: 3 }],
+    ]);
+    expect(instance.sg.currentAnimation).toBe('wrap_pst');
+    advance(1, () => instance.sg.stateName === 'idle');
+    expect(instance.sg.stateName).toBe('idle');
+
+    // Leaving bundling any other way stops it: the items and a bundlewrap of the same skin come back.
+    const second = startBundling();
+    expect(wrap.isRemoved).toBe(true);
+    expect(
+      context.inventory.transfer(inventorySlotAddress(1), { ...slot(1), containerId: bundleContainerId(second) }, 2),
+    ).toBe(true);
+    const saved = bundler.OnSave();
+    instance.sg.goToState('idle');
+    expect(second.isRemoved).toBe(true);
+    expect(bundler.itemprefab).toBeUndefined();
+    const held = heldItems();
+    expect(held.find(item => item.prefab === 'bundlewrap')?.skinId).toBe('bundlewrap_kitchen');
+    expect(
+      held
+        .filter(item => item.prefab === 'twigs')
+        .map(item => item.components.stackable.count)
+        .sort(),
+    ).toEqual([2]);
+
+    // bundler.lua OnSave of the stopped session, through the strict player save, loads into a new bundler.
+    expect(saved).toEqual({
+      item: 'bundlewrap',
+      wrapped: 'bundle',
+      wrappedskinname: 'bundle_kitchen',
+      bundling: {
+        prefab: BUNDLE_CONTAINER_ID,
+        data: {
+          container: {
+            items: { '2': expect.objectContaining({ prefab: 'twigs', components: { stackable: { stack: 2 } } }) },
+          },
+        },
+      },
+    });
+    const document = structuredClone(initialWorld) as unknown as SaveDocument;
+    document.players.local.bundler = saved;
+    const loaded = deserializeSave(JSON.stringify(document), SAVE_CATALOG).players.local.bundler!;
+    expect(loaded).toEqual(JSON.parse(JSON.stringify(saved)));
+    expect(() =>
+      deserializeSave(
+        JSON.stringify({
+          ...document,
+          players: { local: { ...document.players.local, bundler: { item: 'bundlewrap', unknown: 1 } } },
+        }),
+        SAVE_CATALOG,
+      ),
+    ).toThrow(/players\.local\.bundler/);
+    // A reload starts from the saved world: the twigs returned above are the ones the record holds.
+    for (const item of heldItems().filter(item => item.prefab === 'twigs')) {
+      context.inventory
+        .extract(item.components.inventoryitem.slot!.address, item.components.stackable.count, item)
+        ?.remove();
+    }
+    removeComponent(instance, 'bundler');
+    const reloaded = bindPlayerBundler(instance, context.world.prefabs, loaded, stop => stops.push(stop));
+    expect(reloaded.bundlinginst?.components.container.GetItemInSlot(2)?.prefab).toBe('twigs');
+    expect(reloaded.bundlinginst?.components.container.IsOpen()).toBe(false);
+    // The held session is returned when bundling next starts, as bundler:StartBundling's StopBundling does.
+    reloaded.StopBundling();
+    expect(reloaded.bundlinginst).toBeUndefined();
+  } finally {
+    stops.forEach(stop => stop());
     context.dispose();
   }
 });

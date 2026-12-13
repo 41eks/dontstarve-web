@@ -70,7 +70,7 @@ import {
   registerShadowCreatures,
   registerNightmareLights,
 } from './scenePrefabs/creatures';
-import { createBernieWorld, registerItems } from './scenePrefabs/items';
+import { createBernieWorld, registerItems, registerBundleContainer } from './scenePrefabs/items';
 import {
   registerStalagmites,
   registerFossilStalkers,
@@ -154,6 +154,7 @@ export function registerScenePrefabs(
     farmMap,
     reskinEffects,
   );
+  registerBundleContainer(target, services);
   registerStaffLights(target, services);
   registerStaffCastingLights(target, services);
   registerBulbPlants(target, services);
