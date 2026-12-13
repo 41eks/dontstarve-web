@@ -740,6 +740,8 @@ ENTITIES = {
                                onload=(mannequin_burnt,), skins=building_skins()),
     # nightlight.lua has no OnSave; fueled.lua saves fuel when it is not full (NIGHTLIGHT_FUEL_MAX).
     'nightlight': entity({'fueled': nightlight_fuel}, base={'building': {}}, skins=building_skins()),
+    'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},
+                            base={'building': {}}, skins=building_skins()),
     # rabbithouse.lua saves burnt; spawner.lua its bunnyman (inside or outside), which the project does not port.
     'rabbithouse': entity({'burnt': flag(('building', 'burnt')), 'spawner': rabbithouse_spawner},
                           base={'building': {}}, skins=building_skins()),

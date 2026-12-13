@@ -56,7 +56,14 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   registerContainer?: (id: string, container: import('./containers').BuildingContainer) => void;
   unregisterContainer?: (id: string, container: import('./containers').BuildingContainer) => void;
   /** The application's storage panel follows a building's onopen and onclose. */
-  onContainerInteraction?: (change: { buildId: string; isOpen: boolean; model: import('three').Group }) => void;
+  onContainerInteraction?: (change: {
+    buildId: string;
+    containerId?: string;
+    isOpen: boolean;
+    model: import('three').Group;
+  }) => void;
+  /** TheWorld:GetPocketDimensionContainer("shadow"). */
+  getShadowContainer?: () => import('./chester').ShadowContainerInstance;
   /** TheWorld.state.israining / precipitationrate. */
   weather?: {
     readonly preciptype: import('@dontstarve-web/signals').ReadonlySignal<'none' | 'rain' | 'snow'>;

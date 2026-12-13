@@ -15,7 +15,7 @@ import {
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
 const prefab = 'magician_chest';
-const instance = 'PrefabInstance';
+const instance = 'MagicianChestInstance';
 const archive = 'anim/magician_chest.zip';
 const open = { run: ['container_proxy', 'SetOnOpenFn', 'self'] };
 const close = { run: ['container_proxy', 'SetOnCloseFn', 'self'] };
@@ -136,7 +136,7 @@ export default {
   signatures: snapshot =>
     emitPrefabSignatures([snapshot], {
       typeImports: [
-        [instance, '../prefabInstance'],
+        [instance, '../magician_chest'],
         ['EntityPersistData', '../saveRecord'],
         ['WorkableOnFinishFn', '../../../componets/src/workable'],
         ['WorkableOnWorkFn', '../../../componets/src/workable'],

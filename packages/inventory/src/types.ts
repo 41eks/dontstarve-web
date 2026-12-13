@@ -134,6 +134,8 @@ export interface InventoryRecipeDefinition {
   /** Recipe's ground clearance and arrival distance in DST units. */
   readonly minSpacing?: number;
   readonly buildDistance?: number;
+  /** recipes.lua builder_tag, checked by the builder who makes or places the recipe. */
+  readonly builderTag?: string;
   /** Must be present in accessible slots, but are not consumed. */
   readonly requiredItems?: readonly string[];
   /** recipes.lua's level, named by its constants.lua TECH entry (NONE when absent). */

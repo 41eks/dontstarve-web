@@ -221,6 +221,7 @@
     "./campfire": "./src/campfire.ts",
     "./saltbox": "./src/saltbox.ts",
     "./nightlight": "./src/nightlight.ts",
+    "./magician_chest": "./src/magician_chest.ts",
     "./pighouse": "./src/pighouse.ts",
     "./rabbithouse": "./src/rabbithouse.ts",
     "./mushroom_light": "./src/mushroom_light.ts",

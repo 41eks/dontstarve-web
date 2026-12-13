@@ -22,3 +22,20 @@ done
 pnpm extract:lua --prefab magician_chest --check
 python3 packages/prefab/scripts/import-building-skins.py --prefab magician_chest --check
 ```
+
+## TypeScript port
+
+The fixed bank, base and snow builds, physics capsule and skin catalog are declared by `magicianChestPrefabs`. The factory installs the generated callbacks using the world's scheduler, fire host and shadow container resolver. Debug spawn and placement attach in the definition's `onSpawned`, where a save record can be distinguished from new construction. Saved chests attach in the common load post-pass so a later record for the shadow master has already been restored. That master is the only owner of the twelve slots.
+
+The constructor, save/load, build, open/close and hammer functions use the generated signatures and clip names. TS supplies `false` for omitted `PlayAnimation` loops and `true` for the open `PushAnimation("loop")`, which holds the open pose until the next interaction. The one-facing form uses the display's fixed default. There are no animation completion callbacks in the source prefab. The shared burnt callback sets the map icon disabled and uses the schema's looping burnt clip and one remaining hammer hit.
+
+The integration tests load the signed Lua recording and compare the ordered Play/Push calls during build, open, close and hit. The Lua constructor fixture fires registered proxy callbacks and stubs `Close()`. Live `container_proxy.lua:134–168` calls OnClose before the hit clip when the chest was open. The TS test asserts that additional close sequence and the storage panel notifications. It also exercises extinguish, recipe loot and wooden collapse on hammer, and confirms the master retains its items. The save test restores a skinned, burnt chest with hail, checks the loaded archive and drawn frame, sleeps/wakes it, and reloads a debug-spawned chest alongside the same master. The retained save keys are `building.burnt` and `lunarhailbuildup.{workleft,buildupcurrent}`. Both default shards have zero source and imported magician chests. Both retain one shared shadow container.
+
+The original classified opener at `components/container_proxy.lua:119–129` remains an engine networking interface. The single-player port opens the existing shadow panel using the master's inventory address. Passive hail decay and restoration use the shared component. Active hail weather and hail-clearing actions are outside its current runtime interface. The builder enforces the source `shadowmagic` recipe tag. The character's other abilities are outside this prefab.
+
+```bash
+python3 packages/prefab/scripts/import-chester-sounds.py --prefab magician_chest --check
+python3 packages/prefab/scripts/sound-events.py
+python3 packages/prefab/scripts/import-minimap-icons.py --check
+pnpm exec vitest run tests/integration/magicianChest.test.ts
+```

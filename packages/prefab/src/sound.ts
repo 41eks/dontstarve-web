@@ -182,6 +182,34 @@ const sounds = {
     volume: 0.7943282127380371,
     playMode: 'randomNoRepeat',
   },
+  'maxwell_rework/magician_chest/open': {
+    bank: 'maxwell_rework',
+    streams: [9, 10, 11],
+    loop: false,
+    volume: 0.7943282127380371,
+    playMode: 'randomNoRepeat',
+  },
+  'maxwell_rework/magician_chest/close': {
+    bank: 'maxwell_rework',
+    streams: [7, 5, 6],
+    loop: false,
+    volume: 0.7943282127380371,
+    playMode: 'randomNoRepeat',
+  },
+  'maxwell_rework/magician_chest/place': {
+    bank: 'maxwell_rework',
+    streams: [12],
+    loop: false,
+    volume: 0.7943282127380371,
+    playMode: 'randomNoRepeat',
+  },
+  'maxwell_rework/magician_chest/curtain_lp': {
+    bank: 'maxwell_rework',
+    streams: [8],
+    loop: true,
+    volume: 0.3981071710586548,
+    playMode: 'randomNoRepeat',
+  },
   // SGwilson.lua DoTalkSound → dontstarve.fev sounddefs 1584 and 46.
   'dontstarve/characters/wortox/talk_LP': {
     bank: 'wortox',

@@ -448,7 +448,12 @@ export const COMPONENT_ACTIONS: {
       }
     },
     container_proxy: (inst, doer, actions) => {
-      if (!inst.components.container && inst.components.container_proxy?.canbeopened && doer.components?.inventory) {
+      if (
+        !inst.components.container &&
+        !inst.hasTag('burnt') &&
+        inst.components.container_proxy?.canbeopened &&
+        doer.components?.inventory
+      ) {
         actions.push('RUMMAGE');
       }
     },

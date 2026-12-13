@@ -379,6 +379,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("chester")` 在玩家脚点生成一只普通切斯特，参数为 prefab ID。只有世界形态，`c_give("chester")` 会被拒绝。切斯特使用原版四向 bank，以 `idle_loop` 反复进入 idle；容器开合、睡醒、受击以及满月变形由状态图推进。满月时在九个槽位各放同种变形材料，蓝宝石变为雪地切斯特，噩梦燃料变为暗影切斯特。暗影形态通过世界的 `shadow_container` 存放物品。四种原版皮肤用各形态对应的符号，`c_save()` 保存 ID、位置、皮肤、生命、形态和容器内容。调试生成的切斯特可通过 follower 组件接上领队。默认地表存档含一只切斯特，洞穴含零只，两侧各有一份暗影储物空间。见 [Chester 原版录制和移植核对](../../tools/lua-extractor/chester-port.md)。
 
+`c_spawn("magician_chest")` 在玩家前方生成魔术师箱子。只有世界建筑形态，`c_give("magician_chest")` 会被拒绝。打开任意魔术师箱子或暗影切斯特都可使用当前分片的同一组 12 格。箱子被敲击时关闭，敲毁时掉落配方材料并播放木制坍塌特效。烧毁后不能再打开。`c_save()` 保留箱子的位置、皮肤、烧毁状态和月雹积层，储物内容随 `shadow_container` 保存。原版配方需要 `shadowmagic` 标签。见 [Lua 录制和移植核对](../../tools/lua-extractor/magician-chest-port.md)。
+
 `c_spawn("hutch")` 在玩家脚点生成普通哈奇，`c_give("hutch")` 会被拒绝。九格储物容器内有荧光果就点亮诱饵。荧光果加带 `pointy` 标签的物品（如玻璃刀）可变为 FUGU 并消耗该物品的耐久反伤，荧光果加独奏乐器可变为 MUSIC、播放音乐、消耗乐器燃料并生成三个地面辉光。容器打开时先处理电池效果，关上后再判定形态。两种材料都满足时优先 FUGU。`c_give("onemanband")` 可取得独奏乐器的地面与储物形态。`c_save()` 保存哈奇的 ID、位置、皮肤、生命、非默认形态及逐格物品。默认 Master 为零只，Caves 为一只。
 
 `c_spawn("stagehand")` 在玩家脚点生成舞台之手，语法为 `c_spawn("stagehand")`，不需要额外参数。`c_give("stagehand")` 会被拒绝。它从四向、非循环的躲藏动画开始，夜间按 Lua 寻找灯火，受锤时播放对应姿势的动画。燃烧时 `campfirefire` 跟随 `swap_fire`，熄灭按状态图帧点处理。`c_save()` 保留 ID、变换、已有皮肤和月雹积层；锤击计数在读回时重置。当前项目尚无 `endtable_blueprint` 实体和主动月雹天气，蓝图掉落请求没有对应实体，存档中的积层可显示并随游戏时间消退。

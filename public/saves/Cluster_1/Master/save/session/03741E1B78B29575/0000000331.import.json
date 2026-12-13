@@ -429,6 +429,7 @@
     "wood_chair",
     "sewing_mannequin",
     "nightlight",
+    "magician_chest",
     "rabbithouse",
     "support_pillar",
     "oasislake",
@@ -919,6 +920,10 @@
     "nightlight": {
       "source": 1,
       "imported": 1
+    },
+    "magician_chest": {
+      "source": 0,
+      "imported": 0
     },
     "rabbithouse": {
       "source": 0,

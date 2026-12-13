@@ -52,6 +52,7 @@ import {
   POPULATING,
   PrefabInstance,
   type PrefabEntityDefinition,
+  type PrefabEntityManager,
   type EntityTask,
 } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -168,6 +169,14 @@ export interface ChesterWorld {
 
 export class ShadowContainerInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { container: Storage };
+}
+
+/** TheWorld:GetPocketDimensionContainer("shadow"), shared by both world proxy prefabs. */
+export function getShadowContainer(
+  prefabs: Pick<PrefabEntityManager<string, PrefabInstance>, 'instances' | 'spawnAs'>,
+) {
+  const existing = [...prefabs.instances(SHADOW_CONTAINER_ID)].find(inst => inst instanceof ShadowContainerInstance);
+  return existing ?? prefabs.spawnAs(ShadowContainerInstance, SHADOW_CONTAINER_ID, new Vector3());
 }
 
 export class ChesterInstance extends PrefabInstance implements ChesterBrainInst {
@@ -486,7 +495,7 @@ function ToggleBreath(inst: ChesterInstance): void {
   EnableShadowBreath(inst, inst._chesterstate === 'SHADOW');
 }
 
-function containerId(inst: PrefabInstance): string {
+export function containerId(inst: PrefabInstance): string {
   return `world:${inst.prefab}:${String(inst.entityId)}`;
 }
 
