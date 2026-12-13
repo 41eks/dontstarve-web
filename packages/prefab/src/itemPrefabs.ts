@@ -38,7 +38,14 @@ import { PICKAXE_LUNARPLANT_CONFIG, pickaxeLunarplantPrefab } from './pickaxe_lu
 import { LUNARPLANT_KIT_CONFIG, lunarplantKitPrefab } from './lunarplant_kit';
 import { BANDAGE_ID, bandagePrefab } from './bandage';
 import { BANDAGE_BUTTERFLYWINGS_ID, bandageButterflywingsPrefab } from './bandage_butterflywings';
-import { HEALINGSALVE_ID, healingsalvePrefab } from './healingsalve';
+import {
+  HEALINGSALVE_ACID_ID,
+  HEALINGSALVE_FUMAROLE_ID,
+  HEALINGSALVE_ID,
+  healingsalveAcidPrefab,
+  healingsalveFumarolePrefab,
+  healingsalvePrefab,
+} from './healingsalve';
 import { TILLWEEDSALVE_ID, tillweedsalvePrefab } from './tillweedsalve';
 import { OAR_ID, oarPrefab } from './oar';
 import { WATERINGCAN_ID, wateringcanPrefab } from './wateringcan';
@@ -79,6 +86,8 @@ export function itemPrefabs(
       [BANDAGE_ID]: bandagePrefab(world),
       [BANDAGE_BUTTERFLYWINGS_ID]: bandageButterflywingsPrefab(world),
       [HEALINGSALVE_ID]: healingsalvePrefab(world),
+      [HEALINGSALVE_ACID_ID]: healingsalveAcidPrefab(world),
+      [HEALINGSALVE_FUMAROLE_ID]: healingsalveFumarolePrefab(world),
       [TILLWEEDSALVE_ID]: tillweedsalvePrefab(world),
     },
     Object.fromEntries(MOON_ALTAR_PIECE_IDS.map(id => [id, moonAltarPiecePrefab(id, world)])),
@@ -181,6 +190,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       BANDAGE_ID,
       BANDAGE_BUTTERFLYWINGS_ID,
       HEALINGSALVE_ID,
+      HEALINGSALVE_ACID_ID,
+      HEALINGSALVE_FUMAROLE_ID,
       TILLWEEDSALVE_ID,
       'dreadstone',
       'wagpunk_bits',

@@ -51,6 +51,8 @@ export interface PlayerInventorySave extends SlotItemsSave {
 
 /** GetPersistData's record: each component's and the prefab OnSave's data, under the name it saves as. */
 export interface EntityPersistData {
+  /** healingsalve.lua buff_OnSave: seconds left on a salve buff's expiry task. */
+  remaining?: number;
   /**
    * SpawnPrefab of an item from the inventory's runtime stack (a split, a craft, a drop): not a save record. Saves hold
    * the item's component records below instead.

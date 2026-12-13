@@ -383,6 +383,9 @@ def main():
     add('pickaxe_lunarplant', 'pickaxe_lunarplant', 'pickaxe_lunarplant', 'idle', 'pickaxe_lunarplant')
     # healingsalve.lua MakeHealingSalve('healingsalve'): its default bank and build are spider_gland_salve.
     add('healingsalve', 'spider_gland_salve', 'spider_gland_salve', 'idle', 'healingsalve')
+    # MakeHealingSalve('healingsalve_acid' / 'healingsalve_fumarole', ...): ACID_DATA / FUMAROLE_DATA bank and build.
+    for salve in ('healingsalve_acid', 'healingsalve_fumarole'):
+        add(salve, salve, salve, 'idle', 'healingsalve')
     # forge_repair_kits.lua MakeKit('lunarplant_kit', ...): bank and build are the kit name, PlayAnimation('idle').
     add('lunarplant_kit', 'lunarplant_kit', 'lunarplant_kit', 'idle', 'forge_repair_kits')
     # nightsword.lua: ground nightmaresword bank/build; equip uses swap_nightmaresword.

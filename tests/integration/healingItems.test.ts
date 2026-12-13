@@ -5,12 +5,17 @@ import initialWorld from '../../public/saves/initial-world.json' with { type: 'j
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { inventorySlotAddress } from '../../packages/inventory/src';
 import { createBufferedAction } from '../../packages/stategraphs/src/actionfns';
-import { collectUseItemActions } from '../../packages/stategraphs/src/componentactions';
+import { collectInventoryActions, collectUseItemActions } from '../../packages/stategraphs/src/componentactions';
 import { Health } from '../../packages/componets/src/health';
 import { addComponent } from '../../packages/prefab/src/components';
 import { HEALING_MED, HEALING_MEDSMALL } from '../../packages/componets/src/healer';
 import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
-import { HEALINGSALVE_ID } from '../../packages/prefab/src/healingsalve';
+import {
+  HEALINGSALVE_ACID_ID,
+  HEALINGSALVE_FUMAROLE_ID,
+  HEALINGSALVE_ID,
+} from '../../packages/prefab/src/healingsalve';
+import { HEALINGSALVE_ACIDBUFF_ID, HEALINGSALVE_FUMAROLEBUFF_ID } from '../../packages/prefab/src/healingsalve_buffs';
 import { BANDAGE_BUTTERFLYWINGS_ID } from '../../packages/prefab/src/bandage_butterflywings';
 import { TILLWEEDSALVE_ID } from '../../packages/prefab/src/tillweedsalve';
 import { TILLWEEDSALVE_BUFF_ID } from '../../packages/prefab/src/tillweedsalve_buff';
@@ -88,6 +93,8 @@ const ITEMS = [
   [HEALINGSALVE_ID, 'spider_gland_salve.zip', HEALING_MED],
   [BANDAGE_BUTTERFLYWINGS_ID, 'bandage_butterfly.zip', HEALING_MEDSMALL * 3],
   [TILLWEEDSALVE_ID, 'tillweedsalve.zip', 10],
+  [HEALINGSALVE_ACID_ID, 'healingsalve_acid.zip', HEALING_MED],
+  [HEALINGSALVE_FUMAROLE_ID, 'healingsalve_fumarole.zip', HEALING_MED],
 ] as const;
 
 it('spawns, gives, heals with and saves the spider gland salve, flapping bandage and tillweed salve', async () => {
@@ -253,6 +260,105 @@ it('keeps a running tillweed salve buff through a save of the player', () => {
       expect(HasDebuff(second.inst, TILLWEEDSALVE_BUFF_ID)).toBe(true);
       scheduler.advance(31);
       expect([second.stats.health.currenthealth, HasDebuff(second.inst, TILLWEEDSALVE_BUFF_ID)]).toEqual([70, false]);
+    } finally {
+      second.inst.remove();
+    }
+  } finally {
+    scheduler.dispose();
+  }
+});
+
+it('gives acid rain immunity and fire immunity for half a day with the acid and fumarole salves, even unhealable', () => {
+  const scheduler = new GameTimeScheduler();
+  const { inst, doer, stats } = statsPlayer(scheduler);
+  const say = vi.fn();
+  Reflect.set(inst.components, 'talker', { Say: say });
+  const inventory = doer.components.inventory;
+  const fire = stats.health.externalfiredamagemultipliers;
+  try {
+    inventory.add(HEALINGSALVE_ACID_ID, 2);
+    inventory.add(HEALINGSALVE_FUMAROLE_ID, 3);
+    inventory.add(HEALINGSALVE_ID, 1);
+    const acid = inventory.FindItem(entity => entity.prefab === HEALINGSALVE_ACID_ID)!;
+    const fumarole = inventory.FindItem(entity => entity.prefab === HEALINGSALVE_FUMAROLE_ID)!;
+    const plain = inventory.FindItem(entity => entity.prefab === HEALINGSALVE_ID)!;
+    stats.health.SetCurrentHealth(50);
+
+    expect(createBufferedAction('HEAL', { doer, invobject: acid }).do()).toBe(true);
+    expect([stats.health.currenthealth, inst.hasTag('acidrainimmune')]).toEqual([70, true]);
+    expect(createBufferedAction('HEAL', { doer, invobject: fumarole }).do()).toBe(true);
+    expect([stats.health.currenthealth, fire.Get()]).toEqual([90, 0]);
+    const fireBuff = GetDebuff(inst, HEALINGSALVE_FUMAROLEBUFF_ID)!;
+    expect([fireBuff.persists, fireBuff.hasTag('CLASSIFIED'), fireBuff.entityParent]).toEqual([false, true, inst]);
+
+    // A second fumarole salve at 100 s restarts the buff: both use HEALINGSALVE_ACIDBUFF_DURATION (240 s).
+    scheduler.advance(100);
+    expect(createBufferedAction('HEAL', { doer, invobject: fumarole }).do()).toBe(true);
+    expect(GetDebuff(inst, HEALINGSALVE_FUMAROLEBUFF_ID)).toBe(fireBuff);
+    scheduler.advance(140.5);
+    expect([HasDebuff(inst, HEALINGSALVE_ACIDBUFF_ID), inst.hasTag('acidrainimmune')]).toEqual([false, false]);
+    expect(say).toHaveBeenCalledExactlyOnceWith('是时候再抹点驱酸剂了。');
+    expect(fire.Get()).toBe(0);
+    scheduler.advance(100);
+    expect([HasDebuff(inst, HEALINGSALVE_FUMAROLEBUFF_ID), fireBuff.isRemoved, fire.Get()]).toEqual([false, true, 1]);
+    expect(say).toHaveBeenLastCalledWith('也许该重新抹点避火膏了。');
+
+    // healerbuffs: a target that cannot heal is still offered HEAL for the buff, and gains no health.
+    stats.health.canheal = false;
+    expect(collectInventoryActions(fumarole, doer, false)).toContain('HEAL');
+    expect(collectInventoryActions(plain, doer, false)).not.toContain('HEAL');
+    const before = stats.health.currenthealth;
+    expect(createBufferedAction('HEAL', { doer, invobject: fumarole }).do()).toBe(true);
+    expect([stats.health.currenthealth, HasDebuff(inst, HEALINGSALVE_FUMAROLEBUFF_ID)]).toEqual([before, true]);
+
+    // Death stops it without the announcement.
+    say.mockClear();
+    stats.health.canheal = true;
+    stats.health.DoDelta(-stats.health.currenthealth);
+    expect([HasDebuff(inst, HEALINGSALVE_FUMAROLEBUFF_ID), fire.Get()]).toEqual([false, 1]);
+    expect(say).not.toHaveBeenCalled();
+  } finally {
+    inst.remove();
+    scheduler.dispose();
+  }
+});
+
+it('keeps the time left on a salve buff through a save of the player', () => {
+  const scheduler = new GameTimeScheduler();
+  const first = statsPlayer(scheduler);
+  try {
+    expect(AddDebuff(first.inst, HEALINGSALVE_ACIDBUFF_ID, HEALINGSALVE_ACIDBUFF_ID)).toBe(true);
+    scheduler.advance(200);
+    const json = serializeSave(
+      deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+      {
+        entities: {},
+        inventory: first.doer.components.inventory.exportSaved(),
+        elapsedSeconds: 0,
+        playerTransform: { position: [0, 0, 0], rotationY: 0 },
+        playerStats: {
+          health: first.stats.health.currenthealth,
+          hunger: first.stats.hunger.current,
+          sanity: first.stats.sanity.current,
+          debuffable: first.inst.components.debuffable!.OnSave(),
+        },
+      },
+      SAVE_CATALOG,
+    );
+    const saved = deserializeSave(json, SAVE_CATALOG).players.local.stats!;
+    expect(saved.debuffable!.debuffs[HEALINGSALVE_ACIDBUFF_ID]!.components).toEqual({ remaining: 40 });
+    first.inst.remove();
+
+    const second = statsPlayer(scheduler, saved);
+    try {
+      expect(second.inst.hasTag('acidrainimmune')).toBe(true);
+      scheduler.advance(39.9);
+      expect(HasDebuff(second.inst, HEALINGSALVE_ACIDBUFF_ID)).toBe(true);
+      scheduler.advance(0.2);
+      expect([HasDebuff(second.inst, HEALINGSALVE_ACIDBUFF_ID), second.inst.hasTag('acidrainimmune')]).toEqual([
+        false,
+        false,
+      ]);
     } finally {
       second.inst.remove();
     }
