@@ -174,7 +174,7 @@ it('draws the source tint, alpha and final offset in the batches, and is release
     // sanity_raise's tintalpha is its instance's opacity.
     const opacities = batches.flatMap(mesh =>
       Array.from({ length: mesh.count }, (_, index) =>
-        (mesh.geometry.getAttribute('spriteOpacity') as THREE.BufferAttribute).getX(index),
+        (mesh.geometry.getAttribute('spriteTint') as THREE.BufferAttribute).getW(index),
       ),
     );
     expect(opacities.some(opacity => Math.abs(opacity - 0.5) < 1e-6)).toBe(true);

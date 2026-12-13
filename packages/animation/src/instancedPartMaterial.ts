@@ -80,12 +80,13 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
       uniform int partSlots;
       attribute float partFrame;
       ${SPRITE_PLACEMENT_DECLARATIONS}
-      attribute float spriteOpacity;
+      attribute vec4 spriteTint;
       varying float vSpriteOpacity;
       attribute float spriteLightOverride;
       varying float vSpriteLightOverride;
       attribute float spriteErosion;
       varying float vSpriteErosion;
+      varying vec3 vSpriteAddColour;
       flat varying int vPartTexture;
     `,
       )
@@ -99,7 +100,8 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
       vec4 partUv = texelFetch(partTable, partCell + ivec2(2, 0), 0);
       vMapUv = mix(partUv.xy, partUv.zw, position.xy);
       vPartTexture = int(partOrigin.z + 0.5);
-      vSpriteOpacity = spriteOpacity;
+      vSpriteAddColour = spriteTint.xyz;
+      vSpriteOpacity = spriteTint.w;
       vSpriteLightOverride = max(spriteLightOverride, partOrigin.w);
       vSpriteErosion = spriteErosion;
     `,
@@ -127,6 +129,7 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
       varying float vSpriteOpacity;
       varying float vSpriteLightOverride;
       varying float vSpriteErosion;
+      varying vec3 vSpriteAddColour;
       flat varying int vPartTexture;
       ${PREMULTIPLIED_SRGB_TEXEL}
     `,
@@ -155,6 +158,8 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
         `
       #include <color_fragment>
       diffuseColor.a *= vSpriteOpacity;
+      // AnimState:SetAddColour, added to the art in proportion to its alpha as a dressed sprite's private material does.
+      diffuseColor.rgb += vSpriteAddColour * diffuseColor.a;
       if (vSpriteErosion > 0.0) {
         float erosionNoise = fract(sin(dot(vMapUv * 1024.0, vec2(12.9898, 78.233))) * 43758.5453);
         if (erosionNoise < vSpriteErosion) discard;
@@ -165,6 +170,6 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
   }
 
   override customProgramCacheKey(): string {
-    return 'dst-instanced-archive-sprite-parts-v2';
+    return 'dst-instanced-archive-sprite-parts-v3';
   }
 }

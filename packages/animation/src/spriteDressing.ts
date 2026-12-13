@@ -110,18 +110,27 @@ export class SpriteMaterialDresser {
   get plain(): boolean {
     return this.privateMaterials.size === 0 && this.undressed;
   }
-  private get undressed(): boolean {
-    const add = this.addColour.value;
+  /**
+   * Nothing but the added colour applies: a shared batch, which takes the added colour per instance and never reads
+   * these materials, may still draw the sprite.
+   */
+  get batchable(): boolean {
     return (
       this.opacity === 1 &&
       this.tintAmount.value === 0 &&
-      add.r === 0 &&
-      add.g === 0 &&
-      add.b === 0 &&
       this.colour.r === 1 &&
       this.colour.g === 1 &&
       this.colour.b === 1
     );
+  }
+  /** AnimState:SetAddColour's rgb. */
+  get add(): readonly [number, number, number] {
+    const add = this.addColour.value;
+    return [add.r, add.g, add.b];
+  }
+  private get undressed(): boolean {
+    const add = this.addColour.value;
+    return this.batchable && add.r === 0 && add.g === 0 && add.b === 0;
   }
 
   setColour(colour: readonly number[]): void {

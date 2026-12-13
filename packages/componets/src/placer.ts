@@ -5,7 +5,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 export interface PlacerShown {
   Show(): void;
   Hide(): void;
-  readonly AnimState: { SetMultColour(r: number, g: number, b: number, a?: number): void };
+  readonly AnimState: { SetAddColour(r: number, g: number, b: number, a: number): void };
 }
 
 /** A linked entity: LinkEntity also sets its light override. */
@@ -37,14 +37,6 @@ export type PlacerTestResult = readonly [can_build: boolean, mouse_blocked?: boo
 export type PlacerTestFn = (pt: Vector3, rot: number) => PlacerTestResult;
 /** oncanbuild / oncannotbuild(inst, mouse_blocked). */
 export type PlacerBuildFn<Inst> = (inst: Inst, mouse_blocked: boolean | undefined) => void;
-
-/**
- * The tints OnUpdate gives a placer that can or cannot build. Lua adds colour (SetAddColour(.25, .75, .25, 0) and
- * SetAddColour(.75, .25, .25, 0)); the shared batches that draw placers have no added colour, so the placer is
- * multiplied instead, as gridplacer.lua's OnCanBuild / OnCannotBuild do.
- */
-const CAN_BUILD_COLOUR = [1, 1, 1] as const;
-const CANNOT_BUILD_COLOUR = [0.75, 0.25, 0.25] as const;
 
 /** One DST unit, in world units: snap_to_meters snaps to its grid. */
 const METER = dstUnitsToWorld(1);
@@ -1029,14 +1021,14 @@ export class Placer<Inst extends PlacerInst = PlacerInst> {
           v.Hide();
         }
       } else {
-        // Lua 549: self.inst.AnimState:SetAddColour(.25, .75, .25, 0), multiplied: see CAN_BUILD_COLOUR.
-        this.inst.AnimState.SetMultColour(...CAN_BUILD_COLOUR, 1);
+        // Lua 549: self.inst.AnimState:SetAddColour(.25, .75, .25, 0)
+        this.inst.AnimState.SetAddColour(0.25, 0.75, 0.25, 0);
         // Lua 550: self.inst:Show()
         this.inst.Show();
         // Lua 551-554: for _, v in ipairs(self.linked) do
         for (const v of this.linked) {
-          // Lua 552: v.AnimState:SetAddColour(.25, .75, .25, 0), multiplied: see CAN_BUILD_COLOUR.
-          v.AnimState.SetMultColour(...CAN_BUILD_COLOUR, 1);
+          // Lua 552: v.AnimState:SetAddColour(.25, .75, .25, 0)
+          v.AnimState.SetAddColour(0.25, 0.75, 0.25, 0);
           // Lua 553: v:Show()
           v.Show();
         }
@@ -1063,14 +1055,14 @@ export class Placer<Inst extends PlacerInst = PlacerInst> {
           v.Hide();
         }
       } else {
-        // Lua 568: self.inst.AnimState:SetAddColour(.75, .25, .25, 0), multiplied: see CANNOT_BUILD_COLOUR.
-        this.inst.AnimState.SetMultColour(...CANNOT_BUILD_COLOUR, 1);
+        // Lua 568: self.inst.AnimState:SetAddColour(.75, .25, .25, 0)
+        this.inst.AnimState.SetAddColour(0.75, 0.25, 0.25, 0);
         // Lua 569: self.inst:Show()
         this.inst.Show();
         // Lua 570-573: for _, v in ipairs(self.linked) do
         for (const v of this.linked) {
-          // Lua 571: v.AnimState:SetAddColour(.75, .25, .25, 0), multiplied: see CANNOT_BUILD_COLOUR.
-          v.AnimState.SetMultColour(...CANNOT_BUILD_COLOUR, 1);
+          // Lua 571: v.AnimState:SetAddColour(.75, .25, .25, 0)
+          v.AnimState.SetAddColour(0.75, 0.25, 0.25, 0);
           // Lua 572: v:Show()
           v.Show();
         }

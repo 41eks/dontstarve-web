@@ -141,7 +141,7 @@ it('advances only UVs on stationary animation frames, reusing culling, depth ord
     const versions = () => [
       mesh.instanceMatrix.version,
       mesh.instanceColor!.version,
-      ...['spriteOpacity', 'spriteLightOverride', 'spriteErosion'].map(
+      ...['spriteTint', 'spriteLightOverride', 'spriteErosion'].map(
         name => (mesh.geometry.getAttribute(name) as THREE.BufferAttribute).version,
       ),
     ];
@@ -188,7 +188,7 @@ it('advances only UVs on stationary animation frames, reusing culling, depth ord
   }
 });
 
-it('draws only listed sprites, reads light from the members, and updates private tint, opacity, erosion, ocean shading and culling', () => {
+it('draws only listed sprites, reads light from the members, and updates private tint, added colour, opacity, erosion, ocean shading and culling', () => {
   const s = setup();
   try {
     s.render();
@@ -202,6 +202,7 @@ it('draws only listed sprites, reads light from the members, and updates private
     expect(mesh.geometry.getAttribute('spriteLightOverride').getX(2)).toBeCloseTo(0.6);
     s.parent.visible = true;
     s.entries[0].handle.setColour([0.2, 0.3, 0.4]);
+    s.entries[0].handle.setAddColour([0.75, 0.25, 0.25]);
     s.entries[0].handle.setOpacity(0.5);
     s.entries[0].handle.setErosion(0.25);
     s.entries[0].handle.setOceanShading({ float: [-0.05, 1, 1], blend: 0.6 });
@@ -209,7 +210,10 @@ it('draws only listed sprites, reads light from the members, and updates private
     expect(mesh.count).toBe(3);
     expect(cull).not.toHaveBeenCalled();
     expect(mesh.instanceColor!.getX(0)).toBeCloseTo(0.2);
-    expect(mesh.geometry.getAttribute('spriteOpacity').getX(0)).toBe(0.5);
+    // Its added colour and opacity, for this entity alone.
+    const tint = mesh.geometry.getAttribute('spriteTint');
+    expect([tint.getX(0), tint.getY(0), tint.getZ(0), tint.getW(0)]).toEqual([0.75, 0.25, 0.25, 0.5]);
+    expect([tint.getX(1), tint.getY(1), tint.getZ(1), tint.getW(1)]).toEqual([0, 0, 0, 1]);
     expect(mesh.geometry.getAttribute('spriteErosion').getX(0)).toBe(0.25);
     // FLOAT_PARAMS and the ocean blend for this entity alone, and its world xz for the bob's phase.
     const ocean = mesh.geometry.getAttribute('spriteOcean');
@@ -346,7 +350,7 @@ it('invalidates transformed bounds on appearance changes and keeps a recycled pa
     s.entries[0].show(1, 'paged');
     s.render();
     expect(s.batch()).toBe(mesh);
-    expect(mesh.geometry.getAttribute('spriteOpacity').getX(0)).toBe(0.25);
+    expect(mesh.geometry.getAttribute('spriteTint').getW(0)).toBe(0.25);
   } finally {
     s.dispose();
   }

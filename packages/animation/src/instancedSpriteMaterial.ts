@@ -38,12 +38,13 @@ export function createInstancedSpriteMaterial(
       attribute vec4 spriteUv;
       attribute vec4 spriteRect;
       ${SPRITE_PLACEMENT_DECLARATIONS}
-      attribute float spriteOpacity;
+      attribute vec4 spriteTint;
       varying float vSpriteOpacity;
       attribute float spriteLightOverride;
       varying float vSpriteLightOverride;
       attribute float spriteErosion;
       varying float vSpriteErosion;
+      varying vec3 vSpriteAddColour;
     `,
       )
       .replace(
@@ -51,7 +52,8 @@ export function createInstancedSpriteMaterial(
         `
       #include <uv_vertex>
       vMapUv = mix(spriteUv.xy, spriteUv.zw, uv);
-      vSpriteOpacity = spriteOpacity;
+      vSpriteAddColour = spriteTint.xyz;
+      vSpriteOpacity = spriteTint.w;
       vSpriteLightOverride = spriteLightOverride;
       vSpriteErosion = spriteErosion;
     `,
@@ -71,6 +73,7 @@ export function createInstancedSpriteMaterial(
       varying float vSpriteOpacity;
       varying float vSpriteLightOverride;
       varying float vSpriteErosion;
+      varying vec3 vSpriteAddColour;
     `,
       )
       .replace(
@@ -78,6 +81,8 @@ export function createInstancedSpriteMaterial(
         `
       #include <color_fragment>
       diffuseColor.a *= vSpriteOpacity;
+      // AnimState:SetAddColour, added to the art in proportion to its alpha as a dressed sprite's private material does.
+      diffuseColor.rgb += vSpriteAddColour * diffuseColor.a;
       if (vSpriteErosion > 0.0) {
         float erosionNoise = fract(sin(dot(vMapUv * 1024.0, vec2(12.9898, 78.233))) * 43758.5453);
         if (erosionNoise < vSpriteErosion) discard;
@@ -86,6 +91,6 @@ export function createInstancedSpriteMaterial(
       );
     injectOceanShading(shader, { kind: 'attributes' });
   };
-  result.customProgramCacheKey = () => 'dst-instanced-archive-sprite-v7';
+  result.customProgramCacheKey = () => 'dst-instanced-archive-sprite-v8';
   return result;
 }

@@ -80,6 +80,7 @@
 | `HideSymbol`、`ShowSymbol` | `sprite.setSymbolHidden(symbol, hidden)` | `monkeypillar.ts` | |
 | `Hide(layer)`、`Show(layer)` | `sprite.hideLayer`、`sprite.showLayer` | `display/src/spriteState.ts` | |
 | `SetMultColour` | `sprite.setColour(rgba)` | `walls.ts` | |
+| `SetAddColour` | `inst.AnimState.SetAddColour` 写 sprite json 的 `tint.add` | `freezable.ts`、`componets/src/placer.ts` | 只有加色时实例化的 clip 留在共享批次，由批次的逐实例 `spriteTint` 加上；其他绘制路径用私有材质 |
 | 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |
 | `repairable.testvalidrepairfn` / `onrepaired` | `Repairable` 的同名字段 | `walls.ts` | 组件在建立时读取 `health` 与 `workable`，加在两者之后 |
 | `repairable.checkmaterialfn`、重物 `SCENE.repairable` 与 `ACTIONS.REPAIR` | `Repairable.checkmaterialfn` 在材质匹配后校验部件，成功消耗后把部件交给 `onrepaired`。右键取身体槽的重物，沿用 `SGwilson` 的 `dolongaction` | `moon_altar.ts`、`moon_fissure.ts`、`sculptures.ts` | 校验回调保留 `WRONGPIECE` 原因，现有动作提交接口返回布尔值。骑乘与 forgerepairable 分支未移植 |
@@ -162,7 +163,7 @@
 | `locomotor:SetAllowPlatformHopping`、`EnableHopDelay`、`hop_distance_fn`，`embarker` | 玩家：`ConfigurePlayerLocomotor(inst, locomotor, map)`；`addComponent(inst, 'embarker', Embarker, WORLD_SCALE, componentUpdates)` | `player_common.ts`、`locomotor.ts` | 跳船扫描在场景的 `Locomotor.update` 里、岸边挡住之前进行。hop delay 的 tick 按 `FRAMES` 计；船不移动，所以只有两条船之间的跳跃免延迟 |
 | `boatring`／`boatringdata`／`boatphysics`／`hullhealth` | `componets/src/boatring.ts`、`boatphysics.ts`、`hullhealth.ts` | `boat.ts` | 只有存档字段与查询；转向、移动、碰撞和漏水未移植 |
 | `MakePlacer(name, bank, build, anim, onground)` 加 `postinit_fn` 设的图层，作为物品 `deployable` 的放置预览 | `Deployable` 的 `placer: { bank, build, animationArchive, animation, ground: { meshOrder, depthOffset } }`（`CUSTOM` 模式也可给 `placer`） | `boat.ts`（`boat_item_placer`） | `ground` 让预览平放；不给时按公告板绘制 |
-| `inst:AddComponent("placer")` 及 `snap_to_tile`／`snap_to_meters`／`fixedcameraoffset`／`onupdatetransform`／`oncanbuild`／`oncannotbuild`／`LinkEntity`／`testfn`／`can_build` | `addComponent(inst, 'placer', Placer<PrefabInstance>, placerWorld)`（`componets/src/placer.ts`），同名字段；`placerWorld` 注入 `TheInput.GetWorldPosition`（指针的地面点）、`TheCamera.GetHeading` 和 `Map.GetTileCenterPoint` | `buildingPlacer.ts`、`deployPlacer.ts`、`gridplacer.ts`、`fence.ts`（`placerupdate`）、`furniture_chairs.ts` | 建筑的 `MakePlacer(..., fixedcameraoffset, facing)` 写在 `BuildingPlacerSpec` 的 `fixedcameraoffset`／`facing`；`facing` 让预览成为 `FacedPlacerInstance`，`SetRotation` 同时按 4／6／8 向写 `setFacingRotation`。拥有者每帧调 `OnUpdate`（`StartWallUpdatingComponent`），按 `playercontroller.lua` 设 `SetBuilder` 和 `testfn`；指针不在地面时 `testfn` 报 `mouse_blocked`、位置不动。可建／不可建的 `SetAddColour` 改为 `SetMultColour`（共享批次没有加色）。手柄、轴对齐、船沿、`snaptogrid`、`snap_to_half_tile`、`GetDeployAction`、部署辅助圈和物品栏图标事件未移植 |
+| `inst:AddComponent("placer")` 及 `snap_to_tile`／`snap_to_meters`／`fixedcameraoffset`／`onupdatetransform`／`oncanbuild`／`oncannotbuild`／`LinkEntity`／`testfn`／`can_build` | `addComponent(inst, 'placer', Placer<PrefabInstance>, placerWorld)`（`componets/src/placer.ts`），同名字段；`placerWorld` 注入 `TheInput.GetWorldPosition`（指针的地面点）、`TheCamera.GetHeading` 和 `Map.GetTileCenterPoint` | `buildingPlacer.ts`、`deployPlacer.ts`、`gridplacer.ts`、`fence.ts`（`placerupdate`）、`furniture_chairs.ts` | 建筑的 `MakePlacer(..., fixedcameraoffset, facing)` 写在 `BuildingPlacerSpec` 的 `fixedcameraoffset`／`facing`；`facing` 让预览成为 `FacedPlacerInstance`，`SetRotation` 同时按 4／6／8 向写 `setFacingRotation`。拥有者每帧调 `OnUpdate`（`StartWallUpdatingComponent`），按 `playercontroller.lua` 设 `SetBuilder` 和 `testfn`；指针不在地面时 `testfn` 报 `mouse_blocked`、位置不动。可建／不可建照 Lua 用 `SetAddColour`，共享批次按实例加色，预览留在批次里。手柄、轴对齐、船沿、`snaptogrid`、`snap_to_half_tile`、`GetDeployAction`、部署辅助圈和物品栏图标事件未移植 |
 | `Map:CanDeployBoatAtPointInWater`、`IsDeployPointClear2`、`IsSurroundedByWater` | `DeployMap.canDeployBoatAtPointInWater`（`deployMap.ts`）、`IsDeployPointClear2`（`mapEntities.ts`） | `boat.ts`（`boat_item`） | 参数按 DST 单位传；没有鼠标悬停实体参数 |
 | `entity:SetParent` 的子实体在父实体下有局部偏移（`Transform:SetPosition(x, 0, z)`） | 子实例 `setPosition` 写局部坐标；`attachFx` 不改它的根节点位置 | `boat.ts`（`walkingplank`） | |
 | `inventoryitem:SetOnDroppedFn(fn)`、`SetOnPutInInventoryFn(fn)` | 同名方法 | `fireflies.ts` | `ondropfn` 在 `OnDropped` 推 `ondropped` 之前调用，与 Lua 相同；只推事件不会调用它们 |
@@ -247,7 +248,6 @@
 
 | Lua | 现状 |
 | --- | --- |
-| `SetAddColour` | 没有对应声明 |
 | 整个实体的 `SetBloomEffectHandle` | 没有渲染路径，只有按符号的 `SetSymbolBloom` 近似 |
 | `SetLayer(LAYER_BELOW_GROUND)` 的 `BOAT_TRAIL` 排序 | 没有对应声明；`UNDERWATER`、`BOAT_LIP` 见上表 |
 

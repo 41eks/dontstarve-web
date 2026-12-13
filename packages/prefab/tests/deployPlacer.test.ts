@@ -73,17 +73,17 @@ it('draws a plant placer in its item skin through the shared batches, tinted whe
       clip: { name: 'dead', loop: true },
       visible: true,
       lightOverride: 1,
-      colour: [1, 1, 1],
+      tint: { add: [0.25, 0.75, 0.25] },
     });
     await prefabDisplay(preview)!.artLoaded();
     await settle();
     expect(ownShown(preview)).toBe(0);
 
-    // The tint is the placer's own AnimState colour; it stays in the batches.
+    // placer.lua's SetAddColour: the batch adds it to this instance, which stays in the batches.
     valid = false;
     placer.update();
     await settle();
-    expect(instance.sprite.sprite.value.colour).toEqual([0.75, 0.25, 0.25]);
+    expect(instance.sprite.sprite.value.tint?.add).toEqual([0.75, 0.25, 0.25]);
     expect(ownShown(preview)).toBe(0);
   } finally {
     placer.dispose();

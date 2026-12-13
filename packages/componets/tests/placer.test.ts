@@ -46,7 +46,7 @@ it('snaps to the DST metre grid, turns against the camera and tints its links fo
   expect(tested[0][0].toArray()).toEqual(instance.position.toArray());
   expect(placer.can_build).toBe(true);
   for (const entity of [instance, linked]) {
-    expect(entity.sprite.sprite.value).toMatchObject({ visible: true, colour: [1, 1, 1] });
+    expect(entity.sprite.sprite.value).toMatchObject({ visible: true, tint: { add: [0.25, 0.75, 0.25] } });
   }
 
   valid = false;
@@ -55,7 +55,7 @@ it('snaps to the DST metre grid, turns against the camera and tints its links fo
   expect(instance.rotation).toBeCloseTo(90);
   expect(placer.can_build).toBe(false);
   for (const entity of [instance, linked]) {
-    expect(entity.sprite.sprite.value.colour).toEqual([0.75, 0.25, 0.25]);
+    expect(entity.sprite.sprite.value.tint?.add).toEqual([0.75, 0.25, 0.25]);
   }
 });
 
