@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { LuaFn } from './luaFn';
 import type { Health, HealthAfflicter } from './health';
 import type { Weapon } from './weapon';
@@ -98,8 +99,9 @@ export class Combat {
   hiteffectsymbol?: string;
   ignoredamagereflect = false;
   min_attack_period = 4;
-  attackrange = 3;
-  hitrange = 3;
+  /** combat.lua: 3 DST units each, in world units like the positions CalcAttackRangeSq compares. */
+  attackrange = dstUnitsToWorld(3);
+  hitrange = dstUnitsToWorld(3);
   damagemultiplier = 1;
   readonly externaldamagemultipliers = new SourceModifierList();
   readonly externaldamagetakenmultipliers = new SourceModifierList();

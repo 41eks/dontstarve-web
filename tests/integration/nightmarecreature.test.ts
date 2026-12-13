@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Combat } from '../../packages/componets/src/combat';
@@ -191,8 +192,9 @@ it('releases crawlingnightmares in the wild phase that attack a sane player, kee
     expect(creature.components.sanityaura.aura).toBe(CONFIG.sanity.aura);
 
     // Unlike a crawlinghorror it needs no crazy target: it attacks the sane player.
-    // Moving needs the physics world, so the player steps up to it instead.
-    world.player.setPosition(creature.position.x + 1, 0, creature.position.z);
+    // Moving needs the physics world, so the player steps up to it instead: 2 DST units away, inside combat.lua's
+    // default attack range of 3 plus the player's radius, and beyond where ChaseAndAttack stops (the two radii + .1).
+    world.player.setPosition(creature.position.x + dstUnitsToWorld(2), 0, creature.position.z);
     world.run(4);
     expect(creature.components.combat.target).toBe(world.player);
     expect(world.health.current.value).toBeLessThan(150);
