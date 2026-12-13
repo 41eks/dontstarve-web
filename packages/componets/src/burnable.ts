@@ -8,7 +8,13 @@ import type { FireFX } from './firefx';
 import { batch, createMemo, createSignal, readonlySignal } from '../../signals/src';
 
 export interface BurnableInst extends WorkInst {
-  components: { burnable?: Burnable; propagator?: Propagator; explosive?: { OnBurnt(): void } };
+  components: {
+    burnable?: Burnable;
+    propagator?: Propagator;
+    explosive?: { OnBurnt(): void };
+    /** propagator.lua OnUpdate heat damage. */
+    health?: { readonly vulnerabletoheatdamage?: boolean; DoFireDamage(amount: number): void };
+  };
   getPosition(): Vector3;
 }
 

@@ -376,14 +376,6 @@ function signatures(snapshot) {
         parameters: [instance, `Parameters<WorkableOnFinishFn<${instance}>>[1]`],
         returnType: 'void',
       },
-      ...['burntup', 'onignite', 'onbuilt'].map(state => ({
-        target: 'inst',
-        name: 'ListenForEvent',
-        kind: 'call',
-        state,
-        parameters: [instance],
-        returnType: 'void',
-      })),
       ...['OnSave', 'OnLoad', 'OnPreLoad'].map(name => ({
         target: 'inst',
         name,

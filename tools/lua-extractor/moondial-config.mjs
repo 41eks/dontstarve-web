@@ -99,22 +99,6 @@ function signatures(snapshot) {
     staticContracts: prefabContract(instance, [['DoTaskInTime', { parameters: [instance], returnType: 'void' }]]),
     registrations: [
       {
-        target: 'inst',
-        name: 'WatchWorldState',
-        kind: 'call',
-        state: 'moonphase',
-        parameters: [instance, 'WorldMoonPhase | undefined'],
-        returnType: 'void',
-      },
-      {
-        target: 'inst',
-        name: 'WatchWorldState',
-        kind: 'call',
-        state: 'isalterawake',
-        parameters: [instance, 'boolean'],
-        returnType: 'void',
-      },
-      {
         target: 'components.workable',
         name: 'SetOnFinishCallback',
         kind: 'call',

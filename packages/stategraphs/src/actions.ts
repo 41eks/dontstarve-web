@@ -32,6 +32,10 @@ export const ACTIONS = {
   EAT: { priority: 0, strings: { GENERIC: '吃', DRINK: '饮用', PROCESS: '处理' } },
   PICK: { priority: 0, strings: { GENERIC: '采集' } },
   HARVEST: { priority: 0, strings: { GENERIC: '采收' } },
+  // stroverridefn's SPICE for a spicer target is not ported: no spicer is.
+  COOK: { priority: 1, strings: { GENERIC: '烹饪' } },
+  // strfn SELF needs a controller and USE a healerbuffs item on a target that cannot heal; neither is ported.
+  HEAL: { priority: 0, strings: { GENERIC: '治疗' } },
   TURNON: { priority: 2, strings: { GENERIC: '打开' } },
   TURNOFF: { priority: 2, strings: { GENERIC: '关闭' } },
   ACTIVATE: { priority: 2, strings: { GENERIC: '激活', EQUIPMENTSWAP: '互换衣服' } },
@@ -184,7 +188,9 @@ function strfn(act: ActionDescription): string | undefined {
     case 'ACTIVATE':
       return target?.GetActivateVerb?.(act.doer);
     case 'RUMMAGE':
-      return act.doer && target?.components.container?.IsOpenedBy(act.doer) ? 'CLOSE' : undefined;
+      return act.doer && (target?.components.container ?? target?.components.container_proxy)?.IsOpenedBy(act.doer)
+        ? 'CLOSE'
+        : undefined;
     case 'HARVEST':
       return target?.prefab === 'birdcage' ? 'FREE' : undefined;
     // The stewer COOK / SPICE and decoratable branches are not ported.
@@ -203,7 +209,7 @@ function strfn(act: ActionDescription): string | undefined {
     case 'ATTACK': {
       // The invobject is the weapon; PROP and WHACK are not ported.
       const combat = act.doer?.components?.combat,
-        weapon = act.invobject?.components.weapon;
+        weapon = act.invobject;
       if (!target || !act.invobject || !combat) {
         return undefined;
       }

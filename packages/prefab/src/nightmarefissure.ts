@@ -1,13 +1,13 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { GetWatchWorldContent, WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
-import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
+import { ChildSpawner } from '../../componets/src/childspawner';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
 import { fade_to, type FadingLight, type FadingLightSettings } from './fadingLight';
 import { spawnNightmareFx } from './nightmarelightfx';
-import { followNightmarePhase, returnNightmares, spawnNightmares } from './nightmarePhase';
+import { followNightmarePhase, returnNightmares, spawnNightmares, type NightmareChild } from './nightmarePhase';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
@@ -46,7 +46,7 @@ export interface FissureWorld {
 
 export class FissureInstance extends PrefabInstance implements FadingLight {
   declare readonly components: PrefabInstance['components'] & {
-    childspawner: ChildSpawner<FissureInstance, ChildSpawnerChild<FissureInstance>>;
+    childspawner: ChildSpawner<FissureInstance, NightmareChild<FissureInstance>>;
     lootdropper: LootDropper;
     workable: Workable;
   };
@@ -183,7 +183,7 @@ function fn(name: FissureId, world: FissureWorld, sprites: SpriteResources): Fis
   const childspawner = addComponent(
     inst,
     'childspawner',
-    ChildSpawner<FissureInstance, ChildSpawnerChild<FissureInstance>>,
+    ChildSpawner<FissureInstance, NightmareChild<FissureInstance>>,
     world.scheduler,
   );
   childspawner.SetRegenPeriod(REGEN_TIME);

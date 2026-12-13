@@ -12,13 +12,13 @@ export interface RummageContainer {
 
 export interface RummageTarget extends BufferedActionObject {
   readonly isRemoved: boolean;
-  readonly components: { container?: RummageContainer };
+  readonly components: { container?: RummageContainer; container_proxy?: RummageContainer };
   getPosition(): THREE.Vector3;
 }
 
 /** actions.lua RUMMAGE.fn for a scene container: close it if the doer has it open, otherwise open it. */
 export function performRummageAction(target: RummageTarget, doer: object): boolean {
-  const container = target.components.container;
+  const container = target.components.container ?? target.components.container_proxy;
   const events = doer as { PushEvent?(name: string, data?: unknown): void };
   if (target.isRemoved || !container) {
     return false;

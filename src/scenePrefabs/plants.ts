@@ -17,8 +17,11 @@ import { berrybushRegistration } from '@dontstarve-web/prefab/berrybush';
 import { monkeytailRegistration } from '@dontstarve-web/prefab/monkeytail';
 import { grassRegistration } from '@dontstarve-web/prefab/grass';
 import { caveFernRegistration } from '@dontstarve-web/prefab/cave_fern';
+import { caveBananaTreeRegistration } from '@dontstarve-web/prefab/cave_banana_tree';
 import { lichenRegistration } from '@dontstarve-web/prefab/lichen';
 import { cactusRegistration } from '@dontstarve-web/prefab/cactus';
+import { farmPlotRegistration } from '@dontstarve-web/prefab/farmplot';
+import { plantNormalRegistration } from '@dontstarve-web/prefab/plant_normal';
 import { tumbleweedRegistration } from '@dontstarve-web/prefab/tumbleweed';
 import { saplingRegistration } from '@dontstarve-web/prefab/sapling';
 import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
@@ -215,6 +218,27 @@ export function registerSaplings(
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
     spawnGroundItem: groundItems.spawnGroundItem,
+  });
+}
+
+export function registerCaveBananaTrees(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    prefabFire,
+    groundItems,
+  }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire' | 'groundItems'>,
+) {
+  const { prefabs } = target;
+  registerPrefabFamily(target, caveBananaTreeRegistration, {
+    scheduler: worldState.scheduler,
+    fire: prefabFire,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    tickingarea: worldState.tickingarea,
+    physics: world,
+    spawnGroundItem: groundItems.spawnGroundItem,
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   });
 }
 
@@ -508,5 +532,59 @@ export function registerMarshPlants(
     tickingarea: worldState.tickingarea,
     fire: prefabFire,
     spawnGroundItem: groundItems.spawnGroundItem,
+  });
+}
+
+/** The item SpawnPrefab and inventoryitem:OnDropped the farm plot and its crops reach. */
+function farmItems(inventory: ScenePrefabInputs<'inventory'>['inventory']) {
+  return {
+    spawnItem: (state: import('@dontstarve-web/inventory').InventoryStack) => {
+      const entity = inventory.entities.create(state);
+      inventory.configureItem(entity);
+      return entity;
+    },
+    dropItem: (
+      entity: import('@dontstarve-web/inventory').ItemEntity,
+      position: import('@dontstarve-web/animation/transformRoot').ReadonlyVector3,
+    ) => {
+      inventory.DropItem(entity, position);
+    },
+  };
+}
+
+export function registerPlantNormal(
+  target: ScenePrefabTarget,
+  { worldState, inventory, prefabFire }: ScenePrefabInputs<'worldState' | 'inventory' | 'prefabFire'>,
+) {
+  const { prefabs } = target;
+  registerPrefabFamily(target, plantNormalRegistration, {
+    scheduler: worldState.scheduler,
+    fire: prefabFire,
+    rain: worldState.weather.preciptype,
+    getLocalTemperature: position => GetTemperatureAtXZ(() => worldState.temperature.value, position.x, position.z),
+    spawnPrefab: (id, position) => prefabs.spawn(id, position),
+    ...farmItems(inventory),
+  });
+}
+
+export function registerFarmPlots(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    inventory,
+    prefabFire,
+    worldEvents,
+    worldFx,
+  }: ScenePrefabInputs<'worldState' | 'inventory' | 'prefabFire' | 'worldEvents' | 'worldFx'>,
+) {
+  const { prefabs } = target;
+  registerPrefabFamily(target, farmPlotRegistration, {
+    scheduler: worldState.scheduler,
+    fire: prefabFire,
+    worldEvents,
+    fx: worldFx,
+    spawnPrefab: (id, position) => prefabs.spawn(id, position),
+    restorePrefab: (id, record) => prefabs.restore(id, record),
+    ...farmItems(inventory),
   });
 }

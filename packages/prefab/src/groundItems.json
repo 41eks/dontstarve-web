@@ -2251,6 +2251,81 @@
         "scale": 0.62
       }
     },
+    "onemanband": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/onemanband.lua",
+      "name": "独奏乐器",
+      "icon": "onemanband.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "armor_onemanband.zip",
+      "buildArchives": [
+        "armor_onemanband.zip"
+      ],
+      "bank": "onemanband",
+      "animation": "anim",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true
+    },
+    "bandage": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/bandage.lua",
+      "name": "蜂蜜药膏",
+      "icon": "bandage.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "bandage.zip",
+      "buildArchives": [
+        "bandage.zip"
+      ],
+      "bank": "bandage",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small"
+      }
+    },
+    "bandage_butterflywings": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/bandage_butterflywings.lua",
+      "name": "扑腾绷带",
+      "icon": "bandage_butterflywings.tex",
+      "atlas": "images/inventoryimages1.xml",
+      "animationArchive": "bandage_butterfly.zip",
+      "buildArchives": [
+        "bandage_butterfly.zip"
+      ],
+      "bank": "bandage_butterfly",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "pickupSound": "vegetation_firm",
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": 0.9
+      }
+    },
+    "tillweedsalve": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/tillweedsalve.lua",
+      "name": "犁地草膏",
+      "icon": "tillweedsalve.tex",
+      "atlas": "images/inventoryimages3.xml",
+      "animationArchive": "tillweedsalve.zip",
+      "buildArchives": [
+        "tillweedsalve.zip"
+      ],
+      "bank": "tillweedsalve",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": 0.95
+      }
+    },
     "rocks": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/inv_rocks.lua",
       "name": "石头",
@@ -5623,6 +5698,105 @@
         }
       }
     },
+    "pickaxe_lunarplant": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pickaxe_lunarplant.lua",
+      "name": "亮茄粉碎者",
+      "icon": "pickaxe_lunarplant.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pickaxe_lunarplant.zip",
+      "buildArchives": [
+        "pickaxe_lunarplant.zip"
+      ],
+      "bank": "pickaxe_lunarplant",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {}
+    },
+    "healingsalve": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/healingsalve.lua",
+      "name": "治疗药膏",
+      "icon": "healingsalve.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "spider_gland_salve.zip",
+      "buildArchives": [
+        "spider_gland_salve.zip"
+      ],
+      "bank": "spider_gland_salve",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": 0.95
+      }
+    },
+    "healingsalve_acid": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/healingsalve.lua",
+      "name": "黏糊糊的药膏",
+      "icon": "healingsalve_acid.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "healingsalve_acid.zip",
+      "buildArchives": [
+        "healingsalve_acid.zip"
+      ],
+      "bank": "healingsalve_acid",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": 0.95
+      }
+    },
+    "healingsalve_fumarole": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/healingsalve.lua",
+      "name": "避火膏",
+      "icon": "healingsalve_fumarole.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "healingsalve_fumarole.zip",
+      "buildArchives": [
+        "healingsalve_fumarole.zip"
+      ],
+      "bank": "healingsalve_fumarole",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": 0.95
+      }
+    },
+    "lunarplant_kit": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/forge_repair_kits.lua",
+      "name": "亮茄修补套件",
+      "icon": "lunarplant_kit.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "lunarplant_kit.zip",
+      "buildArchives": [
+        "lunarplant_kit.zip"
+      ],
+      "bank": "lunarplant_kit",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.2,
+        "scale": [
+          1.4,
+          1.0,
+          1.0
+        ]
+      }
+    },
     "nightsword": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/nightsword.lua",
       "name": "暗夜剑",
@@ -5963,6 +6137,26 @@
       "floater": {
         "size": "small",
         "scale": 0.68
+      }
+    },
+    "wormlight_lesser": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/wormlight.lua",
+      "name": "小发光浆果",
+      "icon": "wormlight_lesser.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "worm_light_lesser.zip",
+      "buildArchives": [
+        "worm_light_lesser.zip"
+      ],
+      "bank": "worm_light_lesser",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.1,
+        "scale": 0.9
       }
     },
     "axe": {

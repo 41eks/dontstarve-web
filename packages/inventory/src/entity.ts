@@ -171,9 +171,14 @@ export class FiniteUsesComponent implements DerivedTags {
   OnSave(): { uses: number } | undefined {
     return this.remaining === undefined ? undefined : { uses: this.remaining };
   }
+  /** finiteuses.lua OnLoad: SetUses, so a count loaded at zero from a positive one runs the prefab's onfinished. */
   OnLoad(data: { uses?: number }): void {
     if (data.uses !== undefined) {
+      const wasPositive = this.GetUses() > 0;
       this.remaining = data.uses;
+      if (data.uses <= 0 && wasPositive) {
+        this.onFinished?.(this.entity);
+      }
     }
   }
   get remaining(): number | undefined {
@@ -259,8 +264,12 @@ export interface ItemComponents {
   knownlocations?: import('../../componets/src/knownlocations').KnownLocations;
   pollinator?: import('../../componets/src/pollinator').Pollinator<import('../../behaviours/src/types').BrainEntity>;
   farmplantable?: import('../../componets/src/farmplantable').FarmPlantable;
+  /** seeds.lua / veggies.lua: the deprecated plantable a crafted farm plot grows. */
+  plantable?: import('../../componets/src/plantable').Plantable<ItemEntity>;
   eater?: import('../../componets/src/eater').Eater;
   edible?: import('../../componets/src/edible').Edible;
+  /** cookable.lua: a raw food's product when it is cooked on a fire (ACTIONS.COOK). */
+  cookable?: import('../../componets/src/cookable').Cookable<ItemEntity>;
   health?: import('../../componets/src/health').Health;
   combat?: import('../../componets/src/combat').Combat;
   bait?: import('../../componets/src/bait').Bait;
@@ -311,6 +320,14 @@ export interface ItemComponents {
   book?: import('../../componets/src/book').BookComponent;
   weapon?: import('../../componets/src/weapon').Weapon;
   damagetypebonus?: import('../../componets/src/damagetypebonus').DamageTypeBonus;
+  planardamage?: import('../../componets/src/planardamage').PlanarDamage;
+  forgerepairable?: import('../../componets/src/forgerepairable').ForgeRepairable<ItemEntity>;
+  forgerepair?: import('../../componets/src/forgerepair').ForgeRepair<ItemEntity>;
+  healer?: import('../../componets/src/healer').Healer<
+    ItemEntity,
+    import('../../componets/src/healer').HealTarget,
+    object
+  >;
   projectile?: import('../../componets/src/projectile').Projectile;
   repairer?: import('../../componets/src/repairer').Repairer;
   /** Its owner is the cage (occupiable) that holds it. */
@@ -696,7 +713,8 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
       'maxUses' | 'maxFuel' | 'perishTime' | 'perishReplacement' | 'equippable' | 'canGoInContainer' | 'configureEntity'
     >,
   ): void {
-    if (spec.equippable) {
+    // fn adds equippable once; a prefab that removes it later (pickaxe_lunarplant.lua DisableComponents) keeps it off.
+    if (spec.equippable && !this.configured) {
       addComponent(this, 'equippable', Equippable<ItemEntity>, spec.equippable).equipslot = spec.equippable;
     }
     this.components.inventoryitem.cangoincontainer = spec.canGoInContainer !== false;

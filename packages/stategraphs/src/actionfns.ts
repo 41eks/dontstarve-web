@@ -12,6 +12,7 @@ import {
 import { preparePickReceiver } from './pick.ts';
 import { canPickUp, performPickupAction, type PickupDoer } from './pickup.ts';
 import { performRummageAction } from './rummage.ts';
+import { performCookAction } from './cook.ts';
 import type { StewerHarvester } from '../../componets/src/stewer';
 import { ItemEntity } from '../../inventory/src/entity';
 import { PrefabInstance } from '../../prefab/src/prefabInstance';
@@ -187,17 +188,28 @@ export const ACTION_FNS = {
       );
     },
   },
-  // The crop, grower, quagmire and doer's fertilizable branches are not ported, nor CHEVO_fertilized.
+  // The rider, quagmire and doer's fertilizable branches are not ported, nor CHEVO_fertilized.
   FERTILIZE: {
     fn: act => {
       const item = act.invobject,
         fertilizer = item?.components.fertilizer,
-        pickable = act.target?.components.pickable;
-      if (!item || !fertilizer || !pickable?.CanBeFertilized() || !pickable.Fertilize(item, act.doer)) {
+        target = act.target,
+        { crop, grower, pickable } = components(act);
+      if (!item || !fertilizer || !target) {
         return false;
       }
-      fertilizer.OnApplied(act.doer, act.target);
-      return true;
+      let applied = false;
+      if (crop && !(crop.IsReadyForHarvest() || target.hasTag('withered'))) {
+        applied = crop.Fertilize(item, playerDoer(act)) === true;
+      } else if (grower?.IsEmpty()) {
+        applied = grower.Fertilize(item, playerDoer(act));
+      } else if (pickable?.CanBeFertilized()) {
+        applied = pickable.Fertilize(item, act.doer);
+      }
+      if (applied) {
+        fertilizer.OnApplied(act.doer, target);
+      }
+      return applied;
     },
   },
   BATHBOMB: {
@@ -213,13 +225,20 @@ export const ACTION_FNS = {
       return true;
     },
   },
-  // The mounted and forgerepairable branches are not ported.
+  // The mounted branch is not ported: no doer has a mount.
   REPAIR: {
     fn: act => {
       const repairable = act.target?.components.repairable;
-      const inventory = act.doer?.components.inventory;
-      const material = inventory?.IsHeavyLifting() ? inventory.GetEquippedItem('body') : act.invobject;
-      return !!repairable && !!material?.components.repairer && repairable.Repair(act.doer, material);
+      if (repairable) {
+        const inventory = act.doer?.components.inventory;
+        const material = inventory?.IsHeavyLifting() ? inventory.GetEquippedItem('body') : act.invobject;
+        return !!material?.components.repairer && repairable.Repair(act.doer, material);
+      }
+      const forgerepairable = act.target?.components.forgerepairable;
+      const material = act.invobject;
+      return (
+        !!forgerepairable && !!material?.components.forgerepair && forgerepairable.Repair(playerDoer(act), material)
+      );
     },
   },
   SHAVE: {
@@ -256,6 +275,7 @@ export const ACTION_FNS = {
     },
   },
   ADDFUEL: { fn: addFuel },
+  COOK: { fn: cook },
   ADDWETFUEL: { fn: addFuel },
   DROP: {
     fn: act => {
@@ -302,6 +322,25 @@ export const ACTION_FNS = {
   // actions.lua ExtraPourWaterDist.
   POUR_WATER: { fn: pourWater, extra_arrive_dist: () => 1.5 * WORLD_SCALE },
   POUR_WATER_GROUNDTILE: { fn: pourWater, customarrivecheck: checkTileWithinRange },
+  // The winter_treestand branch (plantwintertreeseed) is not ported: no tree stand exists.
+  PLANT: {
+    fn: act => {
+      const inventory = playerDoer(act).components.inventory;
+      const grower = act.target?.components.grower;
+      if (!act.invobject) {
+        return false;
+      }
+      const seed = inventory.RemoveItem(act.invobject);
+      if (!seed) {
+        return false;
+      }
+      if (grower?.PlantItem(seed, act.doer)) {
+        return true;
+      }
+      inventory.GiveItem(seed);
+      return false;
+    },
+  },
   PLANTSOIL: {
     fn: act => {
       const inventory = playerDoer(act).components.inventory;
@@ -354,9 +393,12 @@ export const ACTION_FNS = {
     },
   },
   HARVEST: {
-    // The crop, harvestable and dryer branches are not ported.
+    // The harvestable, dryer, dryingrack and quagmire_tappable branches are not ported.
     fn: act => {
-      const { stewer, occupiable } = components(act);
+      const { crop, stewer, occupiable } = components(act);
+      if (crop) {
+        return crop.Harvest(playerDoer(act))?.[0] === true;
+      }
       if (stewer) {
         return stewer.Harvest(productReceiver(act));
       }
@@ -368,7 +410,10 @@ export const ACTION_FNS = {
       return true;
     },
     validfn: act => {
-      const { stewer, occupiable } = components(act);
+      const { crop, stewer, occupiable } = components(act);
+      if (crop) {
+        return crop.IsReadyForHarvest() || act.target?.hasTag('withered') === true;
+      }
       return stewer ? stewer.IsDone() && !act.target?.hasTag('burnt') : occupiable?.IsOccupied() === true;
     },
   },
@@ -502,8 +547,8 @@ export const ACTION_FNS = {
         !!target &&
         !target.hasTag('stealth') &&
         (combat.CanTarget(target) ||
-          combat.CanExtinguishTarget(target, act.invobject?.components.weapon) ||
-          combat.CanLightTarget(target, act.invobject?.components.weapon))
+          combat.CanExtinguishTarget(target, act.invobject) ||
+          combat.CanLightTarget(target, act.invobject))
       );
     },
   },
@@ -568,6 +613,21 @@ export const ACTION_FNS = {
   BLINK_MAP: {
     fn: act => act.doer?.sg?.beginPortalJump?.(actionPoint(act), true) ?? false,
     validfn: act => !!act.doer?.CanSoulhop?.() && !!act.doer.CanBlinkFromWithMap?.(actionPoint(act)),
+  },
+  /**
+   * actions.lua HEAL: the target, or the doer itself, alive and not a ghost, healed by the item. The maxhealer branch
+   * and extra_arrive_dist ExtraHealRange (a target whose physics radius exceeds its body) are not ported.
+   */
+  HEAL: {
+    fn: act => {
+      const target = act.target ?? playerDoer(act),
+        health = target.components.health,
+        healer = act.invobject?.components.healer;
+      if (health === undefined || health.IsDead() || target.hasTag('playerghost') || healer === undefined) {
+        return false;
+      }
+      return healer.Heal(target, playerDoer(act))[0];
+    },
   },
   // The souleater and oceanfishable branches are not ported.
   EAT: {
@@ -646,6 +706,53 @@ function pourWater(act: PlayerAction): boolean {
     wateryprotection.SpreadProtectionAtPoint(actionPoint(act));
   }
   return true;
+}
+
+/**
+ * actions.lua COOK. On a cooker one ingredient leaves the doer's inventory for the cooker's position; a refused or
+ * uncooked ingredient comes back, and the product is given from that position. On a stewer it starts the pot, as the
+ * cook pot panel's button does. The branch for a cookable target cooked with a held cooker (such as the lighter) is not
+ * ported: no held cooker is.
+ */
+function cook(act: PlayerAction): boolean {
+  const target = act.target;
+  const cooker = target?.components.cooker;
+  if (!cooker) {
+    return target?.components.stewer ? performCookAction(target, playerDoer(act)) : false;
+  }
+  const source = act.invobject;
+  if (!source) {
+    return false;
+  }
+  const doer = playerDoer(act);
+  const cook_pos = target.getPosition();
+  const inventory = doer.components.inventory;
+  const ingredient = inventory.RemoveItem(source);
+  if (!ingredient) {
+    return false;
+  }
+  // V2C: position usually matters for listeners of the "killed" event.
+  ingredient.setPosition(cook_pos.x, cook_pos.y, cook_pos.z);
+
+  if (!cooker.CanCook(ingredient, doer)) {
+    inventory.GiveItem(ingredient, cook_pos);
+    return false;
+  }
+  if (ingredient.components.health) {
+    // NOTES(JBK): cooking something alive.
+    doer.PushEvent('murdered', { victim: ingredient, stackmult: 1 });
+    if (ingredient.components.combat) {
+      doer.PushEvent('killed', { victim: ingredient });
+    }
+  }
+  const product = cooker.CookItem(ingredient, doer);
+  if (product instanceof ItemEntity) {
+    inventory.GiveItem(product, cook_pos);
+    return true;
+  } else if (!ingredient.isRemoved) {
+    inventory.GiveItem(ingredient, cook_pos);
+  }
+  return false;
 }
 
 /** actions.lua ADDFUEL: detach one live item; return rejected fuel to the active stack or inventory. */

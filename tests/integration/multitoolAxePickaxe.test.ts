@@ -181,7 +181,7 @@ it('round-trips a spawned multitool after chopping, tough mining and an attack',
       expect(item.components.finiteuses.remaining).toBe(796);
 
       const weapon = item.components.weapon!;
-      expect(weapon.GetDamage(worker)).toBe(42.5);
+      expect(weapon.GetDamage(undefined, worker)).toBe(42.5);
       weapon.OnAttack(worker, worker);
       expect(item.components.finiteuses.remaining).toBe(795);
     } finally {

@@ -284,6 +284,17 @@ export class InventoryStore {
       (!!backpack?.components.container && containerId === backpackContainerId(backpack.id))
     );
   }
+  /** inventory.lua IsWearingArmor: an equipped item has armor. */
+  IsWearingArmor(): boolean {
+    return EQUIPMENT_KINDS.some(kind => this.GetEquippedItem(kind)?.components.armor !== undefined);
+  }
+  /** inventory.lua ArmorHasTag: an equipped item with armor has the tag. */
+  ArmorHasTag(tag: string): boolean {
+    return EQUIPMENT_KINDS.some(kind => {
+      const item = this.GetEquippedItem(kind);
+      return item?.components.armor !== undefined && item.hasTag(tag);
+    });
+  }
   /** inventory.lua EquipHasTag checks only equipped items. */
   EquipHasTag(tag: string): boolean {
     return EQUIPMENT_KINDS.some(kind => this.GetEquippedItem(kind)?.hasTag(tag));

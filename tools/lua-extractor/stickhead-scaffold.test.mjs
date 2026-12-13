@@ -112,3 +112,64 @@ test('lists the functions, branches and loop bodies a run did not reach, and mar
     lua.global.close();
   }
 });
+
+test('notes each DST length a hole writes, so the port converts it with dstUnitsToWorld', () => {
+  const source = [
+    'local function GetDist(inst)',
+    '    return 8',
+    'end',
+    'local function setup(inst, target)',
+    '    inst.components.locomotor.walkspeed = TUNING.GEKKO_WALK_SPEED',
+    '    inst.components.playerprox:SetDist(3, 0)',
+    '    local x, y, z = inst.Transform:GetWorldPosition()',
+    '    local ents = TheSim:FindEntities(x, y, z, 12, { "player" })',
+    '    if inst:GetDistanceSqToInst(target) < 16 then',
+    '        inst.brain = Wander(inst, nil, GetDist)',
+    '    end',
+    '    inst.components.health:SetMaxHealth(TUNING.GEKKO_HEALTH)',
+    '    inst.components.combat.attackrange = 3',
+    '    local attackrangesq = inst.components.combat:CalcAttackRangeSq()',
+    '    if attackrangesq > 4 then',
+    '        inst.hitrangesq = 9',
+    '    end',
+    '    inst.attackrange = nil',
+    '    inst.lastrange = range',
+    'end',
+  ].join('\n');
+  const output = emitStickHeadScaffold(source, 'prefabs/gekko.lua', 'setup');
+
+  assert.match(
+    output,
+    /\/\/ Lengths and speeds marked "Units" are in DST units; convert them with import \{ dstUnitsToWorld \}/,
+  );
+  assert.match(
+    output,
+    /\/\/ Units: walkspeed TUNING\.GEKKO_WALK_SPEED is in DST units per second; write dstUnitsToWorld\(TUNING\.GEKKO_WALK_SPEED\)\./,
+  );
+  assert.match(output, /\/\/ Units: 3 \(SetDist argument 1\) is in DST units; write dstUnitsToWorld\(3\)\./);
+  assert.match(output, /\/\/ Units: 12 \(FindEntities argument 4\) is in DST units/);
+  assert.match(
+    output,
+    /\/\/ Lua 9: inst:GetDistanceSqToInst\(target\) < 16\n\/\/ Units: 16 is compared with a squared distance; write it from DST lengths as dstUnitsToWorld\(d\) \*\* 2\./,
+  );
+  assert.match(
+    output,
+    /\/\/ Units: GetDist \(Wander argument 3\) returns a length in DST units; return dstUnitsToWorld\(\.\.\.\) from it\./,
+  );
+  // combat.lua's `self.attackrange = 3` and `attackrangesq > 4`: a number written to or compared with a length name.
+  assert.match(output, /\/\/ Units: attackrange 3 is a length in DST units; write dstUnitsToWorld\(3\)\./);
+  assert.match(
+    output,
+    /\/\/ Units: 4 is compared with a squared distance; write it from DST lengths as dstUnitsToWorld\(d\) \*\* 2\./,
+  );
+  assert.match(
+    output,
+    /\/\/ Units: hitrangesq 9 is a squared length in DST units; write dstUnitsToWorld\(d\) \*\* 2\./,
+  );
+  // A zero, a non-length TUNING constant, plain coordinates, nil, a value computed elsewhere and a copied length need
+  // no note.
+  assert.doesNotMatch(
+    output,
+    /\/\/ Units: .*(?:SetDist argument 2|GEKKO_HEALTH|GetWorldPosition|attackrange nil|CalcAttackRangeSq|lastrange)/,
+  );
+});

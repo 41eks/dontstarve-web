@@ -67,8 +67,16 @@ EVENTS_BY_PREFAB = {
     # magicprototyper.lua onactivate's run loop and doonact's ding.
     'magicprototyper': (('dontstarve', tuple(f'common/researchmachine_lvl{level}_{event}'
                                              for level in (3, 4) for event in ('run', 'ding'))),),
+    # SGgrassgekko.lua scare, regrow_tail, emerge, the death and sleep timelines, and combat:SetHurtSound.
+    'grassgekko': (('dontstarve', tuple(f'creatures/together/grass_gekko/{event}' for event in (
+        'tail_off', 'tail_regrow', 'emerge', 'hit', 'death', 'body_fall', 'sleep_pre', 'sleep'))),),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
+    # tentacle.lua's tentacle.fsb, played by SGtentacle.lua: emerge, its voice, attack, disappear, death and hurt
+    # voices, the rumble loop, and the splat, which uses frog and wilson waveforms.
+    'tentacle': (('dontstarve', tuple(f'tentacle/{event}' for event in (
+        'tentacle_attack', 'tentacle_emerge', 'tentacle_emerge_VO', 'tentacle_disappear', 'tentacle_death_VO',
+        'tentacle_hurt_VO', 'tentacle_rumble_LP', 'tentacle_splat'))),),
 }
 
 

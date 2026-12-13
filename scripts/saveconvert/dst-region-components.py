@@ -536,7 +536,9 @@ def finite_uses(maximum: int, step: float, minimum: float | None = None) -> Call
     def rule(value: object, context: Context) -> None:
         state = table(value, context, 'finiteuses', ('uses',), ('uses',))
         uses = state['uses']
-        if not in_range(uses, step if minimum is None else minimum, maximum) or uses % step:
+        # Lua saves a fractional step (pickaxe_lunarplant's 25 / 11 per mine) with float noise, as the store's
+        # isWholeSteps allows.
+        if not in_range(uses, step if minimum is None else minimum, maximum) or abs(uses / step - round(uses / step)) >= 1e-9:
             context.fail('finiteuses.uses', uses)
         context.write('finiteuses', {'uses': uses})
     return rule
@@ -645,6 +647,27 @@ def linked_teleporter(value, context):
             if target in imported_ids:
                 converted['target'] = imported_ids[target]
         context.link(link)
+
+
+def herd(max_members):
+    """Herd:OnSave: its members' source GUIDs, which LoadPostPass adds back. Members outside the import are dropped,
+    and a herd left with none saves no herd table, as the project's Herd:OnSave writes none for an empty herd."""
+    def rule(value, context):
+        members = table(value, context, 'herd', ('members',)).get('members', [])
+        if not _int_list(members) or len(members) > max_members or len(set(members)) != len(members):
+            context.fail('herd', value)
+        if not members:
+            return
+        converted = {'members': members}
+        out = context.out
+        out['herd'] = converted
+
+        def link(imported_ids):
+            converted['members'] = [imported_ids[member] for member in members if member in imported_ids]
+            if not converted['members']:
+                del out['herd']
+        context.link(link)
+    return rule
 
 
 def empty_inventory(value, context):

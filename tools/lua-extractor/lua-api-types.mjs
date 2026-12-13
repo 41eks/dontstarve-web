@@ -1,0 +1,227 @@
+/**
+ * The Lua → TS API map (packages/prefab/docs/lua-api-map.md) as the extractor reads it: the arguments the engine passes
+ * to a callback registered through a shared entity API, and the TS form the map gives each registration.
+ *
+ * - `defaultCallbackContracts` types the callbacks a recording registers through `inst:ListenForEvent`,
+ *   `inst:WatchWorldState`, `inst:DoTaskInTime` and `inst:DoPeriodicTask`, so a profile's signatures need no
+ *   per-prefab registration for them. A profile's own `registrations` still win, as for a listener on another entity.
+ * - `apiHints` adds `// API map:` notes under a scaffold hole that registers one, as unit-hints.mjs does for lengths.
+ */
+
+/** The imports the default contracts use, relative to packages/prefab/src/generated. */
+export const API_TYPE_IMPORTS = [
+  ['EventData', '../../../componets/src/entityEvents'],
+  ['WorldMoonPhase', '@dontstarve-web/signals'],
+  ['WorldNightmarePhase', '@dontstarve-web/signals'],
+  ['WorldPhase', '@dontstarve-web/signals'],
+  ['WorldSeason', '@dontstarve-web/signals'],
+  ['PrefabInstance', '../prefabInstance'],
+];
+
+/**
+ * Contracts of the local functions a file passes to a shared builder, by the static use record.mjs lists:
+ * prefabutil.lua MakePlacer's postinit_fn runs on the placer entity, which DeployPlacer / BuildingPlacer create as a
+ * plain PrefabInstance (lua-api-map.md). A profile's own staticContracts win.
+ */
+export const API_STATIC_CONTRACTS = new Map([['MakePlacer', { parameters: ['PrefabInstance'], returnType: 'void' }]]);
+
+const CYCLE_PORT =
+  'a createMemo on the world Cycle signal (WorldContentKey.Cycle) and a createEffect that calls fn only when the value changes, stopped in inst.onRemove (fireflies.ts WatchIsNight)';
+const NIGHTMARE_PORT =
+  'watchNightmarePhase(inst, world.getWatchWorldContent, fn) when only the look follows it (atrium_statue.ts), followNightmarePhase when it changes saved state (nightmarelight.ts)';
+const content = key =>
+  `world.getWatchWorldContent(WorldContentKey.${key}, stop => inst.onRemove(stop)) and an effect that calls fn when the value changes`;
+
+/**
+ * worldstate.lua: the value WatchWorldState passes as fn's second argument, and the map's TS form. `| undefined`
+ * where the world may publish no such state.
+ */
+const WORLD_STATES = {
+  ...Object.fromEntries(['isday', 'isdusk', 'isnight'].map(state => [state, { type: 'boolean', port: CYCLE_PORT }])),
+  ...Object.fromEntries(
+    ['iscaveday', 'iscavedusk', 'iscavenight'].map(state => [state, { type: 'boolean', port: CYCLE_PORT }]),
+  ),
+  phase: { type: 'WorldPhase', port: CYCLE_PORT },
+  cavephase: { type: 'WorldPhase', port: CYCLE_PORT },
+  ...Object.fromEntries(
+    ['isfullmoon', 'isnewmoon', 'iswaxingmoon', 'isalterawake'].map(state => [
+      state,
+      { type: 'boolean', port: content('Moon') },
+    ]),
+  ),
+  moonphase: {
+    type: 'WorldMoonPhase | undefined',
+    port: `${content('Moon')} on moon.value.phase; a callback that StopWatchingWorldState-s itself stops that effect first (hotspring.ts watchMoonPhase)`,
+  },
+  season: { type: 'WorldSeason | undefined', port: `${content('Season')} (beehive.ts SeasonalSpawnChanges)` },
+  ...Object.fromEntries(
+    ['isautumn', 'iswinter', 'isspring', 'issummer'].map(state => [
+      state,
+      { type: 'boolean', port: content('Season') },
+    ]),
+  ),
+  remainingdaysinseason: { type: 'number', port: content('Season') },
+  elapseddaysinseason: { type: 'number', port: content('Season') },
+  nightmarephase: { type: 'WorldNightmarePhase', port: NIGHTMARE_PORT },
+  ...Object.fromEntries(
+    ['isnightmarecalm', 'isnightmarewarn', 'isnightmarewild', 'isnightmaredawn'].map(state => [
+      state,
+      { type: 'boolean', port: NIGHTMARE_PORT },
+    ]),
+  ),
+  iscavefullmoon: { type: 'boolean', port: content('Moon') },
+  israining: { type: 'boolean', port: content('PrecipType') },
+  issnowing: { type: 'boolean', port: content('PrecipType') },
+  cycles: { type: 'number', port: 'no world signal publishes the day count yet; add it in packages/signals' },
+  snowlevel: { type: 'number', port: `${content('SnowLevel')} with createRenderEffect (pond.ts)` },
+  issnowcovered: { type: 'boolean', port: content('SnowCovered') },
+  isacidraining: { type: 'boolean', port: content('IsAcidRaining') },
+  iswet: { type: 'boolean', port: content('IsWet') },
+  wetness: { type: 'number', port: content('Wetness') },
+  temperature: { type: 'number', port: content('Temperature') },
+  precipitationrate: { type: 'number', port: content('PrecipitationRate') },
+  moisture: { type: 'number', port: content('Moisture') },
+};
+
+/**
+ * The watched name's arguments after the inst and its TS form. worldstate.lua SetVariable also calls the watchers of
+ * `start<toggle>` / `stop<toggle>` as the toggle's `is<toggle>` state turns true / false, with no value.
+ */
+function worldState(name) {
+  if (Object.hasOwn(WORLD_STATES, name)) {
+    return { values: [WORLD_STATES[name].type], port: WORLD_STATES[name].port };
+  }
+  const toggle = /^(?:start|stop)(.+)$/.exec(name)?.[1];
+  if (toggle && Object.hasOwn(WORLD_STATES, `is${toggle}`)) {
+    return { values: [], toggle: `is${toggle}`, port: WORLD_STATES[`is${toggle}`].port };
+  }
+  return undefined;
+}
+
+/** `'name'` for a TS string literal type. */
+const literal = name => `'${String(name).replace(/[\\']/g, '\\$&')}'`;
+
+/**
+ * The parameter types the engine passes to the callback of one recorded registration on the recorded entity, or
+ * undefined when the shared table does not cover it: `[callbackArgumentIndex, parameterTypes]`.
+ */
+function registrationContract(operation, instance) {
+  if (operation.target !== 'inst' || operation.kind !== 'call') {
+    return undefined;
+  }
+  const [first, , third] = operation.args;
+  switch (operation.name) {
+    // fn(inst, data); with a source, the first argument is the entity that pushes the event.
+    case 'ListenForEvent':
+      return typeof first === 'string' && third === undefined
+        ? [1, [instance, `EventData<${literal(first)}>`]]
+        : undefined;
+    case 'WatchWorldState':
+      return typeof first === 'string' ? [1, [instance, ...(worldState(first)?.values ?? ['unknown'])]] : undefined;
+    // fn(inst, ...): the task's extra arguments follow the inst.
+    case 'DoTaskInTime':
+    case 'DoPeriodicTask': {
+      const extra = operation.args.length - (operation.name === 'DoPeriodicTask' ? 3 : 2);
+      return [1, [instance, ...Array(Math.max(0, extra)).fill('unknown')]];
+    }
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The contracts of the callbacks `recordings` register through the shared APIs, keyed by `keyOf(callback)`. A callback
+ * registered more than once gets the union of the types at each position; a position some registration does not pass
+ * also admits undefined.
+ */
+export function defaultCallbackContracts(snapshots, instance, keyOf) {
+  const collected = new Map();
+  for (const { recordings } of snapshots) {
+    for (const { entity, operations } of recordings) {
+      for (const operation of operations) {
+        if (operation.entity !== entity) {
+          continue;
+        }
+        const contract = registrationContract(operation, instance);
+        const callback = contract && operation.args[contract[0]];
+        if (callback?.kind !== 'callback') {
+          continue;
+        }
+        const key = keyOf(callback);
+        const lists = collected.get(key) ?? [];
+        collected.set(key, lists);
+        if (!lists.some(list => list.join() === contract[1].join())) {
+          lists.push(contract[1]);
+        }
+      }
+    }
+  }
+  const contracts = new Map();
+  for (const [key, lists] of collected) {
+    const length = Math.max(...lists.map(list => list.length));
+    const parameters = Array.from({ length }, (_, index) => {
+      const types = [...new Set(lists.map(list => list[index] ?? 'undefined'))];
+      return types.includes('unknown') ? 'unknown' : types.join(' | ');
+    });
+    contracts.set(key, { parameters, returnType: 'void' });
+  }
+  return contracts;
+}
+
+/** The string value of a Lua string literal node, or undefined for any other node. */
+function stringValue(node) {
+  return node?.type === 'StringLiteral' ? (node.value ?? node.raw.slice(1, -1)) : undefined;
+}
+
+/** Each call below `node`, without descending into nested function bodies. */
+function* calls(node) {
+  if (!node || typeof node.type !== 'string') {
+    return;
+  }
+  if (node.type === 'CallExpression') {
+    yield node;
+  }
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'loc' || key === 'range' || (node.type === 'FunctionDeclaration' && key === 'body')) {
+      continue;
+    }
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child && typeof child === 'object' && typeof child.type === 'string') {
+        yield* calls(child);
+      }
+    }
+  }
+}
+
+/**
+ * The API map notes for one scaffold hole: an `// API map:` line for each `WatchWorldState` or `ListenForEvent` the
+ * statement makes, naming the callback's TS parameter types and the map's TS form. Empty when it makes none.
+ */
+export function apiHints(node) {
+  const notes = new Set();
+  for (const call of calls(node)) {
+    const name = call.base.type === 'MemberExpression' ? call.base.identifier.name : undefined;
+    const event = stringValue(call.arguments[0]);
+    if (event === undefined) {
+      continue;
+    }
+    if (name === 'WatchWorldState') {
+      const state = worldState(event);
+      const calledAs = state?.toggle
+        ? `fn(inst) as ${state.toggle} turns ${event.startsWith('start') ? 'true' : 'false'}`
+        : `fn(inst, ${state?.values[0]})`;
+      notes.add(
+        state
+          ? `// API map: WatchWorldState("${event}", fn) calls ${calledAs}; port it as ${state.port}.`
+          : `// API map: WatchWorldState("${event}") is not in tools/lua-extractor/lua-api-types.mjs; add it there and to lua-api-map.md with the world signal that publishes it.`,
+      );
+    } else if (name === 'ListenForEvent') {
+      notes.add(
+        call.arguments.length > 2
+          ? `// API map: ListenForEvent("${event}", fn, source) calls fn(source, data: EventData<${literal(event)}>) when source pushes it; a TheWorld source uses the injected worldEvents.on.`
+          : `// API map: inst.ListenForEvent(${literal(event)}, fn) calls fn(inst, data: EventData<${literal(event)}>); the pusher registers the data shape in EntityEventData.`,
+      );
+    }
+  }
+  return [...notes];
+}

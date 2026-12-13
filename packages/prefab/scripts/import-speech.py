@@ -8,7 +8,8 @@ import re
 CHARACTERS = ('GENERIC', 'WORTOX')
 CHARACTER_KEYS = ('DESCRIBE', 'DESCRIBE_GENERIC', 'DESCRIBE_TOODARK', 'DESCRIBE_SMOLDERING',
                   # SGwilson.lua tent: GetString(inst, failreason).
-                  'ANNOUNCE_NODAYSLEEP', 'ANNOUNCE_NONIGHTSIESTA', 'ANNOUNCE_NOSLEEPONFIRE', 'ANNOUNCE_NOHUNGERSLEEP')
+                  'ANNOUNCE_NODAYSLEEP', 'ANNOUNCE_NONIGHTSIESTA', 'ANNOUNCE_NOSLEEPONFIRE', 'ANNOUNCE_NOHUNGERSLEEP',
+                  'ANNOUNCE_HEALINGSALVE_ACIDBUFF_DONE', 'ANNOUNCE_HEALINGSALVE_FUMAROLEBUFF_DONE')
 ENTRY = re.compile(r'msgctxt "((?:[^"\\]|\\.)*)"\nmsgid "((?:[^"\\]|\\.)*)"\nmsgstr "((?:[^"\\]|\\.)*)"')
 
 

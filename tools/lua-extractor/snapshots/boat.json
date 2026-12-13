@@ -1140,7 +1140,13 @@
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
-      "returnsValue": false
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "MakePlacer",
+          "line": 1643
+        }
+      ]
     },
     {
       "file": "prefabs/boat.lua",
@@ -1153,7 +1159,13 @@
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
-      "returnsValue": false
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "MakePlacer",
+          "line": 1649
+        }
+      ]
     },
     {
       "file": "prefabs/boat.lua",
@@ -1166,7 +1178,13 @@
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
-      "returnsValue": false
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "MakePlacer",
+          "line": 1666
+        }
+      ]
     }
   ],
   "unexecuted": [
@@ -1624,25 +1642,12 @@
       "text": "local function boat_otterden_item_collision_fn()"
     },
     {
-      "kind": "function",
-      "name": "_set_placer_layer",
-      "startLine": 1604,
-      "endLine": 1608,
-      "text": "local function _set_placer_layer(inst)"
-    },
-    {
-      "kind": "function",
-      "name": "_check_placer_offset",
-      "startLine": 1610,
-      "endLine": 1617,
-      "text": "local function _check_placer_offset(inst, boat_radius)"
-    },
-    {
-      "kind": "function",
-      "name": "wood_placer_postinit",
-      "startLine": 1619,
-      "endLine": 1623,
-      "text": "local function wood_placer_postinit(inst)"
+      "kind": "branch",
+      "clause": "if",
+      "within": "_check_placer_offset",
+      "startLine": 1612,
+      "endLine": 1615,
+      "text": "if inventory and inventory:IsFloaterHeld() then"
     },
     {
       "kind": "function",
@@ -8970,6 +8975,378 @@
         "boat_grass_item_collision",
         "walkingplank",
         "walkingplank_grass"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "placer",
+        "prefab": "boat_item_placer",
+        "master": false,
+        "seed": 42,
+        "constants": [
+          "LAYER_BACKGROUND",
+          "LAYER_BELOW_GROUND",
+          "LAYER_WORLD_BACKGROUND",
+          "ANIM_ORIENTATION",
+          "ANIM_SORT_ORDER",
+          "ANIM_SORT_ORDER_BELOW_GROUND"
+        ]
+      },
+      "constants": {
+        "ANIM_ORIENTATION": {
+          "BillBoard": 0,
+          "Default": 0,
+          "OnGround": 1,
+          "OnGroundFixed": 2
+        },
+        "ANIM_SORT_ORDER": {
+          "OCEAN_BOAT": 2,
+          "OCEAN_BOAT_BUMPERS": 3,
+          "OCEAN_SKYSHADOWS": 4,
+          "OCEAN_UNDERWATER": 0,
+          "OCEAN_WAVES": 1,
+          "OCEAN_WHIRLPORTAL": 1
+        },
+        "ANIM_SORT_ORDER_BELOW_GROUND": {
+          "BOAT_LIP": 2,
+          "BOAT_TRAIL": 1,
+          "UNDERWATER": 0,
+          "UNUSED": 3
+        },
+        "LAYER_BACKGROUND": 4,
+        "LAYER_BELOW_GROUND": 2,
+        "LAYER_WORLD_BACKGROUND": 5
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "CLASSIFIED"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 5
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOCLICK"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 6
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "placer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 7
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCanSleep",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 9
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 10
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 12
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 13
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "boat_01"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 15
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "boat_test"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 16
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_full",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 17
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLightOverride",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 18
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "placer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 31
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "snaptogrid",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 32
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "snap_to_meters",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 33
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixedcameraoffset",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 38
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onground",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 40
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onfailedplacement",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 43
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "offset",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 46
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOrientation",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 54
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/boat.lua",
+            "line": 1605
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSortOrder",
+          "source": {
+            "file": "prefabs/boat.lua",
+            "line": 1606
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/boat.lua",
+            "line": 1607
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4.51
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_min_boat_radius",
+          "source": {
+            "file": "util.lua",
+            "line": 1959
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1956,
+              "file": "util.lua",
+              "kind": "callback",
+              "name": "ControllerPlacer_Boat_SpotFinder_Internal",
+              "parameters": [
+                "placer",
+                "player",
+                "ox",
+                "oy",
+                "oz"
+              ],
+              "startColumn": 0,
+              "startLine": 1897
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controllergroundoverridefn",
+          "source": {
+            "file": "util.lua",
+            "line": 1960
+          },
+          "target": "components.placer"
+        }
       ]
     }
   ]

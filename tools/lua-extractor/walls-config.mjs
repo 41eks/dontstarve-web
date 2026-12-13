@@ -407,8 +407,6 @@ function signatures(snapshot) {
     },
     registrations: [
       ...workableRegistrations(instance),
-      { target: 'inst', name: 'DoTaskInTime', kind: 'call', state: 0, ...callback },
-      { target: 'inst', name: 'ListenForEvent', kind: 'call', state: 'onispathfindingdirty', ...callback },
       { target: 'inst', name: 'OnRemoveEntity', kind: 'write', ...callback },
       ...persistRegistrations(instance, ['OnLoad']),
       field('repairable', 'onrepaired', [instance]),

@@ -20,6 +20,7 @@ import { MOONBASE_KEY_STAFF, MOONBASE_MORPHED_STAFF, MOONBASE_TIMER_LIMITS } fro
 /** The moonbase timers' limits by the timer name a save holds; object() has already rejected unknown names. */
 const MOONBASE_TIMER_LIMITS_BY_NAME: Readonly<Partial<Record<string, number>>> = MOONBASE_TIMER_LIMITS;
 import { LAVA_POND_ROCK_TYPES } from '@dontstarve-web/prefab/lava_pond';
+import { PLANT_NORMAL_ID } from '@dontstarve-web/prefab/plant_normal';
 import { BASE_COOK_TIME, GetRecipe } from '../../packages/componets/src/cooking';
 import { array, choice, fail, integer, number, object, string } from './validation';
 import type {
@@ -81,12 +82,20 @@ export interface PrefabComponentSchema {
   readonly archiveStoryLines?: number;
   /** inventory.lua's slots of a structure whose inventory saves itself, as the molehill's. */
   readonly inventorySlots?: number;
+  /** Container sizes keyed by the prefab state written by OnSave. */
+  readonly containerSlots?: number | Readonly<Record<NonNullable<EntityPersistData['ChesterState']>, number>>;
+
   /** grotto_pool_big.lua prefab_layout size. */
   readonly grottoChildren?: number;
   /** lunarhailbuildup.lua's largest totalworkamount for the prefab, bounding the saved workleft. */
   readonly lunarHailWork?: number;
   /** fueled.lua maxfuel bounding the saved fuel. */
   readonly maxFuel?: number;
+  /**
+   * timer.lua OnSave of a prefab whose timers are optional: each timer name it can start, with the longest time it
+   * starts it for, bounding the saved initial_time. Without it a `timer` key reads the staff light's extinguish timer.
+   */
+  readonly timers?: Readonly<Record<string, number>>;
 }
 
 export type PrefabComponentParser = (value: unknown, path: string, context: EntitySaveContext) => EntityPersistData;
@@ -96,7 +105,8 @@ export type PrefabComponentParser = (value: unknown, path: string, context: Enti
 const HOTSPRING_STATES = ['delay_refill', 'glassed', 'isbathbombed', 'empty'] as const;
 
 export function componentParser(schema: PrefabComponentSchema): PrefabComponentParser {
-  return (value, path, { prefab, catalog, held, slotItems, transform }) => {
+  return (value, path, context) => {
+    const { prefab, catalog, held, slotItems, transform } = context;
     const { keys } = schema;
     const c = object(value, path, keys);
     const components: EntityPersistData = {};
@@ -118,6 +128,57 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         fail(p, 'raised boulders do not save formed');
       }
       components.caveinBoulder = state;
+    }
+    if (keys.includes('burnt') && c.burnt !== undefined) {
+      if (c.burnt !== true) {
+        fail(`${path}.burnt`, 'expected true');
+      }
+      components.burnt = true;
+    }
+    if (keys.includes('no_banana') && c.no_banana !== undefined) {
+      if (c.no_banana !== true) {
+        fail(`${path}.no_banana`, 'expected true');
+      }
+      components.no_banana = true;
+    }
+    if (keys.includes('crop') && c.crop !== undefined) {
+      const p = `${path}.crop`,
+        crop = object(c.crop, p, ['prefab', 'percent', 'rate', 'matured']);
+      if (typeof crop.matured !== 'boolean') {
+        fail(`${p}.matured`, 'expected a boolean');
+      }
+      components.crop = {
+        ...(crop.prefab === undefined ? {} : { prefab: string(crop.prefab, `${p}.prefab`) }),
+        percent: number(crop.percent, `${p}.percent`, 0, 1),
+        rate: number(crop.rate, `${p}.rate`, 0, Infinity),
+        matured: crop.matured,
+      };
+    }
+    if (keys.includes('grower') && c.grower !== undefined) {
+      const p = `${path}.grower`,
+        grower = object(c.grower, p, ['crops', 'cycles_left']);
+      components.grower = {
+        // grower.lua OnSave: each crop's GetSaveRecord, which SpawnSaveRecord restores at its x, z.
+        crops: array(grower.crops, `${p}.crops`).map((value, i) => {
+          const cp = `${p}.crops.${i}`,
+            record = object(value, cp, ['id', 'prefab', 'skinname', 'components', 'x', 'y', 'z']);
+          if (record.prefab !== PLANT_NORMAL_ID) {
+            fail(`${cp}.prefab`, `expected ${PLANT_NORMAL_ID}`);
+          }
+          if (record.skinname !== undefined) {
+            fail(`${cp}.skinname`, `${PLANT_NORMAL_ID} has no skins`);
+          }
+          return {
+            id: string(record.id, `${cp}.id`),
+            prefab: PLANT_NORMAL_ID,
+            components: PLANT_NORMAL_COMPONENTS(record.components, `${cp}.components`, context),
+            x: number(record.x, `${cp}.x`, -Number.MAX_SAFE_INTEGER),
+            ...(record.y === undefined ? {} : { y: number(record.y, `${cp}.y`, -Number.MAX_SAFE_INTEGER) }),
+            z: number(record.z, `${cp}.z`, -Number.MAX_SAFE_INTEGER),
+          };
+        }),
+        cycles_left: integer(grower.cycles_left, `${p}.cycles_left`, 0, Infinity),
+      };
     }
     if (keys.includes('allowspawn') && c.allowspawn !== undefined) {
       if (typeof c.allowspawn !== 'boolean') {
@@ -174,6 +235,24 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
           childrenoutside: ids,
         },
       };
+    }
+    if (keys.includes('amorphous') && c.amorphous !== undefined) {
+      const saved = object(c.amorphous, `${path}.amorphous`, ['form']);
+      components.amorphous = { form: choice(saved.form, `${path}.amorphous.form`, ['FUGU', 'MUSIC'] as const) };
+    }
+    if (keys.includes('ChesterState') && c.ChesterState !== undefined) {
+      components.ChesterState = choice(c.ChesterState, `${path}.ChesterState`, ['NORMAL', 'SNOW', 'SHADOW'] as const);
+    }
+    if (keys.includes('container') && schema.containerSlots !== undefined && c.container !== undefined) {
+      const sizes = schema.containerSlots;
+      const count = typeof sizes === 'number' ? sizes : sizes[components.ChesterState ?? 'NORMAL'];
+      components.container = slotItems(
+        c.container,
+        `${path}.container`,
+        count,
+        item => (catalog.items[item].canGoInContainer === false ? 'item cannot go in a container' : undefined),
+        Infinity,
+      );
     }
     if (keys.includes('inventory') && schema.inventorySlots !== undefined && c.inventory !== undefined) {
       components.inventory = slotItems(c.inventory, `${path}.inventory`, schema.inventorySlots);
@@ -985,6 +1064,15 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         }),
       };
     };
+    // herd.lua OnSave: its members' entity IDs, resolved by LoadPostPass.
+    if (keys.includes('herd') && c.herd !== undefined) {
+      const p = `${path}.herd`,
+        herd = object(c.herd, p, ['members']);
+      // herd.lua SetMaxSize: no herd prefab holds more than beefaloherd's default 12.
+      components.herd = {
+        members: array(herd.members, `${p}.members`, 12).map((id, i) => string(id, `${p}.members[${i}]`)),
+      };
+    }
     // knownlocations.lua, periodicspawner.lua and beard.lua OnSave.
     if (keys.includes('knownlocations') && c.knownlocations !== undefined) {
       components.knownlocations = locations(c.knownlocations, `${path}.knownlocations`);
@@ -1085,7 +1173,32 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         ...(flower.planted === true ? { planted: true as const } : {}),
       };
     }
-    if (keys.includes('timer')) {
+    if (keys.includes('timer') && schema.timers) {
+      if (c.timer !== undefined) {
+        const p = `${path}.timer`,
+          limits = schema.timers,
+          names = Object.keys(limits);
+        const saved = object(object(c.timer, p, ['timers']).timers, `${p}.timers`, names);
+        const timers: NonNullable<EntityPersistData['timer']>['timers'] = {};
+        for (const name of names) {
+          if (saved[name] === undefined) {
+            continue;
+          }
+          const q = `${p}.timers.${name}`,
+            t = object(saved[name], q, ['timeleft', 'paused', 'initial_time']);
+          if (typeof t.paused !== 'boolean') {
+            fail(`${q}.paused`, 'expected a boolean');
+          }
+          const initial_time = number(t.initial_time, `${q}.initial_time`, Number.MIN_VALUE, limits[name]);
+          timers[name] = {
+            timeleft: number(t.timeleft, `${q}.timeleft`, 0, initial_time),
+            paused: t.paused,
+            initial_time,
+          };
+        }
+        components.timer = { timers };
+      }
+    } else if (keys.includes('timer')) {
       // timer.lua OnSave. The source's durations differ from a new star's, so the record's own initial_time is the limit.
       const p = `${path}.timer`,
         timer = object(c.timer, p, ['timers']);
@@ -1143,3 +1256,6 @@ function beard(value: unknown, path: string): BeardSave {
     bits: integer(data.bits, `${path}.bits`, 0, BEEFALO_BEARD_BITS),
   };
 }
+
+/** plant_normal.lua: crop and witherable save its state; a farm plot's grower record holds its crops' the same way. */
+export const PLANT_NORMAL_COMPONENTS: PrefabComponentParser = componentParser({ keys: ['crop', 'witherable'] });

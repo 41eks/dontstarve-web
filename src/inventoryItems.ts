@@ -1,3 +1,4 @@
+import { ONEMANBAND_ID, ONEMANBAND_FUEL, configureOneManBandEntity } from '../packages/prefab/src/onemanband';
 import { configureRuinsRelicItem, isRelicItem } from '@dontstarve-web/prefab/ruinsrelic';
 import { configureLightFlierEntity, LIGHTFLIER_PERISH_TIME } from '../packages/prefab/src/lightflier';
 import { configureMoleEntity, MOLE_PERISH_TIME } from '../packages/prefab/src/mole';
@@ -19,10 +20,30 @@ import { BATHBOMB_ID, configureBathbombEntity } from '../packages/prefab/src/bat
 import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
 import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
 import { BUNDLE_CONFIG, BUNDLE_CONTAINER_SLOTS, BUNDLEWRAP_CONFIG } from '../packages/prefab/src/bundle';
+import { configureLunarplantKitEntity, LUNARPLANT_KIT_CONFIG } from '../packages/prefab/src/lunarplant_kit';
+import { BANDAGE_ID, configureBandageEntity } from '../packages/prefab/src/bandage';
+import {
+  BANDAGE_BUTTERFLYWINGS_ID,
+  configureBandageButterflywingsEntity,
+} from '../packages/prefab/src/bandage_butterflywings';
+import {
+  configureHealingSalveAcidEntity,
+  configureHealingSalveEntity,
+  configureHealingSalveFumaroleEntity,
+  HEALINGSALVE_ACID_ID,
+  HEALINGSALVE_FUMAROLE_ID,
+  HEALINGSALVE_ID,
+} from '../packages/prefab/src/healingsalve';
+import { configureTillweedSalveEntity, TILLWEEDSALVE_ID } from '../packages/prefab/src/tillweedsalve';
 import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
 import { GROUND_ART_DEFINITIONS, TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
 import { configureLightbulbEntity, LIGHTBULB_ID } from '@dontstarve-web/prefab/lightbulb';
+import {
+  configureWormlightLesserEntity,
+  WORMLIGHT_LESSER_CONFIG,
+  WORMLIGHT_LESSER_ID,
+} from '@dontstarve-web/prefab/wormlight_lesser';
 import { RECORD_ID, RECORD_ITEM_SPECS } from '@dontstarve-web/prefab/records';
 import { PHONOGRAPH_ID, configurePhonographEntity } from '@dontstarve-web/prefab/phonograph';
 import { BOOK_ITEM_SPECS } from '@dontstarve-web/prefab/books';
@@ -89,11 +110,32 @@ function withTradable(
     if (Object.hasOwn(FERTILIZER_CYCLES, itemId)) {
       configureFertilizerEntity(entity);
     }
+    if (itemId === ONEMANBAND_ID) {
+      configureOneManBandEntity(entity);
+    }
     if (itemId === NIGHTMAREFUEL_ID) {
       configureNightmareFuelEntity(entity);
     }
     if (itemId === BATHBOMB_ID) {
       configureBathbombEntity(entity);
+    }
+    if (itemId === BANDAGE_ID) {
+      configureBandageEntity(entity);
+    }
+    if (itemId === BANDAGE_BUTTERFLYWINGS_ID) {
+      configureBandageButterflywingsEntity(entity);
+    }
+    if (itemId === HEALINGSALVE_ID) {
+      configureHealingSalveEntity(entity);
+    }
+    if (itemId === HEALINGSALVE_ACID_ID) {
+      configureHealingSalveAcidEntity(entity);
+    }
+    if (itemId === HEALINGSALVE_FUMAROLE_ID) {
+      configureHealingSalveFumaroleEntity(entity);
+    }
+    if (itemId === TILLWEEDSALVE_ID) {
+      configureTillweedSalveEntity(entity);
     }
     if (hasTradableGoldValue(itemId)) {
       configureTradableEntity(entity);
@@ -116,9 +158,11 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                 ? BEDROLL_STRAW_CONFIG.stackSize
                 : itemId === BUNDLEWRAP_CONFIG.prefab
                   ? BUNDLEWRAP_CONFIG.stackSize
-                  : itemId === OAR_ID || isRelicItem(itemId) || isMoonAltarPiece(itemId)
-                    ? 1
-                    : inventoryItemMaxStack(itemId),
+                  : itemId === LUNARPLANT_KIT_CONFIG.prefab
+                    ? LUNARPLANT_KIT_CONFIG.stackSize
+                    : itemId === OAR_ID || isRelicItem(itemId) || isMoonAltarPiece(itemId)
+                      ? 1
+                      : inventoryItemMaxStack(itemId),
           configureEntity: withTradable(
             itemId,
             isRelicItem(itemId)
@@ -143,27 +187,31 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                 ? configureAmuletEntity
                                 : itemId === LIGHTBULB_ID
                                   ? configureLightbulbEntity
-                                  : itemId === HEATROCK_ID
-                                    ? configureHeatRockEntity
-                                    : itemId === NIGHTMARE_TIMEPIECE_ID
-                                      ? configureNightmareTimepieceEntity
-                                      : itemId === RAZOR_ID
-                                        ? configureRazorEntity
-                                        : itemId === PANFLUTE_ID
-                                          ? configurePanfluteEntity
-                                          : itemId === PHONOGRAPH_ID
-                                            ? configurePhonographEntity
-                                            : itemId === 'moonrocknugget'
-                                              ? configureMoonrockNugget
-                                              : itemId === ICE_ID
-                                                ? configureIceEntity
-                                                : itemId === BEDROLL_STRAW_CONFIG.prefab
-                                                  ? configureBedrollStrawEntity
-                                                  : handEquipment
-                                                    ? configureEquipmentEntity
-                                                    : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                      ? configureBurnableItemEntity
-                                                      : undefined,
+                                  : itemId === WORMLIGHT_LESSER_ID
+                                    ? configureWormlightLesserEntity
+                                    : itemId === HEATROCK_ID
+                                      ? configureHeatRockEntity
+                                      : itemId === NIGHTMARE_TIMEPIECE_ID
+                                        ? configureNightmareTimepieceEntity
+                                        : itemId === RAZOR_ID
+                                          ? configureRazorEntity
+                                          : itemId === PANFLUTE_ID
+                                            ? configurePanfluteEntity
+                                            : itemId === PHONOGRAPH_ID
+                                              ? configurePhonographEntity
+                                              : itemId === 'moonrocknugget'
+                                                ? configureMoonrockNugget
+                                                : itemId === ICE_ID
+                                                  ? configureIceEntity
+                                                  : itemId === BEDROLL_STRAW_CONFIG.prefab
+                                                    ? configureBedrollStrawEntity
+                                                    : itemId === LUNARPLANT_KIT_CONFIG.prefab
+                                                      ? configureLunarplantKitEntity
+                                                      : handEquipment
+                                                        ? configureEquipmentEntity
+                                                        : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                          ? configureBurnableItemEntity
+                                                          : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(itemId === OAR_ID ? { equippable: 'hand', maxUses: OAR_MAX_USES, useStep: OAR_USE_STEP } : {}),
@@ -180,6 +228,13 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
             ? { perishTime: LIGHTFLIER_PERISH_TIME, creatureState: 'lightflier' as const }
             : {}),
           ...(itemId === PHONOGRAPH_ID ? { holds: { itemId: RECORD_ID, slots: 1 } } : {}),
+          ...(itemId === WORMLIGHT_LESSER_ID
+            ? {
+                maxStack: WORMLIGHT_LESSER_CONFIG.stackSize,
+                perishTime: WORMLIGHT_LESSER_CONFIG.perishable.perishTime,
+                perishReplacement: WORMLIGHT_LESSER_CONFIG.perishable.onPerishReplacement,
+              }
+            : {}),
           ...(itemId === 'butterfly' ? { creatureState: 'butterfly' as const } : {}),
           ...(itemId === RABBIT_ID ? { perishTime: RABBIT_PERISH_TIME, creatureState: 'rabbit' as const } : {}),
           ...(itemId === CANARY_ID ? { creatureState: 'canary' as const } : {}),
@@ -187,6 +242,7 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           ...(itemId === AMULET_ID ? { equippable: 'body', maxUses: REDAMULET_USES } : {}),
           ...(itemId === PANFLUTE_ID ? { maxUses: PANFLUTE_USES } : {}),
           ...(isLightStaff(itemId) ? { maxUses: LIGHT_STAFF_USES[itemId] } : {}),
+          ...(itemId === ONEMANBAND_ID ? { maxFuel: ONEMANBAND_FUEL, maxStack: 1 } : {}),
           ...(itemId === 'torch' ? { maxFuel: TORCH_FUEL } : {}),
           ...(itemId === HEATROCK_ID ? { maxFuel: HEATROCK_FUEL, savesTemperature: true as const } : {}),
           ...(handEquipment?.maxFuel === undefined ? {} : { maxFuel: handEquipment.maxFuel }),

@@ -18,9 +18,17 @@ export interface ComponentActionEntity extends WorkInst {
   readonly prefab: string;
   getPhysicsRadius?(): number;
   readonly components: {
-    inventoryitem?: { readonly owner?: unknown; CanBePickedUp(doer: object): boolean };
+    inventoryitem?: { readonly owner?: unknown; CanBePickedUp(doer: object): boolean; GetGrandOwner(): object | null };
     container?: import('../../prefab/src/containers').BuildingContainer;
+    container_proxy?: import('./rummage').RummageContainer;
     stewer?: import('../../componets/src/stewer').Stewer;
+    /** cooker.lua: a fire or furnace an item's cookable cooks on (ACTIONS.COOK). */
+    cooker?: import('../../componets/src/cooker').Cooker<
+      import('../../componets/src/cooker').CookerInst,
+      import('../../componets/src/cooker').CookerChef | undefined,
+      unknown,
+      ItemEntity
+    >;
     worldmigrator?: import('../../componets/src/worldmigrator').WorldMigrator;
     teleporter?: import('../../componets/src/teleporter').Teleporter;
     sleepingbag?: import('../../componets/src/sleepingbag').SleepingBag;
@@ -32,6 +40,16 @@ export interface ComponentActionEntity extends WorkInst {
     edible?: import('../../componets/src/edible').Edible;
     fuel?: import('../../componets/src/fuel').Fuel;
     farmplantable?: import('../../componets/src/farmplantable').FarmPlantable;
+    /** Picked from these classes: their inst type parameter is the owning prefab's, which actions do not read. */
+    plantable?: Pick<import('../../componets/src/plantable').Plantable<never>, 'growtime' | 'product'>;
+    crop?: Pick<
+      import('../../componets/src/crop').Crop,
+      'IsReadyForHarvest' | 'MakeWithered' | 'Fertilize' | 'Harvest' | 'rate' | 'DoGrow'
+    >;
+    grower?: Pick<
+      import('../../componets/src/grower').Grower,
+      'IsEmpty' | 'IsFullFertile' | 'Fertilize' | 'Reset' | 'PlantItem'
+    >;
     pickable?: import('./pick').PickableComponent & {
       CanBeFertilized(): boolean;
       Fertilize(item: import('../../componets/src/trader').TradeItem, doer?: unknown): boolean;
@@ -64,8 +82,14 @@ export interface ComponentActionEntity extends WorkInst {
     weapon?: import('../../componets/src/weapon').Weapon;
     repairable?: import('../../componets/src/repairable').Repairable;
     repairer?: import('../../componets/src/repairer').Repairer;
+    forgerepair?: import('../../componets/src/forgerepair').ForgeRepair<ItemEntity>;
+    forgerepairable?: import('../../componets/src/forgerepairable').ForgeRepairable<ItemEntity>;
+    floater?: { IsFloating(): boolean };
     /** Picked from the class: its inst type parameter is the owning prefab's, which actions do not read. */
-    fueled?: Pick<import('../../componets/src/fueled').Fueled, 'CanAcceptFuelItem' | 'TakeFuelItem' | 'percent'>;
+    fueled?: Pick<
+      import('../../componets/src/fueled').Fueled,
+      'CanAcceptFuelItem' | 'TakeFuelItem' | 'percent' | 'IsEmpty'
+    >;
     trader?: import('../../componets/src/trader').Trader<import('../../componets/src/trader').TradeItem>;
     activatable?: import('../../componets/src/activatable').Activatable;
     occupiable?: Pick<
@@ -126,6 +150,8 @@ export interface SceneActionDoer {
       GetEquippedItem?(slot: 'body'): ItemEntity | null;
       CanAccessItem?(item: import('../../inventory/src/entity').ItemEntity): boolean;
     };
+    /** health_replica CanHeal, read for INVENTORY.healer. */
+    health?: { readonly canheal: boolean };
   };
 }
 export type SceneAction =
@@ -151,7 +177,10 @@ export interface EquippedActionDoer {
   hasTag(tag: string): boolean;
   readonly sg?: { hasStateTag(tag: string): boolean };
   readonly components?: {
-    combat?: Pick<import('../../componets/src/combat').Combat, 'CanLightTarget' | 'CanExtinguishTarget' | 'CanTarget'>;
+    combat?: Pick<
+      import('../../componets/src/combat').Combat,
+      'CanLightTarget' | 'CanExtinguishTarget' | 'CanTarget' | 'GetWeapon'
+    >;
   };
   /** TheWorld.Map, as deployable:CanDeploy reaches it. */
   readonly Map?: import('../../componets/src/deployable').DeployMap;
@@ -174,10 +203,13 @@ export type EquippedAction =
   | 'POUR_WATER_GROUNDTILE';
 export type UseItemAction =
   | 'GIVE'
+  | 'PLANT'
   | 'FILL'
   | 'FEED'
   | 'ADDFUEL'
   | 'ADDWETFUEL'
+  | 'COOK'
+  | 'HEAL'
   | 'PLANTSOIL'
   | 'FERTILIZE'
   | 'BATHBOMB'
@@ -205,9 +237,11 @@ const MATERIALS = [
   'salt',
   'vitae',
 ] as const;
+/** constants.lua FORGEMATERIALS: the forgerepair_<material> tags USEITEM.forgerepair looks for. */
+const FORGEMATERIALS = ['lunarplant', 'voidcloth', 'wagpunk_bits'] as const;
 /** constants.lua OCCUPANTTYPE. */
 const OCCUPANTTYPE = ['bird'] as const;
-export type InventoryAction = 'EAT' | 'PLAY' | 'READ' | 'CASTSPELL' | 'SLEEPIN' | 'UNWRAP';
+export type InventoryAction = 'EAT' | 'PLAY' | 'READ' | 'CASTSPELL' | 'SLEEPIN' | 'HEAL' | 'UNWRAP';
 type InventoryFn = (
   inst: ComponentActionEntity,
   doer: SceneActionDoer,
@@ -276,6 +310,13 @@ export const COMPONENT_ACTIONS: {
         actions.push('EAT');
       }
     },
+    // health_replica CanHeal: the doer has no cannotheal, which health.canheal sets.
+    healer: (inst, doer, actions) => {
+      const health = doer.components?.health;
+      if (health !== undefined && (health.canheal || inst.hasTag('healerbuffs'))) {
+        actions.push('HEAL');
+      }
+    },
     instrument: (_inst, _doer, actions) => {
       actions.push('PLAY');
     },
@@ -341,6 +382,20 @@ export const COMPONENT_ACTIONS: {
         }
       }
     },
+    // The rider branch is not ported: no doer has a mount.
+    forgerepair: (inst, doer, target, actions, right) => {
+      if (!right || target.components.floater?.IsFloating() || doer.components?.inventory?.IsHeavyLifting?.()) {
+        return;
+      }
+      for (const material of FORGEMATERIALS) {
+        if (inst.hasTag(`forgerepair_${material}`)) {
+          if (target.hasTag(`forgerepairable_${material}`)) {
+            actions.push('REPAIR');
+          }
+          return;
+        }
+      }
+    },
     // The mounted and freshen_ branches are not ported.
     repairer: (inst, doer, target, actions, right) => {
       if (!right || doer.components?.inventory?.IsHeavyLifting?.()) {
@@ -387,9 +442,31 @@ export const COMPONENT_ACTIONS: {
         actions.push(inst.GetIsWet?.() ? 'ADDWETFUEL' : 'ADDFUEL');
       }
     },
+    cookable: (_inst, doer, target, actions) => {
+      // The riding branch is not ported: riding is not.
+      if (
+        target.hasTag('cooker') &&
+        !target.hasTag('fueldepleted') &&
+        (!target.hasTag('dangerouscooker') || doer.hasTag('expertchef'))
+      ) {
+        actions.push('COOK');
+      }
+    },
+    // The riding branches are not ported: riding is not.
+    healer: (inst, _doer, target, actions) => {
+      const health = target.components.health;
+      if (health !== undefined && (health.canheal || inst.hasTag('healerbuffs'))) {
+        actions.push('HEAL');
+      }
+    },
     farmplantable: (_inst, _doer, target, actions) => {
       if (target.hasTag('soil') && !target.hasTag('NOCLICK')) {
         actions.push('PLANTSOIL');
+      }
+    },
+    plantable: (_inst, _doer, target, actions) => {
+      if (target.hasTag('fertile') || target.hasTag('fullfertile')) {
+        actions.push('PLANT');
       }
     },
   },
@@ -412,6 +489,16 @@ export const COMPONENT_ACTIONS: {
         !inst.hasTag('bundle') &&
         !inst.hasTag('burnt') &&
         inst.components.container?.canbeopened &&
+        doer.components?.inventory
+      ) {
+        actions.push('RUMMAGE');
+      }
+    },
+    container_proxy: (inst, doer, actions) => {
+      if (
+        !inst.components.container &&
+        !inst.hasTag('burnt') &&
+        inst.components.container_proxy?.canbeopened &&
         doer.components?.inventory
       ) {
         actions.push('RUMMAGE');
@@ -482,6 +569,11 @@ export const COMPONENT_ACTIONS: {
         return;
       }
       actions.push(inst.hasTag('turnedon') ? 'TURNOFF' : 'TURNON');
+    },
+    crop: (inst, doer, actions) => {
+      if ((inst.hasTag('readyforharvest') || inst.hasTag('withered')) && doer.components?.inventory !== undefined) {
+        actions.push('HARVEST');
+      }
     },
     occupiable: (inst, _doer, actions) => {
       if (inst.hasTag('occupied')) {
@@ -634,7 +726,7 @@ export const COMPONENT_ACTIONS: {
     // The rider gate, the item mimic, TargetForceAttackOnly and combat:IsAlly (no followers or allies) are not ported.
     weapon: (inst, doer, target, actions, right) => {
       const combat = doer?.components?.combat,
-        weapon = inst.components.weapon;
+        weapon = inst;
       if (inst.hasTag('outofammo') || !combat) {
         return;
       }
@@ -645,7 +737,7 @@ export const COMPONENT_ACTIONS: {
         !(target.hasTag('wall') || target.hasTag('mustforceattack')) &&
         target.components.combat !== undefined &&
         combat.CanTarget(target) &&
-        target.components.combat.CanBeAttacked()
+        target.components.combat.CanBeAttacked(doer)
       ) {
         if (target.hasTag('mole') && inst.hasTag('hammer')) {
           actions.push('ATTACK');

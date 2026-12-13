@@ -14,7 +14,15 @@ import {
   prefabSaveSkins,
   type PrefabDefinition,
 } from '../prefabDefinitions';
-import type { EntitySaveContext } from './prefabComponents';
+import { componentParser, type EntitySaveContext } from './prefabComponents';
+import { TILLWEEDSALVE_BUFF_DURATION, TILLWEEDSALVE_BUFF_ID } from '../../packages/prefab/src/tillweedsalve_buff';
+import { HEALINGSALVE_ACIDBUFF_ID, HEALINGSALVE_FUMAROLEBUFF_ID } from '../../packages/prefab/src/healingsalve_buffs';
+
+/** tillweedsalve_buff's timer.lua OnSave: its regenover timer, started for BUFF_DURATION. */
+const TILLWEEDSALVE_BUFF_COMPONENTS = componentParser({
+  keys: ['timer'],
+  timers: { regenover: TILLWEEDSALVE_BUFF_DURATION },
+});
 import { PHONOGRAPH_PLAY_TIME } from '@dontstarve-web/prefab/phonograph';
 import { ROPEBRIDGE_HEALTH, type RopeBridgeTileSave } from '../../packages/componets/src/ropebridgemanager';
 import { array, choice, fail, integer, number, object, snapshotId, string, timestamp } from './validation';
@@ -424,7 +432,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
         spec.keepsDepleted ? 0 : step,
         spec.maxUses!,
       );
-      if (!Number.isSafeInteger(uses / step)) {
+      // A fractional step (pickaxe_lunarplant's 25 / 11 per mine) is saved with float noise, as the store allows.
+      if (Math.abs(uses / step - Math.round(uses / step)) >= 1e-9) {
         fail(`${path}.finiteuses.uses`, 'invalid durability increment');
       }
       data.finiteuses = { uses };
@@ -669,6 +678,41 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     }
     return { recipeId, ...(skinId === undefined ? {} : { skinId }) };
   });
+  /** healingsalve.lua buff_OnSave: the seconds left on a salve buff's expiry task. */
+  const salveBuffComponents = (value: unknown, path: string) => {
+    const o = object(value, path, ['remaining']);
+    return o.remaining === undefined ? {} : { remaining: number(o.remaining, `${path}.remaining`) };
+  };
+  /** Each ported buff prefab and its save record's persist data. */
+  const buffComponents: Readonly<Record<string, (value: unknown, path: string) => EntityPersistData>> = {
+    [TILLWEEDSALVE_BUFF_ID]: (value, path) =>
+      TILLWEEDSALVE_BUFF_COMPONENTS(value, path, context(TILLWEEDSALVE_BUFF_ID)),
+    [HEALINGSALVE_ACIDBUFF_ID]: salveBuffComponents,
+    [HEALINGSALVE_FUMAROLEBUFF_ID]: salveBuffComponents,
+  };
+  /** debuffable.lua OnSave: each held buff GetSaveRecord, by its debuff name (each ported buff names its prefab). */
+  const debuffable = (value: unknown, path: string) => {
+    const debuffs = object(object(value, path, ['debuffs']).debuffs, `${path}.debuffs`, Object.keys(buffComponents));
+    return {
+      debuffs: Object.fromEntries(
+        Object.entries(debuffs).map(([name, record]) => {
+          const p = `${path}.debuffs.${name}`,
+            r = object(record, p, ['id', 'prefab', 'components']);
+          if (r.prefab !== name) {
+            fail(`${p}.prefab`, `expected ${name}`);
+          }
+          return [
+            name,
+            {
+              id: entityId(r.id, `${p}.id`),
+              prefab: name,
+              components: buffComponents[name]!(r.components ?? {}, `${p}.components`),
+            },
+          ];
+        }),
+      ),
+    };
+  };
   let stats: SaveDocument['players']['local']['stats'];
   if (player.stats !== undefined) {
     const o = object(player.stats, 'players.local.stats', [
@@ -678,6 +722,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       'penalty',
       'sanitySane',
       'sanityMode',
+      'debuffable',
     ]);
     if (o.sanitySane !== undefined && typeof o.sanitySane !== 'boolean') {
       fail('players.local.stats.sanitySane', 'expected boolean');
@@ -691,6 +736,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...(o.sanityMode === undefined
         ? {}
         : { sanityMode: choice(o.sanityMode, 'players.local.stats.sanityMode', [0, 1]) }),
+      ...(o.debuffable === undefined ? {} : { debuffable: debuffable(o.debuffable, 'players.local.stats.debuffable') }),
     };
   }
   const systemsData = object(world.systems, 'world.systems', [
@@ -747,6 +793,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       'preciptype',
       'peakprecipitationrate',
       'snowlevel',
+      'wetness',
+      'wet',
     ]);
     systems.weather = {
       moisture: number(o.moisture, `${path}.moisture`),
@@ -755,6 +803,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       preciptype: choice(o.preciptype, `${path}.preciptype`, ['none', 'rain', 'snow']),
       peakprecipitationrate: number(o.peakprecipitationrate, `${path}.peakprecipitationrate`, 0, 1),
       ...(o.snowlevel === undefined ? {} : { snowlevel: number(o.snowlevel, `${path}.snowlevel`, 0, 1) }),
+      ...(o.wetness === undefined ? {} : { wetness: number(o.wetness, `${path}.wetness`, 0, 100) }),
+      ...(o.wet === undefined ? {} : { wet: o.wet === true ? true : fail(`${path}.wet`, 'expected true') }),
     };
   }
   if (systemsData.nightmareclock !== undefined) {

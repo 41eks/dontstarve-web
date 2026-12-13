@@ -6,6 +6,7 @@ import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { TradeItem } from '../../../componets/src/trader';
 import type { BirdcageInstance } from '../birdcage';
 import type { BirdcageStatus } from '../birdcage';
+import type { EventData } from '../../../componets/src/entityEvents';
 
 /** GetBird from prefabs/birdcage.lua:57. */
 export type GetBird = (inst: BirdcageInstance) => ItemEntity | undefined;
@@ -29,7 +30,7 @@ export type GetHunger = (bird: ItemEntity | undefined) => number;
 export type BirdPoopChanceAdditive = (inst: unknown, chance: unknown, luck: unknown) => unknown;
 
 /** DigestFood from prefabs/birdcage.lua:106. */
-export type DigestFood = (inst: unknown, food: unknown, giver: unknown) => void;
+export type DigestFood = (inst: BirdcageInstance, food: unknown, giver: unknown) => void;
 
 /** ShouldAcceptItem from prefabs/birdcage.lua:155. */
 export type ShouldAcceptItem = (inst: BirdcageInstance, item: TradeItem) => boolean;
@@ -41,7 +42,7 @@ export type OnGetItem = (inst: BirdcageInstance, giver: unknown, item: TradeItem
 export type OnRefuseItem = (inst: BirdcageInstance, item: TradeItem) => void;
 
 /** DoPlaySound from prefabs/birdcage.lua:227. No recorded scenario runs it. */
-export type DoPlaySound = (inst: unknown, soundname: unknown) => void;
+export type DoPlaySound = (inst: BirdcageInstance, soundname: unknown) => void;
 
 /** DoAnimationTask from prefabs/birdcage.lua:231. */
 export type DoAnimationTask = (inst: BirdcageInstance) => void;
@@ -95,7 +96,7 @@ export type DoSickAnimationTask = (inst: BirdcageInstance) => void;
 export type StartSickAnimationTask = (inst: BirdcageInstance) => void;
 
 /** OnBirdPoisoned from prefabs/birdcage.lua:457. */
-export type OnBirdPoisoned = (inst: unknown, data: unknown) => void;
+export type OnBirdPoisoned = (inst: BirdcageInstance, data: EventData<'birdpoisoned'>) => void;
 
 /** OnGetShelfItem from prefabs/birdcage.lua:479. */
 export type OnGetShelfItem = (inst: BirdcageInstance, item: ItemEntity) => void;

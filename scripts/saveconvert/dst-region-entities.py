@@ -21,7 +21,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
  stackable, inventory_item_moisture, perishable, submersible, scenario_runner, entity_tracker, world_migrator,
  object_spawner, teleporter, empty_table, fishable, construction_site, saved_rotation, true_flags, petrifiable, shaveable,
  periodic_spawner, beard, domesticatable, unnamed, leader, creature_moisture, inventory, ramping_spawner, exclusive,
- together, burnt_structure, linked_teleporter, empty_inventory) = (C[name] for name in (
+ together, burnt_structure, linked_teleporter, empty_inventory, herd) = (C[name] for name in (
     'flag', 'boolean', 'fixed', 'integer', 'number', 'choice', 'text', 'ignored', 'keep', 'table', 'is_count',
     'in_range', 'needs_items', 'pickable', 'witherable', 'growable', 'workable', 'work_left', 'lunar_hail_buildup',
     'timers', 'ordered', 'remaining', 'running', 'defaulted', 'fraction', 'partial', 'anything', 'health', 'childspawner',
@@ -29,7 +29,8 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
     'perishable', 'submersible', 'scenario_runner', 'entity_tracker', 'world_migrator', 'object_spawner', 'teleporter',
     'empty_table', 'fishable', 'construction_site', 'saved_rotation', 'true_flags', 'petrifiable', 'shaveable',
     'periodic_spawner', 'beard', 'domesticatable', 'unnamed', 'leader', 'creature_moisture', 'inventory',
-    'ramping_spawner', 'exclusive', 'together', 'burnt_structure', 'linked_teleporter', 'empty_inventory'))
+    'ramping_spawner', 'exclusive', 'together', 'burnt_structure', 'linked_teleporter', 'empty_inventory',
+    'herd'))
 
 DEFINITIONS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())
 ANIMATED_BUILDINGS = DEFINITIONS['animatedBuildings']
@@ -81,6 +82,13 @@ def building_skins(upgraded=True):
 
 
 # --- Rules for saved state that only these prefabs have ---------------------------------------------------------------
+
+def hutch_amorphous(value, context):
+    saved = table(value, context, 'Hutch form', ('form',), ('form',))
+    if saved['form'] not in ('FUGU', 'MUSIC'):
+        context.fail('Hutch form FUGU or MUSIC', saved['form'])
+    context.write('amorphous', dict(saved))
+
 
 def eater_time_since_eat(value, context):
     """eater.lua OnSave's time_since_eat. The rabbit's eater keeps no such clock (it only refreshes the perish time on
@@ -521,7 +529,7 @@ def mushtree(grows):
 def pickable_plant(*, morphs=False):
     """grass.lua / sapling.lua: pickable and witherable. OnSave only adds was_herd, which re-registers the herd with
     lunarthrall_plantspawner (with herdmember's knownlocations); that spawner is not ported. Transplanted grass also
-    saves its grassgekko morph timers, and grassgekko is not ported either."""
+    saves its grassgekko morph timers; the morph into a grassgekko is not ported."""
     return entity({'pickable': pickable(), 'witherable': witherable(), 'was_herd': flag(),
                    'knownlocations': known_locations(names=('herd',), keep=False),
                    **({'worldsettingstimer': timers({name: anything for name in ('morphdelay', 'morphing', 'morphrelay')},
@@ -529,8 +537,9 @@ def pickable_plant(*, morphs=False):
 
 
 def pickable_only():
-    """cactus.lua, lichen.lua and reeds.lua have no OnSave of their own: only pickable state is saved. cactus's has_flower
-    follows the season on load; reeds.lua SetUp leaves max_cycles nil, so pickable saves no cycles."""
+    """cactus.lua, lichen.lua, reeds.lua and wormlight_plant.lua have no OnSave of their own: only pickable state is
+    saved. cactus's has_flower follows the season on load; reeds.lua SetUp leaves max_cycles nil, so pickable saves no
+    cycles."""
     return entity({'pickable': pickable()})
 
 
@@ -573,7 +582,8 @@ def equipment_entity(prefab: str) -> Entity:
     """The recorded durability and skins for a non-stackable loose weapon or tool."""
     spec = EQUIPMENT[prefab]
     return entity({
-        'finiteuses': C['finite_uses'](spec['maxUses'], spec['useStep']),
+        # keepsDepleted: an item whose onfinished keeps it (MakeForgeRepairable) saves zero uses.
+        'finiteuses': C['finite_uses'](spec['maxUses'], spec['useStep'], 0 if spec.get('keepsDepleted') else None),
         'inventoryitemmoisture': inventory_item_moisture('clamped'),
     }, empty=True, skins=set(spec['skinArchives']), height='raised')
 
@@ -640,6 +650,7 @@ TELEBASE_SKINS = ('telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical
 ENTITIES = {
     'glasscutter': equipment_entity('glasscutter'),
     'multitool_axe_pickaxe': equipment_entity('multitool_axe_pickaxe'),
+    'pickaxe_lunarplant': equipment_entity('pickaxe_lunarplant'),
     # wateringcan.lua: SetDoesNotStartFull saves every can's uses (WATERINGCAN_USES = 40), an empty can's 0 among them.
     'wateringcan': entity({
         'finiteuses': C['finite_uses'](40, 1, minimum=0),
@@ -716,6 +727,9 @@ ENTITIES = {
     'tentacle_pillar': entity({'overtaken': flag('overtaken'),
                                'health': health(500 * 1.5, shape='max', saved_maximum='ignore', penalty=True),
                                'teleporter': teleporter}),
+    # tentacle.lua has no OnSave: health:OnSave writes the current health (TENTACLE_HEALTH 500). Its SG and combat
+    # state are rebuilt on load.
+    'tentacle': entity({'health': health(500, shape='max')}),
     # wormhole.lua: teleporter:OnSave links each wormhole to its pair; its inventory only ever holds a traded item for an
     # instant. disable_sanity_drain is never set by world generation.
     'wormhole': entity({'teleporter': linked_teleporter, 'inventory': empty_inventory}, skins=set(WORMHOLE_SKINS)),
@@ -766,6 +780,8 @@ ENTITIES = {
                                onload=(mannequin_burnt,), skins=building_skins()),
     # nightlight.lua has no OnSave; fueled.lua saves fuel when it is not full (NIGHTLIGHT_FUEL_MAX).
     'nightlight': entity({'fueled': nightlight_fuel}, base={'building': {}}, skins=building_skins()),
+    'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},
+                            base={'building': {}}, skins=building_skins()),
     # rabbithouse.lua saves burnt; spawner.lua its bunnyman (inside or outside), which the project does not port.
     'rabbithouse': entity({'burnt': flag(('building', 'burnt')), 'spawner': rabbithouse_spawner},
                           base={'building': {}}, skins=building_skins()),
@@ -951,6 +967,13 @@ ENTITIES = {
     'oasis_cactus': pickable_only(),
     'lichen': pickable_only(),
     'reeds': pickable_only(),
+    # wormlight_plant.lua: the Light is rebuilt from fn; only pickable state is saved.
+    'wormlight_plant': pickable_only(),
+    # cave_banana_tree.lua: the tree saves pickable and, while burning, burnt and no_banana (tree_onsave); the stump
+    # saves burnt (stump_onsave), the burnt tree no_banana (burnt_onsave).
+    'cave_banana_tree': entity({'pickable': pickable(), 'burnt': flag('burnt'), 'no_banana': flag('no_banana')}),
+    'cave_banana_stump': entity({'burnt': flag('burnt')}),
+    'cave_banana_burnt': entity({'no_banana': flag('no_banana')}),
     # livingtree.lua's independent stump/burnt flags and its lunar hail component.
     'livingtree': entity({'stump': flag(('livingtree', 'stump')), 'burnt': flag(('livingtree', 'burnt')),
                           'workable': workable, 'lunarhailbuildup': lunar_hail_buildup(4, keep=True)}),
@@ -1081,6 +1104,20 @@ ENTITIES = {
     # dropperweb.lua: health (default maxhealth 100), childspawner (up to DROPPERWEB_MAX_CHILDREN 3) and
     # worldsettingstimer, saved like the hives.
     'dropperweb': hive(3, 100),
+    'chester': entity({
+        'ChesterState': choice(('NORMAL', 'SNOW', 'SHADOW'), 'ChesterState'),
+        'health': health(450, shape='max'),
+        'knownlocations': known_locations(unique=True),
+        'container': needs_items(lambda value, context: container(
+            12 if context.data.get('ChesterState') == 'SHADOW' else 9)(value, context)),
+    }, skins=set(DEFINITIONS['creatures']['chester']['skinArchives'])),
+    'hutch': entity({
+        'amorphous': hutch_amorphous,
+        'health': health(450, shape='max'),
+        'knownlocations': known_locations(unique=True),
+        'container': needs_items(lambda value, context: container(9)(value, context)),
+    }, skins=set(DEFINITIONS['creatures']['hutch']['skinArchives'])),
+    'shadow_container': entity({'container': container(12)}),
     # beefalo.lua OnSave (tendency, hascarrat) plus the component OnSaves. Only health, knownlocations, periodicspawner
     # and beard are ported; this port's Health saves its maximum too. leader followers are babybeefalo, which is not
     # ported; uniqueid, brushable and an unnamed writeable are rebuilt. A wild, unclothed beefalo's other components are
@@ -1094,14 +1131,33 @@ ENTITIES = {
         'domesticatable': domesticatable(BEEFALO_TENDENCIES), 'hunger': fixed({'hunger': 0}), 'writeable': unnamed,
         'eater': ignored, 'beefalometrics': ignored,
     }, defaults={'health': {'health': 1000}, 'domesticatable': {}}),
+    # The herd prefabs save only their component OnSaves: herd (the members, linked to the imported ones), beefaloherd's
+    # mood and lightninggoatherd's periodicspawner, which are not ported (no mating season or baby spawns) and dropped.
+    'beefaloherd': entity({'herd': herd(12), 'mood': ignored}),
+    'lightninggoatherd': entity({'herd': herd(6), 'periodicspawner': ignored}),
+    'grassgekkoherd': entity({'herd': herd(12)}),
     # lightninggoat.lua OnSave (charged, chargeleft) plus the component OnSaves: health (LIGHTNING_GOAT_HEALTH),
-    # knownlocations (spawnpoint and herd) and the charge. The herd entity is not ported, so the herd location stays where
-    # the herd was. An unsalted saltlicker and an empty timer save nothing.
+    # knownlocations (spawnpoint and herd) and the charge. An unsalted saltlicker and an empty timer save nothing.
     'lightninggoat': entity({'health': health(350 * 2, shape='max', positive=True),
                              'knownlocations': known_locations(unique=True, plus_zero=True),
                              'charged': flag(('lightninggoat', 'charged')),
                              'chargeleft': integer(1, 3, ('lightninggoat', 'chargeleft'))},
                             defaults={'health': {'health': 350 * 2}}, onload=(together('charged', 'chargeleft'),)),
+    # grassgekko.lua has no OnSave of its own; its component OnSaves are health (GRASSGEKKO_LIFE), knownlocations (the
+    # herd) and, while the tail regrows, the
+    # growTail timer (GRASSGEKKO_REGROW_TIME). Its other components save nothing in the wild.
+    'grassgekko': entity({'health': health(150, shape='max', positive=True),
+                          'knownlocations': known_locations(names=('herd',), unique=True, plus_zero=True),
+                          'timer': timers({'growTail': ordered(960)}, into='timer', write_empty=False)},
+                         defaults={'health': {'health': 150}}),
+    # fruitdragon.lua OnSave (_is_ripe, always written) plus the component OnSaves: health (TUNING.FRUITDRAGON.HEALTH),
+    # the panicing and fire_cd timers (CHALLENGE_LOST_PANIC_TIME and FIREATTACK_COOLDOWN) and the tracked home heater.
+    'fruitdragon': entity({'health': health(900, shape='max', positive=True),
+                           'timer': timers({'panicing': ordered(6), 'fire_cd': ordered(6)}, into='timer',
+                                           write_empty=False),
+                           'entitytracker': entity_tracker(('home',), keep=True),
+                           '_is_ripe': boolean('_is_ripe')},
+                          defaults={'health': {'health': 900}}),
     # dragonfly.lua OnSave playercombat; component OnSave: health, inventory, moisture and rampingspawner always write,
     # while knownlocations/timer/resistances write only when populated. The project's dragonfly restores them all.
     'dragonfly': entity({

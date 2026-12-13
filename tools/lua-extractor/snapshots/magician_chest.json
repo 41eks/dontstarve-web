@@ -1,0 +1,6791 @@
+{
+  "version": 1,
+  "prefab": "magician_chest",
+  "file": "prefabs/magician_chest.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/magician_chest.lua",
+      "sha256": "eb73acd44407f752908b8a37e360a5fdc829b160b0c40250559c8d40e4d0218c"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "prefabutil.lua",
+      "sha256": "db5d4723e21acfd7aad4a3aea2e94991d4553a2936b8258f8fe264d3d620f458"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/magician_chest.lua",
+      "name": "OnOpen",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 50,
+      "endLine": 59,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/magician_chest.lua",
+      "name": "OnClose",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 61,
+      "endLine": 72,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/magician_chest.lua",
+      "name": "OnHammered",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 74,
+      "endLine": 83,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/magician_chest.lua",
+      "name": "OnHit",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 85,
+      "endLine": 94,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/magician_chest.lua",
+      "name": "OnBuilt",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 101,
+      "endLine": 105,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/magician_chest.lua",
+      "name": "OnSave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 107,
+      "endLine": 111,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/magician_chest.lua",
+      "name": "OnLoad",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 113,
+      "endLine": 117,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/magician_chest.lua",
+      "name": "AttachShadowContainer",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 119,
+      "endLine": 121,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/magician_chest.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 123,
+      "endLine": 196,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 198
+        }
+      ]
+    }
+  ],
+  "unexecuted": [],
+  "clipPlays": [
+    {
+      "clip": "open",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/magician_chest.lua",
+      "line": 52,
+      "within": "OnOpen",
+      "ran": true
+    },
+    {
+      "clip": "loop",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/magician_chest.lua",
+      "line": 53,
+      "within": "OnOpen",
+      "ran": true
+    },
+    {
+      "clip": "close",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/magician_chest.lua",
+      "line": 63,
+      "within": "OnClose",
+      "ran": true
+    },
+    {
+      "clip": "closed",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/magician_chest.lua",
+      "line": 64,
+      "within": "OnClose",
+      "ran": true
+    },
+    {
+      "clip": "hit",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/magician_chest.lua",
+      "line": 90,
+      "within": "OnHit",
+      "ran": true
+    },
+    {
+      "clip": "closed",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/magician_chest.lua",
+      "line": 91,
+      "within": "OnHit",
+      "ran": true
+    },
+    {
+      "clip": "place",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/magician_chest.lua",
+      "line": 102,
+      "within": "OnBuilt",
+      "ran": true
+    },
+    {
+      "clip": "closed",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/magician_chest.lua",
+      "line": 103,
+      "within": "OnBuilt",
+      "ran": true
+    },
+    {
+      "clip": "closed",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/magician_chest.lua",
+      "line": 143,
+      "within": "fn",
+      "ran": true
+    },
+    {
+      "clip": "burnt",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "standardcomponents.lua",
+      "line": 56,
+      "within": "DefaultBurntStructureFn"
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "seed": 42,
+        "master": false
+      },
+      "assets": [
+        {
+          "path": "anim/magician_chest.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 126
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 127
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 128
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 129
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 130
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 132
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.4,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "magician_chest.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 136
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 141
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 142
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 143
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "container_proxy"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "MAGICIANCHEST"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 157
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 159
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "seed": 42,
+        "steps": [
+          {
+            "save": true
+          },
+          {
+            "event": [
+              "onbuilt"
+            ]
+          },
+          {
+            "run": [
+              "container_proxy",
+              "SetOnOpenFn",
+              "self"
+            ]
+          },
+          {
+            "run": [
+              "container_proxy",
+              "SetOnCloseFn",
+              "self"
+            ]
+          },
+          {
+            "run": [
+              "container_proxy",
+              "SetOnOpenFn",
+              "self"
+            ]
+          },
+          {
+            "work": [
+              "SetOnWorkCallback",
+              1,
+              1
+            ]
+          },
+          {
+            "work": [
+              "SetOnFinishCallback"
+            ]
+          }
+        ],
+        "master": true,
+        "pocketDimensions": {
+          "shadow": "shadow_container"
+        },
+        "tuning": [
+          "HAUNT_TINY"
+        ],
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "skins": true
+      },
+      "assets": [
+        {
+          "path": "anim/magician_chest.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 126
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 127
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 128
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 129
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 130
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 132
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.4,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "magician_chest.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 136
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 141
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 142
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 143
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "container_proxy"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "MAGICIANCHEST"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 157
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 59,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnOpen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 50
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnOpenFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 167
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 72,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnClose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnCloseFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 168
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 172
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 173
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 83,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 174
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 94,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 85
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 175
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 217
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 218
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            24.30812178039568
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 219
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 220
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            5.903567798718486
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 221
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.914090893519752
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 222
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 224
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 225
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 181
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 182
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 105,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnBuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 101
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 184
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 843
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 850
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 888
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 885,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 883
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 889
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 881,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 857
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 111,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 107
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 117,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 188
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 121,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "AttachShadowContainer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 119
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "shadow_container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaster",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 120
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 107
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 102
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 103
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "maxwell_rework/magician_chest/place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 104
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 51
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "open"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 52
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 53
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "maxwell_rework/magician_chest/open"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 54
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "maxwell_rework/shadow_magic/storage_void_LP",
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 55
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "maxwell_rework/magician_chest/curtain_lp",
+            "curtain_loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 56
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetOnOpenFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 50
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 62
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "close"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 63
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 64
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "maxwell_rework/magician_chest/close"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 65
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 69
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "curtain_loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 70
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetOnCloseFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 61
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 51
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "open"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 52
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 53
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "maxwell_rework/magician_chest/open"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 54
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "maxwell_rework/shadow_magic/storage_void_LP",
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 55
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "maxwell_rework/magician_chest/curtain_lp",
+            "curtain_loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 56
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetOnOpenFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 50
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Close",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 88
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 90
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 91
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 78
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 939
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "collapse_small",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 79
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 80
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "wood"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetMaterial",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 81
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 82
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ],
+      "skins": [
+        {
+          "entity": 3,
+          "name": "magician_chest_shadow",
+          "operations": [
+            {
+              "args": [
+                "magician_chest_shadow",
+                "magician_chest"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 4,
+          "name": "magician_chest_shadow_resurrected",
+          "operations": [
+            {
+              "args": [
+                "magician_chest_shadow",
+                "magician_chest"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        }
+      ],
+      "tuning": {
+        "HAUNT_TINY": 1
+      }
+    },
+    {
+      "scenario": {
+        "name": "load-burnt",
+        "seed": 43,
+        "steps": [
+          {
+            "call": [
+              "OnLoad"
+            ]
+          },
+          {
+            "call": [
+              "OnLoad",
+              {}
+            ]
+          },
+          {
+            "call": [
+              "OnLoad",
+              {
+                "burnt": true
+              }
+            ]
+          },
+          {
+            "call": [
+              "OnLoad",
+              {
+                "burnt": true
+              }
+            ]
+          },
+          {
+            "call": [
+              "OnLoadPostPass"
+            ]
+          },
+          {
+            "run": [
+              "container_proxy",
+              "SetOnOpenFn",
+              "self"
+            ]
+          },
+          {
+            "run": [
+              "container_proxy",
+              "SetOnCloseFn",
+              "self"
+            ]
+          },
+          {
+            "work": [
+              "SetOnWorkCallback",
+              1,
+              1
+            ]
+          },
+          {
+            "save": true
+          }
+        ],
+        "master": true,
+        "pocketDimensions": {
+          "shadow": "shadow_container"
+        },
+        "tuning": [
+          "HAUNT_TINY"
+        ],
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "populating": true
+      },
+      "assets": [
+        {
+          "path": "anim/magician_chest.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 126
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 127
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 128
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 129
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 130
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 132
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.4,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "magician_chest.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 136
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 141
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 142
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 143
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "container_proxy"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "MAGICIANCHEST"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 157
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 59,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnOpen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 50
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnOpenFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 167
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 72,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnClose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnCloseFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 168
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 172
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 173
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 83,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 174
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 94,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 85
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 175
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 217
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 218
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            22.67356236826948
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 219
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 220
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.586837580855308
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 221
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            5.532589662061297
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 222
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 224
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 225
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 181
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 182
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 105,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnBuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 101
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 184
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 843
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 850
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 888
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 885,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 883
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 889
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 881,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 857
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 111,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 107
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 117,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 188
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 121,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "AttachShadowContainer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 119
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 53
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canlight",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 54
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "burnt",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 56
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "burntup",
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 58
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "idlesound"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 60
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "sound"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 61
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 62
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "snd"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 63
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetEnabled",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 66
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 69
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 128
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "shadow_container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaster",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 120
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 51
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetOnOpenFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 50
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 62
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 69
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "curtain_loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 70
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetOnCloseFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 61
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "burnt": true
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 107
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ],
+      "tuning": {
+        "HAUNT_TINY": 1
+      }
+    },
+    {
+      "scenario": {
+        "name": "burning-save-hammer",
+        "seed": 44,
+        "steps": [
+          {
+            "component": [
+              "burnable",
+              "Ignite"
+            ]
+          },
+          {
+            "save": true
+          },
+          {
+            "work": [
+              "SetOnFinishCallback"
+            ]
+          }
+        ],
+        "master": true,
+        "pocketDimensions": {
+          "shadow": "shadow_container"
+        },
+        "tuning": [
+          "HAUNT_TINY"
+        ],
+        "spawnStubs": [
+          "collapse_small"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/magician_chest.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 126
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 127
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 128
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 129
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 130
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 132
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.4,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "magician_chest.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 136
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 141
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 142
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 143
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "container_proxy"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "MAGICIANCHEST"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 157
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 59,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnOpen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 50
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnOpenFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 167
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 72,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnClose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnCloseFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 168
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 172
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 173
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 83,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 174
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 94,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 85
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 175
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 217
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 218
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            24.42027266840136
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 219
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 220
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.706588065262948
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 221
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.760464474154199
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 222
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 224
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 225
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 181
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 182
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 105,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnBuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 101
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 184
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 843
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 850
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 888
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 885,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 883
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 889
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 881,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 857
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 111,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 107
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 117,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 188
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 121,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "AttachShadowContainer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 119
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "shadow_container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaster",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 120
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Ignite",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 257
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "burnt": true
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 107
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Extinguish",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 76
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 78
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 939
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "collapse_small",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 79
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 80
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "wood"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetMaterial",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 81
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 82
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ],
+      "tuning": {
+        "HAUNT_TINY": 1
+      }
+    },
+    {
+      "scenario": {
+        "name": "snow",
+        "seed": 45,
+        "steps": [],
+        "master": true,
+        "pocketDimensions": {
+          "shadow": "shadow_container"
+        },
+        "tuning": [
+          "HAUNT_TINY"
+        ],
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "state": {
+          "issnowcovered": true
+        },
+        "lunarHailWorkable": true
+      },
+      "assets": [
+        {
+          "path": "anim/magician_chest.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 126
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 127
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 128
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 129
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 130
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 132
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.4,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "magician_chest.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 136
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 141
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 142
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 143
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "container_proxy"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "MAGICIANCHEST"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 157
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 59,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnOpen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 50
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnOpenFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 167
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 72,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnClose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnCloseFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 168
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 172
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 173
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 83,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 174
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 94,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 85
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 175
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 217
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 218
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            21.490852429822297
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 219
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 220
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.803920352965866
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 221
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            5.071102697349359
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 222
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 224
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 225
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 181
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 182
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 105,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnBuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 101
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 184
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 843
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 848
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 888
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 885,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 883
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 889
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 881,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 857
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 111,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 107
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 117,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 188
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 121,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "AttachShadowContainer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 119
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "shadow_container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaster",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 120
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 858
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "lunarhail_snow_buildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 874
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 877
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ],
+      "tuning": {
+        "HAUNT_TINY": 1
+      }
+    },
+    {
+      "scenario": {
+        "name": "hail",
+        "seed": 46,
+        "steps": [],
+        "master": true,
+        "pocketDimensions": {
+          "shadow": "shadow_container"
+        },
+        "tuning": [
+          "HAUNT_TINY"
+        ],
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "lunarHailWorkable": true
+      },
+      "assets": [
+        {
+          "path": "anim/magician_chest.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 126
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 127
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 128
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 129
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 130
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 132
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.4,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "magician_chest.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 136
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 141
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "magician_chest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 142
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 143
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "container_proxy"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "MAGICIANCHEST"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 157
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 159
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 59,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnOpen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 50
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnOpenFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 167
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 72,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnClose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 61
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnCloseFn",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 168
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 172
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 173
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 83,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 74
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 174
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 94,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 85
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 175
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 217
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 218
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            23.03302027323827
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 219
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 220
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.129279984418801
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 221
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.718167930348892
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 222
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 224
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 225
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 181
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 182
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 105,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnBuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 101
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 184
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 843
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 850
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 888
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 885,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 883
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 889
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 881,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 857
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 111,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 107
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 187
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 117,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 113
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 188
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 121,
+              "file": "prefabs/magician_chest.lua",
+              "kind": "callback",
+              "name": "AttachShadowContainer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 119
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 189
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "shadow_container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaster",
+          "source": {
+            "file": "prefabs/magician_chest.lua",
+            "line": 120
+          },
+          "target": "components.container_proxy"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 858
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "lunarhail_buildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 874
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 877
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ],
+      "tuning": {
+        "HAUNT_TINY": 1
+      }
+    }
+  ]
+}

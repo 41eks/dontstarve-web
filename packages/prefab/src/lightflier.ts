@@ -21,7 +21,7 @@ import { Follower } from '../../componets/src/follower';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { AnimState } from '../../componets/src/animstate';
-import { Health } from '../../componets/src/health';
+import { Health, PLANTMOB_FIRE_DAMAGE_SCALE } from '../../componets/src/health';
 import { Combat } from '../../componets/src/combat';
 import { Eater } from '../../componets/src/eater';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -324,8 +324,10 @@ export function MakeLightFlier(inst: LightFlier): void {
   }
   inst.AddSoundEmitter();
   MakeGhostPhysics(inst, 1, 0.5);
-  addComponent(inst, 'health', Health, 25).OnLoad({ health: inst.lightflier?.health ?? 25 });
-  addComponent(inst, 'combat', Combat, () => inst.getTime());
+  const health = addComponent(inst, 'health', Health, 25);
+  health.OnLoad({ health: inst.lightflier?.health ?? 25 });
+  health.fire_damage_scale = PLANTMOB_FIRE_DAMAGE_SCALE;
+  addComponent(inst, 'combat', Combat);
   addComponent(inst, 'homeseeker', HomeSeeker<LightFlierFlowerInstance>);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'formationfollower', FormationFollower<LightFlierPlayer, LightFlier>);

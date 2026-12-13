@@ -5,7 +5,7 @@ local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
 -- boatringdata:SetRadius by entity, which boatring:GetRadius reads back (boat.lua OnLoadPostPass).
 local ring_radius = {}
 local engine_callbacks, float_settings, item_skins = {}, {}, {}
-local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {}
+local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {} local source_component_loader local extra_listeners = {}
 local world_watchers = {}
 local component_callbacks, entity_fields = {}, {}
 local vector3, physics_radius_override, stackable_methods
@@ -38,7 +38,7 @@ local function capture(value)
     elseif kind == "table" then
         if proxies[value] then
             return proxies[value]
-        end
+        end; if scenario.replay and scenario.replay.mutableContainer and rawget(value, "replayId") ~= nil then return { kind = "entity", id = value.replayId } end
         local copy = {}
         for key, member in pairs(value) do
             copy[key] = capture(member)
@@ -99,9 +99,9 @@ end
 
 local component_methods = {
     lootdropper = { "SetLoot", "SetLootSetupFn", "SetChanceLootTable", "AddChanceLoot", "SpawnLootPrefab", "DropLoot", "SetFlingTarget", "AddRandomLoot" },
-    locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier" }, occupier = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn" },
+    locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier", "SetAllowPlatformHopping" }, occupier = {}, placer = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn", "SetOnMutateFn" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
-    inspectable = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
+    inspectable = { "RecordViews" }, container = { "WidgetSetup", "Close", "DropEverything" }, container_proxy = { "Close", "SetCanBeOpened", "SetMaster", "SetOnOpenFn", "SetOnCloseFn", "GetMaster" }, maprevealable = { "SetIconPrefab", "SetIcon" }, embarker = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
     workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy" },
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" },
@@ -109,7 +109,7 @@ local component_methods = {
     hauntable = { "SetOnHauntFn", "SetHauntValue" },
     -- componentutil.lua MakeRoseTarget_CreateFuel / _IncreasedHorror.
     roseinspectable = { "SetOnResidueActivated", "SetForcedInduceCooldownOnActivate" },
-    sittable = {},
+    sittable = {}, transparentonsanity = { "ForceUpdate" }, shadowsubmissive = {}, grower = { "Reset" }, crop = { "SetOnMatureFn", "SetOnWitheredFn", "SetOnHarvestFn" }, -- farmplot.lua, plant_normal.lua.
     savedrotation = {},
     health = { "SetMaxHealth", "SetInvincible", "Kill", "StartRegen", "SetPercent", "SetCurrentHealth", "SetAbsorptionAmountFromPlayer" },
     playerprox = { "SetDist", "SetOnPlayerNear", "SetOnPlayerFar", "SetPlayerAliveMode" },
@@ -143,7 +143,7 @@ local component_methods = {
     childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
         "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren" },
     timer = {},
-    sanityaura = {},
+    sanityaura = {}, damagereflect = { "SetDefaultDamage" },
     moonaltarlinktarget = { "TryEstablishLink" },
     prototyper = {},
     -- walls.lua.
@@ -160,13 +160,13 @@ local component_methods = {
     shelf = { "SetOnShelfItem", "SetOnTakeItem", "PutItemOnShelf" },
     sleeper = { "SetSleepTest", "SetWakeTest", "WakeUp", "SetResistance" },
     -- beefalo.lua.
-    planardamage = {},
+    planardamage = { "SetBaseDamage", "AddBonus", "RemoveBonus" }, forgerepairable = { "SetRepairMaterial", "SetOnRepaired" }, forgerepair = { "SetRepairMaterial", "SetOnRepaired" }, lunarplant_tentacle_weapon = {}, -- and pickaxe_lunarplant.lua.
     beard = { "EnableGrowth" },
     brushable = { "SetOnBrushed", "SetBrushable" },
     eater = { "SetDiet", "SetAbsorptionModifiers", "SetOnEatFn" },
     knownlocations = { "RememberLocation", "ForgetLocation" },
     leader = {},
-    follower = { "SetLeader", "DisableLeashing" },
+    follower = { "SetLeader", "DisableLeashing", "IsNearLeader" },
     periodicspawner = { "SetPrefab", "SetRandomTimes", "SetDensityInRange", "SetMinimumSpacing", "SetSpawnTestFn", "SetOnSpawnFn", "Start", "TrySpawn" },
     rideable = { "SetRequiredObedience", "SetCustomRiderTest", "SetSaddleable", "SetShouldSave", "Buck" },
     hunger = { "SetMax", "SetRate", "SetPercent", "SetOverrideStarveFn", "Pause" },
@@ -176,7 +176,7 @@ local component_methods = {
     herdmember = { "Enable", "SetHerdPrefab" },
     uniqueid = {},
     beefalometrics = {},
-    drownable = {},
+    drownable = {}, entitytracker = { "TrackEntity", "ForgetEntity" },
     skinner_beefalo = { "ClearAllClothing" },
     named = { "SetName" },
     writeable = { "SetDefaultWriteable", "SetAutomaticDescriptionEnabled", "SetWriteableDistance", "SetOnWrittenFn", "SetOnWritingEndedFn" },
@@ -205,7 +205,7 @@ local component_methods = {
     boatphysics = { "SetHalting" },
     boatdrifter = {},
     walkingplank = {},
-    edible = {}, oar = {},
+    edible = { "SetOnEatenFn" }, oar = {}, vasedecoration = {},
 }
 -- With scenario.taskHandles, DoTaskInTime and DoPeriodicTask return a handle whose Cancel is recorded. The other
 -- profiles' recordings keep the nil they were written with.
@@ -257,7 +257,7 @@ end
 -- Callback arguments by name: `self`, the `occupant`, the entity's `lootdropper`, or `item:<prefab>:<foodtype>`.
 local argument_items = {} local sleeper_inst, doer_inst -- `sleeper`: the entity a sleepingbag puts to sleep; only its AnimState overrides are recorded.
 local function callback_argument(inst, value)
-    if value == "self" then return inst end if value == "sleeper" then if sleeper_inst == nil then next_entity = next_entity + 1 local id = next_entity sleeper_inst = proxy(id, "inst", { AnimState = proxy(id, "AnimState", {}, recorded_methods(id, "AnimState", { "OverrideSymbol", "OverrideItemSkinSymbol", "ClearOverrideSymbol" })) }, {}) end return sleeper_inst end if value == "doer" then if doer_inst == nil then next_entity = next_entity + 1 local id = next_entity doer_inst = proxy(id, "inst", { SoundEmitter = proxy(id, "SoundEmitter", {}, recorded_methods(id, "SoundEmitter", { "PlaySound" })) }, {}) end return doer_inst end -- `doer`: a bundle unwrapper; only its sounds are recorded.
+    if value == "self" then return inst end if value == "sleeper" then if sleeper_inst == nil then next_entity = next_entity + 1 local id = next_entity sleeper_inst = proxy(id, "inst", { AnimState = proxy(id, "AnimState", {}, recorded_methods(id, "AnimState", { "OverrideSymbol", "OverrideItemSkinSymbol", "ClearOverrideSymbol" })) }, {}) end return sleeper_inst end if value == "doer" then if doer_inst == nil then next_entity = next_entity + 1 local id = next_entity doer_inst = proxy(id, "inst", { SoundEmitter = proxy(id, "SoundEmitter", {}, recorded_methods(id, "SoundEmitter", { "PlaySound" })) }, recorded_methods(id, "inst", { "PushEvent" })) end return doer_inst end -- `doer`: a bundle unwrapper or a repairer; only its sounds and events are recorded.
     if value == "occupant" then return occupant_inst() end
     -- `point:x,y,z`: a Vector3, such as the point an ondeploy receives.
     local x, y, z = tostring(value):match("^point:([^,]+),([^,]+),([^,]+)$")
@@ -276,14 +276,14 @@ local function callback_argument(inst, value)
             end },
         } }, {})
     end
-    local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$")
+    local tagged = tostring(value):match("^tagged:(.*)$") if tagged ~= nil then if argument_items[value] == nil then next_entity = next_entity + 1 local id, set = next_entity, {} for tag in tagged:gmatch("[^,]+") do set[tag] = true end argument_items[value] = proxy(id, "inst", {}, { HasTag = function(_, tag) record(id, "inst", "call", "HasTag", tag) return set[tag] == true end }) end return argument_items[value] end local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$") -- `tagged:<tag>,...`: an entity with those tags whose HasTag is recorded, such as glommer's leader.
     if prefab == nil then return value end
     if argument_items[value] == nil then
         next_entity = next_entity + 1
         argument_items[value] = proxy(next_entity, "inst", {
             prefab = prefab,
             components = { edible = foodtype ~= "" and { foodtype = foodtype } or nil },
-        }, {})
+        }, recorded_methods(next_entity, "inst", { "Remove", "Hide", "Show" })) -- SGglommer goo hides and shows the spawned fuel.
     end
     return argument_items[value]
 end
@@ -297,7 +297,7 @@ local function create_entity()
     local methods = recorded_methods(entity, "inst", {
         "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial", "SetPrefabNameOverride",
         "AddPlatformFollower", "SetClientSideInventoryImageOverride",
-    })
+    }) for _, name in ipairs(scenario.instanceMethods or {}) do methods[name] = function(_, ...) record(entity, "inst", "call", name, ...) end end -- instanceMethods: a profile's further recorded inst methods (player_common.lua AddInherentAction).
     methods.SetPhysicsRadiusOverride = physics_radius_override(entity, fields); methods.SetPrefabName = function(_, name) record(entity, "inst", "call", "SetPrefabName", name) fields.prefab = name end; methods.GetPhysicsRadius = function(self, default) return fields.physicsradiusoverride or (self.Physics ~= nil and self.Physics:GetRadius()) or default end -- EntityScript.
     methods.WatchWorldState = function(_, name, callback)
         record(entity, "inst", "call", "WatchWorldState", name, callback)
@@ -317,7 +317,7 @@ local function create_entity()
     methods.ListenForEvent = function(_, name, callback, ...)
         record(entity, "inst", "call", "ListenForEvent", name, callback, ...)
         local listeners = event_callbacks[entity] or {}
-        listeners[name] = callback
+        listeners[name] = callback; if (scenario.sourceComponents or scenario.allListeners) and select("#", ...) == 0 then local entry = extra_listeners[entity] or {} extra_listeners[entity] = entry entry[name] = entry[name] or {} table.insert(entry[name], callback) end -- allListeners: every listener the entity registers on itself runs, in order (wilson.lua EmptyBeard after OnPlayerDeath).
         event_callbacks[entity] = listeners
     end
     methods.DoPeriodicTask = function(_, period, callback, initialdelay, ...)
@@ -364,7 +364,7 @@ local function create_entity()
         return tags[tag] == true end; methods.HasAnyTag = function(_, ...) for _, tag in ipairs(type((...)) == "table" and (...) or { ... }) do if tags[tag] then return true end end return false
     end
     methods.AddComponent = function(self, name)
-        local names = assert(component_methods[name], "unsupported component: " .. name)
+        for _, module in ipairs(scenario.sourceComponents or {}) do if module == name then record(entity, "inst", "call", "AddComponent", name) local component = source_component_loader("components/" .. name)(self) components[name] = component return component end end; local names = component_methods[name] if scenario.componentMethods and scenario.componentMethods[name] then names = { table.unpack(names or {}) } for _, method in ipairs(scenario.componentMethods[name]) do names[#names + 1] = method end end assert(names, "unsupported component: " .. name) -- componentMethods: a profile's further components and recorded component methods.
         record(entity, "inst", "call", "AddComponent", name)
         local target = "components." .. name
         local component_calls = name == "stackable" and stackable_methods(entity, target) or recorded_methods(entity, target, names); if name == "lootdropper" then component_calls.SetChanceLootTable = function(component, loot) record(entity, target, "call", "SetChanceLootTable", loot) proxy_values[component].chanceloottable = loot end end -- lootdropper.lua keeps the table name.
@@ -655,11 +655,11 @@ local function create_entity()
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
-            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" then
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or name == "forgerepair" or (name == "container_proxy" and scenario.pocketDimensions) then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)
-                        component_callbacks[target .. "." .. method .. entity] = (...)
+                        component_callbacks[target .. "." .. method .. entity] = (...); if name == "burnable" and method == "SetOnBurntFn" then proxy_values[component].onburnt = (...) end
                         return call(component, ...)
                     end
                 end
@@ -667,7 +667,7 @@ local function create_entity()
         end
         for method, value in pairs(scenario.queries and scenario.queries[name] or {}) do
             if value == "nil" then value = nil end
-            component_calls[method] = function() return value end
+            local recorded = false for _, listed in ipairs(component_methods[name] or {}) do recorded = recorded or listed == method end component_calls[method] = function(_, ...) if recorded then record(entity, target, "call", method, ...) end return value end -- A recorded method keeps its call operation, such as follower:IsNearLeader(7).
         end
         local component = components[name] or proxy(entity, target, { inst = self }, component_calls)
         for field, value in pairs(scenario.componentFields and scenario.componentFields[name] or {}) do
@@ -682,25 +682,25 @@ local function create_entity()
         return child
     end
 
-    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep" })
+    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep", "Hide" }) engine_methods.AddFollower = function() record(entity, "entity", "call", "AddFollower") local follower = proxy(entity, "Follower", {}, recorded_methods(entity, "Follower", { "FollowSymbol" })) fields.Follower = follower return follower end
     local engine_objects = {
-        Transform = { "SetNoFaced", "SetTwoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation" },
+        Transform = { "SetNoFaced", "SetTwoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation", "SetFromProxy" },
         AnimState = {
             "SetBank", "SetBuild", "PlayAnimation", "PushAnimation", "SetLightOverride",
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
-            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "SetInheritsSortKey", "SetClientsideBuildOverride",
+            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "UsePointFiltering", "SetInheritsSortKey", "SetClientsideBuildOverride", "SetSymbolMultColour", "SetBloomEffectHandle", "ClearBloomEffectHandle",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
         PhysicsWaker = { "SetTimeBetweenWakeTests" },
         DynamicShadow = { "SetSize", "Enable" },
         Light = { "Enable", "SetFalloff", "SetIntensity", "SetColour", "SetRadius", "EnableClientModulation" },
         Physics = { "SetMass", "SetCollisionGroup", "SetCollisionMask", "SetCapsule", "SetFriction", "SetDamping", "CollidesWith", "ClearCollidesWith", "ClearCollisionMask", "SetRestitution", "SetSphere", "SetCollisionCallback", "SetDontRemoveOnSleep", "Teleport", "SetCollides", "SetCylinder", "SetTriangleMesh", "SetMotorVel", "SetVel", "SetActive" },
-        SoundEmitter = { "PlaySound", "PlaySoundWithParams", "KillSound" },
+        SoundEmitter = { "PlaySound", "PlaySoundWithParams", "KillSound", "PlayingSound", "SetParameter" },
         Network = {},
-    }
+    } for name, names in pairs(scenario.engineObjects or {}) do local listed = { table.unpack(engine_objects[name] or {}) } for _, method in ipairs(names) do listed[#listed + 1] = method end engine_objects[name] = listed end -- engineObjects: a profile's further engine objects and recorded methods (the player's LightWatcher).
     for name, names in pairs(engine_objects) do
         local method = "Add" .. name
         engine_methods[method] = function()
@@ -752,7 +752,7 @@ local function create_entity()
     if scenario.stategraph then
         local sg_methods = recorded_methods(entity, "sg", { "GoToState" })
         sg_methods.HasStateTag = function() return false end
-        fields.sg = proxy(entity, "sg", { statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
+        fields.sg = proxy(entity, "sg", { currentstate = { name = "idle" }, statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
     end
     fields.entity = proxy(entity, "entity", {}, engine_methods)
     local inst = proxy(entity, "inst", fields, methods)
@@ -845,7 +845,7 @@ local api = {
     end,
     -- A component field the callbacks read, set without recording a write.
     setComponentField = function(inst, name, field, value)
-        proxy_values[inst.components[name]][field] = value
+        proxy_values[inst.components[name]][field] = callback_argument(inst, value) -- Named arguments, such as a `tagged:` leader.
     end,
     setOccupied = function(value)
         occupied = value
@@ -868,12 +868,12 @@ local api = {
     globalCall = function(name)
         local call = function(...) record(0, "global", "call", name, ...) end engine_callbacks[call] = name return call
     end,
-    netVariable = function()
-        local current
+    netVariable = function(current)
+        -- Integer net variables start at zero.
         return proxy(0, "net", {}, {
             set = function(_, value) current = value end,
             set_local = function(_, value) current = value end,
-            value = function() return current end,
+            value = function() return current end, push = function() record(0, "net", "call", "push") end,
         })
     end,
     worldEvent = function(_, name, data)
@@ -926,7 +926,7 @@ local api = {
     setPrefab = function(inst, name)
         entity_fields[inst].prefab = name
     end,
-    setPrefabResolver = function(resolve)
+    setSourceComponentLoader = function(load) source_component_loader = load end, setPrefabResolver = function(resolve)
         resolve_prefab = resolve
     end,
     -- The global SpawnPrefab: the child's constructor records first, then the spawn names it at the call site.
@@ -1005,7 +1005,7 @@ api.proxyValues = function(object) return proxy_values[object] end
 api.replayListeners = function(inst)
     local listeners = {}
     for name, fn in pairs(event_callbacks[api.entityId(inst)] or {}) do
-        listeners[name] = { [inst] = { fn } }
+        listeners[name] = { [inst] = extra_listeners[api.entityId(inst)] and extra_listeners[api.entityId(inst)][name] or { fn } }
     end
     return listeners
 end
@@ -1112,7 +1112,7 @@ api.traceCalls = function(inst, traced, skip, classes)
                 local entry = table.remove(stack)
                 if entry.op then
                     entry.op.returns = returns
-                elseif operations[entry.count + 1] and operations[entry.count + 1].kind == "call" and #returns > 0 then
+                elseif operations[entry.count + 1] and operations[entry.count + 1].kind == "call" and (#returns > 0 or scenario.traceVoidReturns == true) then
                     operations[entry.count + 1].returns = returns
                 end
             end
@@ -1124,7 +1124,7 @@ api.traceCalls = function(inst, traced, skip, classes)
             -- The traced frame was replaced: its returns are the tail-called function's.
             stack[#stack].func = info.func
         end
-        if file == nil or skip[info.func] then
+        local outer = debug.getinfo(4, "S") if file == nil or (skip[info.func] and outer ~= nil and RUNTIME_FILES[source_file(outer) or ""]) then -- Only the replay's wrapper invokes a graph callback or node visit as such; a direct call from Lua is a function call.
             return
         end
         if RUNTIME_FILES[file] then

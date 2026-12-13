@@ -1,3 +1,5 @@
+import { hutchRegistration, type HutchWorld } from '@dontstarve-web/prefab/hutch';
+import { chesterRegistration, getShadowContainer } from '@dontstarve-web/prefab/chester';
 import { LIGHTFLIER_FLOWER_ID, lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_flower';
 import { LightFlierHabitat } from '../../packages/prefab/src/lightflier';
 import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
@@ -9,6 +11,11 @@ import { beeQueenHiveRegistration } from '@dontstarve-web/prefab/beequeenhivegro
 import { dragonflyRegistration, DRAGONFLY_ID } from '@dontstarve-web/prefab/dragonfly';
 import { dragonflySpawnerRegistration } from '@dontstarve-web/prefab/dragonfly_spawner';
 import { stagehandRegistration } from '@dontstarve-web/prefab/stagehand';
+import { grassGekkoRegistration } from '@dontstarve-web/prefab/grassgekko';
+import { fruitDragonRegistration } from '@dontstarve-web/prefab/fruitdragon';
+import { shadowCreatureRegistration } from '@dontstarve-web/prefab/shadowcreature';
+import { NightmareCreatureInstance, nightmareCreatureRegistration } from '@dontstarve-web/prefab/nightmarecreature';
+import { nightmareLightRegistration } from '@dontstarve-web/prefab/nightmarelight';
 import {
   BEEFALO_BEHAVIOR,
   beefaloRegistration,
@@ -244,6 +251,7 @@ export function registerBeefalos(
     spawnPoop(position) {
       inventory.entities.create({ itemId: 'poop', count: 1 }).setPosition(position.x, 0, position.z);
     },
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   prefabs.register(beefaloRegistration.create(beefaloWorld));
   registry.register(PREFAB_DEFINITIONS.beefalos, {
@@ -288,6 +296,7 @@ export function registerLightningGoats(
       );
       return undefined;
     },
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   prefabs.register(lightningGoatRegistration.create(goatWorld));
   registry.register(PREFAB_DEFINITIONS.lightningGoats, {
@@ -329,5 +338,193 @@ export function registerStagehand(
       }
       return undefined;
     },
+  });
+}
+
+/** grassgekko on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
+export function registerGrassGekkos(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    worldFx,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    playerInstance,
+  }: ScenePrefabInputs<
+    'worldState' | 'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'
+  >,
+) {
+  registerPrefabFamily(target, grassGekkoRegistration, {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    fx: worldFx,
+    physics: world,
+    pathfinder,
+    getPlayers: () => [playerInstance],
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+}
+
+/** fruitdragon on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
+export function registerFruitDragons(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    worldFx,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+  }: ScenePrefabInputs<'worldState' | 'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder'>,
+) {
+  registerPrefabFamily(target, fruitDragonRegistration, {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    fx: worldFx,
+    physics: world,
+    pathfinder,
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+}
+
+/** crawlinghorror and terrorbeak on the shared manager: SpawnPrefab and c_spawn; they never persist. */
+export function registerShadowCreatures(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    playerInstance,
+  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
+) {
+  registerPrefabFamily(target, shadowCreatureRegistration, {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    pathfinder,
+    getPlayers: () => [playerInstance],
+    isPassableAtPoint: groundCreatureWalkable(mapHalfSize, turfMap),
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+}
+
+/**
+ * nightmarelight and the crawlingnightmare / nightmarebeak it releases in the wild and dawn phases. The creatures
+ * persist; the light's childspawner owns those it released, across saves.
+ */
+export function registerNightmareLights(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    playerInstance,
+  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
+) {
+  const { prefabs } = target;
+  const isPassableAtPoint = groundCreatureWalkable(mapHalfSize, turfMap);
+  registerPrefabFamily(target, nightmareCreatureRegistration, {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    pathfinder,
+    getPlayers: () => [playerInstance],
+    isPassableAtPoint,
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+  registerPrefabFamily(target, nightmareLightRegistration, {
+    scheduler: worldState.scheduler,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    isPassableAtPoint,
+    spawnChild: (prefab, position) => prefabs.spawnAs(NightmareCreatureInstance, prefab, position),
+    resolveChild: entity => (entity instanceof NightmareCreatureInstance ? entity : undefined),
+  });
+}
+
+export function registerChestCompanions(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    inventory,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    isCave,
+    dstLighting,
+    onBuildingInteraction,
+  }: ScenePrefabInputs<
+    | 'worldState'
+    | 'inventory'
+    | 'mapHalfSize'
+    | 'turfMap'
+    | 'pathfinder'
+    | 'isCave'
+    | 'dstLighting'
+    | 'onBuildingInteraction'
+  >,
+) {
+  const world = {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    pathfinder,
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+    isPassable: point => turfMap.isPassableAtPoint(point),
+    isCave,
+    isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
+    inventory,
+    spawnItem(state) {
+      const item = inventory.entities.create(state);
+      inventory.configureItem(item);
+      return item;
+    },
+    restoreItem(record) {
+      const item = inventory.entities.restore(record);
+      inventory.configureItem(item);
+      return item;
+    },
+    mountFx: display => target.registry.mountPrefabDisplay(display),
+    onContainerInteraction: onBuildingInteraction,
+  } satisfies HutchWorld;
+  registerPrefabFamily(target, hutchRegistration, world);
+  registerPrefabFamily(target, chesterRegistration, {
+    ...world,
+    getShadowContainer: () => getShadowContainer(target.prefabs),
   });
 }

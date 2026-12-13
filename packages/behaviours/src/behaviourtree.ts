@@ -270,6 +270,53 @@ export class SequenceNode extends BehaviourNode {
   }
 }
 
+/**
+ * Runs its children in order like a sequence, then resets them and starts over. It succeeds after `maxreps` full
+ * passes, or loops forever without one; a running or failed child ends the visit with that status.
+ */
+export class LoopNode extends BehaviourNode {
+  idx = 0;
+  rep = 0;
+  private readonly maxreps?: number;
+  constructor(children: BehaviourNode[], maxreps?: number) {
+    super('Sequence', children);
+    this.maxreps = maxreps;
+  }
+  override DBString(): string {
+    return String(this.idx + 1);
+  }
+  override Reset(): void {
+    super.Reset();
+    this.idx = 0;
+    this.rep = 0;
+  }
+  override Visit(): void {
+    if (this.status !== RUNNING) {
+      this.idx = 0;
+      this.rep = 0;
+    }
+    const children = this.children!;
+    while (this.idx < children.length) {
+      const child = children[this.idx];
+      child.Visit();
+      if (child.status === RUNNING || child.status === FAILED) {
+        this.status = child.status;
+        return;
+      }
+      this.idx++;
+    }
+    this.idx = 0;
+    this.rep++;
+    if (this.maxreps !== undefined && this.rep >= this.maxreps) {
+      this.status = SUCCESS;
+    } else {
+      for (const child of children) {
+        child.Reset();
+      }
+    }
+  }
+}
+
 export class SelectorNode extends BehaviourNode {
   idx = 0;
   constructor(children: BehaviourNode[]) {

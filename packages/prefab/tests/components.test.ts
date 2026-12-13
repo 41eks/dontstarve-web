@@ -99,3 +99,29 @@ it('retains the concrete prefab host in workable callbacks and validates constru
     addComponent(inst, 'missing', Burnable);
   }
 });
+
+/** Records whether the inst already carried `_<name>` when the component constructed. */
+class ReplicaProbe {
+  readonly tagged: boolean;
+  constructor(inst: { hasTag(tag: string): boolean }, name: string) {
+    this.tagged = inst.hasTag(`_${name}`);
+  }
+}
+class Probed extends PrefabInstance<SpriteState, { follower?: ReplicaProbe; savedrotation?: ReplicaProbe }> {}
+
+it('tags replicatable components with _<name> before they construct, and leaves __<name> when one is removed', () => {
+  const inst = new Probed('test', new SpriteState({ name: 'idle' }));
+  // A prefab that adds the component later declares it with __<name>, as deciduoustrees declares __combat.
+  inst.addTag('__follower');
+  try {
+    expect(addComponent(inst, 'follower', ReplicaProbe, 'follower').tagged).toBe(true);
+    expect([inst.hasTag('_follower'), inst.hasTag('__follower')]).toEqual([true, false]);
+    removeComponent(inst, 'follower');
+    expect([inst.hasTag('_follower'), inst.hasTag('__follower')]).toEqual([false, true]);
+    // savedrotation is not in entityreplica.lua REPLICATABLE_COMPONENTS.
+    expect(addComponent(inst, 'savedrotation', ReplicaProbe, 'savedrotation').tagged).toBe(false);
+    expect(inst.hasTag('_savedrotation')).toBe(false);
+  } finally {
+    inst.remove();
+  }
+});

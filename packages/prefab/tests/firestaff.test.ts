@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Burnable } from '../../componets/src/burnable';
-import { Combat, type CombatActor } from '../../componets/src/combat';
+import { Combat, type CombatOwner } from '../../componets/src/combat';
 import { FIRE_PROJECTILE_ID, staffProjectilePrefabs, type StaffProjectileInstance } from '../src/staff_projectile';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { PrefabDisplayGroup } from '../../display/src';
@@ -38,17 +38,15 @@ function setup() {
   );
   const staff = inventory.getEntity(inventorySlotAddress(0))!;
   const sanity = vi.fn();
-  const attacker: CombatActor = {
+  // The player holds the staff in its hand, where combat:GetWeapon finds it.
+  const attacker: CombatOwner = {
+    GetTime: () => 0,
     getPosition: () => new THREE.Vector3(0, 0, 0),
     getPhysicsRadius: () => 0.5,
     hasTag: tag => tag === 'player',
-    components: { sanity: { DoDelta: sanity } },
+    components: { sanity: { DoDelta: sanity }, inventory: { GetEquippedItem: () => staff } },
   };
-  const combat = new Combat(
-    attacker,
-    () => 0,
-    () => staff.components.weapon,
-  );
+  const combat = new Combat(attacker);
   combat.SetRange(2);
   attacker.components.combat = combat;
   staff.BindWorld({ spawnPrefab: (prefab, position) => projectiles.spawn(prefab, position) });
@@ -98,8 +96,8 @@ it('shoots a burnable from range, lights it on impact, and wears one use and one
   try {
     expect(['firestaff', 'rangedweapon', 'rangedlighter'].every(tag => s.staff.hasTag(tag))).toBe(true);
     expect(s.staff.components.weapon!.attackrange).toBeGreaterThan(0);
-    expect(s.combat.CanLightTarget(s.target as never)).toBe(true);
-    expect(s.combat.DoAttack(s.target as never)).toBe(true);
+    expect(s.combat.CanLightTarget(s.target as never, s.staff)).toBe(true);
+    s.combat.DoAttack(s.target as never);
     // Nothing happens until the projectile arrives: a transient fire_projectile flies from the attacker.
     expect(s.target.components.burnable!.IsBurning()).toBe(false);
     const [projectile] = s.projectiles.instances(FIRE_PROJECTILE_ID) as Iterable<StaffProjectileInstance>;
@@ -118,7 +116,7 @@ it('shoots a burnable from range, lights it on impact, and wears one use and one
     expect(s.staff.components.finiteuses.remaining).toBe(19);
     expect(s.target.PushEvent).toHaveBeenCalledWith('attacked', expect.objectContaining({ damage: 0 }));
     // A burning target is no longer a light target, and an unlit hit would have left fire_fail_fx.
-    expect(s.combat.CanLightTarget(s.target as never)).toBe(false);
+    expect(s.combat.CanLightTarget(s.target as never, s.staff)).toBe(false);
   } finally {
     s.dispose();
   }

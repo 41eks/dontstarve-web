@@ -71,16 +71,16 @@ export class Weapon<Inst extends object = object> {
     const projectile = this.launchProjectile?.(this.inst, attacker, target);
     this.onprojectilelaunched?.(this.inst, attacker, target, projectile);
   }
-  GetDamage(target?: CombatInst): number {
+  /** weapon.lua GetDamage(attacker, target): damage times the weapon's damagetypebonus against the target. */
+  GetDamage(attacker: CombatActor | undefined, target: CombatInst | undefined): number {
+    void attacker;
     const owner = this.inst as { components?: { damagetypebonus?: DamageTypeBonus } };
     return this.damage * (owner.components?.damagetypebonus?.GetBonus(target) ?? 1);
   }
-  hasTag(tag: string): boolean {
-    return (this.inst as { hasTag?(tag: string): boolean }).hasTag?.(tag) ?? false;
-  }
 
-  /** OnAttack: callbacks, then finiteuses:Use(attackwear) when the item has uses. */
-  OnAttack(attacker: CombatActor, target: CombatInst): void {
+  /** OnAttack(attacker, target, projectile): callbacks, then finiteuses:Use(attackwear) when the item has uses. */
+  OnAttack(attacker: CombatActor, target: CombatInst, projectile?: object): void {
+    void projectile;
     this.onattack?.(this.inst, attacker, target);
     this.uses?.(this.inst)?.use(this.attackwear);
   }

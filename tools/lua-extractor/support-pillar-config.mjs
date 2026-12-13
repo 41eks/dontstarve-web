@@ -205,13 +205,8 @@ function signatures(snapshot) {
         parameters: [instance, 'string | undefined'],
         returnType: 'void',
       },
-      ...['animover', 'onsink', 'startquake'].map(state => ({
-        target: 'inst',
-        name: 'ListenForEvent',
-        kind: 'call',
-        state,
-        ...callback,
-      })),
+      // A listener on TheWorld.net: its callback's first argument is that source, outside the shared API table.
+      { target: 'inst', name: 'ListenForEvent', kind: 'call', state: 'startquake', ...callback },
       ...persistRegistrations(instance),
     ],
   });

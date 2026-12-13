@@ -319,13 +319,8 @@ it('lets the fire staff ignite restored twigs, beefalo wool and charcoal on proj
     const staff = restored.inventory.FindItem(item => item.prefab === 'firestaff')!;
     const doer = pickupDoer(restored.player, restored.inventory);
     expect(restored.inventory.EquipFromInventory(staff)).toBe(true);
-    addComponent(
-      doer,
-      'combat',
-      Combat,
-      () => restored.manager.scheduler.now,
-      () => staff.components.weapon,
-    );
+    doer.BindScheduler(restored.manager.scheduler);
+    addComponent(doer, 'combat', Combat);
 
     expect(targets.map(target => target.prefab)).toEqual(expect.arrayContaining(items));
     for (const target of targets) {

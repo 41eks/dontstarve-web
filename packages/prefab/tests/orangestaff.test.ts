@@ -72,7 +72,7 @@ it('is a cane that speeds its wearer up, hits for cane damage without wearing ou
   const s = fixture();
   try {
     expect(['weapon', 'shadowlevel'].map(tag => s.staff.hasTag(tag))).toEqual([true, true]);
-    expect(s.staff.components.weapon!.GetDamage()).toBe(CANE_DAMAGE);
+    expect(s.staff.components.weapon!.GetDamage(undefined, undefined)).toBe(CANE_DAMAGE);
     expect(GetSpeedMultiplier(s.player)).toBe(1.25);
     // A cane's combat durability loss is ignored: only blinking spends uses.
     s.staff.components.weapon!.OnAttack(s.doer as never, s.doer as never);

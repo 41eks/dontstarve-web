@@ -35,6 +35,7 @@ function printCatalog(catalog) {
     'maxStack',
     'maxUses',
     'useStep',
+    'keepsDepleted',
     'maxFuel',
     'perishTime',
     'equippable',

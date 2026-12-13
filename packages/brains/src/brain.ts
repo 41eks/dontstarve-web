@@ -1,6 +1,11 @@
 import { BT, type BehaviourContext } from '../../behaviours/src/behaviourtree';
 import type { BrainInst } from '../../behaviours/src/types';
 
+/** GetTickTime(): the simulation tick BrainWrangler counts sleeps in. */
+const TICK_TIME = 1 / 30;
+/** Game time accumulates per frame in floating point: a time within this fraction of a tick counts as that tick. */
+const TICK_EPSILON = 1e-6;
+
 /**
  * scripts/brain.lua with BrainWrangler folded in: the owning entity calls `tick(now)` every frame and
  * the brain only updates once the tree's sleep time has elapsed.
@@ -79,12 +84,13 @@ export abstract class Brain<Inst extends BehaviourContext = BrainInst> {
 
   /** BrainManager:Update for one instance: wake up once the previous sleep time has passed. */
   tick(now: number): void {
-    if (this.stopped || this.paused || now < this.wakeAt) {
+    if (this.stopped || this.paused || now < this.wakeAt - TICK_EPSILON * TICK_TIME) {
       return;
     }
     this.OnUpdate();
     const sleep = this.GetSleepTime();
-    // No sleep time means the tree hibernates until something forces an update.
-    this.wakeAt = sleep === undefined ? Infinity : now + sleep;
+    // No sleep time means the tree hibernates until something forces an update. BrainWrangler:Sleep wakes the brain on
+    // tick math.floor(GetTick() + time_to_wait / GetTickTime()): the start of the tick the sleep ends in.
+    this.wakeAt = sleep === undefined ? Infinity : Math.floor((now + sleep) / TICK_TIME + TICK_EPSILON) * TICK_TIME;
   }
 }

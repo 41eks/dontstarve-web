@@ -7,6 +7,8 @@ import {
   returnsValue,
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
+import { apiHints } from './lua-api-types.mjs';
+import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
   const last = statements.at(-1);
@@ -20,7 +22,7 @@ function alwaysReturns(statements) {
   );
 }
 
-function luaComment(source, { loc, range }) {
+export function luaComment(source, { loc, range }) {
   const first = loc.start.line;
   const last = loc.end.line;
   const label = first === last ? first : `${first}-${last}`;
@@ -77,18 +79,26 @@ export function emitStickHeadScaffold(
   return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, unexecuted);
 }
 
-/** Lua sources `--scaffold <file>#<selector>` reads by name or position: stategraphs, brains, behaviours, components. */
+/**
+ * Lua sources `--scaffold <file>#<selector>` reads by name or position: stategraphs, brains, behaviours, components,
+ * and EntityScript's own entityscript.lua / entityreplica.lua.
+ */
 const SOURCE_SCAFFOLD_FILE =
-  /^(?:(?:stategraphs|brains|behaviours|components)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree)\.lua$/;
+  /^(?:(?:stategraphs|brains|behaviours|components)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree|entityscript|entityreplica)\.lua$/;
 
-/** Splits `--scaffold <file>#<name or @line:column>`; undefined when the value names no source file selector. */
-export function parseSourceScaffold(value) {
+/**
+ * Splits `--scaffold <file>#<name or @line:column>`; undefined when the value names no source file selector. `sources`
+ * are further modules a prefab's replays trace (`replay.sources`), such as ocean_util.lua.
+ */
+export function parseSourceScaffold(value, sources = []) {
   if (!value.includes('#')) {
     return undefined;
   }
   const [file, selector, ...extra] = value.split('#');
-  if (!SOURCE_SCAFFOLD_FILE.test(file) || !selector || extra.length) {
-    throw new Error('Expected --scaffold <SG, brain, behaviour or component source file>.lua#<name or @line:column>');
+  if (!(SOURCE_SCAFFOLD_FILE.test(file) || sources.includes(file)) || !selector || extra.length) {
+    throw new Error(
+      'Expected --scaffold <SG, brain, behaviour, component, EntityScript or replay.sources file>.lua#<name or @line:column>',
+    );
   }
   return { file, selector };
 }
@@ -153,13 +163,52 @@ export function emitSourceScaffold(source, file, selector, unexecuted = []) {
 }
 
 function emitFunctionScaffold(source, file, node, exportName, parameterNames, signature, unexecuted) {
-  const { body, parameters, loc } = node;
+  const { parameters, loc } = node;
   const occupiedNames = new Set([exportName, ...parameterNames]);
   let todo = 'TODO';
   while (occupiedNames.has(todo)) {
     todo = '_' + todo;
   }
+  const { header, statements, hasTodo } = scaffoldFunctionBody(source, node, {
+    todo,
+    returnType: 'ReturnType<LuaSignature>',
+    unexecuted,
+  });
+  const helper = hasTodo ? todoHelper(todo, file) : '';
+  const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
+  const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
+  return `// Scaffold from ${file}:${loc.start.line}.${header.length ? '\n' + header.join('\n') : ''}
+${signature}
+
+${helper}
+export const ${exportName}: LuaSignature = (${args.join(', ')}) => {
+${unused}${statements}
+};
+`;
+}
+
+/** The placeholder every hole calls: it throws with the Lua location so unfilled code fails when it runs. */
+export function todoHelper(todo, file) {
+  return `function ${todo}<T>(line: number): T {\n  throw new Error(${JSON.stringify('Fill ' + file + ':')} + line);\n}\n`;
+}
+
+/**
+ * The TS statements of a Lua function body: its `if`/`elseif`/`else` structure and returns, with each condition,
+ * statement and returned value a numbered `todo` hole under its Lua source, and the fallthrough return when the body
+ * returns a value on some paths only. `header` notes the `unexecuted` regions inside the function. `moved` maps body
+ * statements ported elsewhere (a constructor's `function self:Method`) to the note that replaces them.
+ */
+export function scaffoldFunctionBody(source, node, { todo, returnType, unexecuted = [], moved = new Map() }) {
+  const { body, loc } = node;
   let hasTodo = false;
+  let hasUnits = false;
+  // The Lua source of a hole, followed by the DST lengths it writes (see unit-hints.mjs) and the lua-api-map form of
+  // the shared registrations it makes (see lua-api-types.mjs).
+  const commented = luaNode => {
+    const hints = unitHints(source, luaNode);
+    hasUnits ||= hints.length > 0;
+    return [luaComment(source, luaNode), ...hints, ...apiHints(luaNode)].join('\n');
+  };
   const hole = (line, type = 'void') => {
     hasTodo = true;
     return `${todo}<${type}>(${line})`;
@@ -180,6 +229,9 @@ function emitFunctionScaffold(source, file, node, exportName, parameterNames, si
   const render = statements =>
     statements
       .map(statement => {
+        if (moved.has(statement)) {
+          return `// Lua ${lineLabel(statement)}: ${moved.get(statement)}`;
+        }
         if (statement.type === 'IfStatement') {
           const branches = statement.clauses.map((clause, index) => {
             if (clause.type === 'ElseClause') {
@@ -187,16 +239,14 @@ function emitFunctionScaffold(source, file, node, exportName, parameterNames, si
             }
             const keyword = index === 0 ? 'if' : '} else if';
             const condition = clause.condition;
-            return `${keyword} (\n${luaComment(source, condition)}\n${hole(condition.loc.start.line, 'boolean')}\n) {\n${marked(clause)}${render(clause.body)}`;
+            return `${keyword} (\n${commented(condition)}\n${hole(condition.loc.start.line, 'boolean')}\n) {\n${marked(clause)}${render(clause.body)}`;
           });
           return `${branches.join('\n')}\n}`;
         }
-        const comment = luaComment(source, statement);
+        const comment = commented(statement);
         const line = statement.loc.start.line;
         if (statement.type === 'ReturnStatement') {
-          return statement.arguments.length
-            ? `${comment}\nreturn ${hole(line, 'ReturnType<LuaSignature>')};`
-            : `${comment}\nreturn;`;
+          return statement.arguments.length ? `${comment}\nreturn ${hole(line, returnType)};` : `${comment}\nreturn;`;
         }
         return `${comment}\n${hole(line)};`;
       })
@@ -205,19 +255,15 @@ function emitFunctionScaffold(source, file, node, exportName, parameterNames, si
   const statements = render(body);
   const fallthrough =
     returnsValue(body) && !alwaysReturns(body)
-      ? `\n// Lua ${loc.end.line}: fill the fallthrough return.\nreturn ${hole(loc.end.line, 'ReturnType<LuaSignature>')};`
+      ? `\n// Lua ${loc.end.line}: fill the fallthrough return.\nreturn ${hole(loc.end.line, returnType)};`
       : '';
-  const helper = hasTodo
-    ? `function ${todo}<T>(line: number): T {\n  throw new Error(${JSON.stringify('Fill ' + file + ':')} + line);\n}\n`
-    : '';
-  const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
-  const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
-  return `// Scaffold from ${file}:${loc.start.line}.${header.length ? '\n' + header.join('\n') : ''}
-${signature}
+  if (hasUnits) {
+    header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
+  }
+  return { header, statements: statements + fallthrough, hasTodo };
+}
 
-${helper}
-export const ${exportName}: LuaSignature = (${args.join(', ')}) => {
-${unused}${statements}${fallthrough}
-};
-`;
+/** `12` or `12-15`: the Lua lines a node spans. */
+export function lineLabel({ loc: { start, end } }) {
+  return start.line === end.line ? `${start.line}` : `${start.line}-${end.line}`;
 }

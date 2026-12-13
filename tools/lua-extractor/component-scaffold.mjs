@@ -1,0 +1,357 @@
+import { basename } from 'node:path';
+
+import luaparse from 'luaparse';
+
+import { luaParameterNames, luaText, returnsValue } from './lua-source.mjs';
+import { lineLabel, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
+import { prefabFunctionNames } from './stickhead-signatures.mjs';
+
+/** Component sources `--scaffold <file>` turns into one class scaffold. */
+const COMPONENT_FILE = /^components\/(?:[\w-]+\/)*[\w-]+\.lua$/;
+
+export function isComponentScaffold(value) {
+  return COMPONENT_FILE.test(value);
+}
+
+const isClassCall = node =>
+  node?.type === 'CallExpression' && node.base.type === 'Identifier' && node.base.name === 'Class';
+
+/** `Class(ctor)`, `Class(ctor, nil, props)` or `Class(Base, ctor)`: the constructor, base and property setters. */
+function classParts(call) {
+  const ctorIndex = call.arguments.findIndex(argument => argument.type === 'FunctionDeclaration');
+  if (ctorIndex === -1) {
+    throw new Error(`Class at line ${call.loc.start.line} has no constructor function`);
+  }
+  const base = ctorIndex > 0 && call.arguments[0].type === 'Identifier' ? call.arguments[0].name : undefined;
+  const props = call.arguments[ctorIndex + 2];
+  return { ctor: call.arguments[ctorIndex], base, props };
+}
+
+/**
+ * The function a constructor defines by `function(...)`, `cond and function(...) end` or `cond and function(...) end or
+ * nil` (world managers guard master-only handlers with `_ismastersim`), with the guard that decides whether it exists.
+ */
+function guardedFunction(node) {
+  if (node?.type === 'FunctionDeclaration') {
+    return { fn: node };
+  }
+  if (node?.type === 'LogicalExpression' && node.operator === 'and' && node.right.type === 'FunctionDeclaration') {
+    return { fn: node.right, guard: node.left };
+  }
+  if (node?.type === 'LogicalExpression' && node.operator === 'or' && node.right.type === 'NilLiteral') {
+    const guarded = guardedFunction(node.left);
+    return guarded?.guard ? guarded : undefined;
+  }
+  return undefined;
+}
+
+/** `self` (or the class name) followed by `:` / `.` and a method name. */
+function memberName(node, owner) {
+  return node?.type === 'MemberExpression' && node.base.type === 'Identifier' && node.base.name === owner
+    ? node.identifier.name
+    : undefined;
+}
+
+/**
+ * A TS scaffold of a whole Lua component: each `Class` becomes a class whose constructor, methods (`function X:M`,
+ * `X.M = function`, and the constructor's own `function self:M` / `self.M = function`) and aliases (`X.A = X.B`) keep
+ * their Lua bodies as numbered holes, the file's local and global functions become module functions, and every other
+ * top-level statement (requires, constants, tables, loops) is listed as Lua to port by hand. The class `return`ed by the
+ * file is exported. Parameters are `unknown`; a method that returns a value returns `unknown`.
+ */
+export function emitComponentScaffold(source, file) {
+  const chunk = luaparse.parse(source, { luaVersion: '5.1', locations: true, ranges: true });
+  let todo = 'TODO';
+  while (new RegExp(`\\b${todo}\\b`).test(source)) {
+    todo = '_' + todo;
+  }
+  let hasTodo = false;
+  const fallbackName = basename(file, '.lua').replace(/(?:^|_)(\w)/g, (_, letter) => letter.toUpperCase());
+
+  // Classes in source order, keyed by their Lua name.
+  const classes = new Map();
+  const addClass = (name, call, statement) => {
+    classes.set(name, { name, statement, ...classParts(call), members: [], notes: [] });
+  };
+  let exported;
+  for (const statement of chunk.body) {
+    if (statement.type === 'LocalStatement' && isClassCall(statement.init[0]) && statement.variables.length === 1) {
+      addClass(statement.variables[0].name, statement.init[0], statement);
+    } else if (statement.type === 'ReturnStatement' && isClassCall(statement.arguments[0])) {
+      addClass(fallbackName, statement.arguments[0], statement);
+      exported = fallbackName;
+    } else if (statement.type === 'ReturnStatement' && statement.arguments[0]?.type === 'Identifier') {
+      exported = statement.arguments[0].name;
+    }
+  }
+  if (!classes.size) {
+    throw new Error(`${file} defines no Class`);
+  }
+
+  const localFunctions = [];
+  const moduleNotes = [];
+  for (const statement of chunk.body) {
+    if (
+      classes.has(statement.variables?.[0]?.name) &&
+      classes.get(statement.variables[0].name).statement === statement
+    ) {
+      continue;
+    }
+    if (statement.type === 'ReturnStatement') {
+      continue;
+    }
+    if (statement.type === 'FunctionDeclaration') {
+      const owner = statement.identifier?.type === 'MemberExpression' && classes.get(statement.identifier.base.name);
+      if (owner && !statement.identifier.base.base) {
+        owner.members.push(
+          methodMember(statement.identifier.identifier.name, statement, statement, statement.identifier.indexer),
+        );
+      } else if (statement.identifier?.type === 'Identifier') {
+        localFunctions.push(statement);
+      } else {
+        moduleNotes.push(statement);
+      }
+      continue;
+    }
+    if (statement.type === 'AssignmentStatement' && statement.variables.length === 1) {
+      const [target] = statement.variables;
+      const owner =
+        target.type === 'MemberExpression' && target.base.type === 'Identifier' && classes.get(target.base.name);
+      const [value] = statement.init;
+      if (owner) {
+        const name = target.identifier.name;
+        if (value.type === 'FunctionDeclaration') {
+          owner.members.push(methodMember(name, statement, value, '.'));
+        } else if (
+          value.type === 'MemberExpression' &&
+          value.base.type === 'Identifier' &&
+          value.base.name === owner.name
+        ) {
+          owner.members.push({ kind: 'alias', name, statement, target: value.identifier.name });
+        } else if (value.type === 'Identifier') {
+          owner.members.push({ kind: 'local alias', name, statement, target: value.name });
+        } else {
+          owner.notes.push(statement);
+        }
+        continue;
+      }
+    }
+    moduleNotes.push(statement);
+  }
+
+  // A function the constructor defines is an instance method that keeps its Lua parameters: it closes over `self`.
+  const closureMember = (name, statement, fn, guard) => ({ kind: 'method', name, statement, fn, guard });
+  // Each constructor's own `function self:M` and `self.M = function` become methods, and its local functions become
+  // private methods: they close over the constructor's locals, which the port keeps on the instance.
+  for (const owner of classes.values()) {
+    owner.moved = new Map();
+    for (const statement of owner.ctor.body) {
+      if (statement.type === 'FunctionDeclaration') {
+        const name = memberName(statement.identifier, 'self');
+        if (name !== undefined) {
+          const indexer = statement.identifier.indexer;
+          owner.members.push({ ...closureMember(name, statement, statement), moved: `self${indexer}${name}` });
+        } else if (statement.isLocal && statement.identifier?.type === 'Identifier') {
+          const { name: local } = statement.identifier;
+          owner.members.push({
+            ...closureMember(local, statement, statement),
+            private: true,
+            moved: `local function ${local}`,
+          });
+        }
+      } else if (statement.type === 'AssignmentStatement' && statement.variables.length === 1) {
+        const name = memberName(statement.variables[0], 'self');
+        const guarded = guardedFunction(statement.init[0]);
+        if (name !== undefined && guarded) {
+          owner.members.push({ ...closureMember(name, statement, guarded.fn, guarded.guard), moved: `self.${name}` });
+        }
+      } else if (
+        statement.type === 'LocalStatement' &&
+        statement.variables.length === 1 &&
+        statement.init.length === 1 &&
+        guardedFunction(statement.init[0])
+      ) {
+        const { name: local } = statement.variables[0];
+        const { fn, guard } = guardedFunction(statement.init[0]);
+        owner.members.push({ ...closureMember(local, statement, fn, guard), private: true, moved: `local ${local}` });
+      }
+    }
+    renameCollisions(owner.members);
+    for (const { statement, moved, name } of owner.members) {
+      if (moved) {
+        owner.moved.set(statement, `${moved} is scaffolded as the method ${name} below.`);
+      }
+    }
+  }
+
+  const reserved = [...classes.keys(), todo].map(name => [name]);
+  const functionNames = prefabFunctionNames(
+    localFunctions.map(fn => ({
+      name: fn.identifier.name,
+      parameters: luaParameterNames(fn),
+      topLevel: true,
+      startLine: fn.loc.start.line,
+      startColumn: fn.loc.start.column,
+    })),
+    reserved,
+  );
+  const localNames = new Map(localFunctions.map((fn, index) => [fn.identifier.name, functionNames[index].exportName]));
+
+  // Parameter names safe in TS, the TS parameter list, and the call arguments that forward them.
+  const signature = parameters => {
+    const names = prefabFunctionNames(
+      [{ name: 'fn', parameters: luaParameterNames({ parameters }), startLine: 0, startColumn: 0 }],
+      [],
+    )[0].parameterNames;
+    return {
+      names,
+      list: names.map((name, i) =>
+        parameters[i].type === 'VarargLiteral' ? `...${name}: unknown[]` : `${name}: unknown`,
+      ),
+      forward: names.map((name, i) => (parameters[i].type === 'VarargLiteral' ? `...${name}` : name)),
+    };
+  };
+  const body = (fn, { moved, returnType = 'unknown' } = {}) => {
+    const result = scaffoldFunctionBody(source, fn, { todo, returnType, moved });
+    hasTodo ||= result.hasTodo;
+    return result.statements;
+  };
+  const unused = names => (names.length ? `void [${names.join(', ')}];\n` : '');
+  const lua = node => `/** Lua ${lineLabel(node)}. */`;
+
+  const functions = localFunctions.map((fn, index) => {
+    const { list, names } = signature(fn.parameters);
+    const returns = returnsValue(fn.body) ? 'unknown' : 'void';
+    return `${lua(fn)}\nfunction ${functionNames[index].exportName}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn)}\n}`;
+  });
+
+  const classTexts = [...classes.values()].map(owner => {
+    const { ctor, base, props } = owner;
+    const docs = [`Lua ${lineLabel(owner.statement)}: components/${basename(file)} \`${owner.name}\`.`];
+    if (base) {
+      docs.push(`Inherits \`${base}\` (\`Class(${base}, ...)\`): port the base class's members as well.`);
+    }
+    if (props) {
+      const setters =
+        props.type === 'TableConstructorExpression'
+          ? props.fields
+              .filter(field => field.type === 'TableKeyString')
+              .map(field => `\`${field.key.name}\` → \`${luaText(source, field.value)}\``)
+              .join(', ')
+          : `\`${luaText(source, props)}\``;
+      docs.push(
+        `Property setters (Lua ${lineLabel(props)}): ${setters}. Lua runs the setter after each assignment of the`,
+        "property (`fn(self, value, old)`), including the constructor's first one.",
+      );
+    }
+    for (const note of owner.notes) {
+      docs.push(`Lua ${lineLabel(note)}: \`${luaText(source, note).split('\n')[0].trim()}\` (port by hand).`);
+    }
+    const ctorParameters = signature(ctor.parameters.slice(1));
+    const ctorText = `constructor(${ctorParameters.list.join(', ')}) {\n${unused(ctorParameters.names)}${body(ctor, {
+      moved: owner.moved,
+      returnType: 'never',
+    })}\n}`;
+    const methods = owner.members.map(entry => {
+      if (entry.kind === 'alias' || entry.kind === 'local alias') {
+        return aliasText(entry);
+      }
+      const { fn, name, isStatic } = entry;
+      const parameters = isStatic ? fn.parameters : fn.parameters.slice(entry.explicitSelf ? 1 : 0);
+      const { list, names } = signature(parameters);
+      const returns = returnsValue(fn.body) ? 'unknown' : 'void';
+      const prefix = entry.private ? 'private ' : isStatic ? 'static ' : '';
+      const note = entry.private ? " A constructor local function: it closes over the constructor's locals." : '';
+      const guard = entry.guard ? ` Defined only when \`${luaText(source, entry.guard)}\`; otherwise nil.` : '';
+      return `/** Lua ${lineLabel(entry.statement)}.${note}${guard} */\n${prefix}${name}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn)}\n}`;
+    });
+
+    function aliasText({ kind, name, statement, target }) {
+      const comment = luaComment(source, statement);
+      if (kind === 'alias') {
+        const aliased = owner.members.find(other => other.name === target && other.fn);
+        if (!aliased) {
+          return `${comment}\n${name}(...args: unknown[]): unknown {\nvoid args;\nreturn ${hole(statement)};\n}`;
+        }
+        const parameters = aliased.isStatic
+          ? aliased.fn.parameters
+          : aliased.fn.parameters.slice(aliased.explicitSelf ? 1 : 0);
+        const { list, forward } = signature(parameters);
+        const call = `${aliased.isStatic ? owner.name : 'this'}.${target}(${forward.join(', ')})`;
+        const returns = returnsValue(aliased.fn.body) ? 'unknown' : 'void';
+        return `${comment}\n${aliased.isStatic ? 'static ' : ''}${name}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;
+      }
+      const local = localFunctions.find(fn => fn.identifier.name === target);
+      if (!local) {
+        return `${comment}\n${name}(...args: unknown[]): unknown {\nvoid args;\nreturn ${hole(statement)};\n}`;
+      }
+      // A local function stored as a method takes the component as its first argument.
+      const { list, forward } = signature(local.parameters.slice(1));
+      const returns = returnsValue(local.body) ? 'unknown' : 'void';
+      const call = `${localNames.get(target)}(${['this', ...forward].join(', ')})`;
+      return `${comment}\n${name}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;
+    }
+
+    const keyword = owner.name === exported ? 'export class' : 'class';
+    return `/**\n${docs.map(line => ` * ${line}`).join('\n')}\n */\n${keyword} ${owner.name} {\n${[ctorText, ...methods].join('\n\n')}\n}`;
+  });
+
+  function hole(statement) {
+    hasTodo = true;
+    return `${todo}<unknown>(${statement.loc.start.line})`;
+  }
+
+  const notes = moduleNotes.length
+    ? `// Module-level Lua to port by hand:\n${moduleNotes.map(statement => luaComment(source, statement)).join('\n')}\n`
+    : '';
+  const sections = [
+    `// Scaffold from ${file}.`,
+    ...(hasTodo ? [todoHelper(todo, file)] : []),
+    notes,
+    ...functions,
+    ...classTexts,
+  ];
+  return `${sections.filter(Boolean).join('\n\n')}\n`;
+}
+
+/**
+ * A method from a Lua function: `function X:M` has an implicit `self`, `function X.M(self, ...)` and `X.M = function(self,
+ * ...)` name it explicitly, and a dot function without a leading `self` is static.
+ */
+function methodMember(name, statement, fn, indexer) {
+  if (indexer === ':') {
+    return { kind: 'method', name, statement, fn };
+  }
+  const explicitSelf = fn.parameters[0]?.type === 'Identifier' && fn.parameters[0].name === 'self';
+  return { kind: 'method', name, statement, fn, explicitSelf, isStatic: !explicitSelf };
+}
+
+/**
+ * Gives each class member a distinct TS name. Lua keeps the last definition of a method, so an earlier one of the same
+ * name, and a constructor local function sharing a method name, get the `_L<line>C<column>` suffix.
+ */
+function renameCollisions(members) {
+  const lastPublic = new Map();
+  for (const member of members) {
+    if (!member.private) {
+      lastPublic.set(member.name, member);
+    }
+  }
+  const used = new Set(lastPublic.keys());
+  for (const member of members) {
+    if (lastPublic.get(member.name) === member) {
+      continue;
+    }
+    if (!used.has(member.name)) {
+      used.add(member.name);
+      continue;
+    }
+    const { line, column } = member.statement.loc.start;
+    let name = `${member.name}_L${line}C${column + 1}`;
+    while (used.has(name)) {
+      name = _ + name;
+    }
+    used.add(name);
+    member.name = name;
+  }
+}

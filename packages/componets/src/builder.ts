@@ -16,7 +16,10 @@ import type { InventoryRecipeDefinition } from '../../inventory/src/types';
 import { InventoryStore } from '../../inventory/src/store';
 import { createBufferedAction, type PlayerActionDoer } from '../../stategraphs/src/actionfns';
 
-type BuildRecipe = Pick<InventoryRecipeDefinition, 'productId' | 'buffered' | 'minSpacing' | 'buildDistance'>;
+type BuildRecipe = Pick<
+  InventoryRecipeDefinition,
+  'productId' | 'buffered' | 'minSpacing' | 'buildDistance' | 'builderTag'
+>;
 
 /** A crafted recipe: its name and `tech`, the constants.lua TECH entry recipes.lua gives it (NONE when absent). */
 export interface BuilderRecipe {
@@ -116,6 +119,11 @@ export class Builder {
     return this.current;
   }
 
+  /** builder.lua CanLearn: recipes that declare builder_tag require that tag on the builder. */
+  CanLearn(recipe: Pick<InventoryRecipeDefinition, 'builderTag'>): boolean {
+    return recipe.builderTag === undefined || this.inst.hasTag(recipe.builderTag);
+  }
+
   CanBuildAtPoint(recipeId: string, point: ReadonlyVector3, skin?: string): boolean {
     const placement = this.world.placement;
     const recipe = placement?.recipe(recipeId);
@@ -126,6 +134,7 @@ export class Builder {
       !this.inst.isRemoved &&
       !!placement &&
       !!recipe?.buffered &&
+      this.CanLearn(recipe) &&
       inventory?.isBuffered(recipeId) === true &&
       inventory.bufferedSkin(recipeId) === skin &&
       placement.CanDeployRecipeAtPoint(point, recipe)

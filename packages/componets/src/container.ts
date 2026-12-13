@@ -1,6 +1,8 @@
 import {
   batch,
   createEffect,
+  createRenderEffect,
+  untrack,
   createSignal,
   readonlySignal,
   watchSignal,
@@ -9,6 +11,7 @@ import {
   type ReadonlySignal,
 } from '../../signals/src';
 import type { Vector3 } from 'three';
+import type { EventListening } from './entityEvents';
 import type { HeldEntityRecord, SlotItemsSave } from '../../prefab/src/saveRecord';
 
 /** Logical scene-container hosts/openers. Bare transform holders remain supported by detached inventories. */
@@ -22,7 +25,7 @@ interface ContainerEntity {
 }
 
 /** The entity that has the container — a chest, an icebox, a backpack — and the owner of the items it holds. */
-export interface ContainerInst {
+export interface ContainerInst extends Partial<EventListening> {
   readonly prefab: string;
   readonly isRemoved: boolean;
   readonly components: { readonly container?: { readonly type?: string; Close(doer?: object): void } };
@@ -36,7 +39,18 @@ interface ContainerDoer {
   readonly components?: { readonly inventory?: { readonly opencontainers?: Set<ContainerInst> } };
 }
 /** An entity that opens the container: what container.lua reads from the doer and from each opener. */
-type ContainerOpener = ContainerEntity & ContainerDoer;
+export type ContainerOpener = ContainerEntity & ContainerDoer;
+
+export function CanStayOpen(holder: ContainerInst, opener: ContainerOpener, distance: number): boolean {
+  const origin = opener.getPosition?.() ?? opener.position;
+  return (
+    !holder.isRemoved &&
+    !opener.isRemoved &&
+    opener.isValid?.() !== false &&
+    origin !== undefined &&
+    origin.distanceToSquared(holder.getPosition()) <= distance ** 2
+  );
+}
 
 /** The occupied slots' runtime records under zero-based keys, as a held item's snapshot carries its contents. */
 export interface ContainerSaveData<TRecord> {
@@ -116,17 +130,8 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   }
 
   CheckOpeners(): void {
-    const holder = this.inst,
-      position = holder.getPosition();
     for (const opener of this.openlist) {
-      const origin = opener.getPosition?.() ?? opener.position;
-      if (
-        holder.isRemoved ||
-        opener.isRemoved ||
-        opener.isValid?.() === false ||
-        !origin ||
-        origin.distanceToSquared(position) > this.autoCloseDistance ** 2
-      ) {
+      if (!CanStayOpen(this.inst, opener, this.autoCloseDistance)) {
         this.Close(opener);
       }
     }
@@ -236,6 +241,39 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
       const item = slot.getEntity();
       return item ? [item] : [];
     });
+  }
+
+  FindItem(fn: (item: TItem) => boolean): TItem | undefined {
+    for (const slot of this.slots) {
+      const item = slot.getEntity();
+      if (item && fn(item)) {
+        return item;
+      }
+    }
+    return undefined;
+  }
+
+  /** StorageSlot changes are GiveItem/RemoveItem's itemget and itemlose in the scene inventory. */
+  ListenForItemEvents(): () => void {
+    const stops = this.slots.map((slot, index) => {
+      let previous = slot.getEntity();
+      return createRenderEffect(() => {
+        const next = slot.entity.get();
+        if (previous !== next) {
+          const old = previous;
+          previous = next;
+          untrack(() => {
+            if (old) {
+              this.inst.PushEvent('itemlose', { slot: index + 1, item: old });
+            }
+            if (next) {
+              this.inst.PushEvent('itemget', { slot: index + 1, item: next });
+            }
+          });
+        }
+      });
+    });
+    return () => stops.forEach(stop => stop());
   }
 
   ForEachItem(fn: (item: TItem) => void): void {

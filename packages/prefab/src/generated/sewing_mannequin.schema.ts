@@ -5,6 +5,7 @@ import type { TradeAcceptance } from '../../../componets/src/trader';
 import type { ActivateResult } from '../../../componets/src/activatable';
 import type { SewingMannequinInstance } from '../sewing_mannequin';
 import type { SewingMannequinDoer } from '../sewing_mannequin';
+import type { EventData } from '../../../componets/src/entityEvents';
 
 /** should_accept_item from prefabs/sewing_mannequin.lua:16. No recorded scenario runs it. */
 export type should_accept_item = (
@@ -45,13 +46,13 @@ export type mannequin_onburnt = (inst: SewingMannequinInstance) => void;
 export type onbuilt = (inst: SewingMannequinInstance) => void;
 
 /** onequipped from prefabs/sewing_mannequin.lua:122. No recorded scenario runs it. */
-export type onequipped = (inst: SewingMannequinInstance, data: unknown) => void;
+export type onequipped = (inst: SewingMannequinInstance, data: EventData<'equip'>) => void;
 
 /** onacting from prefabs/sewing_mannequin.lua:129. No recorded scenario runs it. */
-export type onacting = (inst: SewingMannequinInstance, data: unknown) => void;
+export type onacting = (inst: SewingMannequinInstance, data: EventData<'acting'>) => void;
 
 /** ontalk from prefabs/sewing_mannequin.lua:135. No recorded scenario runs it. */
-export type ontalk = (inst: SewingMannequinInstance, data: unknown) => void;
+export type ontalk = (inst: SewingMannequinInstance, data: EventData<'ontalk'>) => void;
 
 /** onsave from prefabs/sewing_mannequin.lua:139. No recorded scenario runs it. */
 export type onsave = (inst: SewingMannequinInstance, data: EntityPersistData) => void;

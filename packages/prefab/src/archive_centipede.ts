@@ -39,11 +39,9 @@ export class ArchiveCentipedeHuskInstance extends PrefabInstance {
   };
   /** inst.idle2task. */
   idle2task?: EntityTask;
-  private readonly world: ArchiveCentipedeHuskWorld;
 
   constructor(world: ArchiveCentipedeHuskWorld) {
     super(ARCHIVE_CENTIPEDE_HUSK_ID, new SpriteState({ name: 'idle_full', billboard: true }));
-    this.world = world;
     this.BindScheduler(world.scheduler);
     // PlayAnimation("idle_full") without a loop argument.
     this.sprite.playOnce('idle_full');
@@ -71,7 +69,7 @@ export class ArchiveCentipedeHuskInstance extends PrefabInstance {
   }
 
   private addCombat(): void {
-    addComponent(this, 'combat', Combat, () => this.world.scheduler.now);
+    addComponent(this, 'combat', Combat);
   }
 
   /** AnimState:PlayAnimation(first) and PushAnimation of the rest. */

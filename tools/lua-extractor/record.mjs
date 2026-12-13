@@ -17,14 +17,15 @@ import {
   unexecutedRegions,
 } from './lua-source.mjs';
 
-const runtime = [
+const runtimeFiles = [
   'recorder.lua',
   'sandbox.lua',
   'stategraph-declarations.lua',
   'graph-environment.lua',
   'replay.lua',
   'replay-world.lua',
-].map(file => readFileSync(new URL(`runtime/${file}`, import.meta.url), 'utf8'));
+];
+const runtime = runtimeFiles.map(file => readFileSync(new URL(`runtime/${file}`, import.meta.url), 'utf8'));
 const defaultScenarios = [
   { name: 'client', master: false, fullMoon: false, seed: 42 },
   { name: 'master', master: true, fullMoon: false, seed: 42 },
@@ -51,21 +52,32 @@ function describeFunction(node, file) {
   };
 }
 
+/**
+ * The calls whose argument at `index` takes a local function, as a static use of that function: Prefab's fn,
+ * DoTaskInTime's fn and prefabutil.lua MakePlacer's postinit_fn.
+ */
+function staticUseKind(node) {
+  const { base } = node;
+  if (base.type === 'Identifier' && !base.isLocal && (base.name === 'Prefab' || base.name === 'MakePlacer')) {
+    return { kind: base.name, index: base.name === 'Prefab' ? 1 : 10 };
+  }
+  if (base.indexer === ':' && base.identifier?.name === 'DoTaskInTime') {
+    return { kind: 'DoTaskInTime', index: 1 };
+  }
+  return undefined;
+}
+
 function staticFunctionUses(nodes) {
   const uses = new Map();
   for (const node of nodes) {
-    if (node.type !== 'CallExpression' || node.arguments[1]?.type !== 'Identifier' || !node.arguments[1].isLocal) {
+    if (node.type !== 'CallExpression') {
       continue;
     }
-    const { base } = node;
-    const kind =
-      base.type === 'Identifier' && base.name === 'Prefab' && !base.isLocal
-        ? 'Prefab'
-        : base.indexer === ':' && base.identifier?.name === 'DoTaskInTime'
-          ? 'DoTaskInTime'
-          : undefined;
-    if (kind) {
-      const { name } = node.arguments[1];
+    const use = staticUseKind(node);
+    const argument = use && node.arguments[use.index];
+    if (argument?.type === 'Identifier' && argument.isLocal) {
+      const { kind } = use;
+      const { name } = argument;
       const references = uses.get(name) ?? [];
       references.push({ kind, line: node.loc.start.line });
       uses.set(name, references);
@@ -142,6 +154,7 @@ export async function recordPrefab(
     clipDomains,
     replayAnimationSeconds = {},
     brainConstants = [],
+    prefabConstants = [],
   } = {},
 ) {
   const sources = new Map();
@@ -154,6 +167,24 @@ export async function recordPrefab(
       sources.set(path, readFileSync(resolve(sourceRoot, path)));
     }
     return sources.get(path).toString('utf8');
+  }
+
+  /** The top-level `local NAME = <number>` of each name in a Lua file, such as a brain's follow distances. */
+  function fileConstants(path, names) {
+    const chunk = getSourceNodes(path, readSource, sourceNodes).find(node => node.type === 'Chunk');
+    return Object.fromEntries(
+      names.map(name => {
+        const values = chunk.body.flatMap(node =>
+          node.type === 'LocalStatement'
+            ? node.variables.flatMap((variable, i) => (variable.name === name ? [node.init[i]] : []))
+            : [],
+        );
+        if (values.length !== 1 || values[0]?.type !== 'NumericLiteral') {
+          throw new Error(`Expected one numeric ${name} in ${path}`);
+        }
+        return [name, values[0].value];
+      }),
+    );
   }
 
   const factory = new LuaFactory();
@@ -231,6 +262,9 @@ export async function recordPrefab(
       const observed = JSON.parse(
         JSON.stringify(result, (key, value) => {
           if (value?.kind === 'callback' || value?.kind === 'graphCallback' || value?.kind === 'luaFunction') {
+            if (runtimeFiles.includes(value.file)) {
+              return { kind: 'engineFunction', file: value.file, startLine: value.startLine, endLine: value.endLine };
+            }
             value = locateCallback(value, readSource, sourceNodes);
             if (includeCallbackSource && value.startColumn !== undefined) {
               const lines = readSource(value.file).split(/\r\n|\n\r|[\n\r]/);
@@ -329,20 +363,7 @@ export async function recordPrefab(
       if (brainModules.size !== 1) {
         throw new Error('Choose one brain module for the requested constants');
       }
-      const chunk = getSourceNodes(module, readSource, sourceNodes).find(node => node.type === 'Chunk');
-      declarations.brainConstants = Object.fromEntries(
-        brainConstants.map(name => {
-          const values = chunk.body.flatMap(node =>
-            node.type === 'LocalStatement'
-              ? node.variables.flatMap((variable, i) => (variable.name === name ? [node.init[i]] : []))
-              : [],
-          );
-          if (values.length !== 1 || values[0]?.type !== 'NumericLiteral') {
-            throw new Error(`Expected one numeric ${name} in ${module}`);
-          }
-          return [name, values[0].value];
-        }),
-      );
+      declarations.brainConstants = fileConstants(module, brainConstants);
     }
     // The functions the graphs and brains use, and the regions of them no replay ran.
     const getNodes = path => getSourceNodes(path, readSource, sourceNodes);
@@ -371,6 +392,7 @@ export async function recordPrefab(
     file,
     inputs,
     localFunctions: listLocalFunctions(file, readSource, sourceNodes),
+    ...(prefabConstants.length ? { prefabConstants: fileConstants(file, prefabConstants) } : {}),
     unexecuted,
     clipPlays,
     ...(declarations ? { declarations } : {}),

@@ -92,7 +92,11 @@
         "9": {
           "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_items_8",
           "prefab": "pickaxe_lunarplant",
-          "components": {}
+          "components": {
+            "finiteuses": {
+              "uses": 109.63636363637
+            }
+          }
         },
         "10": {
           "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_items_9",

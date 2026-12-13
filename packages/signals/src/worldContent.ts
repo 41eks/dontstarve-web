@@ -35,6 +35,8 @@ export const WorldContentKey = {
   SnowCover: 'snowCover',
   SnowCovered: 'snowCovered',
   IsAcidRaining: 'isacidraining',
+  Wetness: 'wetness',
+  IsWet: 'iswet',
 } as const;
 export type WorldContentKey = (typeof WorldContentKey)[keyof typeof WorldContentKey];
 
@@ -61,6 +63,10 @@ export interface WorldContentValues {
   snowCovered: boolean;
   /** worldstate.lua isacidraining: preciptype == "acidrain", which only a cave's weather publishes. */
   isacidraining: boolean;
+  /** worldstate.lua wetness: the weather's ground wetness, 0 to TUNING.MAX_WETNESS. */
+  wetness: number;
+  /** worldstate.lua iswet (wetchanged): wetness rose past the wet threshold and has not dried below the dry one. */
+  iswet: boolean;
   playerpositions: Vector3[];
   /** Camera world orientation, republished only when it changes; billboards copy it instead of polling the camera. */
   camerarotation: Quaternion;
@@ -80,6 +86,8 @@ export function createIdleWeatherSources() {
     snowCover: readonlySignal(createSignal(0)),
     snowCovered: readonlySignal(createSignal(false)),
     isacidraining: readonlySignal(createSignal(false)),
+    wetness: readonlySignal(createSignal(0)),
+    iswet: readonlySignal(createSignal(false)),
   } satisfies Pick<
     WorldContentSources,
     | 'moisture'
@@ -93,6 +101,8 @@ export function createIdleWeatherSources() {
     | 'snowCover'
     | 'snowCovered'
     | 'isacidraining'
+    | 'wetness'
+    | 'iswet'
   >;
 }
 

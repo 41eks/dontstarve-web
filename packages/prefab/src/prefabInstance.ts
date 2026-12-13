@@ -61,6 +61,10 @@ export type ActionEntity = PrefabInstance<ArchiveSpriteCommands, ActionComponent
 /** Components owned by a world prefab, beyond the capabilities used to select actions. */
 export interface PrefabComponents extends ActionComponents {
   hunger?: import('../../componets/src/hunger').Hunger;
+  /** debuffable.lua, which EntityScript:AddDebuff adds to any inst that lacks it. */
+  debuffable?: import('./debuffs').EntityDebuffable;
+  /** debuff.lua, on a buff entity a debuffable holds. */
+  debuff?: import('../../componets/src/debuff').DebuffComponent;
   sanity?: import('../../componets/src/sanity').Sanity;
   areaaware?: import('../../componets/src/areaaware').AreaAware;
   /** The player's store, or a creature's or structure's Lua inventory component. */
@@ -116,7 +120,7 @@ type EntityStateGraph = Pick<
   StateGraphInstance<unknown, string>,
   'stateName' | 'hasStateTag' | 'pushEvent' | 'listenForEvent' | 'isListeningForEvent'
 > &
-  Partial<Pick<StateGraphInstance<unknown, string>, 'pause' | 'resume' | 'dispose' | 'startAction'>> & {
+  Partial<Pick<StateGraphInstance<unknown, string>, 'pause' | 'resume' | 'dispose' | 'startAction' | 'update'>> & {
     /** inst.sg:GoToState(name, data) from outside the graph, which does not know the graph's declared state data. */
     goToState(name: string, data?: unknown): void;
   };
@@ -895,6 +899,17 @@ export class PrefabInstance<
       this.ForceFacePoint(x);
     }
   }
+  /** EntityScript:FaceAwayFromPoint(dest, force): as FacePoint, but facing away, and turning while busy when forced. */
+  FaceAwayFromPoint(dest: Vector3Like, force?: boolean): void {
+    if (!force && this.sg?.hasStateTag('busy')) {
+      return;
+    }
+    const { x, z } = this.position;
+    if (x === dest.x && z === dest.z) {
+      return;
+    }
+    this.setRotation((Math.atan2(z - dest.z, dest.x - x) * 180) / Math.PI + 180);
+  }
   /**
    * EntityScript:PushEvent: every fn listening for it, called fn(inst, data) from a copy of the list, then the stategraph
    * when it listens for the event, then the brain. Listeners run whether or not a display draws the entity.
@@ -1046,13 +1061,14 @@ export class PrefabInstance<
   /**
    * EntityScript:GetCurrentPlatform: the parent's platform, else the entity's own. The engine's platform followers are
    * not ported, so the entity's own is the walkable platform covering its position, none while it has the
-   * ignorewalkableplatforms tag (a hop in the air).
+   * ignorewalkableplatforms tag (a hop in the air). An entity not yet in a world, such as one its prefab fn is still
+   * building (where an upgradeable stage setter asks spiderden CanUpgrade), stands on none.
    */
   GetCurrentPlatform(): PlatformEntity | undefined {
     if (this.parent instanceof PrefabInstance) {
       return this.parent.GetCurrentPlatform();
     }
-    if (this.hasTag('ignorewalkableplatforms')) {
+    if (this.sim === undefined || this.hasTag('ignorewalkableplatforms')) {
       return undefined;
     }
     return GetPlatformAtPoint(this.TheSim, this.position.x, this.position.z);

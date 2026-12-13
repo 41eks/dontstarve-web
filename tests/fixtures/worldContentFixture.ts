@@ -77,7 +77,17 @@ export function createTestWorldSources(scheduler: GameTimeScheduler) {
 /** Bind representative world sources and provide a getter that stays with this world. */
 export function bindTestWorld(scheduler: GameTimeScheduler, tickingarea?: WorldContentEnvironment['tickingarea']) {
   const sources = { ...createTestWorldSources(scheduler), tickingarea };
-  const { season, snowLevel, cycle, moon, playerpositions, camerarotation, isacidraining } = sources;
+  const {
+    season,
+    snowLevel,
+    cycle,
+    nightmarephase,
+    moon,
+    playerpositions,
+    camerarotation,
+    isacidraining,
+    temperature,
+  } = sources;
   const release = bindWorldContent(sources);
   boundCamera = camerarotation;
   const unbind = () => {
@@ -92,10 +102,12 @@ export function bindTestWorld(scheduler: GameTimeScheduler, tickingarea?: WorldC
     season,
     snowLevel,
     cycle,
+    nightmarephase,
     moon,
     playerpositions,
     camerarotation,
     isacidraining,
+    temperature,
     getWatchWorldContent: getContent,
     tickingarea,
     unbind,

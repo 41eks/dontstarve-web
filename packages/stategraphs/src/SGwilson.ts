@@ -48,6 +48,7 @@ export type WilsonStateName =
   | 'migrate'
   | 'doshortaction'
   | 'dolongaction'
+  | 'domediumaction'
   | 'till_start'
   | 'pour'
   | 'till'
@@ -2381,8 +2382,13 @@ const states: WilsonState[] = [
   State({
     name: 'dolongaction',
     tags: ['doing', 'busy', 'nodangle', 'keep_pocket_rummage'],
-    onenter: inst => {
-      inst.setTimeout(1);
+    onenter: (inst, timeout?: number) => {
+      if (timeout === undefined) {
+        timeout = 1;
+      } else if (timeout > 1) {
+        inst.addStateTag('slowaction');
+      }
+      inst.setTimeout(timeout);
       inst.context.entity.locomotor?.stop();
       inst.context.entity.SoundEmitter.PlaySound('dontstarve/wilson/make_trap', 'make');
       inst.context.playClips([clip('build_pre'), { ...clip('build_loop'), loop: true }]);
@@ -2410,6 +2416,10 @@ const states: WilsonState[] = [
         inst.context.clearBufferedAction();
       }
     },
+  }),
+  State({
+    name: 'domediumaction',
+    onenter: inst => inst.goToState('dolongaction', 0.5),
   }),
   State({
     // Unmounted book branch: spellbook/aoetargeting, repeatcast and shadowmagic need unported components.
@@ -2874,6 +2884,8 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
   ActionHandler('MIGRATE', 'migrate'),
   ActionHandler('JUMPIN', 'jumpin_pre'),
   ActionHandler('HARVEST', 'dolongaction'),
+  ActionHandler('COOK', inst => (inst.context.entity.hasTag('expertchef') ? 'domediumaction' : 'dolongaction')),
+  ActionHandler('HEAL', inst => (inst.context.entity.hasTag('fasthealer') ? 'domediumaction' : 'dolongaction')),
   ActionHandler('STORE', 'doshortaction'),
   ActionHandler('ADDFUEL', 'doshortaction'),
   ActionHandler('ADDWETFUEL', 'doshortaction'),

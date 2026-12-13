@@ -283,6 +283,10 @@ export class EntityRegistry {
     }
   }
 
+  mountPrefabDisplay(display: PrefabDisplay): void {
+    this.prefabDisplays?.mount(display);
+  }
+
   /** Scene-owned animation ticks for prefab displays; each display leaves the set when it is removed. */
   trackDisplay(display: PrefabDisplay): void {
     if (this.disposed || display.isRemoved) {

@@ -1,3 +1,4 @@
+import { WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { BehaviourNode, READY, RUNNING } from './behaviourtree';
 import { DEGREES, FindWalkableOffset, FunctionOrValue, PI2, distsq } from './simutil';
 import type { BrainInst, Vec3 } from './types';
@@ -23,7 +24,7 @@ export interface WanderData {
 export class Wander extends BehaviourNode {
   private readonly inst: BrainInst;
   private readonly homepos?: Vec3 | ((inst: BrainInst) => Vec3 | undefined);
-  private readonly maxdist: number | ((inst: BrainInst) => number);
+  private readonly maxdist?: number | ((inst: BrainInst) => number);
   private readonly getdirectionFn?: (inst: BrainInst) => number | undefined;
   private readonly setdirectionFn?: (inst: BrainInst, angle: number) => void;
   private readonly wander_dist: number | ((inst: BrainInst) => number);
@@ -37,8 +38,8 @@ export class Wander extends BehaviourNode {
 
   constructor(
     inst: BrainInst,
-    homelocation: Wander['homepos'],
-    max_dist: Wander['maxdist'],
+    homelocation?: Wander['homepos'],
+    max_dist?: Wander['maxdist'],
     times?: WanderTimes,
     getdirectionFn?: Wander['getdirectionFn'],
     setdirectionFn?: Wander['setdirectionFn'],
@@ -50,7 +51,8 @@ export class Wander extends BehaviourNode {
     this.inst = inst;
     this.getdirectionFn = getdirectionFn;
     this.setdirectionFn = setdirectionFn;
-    this.wander_dist = data?.wander_dist ?? 12;
+    // data.wander_dist or 12, in DST units.
+    this.wander_dist = data?.wander_dist ?? 12 * WORLD_SCALE;
     this.offest_attempts = data?.offest_attempts ?? 8;
     this.should_run = data?.should_run;
     this.leashwhengoinghome = data?.leashwhengoinghome;
@@ -111,7 +113,11 @@ export class Wander extends BehaviourNode {
     return homedistsq !== undefined && homedistsq > this.GetMaxDistSq();
   }
 
+  /** Only read with a home position: Wander(inst) without one, as the spider queen builds it, never leashes. */
   GetMaxDistSq(): number {
+    if (this.maxdist === undefined) {
+      throw new Error('Wander: a home position needs max_dist');
+    }
     const dist = FunctionOrValue(this.maxdist, this.inst);
     return dist * dist;
   }

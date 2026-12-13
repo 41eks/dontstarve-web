@@ -254,8 +254,9 @@ it('uses the load post-pass query and restores the parented eight-facing shock t
     context.events.emit('calling_moon_relics', { caller });
     expect(caller.RegisterDevice).toHaveBeenCalledWith(inst);
     const actor = new PrefabInstance('wilson', new SpriteState({ name: '' }));
+    actor.BindScheduler(context.world.scheduler);
     const health = addComponent(actor, 'health', Health, 100);
-    const combat = addComponent(actor, 'combat', Combat, () => context.world.scheduler.now);
+    const combat = addComponent(actor, 'combat', Combat);
     const attack = vi.spyOn(combat, 'GetAttacked');
     inst.components.workable.WorkedBy(actor);
     expect(inst.components.workable.GetWorkLeft()).toBe(3);

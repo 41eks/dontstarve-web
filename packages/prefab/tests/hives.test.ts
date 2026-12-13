@@ -106,8 +106,10 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
       'hive',
       'beehive',
       'SnowCovered',
+      '_health',
       'canlight',
       'freezable',
+      '_combat',
       'inspectable',
     ]);
     // PlayAnimation("cocoon_small", true), with MakeSnowCovered's snow symbol and hidden layer.
@@ -158,7 +160,9 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
       'hive',
       'WORM_DANGER',
       'SnowCovered',
+      '_health',
       'canlight',
+      '_combat',
       'inspectable',
     ]);
     expect(clip(wasps)).toMatchObject({ name: 'cocoon_small', loop: true });
@@ -321,7 +325,7 @@ const addTarget = (
   target.addTag('player');
   target.addTag('character');
   addComponent(target, 'health', Health, undefined, world.scheduler).SetMaxHealth(100);
-  addComponent(target, 'combat', Combat, () => world.scheduler.now);
+  addComponent(target, 'combat', Combat);
   target.setPosition(position.x, position.y, position.z);
   world.prefabs.track(target);
   return target;

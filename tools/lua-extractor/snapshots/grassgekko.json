@@ -51663,7 +51663,7 @@
               "animationDone": "animover"
             },
             {
-              "advance": 2
+              "advance": 3
             }
           ]
         }
@@ -53579,6 +53579,7 @@
               16,
               59,
               70,
+              78,
               211,
               219,
               223
@@ -53592,6 +53593,9 @@
               24,
               26,
               27,
+              36,
+              41,
+              42,
               45,
               60,
               61,
@@ -53599,6 +53603,8 @@
               64,
               66,
               70,
+              79,
+              80,
               212,
               213,
               214,
@@ -53621,7 +53627,7 @@
             "file": "stategraphs/commonstates.lua"
           }
         ],
-        "endTick": 77,
+        "endTick": 78,
         "operations": [
           {
             "args": [
@@ -61391,6 +61397,104 @@
             },
             "target": "function",
             "tick": 77
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "locomote",
+            "source": {
+              "file": "replay-world.lua",
+              "line": 95
+            },
+            "target": "inst",
+            "tick": 78
+          },
+          {
+            "args": [
+              "grassgekko"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGgrassgekko.lua",
+              "line": 16
+            },
+            "target": "sg",
+            "tick": 78
+          },
+          {
+            "args": [
+              {
+                "from": "idle",
+                "tags": [
+                  "canrotate",
+                  "moving"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "walk_start",
+            "source": {
+              "file": "stategraphs/SGgrassgekko.lua",
+              "line": 42
+            },
+            "target": "sg",
+            "tick": 78
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "walk_start",
+            "source": {
+              "file": "stategraphs/SGgrassgekko.lua",
+              "line": 78
+            },
+            "target": "sg",
+            "tick": 78
+          },
+          {
+            "args": [
+              "walk_pre"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/SGgrassgekko.lua",
+              "line": 79
+            },
+            "target": "AnimState",
+            "tick": 78
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 78
+          },
+          {
+            "args": [
+              "grassgekko"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGgrassgekko.lua",
+              "line": 16
+            },
+            "target": "sg",
+            "tick": 78
           }
         ],
         "secondsPerTick": 0.03333333333333333,

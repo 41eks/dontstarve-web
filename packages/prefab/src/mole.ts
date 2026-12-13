@@ -197,9 +197,11 @@ export function MakeMole(inst: Mole, random: () => number = Math.random): void {
   MakeCharacterPhysics(inst, 99999, 0.5);
   inst.make_home_delay = 5 + Math.floor(inst.random() * 6);
   inst.peek_interval = 15 + Math.floor(inst.random() * 11);
-  addComponent(inst, 'health', Health, 30).OnLoad({ health: inst.mole?.health ?? 30 });
+  const health = addComponent(inst, 'health', Health, 30);
+  health.OnLoad({ health: inst.mole?.health ?? 30 });
+  health.fire_damage_scale = 0;
   inst.saved = inst.mole;
-  addComponent(inst, 'combat', Combat, () => inst.getTime());
+  addComponent(inst, 'combat', Combat);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'homeseeker', HomeSeeker<MolehillInstance>);
   // The inventory saves the mole's own record with its stack.

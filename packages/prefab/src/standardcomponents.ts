@@ -5,6 +5,8 @@ import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } fro
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable, HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
 import type { ItemEntity } from '@dontstarve-web/inventory';
+import type { EquipmentInventory } from '../../inventory/src/creatureInventory';
+import { ForgeRepairable, type ForgeRepairableOnRepairedFn } from '../../componets/src/forgerepairable';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import { releaseBuildingContainer } from './containers';
 import type { EntityTask, PrefabInstance } from './prefabInstance';
@@ -198,18 +200,19 @@ export function declareLunarHailBuildup(
 }
 
 /**
- * standardcomponents.lua DefaultBurntStructureFn, for the components structures here have. Its last step,
- * RemoveComponent("burnable"), belongs to the BurnableBinding's owner, which removes the propagator with it.
+ * standardcomponents.lua DefaultBurntStructureFn for the components structures here have. Its caller performs
+ * the last step, RemoveComponent("burnable"), after the other components have handled burntup.
  */
-export function DefaultBurntStructureFn(inst: PrefabInstance): void {
+export function DefaultBurntStructureFn(inst: PrefabInstance, clip = 'burnt', workLeft = 1): void {
   inst.addTag('burnt');
   inst.components.burnable!.canlight = false;
-  inst.sprite.start('burnt');
+  inst.AnimState.PlayAnimation(clip, true);
   inst.PushEvent('burntup', undefined);
   for (const name of ['idlesound', 'sound', 'loop', 'snd']) {
     inst.SoundEmitter?.KillSound(name);
   }
-  inst.components.workable?.SetWorkLeft(1);
+  inst.minimap.SetEnabled(false);
+  inst.components.workable?.SetWorkLeft(workLeft);
   const container = inst.components.container;
   if (container) {
     container.DropEverything(inst.position);
@@ -220,6 +223,11 @@ export function DefaultBurntStructureFn(inst: PrefabInstance): void {
   if (stewer) {
     stewer.StopCooking('fire');
     removeComponent(inst, 'stewer');
+  }
+  const grower = inst.components.grower;
+  if (grower) {
+    grower.Reset('fire');
+    removeComponent(inst, 'grower');
   }
   removeComponent(inst, 'prototyper');
 }
@@ -509,6 +517,40 @@ export const MakeHugeFreezableCharacter = (
   sym?: string,
   offset?: ShatterOffset,
 ) => MakeFreezableCharacter(inst, 5, 4, world, sym, offset);
+
+/**
+ * standardcomponents.lua MakeForgeRepairable(inst, material, onbroken, onrepaired), for an item with finiteuses (the
+ * armor and fueled branches have no ported forge item): running out of uses unequips the item into its owner's
+ * inventory and calls onbroken instead of removing it, and forgerepairable takes the material and onrepaired.
+ */
+export function MakeForgeRepairable(
+  inst: ItemEntity,
+  material: string,
+  onbroken?: (inst: ItemEntity) => void,
+  onrepaired?: ForgeRepairableOnRepairedFn<ItemEntity>,
+): void {
+  const _onbroken = (inst: ItemEntity): boolean => {
+    const equippable = inst.components.equippable;
+    if (equippable?.IsEquipped()) {
+      const owner = inst.components.inventoryitem.owner;
+      const inventory = (owner?.components as { inventory?: EquipmentInventory } | undefined)?.inventory;
+      if (owner && inventory) {
+        const item = inventory.Unequip(equippable.equipslot);
+        if (item) {
+          // inventory:GiveItem(item, nil, owner:GetPosition()): the position only aims the pickup animation.
+          inventory.GiveItem(item);
+        }
+      }
+    }
+    onbroken?.(inst);
+    // The item stays.
+    return true;
+  };
+  inst.components.finiteuses.setOnFinished(_onbroken);
+  const forgerepairable = addComponent(inst, 'forgerepairable', ForgeRepairable<ItemEntity>);
+  forgerepairable.SetRepairMaterial(material);
+  forgerepairable.SetOnRepaired(onrepaired);
+}
 
 /**
  * standardcomponents.lua MakeInventoryFloatable(inst, size, offset, scale, swap_bank, float_index, swap_data): the

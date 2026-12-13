@@ -699168,6 +699168,24 @@
           "skinname": "glasscutter_terraprisma"
         }
       ],
+      "pickaxe_lunarplant": [
+        {
+          "id": "dst_03741E1B78B29575_pickaxe_lunarplant_id_102716",
+          "transform": {
+            "position": [
+              1204.839,
+              0.0,
+              1009.137
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "finiteuses": {
+              "uses": 250.54545454546
+            }
+          }
+        }
+      ],
       "wateringcan": [
         {
           "id": "dst_03741E1B78B29575_wateringcan_id_101696",
@@ -699371,6 +699389,2048 @@
             "workable": {
               "maxwork": 10,
               "workleft": 6
+            }
+          }
+        }
+      ],
+      "tentacle": [
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113500",
+          "transform": {
+            "position": [
+              -1160.73,
+              0.0,
+              548.91
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113501",
+          "transform": {
+            "position": [
+              -1339.47,
+              0.0,
+              545.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113502",
+          "transform": {
+            "position": [
+              -1301.07,
+              0.0,
+              534.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113503",
+          "transform": {
+            "position": [
+              -1205.22,
+              0.0,
+              546.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113504",
+          "transform": {
+            "position": [
+              -1155.27,
+              0.0,
+              591.33
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113505",
+          "transform": {
+            "position": [
+              -627.9,
+              0.0,
+              594.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113506",
+          "transform": {
+            "position": [
+              -642.9,
+              0.0,
+              642.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 140,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113507",
+          "transform": {
+            "position": [
+              -1242.84,
+              0.0,
+              497.94
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 460,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113508",
+          "transform": {
+            "position": [
+              -1324.41,
+              0.0,
+              486.12
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113509",
+          "transform": {
+            "position": [
+              -1229.91,
+              0.0,
+              484.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113510",
+          "transform": {
+            "position": [
+              -1288.47,
+              0.0,
+              524.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113511",
+          "transform": {
+            "position": [
+              -1268.4,
+              0.0,
+              572.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113512",
+          "transform": {
+            "position": [
+              -1071.6,
+              0.0,
+              748.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113513",
+          "transform": {
+            "position": [
+              -953.97,
+              0.0,
+              291.78
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113514",
+          "transform": {
+            "position": [
+              -560.58,
+              0.0,
+              461.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 443.22545205215,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113515",
+          "transform": {
+            "position": [
+              -571.38,
+              0.0,
+              452.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113516",
+          "transform": {
+            "position": [
+              -595.17,
+              0.0,
+              476.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 300,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113517",
+          "transform": {
+            "position": [
+              -953.46,
+              0.0,
+              679.44
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 290,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113518",
+          "transform": {
+            "position": [
+              -868.17,
+              0.0,
+              368.28
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113519",
+          "transform": {
+            "position": [
+              -965.31,
+              0.0,
+              390.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113520",
+          "transform": {
+            "position": [
+              -759.51,
+              0.0,
+              557.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 450,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113521",
+          "transform": {
+            "position": [
+              -749.79,
+              0.0,
+              652.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113522",
+          "transform": {
+            "position": [
+              -643.59,
+              0.0,
+              627.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113523",
+          "transform": {
+            "position": [
+              -1096.68,
+              0.0,
+              615.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113524",
+          "transform": {
+            "position": [
+              -930.51,
+              0.0,
+              797.04
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113525",
+          "transform": {
+            "position": [
+              -1100.91,
+              0.0,
+              951.6
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113526",
+          "transform": {
+            "position": [
+              -1041.0,
+              0.0,
+              740.22
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113527",
+          "transform": {
+            "position": [
+              -1123.71,
+              0.0,
+              691.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113528",
+          "transform": {
+            "position": [
+              -1167.15,
+              0.0,
+              641.37
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113529",
+          "transform": {
+            "position": [
+              -1098.6,
+              0.0,
+              692.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113530",
+          "transform": {
+            "position": [
+              -1181.64,
+              0.0,
+              688.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 470,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113531",
+          "transform": {
+            "position": [
+              -1194.45,
+              0.0,
+              664.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113532",
+          "transform": {
+            "position": [
+              -1219.59,
+              0.0,
+              651.06
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113533",
+          "transform": {
+            "position": [
+              -1048.65,
+              0.0,
+              944.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113534",
+          "transform": {
+            "position": [
+              -989.13,
+              0.0,
+              763.71
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113535",
+          "transform": {
+            "position": [
+              -1063.35,
+              0.0,
+              739.62
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113536",
+          "transform": {
+            "position": [
+              -1134.6,
+              0.0,
+              939.27
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113537",
+          "transform": {
+            "position": [
+              -1096.32,
+              0.0,
+              833.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113538",
+          "transform": {
+            "position": [
+              -1002.45,
+              0.0,
+              704.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 440,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113539",
+          "transform": {
+            "position": [
+              -951.9,
+              0.0,
+              844.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113540",
+          "transform": {
+            "position": [
+              -907.47,
+              0.0,
+              281.28
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113541",
+          "transform": {
+            "position": [
+              -915.33,
+              0.0,
+              363.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 320,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113542",
+          "transform": {
+            "position": [
+              -739.23,
+              0.0,
+              413.7
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113543",
+          "transform": {
+            "position": [
+              -593.58,
+              0.0,
+              389.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113544",
+          "transform": {
+            "position": [
+              -629.4,
+              0.0,
+              487.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113545",
+          "transform": {
+            "position": [
+              -667.11,
+              0.0,
+              435.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113546",
+          "transform": {
+            "position": [
+              -643.17,
+              0.0,
+              413.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113547",
+          "transform": {
+            "position": [
+              -860.28,
+              0.0,
+              808.14
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113548",
+          "transform": {
+            "position": [
+              -775.2,
+              0.0,
+              787.59
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 450,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113549",
+          "transform": {
+            "position": [
+              -809.52,
+              0.0,
+              759.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113550",
+          "transform": {
+            "position": [
+              -944.85,
+              0.0,
+              764.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113551",
+          "transform": {
+            "position": [
+              -812.85,
+              0.0,
+              728.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113552",
+          "transform": {
+            "position": [
+              -929.37,
+              0.0,
+              665.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113553",
+          "transform": {
+            "position": [
+              -904.89,
+              0.0,
+              678.6
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 470,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113554",
+          "transform": {
+            "position": [
+              -819.75,
+              0.0,
+              857.55
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113555",
+          "transform": {
+            "position": [
+              -823.41,
+              0.0,
+              872.31
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113556",
+          "transform": {
+            "position": [
+              -951.45,
+              0.0,
+              716.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 110,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113557",
+          "transform": {
+            "position": [
+              -785.85,
+              0.0,
+              824.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113558",
+          "transform": {
+            "position": [
+              -915.27,
+              0.0,
+              879.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113559",
+          "transform": {
+            "position": [
+              -687.3,
+              0.0,
+              271.68
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113560",
+          "transform": {
+            "position": [
+              -584.49,
+              0.0,
+              342.57
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113561",
+          "transform": {
+            "position": [
+              -652.17,
+              0.0,
+              270.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113562",
+          "transform": {
+            "position": [
+              -823.5,
+              0.0,
+              572.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 105,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113563",
+          "transform": {
+            "position": [
+              -918.54,
+              0.0,
+              712.23
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 140,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113564",
+          "transform": {
+            "position": [
+              -941.31,
+              0.0,
+              652.89
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113565",
+          "transform": {
+            "position": [
+              -772.77,
+              0.0,
+              652.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113566",
+          "transform": {
+            "position": [
+              -1219.62,
+              0.0,
+              582.45
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113567",
+          "transform": {
+            "position": [
+              -799.92,
+              0.0,
+              667.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113568",
+          "transform": {
+            "position": [
+              -675.51,
+              0.0,
+              572.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113569",
+          "transform": {
+            "position": [
+              -737.7,
+              0.0,
+              438.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113570",
+          "transform": {
+            "position": [
+              -858.6,
+              0.0,
+              520.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113571",
+          "transform": {
+            "position": [
+              -653.43,
+              0.0,
+              579.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 260,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113572",
+          "transform": {
+            "position": [
+              -1135.86,
+              0.0,
+              702.27
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113573",
+          "transform": {
+            "position": [
+              -867.99,
+              0.0,
+              293.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113574",
+          "transform": {
+            "position": [
+              -884.04,
+              0.0,
+              451.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113575",
+          "transform": {
+            "position": [
+              -688.17,
+              0.0,
+              459.18
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113576",
+          "transform": {
+            "position": [
+              -907.41,
+              0.0,
+              440.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113577",
+          "transform": {
+            "position": [
+              -715.11,
+              0.0,
+              738.09
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113578",
+          "transform": {
+            "position": [
+              -798.99,
+              0.0,
+              643.89
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113579",
+          "transform": {
+            "position": [
+              -870.87,
+              0.0,
+              436.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113580",
+          "transform": {
+            "position": [
+              -823.92,
+              0.0,
+              440.85
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113581",
+          "transform": {
+            "position": [
+              -605.4,
+              0.0,
+              471.6
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 290,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113582",
+          "transform": {
+            "position": [
+              -762.18,
+              0.0,
+              675.87
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113583",
+          "transform": {
+            "position": [
+              -632.01,
+              0.0,
+              536.19
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113584",
+          "transform": {
+            "position": [
+              -715.89,
+              0.0,
+              676.56
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113585",
+          "transform": {
+            "position": [
+              -727.47,
+              0.0,
+              738.15
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113586",
+          "transform": {
+            "position": [
+              -759.84,
+              0.0,
+              532.77
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113587",
+          "transform": {
+            "position": [
+              -664.56,
+              0.0,
+              593.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 230,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113588",
+          "transform": {
+            "position": [
+              -963.12,
+              0.0,
+              364.89
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113589",
+          "transform": {
+            "position": [
+              -774.72,
+              0.0,
+              560.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113590",
+          "transform": {
+            "position": [
+              -759.33,
+              0.0,
+              459.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113591",
+          "transform": {
+            "position": [
+              -639.36,
+              0.0,
+              461.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113592",
+          "transform": {
+            "position": [
+              -774.42,
+              0.0,
+              447.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113593",
+          "transform": {
+            "position": [
+              -572.49,
+              0.0,
+              427.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113594",
+          "transform": {
+            "position": [
+              -1311.33,
+              0.0,
+              547.08
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113595",
+          "transform": {
+            "position": [
+              -884.1,
+              0.0,
+              368.07
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 410,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113596",
+          "transform": {
+            "position": [
+              -879.21,
+              0.0,
+              428.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 350,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113597",
+          "transform": {
+            "position": [
+              -752.22,
+              0.0,
+              596.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 375,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113598",
+          "transform": {
+            "position": [
+              -728.37,
+              0.0,
+              641.94
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113599",
+          "transform": {
+            "position": [
+              -607.74,
+              0.0,
+              593.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113600",
+          "transform": {
+            "position": [
+              -615.9,
+              0.0,
+              652.92
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 430,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113601",
+          "transform": {
+            "position": [
+              -724.71,
+              0.0,
+              712.41
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 497,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113602",
+          "transform": {
+            "position": [
+              -615.6,
+              0.0,
+              604.32
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113603",
+          "transform": {
+            "position": [
+              -628.32,
+              0.0,
+              571.02
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113604",
+          "transform": {
+            "position": [
+              -604.41,
+              0.0,
+              620.49
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113605",
+          "transform": {
+            "position": [
+              -760.86,
+              0.0,
+              666.3
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113606",
+          "transform": {
+            "position": [
+              -855.99,
+              0.0,
+              847.35
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113607",
+          "transform": {
+            "position": [
+              -956.73,
+              0.0,
+              392.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113608",
+          "transform": {
+            "position": [
+              -664.17,
+              0.0,
+              508.71
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113609",
+          "transform": {
+            "position": [
+              -759.96,
+              0.0,
+              476.34
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113610",
+          "transform": {
+            "position": [
+              -703.95,
+              0.0,
+              413.49
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113611",
+          "transform": {
+            "position": [
+              -687.3,
+              0.0,
+              389.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113612",
+          "transform": {
+            "position": [
+              -917.25,
+              0.0,
+              460.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113613",
+          "transform": {
+            "position": [
+              -953.82,
+              0.0,
+              487.17
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113614",
+          "transform": {
+            "position": [
+              -906.78,
+              0.0,
+              532.59
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113615",
+          "transform": {
+            "position": [
+              -1254.87,
+              0.0,
+              535.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113616",
+          "transform": {
+            "position": [
+              -1265.25,
+              0.0,
+              531.87
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113617",
+          "transform": {
+            "position": [
+              -1242.33,
+              0.0,
+              451.23
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113618",
+          "transform": {
+            "position": [
+              -1268.73,
+              0.0,
+              547.62
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_tentacle_id_113619",
+          "transform": {
+            "position": [
+              -1313.49,
+              0.0,
+              555.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 500,
+              "maxhealth": 500
             }
           }
         }
@@ -835832,6 +837892,47 @@
           }
         }
       ],
+      "chester": [
+        {
+          "id": "dst_03741E1B78B29575_chester_id_165045",
+          "transform": {
+            "position": [
+              1228.62,
+              0.0,
+              999.102
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "ChesterState": "NORMAL",
+            "health": {
+              "health": 450,
+              "maxhealth": 450
+            },
+            "container": {
+              "items": {}
+            }
+          }
+        }
+      ],
+      "shadow_container": [
+        {
+          "id": "dst_03741E1B78B29575_shadow_container_id_115146",
+          "transform": {
+            "position": [
+              42.0,
+              0.0,
+              54.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "container": {
+              "items": {}
+            }
+          }
+        }
+      ],
       "beefalo": [
         {
           "id": "dst_03741E1B78B29575_beefalo_id_117217",
@@ -838179,6 +840280,622 @@
           }
         }
       ],
+      "beefaloherd": [
+        {
+          "id": "dst_03741E1B78B29575_beefaloherd_id_104567",
+          "transform": {
+            "position": [
+              -708.798,
+              0.0,
+              118.503
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_beefalo_id_117341",
+                "dst_03741E1B78B29575_beefalo_id_117291",
+                "dst_03741E1B78B29575_beefalo_id_117219",
+                "dst_03741E1B78B29575_beefalo_id_117307",
+                "dst_03741E1B78B29575_beefalo_id_117331",
+                "dst_03741E1B78B29575_beefalo_id_117243",
+                "dst_03741E1B78B29575_beefalo_id_117239",
+                "dst_03741E1B78B29575_beefalo_id_117309",
+                "dst_03741E1B78B29575_beefalo_id_117339",
+                "dst_03741E1B78B29575_beefalo_id_117289",
+                "dst_03741E1B78B29575_beefalo_id_117217",
+                "dst_03741E1B78B29575_beefalo_id_117315"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_beefaloherd_id_104568",
+          "transform": {
+            "position": [
+              -793.044,
+              0.0,
+              199.413
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_beefalo_id_117271",
+                "dst_03741E1B78B29575_beefalo_id_117303",
+                "dst_03741E1B78B29575_beefalo_id_117267",
+                "dst_03741E1B78B29575_beefalo_id_117241",
+                "dst_03741E1B78B29575_beefalo_id_117269",
+                "dst_03741E1B78B29575_beefalo_id_117255",
+                "dst_03741E1B78B29575_beefalo_id_117325",
+                "dst_03741E1B78B29575_beefalo_id_117327",
+                "dst_03741E1B78B29575_beefalo_id_117247",
+                "dst_03741E1B78B29575_beefalo_id_117333",
+                "dst_03741E1B78B29575_beefalo_id_117319",
+                "dst_03741E1B78B29575_beefalo_id_117273"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_beefaloherd_id_104569",
+          "transform": {
+            "position": [
+              -384.459,
+              0.0,
+              165.396
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_beefalo_id_117275",
+                "dst_03741E1B78B29575_beefalo_id_117229",
+                "dst_03741E1B78B29575_beefalo_id_117245",
+                "dst_03741E1B78B29575_beefalo_id_117335",
+                "dst_03741E1B78B29575_beefalo_id_117283",
+                "dst_03741E1B78B29575_beefalo_id_117317",
+                "dst_03741E1B78B29575_beefalo_id_117299",
+                "dst_03741E1B78B29575_beefalo_id_117297",
+                "dst_03741E1B78B29575_beefalo_id_117287",
+                "dst_03741E1B78B29575_beefalo_id_117223",
+                "dst_03741E1B78B29575_beefalo_id_117285"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_beefaloherd_id_104570",
+          "transform": {
+            "position": [
+              -846.984,
+              0.0,
+              150.663
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_beefalo_id_117311",
+                "dst_03741E1B78B29575_beefalo_id_117277",
+                "dst_03741E1B78B29575_beefalo_id_117281",
+                "dst_03741E1B78B29575_beefalo_id_117265",
+                "dst_03741E1B78B29575_beefalo_id_117279",
+                "dst_03741E1B78B29575_beefalo_id_117337",
+                "dst_03741E1B78B29575_beefalo_id_117329",
+                "dst_03741E1B78B29575_beefalo_id_117321"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_beefaloherd_id_104571",
+          "transform": {
+            "position": [
+              -1392.003,
+              0.0,
+              -1442.043
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_beefalo_id_117295",
+                "dst_03741E1B78B29575_beefalo_id_117313",
+                "dst_03741E1B78B29575_beefalo_id_117257",
+                "dst_03741E1B78B29575_beefalo_id_117351",
+                "dst_03741E1B78B29575_beefalo_id_117305",
+                "dst_03741E1B78B29575_beefalo_id_117263",
+                "dst_03741E1B78B29575_beefalo_id_117347",
+                "dst_03741E1B78B29575_beefalo_id_117227",
+                "dst_03741E1B78B29575_beefalo_id_117301",
+                "dst_03741E1B78B29575_beefalo_id_117261",
+                "dst_03741E1B78B29575_beefalo_id_117349",
+                "dst_03741E1B78B29575_beefalo_id_117225"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_beefaloherd_id_104572",
+          "transform": {
+            "position": [
+              252.921,
+              0.0,
+              648.744
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_beefaloherd_id_104573",
+          "transform": {
+            "position": [
+              1301.094,
+              0.0,
+              1356.438
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_beefalo_id_117345",
+                "dst_03741E1B78B29575_beefalo_id_117293",
+                "dst_03741E1B78B29575_beefalo_id_117251",
+                "dst_03741E1B78B29575_beefalo_id_117343",
+                "dst_03741E1B78B29575_beefalo_id_117253",
+                "dst_03741E1B78B29575_beefalo_id_117237",
+                "dst_03741E1B78B29575_beefalo_id_117323",
+                "dst_03741E1B78B29575_beefalo_id_117235",
+                "dst_03741E1B78B29575_beefalo_id_117249",
+                "dst_03741E1B78B29575_beefalo_id_117259",
+                "dst_03741E1B78B29575_beefalo_id_117231",
+                "dst_03741E1B78B29575_beefalo_id_117233"
+              ]
+            }
+          }
+        }
+      ],
+      "lightninggoatherd": [
+        {
+          "id": "dst_03741E1B78B29575_lightninggoatherd_id_103943",
+          "transform": {
+            "position": [
+              964.572,
+              0.0,
+              601.437
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_lightninggoat_id_117030",
+                "dst_03741E1B78B29575_lightninggoat_id_151764"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_lightninggoatherd_id_103944",
+          "transform": {
+            "position": [
+              898.566,
+              0.0,
+              547.446
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_lightninggoat_id_117031"
+              ]
+            }
+          }
+        }
+      ],
+      "grassgekkoherd": [
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100872",
+          "transform": {
+            "position": [
+              1471.8,
+              0.0,
+              179.601
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113348",
+                "dst_03741E1B78B29575_grassgekko_id_113349",
+                "dst_03741E1B78B29575_grassgekko_id_113350",
+                "dst_03741E1B78B29575_grassgekko_id_113358",
+                "dst_03741E1B78B29575_grassgekko_id_113347",
+                "dst_03741E1B78B29575_grassgekko_id_113315",
+                "dst_03741E1B78B29575_grassgekko_id_113375",
+                "dst_03741E1B78B29575_grassgekko_id_113351"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100873",
+          "transform": {
+            "position": [
+              1481.511,
+              0.0,
+              -473.682
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113329",
+                "dst_03741E1B78B29575_grassgekko_id_113379",
+                "dst_03741E1B78B29575_grassgekko_id_113331",
+                "dst_03741E1B78B29575_grassgekko_id_113308",
+                "dst_03741E1B78B29575_grassgekko_id_113334",
+                "dst_03741E1B78B29575_grassgekko_id_113330"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100874",
+          "transform": {
+            "position": [
+              990.171,
+              0.0,
+              -99.189
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113360"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100875",
+          "transform": {
+            "position": [
+              1446.333,
+              0.0,
+              -52.827
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113353",
+                "dst_03741E1B78B29575_grassgekko_id_113354",
+                "dst_03741E1B78B29575_grassgekko_id_113355",
+                "dst_03741E1B78B29575_grassgekko_id_113376",
+                "dst_03741E1B78B29575_grassgekko_id_113381",
+                "dst_03741E1B78B29575_grassgekko_id_113359",
+                "dst_03741E1B78B29575_grassgekko_id_113364",
+                "dst_03741E1B78B29575_grassgekko_id_113352"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100876",
+          "transform": {
+            "position": [
+              2024.844,
+              0.0,
+              -515.397
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113344",
+                "dst_03741E1B78B29575_grassgekko_id_113345"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100877",
+          "transform": {
+            "position": [
+              1394.955,
+              0.0,
+              -667.896
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113321",
+                "dst_03741E1B78B29575_grassgekko_id_113335",
+                "dst_03741E1B78B29575_grassgekko_id_113337",
+                "dst_03741E1B78B29575_grassgekko_id_113324",
+                "dst_03741E1B78B29575_grassgekko_id_113323",
+                "dst_03741E1B78B29575_grassgekko_id_113336",
+                "dst_03741E1B78B29575_grassgekko_id_113325"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100878",
+          "transform": {
+            "position": [
+              871.185,
+              0.0,
+              -565.728
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113383",
+                "dst_03741E1B78B29575_grassgekko_id_113307",
+                "dst_03741E1B78B29575_grassgekko_id_113365",
+                "dst_03741E1B78B29575_grassgekko_id_113384",
+                "dst_03741E1B78B29575_grassgekko_id_113366",
+                "dst_03741E1B78B29575_grassgekko_id_113368",
+                "dst_03741E1B78B29575_grassgekko_id_113370",
+                "dst_03741E1B78B29575_grassgekko_id_113382",
+                "dst_03741E1B78B29575_grassgekko_id_113371",
+                "dst_03741E1B78B29575_grassgekko_id_113372",
+                "dst_03741E1B78B29575_grassgekko_id_113389"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100879",
+          "transform": {
+            "position": [
+              -510.951,
+              0.0,
+              1194.711
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113320",
+                "dst_03741E1B78B29575_grassgekko_id_113387",
+                "dst_03741E1B78B29575_grassgekko_id_113312",
+                "dst_03741E1B78B29575_grassgekko_id_113317",
+                "dst_03741E1B78B29575_grassgekko_id_113390",
+                "dst_03741E1B78B29575_grassgekko_id_113316",
+                "dst_03741E1B78B29575_grassgekko_id_113373"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100880",
+          "transform": {
+            "position": [
+              -412.542,
+              0.0,
+              858.024
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113322"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100881",
+          "transform": {
+            "position": [
+              1310.136,
+              0.0,
+              -263.391
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113333",
+                "dst_03741E1B78B29575_grassgekko_id_113380"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100882",
+          "transform": {
+            "position": [
+              1685.508,
+              0.0,
+              -674.184
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113341",
+                "dst_03741E1B78B29575_grassgekko_id_113339",
+                "dst_03741E1B78B29575_grassgekko_id_113340",
+                "dst_03741E1B78B29575_grassgekko_id_113356",
+                "dst_03741E1B78B29575_grassgekko_id_113343"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100883",
+          "transform": {
+            "position": [
+              738.048,
+              0.0,
+              -449.481
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113369",
+                "dst_03741E1B78B29575_grassgekko_id_113367"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100884",
+          "transform": {
+            "position": [
+              -567.483,
+              0.0,
+              1109.493
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113311",
+                "dst_03741E1B78B29575_grassgekko_id_113385",
+                "dst_03741E1B78B29575_grassgekko_id_113391",
+                "dst_03741E1B78B29575_grassgekko_id_113318",
+                "dst_03741E1B78B29575_grassgekko_id_113314",
+                "dst_03741E1B78B29575_grassgekko_id_113378",
+                "dst_03741E1B78B29575_grassgekko_id_113319",
+                "dst_03741E1B78B29575_grassgekko_id_113306"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100885",
+          "transform": {
+            "position": [
+              1768.185,
+              0.0,
+              -341.013
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113332",
+                "dst_03741E1B78B29575_grassgekko_id_113328"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100886",
+          "transform": {
+            "position": [
+              -462.348,
+              0.0,
+              1004.049
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113313"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100887",
+          "transform": {
+            "position": [
+              1235.733,
+              0.0,
+              -93.873
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113362",
+                "dst_03741E1B78B29575_grassgekko_id_113363",
+                "dst_03741E1B78B29575_grassgekko_id_113361",
+                "dst_03741E1B78B29575_grassgekko_id_113310",
+                "dst_03741E1B78B29575_grassgekko_id_113377"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100888",
+          "transform": {
+            "position": [
+              1866.54,
+              0.0,
+              -714.585
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113346",
+                "dst_03741E1B78B29575_grassgekko_id_113338",
+                "dst_03741E1B78B29575_grassgekko_id_113342",
+                "dst_03741E1B78B29575_grassgekko_id_113388",
+                "dst_03741E1B78B29575_grassgekko_id_113309"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekkoherd_id_100889",
+          "transform": {
+            "position": [
+              1891.449,
+              0.0,
+              -565.068
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "herd": {
+              "members": [
+                "dst_03741E1B78B29575_grassgekko_id_113326",
+                "dst_03741E1B78B29575_grassgekko_id_113374",
+                "dst_03741E1B78B29575_grassgekko_id_113357",
+                "dst_03741E1B78B29575_grassgekko_id_113386",
+                "dst_03741E1B78B29575_grassgekko_id_113327"
+              ]
+            }
+          }
+        }
+      ],
       "lightninggoat": [
         {
           "id": "dst_03741E1B78B29575_lightninggoat_id_117030",
@@ -838270,6 +840987,2610 @@
                   "z": 601.437012
                 }
               ]
+            }
+          }
+        }
+      ],
+      "grassgekko": [
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113306",
+          "transform": {
+            "position": [
+              -577.02,
+              0.0,
+              1101.792
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 80,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113307",
+          "transform": {
+            "position": [
+              863.802,
+              0.0,
+              -551.991
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113308",
+          "transform": {
+            "position": [
+              1478.613,
+              0.0,
+              -493.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113309",
+          "transform": {
+            "position": [
+              1854.438,
+              0.0,
+              -709.614
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113310",
+          "transform": {
+            "position": [
+              1239.333,
+              0.0,
+              -75.153
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1235.733582,
+                  "y": 0.0,
+                  "z": -93.873001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113311",
+          "transform": {
+            "position": [
+              -567.597,
+              0.0,
+              1117.701
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 115,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113312",
+          "transform": {
+            "position": [
+              -507.666,
+              0.0,
+              1174.623
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113313",
+          "transform": {
+            "position": [
+              -462.348,
+              0.0,
+              1004.049
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 80,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -462.347992,
+                  "y": 0.0,
+                  "z": 1004.049042
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113314",
+          "transform": {
+            "position": [
+              -566.985,
+              0.0,
+              1114.755
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 95,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113315",
+          "transform": {
+            "position": [
+              1452.27,
+              0.0,
+              177.414
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113316",
+          "transform": {
+            "position": [
+              -769.584,
+              0.0,
+              1721.502
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 50,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113317",
+          "transform": {
+            "position": [
+              -510.552,
+              0.0,
+              1173.804
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 95,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113318",
+          "transform": {
+            "position": [
+              -576.051,
+              0.0,
+              1104.633
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 115,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113319",
+          "transform": {
+            "position": [
+              -547.551,
+              0.0,
+              1108.767
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 15,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113320",
+          "transform": {
+            "position": [
+              -527.349,
+              0.0,
+              1194.333
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113321",
+          "transform": {
+            "position": [
+              1392.453,
+              0.0,
+              -661.629
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113322",
+          "transform": {
+            "position": [
+              -412.542,
+              0.0,
+              858.024
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 10,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -412.542023,
+                  "y": 0.0,
+                  "z": 858.023987
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113323",
+          "transform": {
+            "position": [
+              1392.027,
+              0.0,
+              -682.956
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 143.75,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113324",
+          "transform": {
+            "position": [
+              1390.329,
+              0.0,
+              -674.328
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113325",
+          "transform": {
+            "position": [
+              1407.039,
+              0.0,
+              -666.912
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113326",
+          "transform": {
+            "position": [
+              1906.542,
+              0.0,
+              -571.863
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113327",
+          "transform": {
+            "position": [
+              1889.7,
+              0.0,
+              -564.99
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113328",
+          "transform": {
+            "position": [
+              1774.443,
+              0.0,
+              -356.862
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1768.183594,
+                  "y": 0.0,
+                  "z": -341.014481
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113329",
+          "transform": {
+            "position": [
+              1493.289,
+              0.0,
+              -460.353
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 130,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113330",
+          "transform": {
+            "position": [
+              1464.78,
+              0.0,
+              -468.006
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113331",
+          "transform": {
+            "position": [
+              1490.736,
+              0.0,
+              -483.315
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113332",
+          "transform": {
+            "position": [
+              1761.924,
+              0.0,
+              -325.167
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1768.183594,
+                  "y": 0.0,
+                  "z": -341.014481
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113333",
+          "transform": {
+            "position": [
+              1661.238,
+              0.0,
+              -454.575
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 90,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1310.136017,
+                  "y": 0.0,
+                  "z": -263.390991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113334",
+          "transform": {
+            "position": [
+              1474.368,
+              0.0,
+              -459.864
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113335",
+          "transform": {
+            "position": [
+              1413.378,
+              0.0,
+              -659.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113336",
+          "transform": {
+            "position": [
+              1396.155,
+              0.0,
+              -671.229
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113337",
+          "transform": {
+            "position": [
+              1373.304,
+              0.0,
+              -658.332
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1394.955048,
+                  "y": 0.0,
+                  "z": -667.895142
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113338",
+          "transform": {
+            "position": [
+              1874.391,
+              0.0,
+              -697.239
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113339",
+          "transform": {
+            "position": [
+              1650.96,
+              0.0,
+              -739.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113340",
+          "transform": {
+            "position": [
+              1683.198,
+              0.0,
+              -662.403
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113341",
+          "transform": {
+            "position": [
+              1692.306,
+              0.0,
+              -664.176
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113342",
+          "transform": {
+            "position": [
+              1794.03,
+              0.0,
+              -749.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113343",
+          "transform": {
+            "position": [
+              1689.147,
+              0.0,
+              -675.465
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113344",
+          "transform": {
+            "position": [
+              2032.329,
+              0.0,
+              -528.381
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 2024.842529,
+                  "y": 0.0,
+                  "z": -515.398499
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113345",
+          "transform": {
+            "position": [
+              2017.356,
+              0.0,
+              -502.416
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 2024.842529,
+                  "y": 0.0,
+                  "z": -515.398499
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113346",
+          "transform": {
+            "position": [
+              1854.342,
+              0.0,
+              -730.644
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113347",
+          "transform": {
+            "position": [
+              1497.762,
+              0.0,
+              181.167
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113348",
+          "transform": {
+            "position": [
+              1478.781,
+              0.0,
+              189.705
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113349",
+          "transform": {
+            "position": [
+              1464.855,
+              0.0,
+              192.123
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 90,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113350",
+          "transform": {
+            "position": [
+              1464.474,
+              0.0,
+              189.114
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113351",
+          "transform": {
+            "position": [
+              1455.885,
+              0.0,
+              180.912
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113352",
+          "transform": {
+            "position": [
+              1459.344,
+              0.0,
+              -62.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113353",
+          "transform": {
+            "position": [
+              1451.541,
+              0.0,
+              -58.275
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113354",
+          "transform": {
+            "position": [
+              1428.249,
+              0.0,
+              -38.979
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113355",
+          "transform": {
+            "position": [
+              1447.536,
+              0.0,
+              -45.069
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113356",
+          "transform": {
+            "position": [
+              1677.381,
+              0.0,
+              -694.692
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1685.507996,
+                  "y": 0.0,
+                  "z": -674.18399
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113357",
+          "transform": {
+            "position": [
+              1868.904,
+              0.0,
+              -566.298
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113358",
+          "transform": {
+            "position": [
+              1473.813,
+              0.0,
+              165.708
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113359",
+          "transform": {
+            "position": [
+              1434.309,
+              0.0,
+              -47.949
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113360",
+          "transform": {
+            "position": [
+              990.171,
+              0.0,
+              -99.189
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 990.171021,
+                  "y": 0.0,
+                  "z": -99.188999
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113361",
+          "transform": {
+            "position": [
+              1236.51,
+              0.0,
+              -92.982
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1235.733582,
+                  "y": 0.0,
+                  "z": -93.873001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113362",
+          "transform": {
+            "position": [
+              1232.196,
+              0.0,
+              -96.771
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1235.733582,
+                  "y": 0.0,
+                  "z": -93.873001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113363",
+          "transform": {
+            "position": [
+              1239.198,
+              0.0,
+              -114.216
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 130,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1235.733582,
+                  "y": 0.0,
+                  "z": -93.873001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113364",
+          "transform": {
+            "position": [
+              1453.131,
+              0.0,
+              -65.766
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113365",
+          "transform": {
+            "position": [
+              860.223,
+              0.0,
+              -569.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113366",
+          "transform": {
+            "position": [
+              879.393,
+              0.0,
+              -583.989
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113367",
+          "transform": {
+            "position": [
+              753.18,
+              0.0,
+              -440.28
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 738.046509,
+                  "y": 0.0,
+                  "z": -449.482498
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113368",
+          "transform": {
+            "position": [
+              895.281,
+              0.0,
+              -563.058
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113369",
+          "transform": {
+            "position": [
+              722.913,
+              0.0,
+              -458.685
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 738.046509,
+                  "y": 0.0,
+                  "z": -449.482498
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113370",
+          "transform": {
+            "position": [
+              878.736,
+              0.0,
+              -558.243
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113371",
+          "transform": {
+            "position": [
+              863.619,
+              0.0,
+              -575.58
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113372",
+          "transform": {
+            "position": [
+              884.388,
+              0.0,
+              -580.692
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113373",
+          "transform": {
+            "position": [
+              -500.7,
+              0.0,
+              1218.891
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 130,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113374",
+          "transform": {
+            "position": [
+              1892.526,
+              0.0,
+              -563.037
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113375",
+          "transform": {
+            "position": [
+              1486.566,
+              0.0,
+              160.671
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1471.800751,
+                  "y": 0.0,
+                  "z": 179.601746
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113376",
+          "transform": {
+            "position": [
+              1446.57,
+              0.0,
+              -34.683
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113377",
+          "transform": {
+            "position": [
+              1231.431,
+              0.0,
+              -90.243
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1235.733582,
+                  "y": 0.0,
+                  "z": -93.873001
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113378",
+          "transform": {
+            "position": [
+              -584.793,
+              0.0,
+              1110.651
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 115,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113379",
+          "transform": {
+            "position": [
+              1487.274,
+              0.0,
+              -477.297
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1481.51001,
+                  "y": 0.0,
+                  "z": -473.682495
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113380",
+          "transform": {
+            "position": [
+              1386.669,
+              0.0,
+              -800.193
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 30,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1310.136017,
+                  "y": 0.0,
+                  "z": -263.390991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113381",
+          "transform": {
+            "position": [
+              1449.978,
+              0.0,
+              -69.633
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1446.332245,
+                  "y": 0.0,
+                  "z": -52.825504
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113382",
+          "transform": {
+            "position": [
+              866.586,
+              0.0,
+              -559.482
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113383",
+          "transform": {
+            "position": [
+              861.063,
+              0.0,
+              -559.332
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113384",
+          "transform": {
+            "position": [
+              872.748,
+              0.0,
+              -550.353
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113385",
+          "transform": {
+            "position": [
+              -570.99,
+              0.0,
+              1100.451
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 80,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113386",
+          "transform": {
+            "position": [
+              1899.576,
+              0.0,
+              -559.158
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1891.449646,
+                  "y": 0.0,
+                  "z": -565.069199
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113387",
+          "transform": {
+            "position": [
+              -513.201,
+              0.0,
+              1228.359
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113388",
+          "transform": {
+            "position": [
+              1882.989,
+              0.0,
+              -720.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 1866.539978,
+                  "y": 0.0,
+                  "z": -714.58429
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113389",
+          "transform": {
+            "position": [
+              857.181,
+              0.0,
+              -570.396
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": 871.183594,
+                  "y": 0.0,
+                  "z": -565.726913
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113390",
+          "transform": {
+            "position": [
+              -506.238,
+              0.0,
+              1178.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 150,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -510.951004,
+                  "y": 0.0,
+                  "z": 1194.709991
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_grassgekko_id_113391",
+          "transform": {
+            "position": [
+              -548.889,
+              0.0,
+              1117.2
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 115,
+              "maxhealth": 150
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herd",
+                  "x": -567.484497,
+                  "y": 0.0,
+                  "z": 1109.493713
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "fruitdragon": [
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109289",
+          "transform": {
+            "position": [
+              1521.969,
+              0.0,
+              909.066
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109290",
+          "transform": {
+            "position": [
+              1513.824,
+              0.0,
+              869.157
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108417
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109291",
+          "transform": {
+            "position": [
+              1537.71,
+              0.0,
+              928.032
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108413
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109292",
+          "transform": {
+            "position": [
+              1534.137,
+              0.0,
+              1101.999
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109293",
+          "transform": {
+            "position": [
+              1542.294,
+              0.0,
+              995.337
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108414
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109294",
+          "transform": {
+            "position": [
+              1664.436,
+              0.0,
+              999.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108416
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109295",
+          "transform": {
+            "position": [
+              1682.586,
+              0.0,
+              925.242
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109296",
+          "transform": {
+            "position": [
+              1695.06,
+              0.0,
+              1064.511
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "home",
+                  "GUID": 108420
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109297",
+          "transform": {
+            "position": [
+              1596.798,
+              0.0,
+              934.158
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109298",
+          "transform": {
+            "position": [
+              1610.31,
+              0.0,
+              880.587
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109299",
+          "transform": {
+            "position": [
+              1675.221,
+              0.0,
+              967.188
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109300",
+          "transform": {
+            "position": [
+              1731.054,
+              0.0,
+              990.795
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109301",
+          "transform": {
+            "position": [
+              1660.668,
+              0.0,
+              820.617
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_fruitdragon_id_109302",
+          "transform": {
+            "position": [
+              1321.596,
+              0.0,
+              1216.62
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
             }
           }
         }

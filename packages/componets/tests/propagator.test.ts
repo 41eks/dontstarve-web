@@ -126,3 +126,64 @@ it('spreads an item fire through TheSim to the propagators in range, leaving out
   }
   ents.dispose();
 });
+
+it('damages health with heat inside its damage range, including its own burning entity, as Make*Propagator sets', () => {
+  const scheduler = new GameTimeScheduler();
+  const { unbind } = bindTestWorld(scheduler);
+  const entity = (prefab: string, x: number) => {
+    const inst = registerActionEntity(prefabInstance(withEntity(new THREE.Group(), prefab))!);
+    inst.setPosition(x, 0, 0);
+    return inst;
+  };
+  const source = entity('grassgekko', 0),
+    near = entity('grassgekko', 4),
+    far = entity('grassgekko', 7),
+    unburnable = entity('pigman', 1),
+    immune = entity('grassgekko', 2);
+  const fireDamage = new Map<object, ReturnType<typeof vi.fn>>();
+  for (const [inst, vulnerable] of [
+    [source, undefined],
+    [near, undefined],
+    [far, undefined],
+    [unburnable, undefined],
+    [immune, false],
+  ] as const) {
+    const DoFireDamage = vi.fn();
+    fireDamage.set(inst, DoFireDamage);
+    Reflect.set(inst.components, 'health', { DoFireDamage, vulnerabletoheatdamage: vulnerable });
+    if (inst !== unburnable) {
+      inst.components.propagator = new Propagator(inst, 'small', () => [], 3, scheduler);
+    }
+  }
+  const all = [source, near, far, unburnable, immune];
+  const propagator = new Propagator(
+    source,
+    'small',
+    radius => all.filter(target => target.getPosition().length() <= radius),
+    3,
+    scheduler,
+    getBoundWatchWorldContent(),
+    { propagaterange: 3, heatoutput: 4 },
+  );
+  source.components.propagator!.dispose();
+  source.components.propagator = propagator;
+  expect([propagator.damages, propagator.damagerange]).toEqual([true, 2]);
+  propagator.spreading.set(true);
+  scheduler.advance(0.5);
+  // damagerange 2 at 3 units per meter: within 6 units, heatoutput * dt.
+  expect(fireDamage.get(source)).toHaveBeenCalledExactlyOnceWith(2);
+  expect(fireDamage.get(near)).toHaveBeenCalledExactlyOnceWith(2);
+  for (const untouched of [far, unburnable, immune]) {
+    expect(fireDamage.get(untouched)).not.toHaveBeenCalled();
+  }
+
+  // A bare propagator does not damage.
+  const bare = new Propagator(source, 'default', () => [], 3, scheduler);
+  expect([bare.damages, bare.damagerange]).toEqual([false, 3]);
+  bare.dispose();
+  for (const inst of all) {
+    inst.components.propagator?.dispose();
+  }
+  unbind();
+  scheduler.dispose();
+});

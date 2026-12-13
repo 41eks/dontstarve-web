@@ -1,3 +1,7 @@
+import { hutchRegistration, HUTCH_SKINS } from '@dontstarve-web/prefab/hutch';
+import { HUTCH_CONFIG } from '../packages/prefab/src/generated/hutch.schema';
+import { chesterRegistration, CHESTER_ID, CHESTER_SKINS, SHADOW_CONTAINER_ID } from '@dontstarve-web/prefab/chester';
+import { CHESTER_CONFIG } from '../packages/prefab/src/generated/chester.schema';
 import { statueMarbleRegistration, STATUE_MARBLE_CONFIG } from '@dontstarve-web/prefab/statue_marble';
 import { statueMaxwellRegistration, STATUEMAXWELL_CONFIG } from '@dontstarve-web/prefab/statuemaxwell';
 import { sculptureRegistration, SCULPTURE_KNIGHTBODY_CONFIG } from '@dontstarve-web/prefab/sculptures';
@@ -14,6 +18,14 @@ import { lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_
 import { molehillRegistration } from '@dontstarve-web/prefab/molehill';
 import { beefaloRegistration } from '@dontstarve-web/prefab/beefalo';
 import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat';
+import { herdRegistration } from '@dontstarve-web/prefab/herds';
+import { grassGekkoRegistration, GRASSGEKKO_ART } from '@dontstarve-web/prefab/grassgekko';
+import { fruitDragonRegistration, FRUITDRAGON_ART } from '@dontstarve-web/prefab/fruitdragon';
+import { FRUITDRAGON_CONFIG } from '../packages/prefab/src/generated/fruitdragon.schema';
+import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/prefab/shadowcreature';
+import type { ChildSpawnerSave } from '../packages/componets/src/childspawner';
+import { nightmareCreatureRegistration, NIGHTMARECREATURE_ART } from '@dontstarve-web/prefab/nightmarecreature';
+import { GRASSGEKKO_CONFIG } from '../packages/prefab/src/generated/grassgekko.schema';
 import { worldFxRegistration } from '@dontstarve-web/prefab/world_fx';
 import { staffProjectileRegistration } from '@dontstarve-web/prefab/staff_projectile';
 import { staffCastingLightRegistration } from '@dontstarve-web/prefab/staff_castinglight';
@@ -53,6 +65,7 @@ import { caveHoleRegistration } from '@dontstarve-web/prefab/cave_hole';
 import { pillarRegistration } from '@dontstarve-web/prefab/pillar';
 import { atriumPillarRegistration } from '@dontstarve-web/prefab/atrium_pillar';
 import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pillar';
+import { tentacleRegistration, TENTACLE_ANIMATION_ARCHIVE } from '@dontstarve-web/prefab/tentacle';
 import {
   FISSURE_ARCHIVES,
   FISSURE_DREADSTONE_WORK,
@@ -174,6 +187,18 @@ import {
   REEDS_REGROW_TIME,
 } from '@dontstarve-web/prefab/reeds';
 import {
+  wormlightPlantRegistration,
+  WORMLIGHT_PLANT_ANIMATION_ARCHIVE,
+  WORMLIGHT_PLANT_BUILD_ARCHIVE,
+  WORMLIGHT_PLANT_REGROW_TIME,
+} from '@dontstarve-web/prefab/wormlight_plant';
+import { FARMPLOT_ARCHIVES, farmPlotRegistration } from '@dontstarve-web/prefab/farmplot';
+import {
+  PLANT_DUG_FX_ARCHIVE,
+  PLANT_NORMAL_ARCHIVE,
+  plantNormalRegistration,
+} from '@dontstarve-web/prefab/plant_normal';
+import {
   mastMalbatrossRegistration,
   MAST_MALBATROSS_ANIMATION_ARCHIVES,
   MAST_MALBATROSS_BUILD_ARCHIVE,
@@ -225,6 +250,11 @@ import {
   CAVE_FERN_BUILD_ARCHIVES,
 } from '@dontstarve-web/prefab/cave_fern';
 import { cactusRegistration, CACTUS_REGROW_TIME } from '@dontstarve-web/prefab/cactus';
+import {
+  caveBananaTreeRegistration,
+  CAVE_BANANA_GROW_TIME,
+  CAVE_BANANA_TREE_ARCHIVE,
+} from '@dontstarve-web/prefab/cave_banana_tree';
 import { mushroomPlantRegistration } from '@dontstarve-web/prefab/mushroom_plant';
 import { mushtreeRegistration, MUSHTREE_GROWTH_STAGES, MUSHTREE_GROWTH_TIME } from '@dontstarve-web/prefab/mushtree';
 import { TENT_ID, TENT_USES } from '@dontstarve-web/prefab/tent';
@@ -233,7 +263,7 @@ import { INVENTORY_ITEM_SPECS } from './inventoryItems';
 import type { AnimationArchiveSpec } from '@dontstarve-web/animation/preloadArchives';
 import wholeSkins from '@dontstarve-web/prefab/wholeSkins.json' with { type: 'json' };
 import definitions from '@dontstarve-web/prefab/definitions.json' with { type: 'json' };
-import { componentParser, type PrefabComponentParser } from './save/prefabComponents';
+import { componentParser, PLANT_NORMAL_COMPONENTS, type PrefabComponentParser } from './save/prefabComponents';
 import { fail } from './save/validation';
 import { CHILD_REGEN_TIMER, CHILD_SPAWN_TIMER } from '../packages/componets/src/childspawner';
 import { BEEHIVE_CONFIG } from '../packages/prefab/src/generated/beehive.schema';
@@ -262,6 +292,7 @@ import { BIRDCAGE_ID } from '@dontstarve-web/prefab/birdcage';
 import { MOONBASE_ID } from '@dontstarve-web/prefab/moonbase';
 import { LIGHTNING_ROD_ID } from '@dontstarve-web/prefab/lightning_rod';
 import { FIRE_PIT_ID } from '@dontstarve-web/prefab/firepit';
+import { MAGICIAN_CHEST_ID } from '@dontstarve-web/prefab/magician_chest';
 import { NIGHT_LIGHT_FUEL_MAX, NIGHT_LIGHT_ID } from '@dontstarve-web/prefab/nightlight';
 
 /** The fields of a saved entity that choose its art, read while the save is scanned before restore. */
@@ -269,6 +300,8 @@ export interface ArchiveSaveRecord {
   readonly skinname?: string;
   readonly components?: {
     readonly stack?: { readonly skinId?: string; readonly variant?: string };
+    readonly amorphous?: { readonly form: string };
+    readonly ChesterState?: import('@dontstarve-web/prefab/chester').ChesterState;
     readonly rock_type?: import('@dontstarve-web/prefab/rocks').MoonglassRockType;
   };
 }
@@ -1095,13 +1128,35 @@ const seastack: PrefabComponentParser = (value, path) => {
   return components;
 };
 /** childspawner:OnSave of nightmarelight.lua and nightmarefissure.lua: the nightmares are not ported, so none is outside. */
+/**
+ * childspawner.lua OnSave for nightmarelight / nightmarefissure: the children inside, the ids of the crawlingnightmares
+ * outside, and the spawning state a light that releases children writes.
+ */
 const nightmareChildren = (value: unknown, p: string, maxChildren: number) => {
-  const child = object(value, p, ['childreninside', 'childrenoutside']);
-  array(child.childrenoutside, `${p}.childrenoutside`, 0);
-  return {
+  const flags = ['spawning', 'regening', 'queued_spawn'] as const;
+  const delays = ['timetonextspawn', 'timetonextregen', 'emergencychildreninside'] as const;
+  const child = object(value, p, ['childreninside', 'childrenoutside', ...flags, ...delays]);
+  const outside =
+    child.childrenoutside === undefined ? [] : array(child.childrenoutside, `${p}.childrenoutside`, maxChildren);
+  const state: ChildSpawnerSave = {
     childreninside: integer(child.childreninside, `${p}.childreninside`, 0, maxChildren),
-    childrenoutside: [],
+    childrenoutside: outside.map((id, index) => string(id, `${p}.childrenoutside[${index}]`)),
   };
+  for (const key of flags) {
+    const flag = child[key];
+    if (flag !== undefined) {
+      if (typeof flag !== 'boolean') {
+        fail(`${p}.${key}`, 'expected boolean');
+      }
+      state[key] = flag;
+    }
+  }
+  for (const key of delays) {
+    if (child[key] !== undefined) {
+      state[key] = number(child[key], `${p}.${key}`, 0);
+    }
+  }
+  return state;
 };
 const nightmareLight: PrefabComponentParser = (value, path) => {
   const { childspawner } = object(value, path, ['childspawner']);
@@ -1744,6 +1799,11 @@ const WORLD_PREFAB_DEFINITIONS = {
       [LIGHTNING_ROD_ID]: lightningRod,
       [FIRE_PIT_ID]: firepit,
       [NIGHT_LIGHT_ID]: nightlight,
+      [MAGICIAN_CHEST_ID]: componentParser({
+        keys: ['building', 'lunarhailbuildup'],
+        burntStructure: true,
+        lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM,
+      }),
       [FENCE_ID]: fence,
     }),
     (prefab, records) =>
@@ -1771,6 +1831,56 @@ const WORLD_PREFAB_DEFINITIONS = {
     molehillRegistration.families.molehills,
     componentParser({ keys: ['inventory', 'spawner'], inventorySlots: 50 }),
   ),
+  chesters: describePrefabs(
+    chesterRegistration.families.chesters,
+    {
+      [CHESTER_ID]: componentParser({
+        keys: ['ChesterState', 'health', 'knownlocations', 'container'],
+        containerSlots: {
+          NORMAL: CHESTER_CONFIG.containers.normalSlots,
+          SNOW: CHESTER_CONFIG.containers.normalSlots,
+          SHADOW: CHESTER_CONFIG.containers.shadowSlots,
+        },
+        componentHealth: true,
+      }),
+      [SHADOW_CONTAINER_ID]: componentParser({
+        keys: ['container'],
+        containerSlots: CHESTER_CONFIG.containers.shadowSlots,
+      }),
+    },
+    (prefab, records) =>
+      prefab === CHESTER_ID
+        ? records.flatMap(record => {
+            const build = CHESTER_CONFIG.variants[record.components?.ChesterState ?? 'NORMAL'].build;
+            const skin = record.skinname && CHESTER_CONFIG.skins[record.skinname as keyof typeof CHESTER_CONFIG.skins];
+            return [
+              { animation: CHESTER_CONFIG.archive, build },
+              ...(skin ? [{ animation: CHESTER_CONFIG.archive, build: skin }] : []),
+            ];
+          })
+        : [],
+    prefab => (prefab === CHESTER_ID ? CHESTER_SKINS : []),
+  ),
+  hutches: describePrefabs(
+    hutchRegistration.families.hutches,
+    componentParser({
+      keys: ['amorphous', 'container', 'health', 'knownlocations'],
+      containerSlots: 9,
+      componentHealth: true,
+    }),
+    (_prefab, records) =>
+      records.flatMap(record => {
+        const form = record.components?.amorphous?.form;
+        const build =
+          form === 'FUGU' || form === 'MUSIC' ? HUTCH_CONFIG.forms[form].build : HUTCH_CONFIG.forms.NORMAL.build;
+        const skin = record.skinname && HUTCH_CONFIG.skins[record.skinname as keyof typeof HUTCH_CONFIG.skins];
+        return [
+          { animation: HUTCH_CONFIG.archive, build },
+          ...(skin ? [{ animation: HUTCH_CONFIG.archive, build: skin }] : []),
+        ];
+      }),
+    () => HUTCH_SKINS,
+  ),
   beefalos: describePrefabs(
     beefaloRegistration.families.beefalos,
     componentParser({
@@ -1787,6 +1897,80 @@ const WORLD_PREFAB_DEFINITIONS = {
   lightningGoats: describePrefabs(
     lightningGoatRegistration.families.lightningGoats,
     componentParser({ keys: ['health', 'knownlocations', 'lightninggoat'], componentHealth: true }),
+  ),
+  herds: describePrefabs(herdRegistration.families.herds, componentParser({ keys: ['herd'] })),
+  grassGekkos: describePrefabs(
+    grassGekkoRegistration.families.grassGekkos,
+    componentParser({
+      keys: ['health', 'knownlocations', 'timer'],
+      componentHealth: true,
+      timers: { growTail: GRASSGEKKO_CONFIG.tailRegrowTime },
+    }),
+    [{ animation: GRASSGEKKO_ART.animationArchive, build: GRASSGEKKO_ART.buildArchives[0] }],
+  ),
+  // fruitdragon.lua: health, its panic and fire cooldown timers, the tracked home heater, and OnSave's _is_ripe.
+  fruitDragons: describePrefabs(
+    fruitDragonRegistration.families.fruitDragons,
+    (value, path, context) => {
+      const { _is_ripe, entitytracker, ...rest } = object(value, path, [
+        'health',
+        'timer',
+        'entitytracker',
+        '_is_ripe',
+      ]);
+      const components = componentParser({
+        keys: ['health', 'timer'],
+        componentHealth: true,
+        timers: {
+          panicing: FRUITDRAGON_CONFIG.tuning.CHALLENGE_LOST_PANIC_TIME,
+          fire_cd: FRUITDRAGON_CONFIG.tuning.FIREATTACK_COOLDOWN,
+        },
+      })(rest, path, context);
+      if (_is_ripe !== undefined) {
+        if (typeof _is_ripe !== 'boolean') {
+          fail(`${path}._is_ripe`, 'expected a boolean');
+        }
+        components._is_ripe = _is_ripe;
+      }
+      if (entitytracker !== undefined) {
+        const entities = array(
+          object(entitytracker, `${path}.entitytracker`, ['entities']).entities,
+          `${path}.entitytracker.entities`,
+        );
+        components.entitytracker = {
+          entities: entities.map((entry, index) => {
+            const field = `${path}.entitytracker.entities.${index}`,
+              item = object(entry, field, ['name', 'GUID']);
+            if (item.name !== 'home') {
+              fail(`${field}.name`, 'unsupported target');
+            }
+            return {
+              name: item.name,
+              GUID:
+                typeof item.GUID === 'string'
+                  ? string(item.GUID, `${field}.GUID`)
+                  : integer(item.GUID, `${field}.GUID`),
+            };
+          }),
+        };
+      }
+      return components;
+    },
+    FRUITDRAGON_ART.buildArchives
+      .filter(build => build !== 'frozen.zip')
+      .map(build => ({ animation: FRUITDRAGON_ART.animationArchive, build })),
+  ),
+  // nightmarecreature.lua: they persist, with health and the home knownlocations remembers; the light owns them by id.
+  nightmareCreatures: describePrefabs(
+    nightmareCreatureRegistration.families.nightmareCreatures,
+    componentParser({ keys: ['health', 'knownlocations'], componentHealth: true }),
+    Object.values(NIGHTMARECREATURE_ART).map(art => art.animationArchive),
+  ),
+  // shadowcreature.lua: inst.persists = false, so c_spawn makes them and no save holds them.
+  shadowCreatures: describePrefabs(
+    shadowCreatureRegistration.families.shadowCreatures,
+    empty,
+    Object.values(SHADOWCREATURE_ART).map(art => art.animationArchive),
   ),
   stalagmites: describePrefabs(stalagmiteRegistration.families.stalagmites, empty, id => [`${stalagmiteBank(id)}.zip`]),
   rocks: describePrefabs(rockRegistration.families.rocks, empty, mapPrefabs(ROCK_PREFABS, rockArchives)),
@@ -1878,6 +2062,11 @@ const WORLD_PREFAB_DEFINITIONS = {
   tentaclePillars: describePrefabs(tentaclePillarRegistration.families.tentaclePillars, tentaclePillar, [
     'tentacle_pillar.zip',
   ]),
+  tentacles: describePrefabs(
+    tentacleRegistration.families.tentacles,
+    componentParser({ keys: ['health'], componentHealth: true }),
+    [TENTACLE_ANIMATION_ARCHIVE],
+  ),
   caveEntrances: describePrefabs(caveEntranceRegistration.families.caveEntrances, worldMigrator, ['cave_entrance.zip']),
   mushroomPlants: describePrefabs(
     mushroomPlantRegistration.families.mushroomPlants,
@@ -2119,11 +2308,29 @@ const WORLD_PREFAB_DEFINITIONS = {
     MAST_MALBATROSS_ANIMATION_ARCHIVES.map(animation => ({ animation, build: MAST_MALBATROSS_BUILD_ARCHIVE })),
     () => MAST_MALBATROSS_SKINS,
   ),
+  // farmplot.lua onsave writes data.burnt; grower saves its crops, savedrotation the plot's rotation. The decor
+  // pieces are the plot's children, drawn from farm_decor.
+  farmPlots: describePrefabs(
+    farmPlotRegistration.families.farmPlots,
+    componentParser({ keys: ['burnt', 'grower', 'savedrotation'] }),
+    // A plot's crops are drawn with it.
+    [...FARMPLOT_ARCHIVES, { animation: PLANT_NORMAL_ARCHIVE, build: PLANT_NORMAL_ARCHIVE }],
+  ),
+  // A plant_normal spawned alone saves itself; a farm plot's crops are saved in its grower record.
+  plantNormal: describePrefabs(plantNormalRegistration.families.plantNormal, PLANT_NORMAL_COMPONENTS, [
+    { animation: PLANT_NORMAL_ARCHIVE, build: PLANT_NORMAL_ARCHIVE },
+  ]),
+  plantDugFx: describePrefabs(plantNormalRegistration.families.plantDugFx, empty, [PLANT_DUG_FX_ARCHIVE]),
   // reeds.lua has no OnSave of its own: only pickable saves state.
   reeds: describePrefabs(
     reedsRegistration.families.reeds,
     componentParser({ keys: ['pickable'], regrowTime: REEDS_REGROW_TIME }),
     [{ animation: REEDS_ANIM_ARCHIVE, build: REEDS_BUILD_ARCHIVE }],
+  ),
+  wormlightPlants: describePrefabs(
+    wormlightPlantRegistration.families.wormlightPlants,
+    componentParser({ keys: ['pickable'], regrowTime: WORMLIGHT_PLANT_REGROW_TIME }),
+    [{ animation: WORMLIGHT_PLANT_ANIMATION_ARCHIVE, build: WORMLIGHT_PLANT_BUILD_ARCHIVE }],
   ),
   caveFerns: describePrefabs(
     caveFernRegistration.families.caveFerns,
@@ -2134,6 +2341,12 @@ const WORLD_PREFAB_DEFINITIONS = {
     cactusRegistration.families.cacti,
     componentParser({ keys: ['pickable'], regrowTime: CACTUS_REGROW_TIME }),
     prefab => [{ animation: `${prefab}.zip`, build: `${prefab}.zip` }],
+  ),
+  /** cave_banana_tree.lua: the tree saves pickable and, while burning, burnt / no_banana; the stump burnt; the burnt tree no_banana. */
+  caveBananaTrees: describePrefabs(
+    caveBananaTreeRegistration.families.caveBananaTrees,
+    componentParser({ keys: ['pickable', 'burnt', 'no_banana'], regrowTime: CAVE_BANANA_GROW_TIME }),
+    [CAVE_BANANA_TREE_ARCHIVE],
   ),
   saplings: describePrefabs(
     saplingRegistration.families.saplings,

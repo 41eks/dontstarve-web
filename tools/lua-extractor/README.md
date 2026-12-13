@@ -28,6 +28,9 @@ Shared readers live in `config-helpers.mjs`:
 A scenario can supply `animationFrames` keyed by clip for `AnimState:GetCurrentAnimationNumFrames()`. Read the counts
 from the mirrored bank with `bankClips`; the recorder returns the count for the current clip.
 
+`sortDependencies: true` records the prefab's `prefabs` list sorted. Use it when the Lua fills that list with `pairs()`,
+whose order differs between runs (`plant_normal.lua` adds every `VEGGIES` key), so `--check` stays stable.
+
 Held equipment items share `held-item.mjs`, which covers ground and floating art, the equip swap and `launchHaunt`. Move a reader into the shared modules when a second config needs it.
 
 Wasmoon runs the original `prefabs/stickheads.lua` for `pighead` and `mermhead` in fresh client, MasterSim, and full-moon MasterSim states. Both load the original tuning and standard component helpers. The MasterSim scenarios use different fixed seeds to expose values that vary with randomness. The checked-in pighead trace preserves call and assignment order, nil arguments, the pristine boundary, and callback registration and definition locations. Add `--callback-source` to print the callback slices to stdout.
@@ -49,7 +52,59 @@ node tools/lua-extractor/pighead.mjs --scaffold OnFullMoon
 
 The command reads the Lua source and the checked-in snapshot, and prints TypeScript. The AST preserves the `if`/`elseif`/`else` structure and returns. Each condition, statement, or return value has a numbered `TODO` and its Lua source above it. A multiline Lua statement gets a single placeholder with the full line range. Other compound statements get one placeholder for the block.
 
+Lua lengths and speeds are DST units, while the project works in world units (`WORLD_SCALE` per DST unit). Under the Lua source of a hole, a `// Units:` line names each DST length the statement writes, and the scaffold header gives the import of `dstUnitsToWorld` (`@dontstarve-web/animation/units`) that converts them. `unit-hints.mjs` reads the statement AST:
+
+- `TUNING` constants named as a distance, range, radius or speed;
+- arguments in known length positions (`FindEntities`, `IsNear`, `FindWalkableOffset`, `RunAway`, `Wander`, `Follow`, `Leash`, `SetDist`, `SetRange`, the `Make*Physics` radius and others); a function passed there, such as the `max_dist` of `Wander`, returns the length;
+- `walkspeed` / `runspeed` assignments;
+- a number written to a field or local named as a length (`attackrange`, `hitdist`, `MAX_RADIUS`; combat.lua `self.attackrange = 3`), or as a squared one (`attackrangesq`), and a number compared with such a squared name (`attackrangesq > 4`);
+- a value compared with a squared distance (`GetDistanceSqToInst`, `distsq`), written as `dstUnitsToWorld(d) ** 2`.
+
+It does not follow values through locals, so a length computed elsewhere still has to be found by reading the Lua. The notes apply to the function, SG, brain, behaviour and component scaffolds alike.
+
 The scaffold imports the generated signature from `./stickheads.schema`. When using the output as a file, place it beside that schema or adjust the import. Run the normal generation command first when the Lua declaration has changed. The placeholders throw with the Lua location so incomplete code fails immediately if invoked.
+
+### Shared API types
+
+`lua-api-types.mjs` holds the extractor's copy of the shared-API rows of `packages/prefab/docs/lua-api-map.md`: what the engine passes to a callback registered with `inst:ListenForEvent(event, fn)`, `inst:WatchWorldState(state, fn)`, `inst:DoTaskInTime` and `inst:DoPeriodicTask`, and the TS form the map gives each.
+
+- Profile signatures: `emitPrefabSignatures` types each such callback the recorded entity registers, without a profile `registrations` entry. A listener gets `(inst, data: EventData<'event'>)`. A world-state watcher gets `(inst, value)`, with the value type of `worldstate.lua` (`boolean` for `isday`, `WorldSeason | undefined` for `season`, `WorldMoonPhase | undefined` for `moonphase` and so on), and `start<toggle>` / `stop<toggle>` watchers get `(inst)`. A task callback gets `(inst, ...extra arguments)`. A callback registered more than once gets the union of the types at each position. The instance is the return type of the profile's `Prefab` static contract, or its `instance` option when that contract is a union of several prefabs.
+- Static uses: the snapshot's `localFunctions` list each local function a file passes to `Prefab`, `inst:DoTaskInTime` or `MakePlacer` (its `postinit_fn`) as a `staticUses` entry, and a profile's `staticContracts` types it by that kind. Without one, the table types a `MakePlacer` postinit as `(inst: PrefabInstance)`: the placer entity, which `DeployPlacer` creates as a plain `PrefabInstance`. Helpers a postinit calls (boat.lua's `_set_placer_layer`) still need `localContracts`.
+- Precedence: profile `registrations`, then `localContracts`, then `staticContracts`, then the shared table. A listener with a `source` argument calls `fn(source, data)`, so the table leaves it to the profile, as `support-pillar-config.mjs` does for `startquake` on `TheWorld.net`.
+- Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
+
+### A whole component
+
+```sh
+pnpm extract:lua --scaffold components/cooker.lua
+```
+
+A `components/` file without `#<selector>` prints one TS module for the whole component. It reads only the Lua source; no snapshot or `--prefab` is involved.
+
+- Each `Class(...)` becomes a class, and the one the file `return`s is exported. A `return Class(...)` without a local name takes the file name in PascalCase (`birdspawner.lua` → `Birdspawner`). `Class(Base, fn)` and the property setter table of `Class(fn, nil, { prop = onprop })` are noted in the class doc comment. Lua runs a setter after each assignment of its property, so port it as a setter or derived memo.
+- The constructor's parameters follow the implicit `self`. `function X:M` and `function X.M(self, ...)` / `X.M = function(self, ...)` become methods. A dot function without a leading `self` becomes `static`. `X.A = X.B` becomes a method that forwards to `B`, and `X.A = localfn` one that calls `localfn(this, ...)`.
+- A constructor's own `function self:M`, `self.M = function` and `local function` statements (world managers define most of their behaviour this way) become methods, the local ones `private`. So do `local X = function`, and a function guarded as `X = cond and function ... end` or `... end or nil` (master-only handlers under `_ismastersim`), whose doc comment names the guard. They keep all their Lua parameters, because they close over the constructor's `self` and locals. The constructor body keeps a comment where each one was.
+- Lua keeps the last definition of a name. An earlier method of the same name, and a constructor local function that shares a method's name, get the `_L<line>C<column>` suffix.
+- The file's local and global functions become module functions. Other top-level statements, such as requires, constants, tables and loops, are listed at the top as Lua to port by hand, and assignments to other class fields are listed in the class doc comment.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+
+The output type-checks for every file under `components/` that defines a `Class`. A file without one, such as a utility module, is rejected.
+
+### A whole prefab file
+
+```sh
+pnpm extract:lua --scaffold prefabs/healingsalve.lua
+```
+
+A `prefabs/` file without `#<selector>` prints one TS module for the whole file. Like the component scaffold it reads only the Lua source, so it works for every prefab, with or without a profile; a prefab with a profile can still use `--prefab <id> --scaffold <name>` for one function typed from its recordings and marked with the branches no scenario ran.
+
+- Every `local function`, at any depth, becomes an exported module function with its Lua name, which is how the prefab rules want callbacks ported. Its names match the profile scaffold's: a nested function that shares a top-level name gets the `_L<line>C<column>` suffix.
+- A function declared inside another (a factory's `fn`, `master_postinit` or `onburnt`) leaves a note where it was, also inside an `if`. It closes over the enclosing function's locals, such as a factory's `name` or `data`: pass them as parameters, or keep a closure where the Lua relies on one. A function inside a loop body stays part of the loop's single hole as well.
+- Module-level functions written as `function f`, `f = function`, `local f = function` and table members (`fns.M = function`, `function fns:M`, which some prefabs use to stay under Lua's upvalue limit) become module functions too; a table member is named `fns_M`, and `:` adds its `self` parameter. A function guarded as `cond and function ... end or nil` names the guard in its doc comment.
+- Every other top-level statement (requires, `assets` and `prefabs` lists, constants, tables, loops and the final `return Prefab(...)`) is listed at the top as Lua to port by hand.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with `// Units:` hints. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+
+The output type-checks, under `strict`, `noUnusedLocals` and `noUnusedParameters`, for every file under `prefabs/`.
 
 ## Stategraph and brain declarations
 
@@ -73,8 +128,8 @@ Brain declarations come from the recorded module and its literal `brains/` and `
 expands unique local bindings and retains other computed arguments as source expressions. Loading a dependency or
 listing a node adds no execution coverage. The prefab coverage reported by `--unexecuted` keeps its current scope.
 
-For SG callbacks, brain methods, behaviour methods and component methods (`components/`, such as `LocoMotor:OnUpdate`),
-use `<relative Lua file>#<Lua name>` or
+For SG callbacks, brain methods, behaviour methods, component methods (`components/`, such as `LocoMotor:OnUpdate`)
+and EntityScript methods (`entityscript.lua` and `entityreplica.lua`, such as `EntityScript:AddComponent`), use `<relative Lua file>#<Lua name>` or
 `<relative Lua file>#@<line>:<column>`. The source position selector also covers anonymous timeline callbacks and
 shared callbacks listed in the JSON. Lines in the snapshot are one-based and columns are zero-based. Pass the listed
 column plus one to the selector. If several callbacks share a Lua line, the snapshot reports the candidate columns.
@@ -87,6 +142,7 @@ pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#@158'
 pnpm extract:lua --scaffold 'brains/stagehandbrain.lua#StagehandBrain:OnStart'
 pnpm extract:lua --scaffold 'behaviours/wander.lua#Wander:Visit'
 pnpm extract:lua --scaffold 'components/locomotor.lua#LocoMotor:OnUpdate'
+pnpm extract:lua --scaffold 'entityscript.lua#EntityScript:AddComponent'
 ```
 
 ### Functions the graph and brain use
@@ -133,6 +189,7 @@ pnpm extract:lua --prefab stagehand --check
 node --test tools/lua-extractor/*.test.mjs
 ```
 
+- `stategraphOnly: true` leaves the recorded brain detached so a replay can drive the original graph with controlled inputs.
 - `startTick` is the elapsed world tick at startup. Trace ticks are relative to it. Each `{ advance: ticks }` drives
   both managers one tick at a time. A timeline row gives the declared frame and the tick at which Lua invoked it.
 - `{ event: 'worked' }` queues an entity event. `{ animationDone: 'animover' }` also sets the value read by
@@ -151,6 +208,28 @@ node --test tools/lua-extractor/*.test.mjs
   `GetNearestPlayer` returns. `PlayFootstep` (`worldtiledefs.lua:89`) is recorded as a global call.
 - The constructor's `inst.sg.mem` writes (such as `MakeSmallBurnableCharacter`'s `burn_on_electrocute`) are copied into
   the real graph's `mem`.
+- `scheduler: true` loads the original `scheduler.lua` and gives the replay entity `EntityScript`'s `DoPeriodicTask`,
+  `DoTaskInTime` and `CancelAllPendingTasks`; each tick runs `RunScheduler` before the managers, as `update.lua` does.
+  Scheduling calls and the replay entity's `task:Cancel()` are recorded with their call sites. `toarrayornil` (an
+  engine native) is supplied.
+- `sources: ['ocean_util.lua']` adds further modules to the coverage hook and function-call trace, and to the files
+  `--scaffold <file>#<selector>` accepts for that prefab. A function a graph callback calls directly is a
+  `functionCall` even when the graph also uses it as a callback (`SGbird.lua:426`'s `FlyAwayToSky`).
+- `{ random: 0.01 }` changes the fixed `math.random()` value mid-replay. `{ run: [component, setter, ...args] }` calls
+  a callback the constructor passed to a component setter, with the same argument forms as `steps` construction
+  scenarios use. `{ moveTarget: ['flower', 3, 0, 0] }` moves a target from `entities` and records
+  `target move`.
+- `leader: 'flower'` answers `follower:GetLeader()` with that target while it is valid (after `removeTarget`,
+  `follower.lua`'s `OnLeaderRemoved` would have cleared it); each `GetLeader` call is recorded with its return.
+- With `world: true` and `physics.lua` in `requires`, `bit` (LuaBitOp) is supplied, `EntityScript.is_instance`
+  accepts the replay entity, and `Physics:GetCollisionMask()` returns the last mask the constructor or replay set, so
+  `CollisionMaskBatcher` (`LandFlyingCreature` / `RaiseFlyingCreature`) commits the real mask.
+- `{ locomotor: ['RunInDirection', 0] }` calls a method of the replay entity's locomotor, as the player controller
+  drives the player's. With `world: true`, `WantsToMoveForward()` and `WantsToRun()` answer the movement the replay
+  requested, and `locomote` is pushed with no data whenever the state's `moving` / `running` tags disagree with it, as
+  `locomotor.lua`'s `OnUpdate` does for an entity without `pusheventwithdirection`.
+- With `world: true`, an `eater` keeps `eater.lua`'s default diet when the constructor called no `SetDiet` (the
+  player).
 
 Function-level calls are recorded as `functionCall` operations: a call of a Lua function defined in the prefab file or
 under `stategraphs/`, `brains/` or `behaviours/`, and a `components/` method called from one of them. Graph callbacks
@@ -310,6 +389,47 @@ The held-item profiles (`glasscutter`, `multitool_axe_pickaxe`) also write `grou
 The `multitool_axe_pickaxe` profile loads `prefabs/axe_pickaxe.lua`. It records the client, unskinned MasterSim, and a
 skinned MasterSim scenario that runs the real floater bank swap and ripple setup. The equipment skin, two work
 actions, consumption, tough-work flag, shadow level, and clip tables come from the traces and mirrored animations.
+
+## Brightshade smasher (`pickaxe_lunarplant`)
+
+The `pickaxe_lunarplant` profile loads `prefabs/pickaxe_lunarplant.lua`. The item has no stategraph or brain, so
+`--declarations` and `--replay` do not apply. skinprefabs.lua has no skin for it (the `skins: true` scenario records
+none), and its one build holds both the ground clips and the held `swap_pickaxe_lunarplant`, so `held-item.mjs` takes
+a single archive and no skinned recording. Its scenarios:
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | not MasterSim | Bank/build/idle, the four pristine tags, the floater and `isbroken` net bool; `SetIsBroken(false)` declares the `med` float with bank swap `-13`. |
+| `master` | `equip.hat: lunarplanthat`, then the owner's `ownerEvents`: head unequip, hat equip, another head item, hat again, a body unequip | Finiteuses 600 (HAMMER 1, MINE `HAMMER_USES / PICKAXE_USES`), tool HAMMER / MINE 4/3 with tough work, weapon 32.5, planar 10, `shadow_aligned` ×1.1, `lunarplant` forge material. `SetBuffEnabled` toggles weapon damage between 32.5 and ×1.1 and the `setbonus` planar bonus +5 on each head change; the body unequip leaves it, and `onunequip` (`SetBuffOwner(nil)`) drops it. |
+| `master-broken` | `equippable:IsEquipped()` false; finiteuses' onfinished, then forgerepairable's onrepaired | `_onbroken` → `OnBroken`: removes equippable, tool and weapon, plays `broken`, the `small` float with bank swap `-8` to `swap_pickaxe_BROKEN_FORGEDITEM_float` and default bank/anim `pickaxe_lunarplant`/`broken`, tag `broken`, nameoverride `BROKEN_FORGEDITEM`. `OnRepaired` re-adds the three components, plays `idle`, restores the float and clears the tag and nameoverride. |
+| `master-floating` | the real floater | `floating_items` `left` frame 13 with `swap_spear` from `swap_pickaxe_lunarplant`, and both ripples. |
+
+`clips` holds `idle` and `broken` from the mirrored bank; `clipsNotInBank` and `dynamicClips` are empty. The equipment
+row in `definitions.json` carries `keepsDepleted: true`, because `_onbroken` replaces finiteuses' removal, and
+`useStep` 1/11: the smallest 1/n that makes every recorded consumption whole (a mine wears 25/11).
+
+Not recorded: the skin branches of `onequip`/`onunequip` (no skin exists); `_onbroken` while equipped
+(standardcomponents.lua:1853-1860, the owner's `inventory:Unequip` and `GiveItem`); the client's `isbrokendirty`
+listener; the broken floating art through the real floater (the floater replays settings before the steps, so the
+broken swap data comes from `SetIsBroken(true)`'s recorded arguments); and `lunarplant_tentacle_weapon`, whose
+`OnAttack` spawns `lunarplanttentacle` only for an owner with the `wormwood_allegiance_lunar_plant_gear_2` skill
+(components/lunarplant_tentacle_weapon.lua:1-4).
+
+## Forge repair kit (`lunarplant_kit`)
+
+The `lunarplant_kit` profile loads `prefabs/forge_repair_kits.lua`, which builds three kits from `MakeKit`; the
+recorded prefab is `lunarplant_kit`. It has no stategraph or brain, so `--declarations` and `--replay` do not apply.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | not MasterSim | Bank/build `lunarplant_kit`, `idle`, the `small` float (offset 0.2, scale 1.4/1/1) with no bank swap, `scrapbook_specialinfo` `LUNARPLANTKIT`. |
+| `master` | `skins: true`; forgerepair's onrepaired with a `pickaxe_lunarplant` target and a doer | Stack size `STACK_SIZE_LARGEITEM` (10), forge material `lunarplant`, launch haunt, no skins; `OnRepaired` pushes `repair` to the doer. |
+| `master-floating` | the real floater | Both ripples. |
+
+The recorder's `doer` argument now also records `PushEvent`. `clips` holds `idle`; `clipsNotInBank` and
+`dynamicClips` are empty. `--unexecuted` lists only the `voidcloth_kit` scrapbook branch
+(forge_repair_kits.lua:28-29). Not recorded: `forgerepair:OnRepair` itself (a component method, ported from
+components/forgerepair.lua) and the other two kits.
 
 ## Wooden oar
 
@@ -646,7 +766,9 @@ is listed by `--unexecuted`: the listener is removed whenever the mine is sprung
 
 `prefabs/boat.lua` registers every boat, its kits, collision prefabs and placers; the profile records `boat` (`wood_fn`)
 with `boatlip.lua` and `walkingplank.lua` in `prefabFiles`, so the lip and plank `create_master_pst` spawns run their own
-constructors and stategraphs.
+constructors and stategraphs. A client `placer` scenario builds `boat_item_placer`, prefabutil.lua `MakePlacer` with
+`wood_placer_postinit`; the recorder's `placer` component records its fields, and `CONFIG.placer` gives the clip and the
+orientation, layer, sort order and final offset `_set_placer_layer` sets, which the kit's deploy preview reads.
 
 ```sh
 python3 packages/prefab/scripts/import-building-skins.py --prefab boat
@@ -979,9 +1101,10 @@ pnpm extract:lua --prefab tentacle --check
 ```
 
 `prefabs/tentacle.lua` registers one world prefab, `tentacle`, with no brain: it fights through `combat`'s retarget
-function. Its `fn` sets `SGtentacle`, so the profile records the client and two MasterSim seeds, and three MasterSim
+function. Its `fn` sets `SGtentacle`, so the profile records the client and two MasterSim seeds, and five MasterSim
 replays. `tentacle.zip` holds both the `tentacle` bank and its build; the one archive is mirrored by `import-rocks.py`.
-The schema supplies the archive, bank, build, looping `idle` clip, the 20-clip bank table, the six constructor tags,
+The schema supplies the archive, bank, build, `buildArchives` (`SetBuild`'s `tentacle.zip` first, then `frozen.zip`
+from the frozen replay's recorded `swap_frozen` override), looping `idle` clip, the 20-clip bank table, the six constructor tags,
 the 0.25 / 2 cylinder, the stategraph name, health 500, combat range 4 / damage 34 / attack period 2 with the retarget
 preset (2 ± 0.5), the sanity aura (-`SANITYAURA_MED`), the large freezable preset (shatter FX level 4, resistance 3),
 `acidinfusible` (FX level 1, `ACID_INFUSION_MULT.BERSERKER`), and the shared `tentacle` loot table with the
@@ -1005,6 +1128,7 @@ Shared recorder additions for this profile:
 | `replay-attack` | A `_combat` `_health` `character` target enters `taunt` (`breach_pre` → looping `breach_loop`); after .75 s `TryAttack` enters `attack_pre`, whose frame-20 timeline plays the emerge voice; `animover` enters `attack` (`atk_loop` → `atk_idle`) and the timeline fires both `DoAttack` hits, then `RemoveStateTag("attack")`; `animqueueover` attacks again while the target stays; clearing the target and `animqueueover` enters `attack_post` (`atk_pst`), whose `animover` kills the sounds and returns to `idle`. |
 | `replay-taunt-cancel` | The target is cleared in `taunt`: its onupdate plays `breach_pst` and returns to `idle`. |
 | `replay-hit-death` | `attacked` enters `hit`, whose `animover` enters `attack`; `death` enters `death` (death voice, `death` clip, dead colliders cleared, loot dropped); the frame-20 timeline plays the splat; the death `animover` runs the corpse handler, which finds `is_corpsing` false and stays in `death`. |
+| `replay-frozen` | `freeze` enters CommonStates' `frozen` with the stubbed freezable frozen and not thawing (`queries`): looping `frozen` clip, freeze sound, `OverrideSymbol("swap_frozen", "frozen", "frozen")`. The TS replay test applies the same `queries` to the real freezable. |
 
 `--unexecuted` lists three prefab functions: `retargetfn`, `shouldKeepTarget` and `OnAttacked`. The retarget function
 and keep-target function are only called by `combat`'s own update, which the replay does not run, and no replay attacks
@@ -1190,3 +1314,245 @@ The rows cover every `--unexecuted` region of both prefabs in `prefabs/bundle.lu
 `skin_sound.open_ui` of `bundlewrap_metal` (`prefabs/skinprefabs.lua`) is read by `components/container.lua:642`
 through the bundling container's skin build. That container is outside this scope. `skin_id` comes from the engine's
 `SpawnPrefab` and is not recorded. `bundlewrap_clear_fn` and `bundle_clear_fn` do not run.
+
+## Glommer
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab glommer --check
+python3 packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab glommer
+pnpm extract:lua --prefab glommer --declarations
+pnpm extract:lua --prefab glommer --replay
+pnpm extract:lua --prefab glommer --unexecuted
+pnpm extract:lua --prefab glommer --scaffold fn
+pnpm extract:lua --prefab glommer --scaffold OnSpawnFuel
+pnpm extract:lua --prefab glommer --scaffold 'stategraphs/SGglommer.lua#idle.onenter'
+pnpm extract:lua --prefab glommer --scaffold 'stategraphs/SGglommer.lua#StartFlap'
+pnpm extract:lua --prefab glommer --scaffold 'brains/glommerbrain.lua#GlommerBrain:OnStart'
+pnpm extract:lua --prefab glommer --scaffold 'ocean_util.lua#LandFlyingCreature'
+pnpm extract:lua --prefab glommer --check
+```
+
+`prefabs/glommer.lua` registers one world prefab, `fn`, with the `glommer` bank and build (`anim/glommer.zip`,
+mirrored by `import-rocks.py`), four facings, `SGglommer` and `glommerbrain`. Its one skin, `glommer_fantasy`, comes
+from `glommer_init_fn` → `basic_init_fn`; `dynamic/glommer_fantasy.zip` is already mirrored by `import-ground-items.py`
+(shared with `glommerflower_fantasy`). The profile requires `ocean_util` (`LandFlyingCreature` / `RaiseFlyingCreature`,
+which the graph calls at load) and `components/sleeper` (`DefaultSleepTest`). The replays also load `componentutil`,
+`behaviours/doaction` (77 brains require it before `glommerbrain` in game) and `physics` (`CollisionMaskBatcher`), and
+trace `ocean_util.lua`. The sandbox's `TheWorld` answers `CanFlyingCrossBarriers()` with `cancrossbarriers_flying`
+(`forest.lua:745`, `cave.lua:540`, `world.lua:395`), and the recorder accepts `maprevealable:SetIconPrefab` and
+`follower:IsNearLeader`. `tagged:glommerflower` is a callback argument whose `HasTag` answers from the listed tags.
+
+Construction scenarios:
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client` (42) | Client | Pristine boundary after the tags; `floater` and `maprevealable` stop at the client branch. |
+| `master` (42, `skins`) | Leader `tagged:glommerflower`, `startfollowing`, `stopfollowing`; leader `tagged:player`, `startfollowing`; `OnSave`; `OnLoad({ ShouldLeaveWorld: true })`, `OnLoad()`, `OnSave`; `OnSpawnFuel(self, glommerfuel)`; `OnEntitySleep` | `OnStartFollowing` reads the leader's `HasTag("glommerflower")`: the flower adds `companion`, `OnStopFollowing` removes it, the player adds nothing. `OnSave` writes `{}` then `{ ShouldLeaveWorld: true }`; `OnSpawnFuel` calls `sg:GoToState("goo", fuel)`; `OnEntitySleep` with `ShouldLeaveWorld` calls `inst:Remove()`. |
+| `master-seed` (43) | `OnLoad({ ShouldLeaveWorld: false })`, `OnSave`, `OnEntitySleep` | Second `GetRandomWithVariance(6, 2)` test period; `OnSave` writes `{ ShouldLeaveWorld: false }`; `OnEntitySleep` keeps it. |
+| `master-night-near` (44) | Night, `IsNearLeader` true | `ShouldSleep` true; `ShouldWakeUp` false; `IsNearLeader(7)` and `IsNearLeader(14)`. |
+| `master-night-fullmoon` (45) | Full moon, near | `ShouldSleep` false (`TheWorld.state.isfullmoon`). |
+| `master-night-far` (46) | Night, `IsNearLeader` false | `ShouldSleep` false; `ShouldWakeUp` true. |
+| `master-day` (47) | Day, near | `ShouldSleep` false (`DefaultSleepTest`); `ShouldWakeUp` true. |
+
+Replays (MasterSim, start tick 90, `scheduler: true`, `math.random()` .5 unless stated; animation completion follows
+the bank's frame counts). Every replay runs `idle.onenter`'s `StartFlap`, whose `DoPeriodicTask(4*FRAMES)` plays
+`flap` every 4 ticks from `scheduler.lua` until `StopFlap` cancels it (`SGglommer.lua:29`).
+
+| Replay | Steps | Expected transitions (tick:state) and results |
+| --- | --- | --- |
+| `replay-wander` | 48, animover, 35, animover, 106, animqueueover, 3 | `0:idle`, `49:idle` (idle voice at frame 3: ticks 4, 52), Wander `GoToPoint` at 77 → `78:walk_start` (`walk_pre`), `84:walk` (`walk_loop` looped; `SetTimeout` 1.1667 re-enters at 120, 156), Wander stops at 183 → `184:walk_stop` (`walk_pst`), `190:idle`. |
+| `replay-bored` | random .9; 48, random .01, animover, 70, random .5, animover, 2 | `49:bored`: `LandFlyingCreature` at frames 11/33/54 (mask 17632) and `RaiseFlyingCreature` at 18/38/60 (19488), sounds at 6/12/25/34/45/55; `onexit` raises again; `119:idle`, `119:walk_start`. |
+| `replay-follow` | leader `flower` at 10; 7, animover, 15, `removeTarget`, 8, animqueueover, 2 | `GoToPoint(10, 0, 0, run=true)` → `2:walk_start`, `8:walk` (locomote each tick, `locomotor.lua:1638–1649`); `GetLeader` nil after removal → Follow stops at 24 → `25:walk_stop`, `31:idle`. |
+| `replay-face` | leader at 5; 20, `removeTarget`, 20 | Within `MAX_FOLLOW_DIST`, Follow fails and FaceEntity runs with target `flower` (`locomotor:Stop()`), no transition; after removal `GetLeader` returns nil, FaceEntity fails at 24 and Wander runs from 25. |
+| `replay-follow-arrive` | leader at 10; 7, animover, 3, `moveTarget` 3,0,0, 13, animqueueover, 20 | `2:walk_start`, `8:walk`; once the leader is at 3, Follow stops and FaceEntity `FacePoint(3, 0, 0)` at 17 → `18:walk_stop`, `24:idle`. |
+| `replay-haunt-panic` | setup: hauntable `onhaunt(self, tagged:playerghost)`; 7, animover, 30 | Haunt wakes the sleeper and sets `hauntable.panic` (3 s); PanicTrigger → `RunInDirection` → `2:walk_start`, `8:walk`. |
+| `replay-flyaway` | setup `OnLoad({ ShouldLeaveWorld: true })`; `actions: ['GOHOME']`; 151 | `WanderOff`'s `GOHOME` `actionIntent` at 1 → `1:flyaway` (`walk_pre`); frame 9 (tick 11) pushes `walk_loop` looped and `SetMotorVel(0, 6.5, 0)`; frame 150 (`flyawayRemoveSeconds` 5) calls `inst:Remove()`. |
+| `replay-goo` | `run` `OnSpawnFuel` with `item:glommerfuel`; 35, animover, 2 | `0:goo` (`place`): fuel `Hide` at 0, sounds at frames 10/12, `Show` at 30 (tick 31), `36:idle`. |
+| `replay-sleep` | `gotosleep`, `onwakeup` | `1:sleep` (`sleep_pre`, `LandFlyingCreature`), `17:sleeping` (frame 0 `StopFlap`, frame 35 `StartFlap` + voice), `73:sleeping`, `78:wake` (`sleep_pst`, `RaiseFlyingCreature`; no wake timeline, see below), `97:idle`, `97:walk_start`. |
+| `replay-freeze` | `IsFrozen` true; `freeze`, `onthaw`, `unfreeze` | `1:frozen` (`StopFlap`, land), `4:thaw` (`frozen_loop_pst` looped; raise on exit, land on enter), `7:hit` (frame 0 `StartFlap`, hurt voice), `17:idle`. |
+| `replay-hit-electrocute` | `attacked`, then `electrocute`, 35 | `1:hit`, `11:idle`; `13:electrocute` (`shock_loop` looped, 0.8 s timeout), `38:electrocute_pst` (`shock_pst`), `48:idle`. |
+| `replay-death` | `death` | `1:death` (`death`), collision mask 32 (`RemovePhysicsColliders`), `DropDeathLoot`; frame 10 `LandFlyingCreature` (mask 224) then `StopFlap`; frame 18 sound. |
+| `replay-death-corpse` | `health.is_corpsing` true; `death`, 30, animover, 1 | `1:death` (`death2` from `deathanimfn`), `31:corpse` playing `corpse` looped. |
+
+`glommer.schema.ts` supplies the archive, bank, build, initial `idle_loop`, four facings, the clip table with frame
+counts, tags, physics (mass 1, radius .5, collision mask 32, 1024, 16384), shadow, minimap and `maprevealable` icon prefab,
+the floater size, the stategraph, brain module and component list, the fantasy skin archive, the loot table
+(`monstermeat` ×3, `glommerwings`, `glommerfuel` ×2), sleeper settings (`watchlight`, resistance 3, test period
+`GetRandomWithVariance(6, 2)`, `WAKE_TO_FOLLOW_DISTANCE` 14, `SLEEP_NEAR_LEADER_DISTANCE` 7), the `SANITYAURA_TINY`
+aura, walk speed 6, `allowocean` path caps, periodicspawner (`glommerfuel`, 960 + 960 s), freezable (shatter level 3,
+resistance 2, `glommer_body`), hauntable (panic, cooldown 5, `HAUNT_PANIC_TIME_SMALL`), the brain's period (.25),
+Follow distances (0/4/6) and wander distance (10), the flap period (4 frames) and the flyaway removal time (5 s).
+Glommer never calls `health:SetMaxHealth`, so its maximum health is `components/health.lua`'s constructor default.
+
+`clipsNotInBank` is `{ atk, idle }`: the combat `attack` state plays `atk` and `AddSimpleActionState`'s `action` state
+plays `idle`; nothing reaches either state. `dynamicClips` are `AddCombatStates`' death expression
+(`deathanimfn` → `death2` when corpsing, else `death`) and the corpse `start_anim`.
+
+Source quirk: `SGglommer.lua:257` passes `endtimeline` to `AddSleepStates`, but `commonstates.lua:1257` reads
+`timelines.waketimeline`, so `wake` has no timeline and that `StartFlap` closure never runs; the flap restarts in
+`idle.onenter`. In `death` frame 10, `stategraph.lua:261`'s unstable `table.sort` orders `LandFlyingCreature` (line 229)
+before `StopFlap` (line 228).
+
+### Glommer coverage
+
+`prefabs/glommer.lua`: every function and branch ran. `declarations.functions` lists 134 functions: 42 in
+`SGglommer.lua`, 50 in `commonstates.lua`, 7 in `glommerbrain.lua`, 4 in `braincommon.lua`, 29 in `behaviours/`
+(`follow`, `faceentity`, `wander`, `panic`, `avoidelectricfence`) and 2 in `ocean_util.lua`; each has its `--scaffold`
+selector, signature, `referencedBy` and the replays' `functionCall` records. The `--unexecuted` SG and brain regions:
+
+| Lua regions | Disposition |
+| --- | --- |
+| `SGglommer.lua` 23 (indeterminate) | `if inst.FlapTask then return end` shares its line with the guard. Port as declared. |
+| `SGglommer.lua` 188–189 `thaw` unfreeze `else` | Glommer's graph has `hit`, so the `else` is unreachable. |
+| `SGglommer.lua` 257 `endtimeline` | Never runs (the quirk above). Keep it out of `wake`. |
+| `commonstates.lua` 349–357, 1420–1430 `onattack` / `attack.onenter` | No `doattack` sender and no `atk` clip; unreachable. |
+| `commonstates.lua` 487–518 `action` state | No ActionHandler maps to it (`GOHOME` → `flyaway`). |
+| `commonstates.lua` corpse (373–374, 2501–2610, 2878–2882) | Needs `glommercorpse` through `TryEntityToCorpse` / `corpsepersistmanager`; out of scope. `replay-death-corpse` covers `death2` → `corpse`. |
+| `commonstates.lua` hit/electrocute recovery (101–138, 143–153, 164–174, 194–208, 238–272, 299–300) | Projectile, cooldown, resist, epic, stimuli and corpse branches; port from source. |
+| `commonstates.lua` optional `fns` hooks (683–687, 711–712, 737–742, 1454–1455, 1536–1537, 1560–1561, 1578–1579, 2534–2535), `sounds` (1401–1402, 1524–1525), 1553–1558 `burn_on_electrocute`, 1249–1250 | SGglommer passes no such hooks, `inst.sounds` or burnable; `wake` is entered after `sleeper` woke. |
+| `commonstates.lua` 8–12 `ClearStatusAilments`, 32–37 `onsleep` while jumping, 398–399 run locomote | Frozen / pinnable ailments, falling reasons and running (glommer has no run state) are outside these replays. |
+| `behaviours/avoidelectricfence.lua` | `ElectricFencePanicTrigger` never fires (no fence field). |
+| `behaviours/follow.lua` distance functions, `DBString`, platforms, 94–96 `BACKOFF` start, 102–103 `wasrunning`, 115–122 target change, 139–160 | Glommer's Follow passes constants and a fixed leader; `BACKOFF` needs `min_dist` > 0 and 102–103 needs a running approach that stops. |
+| `behaviours/faceentity.lua` 35–45 | No `alert` state and no timeout. |
+| `behaviours/wander.lua` 36–37, 50–51, 64–65, `DBString`, far-from-home, `setdirectionFn`, aquatic, `ignore_walls`, `check_angle`, 186–187 | Options glommer's Wander does not pass; the follow position stays within 10. |
+
+The real `sleeper` stops the brain (`components/sleeper.lua` `GoToSleep`); `replay-sleep` pushes `gotosleep` /
+`onwakeup` directly, so the brain keeps running and `walk_start` follows `idle` at 97.
+
+## Farm plot and plant_normal
+
+`farmplot-config.mjs` runs `prefabs/farmplot.lua`, with `prefabs/farm_decor.lua` for the decor pieces, for
+`slow_farmplot` and `fast_farmplot`. Its scenarios are client, MasterSim with `setfertilityfn` at each fertility
+threshold, burnt (`burnable:SetOnBurntFn`, then `burntup` and `OnSave`) and hammered. The generated
+`SLOW_FARMPLOT_CONFIG` holds each plot's level, minimap icon, `grower` setup, and normal and burnt decor lists.
+
+`plant-normal-config.mjs` runs `prefabs/plant_normal.lua` for `plant_normal` and the three `plant_dug_*_fx`. The
+`matured` scenario sets a carrot crop and runs the `crop` mature and wither callbacks. The recorder stores the `crop`
+`Set*` callbacks and records `grower:Reset`.
+
+## Shadow creatures
+
+`shadowcreature-config.mjs` records `prefabs/shadowcreature.lua` for both prefabs `MakeShadowCreature` returns,
+`crawlinghorror` and `terrorbeak`, on the client and MasterSim, into `generated/crawlinghorror.schema.ts`. The config
+holds each creature's art, mult colour, tags, walk speed, health, combat values, sanity reward and `inst.sounds`, and
+the shared `shadow_creature` loot table, `SHADOWCREATURE_TARGET_DIST` and the aura. `walk_pre`, `walk_pst`, `atk`
+(and `walk_loop` for terrorbeak) differ in length by facing; the logical AnimState keeps the first facing's length,
+as `import-animation-timings.py` does, and `facingDependent` lists them. The recorder stubs `transparentonsanity` and
+`shadowsubmissive`. `TheWorld.has_ocean` is false, so the terrorbeak's `followtosea` branch does not run.
+
+## Nightmare creatures
+
+`nightmarecreature-config.mjs` records `prefabs/nightmarecreature.lua` for `crawlingnightmare` and `nightmarebeak`, on
+the client and MasterSim, into `generated/crawlingnightmare.schema.ts`: the art, tags, stats and sounds of each data
+row (their TUNING values are the CRAWLINGHORROR_* / TERRORBEAK_* ones), the `nightmare_creature` loot table, the
+sanity aura and `NIGHTMARE_SEGS.DAWN * SEG_TIME`, the longest `ScheduleCleanup` delay. `ruinsnightmare` is not
+recorded. The recorder stubs `AnimState:UsePointFiltering`.
+
+## Fruit dragon
+
+`fruitdragon-config.mjs` records `prefabs/fruitdragon.lua` on the client and MasterSim, into
+`generated/fruitdragon.schema.ts`: the art (`fruit_dragon.zip` and both builds), the `fruitdragon` TUNING table, the
+two loot tables, the light, the sleeper test period and the brain constants. Two MasterSim seeds draw different
+`sleep_variance` values, a third runs `OnLoad` of a ripe save, which forces `MakeRipe`, and a replay on open ground
+supplies the stategraph and brain declarations. `brains/fruitdragonbrain.lua` calls `ChaseAndAttack` and `Follow`
+without requiring them, so the replay requires both. `SGfruitdragon.lua` passes the global `PlayFootstep` to
+`TimeEvent` as the graph is built, so the profile requires `worldtiledefs`; the recorder lists the `entitytracker`
+methods. The replay never finds a home or a rival, so the home, challenge, nap and save callbacks are unexecuted.
+
+## Wilson (`SGwilson`)
+
+`wilson-config.mjs` records `prefabs/wilson.lua`, which returns `MakePlayerCharacter` from
+`prefabs/player_common.lua`, on the MasterSim only, into `generated/wilson.schema.ts` (the stategraph name and the
+callback types). `SpawnPrefab("player_classified")` runs the real `prefabs/player_classified.lua` from
+`prefabFiles`, because SGwilson and `player_common.lua` read its net variables. A player sets no brain, so the
+declarations hold SGwilson alone: 479 states and the 2559 functions they can reach.
+
+```sh
+pnpm extract:lua --prefab wilson
+pnpm extract:lua --prefab wilson --replay
+pnpm extract:lua --prefab wilson --scaffold 'stategraphs/SGwilson.lua#funnyidle.onenter'
+```
+
+The player's construction goes beyond the recorder defaults, which these scenario options extend without changing
+other profiles:
+
+- `componentMethods: { name: [methods] }` adds components, and recorded methods of existing ones, that
+  `player_common.lua` constructs (about 70: `age`, `areaaware`, `builder`, `petleash`, `skinner` and others), as the
+  built-in table in `recorder.lua` does for every profile.
+- `engineObjects: { Name: [methods] }` adds `inst.entity:AddName()` engine objects and their recorded methods
+  (`LightWatcher`, `MapExplorer`) or methods of existing ones (`Network:RemoveUserFlag`).
+- `instanceMethods: [names]` records further inst methods (`AddInherentAction`, `DoStaticTaskInTime`).
+- `allListeners: true` keeps every listener the entity registers on itself, in order, for the replay. Without it the
+  last listener for an event wins, and `wilson.lua`'s `EmptyBeard` would replace `OnPlayerDeath`, which sets the
+  `deathcause` that the `death` state asserts.
+
+The profile also requires `worldtiledefs` (`PlayFootstep`, passed to `TimeEvent` by value), `netvars`
+(`GetIdealUnsignedNetVarForCount`) and `popupmanager` (`POPUPS`, closed on death). It stubs modules and engine globals
+the MasterSim construction needs but does not use: the HUD screen and skill tree definitions, `AllPlayers`,
+`AllRecipes` (empty, so no recipe net variables), the survival game mode answers, the net variable types that
+`player_classified.lua` declares beyond the sandbox's, `TheSim:HasPlayerSkeletons`, Lua 5.1's `table.getn`, client
+RPCs, `TheNet:GetClientTableForUser` and `TheShard:GetShardId`. Frame counts and clip lengths come from the `wilson`
+bank across the mirrored `player_*.zip` archives.
+
+The four replays start at tick 90 with an unencumbered player: on foot, empty-handed, comfortably warm, full, sane in
+insanity mode, alive, unfrozen, not pinned and not falling, with no skill activated and nothing equipped.
+
+| Replay | Steps | SGwilson path |
+| --- | --- | --- |
+| `replay-idle` | 125 ticks, `animqueueover` | `init` → `idle`; the 4 s timeout finds no royalty (`GetRoyaltyTarget`) → `funnyidle` plays `idle_wilson` → `idle` |
+| `replay-run` | `RunInDirection(0)`, `animover` | `locomote` → `run_start` (`run_pre`, frame 4 footstep) → `run` (`run_loop`, 16-frame timeout, `DoRunSounds`) |
+| `replay-hit` | `attacked` with no attacker | `hit` (`ForceStopHeavyLifting`, `DoHurtSound`) → `idle` after 0.2 s |
+| `replay-death` | `death`, 60 ticks | `OnPlayerDeath` and `EmptyBeard`, then `death` (`ClearStatusAilments`, `DropAllItemsForDeath`) and its timeline |
+
+`death`'s `animover` pushes `makeplayerghost`, whose listener (`player_common_extensions.lua`
+`OnMakePlayerGhost`) spawns the skeleton, announces the death and switches to `SGwilsonghost`. That transformation
+needs its own scenario and is not recorded. Neither are mounted, carrying, equipped-item or action states, nor
+`run_stop`: the replay's locomotor has no stop request.
+
+## Wormlight plant
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab wormlight_plant
+pnpm extract:lua --prefab wormlight_plant
+pnpm extract:lua --prefab wormlight_plant --unexecuted
+pnpm extract:lua --prefab wormlight_plant --scaffold fn
+pnpm extract:lua --prefab wormlight_plant --scaffold onregenfn
+pnpm extract:lua --prefab wormlight_plant --check
+```
+
+`prefabs/wormlight_plant.lua` registers one world prefab, `wormlight_plant`, with no stategraph and no brain. The
+client records the declared light; the MasterSim scenario rotates by `math.random()*360` and runs the three pickable
+callbacks through their component fields (`onregenfn`, `onpickedfn`, `makeemptyfn`), then the regrow
+`DoTaskInTime(8*FRAMES)` task that re-enables the light. A second seed checks the rotation range. `worm.zip` holds
+both the `worm` bank and build, mirrored by `import-rocks.py`. The schema supplies the archive, bank and build, the
+looping `berry_idle` clip, the 27-clip bank table, two facings, the `plant` tag, `scrapbook_anim`, the light
+(radius 1.5, intensity 0.8, falloff 0.5, white, enabled), the rotation preset (0..360), `WORMLIGHT_PLANT_REGROW_TIME`
+(1920), the `wormlight_lesser` product and pick sound, the medium burnable (FX level 3, 20 s), the `small`
+propagator and the haunt cooldown. Every prefab function runs in the recordings, so `--unexecuted` is empty.
+`clipsNotInBank` is `{}` and `dynamicClips` is `[]`.
+
+## Wormlight lesser
+
+```sh
+python3 packages/prefab/scripts/import-ground-items.py
+pnpm extract:lua --prefab wormlight_lesser
+pnpm extract:lua --prefab wormlight_lesser --unexecuted
+pnpm extract:lua --prefab wormlight_lesser --scaffold lesseritemfn
+pnpm extract:lua --prefab wormlight_lesser --check
+```
+
+`prefabs/wormlight.lua` registers eight prefabs: the wormlight items, the spell lights and their fx lights.
+`wormlight_lesser` is the edible lesser wormlight, built by `item_commonfn("worm_light_lesser", "worm_light_lesser",
+lesseritemfn)`. The client records the glow (bloom handle, light), the inventory physics and floater and the tags; the
+MasterSim adds the edible, perishable, fuel and stackable configuration, and a floating scenario runs the real floater.
+`worm_light_lesser.zip` holds the bank and build; `import-ground-items.py` mirrors it with the item's ground art. The
+schema supplies the archive, bank and build, the one-clip (`idle`, 4 frames) table, tags, the bloom handle, the light,
+the floater (size, offset, scale and the front/back water effects), the inventory physics, the edible values
+(`VEGGIE`, +3 health, +12.5 hunger, -10 sanity), the perish time (4800 s, replacing with `spoiled_food`), the
+`WORMLIGHT` fuel value (45) and the stack size (10).
+
+The unexecuted functions are the spell-light system (`create_light`, `light_commonfn`, `light_ontarget`,
+`OnOwnerChange`, the fx light updaters and their helpers) and the sibling prefabs' constructors (`itemfn`): the
+on-eaten callback spawns `wormlight_light_lesser`, whose `spell` component is not ported. Anything they share with the
+item constructor is recorded.

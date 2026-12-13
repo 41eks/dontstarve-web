@@ -391,6 +391,7 @@
   "entityWhitelist": [
     "glasscutter",
     "multitool_axe_pickaxe",
+    "pickaxe_lunarplant",
     "wateringcan",
     "pigking",
     "moonbase",
@@ -415,6 +416,7 @@
     "statuemaxwell",
     "sculpture_knightbody",
     "tentacle_pillar",
+    "tentacle",
     "wormhole",
     "trap_starfish",
     "telebase",
@@ -429,6 +431,7 @@
     "wood_chair",
     "sewing_mannequin",
     "nightlight",
+    "magician_chest",
     "rabbithouse",
     "support_pillar",
     "oasislake",
@@ -515,6 +518,10 @@
     "oasis_cactus",
     "lichen",
     "reeds",
+    "wormlight_plant",
+    "cave_banana_tree",
+    "cave_banana_stump",
+    "cave_banana_burnt",
     "livingtree",
     "evergreen",
     "evergreen_sparse",
@@ -569,8 +576,16 @@
     "seastack",
     "spiderden",
     "dropperweb",
+    "chester",
+    "hutch",
+    "shadow_container",
     "beefalo",
+    "beefaloherd",
+    "lightninggoatherd",
+    "grassgekkoherd",
     "lightninggoat",
+    "grassgekko",
+    "fruitdragon",
     "dragonfly",
     "dragonfly_spawner",
     "acorn",
@@ -759,6 +774,10 @@
       "source": 0,
       "imported": 0
     },
+    "pickaxe_lunarplant": {
+      "source": 1,
+      "imported": 1
+    },
     "wateringcan": {
       "source": 1,
       "imported": 1
@@ -855,6 +874,10 @@
       "source": 0,
       "imported": 0
     },
+    "tentacle": {
+      "source": 120,
+      "imported": 120
+    },
     "wormhole": {
       "source": 8,
       "imported": 8
@@ -910,6 +933,10 @@
     "nightlight": {
       "source": 1,
       "imported": 1
+    },
+    "magician_chest": {
+      "source": 0,
+      "imported": 0
     },
     "rabbithouse": {
       "source": 0,
@@ -1255,6 +1282,22 @@
       "source": 56,
       "imported": 56
     },
+    "wormlight_plant": {
+      "source": 0,
+      "imported": 0
+    },
+    "cave_banana_tree": {
+      "source": 0,
+      "imported": 0
+    },
+    "cave_banana_stump": {
+      "source": 0,
+      "imported": 0
+    },
+    "cave_banana_burnt": {
+      "source": 0,
+      "imported": 0
+    },
     "livingtree": {
       "source": 0,
       "imported": 0
@@ -1471,13 +1514,45 @@
       "source": 0,
       "imported": 0
     },
+    "chester": {
+      "source": 1,
+      "imported": 1
+    },
+    "hutch": {
+      "source": 0,
+      "imported": 0
+    },
+    "shadow_container": {
+      "source": 1,
+      "imported": 1
+    },
     "beefalo": {
       "source": 67,
       "imported": 67
     },
+    "beefaloherd": {
+      "source": 7,
+      "imported": 7
+    },
+    "lightninggoatherd": {
+      "source": 2,
+      "imported": 2
+    },
+    "grassgekkoherd": {
+      "source": 17,
+      "imported": 17
+    },
     "lightninggoat": {
       "source": 4,
       "imported": 4
+    },
+    "grassgekko": {
+      "source": 85,
+      "imported": 85
+    },
+    "fruitdragon": {
+      "source": 14,
+      "imported": 14
     },
     "dragonfly": {
       "source": 0,
@@ -2316,6 +2391,18 @@
       "sourceNode": "Killer bees!:2:Forest"
     },
     {
+      "id": "dst_03741E1B78B29575_pickaxe_lunarplant_id_102716",
+      "prefab": "pickaxe_lunarplant",
+      "sourceIndex": 1,
+      "sourceId": 102716,
+      "sourcePosition": [
+        387.613,
+        0,
+        -318.379
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
       "id": "dst_03741E1B78B29575_wateringcan_id_101696",
       "prefab": "wateringcan",
       "sourceIndex": 1,
@@ -2443,6 +2530,1446 @@
         159.83
       ],
       "sourceNode": "Speak to the king:BG_78:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113500",
+      "prefab": "tentacle",
+      "sourceIndex": 1,
+      "sourceId": 113500,
+      "sourcePosition": [
+        -400.91,
+        0,
+        -164.97
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113501",
+      "prefab": "tentacle",
+      "sourceIndex": 2,
+      "sourceId": 113501,
+      "sourcePosition": [
+        -460.49,
+        0,
+        -163.75
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113502",
+      "prefab": "tentacle",
+      "sourceIndex": 3,
+      "sourceId": 113502,
+      "sourcePosition": [
+        -447.69,
+        0,
+        -160.22
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113503",
+      "prefab": "tentacle",
+      "sourceIndex": 4,
+      "sourceId": 113503,
+      "sourcePosition": [
+        -415.74,
+        0,
+        -164.13
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113504",
+      "prefab": "tentacle",
+      "sourceIndex": 5,
+      "sourceId": 113504,
+      "sourcePosition": [
+        -399.09,
+        0,
+        -179.11
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113505",
+      "prefab": "tentacle",
+      "sourceIndex": 6,
+      "sourceId": 113505,
+      "sourcePosition": [
+        -223.3,
+        0,
+        -180.07
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113506",
+      "prefab": "tentacle",
+      "sourceIndex": 7,
+      "sourceId": 113506,
+      "sourcePosition": [
+        -228.3,
+        0,
+        -196.27
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113507",
+      "prefab": "tentacle",
+      "sourceIndex": 8,
+      "sourceId": 113507,
+      "sourcePosition": [
+        -428.28,
+        0,
+        -147.98
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113508",
+      "prefab": "tentacle",
+      "sourceIndex": 9,
+      "sourceId": 113508,
+      "sourcePosition": [
+        -455.47,
+        0,
+        -144.04
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113509",
+      "prefab": "tentacle",
+      "sourceIndex": 10,
+      "sourceId": 113509,
+      "sourcePosition": [
+        -423.97,
+        0,
+        -143.62
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113510",
+      "prefab": "tentacle",
+      "sourceIndex": 11,
+      "sourceId": 113510,
+      "sourcePosition": [
+        -443.49,
+        0,
+        -156.91
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113511",
+      "prefab": "tentacle",
+      "sourceIndex": 12,
+      "sourceId": 113511,
+      "sourcePosition": [
+        -436.8,
+        0,
+        -172.8
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113512",
+      "prefab": "tentacle",
+      "sourceIndex": 13,
+      "sourceId": 113512,
+      "sourcePosition": [
+        -371.2,
+        0,
+        -231.62
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113513",
+      "prefab": "tentacle",
+      "sourceIndex": 14,
+      "sourceId": 113513,
+      "sourcePosition": [
+        -331.99,
+        0,
+        -79.26
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113514",
+      "prefab": "tentacle",
+      "sourceIndex": 15,
+      "sourceId": 113514,
+      "sourcePosition": [
+        -200.86,
+        0,
+        -135.8
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113515",
+      "prefab": "tentacle",
+      "sourceIndex": 16,
+      "sourceId": 113515,
+      "sourcePosition": [
+        -204.46,
+        0,
+        -132.94
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113516",
+      "prefab": "tentacle",
+      "sourceIndex": 17,
+      "sourceId": 113516,
+      "sourcePosition": [
+        -212.39,
+        0,
+        -140.84
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113517",
+      "prefab": "tentacle",
+      "sourceIndex": 18,
+      "sourceId": 113517,
+      "sourcePosition": [
+        -331.82,
+        0,
+        -208.48
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113518",
+      "prefab": "tentacle",
+      "sourceIndex": 19,
+      "sourceId": 113518,
+      "sourcePosition": [
+        -303.39,
+        0,
+        -104.76
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113519",
+      "prefab": "tentacle",
+      "sourceIndex": 20,
+      "sourceId": 113519,
+      "sourcePosition": [
+        -335.77,
+        0,
+        -112.08
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113520",
+      "prefab": "tentacle",
+      "sourceIndex": 21,
+      "sourceId": 113520,
+      "sourcePosition": [
+        -267.17,
+        0,
+        -167.92
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113521",
+      "prefab": "tentacle",
+      "sourceIndex": 22,
+      "sourceId": 113521,
+      "sourcePosition": [
+        -263.93,
+        0,
+        -199.42
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113522",
+      "prefab": "tentacle",
+      "sourceIndex": 23,
+      "sourceId": 113522,
+      "sourcePosition": [
+        -228.53,
+        0,
+        -191.31
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113523",
+      "prefab": "tentacle",
+      "sourceIndex": 24,
+      "sourceId": 113523,
+      "sourcePosition": [
+        -379.56,
+        0,
+        -187.33
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113524",
+      "prefab": "tentacle",
+      "sourceIndex": 25,
+      "sourceId": 113524,
+      "sourcePosition": [
+        -324.17,
+        0,
+        -247.68
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113525",
+      "prefab": "tentacle",
+      "sourceIndex": 26,
+      "sourceId": 113525,
+      "sourcePosition": [
+        -380.97,
+        0,
+        -299.2
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113526",
+      "prefab": "tentacle",
+      "sourceIndex": 27,
+      "sourceId": 113526,
+      "sourcePosition": [
+        -361,
+        0,
+        -228.74
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113527",
+      "prefab": "tentacle",
+      "sourceIndex": 28,
+      "sourceId": 113527,
+      "sourcePosition": [
+        -388.57,
+        0,
+        -212.43
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113528",
+      "prefab": "tentacle",
+      "sourceIndex": 29,
+      "sourceId": 113528,
+      "sourcePosition": [
+        -403.05,
+        0,
+        -195.79
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113529",
+      "prefab": "tentacle",
+      "sourceIndex": 30,
+      "sourceId": 113529,
+      "sourcePosition": [
+        -380.2,
+        0,
+        -212.94
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113530",
+      "prefab": "tentacle",
+      "sourceIndex": 31,
+      "sourceId": 113530,
+      "sourcePosition": [
+        -407.88,
+        0,
+        -211.46
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113531",
+      "prefab": "tentacle",
+      "sourceIndex": 32,
+      "sourceId": 113531,
+      "sourcePosition": [
+        -412.15,
+        0,
+        -203.66
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113532",
+      "prefab": "tentacle",
+      "sourceIndex": 33,
+      "sourceId": 113532,
+      "sourcePosition": [
+        -420.53,
+        0,
+        -199.02
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113533",
+      "prefab": "tentacle",
+      "sourceIndex": 34,
+      "sourceId": 113533,
+      "sourcePosition": [
+        -363.55,
+        0,
+        -296.94
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113534",
+      "prefab": "tentacle",
+      "sourceIndex": 35,
+      "sourceId": 113534,
+      "sourcePosition": [
+        -343.71,
+        0,
+        -236.57
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113535",
+      "prefab": "tentacle",
+      "sourceIndex": 36,
+      "sourceId": 113535,
+      "sourcePosition": [
+        -368.45,
+        0,
+        -228.54
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113536",
+      "prefab": "tentacle",
+      "sourceIndex": 37,
+      "sourceId": 113536,
+      "sourcePosition": [
+        -392.2,
+        0,
+        -295.09
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113537",
+      "prefab": "tentacle",
+      "sourceIndex": 38,
+      "sourceId": 113537,
+      "sourcePosition": [
+        -379.44,
+        0,
+        -259.84
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113538",
+      "prefab": "tentacle",
+      "sourceIndex": 39,
+      "sourceId": 113538,
+      "sourcePosition": [
+        -348.15,
+        0,
+        -216.75
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113539",
+      "prefab": "tentacle",
+      "sourceIndex": 40,
+      "sourceId": 113539,
+      "sourcePosition": [
+        -331.3,
+        0,
+        -263.62
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113540",
+      "prefab": "tentacle",
+      "sourceIndex": 41,
+      "sourceId": 113540,
+      "sourcePosition": [
+        -316.49,
+        0,
+        -75.76
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113541",
+      "prefab": "tentacle",
+      "sourceIndex": 42,
+      "sourceId": 113541,
+      "sourcePosition": [
+        -319.11,
+        0,
+        -103.28
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113542",
+      "prefab": "tentacle",
+      "sourceIndex": 43,
+      "sourceId": 113542,
+      "sourcePosition": [
+        -260.41,
+        0,
+        -119.9
+      ],
+      "sourceNode": "Squeltch:1:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113543",
+      "prefab": "tentacle",
+      "sourceIndex": 44,
+      "sourceId": 113543,
+      "sourcePosition": [
+        -211.86,
+        0,
+        -111.7
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113544",
+      "prefab": "tentacle",
+      "sourceIndex": 45,
+      "sourceId": 113544,
+      "sourcePosition": [
+        -223.8,
+        0,
+        -144.66
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113545",
+      "prefab": "tentacle",
+      "sourceIndex": 46,
+      "sourceId": 113545,
+      "sourcePosition": [
+        -236.37,
+        0,
+        -127.28
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113546",
+      "prefab": "tentacle",
+      "sourceIndex": 47,
+      "sourceId": 113546,
+      "sourcePosition": [
+        -228.39,
+        0,
+        -119.75
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113547",
+      "prefab": "tentacle",
+      "sourceIndex": 48,
+      "sourceId": 113547,
+      "sourcePosition": [
+        -300.76,
+        0,
+        -251.38
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113548",
+      "prefab": "tentacle",
+      "sourceIndex": 49,
+      "sourceId": 113548,
+      "sourcePosition": [
+        -272.4,
+        0,
+        -244.53
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113549",
+      "prefab": "tentacle",
+      "sourceIndex": 50,
+      "sourceId": 113549,
+      "sourcePosition": [
+        -283.84,
+        0,
+        -235.14
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113550",
+      "prefab": "tentacle",
+      "sourceIndex": 51,
+      "sourceId": 113550,
+      "sourcePosition": [
+        -328.95,
+        0,
+        -236.84
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113551",
+      "prefab": "tentacle",
+      "sourceIndex": 52,
+      "sourceId": 113551,
+      "sourcePosition": [
+        -284.95,
+        0,
+        -224.93
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113552",
+      "prefab": "tentacle",
+      "sourceIndex": 53,
+      "sourceId": 113552,
+      "sourcePosition": [
+        -323.79,
+        0,
+        -203.81
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113553",
+      "prefab": "tentacle",
+      "sourceIndex": 54,
+      "sourceId": 113553,
+      "sourcePosition": [
+        -315.63,
+        0,
+        -208.2
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113554",
+      "prefab": "tentacle",
+      "sourceIndex": 55,
+      "sourceId": 113554,
+      "sourcePosition": [
+        -287.25,
+        0,
+        -267.85
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113555",
+      "prefab": "tentacle",
+      "sourceIndex": 56,
+      "sourceId": 113555,
+      "sourcePosition": [
+        -288.47,
+        0,
+        -272.77
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113556",
+      "prefab": "tentacle",
+      "sourceIndex": 57,
+      "sourceId": 113556,
+      "sourcePosition": [
+        -331.15,
+        0,
+        -220.96
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113557",
+      "prefab": "tentacle",
+      "sourceIndex": 58,
+      "sourceId": 113557,
+      "sourcePosition": [
+        -275.95,
+        0,
+        -256.8
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113558",
+      "prefab": "tentacle",
+      "sourceIndex": 59,
+      "sourceId": 113558,
+      "sourcePosition": [
+        -319.09,
+        0,
+        -275.13
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113559",
+      "prefab": "tentacle",
+      "sourceIndex": 60,
+      "sourceId": 113559,
+      "sourcePosition": [
+        -243.1,
+        0,
+        -72.56
+      ],
+      "sourceNode": "Squeltch:2:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113560",
+      "prefab": "tentacle",
+      "sourceIndex": 61,
+      "sourceId": 113560,
+      "sourcePosition": [
+        -208.83,
+        0,
+        -96.19
+      ],
+      "sourceNode": "Squeltch:2:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113561",
+      "prefab": "tentacle",
+      "sourceIndex": 62,
+      "sourceId": 113561,
+      "sourcePosition": [
+        -231.39,
+        0,
+        -72.14
+      ],
+      "sourceNode": "Squeltch:2:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113562",
+      "prefab": "tentacle",
+      "sourceIndex": 63,
+      "sourceId": 113562,
+      "sourcePosition": [
+        -288.5,
+        0,
+        -172.75
+      ],
+      "sourceNode": "Squeltch:4:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113563",
+      "prefab": "tentacle",
+      "sourceIndex": 64,
+      "sourceId": 113563,
+      "sourcePosition": [
+        -320.18,
+        0,
+        -219.41
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113564",
+      "prefab": "tentacle",
+      "sourceIndex": 65,
+      "sourceId": 113564,
+      "sourcePosition": [
+        -327.77,
+        0,
+        -199.63
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113565",
+      "prefab": "tentacle",
+      "sourceIndex": 66,
+      "sourceId": 113565,
+      "sourcePosition": [
+        -271.59,
+        0,
+        -199.42
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113566",
+      "prefab": "tentacle",
+      "sourceIndex": 67,
+      "sourceId": 113566,
+      "sourcePosition": [
+        -420.54,
+        0,
+        -176.15
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113567",
+      "prefab": "tentacle",
+      "sourceIndex": 68,
+      "sourceId": 113567,
+      "sourcePosition": [
+        -280.64,
+        0,
+        -204.46
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113568",
+      "prefab": "tentacle",
+      "sourceIndex": 69,
+      "sourceId": 113568,
+      "sourcePosition": [
+        -239.17,
+        0,
+        -172.93
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113569",
+      "prefab": "tentacle",
+      "sourceIndex": 70,
+      "sourceId": 113569,
+      "sourcePosition": [
+        -259.9,
+        0,
+        -128.14
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113570",
+      "prefab": "tentacle",
+      "sourceIndex": 71,
+      "sourceId": 113570,
+      "sourcePosition": [
+        -300.2,
+        0,
+        -155.58
+      ],
+      "sourceNode": "Squeltch:4:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113571",
+      "prefab": "tentacle",
+      "sourceIndex": 72,
+      "sourceId": 113571,
+      "sourcePosition": [
+        -231.81,
+        0,
+        -175.17
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113572",
+      "prefab": "tentacle",
+      "sourceIndex": 73,
+      "sourceId": 113572,
+      "sourcePosition": [
+        -392.62,
+        0,
+        -216.09
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113573",
+      "prefab": "tentacle",
+      "sourceIndex": 74,
+      "sourceId": 113573,
+      "sourcePosition": [
+        -303.33,
+        0,
+        -79.84
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113574",
+      "prefab": "tentacle",
+      "sourceIndex": 75,
+      "sourceId": 113574,
+      "sourcePosition": [
+        -308.68,
+        0,
+        -132.62
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113575",
+      "prefab": "tentacle",
+      "sourceIndex": 76,
+      "sourceId": 113575,
+      "sourcePosition": [
+        -243.39,
+        0,
+        -135.06
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113576",
+      "prefab": "tentacle",
+      "sourceIndex": 77,
+      "sourceId": 113576,
+      "sourcePosition": [
+        -316.47,
+        0,
+        -128.78
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113577",
+      "prefab": "tentacle",
+      "sourceIndex": 78,
+      "sourceId": 113577,
+      "sourcePosition": [
+        -252.37,
+        0,
+        -228.03
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113578",
+      "prefab": "tentacle",
+      "sourceIndex": 79,
+      "sourceId": 113578,
+      "sourcePosition": [
+        -280.33,
+        0,
+        -196.63
+      ],
+      "sourceNode": "Squeltch:4:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113579",
+      "prefab": "tentacle",
+      "sourceIndex": 80,
+      "sourceId": 113579,
+      "sourcePosition": [
+        -304.29,
+        0,
+        -127.66
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113580",
+      "prefab": "tentacle",
+      "sourceIndex": 81,
+      "sourceId": 113580,
+      "sourcePosition": [
+        -288.64,
+        0,
+        -128.95
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113581",
+      "prefab": "tentacle",
+      "sourceIndex": 82,
+      "sourceId": 113581,
+      "sourcePosition": [
+        -215.8,
+        0,
+        -139.2
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113582",
+      "prefab": "tentacle",
+      "sourceIndex": 83,
+      "sourceId": 113582,
+      "sourcePosition": [
+        -268.06,
+        0,
+        -207.29
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113583",
+      "prefab": "tentacle",
+      "sourceIndex": 84,
+      "sourceId": 113583,
+      "sourcePosition": [
+        -224.67,
+        0,
+        -160.73
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113584",
+      "prefab": "tentacle",
+      "sourceIndex": 85,
+      "sourceId": 113584,
+      "sourcePosition": [
+        -252.63,
+        0,
+        -207.52
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113585",
+      "prefab": "tentacle",
+      "sourceIndex": 86,
+      "sourceId": 113585,
+      "sourcePosition": [
+        -256.49,
+        0,
+        -228.05
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113586",
+      "prefab": "tentacle",
+      "sourceIndex": 87,
+      "sourceId": 113586,
+      "sourcePosition": [
+        -267.28,
+        0,
+        -159.59
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113587",
+      "prefab": "tentacle",
+      "sourceIndex": 88,
+      "sourceId": 113587,
+      "sourcePosition": [
+        -235.52,
+        0,
+        -179.81
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113588",
+      "prefab": "tentacle",
+      "sourceIndex": 89,
+      "sourceId": 113588,
+      "sourcePosition": [
+        -335.04,
+        0,
+        -103.63
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113589",
+      "prefab": "tentacle",
+      "sourceIndex": 90,
+      "sourceId": 113589,
+      "sourcePosition": [
+        -272.24,
+        0,
+        -168.8
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113590",
+      "prefab": "tentacle",
+      "sourceIndex": 91,
+      "sourceId": 113590,
+      "sourcePosition": [
+        -267.11,
+        0,
+        -135.16
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113591",
+      "prefab": "tentacle",
+      "sourceIndex": 92,
+      "sourceId": 113591,
+      "sourcePosition": [
+        -227.12,
+        0,
+        -135.71
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113592",
+      "prefab": "tentacle",
+      "sourceIndex": 93,
+      "sourceId": 113592,
+      "sourcePosition": [
+        -272.14,
+        0,
+        -131.17
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113593",
+      "prefab": "tentacle",
+      "sourceIndex": 94,
+      "sourceId": 113593,
+      "sourcePosition": [
+        -204.83,
+        0,
+        -124.5
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113594",
+      "prefab": "tentacle",
+      "sourceIndex": 95,
+      "sourceId": 113594,
+      "sourcePosition": [
+        -451.11,
+        0,
+        -164.36
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113595",
+      "prefab": "tentacle",
+      "sourceIndex": 96,
+      "sourceId": 113595,
+      "sourcePosition": [
+        -308.7,
+        0,
+        -104.69
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113596",
+      "prefab": "tentacle",
+      "sourceIndex": 97,
+      "sourceId": 113596,
+      "sourcePosition": [
+        -307.07,
+        0,
+        -124.75
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113597",
+      "prefab": "tentacle",
+      "sourceIndex": 98,
+      "sourceId": 113597,
+      "sourcePosition": [
+        -264.74,
+        0,
+        -180.92
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113598",
+      "prefab": "tentacle",
+      "sourceIndex": 99,
+      "sourceId": 113598,
+      "sourcePosition": [
+        -256.79,
+        0,
+        -195.98
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113599",
+      "prefab": "tentacle",
+      "sourceIndex": 100,
+      "sourceId": 113599,
+      "sourcePosition": [
+        -216.58,
+        0,
+        -179.78
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113600",
+      "prefab": "tentacle",
+      "sourceIndex": 101,
+      "sourceId": 113600,
+      "sourcePosition": [
+        -219.3,
+        0,
+        -199.64
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113601",
+      "prefab": "tentacle",
+      "sourceIndex": 102,
+      "sourceId": 113601,
+      "sourcePosition": [
+        -255.57,
+        0,
+        -219.47
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113602",
+      "prefab": "tentacle",
+      "sourceIndex": 103,
+      "sourceId": 113602,
+      "sourcePosition": [
+        -219.2,
+        0,
+        -183.44
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113603",
+      "prefab": "tentacle",
+      "sourceIndex": 104,
+      "sourceId": 113603,
+      "sourcePosition": [
+        -223.44,
+        0,
+        -172.34
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113604",
+      "prefab": "tentacle",
+      "sourceIndex": 105,
+      "sourceId": 113604,
+      "sourcePosition": [
+        -215.47,
+        0,
+        -188.83
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113605",
+      "prefab": "tentacle",
+      "sourceIndex": 106,
+      "sourceId": 113605,
+      "sourcePosition": [
+        -267.62,
+        0,
+        -204.1
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113606",
+      "prefab": "tentacle",
+      "sourceIndex": 107,
+      "sourceId": 113606,
+      "sourcePosition": [
+        -299.33,
+        0,
+        -264.45
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113607",
+      "prefab": "tentacle",
+      "sourceIndex": 108,
+      "sourceId": 113607,
+      "sourcePosition": [
+        -332.91,
+        0,
+        -112.94
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113608",
+      "prefab": "tentacle",
+      "sourceIndex": 109,
+      "sourceId": 113608,
+      "sourcePosition": [
+        -235.39,
+        0,
+        -151.57
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113609",
+      "prefab": "tentacle",
+      "sourceIndex": 110,
+      "sourceId": 113609,
+      "sourcePosition": [
+        -267.32,
+        0,
+        -140.78
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113610",
+      "prefab": "tentacle",
+      "sourceIndex": 111,
+      "sourceId": 113610,
+      "sourcePosition": [
+        -248.65,
+        0,
+        -119.83
+      ],
+      "sourceNode": "Squeltch:3:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113611",
+      "prefab": "tentacle",
+      "sourceIndex": 112,
+      "sourceId": 113611,
+      "sourcePosition": [
+        -243.1,
+        0,
+        -111.8
+      ],
+      "sourceNode": "Squeltch:BG_97:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113612",
+      "prefab": "tentacle",
+      "sourceIndex": 113,
+      "sourceId": 113612,
+      "sourcePosition": [
+        -319.75,
+        0,
+        -135.49
+      ],
+      "sourceNode": "Squeltch:0:SlightlyMermySwamp"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113613",
+      "prefab": "tentacle",
+      "sourceIndex": 114,
+      "sourceId": 113613,
+      "sourcePosition": [
+        -331.94,
+        0,
+        -144.39
+      ],
+      "sourceNode": "Squeltch:0:SlightlyMermySwamp"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113614",
+      "prefab": "tentacle",
+      "sourceIndex": 115,
+      "sourceId": 113614,
+      "sourcePosition": [
+        -316.26,
+        0,
+        -159.53
+      ],
+      "sourceNode": "Squeltch:0:SlightlyMermySwamp"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113615",
+      "prefab": "tentacle",
+      "sourceIndex": 116,
+      "sourceId": 113615,
+      "sourcePosition": [
+        -432.29,
+        0,
+        -160.66
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113616",
+      "prefab": "tentacle",
+      "sourceIndex": 117,
+      "sourceId": 113616,
+      "sourcePosition": [
+        -435.75,
+        0,
+        -159.29
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113617",
+      "prefab": "tentacle",
+      "sourceIndex": 118,
+      "sourceId": 113617,
+      "sourcePosition": [
+        -428.11,
+        0,
+        -132.41
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113618",
+      "prefab": "tentacle",
+      "sourceIndex": 119,
+      "sourceId": 113618,
+      "sourcePosition": [
+        -436.91,
+        0,
+        -164.54
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tentacle_id_113619",
+      "prefab": "tentacle",
+      "sourceIndex": 120,
+      "sourceId": 113619,
+      "sourcePosition": [
+        -451.83,
+        0,
+        -167.07
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
     },
     {
       "id": "dst_03741E1B78B29575_wormhole_id_109245",
@@ -90646,6 +92173,30 @@
       "sourceNode": "Forest hunters:BG_89:BGForest"
     },
     {
+      "id": "dst_03741E1B78B29575_chester_id_165045",
+      "prefab": "chester",
+      "sourceIndex": 1,
+      "sourceId": 165045,
+      "sourcePosition": [
+        -523.189,
+        0,
+        173.509
+      ],
+      "sourceNode": "Speak to the king:BG_82:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_shadow_container_id_115146",
+      "prefab": "shadow_container",
+      "sourceIndex": 1,
+      "sourceId": 115146,
+      "sourcePosition": [
+        0,
+        0,
+        0
+      ],
+      "sourceNode": "Magic meadow:BG_24:Clearing"
+    },
+    {
       "id": "dst_03741E1B78B29575_beefalo_id_117217",
       "prefab": "beefalo",
       "sourceIndex": 1,
@@ -91450,6 +93001,318 @@
       "sourceNode": "For a nice walk:10:BeefalowPlain"
     },
     {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104567",
+      "prefab": "beefaloherd",
+      "sourceIndex": 1,
+      "sourceId": 104567,
+      "sourcePosition": [
+        -250.266,
+        0,
+        -21.501
+      ],
+      "sourceNode": "Great Plains:1:BeefalowPlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104568",
+      "prefab": "beefaloherd",
+      "sourceIndex": 2,
+      "sourceId": 104568,
+      "sourcePosition": [
+        -278.348,
+        0,
+        -48.471
+      ],
+      "sourceNode": "Great Plains:0:BeefalowPlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104569",
+      "prefab": "beefaloherd",
+      "sourceIndex": 3,
+      "sourceId": 104569,
+      "sourcePosition": [
+        -142.153,
+        0,
+        -37.132
+      ],
+      "sourceNode": "Magic meadow:0:Pondopolis"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104570",
+      "prefab": "beefaloherd",
+      "sourceIndex": 4,
+      "sourceId": 104570,
+      "sourcePosition": [
+        -296.328,
+        0,
+        -32.221
+      ],
+      "sourceNode": "Great Plains:0:BeefalowPlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104571",
+      "prefab": "beefaloherd",
+      "sourceIndex": 5,
+      "sourceId": 104571,
+      "sourcePosition": [
+        -478.001,
+        0,
+        498.681
+      ],
+      "sourceNode": "For a nice walk:10:BeefalowPlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104572",
+      "prefab": "beefaloherd",
+      "sourceIndex": 6,
+      "sourceId": 104572,
+      "sourcePosition": [
+        70.307,
+        0,
+        -198.248
+      ],
+      "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beefaloherd_id_104573",
+      "prefab": "beefaloherd",
+      "sourceIndex": 7,
+      "sourceId": 104573,
+      "sourcePosition": [
+        419.698,
+        0,
+        -434.146
+      ],
+      "sourceNode": "MoonIsland_Beach:0:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_lightninggoatherd_id_103943",
+      "prefab": "lightninggoatherd",
+      "sourceIndex": 1,
+      "sourceId": 103943,
+      "sourcePosition": [
+        307.964,
+        0,
+        -182.583
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_lightninggoatherd_id_103944",
+      "prefab": "lightninggoatherd",
+      "sourceIndex": 2,
+      "sourceId": 103944,
+      "sourcePosition": [
+        286.471,
+        0,
+        -163.516
+      ],
+      "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100872",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 1,
+      "sourceId": 100872,
+      "sourcePosition": [
+        476.6,
+        0,
+        -41.867
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100873",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 2,
+      "sourceId": 100873,
+      "sourcePosition": [
+        479.837,
+        0,
+        175.894
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100874",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 3,
+      "sourceId": 100874,
+      "sourcePosition": [
+        320.165,
+        0,
+        47.291
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100875",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 4,
+      "sourceId": 100875,
+      "sourcePosition": [
+        468.111,
+        0,
+        35.609
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100877",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 5,
+      "sourceId": 100877,
+      "sourcePosition": [
+        450.985,
+        0,
+        240.632
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100878",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 6,
+      "sourceId": 100878,
+      "sourcePosition": [
+        276.395,
+        0,
+        206.576
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100879",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 7,
+      "sourceId": 100879,
+      "sourcePosition": [
+        -184.317,
+        0,
+        -380.237
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100881",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 8,
+      "sourceId": 100881,
+      "sourcePosition": [
+        422.712,
+        0,
+        105.797
+      ],
+      "sourceNode": "Badlands:BG_34:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100882",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 9,
+      "sourceId": 100882,
+      "sourcePosition": [
+        547.836,
+        0,
+        242.728
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100883",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 10,
+      "sourceId": 100883,
+      "sourcePosition": [
+        231.565,
+        0,
+        168.778
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100884",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 11,
+      "sourceId": 100884,
+      "sourcePosition": [
+        -203.161,
+        0,
+        -351.831
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100885",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 12,
+      "sourceId": 100885,
+      "sourcePosition": [
+        575.395,
+        0,
+        131.671
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100886",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 13,
+      "sourceId": 100886,
+      "sourcePosition": [
+        -168.116,
+        0,
+        -316.683
+      ],
+      "sourceNode": "Dig that rock:6:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100887",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 14,
+      "sourceId": 100887,
+      "sourcePosition": [
+        398.963,
+        0,
+        49.36
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100888",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 15,
+      "sourceId": 100888,
+      "sourcePosition": [
+        608.18,
+        0,
+        256.195
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100889",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 16,
+      "sourceId": 100889,
+      "sourcePosition": [
+        616.483,
+        0,
+        206.356
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekkoherd_id_100876",
+      "prefab": "grassgekkoherd",
+      "sourceIndex": 17,
+      "sourceId": 100876,
+      "sourcePosition": [
+        660.948,
+        0,
+        189.799
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
       "id": "dst_03741E1B78B29575_lightninggoat_id_117030",
       "prefab": "lightninggoat",
       "sourceIndex": 1,
@@ -91496,6 +93359,1194 @@
         -182.583
       ],
       "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113306",
+      "prefab": "grassgekko",
+      "sourceIndex": 1,
+      "sourceId": 113306,
+      "sourcePosition": [
+        -206.34,
+        0,
+        -349.264
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113307",
+      "prefab": "grassgekko",
+      "sourceIndex": 2,
+      "sourceId": 113307,
+      "sourcePosition": [
+        273.934,
+        0,
+        201.997
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113308",
+      "prefab": "grassgekko",
+      "sourceIndex": 3,
+      "sourceId": 113308,
+      "sourcePosition": [
+        478.871,
+        0,
+        182.42
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113309",
+      "prefab": "grassgekko",
+      "sourceIndex": 4,
+      "sourceId": 113309,
+      "sourcePosition": [
+        604.146,
+        0,
+        254.538
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113310",
+      "prefab": "grassgekko",
+      "sourceIndex": 5,
+      "sourceId": 113310,
+      "sourcePosition": [
+        398.921,
+        0,
+        43.998
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113311",
+      "prefab": "grassgekko",
+      "sourceIndex": 6,
+      "sourceId": 113311,
+      "sourcePosition": [
+        -203.199,
+        0,
+        -354.567
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113312",
+      "prefab": "grassgekko",
+      "sourceIndex": 7,
+      "sourceId": 113312,
+      "sourcePosition": [
+        -183.222,
+        0,
+        -373.541
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113313",
+      "prefab": "grassgekko",
+      "sourceIndex": 8,
+      "sourceId": 113313,
+      "sourcePosition": [
+        -168.116,
+        0,
+        -316.683
+      ],
+      "sourceNode": "Dig that rock:6:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113314",
+      "prefab": "grassgekko",
+      "sourceIndex": 9,
+      "sourceId": 113314,
+      "sourcePosition": [
+        -202.995,
+        0,
+        -353.585
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113315",
+      "prefab": "grassgekko",
+      "sourceIndex": 10,
+      "sourceId": 113315,
+      "sourcePosition": [
+        470.09,
+        0,
+        -41.138
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113316",
+      "prefab": "grassgekko",
+      "sourceIndex": 11,
+      "sourceId": 113316,
+      "sourcePosition": [
+        -270.528,
+        0,
+        -555.834
+      ],
+      "sourceNode": "Dig that rock:BG_3:BGNoise"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113317",
+      "prefab": "grassgekko",
+      "sourceIndex": 12,
+      "sourceId": 113317,
+      "sourcePosition": [
+        -184.184,
+        0,
+        -373.268
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113318",
+      "prefab": "grassgekko",
+      "sourceIndex": 13,
+      "sourceId": 113318,
+      "sourcePosition": [
+        -206.017,
+        0,
+        -350.211
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113319",
+      "prefab": "grassgekko",
+      "sourceIndex": 14,
+      "sourceId": 113319,
+      "sourcePosition": [
+        -196.517,
+        0,
+        -351.589
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113320",
+      "prefab": "grassgekko",
+      "sourceIndex": 15,
+      "sourceId": 113320,
+      "sourcePosition": [
+        -189.783,
+        0,
+        -380.111
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113321",
+      "prefab": "grassgekko",
+      "sourceIndex": 16,
+      "sourceId": 113321,
+      "sourcePosition": [
+        450.151,
+        0,
+        238.543
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113323",
+      "prefab": "grassgekko",
+      "sourceIndex": 17,
+      "sourceId": 113323,
+      "sourcePosition": [
+        450.009,
+        0,
+        245.652
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113324",
+      "prefab": "grassgekko",
+      "sourceIndex": 18,
+      "sourceId": 113324,
+      "sourcePosition": [
+        449.443,
+        0,
+        242.776
+      ],
+      "sourceNode": "Badlands:BG_31:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113325",
+      "prefab": "grassgekko",
+      "sourceIndex": 19,
+      "sourceId": 113325,
+      "sourcePosition": [
+        455.013,
+        0,
+        240.304
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113326",
+      "prefab": "grassgekko",
+      "sourceIndex": 20,
+      "sourceId": 113326,
+      "sourcePosition": [
+        621.514,
+        0,
+        208.621
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113327",
+      "prefab": "grassgekko",
+      "sourceIndex": 21,
+      "sourceId": 113327,
+      "sourcePosition": [
+        615.9,
+        0,
+        206.33
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113328",
+      "prefab": "grassgekko",
+      "sourceIndex": 22,
+      "sourceId": 113328,
+      "sourcePosition": [
+        577.481,
+        0,
+        136.954
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113329",
+      "prefab": "grassgekko",
+      "sourceIndex": 23,
+      "sourceId": 113329,
+      "sourcePosition": [
+        483.763,
+        0,
+        171.451
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113330",
+      "prefab": "grassgekko",
+      "sourceIndex": 24,
+      "sourceId": 113330,
+      "sourcePosition": [
+        474.26,
+        0,
+        174.002
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113331",
+      "prefab": "grassgekko",
+      "sourceIndex": 25,
+      "sourceId": 113331,
+      "sourcePosition": [
+        482.912,
+        0,
+        179.105
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113332",
+      "prefab": "grassgekko",
+      "sourceIndex": 26,
+      "sourceId": 113332,
+      "sourcePosition": [
+        573.308,
+        0,
+        126.389
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113333",
+      "prefab": "grassgekko",
+      "sourceIndex": 27,
+      "sourceId": 113333,
+      "sourcePosition": [
+        539.746,
+        0,
+        169.525
+      ],
+      "sourceNode": "Badlands:1:BarePlain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113334",
+      "prefab": "grassgekko",
+      "sourceIndex": 28,
+      "sourceId": 113334,
+      "sourcePosition": [
+        477.456,
+        0,
+        171.288
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113335",
+      "prefab": "grassgekko",
+      "sourceIndex": 29,
+      "sourceId": 113335,
+      "sourcePosition": [
+        457.126,
+        0,
+        237.96
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113336",
+      "prefab": "grassgekko",
+      "sourceIndex": 30,
+      "sourceId": 113336,
+      "sourcePosition": [
+        451.385,
+        0,
+        241.743
+      ],
+      "sourceNode": "Badlands:BG_30:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113337",
+      "prefab": "grassgekko",
+      "sourceIndex": 31,
+      "sourceId": 113337,
+      "sourcePosition": [
+        443.768,
+        0,
+        237.444
+      ],
+      "sourceNode": "Badlands:BG_31:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113338",
+      "prefab": "grassgekko",
+      "sourceIndex": 32,
+      "sourceId": 113338,
+      "sourcePosition": [
+        610.797,
+        0,
+        250.413
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113339",
+      "prefab": "grassgekko",
+      "sourceIndex": 33,
+      "sourceId": 113339,
+      "sourcePosition": [
+        536.32,
+        0,
+        264.46
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113340",
+      "prefab": "grassgekko",
+      "sourceIndex": 34,
+      "sourceId": 113340,
+      "sourcePosition": [
+        547.066,
+        0,
+        238.801
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113341",
+      "prefab": "grassgekko",
+      "sourceIndex": 35,
+      "sourceId": 113341,
+      "sourcePosition": [
+        550.102,
+        0,
+        239.392
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113342",
+      "prefab": "grassgekko",
+      "sourceIndex": 36,
+      "sourceId": 113342,
+      "sourcePosition": [
+        584.01,
+        0,
+        267.91
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113343",
+      "prefab": "grassgekko",
+      "sourceIndex": 37,
+      "sourceId": 113343,
+      "sourcePosition": [
+        549.049,
+        0,
+        243.155
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113344",
+      "prefab": "grassgekko",
+      "sourceIndex": 38,
+      "sourceId": 113344,
+      "sourcePosition": [
+        663.443,
+        0,
+        194.127
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113345",
+      "prefab": "grassgekko",
+      "sourceIndex": 39,
+      "sourceId": 113345,
+      "sourcePosition": [
+        658.452,
+        0,
+        185.472
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113346",
+      "prefab": "grassgekko",
+      "sourceIndex": 40,
+      "sourceId": 113346,
+      "sourcePosition": [
+        604.114,
+        0,
+        261.548
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113347",
+      "prefab": "grassgekko",
+      "sourceIndex": 41,
+      "sourceId": 113347,
+      "sourcePosition": [
+        485.254,
+        0,
+        -42.389
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113348",
+      "prefab": "grassgekko",
+      "sourceIndex": 42,
+      "sourceId": 113348,
+      "sourcePosition": [
+        478.927,
+        0,
+        -45.235
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113349",
+      "prefab": "grassgekko",
+      "sourceIndex": 43,
+      "sourceId": 113349,
+      "sourcePosition": [
+        474.285,
+        0,
+        -46.041
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113350",
+      "prefab": "grassgekko",
+      "sourceIndex": 44,
+      "sourceId": 113350,
+      "sourcePosition": [
+        474.158,
+        0,
+        -45.038
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113351",
+      "prefab": "grassgekko",
+      "sourceIndex": 45,
+      "sourceId": 113351,
+      "sourcePosition": [
+        471.295,
+        0,
+        -42.304
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113352",
+      "prefab": "grassgekko",
+      "sourceIndex": 46,
+      "sourceId": 113352,
+      "sourcePosition": [
+        472.448,
+        0,
+        38.75
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113353",
+      "prefab": "grassgekko",
+      "sourceIndex": 47,
+      "sourceId": 113353,
+      "sourcePosition": [
+        469.847,
+        0,
+        37.425
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113354",
+      "prefab": "grassgekko",
+      "sourceIndex": 48,
+      "sourceId": 113354,
+      "sourcePosition": [
+        462.083,
+        0,
+        30.993
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113355",
+      "prefab": "grassgekko",
+      "sourceIndex": 49,
+      "sourceId": 113355,
+      "sourcePosition": [
+        468.512,
+        0,
+        33.023
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113356",
+      "prefab": "grassgekko",
+      "sourceIndex": 50,
+      "sourceId": 113356,
+      "sourcePosition": [
+        545.127,
+        0,
+        249.564
+      ],
+      "sourceNode": "Badlands:BG_29:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113357",
+      "prefab": "grassgekko",
+      "sourceIndex": 51,
+      "sourceId": 113357,
+      "sourcePosition": [
+        608.968,
+        0,
+        206.766
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113358",
+      "prefab": "grassgekko",
+      "sourceIndex": 52,
+      "sourceId": 113358,
+      "sourcePosition": [
+        477.271,
+        0,
+        -37.236
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113359",
+      "prefab": "grassgekko",
+      "sourceIndex": 53,
+      "sourceId": 113359,
+      "sourcePosition": [
+        464.103,
+        0,
+        33.983
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113360",
+      "prefab": "grassgekko",
+      "sourceIndex": 54,
+      "sourceId": 113360,
+      "sourcePosition": [
+        320.165,
+        0,
+        47.291
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113361",
+      "prefab": "grassgekko",
+      "sourceIndex": 55,
+      "sourceId": 113361,
+      "sourcePosition": [
+        400.657,
+        0,
+        50.027
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113362",
+      "prefab": "grassgekko",
+      "sourceIndex": 56,
+      "sourceId": 113362,
+      "sourcePosition": [
+        398.253,
+        0,
+        48.172
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113363",
+      "prefab": "grassgekko",
+      "sourceIndex": 57,
+      "sourceId": 113363,
+      "sourcePosition": [
+        397.684,
+        0,
+        55.407
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113364",
+      "prefab": "grassgekko",
+      "sourceIndex": 58,
+      "sourceId": 113364,
+      "sourcePosition": [
+        470.377,
+        0,
+        39.922
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113365",
+      "prefab": "grassgekko",
+      "sourceIndex": 59,
+      "sourceId": 113365,
+      "sourcePosition": [
+        272.741,
+        0,
+        207.96
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113366",
+      "prefab": "grassgekko",
+      "sourceIndex": 60,
+      "sourceId": 113366,
+      "sourcePosition": [
+        279.131,
+        0,
+        212.663
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113367",
+      "prefab": "grassgekko",
+      "sourceIndex": 61,
+      "sourceId": 113367,
+      "sourcePosition": [
+        236.81,
+        0,
+        164.323
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113368",
+      "prefab": "grassgekko",
+      "sourceIndex": 62,
+      "sourceId": 113368,
+      "sourcePosition": [
+        284.427,
+        0,
+        205.686
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113369",
+      "prefab": "grassgekko",
+      "sourceIndex": 63,
+      "sourceId": 113369,
+      "sourcePosition": [
+        226.32,
+        0,
+        173.233
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113370",
+      "prefab": "grassgekko",
+      "sourceIndex": 64,
+      "sourceId": 113370,
+      "sourcePosition": [
+        278.912,
+        0,
+        204.081
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113371",
+      "prefab": "grassgekko",
+      "sourceIndex": 65,
+      "sourceId": 113371,
+      "sourcePosition": [
+        273.873,
+        0,
+        209.86
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113372",
+      "prefab": "grassgekko",
+      "sourceIndex": 66,
+      "sourceId": 113372,
+      "sourcePosition": [
+        280.796,
+        0,
+        211.564
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113373",
+      "prefab": "grassgekko",
+      "sourceIndex": 67,
+      "sourceId": 113373,
+      "sourcePosition": [
+        -180.9,
+        0,
+        -388.297
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113374",
+      "prefab": "grassgekko",
+      "sourceIndex": 68,
+      "sourceId": 113374,
+      "sourcePosition": [
+        616.842,
+        0,
+        205.679
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113375",
+      "prefab": "grassgekko",
+      "sourceIndex": 69,
+      "sourceId": 113375,
+      "sourcePosition": [
+        481.522,
+        0,
+        -35.557
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113376",
+      "prefab": "grassgekko",
+      "sourceIndex": 70,
+      "sourceId": 113376,
+      "sourcePosition": [
+        468.19,
+        0,
+        29.561
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113377",
+      "prefab": "grassgekko",
+      "sourceIndex": 71,
+      "sourceId": 113377,
+      "sourcePosition": [
+        399.301,
+        0,
+        49.195
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113378",
+      "prefab": "grassgekko",
+      "sourceIndex": 72,
+      "sourceId": 113378,
+      "sourcePosition": [
+        -208.931,
+        0,
+        -352.217
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113379",
+      "prefab": "grassgekko",
+      "sourceIndex": 73,
+      "sourceId": 113379,
+      "sourcePosition": [
+        481.758,
+        0,
+        177.099
+      ],
+      "sourceNode": "Badlands:BG_33:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113380",
+      "prefab": "grassgekko",
+      "sourceIndex": 74,
+      "sourceId": 113380,
+      "sourcePosition": [
+        448.223,
+        0,
+        284.731
+      ],
+      "sourceNode": "Badlands:BG_31:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113381",
+      "prefab": "grassgekko",
+      "sourceIndex": 75,
+      "sourceId": 113381,
+      "sourcePosition": [
+        469.326,
+        0,
+        41.211
+      ],
+      "sourceNode": "Kill the spiders:BG_91:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113382",
+      "prefab": "grassgekko",
+      "sourceIndex": 76,
+      "sourceId": 113382,
+      "sourcePosition": [
+        274.862,
+        0,
+        204.494
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113383",
+      "prefab": "grassgekko",
+      "sourceIndex": 77,
+      "sourceId": 113383,
+      "sourcePosition": [
+        273.021,
+        0,
+        204.444
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113384",
+      "prefab": "grassgekko",
+      "sourceIndex": 78,
+      "sourceId": 113384,
+      "sourcePosition": [
+        276.916,
+        0,
+        201.451
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113385",
+      "prefab": "grassgekko",
+      "sourceIndex": 79,
+      "sourceId": 113385,
+      "sourcePosition": [
+        -204.33,
+        0,
+        -348.817
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113386",
+      "prefab": "grassgekko",
+      "sourceIndex": 80,
+      "sourceId": 113386,
+      "sourcePosition": [
+        619.192,
+        0,
+        204.386
+      ],
+      "sourceNode": "Badlands:0:BuzzardyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113387",
+      "prefab": "grassgekko",
+      "sourceIndex": 81,
+      "sourceId": 113387,
+      "sourcePosition": [
+        -185.067,
+        0,
+        -391.453
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113388",
+      "prefab": "grassgekko",
+      "sourceIndex": 82,
+      "sourceId": 113388,
+      "sourcePosition": [
+        613.663,
+        0,
+        258.28
+      ],
+      "sourceNode": "Badlands:BG_35:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113389",
+      "prefab": "grassgekko",
+      "sourceIndex": 83,
+      "sourceId": 113389,
+      "sourcePosition": [
+        271.727,
+        0,
+        208.132
+      ],
+      "sourceNode": "The hunters:3:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113390",
+      "prefab": "grassgekko",
+      "sourceIndex": 84,
+      "sourceId": 113390,
+      "sourcePosition": [
+        -182.746,
+        0,
+        -374.75
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_grassgekko_id_113391",
+      "prefab": "grassgekko",
+      "sourceIndex": 85,
+      "sourceId": 113391,
+      "sourcePosition": [
+        -196.963,
+        0,
+        -354.4
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109289",
+      "prefab": "fruitdragon",
+      "sourceIndex": 1,
+      "sourceId": 109289,
+      "sourcePosition": [
+        493.323,
+        0,
+        -285.022
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109290",
+      "prefab": "fruitdragon",
+      "sourceIndex": 2,
+      "sourceId": 109290,
+      "sourcePosition": [
+        490.608,
+        0,
+        -271.719
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109291",
+      "prefab": "fruitdragon",
+      "sourceIndex": 3,
+      "sourceId": 109291,
+      "sourcePosition": [
+        498.57,
+        0,
+        -291.344
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109292",
+      "prefab": "fruitdragon",
+      "sourceIndex": 4,
+      "sourceId": 109292,
+      "sourcePosition": [
+        497.379,
+        0,
+        -349.333
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109293",
+      "prefab": "fruitdragon",
+      "sourceIndex": 5,
+      "sourceId": 109293,
+      "sourcePosition": [
+        500.098,
+        0,
+        -313.779
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109294",
+      "prefab": "fruitdragon",
+      "sourceIndex": 6,
+      "sourceId": 109294,
+      "sourcePosition": [
+        540.812,
+        0,
+        -315.27
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109295",
+      "prefab": "fruitdragon",
+      "sourceIndex": 7,
+      "sourceId": 109295,
+      "sourcePosition": [
+        546.862,
+        0,
+        -290.414
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109296",
+      "prefab": "fruitdragon",
+      "sourceIndex": 8,
+      "sourceId": 109296,
+      "sourcePosition": [
+        551.02,
+        0,
+        -336.837
+      ],
+      "sourceNode": "MoonIsland_Baths:0:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109297",
+      "prefab": "fruitdragon",
+      "sourceIndex": 9,
+      "sourceId": 109297,
+      "sourcePosition": [
+        518.266,
+        0,
+        -293.386
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109298",
+      "prefab": "fruitdragon",
+      "sourceIndex": 10,
+      "sourceId": 109298,
+      "sourcePosition": [
+        522.77,
+        0,
+        -275.529
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109299",
+      "prefab": "fruitdragon",
+      "sourceIndex": 11,
+      "sourceId": 109299,
+      "sourcePosition": [
+        544.407,
+        0,
+        -304.396
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109300",
+      "prefab": "fruitdragon",
+      "sourceIndex": 12,
+      "sourceId": 109300,
+      "sourcePosition": [
+        563.018,
+        0,
+        -312.265
+      ],
+      "sourceNode": "MoonIsland_Baths:0:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109301",
+      "prefab": "fruitdragon",
+      "sourceIndex": 13,
+      "sourceId": 109301,
+      "sourcePosition": [
+        539.556,
+        0,
+        -255.539
+      ],
+      "sourceNode": "MoonIsland_Forest:1:MoonIsland_Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109302",
+      "prefab": "fruitdragon",
+      "sourceIndex": 14,
+      "sourceId": 109302,
+      "sourcePosition": [
+        426.151,
+        0,
+        -387.233
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },
     {
       "id": "dst_03741E1B78B29575_dragonfly_spawner_id_109883",

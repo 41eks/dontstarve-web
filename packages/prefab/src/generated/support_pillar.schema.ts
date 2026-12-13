@@ -3,6 +3,7 @@ import type { EntityPersistData } from '../saveRecord';
 import type { WorkableOnWorkFn } from '../../../componets/src/workable';
 import type { LootDropper } from '../../../componets/src/lootdropper';
 import type { SupportPillarInstance } from '../support_pillar';
+import type { PrefabInstance } from '../prefabInstance';
 
 /** UnregisterPathFinding from prefabs/support_pillar.lua:3. */
 export type UnregisterPathFinding = (inst: SupportPillarInstance) => void;
@@ -115,7 +116,7 @@ export type fn_L697C2 = () => unknown;
 export type placer_override_build_point = (inst: unknown) => unknown;
 
 /** placer_postinit_fn from prefabs/support_pillar.lua:775. No recorded scenario runs it. */
-export type placer_postinit_fn = (inst: unknown) => void;
+export type placer_postinit_fn = (inst: PrefabInstance) => void;
 
 export const SUPPORT_PILLAR_CONFIG = {
   prefab: 'support_pillar',

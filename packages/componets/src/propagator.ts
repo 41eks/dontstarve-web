@@ -16,14 +16,48 @@ import type { BurnableInst } from './burnable';
 /** propagator.lua TARGET_CANT_TAGS: what OnUpdate's TheSim:FindEntities leaves out when the fire spreads. */
 export const PROPAGATOR_CANT_TAGS: readonly string[] = ['INLIMBO'];
 const SPRING_FIRE_RANGE_MOD = 0.67; // tuning.lua
+/** propagator.lua StartUpdating: OnUpdate runs every half second, so its dt is 0.5. */
+const UPDATE_PERIOD = 0.5;
 
 // standardcomponents.lua MakeSmall/Medium/LargePropagator, plus bare AddComponent("propagator").
 // Each randomized value is [base, random variation].
 const PROPAGATOR_SETTINGS = {
-  default: { flashpoint: [100, 0], propagaterange: [3, 0], heatoutput: [5, 0], decayrate: 1, acceptsheat: false },
-  small: { flashpoint: [5, 5], propagaterange: [3, 2], heatoutput: [3, 2], decayrate: 0.5, acceptsheat: true },
-  medium: { flashpoint: [15, 10], propagaterange: [5, 2], heatoutput: [5, 3.5], decayrate: 0.5, acceptsheat: true },
-  large: { flashpoint: [45, 10], propagaterange: [6, 2], heatoutput: [6, 3.5], decayrate: 0.5, acceptsheat: true },
+  default: {
+    flashpoint: [100, 0],
+    propagaterange: [3, 0],
+    heatoutput: [5, 0],
+    decayrate: 1,
+    acceptsheat: false,
+    damagerange: 3,
+    damages: false,
+  },
+  small: {
+    flashpoint: [5, 5],
+    propagaterange: [3, 2],
+    heatoutput: [3, 2],
+    decayrate: 0.5,
+    acceptsheat: true,
+    damagerange: 2,
+    damages: true,
+  },
+  medium: {
+    flashpoint: [15, 10],
+    propagaterange: [5, 2],
+    heatoutput: [5, 3.5],
+    decayrate: 0.5,
+    acceptsheat: true,
+    damagerange: 3,
+    damages: true,
+  },
+  large: {
+    flashpoint: [45, 10],
+    propagaterange: [6, 2],
+    heatoutput: [6, 3.5],
+    decayrate: 0.5,
+    acceptsheat: true,
+    damagerange: 3,
+    damages: true,
+  },
 } as const;
 
 function randomValue([base, variation]: readonly [number, number]): number {
@@ -45,8 +79,8 @@ export class Propagator {
   heatoutput: number;
   decayrate: number;
   acceptsheat: boolean;
-  damagerange = 3;
-  damages = false;
+  damagerange: number;
+  damages: boolean;
   currentheat = createSignal(0);
   private heatThisUpdate = 0;
   private maxHeatThisUpdate = 0;
@@ -93,6 +127,8 @@ export class Propagator {
     this.heatoutput = fixed?.heatoutput ?? randomValue(settings.heatoutput);
     this.decayrate = settings.decayrate;
     this.acceptsheat = settings.acceptsheat;
+    this.damagerange = settings.damagerange;
+    this.damages = settings.damages;
     // this.calculateHeatCap();
     this.heatThisUpdate = 0;
     this.maxHeatThisUpdate = (this.flashpoint / (1 + 3 * (1 - (1 - Math.random()) ** 3))) * 0.5;
@@ -198,13 +234,34 @@ export class Propagator {
     if (spreading) {
       const position = this.inst.getPosition();
       const range = this.propagationRange.value * this.unitsPerMeter;
+      const isspring = this.seasonSignal.get()?.season === 'spring';
+      const dmgRange = (isspring ? this.damagerange * SPRING_FIRE_RANGE_MOD : this.damagerange) * this.unitsPerMeter;
+      const dmgRangeSq = dmgRange * dmgRange;
       for (const target of this.nearby(range)) {
-        if (target === this.inst || target.isRemoved || target.hasTag('INLIMBO')) {
+        if (target.isRemoved || target.hasTag('INLIMBO')) {
           continue;
         }
         const distanceSquared = target.getPosition().distanceToSquared(position);
         const nrp = target.components.propagator;
-        nrp?.AddHeat(this.heatoutput * Math.max(0.1, 1 - distanceSquared / range ** 2) * 0.5);
+        if (target !== this.inst) {
+          nrp?.AddHeat(this.heatoutput * Math.max(0.1, 1 - distanceSquared / range ** 2) * UPDATE_PERIOD);
+        }
+        // Outside the v ~= self.inst branch: a burning entity's own propagator damages it.
+        const health = target.components.health;
+        if (
+          this.damages &&
+          //V2C: DST specific (DSV does not check this)--
+          //Affects things with health but not burnable--
+          nrp !== undefined &&
+          distanceSquared < dmgRangeSq &&
+          health !== undefined &&
+          //V2C: vulnerabletoheatdamage isn't used, but we'll keep it in case
+          //     for MOD support and make nil default to true to save memory.
+          health.vulnerabletoheatdamage !== false
+        ) {
+          // Not ported (Lua 231): self.source and pvp_damagemod; no propagator source is tracked, so the factor is 1.
+          health.DoFireDamage(this.heatoutput * UPDATE_PERIOD);
+        }
       }
     }
     if (spreading || this.currentheat.value !== 0) {

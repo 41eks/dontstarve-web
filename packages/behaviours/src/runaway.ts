@@ -1,3 +1,4 @@
+import { WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS } from './behaviourtree';
 import { DEGREES, FindWalkableOffset, distsq } from './simutil';
 import type { BrainEntity, BrainInst } from './types';
@@ -76,7 +77,8 @@ export class RunAway extends BehaviourNode {
     if (angle > 360) {
       angle -= 360;
     }
-    const result = FindWalkableOffset(this.inst.world, pt, angle * DEGREES, 6, 8);
+    // FindWalkableOffset(pt, angle*DEGREES, 6, 8, true, false): a radius of 6 DST units.
+    const result = FindWalkableOffset(this.inst.world, pt, angle * DEGREES, 6 * WORLD_SCALE, 8);
     if (!result) {
       return angle;
     } // ok whatever, just run

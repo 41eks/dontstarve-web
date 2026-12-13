@@ -355,14 +355,6 @@ function signatures(snapshot) {
         signature('components.moonaltarlinktarget', name, [instance, instance]),
       ),
       ...['onturnon', 'onturnoff', 'onactivate'].map(name => signature('components.prototyper', name, [instance])),
-      {
-        target: 'inst',
-        name: 'ListenForEvent',
-        kind: 'call',
-        state: 'on_fissure_socket',
-        parameters: [instance],
-        returnType: 'void',
-      },
     ],
     localContracts: {
       fn: { parameters: [], returnType: instance },

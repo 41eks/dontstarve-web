@@ -15,7 +15,8 @@ petals petals_evil ash beefalowool boneshard butterflywings butter honey honeyco
 thulecite thulecite_pieces guano tentaclespots spidergland slurtleslime
 slurtle_shellpieces walrus_tusk deerclops_eyeball bearger_fur dragon_scales
 glommerfuel acorn marblebean dreadstone wagpunk_bits moonrocknugget moonglass dock_kit papyrus featherpencil
-foliage cutlichen beardhair cookingrecipecard scrapbook_page blueprint nightmare_timepiece'''.split()
+foliage cutlichen beardhair cookingrecipecard scrapbook_page blueprint nightmare_timepiece onemanband bandage
+bandage_butterflywings tillweedsalve'''.split()
 
 
 def main():
@@ -381,6 +382,15 @@ def main():
     # axe_pickaxe.lua has a separate swap build in addition to its ground bank.
     add('multitool_axe_pickaxe', 'multitool_axe_pickaxe', 'multitool_axe_pickaxe', 'idle', 'axe_pickaxe')
     assets.add('anim/swap_multitool_axe_pickaxe.zip')
+    # pickaxe_lunarplant.lua: one build holds the ground idle / broken clips and the held swap_pickaxe_lunarplant.
+    add('pickaxe_lunarplant', 'pickaxe_lunarplant', 'pickaxe_lunarplant', 'idle', 'pickaxe_lunarplant')
+    # healingsalve.lua MakeHealingSalve('healingsalve'): its default bank and build are spider_gland_salve.
+    add('healingsalve', 'spider_gland_salve', 'spider_gland_salve', 'idle', 'healingsalve')
+    # MakeHealingSalve('healingsalve_acid' / 'healingsalve_fumarole', ...): ACID_DATA / FUMAROLE_DATA bank and build.
+    for salve in ('healingsalve_acid', 'healingsalve_fumarole'):
+        add(salve, salve, salve, 'idle', 'healingsalve')
+    # forge_repair_kits.lua MakeKit('lunarplant_kit', ...): bank and build are the kit name, PlayAnimation('idle').
+    add('lunarplant_kit', 'lunarplant_kit', 'lunarplant_kit', 'idle', 'forge_repair_kits')
     # nightsword.lua: ground nightmaresword bank/build; equip uses swap_nightmaresword.
     add('nightsword', 'nightmaresword', 'nightmaresword', 'idle', 'nightsword')
     assets.add('anim/swap_nightmaresword.zip')
@@ -416,6 +426,8 @@ def main():
     add('wateringcan', 'wateringcan', 'wateringcan', 'idle', 'wateringcan')
     add('oar', 'oar', 'oar', 'idle', 'oar')
     assets.add('anim/swap_oar.zip')
+    # wormlight.lua item_commonfn("worm_light_lesser", "worm_light_lesser", lesseritemfn): the edible glowing worm light.
+    add('wormlight_lesser', 'worm_light_lesser', 'worm_light_lesser', 'idle', 'wormlight')
     assets.update(['anim/swap_wateringcan.zip', 'anim/player_actions_farming.zip'])
     assets.add('levels/textures/Ground_noise_dirt.tex')
     for item in ['axe', 'goldenaxe', 'pickaxe', 'goldenpickaxe', 'shovel', 'goldenshovel']:

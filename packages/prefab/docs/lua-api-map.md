@@ -1,6 +1,6 @@
 # Lua → TS API map
 
-查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。
+查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。`WatchWorldState`、`ListenForEvent`、实体任务和 `MakePlacer` 的 `postinit_fn` 的回调参数与写法另有提取器副本 `tools/lua-extractor/lua-api-types.mjs`，scaffold 的签名和 `// API map:` 注释由它生成；改这几行时同步改它，并重新生成 schema（见 [lua-extractor](../../../tools/lua-extractor/README.md#shared-api-types)）。
 
 `sprite` 指 `inst.sprite`（`SpriteState`）。它只声明，由 display 绘制。
 
@@ -27,6 +27,7 @@
 | `inst:AddOrRemoveTag(tag, cond)`、`HasTags`（`HasAllTags`）、`HasOneOfTags`（`HasAnyTag`） | 同名方法，多标签传数组：`inst.HasTags(['a', 'b'])` | `entityScript.test.ts` | 不支持 Lua 的可变参数写法；别名 `HasAllTags`、`HasAnyTag` 不另设 |
 | `inst:GetDistanceSqToInst`、`GetDistanceSqToPoint`、`IsNear` | 同名方法，点用 `Vector3` | `entityScript.test.ts` | `GetDistanceSqToInst` 与 Lua 一样要求两实体有效，否则抛错 |
 | `inst:GetAngleToPoint`、`FacePoint`、`ForceFacePoint` | 同名方法，传 `(x, y, z)` 或一个点；角度为度 | `entityScript.test.ts`、`locomotor.ts` | `FacePoint` 在 `sg` 有 `busy` 标签时不转向 |
+| `inst:FaceAwayFromPoint(dest, force)` | `inst.FaceAwayFromPoint(dest, force)` | `SGgrassgekko.ts` | 与 `FacePoint` 一样，`sg` 有 `busy` 标签且未 `force` 时不转向 |
 | `inst:GetTimeAlive()` | `inst.GetTimeAlive()` | `stafflight.ts`、`bernie.ts` | 出生时间取实体首次绑定 world 调度器时的 `GetTime()`（manager 生成时一定绑定）；换到另一 world 的调度器时保留已存活时间 |
 | `inst:SetBrain(brain)`、`StopBrain(reason)`、`RestartBrain(reason)` | `inst.SetBrain(inst => new XBrain(inst))`、`inst.StopBrain('sleeper')`、`inst.RestartBrain('sleeper')` | `beefalo.ts`、`bernie.ts`、`sleeper.ts` | 实体睡眠或进入 limbo 时丢弃 `inst.brain`，醒来或回到场景时用构造函数新建，所以 `inst.brain` 可能为空；`Brain.Start`／`Stop` 对应 Lua 的 `_Start_Internal`／`_Stop_Internal`，prefab 不直接调用。没有 Lua 的 `sleepstatepending`：构造时若尚未入睡，brain 会先启动再随入睡丢弃 |
 | `inst:PushBufferedAction(act)`、`PerformBufferedAction()`、`ClearBufferedAction()`、`inst.bufferedaction` | `inst.PushBufferedAction(action)`、SG 命中帧调用 `inst.PerformBufferedAction()`、`inst.ClearBufferedAction()` | `butterfly.ts`、`lightflier.ts`、`mole.ts` | `PrefabInstance` 的 EntityScript 方法，prefab 不另写副本；交给 `inst.sg.startAction`，没有 SG 时推 `startaction`。尚未移植 WALKTO 和 instant 动作的分支。没有 `StartAction` 的状态图（玩家的控制器）不接收 |
@@ -36,6 +37,7 @@
 | `TheSim:FindEntities(x, y, z, r, must, cant, oneof)` | `inst.TheSim.FindEntities(position, r, must, cant, oneof)`，由实体所在 world 的 `PrefabEntityManager` 回答；manager 之外生成的实体（玩家、placer）用 `track(inst)` 加入并获得 `TheSim`；应用层直接用 manager | `fence.ts`、`burnableItems.ts`、`prefabEntityFind.test.ts` | 查全部有效实体（含休眠），按距离升序（同距离的顺序不定）；manager 用 16 单位的空间网格（`entityGrid.ts`），由 `Transform.setPosition` 同步更新，位置只能经 `setPosition` 写入；不自动排除自身和 `INLIMBO`，按 Lua 写 `v ~= inst` 和 cant 标签。未加入任何 world 的实体读 `TheSim` 会抛错 |
 | `locomotor:RunInDirection`、`WantsToMoveForward` | `locomotor.RunInDirection(direction)`、`locomotor.WantsToMoveForward()` | `locomotor.ts` | 方向用 `Vector3`。接管点寻路后持续更新转向，释放拖走用 `StopRunningInDirection()` 结束方向移动 |
 | `Builder:MakeRecipeAtPoint` / `ACTIONS.BUILD.fn` | `Builder.MakeRecipeAtPoint` 入队带配方、落点、旋转和皮肤的 `BUILD`；命中帧调用 `Builder.DoBuild` | `builder.ts`、`actionfns.ts` | 库存的预付配方在成功生成后结算 |
+| `Builder:CanLearn` 的 `builder_tag` 判定 | 配方保留 `builderTag`，制作请求和放置命中都检查持有者标签 | `builder.ts`、`src/main.ts` | `magician_chest` 需要 `shadowmagic`。技能与其他配方解锁条件由各自的移植覆盖 |
 | `DEPLOYMODE.DEFAULT`（`deployable` 不设 `mode`） | `addComponent(inst, 'deployable', Deployable, ondeploy, { mode: 'DEFAULT', spacing, placer })`；`CanDeploy` 走 `DeployMap.canDeployAtPoint`（可通行 + `IsDeployPointClear`） | `trap_starfish.ts` | 不计船平台半径；背包右键与 `PLANT` 一样把物品拿到光标上 |
 | `DEPLOYMODE.WALL` / `placer.snap_to_meters` | `Deployable.GetPlacement` 和 `createDeployMap` 共用墙格吸附；`CanDeployWallAtPoint` 在选取和命中时校验 | `walls.ts`、`fence.ts` | 栅栏把朝向带入 `DEPLOY`，生成时按当前邻墙修正 |
 
@@ -97,7 +99,7 @@
 | `Follower:FollowSymbol` | `sprite.followSymbol`、`attachFx` | `display/src/spriteState.ts` | |
 | 只播 clip 的装饰 FX（不换肤、不覆盖符号、不着色、不按朝向选帧）：符号跟随者，或画在宿主之后的子实体 billboard | `new PrefabInstance(id, new SpriteState({ ...clip, plainClips: sprites.archive(...) }), undefined, owner.status)` + `attachFx(key, { sprite, active, sortLayer, composite? })`，不建 display | `acidsmoke_endless.ts`（跟随者）、`flies.ts` 的宿主 `poop.ts`／`stickheads.ts`、`acidsmoke_fx.ts`（子实体） | `plainClips` 声明该 sprite 只播这个 archive 的 clip，`SpriteState` 拒绝其他写入（队列、帧、外观、着色、朝向、跟随者、FX）；display 据此从共享帧画它：有 `composite` 的合成进宿主的帧，没有的（`sortLayer` 2、非 background）作为共享批次里位于宿主原点的实例，都没有自己的 display、sprite 或 model；标签、计时和 `AnimState` 仍在实例上。需要逐实体外观的跟随者照旧用 `createArchiveEntity` 的 `display` |
 | `SetFourFaced`、`SetEightFaced` | `sprite.setFacing`、`setFacingRotation` | `lightflier.ts` | |
-| `SetTwoFaced` | `sprite.setFacing(twoFacingFromRotation(rotation, heading))` | `birds.ts` | 左右两向；clip 同时列出左右时左侧镜像绘制 |
+| `SetTwoFaced` | `sprite.setFacing(twoFacingFromRotation(rotation, heading))` | `birds.ts`、`wormlight_plant.ts` | 左右两向；clip 同时列出左右时左侧镜像绘制。静态实体用短路的 `watchSignal(cameraHeading, …, active)` 跟随镜头朝向 |
 | `Physics:SetMotorVel(x, y, z)` 带竖直分量、`Physics:Stop`、落地 `Teleport(x, 0, z)` | 实例的 `motor`（源单位，前／上／右）由逐帧更新积分到位置，`GetHeight()` 返回源单位高度 | `birds.ts` | 不绑定刚体；只有飞离和下落的鸟会离开地面 |
 | `SetSkin`、皮肤 | `sprite.setSkinSource`，换肤写 `inst.skinId` | `wormhole.ts` | 没有源皮肤就不做 |
 | 皮肤 init_fn 生成 `SKIN_FX_PREFAB` 子实体（`SpawnPrefab(skin_fx[1])` + `entity:SetParent` + `OverrideItemSkinSymbol`），`clear_fn` 移除它 | 在 `fn` 里用 `createRenderEffect` 跟随 `inst.sprite.skinId`：换肤先执行 `clear_fn` 再执行 `init_fn`；子实体按上面 `entity:SetParent` 的写法构造并 `attachFx`，皮肤符号用子实体的 `setSkinSource({ symbols })` 与 `skinId` | `rabbithouse.ts` | 皮肤在读档的 `OnLoad` 之前生效，烧毁的读档再由 `burntup` 移除子实体 |
@@ -108,9 +110,9 @@
 
 | Lua | TS | 示例 | 差异 |
 | --- | --- | --- | --- |
-| `inst:AddComponent("x")` | `const x = addComponent(this, 'x', X, ...args)`（`src/components.ts`） | `moontree.ts` | 只能这样加组件，见 [AGENTS.md](../AGENTS.md#components)；`inst:RemoveComponent("x")` 用 `removeComponent`；查有没有实现：`dst-lua-inventory.py` |
+| `inst:AddComponent("x")` | `const x = addComponent(this, 'x', X, ...args)`（`src/components.ts`） | `moontree.ts` | 只能这样加组件，见 [AGENTS.md](../AGENTS.md#components)；`inst:RemoveComponent("x")` 用 `removeComponent`；`entityreplica.lua` 可复制组件（`combat`、`health`、`inventory` 等）由它们按 `ReplicateComponent`／`UnreplicateComponent` 增删 `_x`／`__x` 标签，`FindEntities` 照 Lua 用 `_combat` 等必需标签；查有没有实现：`dst-lua-inventory.py` |
 | `edible.foodtype`、`edible.secondaryfoodtype` | `Edible` 的同名属性 | `food.ts` | 组件为两种食物类型各添加 `edible_<type>` 标签，普通锅料理的类型来自 `preparedfoods.ts` |
-| `damagetypebonus:AddBonus(tag, source, multiplier)`、`weapon:GetDamage(attacker, target)` | `DamageTypeBonus.AddBonus(tag, source, multiplier)`、`Weapon.GetDamage(target)` | `glasscutter.ts`、`componets/src/weapon.ts` | 武器组件按目标标签读取倍率，`Combat.CalcDamage` 传入实际目标 |
+| `damagetypebonus:AddBonus(tag, source, multiplier)`、`weapon:GetDamage(attacker, target)` | `DamageTypeBonus.AddBonus(tag, source, multiplier)`、`Weapon.GetDamage(attacker, target)` | `glasscutter.ts`、`componets/src/weapon.ts` | 武器组件按目标标签读取倍率，`Combat.CalcDamage` 传入实际目标 |
 | `tool:EnableToughWork(true)`、`workable:ShouldRecoil(worker, tool, numworks)` | `Tool.EnableToughWork`、`Workable.ShouldRecoil` | `multitool_axe_pickaxe.ts`、`stategraphs/src/componentactions.ts` | 共享动作把工具传给 `WorkedBy`，由目标组件判断是否把工作量减为 0。反冲动画事件未接入 |
 | `inst:AddComponent("watersource")`、`watersource.available`、`onusefn`、`override_fill_uses` | `addComponent(inst, 'watersource', WaterSource<Inst>)`（`componets/src/watersource.ts`） | `pond.ts`、`ice.ts` | `available` 的 setter 增删 `watersource` 标签；结冰的池塘设为 `false` |
 | `inst:WatchWorldState("moonphase", fn)` 之后在回调里 `StopWatchingWorldState` | 按当时的 `moon.value.phase` 建 `createEffect`，相位不同时调用 `fn`；`fn` 先停掉该 effect | `hotspring.ts`（`watchMoonPhase`） | 停止函数存在实例上，移除时也要停 |
@@ -119,6 +121,10 @@
 | `inst:AddComponent("wateryprotection")`、`SpreadProtection(target)`、`SpreadProtectionAtPoint(x, y, z)` | `addComponent(inst, 'wateryprotection', WateryProtection<Inst>, query)`；`SpreadProtectionAtPoint(point)` | `wateringcan.ts` | `query` 是 TheSim:FindEntities，半径按 DST 单位传入。熄火不带 `heatpct`；湿度和 `farming_manager` 土壤水分未移植 |
 | 物品的 `finiteuses:SetUses(n)`、`GetUses()`、`usesdepleted` 标签 | `FiniteUsesComponent.setUses(n)`、`GetUses()`；`usesdepleted` 由用量派生（`DerivedTags`） | `wateringcan.ts` | 没有 `onfinished` 的物品用 `setOnFinished(() => true)` 留在 0 次用量；库存规格写 `keepsDepleted`，存档才接受 0 |
 | `shadowlevel:SetDefaultLevel(level)`、`GetCurrentLevel()` | `ShadowLevel` 的同名方法 | `multitool_axe_pickaxe.ts` | 组件持有等级和标签，构造的默认等级不入档 |
+| `planardamage:SetBaseDamage`、`AddBonus`／`RemoveBonus(src, bonus, key)`、`GetDamage()` | `PlanarDamage` 的同名方法（`componets/src/planardamage.ts`） | `pickaxe_lunarplant.ts` | 组件持有基础值、乘数和加成；战斗结算 spdamage 未接入 |
+| `MakeForgeRepairable(inst, material, onbroken, onrepaired)`、`forgerepairable:Repair(doer, item)` | `MakeForgeRepairable`（`standardcomponents.ts`）、`ForgeRepairable` | `pickaxe_lunarplant.ts` | 只有 finiteuses 分支；`_onbroken` 把装备中的物品卸回物品栏后调用 onbroken，物品保留。`repairable` 由 finiteuses 派生 `forgerepairable_<material>` 标签 |
+| `forgerepair:SetRepairMaterial(material)`、`SetOnRepaired(fn)`、`OnRepair(target, doer)` | `ForgeRepair` 的同名方法（`componets/src/forgerepair.ts`） | `lunarplant_kit.ts` | 材料派生 `forgerepair_<material>` 标签；只有目标 finiteuses 分支（armor、fueled 分支没有可锻造修复的已移植物品）。套件先消耗自己（有最大耐久时 `use(1)`，否则堆叠减一），再调用 onrepaired，最后一个套件被移除后回调仍会执行 |
+| 移除后重加 `equippable`（`RemoveComponent("equippable")`、`SetupComponents`） | `AddHandEquippable`（`handEquippable.ts`） | `pickaxe_lunarplant.ts` | 物品栏的 `configure` 只在首次添加规格里的 `equippable`，移除后不会被重新配置加回 |
 | `inst:AddComponent("savedrotation")`（`dodelayedpostpassapply`） | `addComponent(inst, 'savedrotation', SavedRotation)`；读档由通用的 post pass 调用组件的 `LoadPostPass(newents, saved)`，prefab 不需另外接 | `furniture_chairs.ts` | `OnSave` 读 `inst.transform.rotation`（度）；`LoadRotation` 与 `SetRotation` 相同（船未移植）。四向实体按 `lightninggoat.ts` 覆盖 `setRotation`，同时写 `sprite.setFacingRotation(deg, 4)` |
 | `inst:AddComponent("spawner")`、`spawner:Configure(childname, delay, startdelay)`、`spawner.onvacate = fn` | `addComponent(inst, 'spawner', Spawner<Child>, scheduler, spawn, 0)`，再 `spawner.Configure(...)`；`spawn` 是 `SpawnPrefab(childname)`，子 prefab 没有移植时返回 `undefined`（如 Lua 的 nil，`ReleaseChild` 跳过）；`onvacate` 写成 `child => onvacate(inst, child)` | `rabbithouse.ts`、`molehill.ts` | `WorldSettings_Spawner_SpawnDelay` 的外部计时未移植，组件用自己的计时；组件自己 `OnSave`／`OnLoad`／`LoadPostPass`：屋内的子实体由属主注入的 `SpawnSaveRecord` 恢复，屋外的按 `newents` 认领（`molehill.ts`）；子实体回家／离开用 `RemoveFromScene`／`ReturnToScene` |
 | `WorldSettings_ChildSpawner_*Period` 和 `WorldSettings_ChildSpawner_PreLoad` | `ChildSpawner.UseExternalTimers` 绑定 `WorldSettingsTimer`。 `ChildSpawnerPreLoad` 转换旧计时字段。 `ReleaseAllChildren` 由组件按正常与应急人口结算 | `beehive.ts`、`wasphive.ts` | 计时器按 tuning 周期归一化存档。场景通过 prefab 的依赖注入提供独立子实体的构造接口 |
@@ -137,11 +143,14 @@
 | `lootdropper:AddRandomLoot(prefab, weight)`、`numrandomloot`、`chancerandomloot`、`AddRandomHauntedLoot`、`ClearRandomLoot`、`GetLuckyUser()`、`GetChance(chance)` | 同名方法和字段 | `packages/componets/src/lootdropper.ts` | 与 Lua 一样，`SetLoot` 也会清空几率掉落和随机掉落；`SetLoot(undefined)` 表示没有固定掉落。`GetLuckyUser` 依次取仍有效的 `health.causeofdeath` 和 `workable.lastworker`。没有幸运值，所以 `GetChance` 原样返回概率 |
 | `inst:AddComponent("cookable")`、`cookable.product`、`cookable:SetOnCookedFn(fn)`、`cookable:Cook(cooker, chef)` | `addComponent(inst, 'cookable', Cookable, spawn)`，`spawn` 是 `prefab => spawnWorldItem(inst, { itemId: prefab, count: 1 })`；`product` 为字符串或 `(inst, cooker, chef) => prefab` | `rabbit.ts` | 构造时加 `cookable` 标签。`Cook` 先调 `oncooked`，再生成产物；非 `smallcreature` 的产物保留生食损失新鲜度的一半。`cooker` 组件和 COOK 的火堆分支未移植，产物的放置或给予由调用方负责 |
 | `health.murdersound`、`inst.incineratesound`、`FunctionOrValue(sound, item, doer)` | `health.murdersound = getmurdersound`；`inst.incineratesound = getincineratesound` | `rabbit.ts` | `Incinerator` 焚烧时依次取 `incineratesound`、`health.murdersound`、`murderable.murdersound` 播放，并向 doer 推 `murdered`（有 `combat` 时再推 `killed`），`stackmult` 取 `stackable:StackSize()`。MURDER 动作未移植 |
+| `health:DoFireDamage(amount, doer, instant)`、`GetFireDamageScale()`、`fire_damage_scale`、`externalfiredamagemultipliers`、`vulnerabletoheatdamage` | 同名方法和字段 | `packages/componets/src/health.ts`；`propagator.ts` 的热量伤害 | 推送 `startfiredamage`／`changefiredamage`／`firedamage`／`stopfiredamage`，每秒最多 `MAX_FIRE_DAMAGE_PER_SECOND`（120）。Lua 每帧的 `OnUpdate` 改为在最后一次火焰伤害后 `FIRE_TIMEOUT` 加一帧时检查。`Make*Propagator` 的 `damages`／`damagerange` 随尺寸设置，燃烧实体自身也受伤。未移植：`burnable:GetControlledBurn()` 的伤害系数、propagator 的 `source` 与 `pvp_damagemod`、replica 的同步、`SmotherSmolder` 与拾取闷烧物品的伤害（没有调用方） |
 | `constructionsite:RemoveMaterial`、`DropAllMaterials` | `constructionsite.RemoveMaterial(prefab, num)`、`DropAllMaterials(drop)` | `support_pillar.ts` | 由 prefab 传入的 `drop` 生成掉落物 |
 | 组件回调（`SetOnFinishCallback` 等） | 同名方法 | `chesspieces.ts` | 回调写在所属 prefab 模块 |
-| `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()` | `tentacle_pillar.ts`、`fence.ts` | `SetTarget` 的事件未移植，清空目标用 `DropTarget()` |
+| `combat:SetOnHit(fn)`、`combat:SetTarget(nil)`（清空目标） | `combat.onhitfn = fn`；`combat.DropTarget()`；`combat.SetTarget(target)` 设置目标并推 `newcombattarget` | `tentacle_pillar.ts`、`fence.ts`、`tentacle.ts` | `SetTarget` 按 `IsValidTarget`、`ShouldAggro`（`SetShouldAggroFn`、`SetShouldAvoidAggro`、`AddNoAggroTag` 等）和躲藏中的玩家校验后替换目标；`DropTarget()` 推 `droppedtarget`。目标跟踪监听（`enterlimbo`／`onremove`）和 keep-target 的组件更新未移植 |
+| `inst:AddComponent("combat")`、`combat:GetWeapon()` | `addComponent(inst, 'combat', Combat)`（`componets/src/combat.ts`）；`combat.GetWeapon()` 返回 `inventory:GetEquippedItem('hand')` 中带 `weapon` 组件的物品实体 | `tentacle.ts`、`src/playerInteraction.ts` | 冷却和时间戳读 `inst.GetTime()`，inst 要先绑定调度器；`laststartattacktime` 按 Lua 从 0 开始，所以世界时间未过 `min_attack_period` 前不能攻击。`weapon` 参数和 `attacked`／`onattackother` 等事件里的 `weapon` 都是物品实体，武器组件在 `weapon.components.weapon`。`IsValidTarget`、`CanTarget`、`CanBeAttacked(attacker)` 按 `combat_replica.lua` 实现（项目没有 replica）；`SetRange` 和 `ShareTarget` 的距离用世界单位，调用方用 `dstUnitsToWorld` 换算 |
+| `combat:SetRetargetFunction(period, fn)`、`TryAttack()`、`StartAttack()`、`DoAttack()` | `combat.SetRetargetFunction(period, fn)`（在 inst 的调度器上注册周期任务，首延迟 `period * math.random()`）、`combat.TryAttack(target?)`、`combat.StartAttack()`、`combat.DoAttack(target?, weapon?, projectile?)` | `tentacle.ts`、`SGtentacle.ts` | `TryAttack` 保留 attack 标签、目标有效、冷却、sg busy/hit 与攻击距离判断；`DoAttack` 的目标缺省为 `combat.target`、武器缺省为 `GetWeapon()`，打不到时推 `onmissother`，不返回值（同 Lua）。伤害为 0 的攻击按 Lua 推 `blocked` 而不是 `attacked` |
 | `inst.components.sanityaura.aurafn = fn`、`fallofffn = fn` | `SanityAura.aurafn`／`fallofffn` 字段，`GetBaseAura(observer)`／`GetAura(observer)` 按源计算 | `moon_fissure.ts` | 光环值随状态变化用 `aurafn`，固定值用 `aura`；`max_distsq` 和 `distsq` 用 DST 单位。玩家的 `Sanity.OnUpdate` 每帧汇总 20 单位内的光环；同 `SetBaseAuraName` 只算一次；骑乘坐骑的光环未移植 |
-| `inst:AddComponent("mine")`、`SetRadius`／`SetAlignment`／`SetOn*Fn`／`SetTestTimeFn`／`SetReusable` | `addComponent(inst, 'mine', Mine<Inst>, scheduler, WORLD_SCALE)`（`componets/src/mine.ts`），半径按 DST 单位传 | `trap_starfish.ts` | `mineactive`／`minesprung` 是派生标签；`_combat` 标签由检查 `combat` 组件代替；`SetSearchTags`／`SetSearchTestFn` 与 `ProfileStatsAdd` 未移植 |
+| `inst:AddComponent("mine")`、`SetRadius`／`SetAlignment`／`SetOn*Fn`／`SetTestTimeFn`／`SetReusable` | `addComponent(inst, 'mine', Mine<Inst>, scheduler, WORLD_SCALE)`（`componets/src/mine.ts`），半径按 DST 单位传 | `trap_starfish.ts` | `mineactive`／`minesprung` 是派生标签；搜索按 Lua 用 `_combat` 标签；`SetSearchTags`／`SetSearchTestFn` 与 `ProfileStatsAdd` 未移植 |
 | `inventoryitem:InheritMoisture(moisture, iswet)` | `inst.components.inventoryitem.InheritMoisture(moisture, iswet)` | `trap_starfish.ts` | 只保留是否潮湿，不保留湿度数值 |
 | `inst:AddComponent("hull")`、`SetRadius`／`SetBoatLip`／`AttachEntityToBoat`／`SetPlank` | `addComponent(inst, 'hull', Hull)`（`componets/src/hull.ts`），偏移按 DST 单位传；子实体的显示再由 prefab `attachFx` | `boat.ts` | `SetBoatLip` 的平台跟随者（下一帧放到船上）改为挂在船原点的子实体：船不会移动。`OnDeployed` 调 `PushAwayItemsOnBoatPlace`（`componets/src/componentutil.ts`），只推动有 `inventoryphysics` 的物品，其他实体的 `Launch2` 未移植 |
 | `walkableplatform`、`TheWorld.components.walkableplatformmanager` | `addComponent(inst, 'walkableplatform', WalkablePlatform, manager)`，`WalkablePlatformManager` 由 prefab 注册时按世界创建（`componets/src/walkableplatform.ts`） | `boat.ts` | 有半径、UID（`OnSave` 时分配，读档时登记）和 `GetEmbarkPosition`；`OnRemoveEntity` 推 `onsink` 后调用 `DestroyObjectsOnPlatform`（`walkablePlatformMap.ts`，构造时注入），按半径找出平台上的实体，物品落水、其余走 `DestroyEntity`；站在平台上的实体列表（`objects_on_platform`）与随船移动未移植，世界存档的 `lastuid` 不导入。`player_collision_prefab` 不生成实体，由 `walkablePlatformMap.ts` 的 `PlayerCollisionAllows` 当作玩家的可通行判断 |
@@ -162,7 +171,11 @@
 | `inst:WatchWorldState("nightmarephase", fn)`（只影响外观） | `watchNightmarePhase(inst, world.getWatchWorldContent, fn)` | `atrium_statue.ts`、`ruins_statue_mage.ts` | 睡眠时不跟随；睡眠中变过的阶段在醒来时以 `instant` 调用一次 |
 | `inst:WatchWorldState("nightmarephase", fn)`（影响存档） | `followNightmarePhase(inst, world.getWatchWorldContent, fn)` | `nightmarelight.ts`、`nightmarefissure.ts` | 睡眠时照常跟随 |
 | `inst:WatchWorldState("snowlevel", fn)` | `world.getWatchWorldContent(WorldContentKey.SnowLevel, cleanup)` + `createRenderEffect` | `pond.ts` | 也有注入的世界信号；按相邻 prefab 选用；雪层显隐不用它，见 `MakeSnowCovered` |
+| `require("stategraphs/commonstates")` 的 `CommonStates.Add*States`、`CommonHandlers.On*` 与其局部函数 | `stategraphs/src/commonstates.ts` 的 `CommonStates`、`CommonHandlers`；局部函数（`onattacked`、`try_goto_electrocute_state`、`update_hit_recovery_delay` 等）以 Lua 名导出，SG 不另抄一份 | `SGgrassgekko.ts` | 状态实例实现 `CommonStatesInst`；尸体状态、落水和触电特效未移植，`spawn_electrocute_fx` 不生成实体 |
+| `inst.sg.mem`（`burn_on_electrocute`、`noelectrocute`、`nocorpse`） | `sg.mem`（`StateGraphMem`），换状态不清空 | `grassgekko.ts` | 只声明已用到的字段 |
+| SG／brain 中有名或匿名的 Lua 函数 | 模块顶层 `luaFunction('<Lua 名>', fn)`（`componets/src/luaTrace.ts`），匿名函数用快照的 `function@<行号>`；回调调用它，不内联 | `SGgrassgekko.ts`、`grassgekkobrain.ts`、`braincommon.ts` | 只有测试装了 `traceLuaCalls` 才记录；记录的参数个数取形参个数，与 Lua 录制一致 |
 | stategraph 的全局 `EventHandler`；`GoToState` 推的 `"newstate"` | `sg.listenForEvent(name, fn)`；`sg.onNewState(fn)` | `SGwilson.ts` | `listenForEvent` 决定 `isListeningForEvent`，即 `inst:PushEvent` 会不会转发；`newstate` 不是 sg 事件，`listenForEvent('newstate')` 会抛错 |
+| `sg.mem.x`（跨状态保留）与 `sg.statemem.x`（GoToState 时清空） | `sg.mem`、`sg.statemem`，类型来自 `StateGraphSpec` 的 `mem` | `SGtentacle.ts` | `mem` 在图的整个生命周期内保留；`statemem` 每次进入状态重置 |
 | `inst:DoTaskInTime(t, fn)` | `inst.DoTaskInTime(t, fn)`（`fn(inst)`） | `monkeypillar.ts` | 返回 `EntityTask`（`Cancel()`、`NextTime()`），Remove 自动取消，`onRemove` 里不再手写取消；Lua 的额外参数写进闭包。不要再为实体计时 `new ComponentTimer` 或调 `scheduler.schedule` |
 | `inst:DoPeriodicTask(t, fn, initialdelay)` | `inst.DoPeriodicTask(t, fn, initialdelay)` | `nightmarerock.ts` | 同上；回调里 `Cancel()` 自己即停止 |
 | `inst:PushEventInTime(t, event, data)`、`inst:CancelAllPendingTasks()` | 同名方法 | `entityScript.test.ts` | |
@@ -191,7 +204,7 @@
 | `Physics:CollidesWith(group)` | `inst.physics.CollidesWith(group)` | `stagehand.ts` | 把组的位加入现有 mask；`SetCollisionMask` 替换整个 mask |
 | `inst:IsInLight()`（无 LightWatcher） | 使用世界注入的点光照查询，按 `EntityScript` 的 0.1、0.05 双阈值更新 `inst.inLight` | `stagehand.ts` | 光照值来自项目的场景光照 |
 | `MiniMapEntity:SetIcon` | 定义的 `minimapIcon` | `archive_pillar.ts` | |
-| `inst.Light` | `inst.light.set({ radius, falloff, intensity, colour })` | `atrium_gate.ts` | 项目单位，见示例换算 |
+| `inst.Light` | `inst.light.set({ radius, falloff, intensity, colour })`；`Light:Enable(false)` 为 `inst.light.set(null)` | `atrium_gate.ts`、`wormlight_plant.ts` | 项目单位，见示例换算 |
 | `inst.entity:AddSoundEmitter()`、`inst.SoundEmitter:PlaySound(path, name)` 等 | `inst.AddSoundEmitter()`；之后 prefab 和状态图都调用 `inst.SoundEmitter` 同名方法，状态图接口声明 `SoundEmitter: Pick<SoundEmitter, ...>` | `nightmarerock.ts`、`SGmole.ts` | 路径写源码原文；其余见 [sound](sound.md) |
 | `inst:Hide()`、`inst:Show()` | `inst.Hide()`、`inst.Show()`（`PrefabInstance`） | `SGnightmarerock.ts` | 只停止绘制实体 |
 | `TheWorld.Map:IsPassableAtPoint(x, y, z)` | 含平台：`IsPassableAtPoint(sim, isGround, x, z)`（`walkablePlatformMap.ts`）；只看地皮：`TurfMap.isPassableAtPoint(point)`。经注入的 world 接口传给 prefab／组件 | `wortoxPlayer.ts`、`staff.ts` | 陆地格加陆地裙边，再加平台半径内的点（只看找到的第一个平台，与原版一致）。`staff.ts` 等仍只看地皮。见 [陆地裙边](../../../docs/dst-visual-ground.md) |
@@ -203,8 +216,22 @@
 | `TheWorld.Map:IsOceanTileAtPoint(x, y, z)` | `TurfMap.isOceanAtWorld(point)` | `deployMap.ts` | 只看 tile |
 | `MakeSnowCoveredPristine`、`MakeSnowCovered` | 同名函数（`standardcomponents.ts`）：符号覆盖、`SnowCovered` 标签、`sprite.setSnowCovered()` 和隐藏 `snow` 层；之后的显隐即 `TheSim:HandleAllSnowSymbols`，由 display 按世界 `SnowCovered`（`issnowcovered`）切换 `snow` 层，prefab 不监听雪量 | `monkeypillar.ts`、`berrybush.ts` | `buildArchives` 要加 `snow.zip`，`hiddenLayers: ['snow']`；合批植物（`moontree.ts`）把覆盖和隐藏层写在 `assets`，只调 `setSnowCovered()`；`MakeLunarHailBuildup` 的 `lunarhailbuildup` 由调用方添加；舞台之手根据积层的可工作状态、`SnowCovered` 世界值和录制的符号更新同一雪层 |
 | `lunarhailbuildup:OnLoad` 与源构造的首帧积层初始化 | `LunarHailBuildup.OnLoad` 恢复存档字段，`LoadPostPass(newents, data)` 启动现有积层的退化任务 | `stagehand.ts` | 主动月雹天气和清理动作尚未接入 |
+| `sleeper:SetSleepTest(fn)`、`SetWakeTest(fn, time)`、`sleeper.testperiod` | `Sleeper` 的同名方法，设置后按 Lua 重新 `StartTesting` | `grassgekko.ts` | 测试函数写成模块顶层函数 |
+| `combat:SetHurtSound(path)` | `Combat.SetHurtSound(path)` | `grassgekko.ts` | `GetAttacked` 在格挡分支和扣血后通过 `inst.SoundEmitter` 播放 |
 | `inst.components.inspectable`、`GetDescription(viewer, inst, status)` | `addComponent(inst, 'inspectable', Inspectable)`；`getstatus` 返回 Lua 的状态键 | `archive_props.ts` | 物品默认都有；文本来自 `componets/src/strings.json`（`import-speech.py` 由 `chinese_s.po` 生成），只含 GENERIC 和 WORTOX |
 | `inst.components.talker:Say(text)` | 玩家的 `components.talker.Say(text)` | `actionfns.ts` | 只支持单行；推 `ontalk`／`donetalking`，头顶文字由 `createFollowText` 显示 |
+
+## Chester 使用的引擎接口
+
+| Lua | TS | 差异 |
+| --- | --- | --- |
+| `inst.AnimState:AnimDone()` | `InstanceAnimState.AnimDone()`，先用 `BindPlayback` 绑定逻辑时钟 | `AnimState` 按源 clip 帧数发送 `animover`／`animqueueover`，独立于 display 的资源可用状态 |
+| `Follower:GetLeader()`、`IsNearLeader(dist)` | `Follower.GetLeader()`、`IsNearLeader(dist)` | 距离由实例构造时注入，用场景单位。库存领队的 item source 暂缺 |
+| `container_proxy:SetMaster`、`Open`／`Close` | `ContainerProxy` 附接世界共享 `Container`，监听 master 的开合并持有自己入口的回调 | 每分片一份 `shadow_container` 存档。网络 classified opener 在单机环境内没有对应实体 |
+| `TheWorld:GetPocketDimensionContainer("shadow")` | 世界注册的 `getShadowContainer` 复用本分片的 `ShadowContainerInstance`，首次访问时才生成 | `magician_chest.lua:119–121` 与暗影 Chester 共用。读档的 `OnLoadPostPass` 在分片实体全部恢复后附接 |
+| `StateGraphInstance:InNewState()` | `StateGraphInstance.InNewState()` | 入口能区分换状态与重进同名状态 |
+| `Sleeper.testperiod` | `Sleeper.testperiod` | Lua 在构造器启动初次检查，之后按 prefab 给的间隔重新排程 |
+| `SoundFrameEvent`、`SoundEmitter:SetParameter`、`PlaySound` | SG 时间线用源帧与 `SoundEmitter`，事件路径由 `sound.ts` 映射 | Chester 的 WAV 由 `import-chester-sounds.py` 从 FEV／FSB 提取 |
 
 ## 未实现
 
@@ -215,3 +242,10 @@
 | `SetAddColour` | 没有对应声明 |
 | 整个实体的 `SetBloomEffectHandle` | 没有渲染路径，只有按符号的 `SetSymbolBloom` 近似 |
 | `SetLayer(LAYER_BELOW_GROUND)` 的 `BOAT_TRAIL` 排序 | 没有对应声明；`UNDERWATER`、`BOAT_LIP` 见上表 |
+
+## 哈奇容器与形态
+
+- `Container:FindItem(fn)` 在 `Container.FindItem` 从一基槽顺序查找。储物由 `InventoryStore` 改槽，`ListenForItemEvents` 将槽变化转成 `itemget`／`itemlose`，组件以监听器响应。
+- `Amorphous:MorphToForm` 先更新组件形态，再运行 prefab 注册的进入函数。非默认存档形态走组件 `OnLoad`／`LoadPostPass`，SG `morph` 在第 40 帧或中断时执行外观切换。
+- `Combat:CalcReflectedDamage` 在近战 `DoAttack` 结算前向 `DamageReflect` 计算。反伤在攻击结算后施加，实体收到 `onreflectdamage` 后执行 prefab 注册的物品耐久回调。
+- `AcidInfusible:SetMultipliers` 通过宿主的外部伤害、受伤和速度 modifier 关联到组件，解除注入时清除。酸雨状态和任务使用世界时钟。

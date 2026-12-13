@@ -122,8 +122,10 @@ it('loads a saved stage 3 den with the clip, tags, bank and components spiderden
       'bedazzleable',
       'hive',
       'NPC_workable',
+      '_health',
       'canlight',
       'freezable',
+      '_combat',
       'inspectable',
       'bearded',
       'tent',
@@ -359,5 +361,45 @@ it('revalidates SHAVE, gives the prize and saves a downgraded den', async () => 
     for (const item of made) {
       item.remove();
     }
+  }
+});
+
+it('upgrades a den with silk until it grows a stage, and refuses a bedazzled den', () => {
+  const { prefabs, registry, dispose } = setup();
+  try {
+    const den = prefabs.spawn(
+      SPIDERDEN_ID,
+      new THREE.Vector3(0.5 * TILE_SIZE, 0, 0.5 * TILE_SIZE),
+    ) as SpiderdenInstance;
+    const { upgradeable, growable } = den.components;
+    // silk.lua: upgrader value 1, consumed one off its stack.
+    const consumed = vi.fn(),
+      removed = vi.fn();
+    const silk = { components: { upgrader: { upgradevalue: 1 }, stackable: { Consume: consumed } }, remove: removed };
+    const play = vi.spyOn(den.AnimState, 'PlayAnimation'),
+      push = vi.spyOn(den.AnimState, 'PushAnimation');
+    expect(upgradeable.CanUpgrade()).toEqual([true]);
+    expect(den.hasTag('spider_upgradeable')).toBe(true);
+    for (let i = 0; i < 4; i++) {
+      expect(upgradeable.Upgrade(silk)).toBe(true);
+    }
+    expect([upgradeable.numupgrades, upgradeable.stage]).toEqual([4, 1]);
+    expect([play.mock.lastCall, push.mock.lastCall]).toEqual([['cocoon_small_hit'], ['cocoon_small', true]]);
+    expect(registry.exportRecords().spiderden![0]!.components.upgradeable).toEqual({ numupgrades: 4, stage: 1 });
+
+    // The fifth fills the stage: AdvanceStage resets the count and grows the den to medium.
+    upgradeable.Upgrade(silk);
+    expect([consumed.mock.calls.length, removed.mock.calls.length]).toEqual([5, 0]);
+    expect([upgradeable.numupgrades, upgradeable.stage, growable.GetStage(), den.anims.idle]).toEqual([
+      0,
+      2,
+      2,
+      'cocoon_medium',
+    ]);
+
+    den.addTag('bedazzled');
+    expect(upgradeable.CanUpgrade()).toEqual([false, 'BEDAZZLED']);
+  } finally {
+    dispose();
   }
 });

@@ -72,7 +72,7 @@ function SpawnDeathProduct(inst: PlayerInstance, position: THREE.Vector3): void 
  * switch to the ghost bank, light and stategraph, run CommonPlayerDeath and enter ghost mode. `loading` resumes a saved
  * ghost: no skeleton or die_fx, no appear animation, and the saved stats are kept.
  * Not ported: death announcement, morgue record, user session, the playercorpse branch, and components the player lacks
- * here (burnable, freezable, propagator, grogginess, moisture, sheltered, debuffable, age, temperature, frostybreather).
+ * here (burnable, freezable, propagator, grogginess, moisture, sheltered, age, temperature, frostybreather).
  */
 export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: boolean; loading?: boolean }): void {
   if (inst.hasTag('playerghost')) {
@@ -95,6 +95,7 @@ export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: bool
   const { health, hunger, sanity } = inst.stats;
   health.SetInvincible(true);
   health.canheal = false;
+  inst.components.debuffable?.Enable(false);
   if (!loading) {
     sanity.SetPercent(0.5);
     hunger.SetPercent(2 / 3);
@@ -246,6 +247,7 @@ function DoActualRez(inst: PlayerInstance, source: RezSource): void {
   // CommonActualRez
   inst.components.playeractionpicker?.PopActionFilter(GhostActionFilter);
   inst.stats.health.canheal = true;
+  inst.components.debuffable?.Enable(true);
   inst.stats.hunger.Resume();
   inst.stats.sanity.ignore = false;
   AddSlipperyFeet(inst);

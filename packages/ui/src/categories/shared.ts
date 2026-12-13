@@ -74,8 +74,10 @@ function createInventoryRecipe(source: SourceRecipe): InventoryRecipeDefinition 
       ingredients[ingredient.type] = (ingredients[ingredient.type] ?? 0) + ingredient.amount;
     }
   }
+  const builderTag = stringValue(source.config.builder_tag);
   return {
     recipeId: source.name,
+    ...(builderTag ? { builderTag } : {}),
     productId: product.id,
     productCount: product.count,
     ingredients,

@@ -2,6 +2,8 @@ import { SpriteState } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
+import { Cooker } from '../../componets/src/cooker';
+import { addComponent } from './components';
 import { PlaySound } from './sound';
 
 export const CAMPFIRE_ID = 'campfire' as const;
@@ -18,11 +20,14 @@ function onbuilt(inst: PrefabInstance): void {
   PlaySound('dontstarve/common/fireAddFuel', inst.position);
 }
 
-/** campfire.lua fn(), as far as it is ported: PlayAnimation("idle", false), the obstacle and onbuilt. */
+/** campfire.lua fn(), as far as it is ported: PlayAnimation("idle", false), the obstacle, the cooker and onbuilt. */
 export class CampfireInstance extends PrefabInstance {
   constructor() {
     super(CAMPFIRE_ID, new SpriteState({ name: 'idle', held: true, billboard: true }));
     MakeBuildingPersist(this);
+    // cooker (from the cooker component) added to the pristine state for optimization.
+    this.addTag('cooker');
+    addComponent(this, 'cooker', Cooker);
     this.ListenForEvent('onbuilt', () => onbuilt(this));
   }
 }

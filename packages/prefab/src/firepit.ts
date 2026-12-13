@@ -1,4 +1,5 @@
 import { Inspectable } from '../../componets/src/inspectable';
+import { Cooker } from '../../componets/src/cooker';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Burnable } from '../../componets/src/burnable';
 import { SpriteState } from '@dontstarve-web/display';
@@ -86,6 +87,7 @@ export class FirePitInstance extends PrefabInstance {
     workable.SetWorkLeft(4);
     workable.SetOnWorkCallback(onworked);
     workable.SetOnFinishCallback(onhammered);
+    addComponent(this, 'cooker', Cooker);
     addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
 
     // Settled before the burnable goes: its last update can still reach the fire level.

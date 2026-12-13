@@ -51,6 +51,8 @@ export interface PlayerInventorySave extends SlotItemsSave {
 
 /** GetPersistData's record: each component's and the prefab OnSave's data, under the name it saves as. */
 export interface EntityPersistData {
+  /** healingsalve.lua buff_OnSave: seconds left on a salve buff's expiry task. */
+  remaining?: number;
   /**
    * SpawnPrefab of an item from the inventory's runtime stack (a split, a craft, a drop): not a save record. Saves hold
    * the item's component records below instead.
@@ -94,6 +96,16 @@ export interface EntityPersistData {
   variant?: { anim: string };
   /** rock_avocado_bush.lua on_save: data.burning. */
   burning?: true;
+  /** farmplot.lua onsave: data.burnt, a plot that burnt or is burning; cave_banana_tree.lua tree_onsave and stump_onsave. */
+  burnt?: true;
+  /** cave_banana_tree.lua tree_onsave (a burning tree without a banana) and burnt_onsave. */
+  no_banana?: true;
+  /** fruitdragon.lua OnSave: data._is_ripe, written whether or not the dragon is ripe. */
+  _is_ripe?: boolean;
+  /** grower.lua OnSave: the farm plot's crops (their GetSaveRecord) and its fertility cycles. */
+  grower?: import('../../componets/src/grower').GrowerSave<import('./plant_normal').PlantNormalRecord>;
+  /** crop.lua OnSave. */
+  crop?: import('../../componets/src/crop').CropSave;
   building?: { burnt?: true };
   /** savedrotation.lua OnSave: Transform:GetRotation in degrees, written when it is not 0. */
   savedrotation?: import('../../componets/src/savedrotation').SavedRotationSaveData;
@@ -101,10 +113,15 @@ export interface EntityPersistData {
   container?: SlotItemsSave;
   /** unwrappable.lua OnSave: the wrapped items' save records and the session that wrapped them. */
   unwrappable?: import('../../componets/src/unwrappable').UnwrappableSave;
+  /** chester.lua OnSave's morph form. */
+  amorphous?: import('../../componets/src/amorphous').AmorphousSaveData;
+  ChesterState?: import('./chester').ChesterState;
   /** health.lua OnSave, or a structure's own { current, maximum } record (relics, walls). */
   health?: { current: number; maximum: number } | import('../../componets/src/health').HealthSaveData;
   knownlocations?: { locations: { name: string; x: number; y: number; z: number }[] };
   periodicspawner?: { time: number };
+  /** herd.lua OnSave: its members' entity IDs. */
+  herd?: import('../../componets/src/herd').HerdSave;
   beard?: import('../../componets/src/beard').BeardSave;
   /** A beefalo save from before its components saved themselves; it loads and is not written. */
   beefalo?: import('./beefalo').LegacyBeefaloSave;

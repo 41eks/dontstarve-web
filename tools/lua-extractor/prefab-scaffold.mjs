@@ -1,0 +1,146 @@
+import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
+import { lineLabel, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
+import { prefabFunctionNames } from './stickhead-signatures.mjs';
+
+/** Prefab sources `--scaffold <file>` turns into one module scaffold without a recorded profile. */
+const PREFAB_FILE = /^prefabs\/(?:[\w-]+\/)*[\w-]+\.lua$/;
+
+export function isPrefabScaffold(value) {
+  return PREFAB_FILE.test(value);
+}
+
+/** `function(...)`, `cond and function(...) end` or `cond and function(...) end or nil`, with the guard. */
+function guardedFunction(node) {
+  if (node?.type === 'FunctionDeclaration') {
+    return { fn: node };
+  }
+  if (node?.type === 'LogicalExpression' && node.operator === 'and' && node.right.type === 'FunctionDeclaration') {
+    return { fn: node.right, guard: node.left };
+  }
+  if (node?.type === 'LogicalExpression' && node.operator === 'or' && node.right.type === 'NilLiteral') {
+    const guarded = guardedFunction(node.left);
+    return guarded?.guard ? guarded : undefined;
+  }
+  return undefined;
+}
+
+/** `f`, or `t_M` for a table member `t.M` / `t:M` (`local fns = {}` holds functions past the upvalue limit). */
+function targetName(node) {
+  if (node?.type === 'Identifier') {
+    return { name: node.name, lua: node.name };
+  }
+  if (node?.type === 'MemberExpression' && node.base.type === 'Identifier') {
+    const lua = `${node.base.name}${node.indexer}${node.identifier.name}`;
+    return { name: `${node.base.name}_${node.identifier.name}`, lua, method: node.indexer === ':' };
+  }
+  return undefined;
+}
+
+/**
+ * The module-level functions of a prefab file: `function f`, `function t.M` / `t:M`, and `f = function`, `local f =
+ * function` or `t.M = function` (guarded or not), each with the statement that defines it.
+ */
+function topLevelFunctions(chunk) {
+  const found = [];
+  for (const statement of chunk.body) {
+    if (statement.type === 'FunctionDeclaration' && !statement.isLocal) {
+      const target = targetName(statement.identifier);
+      if (target) {
+        found.push({ ...target, statement, fn: statement });
+      }
+    } else if (
+      (statement.type === 'AssignmentStatement' || statement.type === 'LocalStatement') &&
+      statement.variables.length === 1 &&
+      statement.init.length === 1
+    ) {
+      const target = targetName(statement.variables[0]);
+      const guarded = guardedFunction(statement.init[0]);
+      if (target && guarded) {
+        found.push({ ...target, statement, fn: guarded.fn, guard: guarded.guard });
+      }
+    }
+  }
+  return found;
+}
+
+/**
+ * A TS scaffold of a whole Lua prefab file, from the Lua source alone (no recorded profile): every `local function` at
+ * any depth, and every module-level function (`function f`, `f = function`, `fns.M = function`, guarded ones too)
+ * becomes a module function with its Lua name, as the prefab rules ask for callbacks. A function declared inside another
+ * leaves a note where it was: it closes over the enclosing function's locals (a factory's `name` or `data`), which the
+ * port passes as parameters or keeps as a closure where the Lua does. Bodies are numbered holes under their Lua source,
+ * parameters are `unknown`, and every other top-level statement (assets, `prefabs` lists, requires, constants and the
+ * final `return Prefab(...)`) is listed as Lua to port by hand.
+ */
+export function emitPrefabScaffold(source, file) {
+  const nodes = parseLuaSource(source);
+  const chunk = nodes.find(node => node.type === 'Chunk');
+  let todo = 'TODO';
+  while (new RegExp(`\\b${todo}\\b`).test(source)) {
+    todo = '_' + todo;
+  }
+  let hasTodo = false;
+  const header = new Set();
+
+  const topLevel = new Set(chunk.body);
+  const locals = localFunctionNodes(nodes).map(fn => ({
+    name: fn.identifier.name,
+    lua: `local function ${fn.identifier.name}`,
+    statement: fn,
+    fn,
+    nested: !topLevel.has(fn),
+  }));
+  const functions = [...locals, ...topLevelFunctions(chunk)].sort((a, b) => a.fn.range[0] - b.fn.range[0]);
+  const names = prefabFunctionNames(
+    functions.map(({ name, fn, nested, method }) => ({
+      name,
+      parameters: [...(method ? ['self'] : []), ...luaParameterNames(fn)],
+      topLevel: !nested,
+      startLine: fn.loc.start.line,
+      startColumn: fn.loc.start.column,
+    })),
+    [[todo]],
+  );
+  const defined = new Set(functions.map(({ statement }) => statement));
+  const moved = new Map(
+    functions
+      .map((entry, index) => [entry, names[index].exportName])
+      .filter(([{ nested }]) => nested)
+      .map(([{ statement, lua }, name]) => [
+        statement,
+        `${lua} is scaffolded as the module function ${name} below; it closes over the enclosing function's locals.`,
+      ]),
+  );
+
+  const texts = functions.map(({ fn, lua, method, nested, guard, statement }, index) => {
+    const { exportName, parameterNames } = names[index];
+    const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
+    const list = parameterNames.map((name, i) =>
+      parameters[i].type === 'VarargLiteral' ? `...${name}: unknown[]` : `${name}: unknown`,
+    );
+    const returns = returnsValue(fn.body) ? 'unknown' : 'void';
+    const result = scaffoldFunctionBody(source, fn, { todo, returnType: 'unknown', moved });
+    hasTodo ||= result.hasTodo;
+    result.header.forEach(line => header.add(line));
+    const docs = [`Lua ${lineLabel(statement)}: \`${lua}\`.`];
+    if (nested) {
+      docs.push("Declared inside another function: it closes over that function's locals.");
+    }
+    if (guard) {
+      docs.push(`Defined only when \`${luaText(source, guard)}\`; otherwise nil.`);
+    }
+    const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
+    return `/** ${docs.join(' ')} */\nexport function ${exportName}(${list.join(', ')}): ${returns} {\n${unused}${result.statements}\n}`;
+  });
+
+  const notes = chunk.body.filter(statement => !defined.has(statement));
+  const sections = [
+    [`// Scaffold from ${file}.`, ...header].join('\n'),
+    ...(hasTodo ? [todoHelper(todo, file)] : []),
+    notes.length
+      ? `// Module-level Lua to port by hand:\n${notes.map(statement => luaComment(source, statement)).join('\n')}`
+      : '',
+    ...texts,
+  ];
+  return `${sections.filter(Boolean).join('\n\n')}\n`;
+}

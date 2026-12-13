@@ -118,12 +118,9 @@ const on_anim_over: OnAnimOver = inst => {
   }
 };
 
-// mine.lua's test, copied by trap_starfish.lua. "_combat" is the combat replica's tag, which no TS entity carries: the
-// found entities are checked for the combat component instead.
+// mine.lua's test, copied by trap_starfish.lua: the "_combat" must tag guarantees the combat component.
 const mine_test_fn = (target: SnapTarget): boolean =>
-  !(target.components.health?.IsDead() ?? false) &&
-  target.components.combat !== undefined &&
-  target.components.combat.CanBeAttacked();
+  !(target.components.health?.IsDead() ?? false) && target.components.combat!.CanBeAttacked();
 
 const do_snap: DoSnap = inst => {
   // We're going off whether we hit somebody or not, so play the trap sound.
@@ -132,7 +129,7 @@ const do_snap: DoSnap = inst => {
   const target_ents = inst.TheSim.FindEntities(
     inst.position,
     CONFIG.mine.radius * WORLD_SCALE,
-    [],
+    CONFIG.snap.must,
     CONFIG.snap.cant,
     CONFIG.snap.oneof,
   ) as readonly (PrefabInstance & SnapTarget)[];

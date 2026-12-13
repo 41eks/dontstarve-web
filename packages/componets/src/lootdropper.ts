@@ -48,7 +48,11 @@ export class LootDropper {
   y_speed?: number;
   private lootsetupfn?: (lootdropper: LootDropper) => void;
   private chanceLootTable?: string;
-  private loot?: readonly string[];
+  private _loot?: readonly string[];
+  /** lootdropper.loot: the fixed list SetLoot set, read by callers such as nightmarecreature.lua OnDeath. */
+  get loot(): readonly string[] | undefined {
+    return this._loot;
+  }
   /** numrandomloot: how many PickRandomLoot draws GenerateLoot makes; SetLoot and ClearRandomLoot reset it. */
   numrandomloot?: number;
   /** chancerandomloot: the chance of making the random draws at all; nil is 1. */
@@ -84,7 +88,7 @@ export class LootDropper {
   }
   /** SetLoot also clears the chance and random loot, as in Lua; nil drops no fixed loot. */
   SetLoot(loot: readonly string[] | undefined): void {
-    this.loot = loot && [...loot];
+    this._loot = loot && [...loot];
     this.chanceLoot = [];
     this.randomloot = undefined;
     this.numrandomloot = undefined;
@@ -154,7 +158,7 @@ export class LootDropper {
       ...(sharedLootTables.get(this.chanceLootTable ?? '') ?? [])
         .filter(([, chance]) => chance >= 1 || random() <= this.GetChance(chance))
         .map(([prefab]) => prefab),
-      ...(this.loot ?? []),
+      ...(this._loot ?? []),
     );
     const burnt = this.inst.hasTag?.('burnt') === true;
     if (this.droprecipeloot && this.recipes && this.inst.prefab) {

@@ -1,4 +1,26 @@
 {
+  "creatures": {
+    "hutch": {
+      "archive": "hutch.zip",
+      "buildArchive": "hutch_build.zip",
+      "idleAnimation": "idle_loop",
+      "skinArchives": {
+        "hutch_fantasy": "dynamic/hutch_fantasy.zip",
+        "hutch_swamp": "dynamic/hutch_swamp.zip"
+      }
+    },
+    "chester": {
+      "archive": "chester.zip",
+      "buildArchive": "chester_build.zip",
+      "idleAnimation": "idle_loop",
+      "skinArchives": {
+        "chester_horn": "dynamic/chester_horn.zip",
+        "chester_lamb": "dynamic/chester_lamb.zip",
+        "chester_mystical": "dynamic/chester_mystical.zip",
+        "chester_walrus": "dynamic/chester_walrus.zip"
+      }
+    }
+  },
   "aquaticPlants": {
     "bullkelp_plant": {
       "archive": "bullkelp.zip",
@@ -23,6 +45,42 @@
     }
   },
   "equipment": {
+    "pickaxe_lunarplant": {
+      "skinArchives": {},
+      "maxUses": 600,
+      "useStep": 0.09090909090909091,
+      "minUses": 0,
+      "ground": {
+        "animationArchive": "pickaxe_lunarplant.zip",
+        "buildArchives": [
+          "pickaxe_lunarplant.zip"
+        ],
+        "bank": "pickaxe_lunarplant",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "show_broken_ui",
+          "hammer",
+          "tool",
+          "weapon"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            0.75,
+            0.4,
+            0.75
+          ],
+          "bankSwap": {
+            "floatIndex": -13,
+            "build": "pickaxe_lunarplant",
+            "symbol": "swap_pickaxe_lunarplant"
+          }
+        }
+      },
+      "keepsDepleted": true
+    },
     "oar": {
       "skinArchives": {
         "oar_invisible": "dynamic/oar_invisible.zip",
@@ -121,6 +179,18 @@
     }
   },
   "animatedBuildings": {
+    "magician_chest": {
+      "archive": "magician_chest.zip",
+      "idleAnimation": "closed",
+      "radius": 0.4,
+      "skinArchives": {
+        "magician_chest_shadow": "dynamic/magician_chest_shadow.zip",
+        "magician_chest_shadow_resurrected": "dynamic/magician_chest_shadow.zip"
+      },
+      "burntAnimation": "burnt",
+      "name": "魔术师箱子",
+      "buildLabel": "建造魔术师箱子"
+    },
     "moon_altar": {
       "archive": "moon_altar.zip",
       "idleAnimation": "idle1"

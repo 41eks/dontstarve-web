@@ -8,6 +8,8 @@ import { format } from 'prettier';
 import { recordPrefab } from './record.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
+import { emitComponentScaffold, isComponentScaffold } from './component-scaffold.mjs';
+import { emitPrefabScaffold, isPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
 import { emitStickHeadSignatures } from './stickhead-signatures.mjs';
 
@@ -198,7 +200,25 @@ async function main() {
   if ((values.declarations || values.replay) && !values.prefab) {
     throw new Error(`Pass --prefab <prefab id> with ${values.replay ? '--replay' : '--declarations'}`);
   }
-  const sourceScaffold = scaffold ? parseSourceScaffold(values.scaffold) : undefined;
+  if (scaffold && (isComponentScaffold(values.scaffold) || isPrefabScaffold(values.scaffold))) {
+    // A whole component (one class scaffold) or a whole prefab file (its module functions), from the Lua source alone.
+    const file = values.scaffold;
+    const source = await readFile(resolve(values['source-root'], file), 'utf8');
+    const emit = isComponentScaffold(file) ? emitComponentScaffold : emitPrefabScaffold;
+    process.stdout.write(
+      await format(emit(source, file), {
+        parser: 'typescript',
+        singleQuote: true,
+        printWidth: 120,
+        arrowParens: 'avoid',
+      }),
+    );
+    return;
+  }
+  const replaySources = Object.hasOwn(PROFILES, values.prefab ?? '')
+    ? PROFILES[values.prefab].profile.scenarios.flatMap(scenario => scenario.replay?.sources ?? [])
+    : [];
+  const sourceScaffold = scaffold ? parseSourceScaffold(values.scaffold, replaySources) : undefined;
   if (sourceScaffold) {
     const { file, selector } = sourceScaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
@@ -284,6 +304,7 @@ async function extract(prefab, scaffold) {
     clipDomains: profile.clipDomains,
     replayAnimationSeconds: profile.replayAnimationSeconds?.(),
     brainConstants: profile.brainConstants,
+    prefabConstants: profile.prefabConstants,
     includeCallbackSource: values['callback-source'],
   });
   const json = JSON.stringify(snapshot, null, 2) + '\n';

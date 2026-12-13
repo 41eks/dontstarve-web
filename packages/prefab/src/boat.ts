@@ -155,20 +155,31 @@ function makeBoatPhysics(inst: BoatInstance): PhysicsState {
   return phys;
 }
 
+interface GroundLayering {
+  readonly layer: string;
+  readonly sortOrder: number;
+  readonly finalOffset: number;
+}
+
+/** The mesh order and depth offset of ground art on the layer and sort order the source's SetLayer / SetSortOrder set. */
+function groundLayering({ layer, sortOrder, finalOffset }: GroundLayering) {
+  return {
+    meshOrder:
+      layer === 'LAYER_BELOW_GROUND'
+        ? BOAT_LIP_MESH_ORDER
+        : layer === 'LAYER_WORLD_BACKGROUND'
+          ? WORLD_BACKGROUND_MESH_ORDER
+          : backgroundMeshOrder(sortOrder),
+    depthOffset: finalOffset > 0,
+  };
+}
+
 /** OnGround / OnGroundFixed art on a layer, as the source's SetOrientation, SetLayer and SetSortOrder declare it. */
-function SetGroundLayering(
-  inst: PrefabInstance,
-  { layer, sortOrder, finalOffset }: { layer: string; sortOrder: number; finalOffset: number },
-): void {
+function SetGroundLayering(inst: PrefabInstance, layering: GroundLayering): void {
+  const { meshOrder, depthOffset } = groundLayering(layering);
   inst.sprite.setGround(0);
-  inst.sprite.setMeshOrder(
-    layer === 'LAYER_BELOW_GROUND'
-      ? BOAT_LIP_MESH_ORDER
-      : layer === 'LAYER_WORLD_BACKGROUND'
-        ? WORLD_BACKGROUND_MESH_ORDER
-        : backgroundMeshOrder(sortOrder),
-  );
-  inst.sprite.setDepthOffset(finalOffset > 0);
+  inst.sprite.setMeshOrder(meshOrder);
+  inst.sprite.setDepthOffset(depthOffset);
 }
 
 /** boatlip.lua commonfn("boat_01", "boat_test"): the hull's rim below the water, tinted by the ocean. */
@@ -441,13 +452,13 @@ export function configureBoatItemEntity(inst: ItemEntity): void {
     // inst._custom_candeploy_fn = CLIENT_CanDeployBoat.
     candeploy: (pt, map) => map.canDeployBoatAtPointInWater?.(pt, inst, BOAT_DEPLOY_DATA) ?? false,
     // MakePlacer("boat_item_placer", "boat_01", "boat_test", "idle_full", onground) with wood_placer_postinit's
-    // _set_placer_layer: LAYER_WORLD_BACKGROUND, SetSortOrder(2), SetFinalOffset(7).
+    // _set_placer_layer, as the placer scenario records them.
     placer: {
       bank: CONFIG.bank,
       build: CONFIG.build,
       animationArchive: CONFIG.archive,
-      animation: CONFIG.clips[CONFIG.states.idle.clip].name,
-      ground: { meshOrder: WORLD_BACKGROUND_MESH_ORDER, depthOffset: true },
+      animation: CONFIG.clips[CONFIG.placer.clip].name,
+      ground: groundLayering(CONFIG.placer),
     },
   });
   const fuel = addComponent(inst, 'fuel', Fuel);

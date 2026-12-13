@@ -181,13 +181,6 @@ function signatures(snapshot) {
         parameters: [instance, '{ IsNear(inst: NightLightInstance, distance: number): boolean }'],
         returnType: 'number',
       },
-      ...['onextinguish', 'onignite', 'onbuilt'].map(state => ({
-        target: 'inst',
-        name: 'ListenForEvent',
-        kind: 'call',
-        state,
-        ...callback,
-      })),
     ],
   });
 }

@@ -184,7 +184,6 @@ function signatures(snapshot) {
         parameters: [instance, 'NightmareGrowthViewer'],
         returnType: 'string | undefined',
       },
-      { target: 'inst', name: 'ListenForEvent', kind: 'call', state: 'onremove', ...callback },
       ...persistRegistrations(instance),
     ],
   });

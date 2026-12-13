@@ -7,6 +7,10 @@ import {
   type GetWatchWorldContent,
 } from '../../signals/src';
 import type { EventListening } from './entityEvents';
+import type { Combat } from './combat';
+import type { LocoMotor } from './locomotor';
+
+const SOURCE_LIST_KEY = 'acidinfusible';
 import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
@@ -22,15 +26,18 @@ export type AcidSmokeSpawner = () => AcidSmokeFx | undefined;
 
 export interface AcidInfusibleInst {
   /** Whether components.rainimmunity is among them. */
-  readonly components: object;
+  readonly components: {
+    rainimmunity?: unknown;
+    combat?: Pick<Combat, 'externaldamagemultipliers' | 'externaldamagetakenmultipliers'>;
+    locomotor?: Pick<LocoMotor, 'SetExternalSpeedMultiplier' | 'RemoveExternalSpeedMultiplier'>;
+  };
   ListenForEvent: EventListening['ListenForEvent'];
 }
 
 /**
  * components/acidinfusible.lua: infused while the world acid rains and rain immunity (when used) does not cover the
  * entity. Infusing spawns the acidsmoke_fx child at `fxlevel` and calls the prefab's on_infuse_fn; uninfusing kills the
- * smoke and calls on_uninfuse_fn. The damage, damage-taken and speed multipliers need combat's and locomotor's external
- * multipliers, which those components do not have here yet.
+ * smoke and calls on_uninfuse_fn. Its multipliers modify combat damage, damage taken and movement speed.
  */
 export class AcidInfusible {
   private readonly inst: AcidInfusibleInst;
@@ -109,11 +116,66 @@ export class AcidInfusible {
     }
   }
 
+  /** acidinfusible.lua multipliers: kept for when combat and locomotor expose external multipliers. */
+  damagemult?: number;
+  damagetakenmult?: number;
+  speedmult?: number;
+
+  SetDamageMultiplier(n: number | undefined): void {
+    this.damagemult = n;
+    if (this.IsInfused()) {
+      this.inst.components.combat?.externaldamagemultipliers.SetModifier(this.inst, n, SOURCE_LIST_KEY);
+    }
+  }
+
+  SetDamageTakenMultiplier(n: number | undefined): void {
+    this.damagetakenmult = n;
+    if (this.IsInfused()) {
+      this.inst.components.combat?.externaldamagetakenmultipliers.SetModifier(this.inst, n, SOURCE_LIST_KEY);
+    }
+  }
+
+  SetSpeedMultiplier(n: number | undefined): void {
+    this.speedmult = n;
+    if (this.IsInfused()) {
+      this.ApplySpeedMultiplier(n);
+    }
+  }
+
+  /** SetMultipliers(tuning): the three multipliers, cleared when no tuning is given. */
+  SetMultipliers(tuning?: { DAMAGE?: number; DAMAGE_TAKEN?: number; SPEED?: number }): void {
+    this.SetDamageMultiplier(tuning?.DAMAGE);
+    this.SetDamageTakenMultiplier(tuning?.DAMAGE_TAKEN);
+    this.SetSpeedMultiplier(tuning?.SPEED);
+  }
+
   IsInfused(): boolean {
     return this.infusedState.value;
   }
 
+  private ApplySpeedMultiplier(value?: number): void {
+    const { locomotor } = this.inst.components;
+    if (value === undefined) {
+      locomotor?.RemoveExternalSpeedMultiplier(this.inst, SOURCE_LIST_KEY);
+    } else {
+      locomotor?.SetExternalSpeedMultiplier(this.inst, SOURCE_LIST_KEY, value);
+    }
+  }
+
+  private RemoveModifiers(): void {
+    this.ApplySpeedMultiplier();
+    this.inst.components.combat?.externaldamagemultipliers.RemoveModifier(this.inst, SOURCE_LIST_KEY);
+    this.inst.components.combat?.externaldamagetakenmultipliers.RemoveModifier(this.inst, SOURCE_LIST_KEY);
+  }
+
   private OnInfuse(): void {
+    this.ApplySpeedMultiplier(this.speedmult);
+    this.inst.components.combat?.externaldamagemultipliers.SetModifier(this.inst, this.damagemult, SOURCE_LIST_KEY);
+    this.inst.components.combat?.externaldamagetakenmultipliers.SetModifier(
+      this.inst,
+      this.damagetakenmult,
+      SOURCE_LIST_KEY,
+    );
     if (this.fxlevel !== undefined) {
       this.SpawnFX();
     }
@@ -121,6 +183,7 @@ export class AcidInfusible {
   }
 
   private OnUninfuse(): void {
+    this.RemoveModifiers();
     this.KillFX();
     this.on_uninfuse_fn?.(this.inst);
   }
@@ -152,5 +215,7 @@ export class AcidInfusible {
   OnRemoveFromEntity(): void {
     this.cleanups.splice(0).forEach(stop => stop());
     this.initialize.stop();
+    this.RemoveModifiers();
+    this.KillFX();
   }
 }

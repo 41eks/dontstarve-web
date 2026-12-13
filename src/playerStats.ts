@@ -10,6 +10,7 @@ export const playerGhostMode = playerInstance.ghostMode;
 /** Persist numerical stats rather than runtime signals and subscriptions. */
 export function getPlayerStats(): NonNullable<SavedPlayer['stats']> {
   const sanity = playerStats.sanity.OnSave();
+  const debuffable = playerInstance.components.debuffable?.OnSave();
   return {
     health: playerStats.health.currenthealth,
     hunger: playerStats.hunger.current,
@@ -17,6 +18,7 @@ export function getPlayerStats(): NonNullable<SavedPlayer['stats']> {
     ...(playerStats.health.penalty > 0 ? { penalty: playerStats.health.penalty } : {}),
     ...(sanity.sane ? {} : { sanitySane: false }),
     ...(sanity.mode === 0 ? {} : { sanityMode: sanity.mode }),
+    ...(debuffable === undefined ? {} : { debuffable }),
   };
 }
 

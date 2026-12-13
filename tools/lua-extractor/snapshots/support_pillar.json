@@ -582,7 +582,17 @@
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
-      "returnsValue": false
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "MakePlacer",
+          "line": 790
+        },
+        {
+          "kind": "MakePlacer",
+          "line": 794
+        }
+      ]
     }
   ],
   "unexecuted": [

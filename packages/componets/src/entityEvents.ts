@@ -32,10 +32,31 @@ export interface EntityEventData {
   explosion: { readonly explosive: Worker };
   /** combat.lua GetAttacked. */
   attacked: {
-    readonly attacker: TaggedInst;
+    readonly attacker: import('./combat').CombatInst;
     readonly damage: number;
     readonly original_damage?: number;
+    readonly stimuli?: string;
     readonly weapon?: TaggedInst;
+    /** combat.noimpactsound: the stategraph skips its own impact sound too. */
+    readonly noimpactsound?: boolean;
+  };
+  /** epicscare.lua Scare, also emitted by wagboss_missile.lua. */
+  epicscare: { readonly scarer?: object; readonly duration: number };
+  /** combat.lua EngageTarget. */
+  newcombattarget: {
+    readonly target?: import('./combat').CombatInst;
+    readonly oldtarget?: import('./combat').CombatInst;
+  };
+  /** combat.lua DropTarget, unless a new target follows. */
+  droppedtarget: { readonly target: import('./combat').CombatInst };
+  /** combat.lua TryAttack's successful request; the stategraph's attack states answer it. */
+  doattack: { readonly target?: import('./combat').CombatInst };
+  /** combat.lua DoAttack, once the target can be hit, before any damage. */
+  onattackother: {
+    readonly target: import('./combat').CombatInst;
+    readonly weapon?: import('./combat').CombatWeapon;
+    readonly projectile?: object;
+    readonly stimuli?: string;
   };
   /** tool.lua / finiteuses.lua: a depleted tool tells its owner. */
   toolbroke: { readonly tool: { readonly prefab: string; readonly nobrokentoolfx?: boolean } };
@@ -53,7 +74,8 @@ export interface EntityEventData {
   /** stategraph.lua GoToState. */
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */
-  death: { readonly cause?: string } | undefined;
+  /** health.lua SetVal: the cause's name and the afflicter that dealt the last damage. */
+  death: { readonly cause?: string; readonly afflicter?: { hasTag?(tag: string): boolean } } | undefined;
   /** areaaware.lua UpdatePosition: the new node's data, nil off every node. */
   changearea: import('./areaaware').AreaData | undefined;
   /** health.lua DoDelta. */

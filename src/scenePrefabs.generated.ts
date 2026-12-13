@@ -36,9 +36,12 @@ import {
   registerMonkeytails,
   registerGrasses,
   registerSaplings,
+  registerCaveBananaTrees,
   registerCaveFerns,
   registerLichens,
   registerCacti,
+  registerPlantNormal,
+  registerFarmPlots,
   registerTumbleweeds,
   registerLivingTrees,
   registerEvergreens,
@@ -59,8 +62,13 @@ import {
   registerDragonflies,
   registerDragonflySpawners,
   registerBeefalos,
+  registerChestCompanions,
   registerLightningGoats,
   registerStagehand,
+  registerGrassGekkos,
+  registerFruitDragons,
+  registerShadowCreatures,
+  registerNightmareLights,
 } from './scenePrefabs/creatures';
 import { createBernieWorld, registerItems } from './scenePrefabs/items';
 import {
@@ -96,11 +104,14 @@ import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pill
 import { telebaseRegistration } from '@dontstarve-web/prefab/telebase';
 import { trapStarfishRegistration } from '@dontstarve-web/prefab/trap_starfish';
 import { boatRegistration } from '@dontstarve-web/prefab/boat';
+import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { bernieRegistration } from '@dontstarve-web/prefab/bernie';
 import { statueGlommerRegistration } from '@dontstarve-web/prefab/statueglommer';
 import { bullkelpPlantRegistration } from '@dontstarve-web/prefab/bullkelp_plant';
 import { oceanVineRegistration } from '@dontstarve-web/prefab/oceanvine';
 import { reedsRegistration } from '@dontstarve-web/prefab/reeds';
+import { wormlightPlantRegistration } from '@dontstarve-web/prefab/wormlight_plant';
+import { tentacleRegistration } from '@dontstarve-web/prefab/tentacle';
 import { oasislakeRegistration } from '@dontstarve-web/prefab/oasislake';
 import { beehiveRegistration } from '@dontstarve-web/prefab/beehive';
 import { shadowForgeRegistration } from '@dontstarve-web/prefab/shadow_forge';
@@ -111,7 +122,6 @@ import { wasphiveRegistration } from '@dontstarve-web/prefab/wasphive';
 import { oceanVineDecoRegistration } from '@dontstarve-web/prefab/oceanvine_deco';
 import { ruinsStatueRegistration } from '@dontstarve-web/prefab/ruins_statue_mage';
 import { atriumStatueRegistration } from '@dontstarve-web/prefab/atrium_statue';
-import { nightmareLightRegistration } from '@dontstarve-web/prefab/nightmarelight';
 import { fissureRegistration } from '@dontstarve-web/prefab/nightmarefissure';
 import { atriumOvergrowthRegistration } from '@dontstarve-web/prefab/atrium_overgrowth';
 import { atriumRubbleRegistration } from '@dontstarve-web/prefab/atrium_rubble';
@@ -179,9 +189,12 @@ export function registerScenePrefabs(
   registerMonkeytails(target, services);
   registerGrasses(target, services);
   registerSaplings(target, services);
+  registerCaveBananaTrees(target, services);
   registerCaveFerns(target, services);
   registerLichens(target, services);
   registerCacti(target, services);
+  registerPlantNormal(target, services);
+  registerFarmPlots(target, services);
   registerLavaPonds(target, services);
   registerTumbleweeds(target, services);
   registerHotsprings(target, services);
@@ -200,9 +213,14 @@ export function registerScenePrefabs(
   });
   registerPortals(target, services);
   registerNightmareGrowths(target, services);
+  registerPrefabFamily(target, herdRegistration, { scheduler: services.worldState.scheduler });
   registerBeefalos(target, services);
+  registerChestCompanions(target, services);
   registerLightningGoats(target, services);
   registerStagehand(target, services);
+  registerGrassGekkos(target, services);
+  registerFruitDragons(target, services);
+  registerShadowCreatures(target, services);
   registerLivingTrees(target, services);
   registerEvergreens(target, services);
   registerPineconeSaplings(target, services);
@@ -232,6 +250,19 @@ export function registerScenePrefabs(
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fire: services.prefabFire,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
+  });
+  registerPrefabFamily(target, wormlightPlantRegistration, {
+    scheduler: services.worldState.scheduler,
+    fire: services.prefabFire,
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
+    cameraHeading: services.view.cameraHeading,
+  });
+  registerPrefabFamily(target, tentacleRegistration, {
+    scheduler: services.worldState.scheduler,
+    componentUpdates: services.worldState.componentUpdates,
+    fx: services.worldFx,
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerMastMalbatross(target, services);
@@ -278,10 +309,7 @@ export function registerScenePrefabs(
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fx: services.worldFx,
   });
-  registerPrefabFamily(target, nightmareLightRegistration, {
-    scheduler: services.worldState.scheduler,
-    getWatchWorldContent: services.worldState.getWatchWorldContent,
-  });
+  registerNightmareLights(target, services);
   registerPrefabFamily(target, fissureRegistration, {
     scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
