@@ -37,6 +37,7 @@
 | `TheSim:FindEntities(x, y, z, r, must, cant, oneof)` | `inst.TheSim.FindEntities(position, r, must, cant, oneof)`，由实体所在 world 的 `PrefabEntityManager` 回答；manager 之外生成的实体（玩家、placer）用 `track(inst)` 加入并获得 `TheSim`；应用层直接用 manager | `fence.ts`、`burnableItems.ts`、`prefabEntityFind.test.ts` | 查全部有效实体（含休眠），按距离升序（同距离的顺序不定）；manager 用 16 单位的空间网格（`entityGrid.ts`），由 `Transform.setPosition` 同步更新，位置只能经 `setPosition` 写入；不自动排除自身和 `INLIMBO`，按 Lua 写 `v ~= inst` 和 cant 标签。未加入任何 world 的实体读 `TheSim` 会抛错 |
 | `locomotor:RunInDirection`、`WantsToMoveForward` | `locomotor.RunInDirection(direction)`、`locomotor.WantsToMoveForward()` | `locomotor.ts` | 方向用 `Vector3`。接管点寻路后持续更新转向，释放拖走用 `StopRunningInDirection()` 结束方向移动 |
 | `Builder:MakeRecipeAtPoint` / `ACTIONS.BUILD.fn` | `Builder.MakeRecipeAtPoint` 入队带配方、落点、旋转和皮肤的 `BUILD`；命中帧调用 `Builder.DoBuild` | `builder.ts`、`actionfns.ts` | 库存的预付配方在成功生成后结算 |
+| `Builder:CanLearn` 的 `builder_tag` 判定 | 配方保留 `builderTag`，制作请求和放置命中都检查持有者标签 | `builder.ts`、`src/main.ts` | `magician_chest` 需要 `shadowmagic`。技能与其他配方解锁条件由各自的移植覆盖 |
 | `DEPLOYMODE.DEFAULT`（`deployable` 不设 `mode`） | `addComponent(inst, 'deployable', Deployable, ondeploy, { mode: 'DEFAULT', spacing, placer })`；`CanDeploy` 走 `DeployMap.canDeployAtPoint`（可通行 + `IsDeployPointClear`） | `trap_starfish.ts` | 不计船平台半径；背包右键与 `PLANT` 一样把物品拿到光标上 |
 | `DEPLOYMODE.WALL` / `placer.snap_to_meters` | `Deployable.GetPlacement` 和 `createDeployMap` 共用墙格吸附；`CanDeployWallAtPoint` 在选取和命中时校验 | `walls.ts`、`fence.ts` | 栅栏把朝向带入 `DEPLOY`，生成时按当前邻墙修正 |
 
@@ -122,6 +123,7 @@
 | `shadowlevel:SetDefaultLevel(level)`、`GetCurrentLevel()` | `ShadowLevel` 的同名方法 | `multitool_axe_pickaxe.ts` | 组件持有等级和标签，构造的默认等级不入档 |
 | `planardamage:SetBaseDamage`、`AddBonus`／`RemoveBonus(src, bonus, key)`、`GetDamage()` | `PlanarDamage` 的同名方法（`componets/src/planardamage.ts`） | `pickaxe_lunarplant.ts` | 组件持有基础值、乘数和加成；战斗结算 spdamage 未接入 |
 | `MakeForgeRepairable(inst, material, onbroken, onrepaired)`、`forgerepairable:Repair(doer, item)` | `MakeForgeRepairable`（`standardcomponents.ts`）、`ForgeRepairable` | `pickaxe_lunarplant.ts` | 只有 finiteuses 分支；`_onbroken` 把装备中的物品卸回物品栏后调用 onbroken，物品保留。`repairable` 由 finiteuses 派生 `forgerepairable_<material>` 标签 |
+| `forgerepair:SetRepairMaterial(material)`、`SetOnRepaired(fn)`、`OnRepair(target, doer)` | `ForgeRepair` 的同名方法（`componets/src/forgerepair.ts`） | `lunarplant_kit.ts` | 材料派生 `forgerepair_<material>` 标签；只有目标 finiteuses 分支（armor、fueled 分支没有可锻造修复的已移植物品）。套件先消耗自己（有最大耐久时 `use(1)`，否则堆叠减一），再调用 onrepaired，最后一个套件被移除后回调仍会执行 |
 | 移除后重加 `equippable`（`RemoveComponent("equippable")`、`SetupComponents`） | `AddHandEquippable`（`handEquippable.ts`） | `pickaxe_lunarplant.ts` | 物品栏的 `configure` 只在首次添加规格里的 `equippable`，移除后不会被重新配置加回 |
 | `inst:AddComponent("savedrotation")`（`dodelayedpostpassapply`） | `addComponent(inst, 'savedrotation', SavedRotation)`；读档由通用的 post pass 调用组件的 `LoadPostPass(newents, saved)`，prefab 不需另外接 | `furniture_chairs.ts` | `OnSave` 读 `inst.transform.rotation`（度）；`LoadRotation` 与 `SetRotation` 相同（船未移植）。四向实体按 `lightninggoat.ts` 覆盖 `setRotation`，同时写 `sprite.setFacingRotation(deg, 4)` |
 | `inst:AddComponent("spawner")`、`spawner:Configure(childname, delay, startdelay)`、`spawner.onvacate = fn` | `addComponent(inst, 'spawner', Spawner<Child>, scheduler, spawn, 0)`，再 `spawner.Configure(...)`；`spawn` 是 `SpawnPrefab(childname)`，子 prefab 没有移植时返回 `undefined`（如 Lua 的 nil，`ReleaseChild` 跳过）；`onvacate` 写成 `child => onvacate(inst, child)` | `rabbithouse.ts`、`molehill.ts` | `WorldSettings_Spawner_SpawnDelay` 的外部计时未移植，组件用自己的计时；组件自己 `OnSave`／`OnLoad`／`LoadPostPass`：屋内的子实体由属主注入的 `SpawnSaveRecord` 恢复，屋外的按 `newents` 认领（`molehill.ts`）；子实体回家／离开用 `RemoveFromScene`／`ReturnToScene` |
@@ -224,6 +226,7 @@
 | `inst.AnimState:AnimDone()` | `InstanceAnimState.AnimDone()`，先用 `BindPlayback` 绑定逻辑时钟 | `AnimState` 按源 clip 帧数发送 `animover`／`animqueueover`，独立于 display 的资源可用状态 |
 | `Follower:GetLeader()`、`IsNearLeader(dist)` | `Follower.GetLeader()`、`IsNearLeader(dist)` | 距离由实例构造时注入，用场景单位。库存领队的 item source 暂缺 |
 | `container_proxy:SetMaster`、`Open`／`Close` | `ContainerProxy` 附接世界共享 `Container`，监听 master 的开合并持有自己入口的回调 | 每分片一份 `shadow_container` 存档。网络 classified opener 在单机环境内没有对应实体 |
+| `TheWorld:GetPocketDimensionContainer("shadow")` | 世界注册的 `getShadowContainer` 复用本分片的 `ShadowContainerInstance`，首次访问时才生成 | `magician_chest.lua:119–121` 与暗影 Chester 共用。读档的 `OnLoadPostPass` 在分片实体全部恢复后附接 |
 | `StateGraphInstance:InNewState()` | `StateGraphInstance.InNewState()` | 入口能区分换状态与重进同名状态 |
 | `Sleeper.testperiod` | `Sleeper.testperiod` | Lua 在构造器启动初次检查，之后按 prefab 给的间隔重新排程 |
 | `SoundFrameEvent`、`SoundEmitter:SetParameter`、`PlaySound` | SG 时间线用源帧与 `SoundEmitter`，事件路径由 `sound.ts` 映射 | Chester 的 WAV 由 `import-chester-sounds.py` 从 FEV／FSB 提取 |

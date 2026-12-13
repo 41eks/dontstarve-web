@@ -277,6 +277,7 @@ import { BIRDCAGE_ID } from '@dontstarve-web/prefab/birdcage';
 import { MOONBASE_ID } from '@dontstarve-web/prefab/moonbase';
 import { LIGHTNING_ROD_ID } from '@dontstarve-web/prefab/lightning_rod';
 import { FIRE_PIT_ID } from '@dontstarve-web/prefab/firepit';
+import { MAGICIAN_CHEST_ID } from '@dontstarve-web/prefab/magician_chest';
 import { NIGHT_LIGHT_FUEL_MAX, NIGHT_LIGHT_ID } from '@dontstarve-web/prefab/nightlight';
 
 /** The fields of a saved entity that choose its art, read while the save is scanned before restore. */
@@ -1761,6 +1762,11 @@ const WORLD_PREFAB_DEFINITIONS = {
       [LIGHTNING_ROD_ID]: lightningRod,
       [FIRE_PIT_ID]: firepit,
       [NIGHT_LIGHT_ID]: nightlight,
+      [MAGICIAN_CHEST_ID]: componentParser({
+        keys: ['building', 'lunarhailbuildup'],
+        burntStructure: true,
+        lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM,
+      }),
       [FENCE_ID]: fence,
     }),
     (prefab, records) =>

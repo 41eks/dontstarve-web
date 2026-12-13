@@ -1,6 +1,8 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
-2026-12-13 补充 `pickaxe_lunarplant`（亮茄粉碎者）。原版 `prefabs/pickaxe_lunarplant.lua` 以 `Prefab("pickaxe_lunarplant", fn, assets, prefabs)` 注册，构造函数添加 `inventoryitem` 和手部 `equippable`，所以 `c_spawn("pickaxe_lunarplant")` 在玩家脚点生成、`c_give("pickaxe_lunarplant", count)` 给出独立工具（省略数量时一把）。`c_save()` 保留位置、ID、耐久（损坏时为 0）和湿度；没有原版皮肤。依赖未移植接口的部分：`lunarplant_tentacle_weapon`（需要沃姆伍德技能树 `skilltreeupdater`，生成 `lunarplanttentacle`）、修复包 `lunarplant_kit` 与 `forgerepair`、战斗对 `planardamage` 的结算（`combat.lua` 的 spdamage 与 `planardefense`）、`show_broken_ui` 的物品栏损坏图标。
+2026-12-13 补充 `lunarplant_kit`（亮茄修补套件）。原版 `prefabs/forge_repair_kits.lua` 由 `MakeKit("lunarplant_kit", FORGEMATERIALS.LUNARPLANT)` 注册，`fn` 添加 `inventoryitem`、`stackable`（`STACK_SIZE_LARGEITEM`）和 `forgerepair`，所以 `c_spawn("lunarplant_kit")` 在玩家脚点生成、`c_give("lunarplant_kit", count)` 给出堆叠物品（省略数量时一个）。`c_save()` 保留位置、ID、堆叠数和湿度。同文件的 `voidcloth_kit`、`wagpunkbits_kit` 没有对应的可修复装备，未移植；`recipes.lua` 的配方需要 `lunar_forge` 科技站，同样未移植。
+
+2026-12-13 补充 `pickaxe_lunarplant`（亮茄粉碎者）。原版 `prefabs/pickaxe_lunarplant.lua` 以 `Prefab("pickaxe_lunarplant", fn, assets, prefabs)` 注册，构造函数添加 `inventoryitem` 和手部 `equippable`，所以 `c_spawn("pickaxe_lunarplant")` 在玩家脚点生成、`c_give("pickaxe_lunarplant", count)` 给出独立工具（省略数量时一把）。`c_save()` 保留位置、ID、耐久（损坏时为 0）和湿度；没有原版皮肤。依赖未移植接口的部分：`lunarplant_tentacle_weapon`（需要沃姆伍德技能树 `skilltreeupdater`，生成 `lunarplanttentacle`）、战斗对 `planardamage` 的结算（`combat.lua` 的 spdamage 与 `planardefense`）、`show_broken_ui` 的物品栏损坏图标。
 
 2026-12-13 补充农田 `slow_farmplot`／`fast_farmplot` 与作物 `plant_normal`。`prefabs/farmplot.lua` 用 `plot(2)`／`plot(3)` 注册两种农田，`recipes.lua` 只有它们的 `DeconstructRecipe`，原版不能制作，只能 `c_spawn`；`fn` 没有 `inventoryitem`，`c_give` 拒绝。`prefabs/plant_normal.lua` 的 `MakePlant("plant_normal", …)` 注册作物，`MakeFX` 注册 `plant_dug_small_fx`／`plant_dug_medium_fx`／`plant_dug_large_fx`，都没有 `inventoryitem`。项目接入这些 ID 的 `c_spawn`、农田与单独作物的 `c_save()` 与读档：农田存 `burnt`、`savedrotation` 和 `grower`（`crops` 为各作物的 `GetSaveRecord` 加 `x`／`z`，以及 `cycles_left`），作物存 `crop` 与 `witherable`；特效 `persists = false` 不入档。种子带 `plantable` 后可对农田 `PLANT`，成熟作物可 `HARVEST`。`plant_normal_ground`、`*_farmplot_placer` 未移植。
 
@@ -559,6 +561,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `mushroom_light2` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua` |
 | `treasurechest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `pandoraschest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
+| `magician_chest` | 已接入 `c_spawn("magician_chest")` | `c_give` 拒绝 | `prefabs/magician_chest.lua:198`。箱体保存外观、烧毁与月雹积层，储物内容随分片的 `shadow_container` 保存 |
 | `minotaurchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `terrariumchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `beefalo` | 可生成 | 不能入栏 | `prefabs/beefalo.lua`：移植野生成年牦牛；驯养（含 PUDGY 的理智光环）、骑乘、战斗、死亡未移植 |

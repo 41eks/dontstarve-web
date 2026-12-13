@@ -179,6 +179,18 @@
     }
   },
   "animatedBuildings": {
+    "magician_chest": {
+      "archive": "magician_chest.zip",
+      "idleAnimation": "closed",
+      "radius": 0.4,
+      "skinArchives": {
+        "magician_chest_shadow": "dynamic/magician_chest_shadow.zip",
+        "magician_chest_shadow_resurrected": "dynamic/magician_chest_shadow.zip"
+      },
+      "burntAnimation": "burnt",
+      "name": "魔术师箱子",
+      "buildLabel": "建造魔术师箱子"
+    },
     "moon_altar": {
       "archive": "moon_altar.zip",
       "idleAnimation": "idle1"

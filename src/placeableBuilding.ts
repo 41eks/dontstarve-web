@@ -47,6 +47,7 @@ import type { ContainerButtonAction } from '@dontstarve-web/prefab/containers';
 import { BOOKSTATION_ID, BOOKSTATION_PLACER, bookstationPrefabs } from '@dontstarve-web/prefab/bookstation';
 import { CAMPFIRE_ID, CAMPFIRE_PLACER, campfirePrefabs } from '@dontstarve-web/prefab/campfire';
 import { SALT_BOX_ID, SALT_BOX_PLACER, saltBoxPrefabs } from '@dontstarve-web/prefab/saltbox';
+import { MAGICIAN_CHEST_ID, MAGICIAN_CHEST_PLACER, magicianChestPrefabs } from '@dontstarve-web/prefab/magician_chest';
 import { NIGHT_LIGHT_ID, NIGHT_LIGHT_PLACER, nightLightPrefabs } from '@dontstarve-web/prefab/nightlight';
 import { PIG_HOUSE_ID, PIG_HOUSE_PLACER, pigHousePrefabs } from '@dontstarve-web/prefab/pighouse';
 import { RABBITHOUSE_ID, RABBITHOUSE_PLACER, rabbitHousePrefabs } from '@dontstarve-web/prefab/rabbithouse';
@@ -72,6 +73,7 @@ const MANAGED_BUILDING_PLACERS = {
   [WARDROBE_ID]: WARDROBE_PLACER,
   [CAMPFIRE_ID]: CAMPFIRE_PLACER,
   [NIGHT_LIGHT_ID]: NIGHT_LIGHT_PLACER,
+  [MAGICIAN_CHEST_ID]: MAGICIAN_CHEST_PLACER,
   [PIG_HOUSE_ID]: PIG_HOUSE_PLACER,
   [RABBITHOUSE_ID]: RABBITHOUSE_PLACER,
   [TREASURE_CHEST_ID]: TREASURE_CHEST_PLACER,
@@ -147,6 +149,7 @@ export class PlaceableBuildingPlacement implements PlayerPlacement {
       ...wardrobePrefabs(),
       ...campfirePrefabs(),
       ...nightLightPrefabs(services),
+      ...magicianChestPrefabs(services),
       ...pigHousePrefabs(services),
       ...rabbitHousePrefabs(services),
       ...treasureChestPrefabs(services),

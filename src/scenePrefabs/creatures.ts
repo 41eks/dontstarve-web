@@ -1,5 +1,5 @@
 import { hutchRegistration, type HutchWorld } from '@dontstarve-web/prefab/hutch';
-import { chesterRegistration, ShadowContainerInstance, SHADOW_CONTAINER_ID } from '@dontstarve-web/prefab/chester';
+import { chesterRegistration, getShadowContainer } from '@dontstarve-web/prefab/chester';
 import { LIGHTFLIER_FLOWER_ID, lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_flower';
 import { LightFlierHabitat } from '../../packages/prefab/src/lightflier';
 import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
@@ -450,11 +450,6 @@ export function registerChestCompanions(
   registerPrefabFamily(target, hutchRegistration, world);
   registerPrefabFamily(target, chesterRegistration, {
     ...world,
-    getShadowContainer() {
-      const existing = [...target.prefabs.instances(SHADOW_CONTAINER_ID)].find(
-        inst => inst instanceof ShadowContainerInstance,
-      );
-      return existing ?? target.prefabs.spawnAs(ShadowContainerInstance, SHADOW_CONTAINER_ID, new THREE.Vector3());
-    },
+    getShadowContainer: () => getShadowContainer(target.prefabs),
   });
 }

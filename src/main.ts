@@ -395,7 +395,8 @@ gameUi.crafting.addEventListener('game:craft-request', event => {
   actionEvents.emit('action:interrupt', { reason: 'craft' });
   const { recipeId, skinId } = event.detail;
   const recipe = INVENTORY_RECIPES[recipeId];
-  if (!recipe) {
+  const builder = playerInstance.components.builder;
+  if (!recipe || (recipe.builderTag && !builder?.CanLearn(recipe))) {
     return;
   }
 
@@ -403,7 +404,7 @@ gameUi.crafting.addEventListener('game:craft-request', event => {
     inventory.craft(recipe, skinId, inventoryReceiveEffect(gameUi, screenProjection.GetScreenPos(player.position)));
   // Free-build prototyping: MakeRecipe's success action, or BufferBuild once the build is paid.
   const prototype = () =>
-    playerInstance.components.builder?.TryActivateCurrentResearchMachineOnFreeBuild({
+    builder?.TryActivateCurrentResearchMachineOnFreeBuild({
       name: recipeId,
       tech: recipe.tech,
     });

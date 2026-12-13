@@ -1,3 +1,4 @@
+import { getShadowContainer } from '@dontstarve-web/prefab/chester';
 import { ruinsRelicRegistration } from '@dontstarve-web/prefab/ruinsrelic';
 import { TUNING } from '../tuning';
 import { GetTemperatureAtXZ } from '../../packages/componets/src/temperatureoverrider';
@@ -68,6 +69,7 @@ export function registerBuildings(
       perishClock: worldState.perishClock,
       secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
       fx: worldFx,
+      getShadowContainer: () => getShadowContainer(prefabs),
       // SpawnPrefab of a world prefab a building makes (researchlab4's rabbit).
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
       spawnItem: state => {

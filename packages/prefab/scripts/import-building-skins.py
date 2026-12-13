@@ -11,9 +11,10 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch"]
+SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
+    "magician_chest": ["anim/magician_chest.zip"],
     "stagehand": ["anim/stagehand.zip"],
     # sewing_mannequin.lua Asset("ANIM", "anim/sewing_mannequin.zip"): bank and build in one archive.
     "sewing_mannequin": ["anim/sewing_mannequin.zip"],

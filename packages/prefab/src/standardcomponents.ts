@@ -200,18 +200,19 @@ export function declareLunarHailBuildup(
 }
 
 /**
- * standardcomponents.lua DefaultBurntStructureFn, for the components structures here have. Its last step,
- * RemoveComponent("burnable"), belongs to the BurnableBinding's owner, which removes the propagator with it.
+ * standardcomponents.lua DefaultBurntStructureFn for the components structures here have. Its caller performs
+ * the last step, RemoveComponent("burnable"), after the other components have handled burntup.
  */
-export function DefaultBurntStructureFn(inst: PrefabInstance): void {
+export function DefaultBurntStructureFn(inst: PrefabInstance, clip = 'burnt', workLeft = 1): void {
   inst.addTag('burnt');
   inst.components.burnable!.canlight = false;
-  inst.sprite.start('burnt');
+  inst.AnimState.PlayAnimation(clip, true);
   inst.PushEvent('burntup', undefined);
   for (const name of ['idlesound', 'sound', 'loop', 'snd']) {
     inst.SoundEmitter?.KillSound(name);
   }
-  inst.components.workable?.SetWorkLeft(1);
+  inst.minimap.SetEnabled(false);
+  inst.components.workable?.SetWorkLeft(workLeft);
   const container = inst.components.container;
   if (container) {
     container.DropEverything(inst.position);
