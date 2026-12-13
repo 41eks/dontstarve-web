@@ -178,11 +178,7 @@ const steps = [
     'atriumStatueRegistration',
     '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent, fx: services.worldFx }',
   ),
-  family(
-    'nightmarelight',
-    'nightmareLightRegistration',
-    '{ scheduler: services.worldState.scheduler, getWatchWorldContent: services.worldState.getWatchWorldContent }',
-  ),
+  step('creatures', 'registerNightmareLights'),
   family(
     'nightmarefissure',
     'fissureRegistration',

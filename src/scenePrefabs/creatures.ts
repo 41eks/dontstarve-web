@@ -13,6 +13,8 @@ import { dragonflySpawnerRegistration } from '@dontstarve-web/prefab/dragonfly_s
 import { stagehandRegistration } from '@dontstarve-web/prefab/stagehand';
 import { grassGekkoRegistration } from '@dontstarve-web/prefab/grassgekko';
 import { shadowCreatureRegistration } from '@dontstarve-web/prefab/shadowcreature';
+import { NightmareCreatureInstance, nightmareCreatureRegistration } from '@dontstarve-web/prefab/nightmarecreature';
+import { nightmareLightRegistration } from '@dontstarve-web/prefab/nightmarelight';
 import {
   BEEFALO_BEHAVIOR,
   beefaloRegistration,
@@ -399,6 +401,47 @@ export function registerShadowCreatures(
       }
       return undefined;
     },
+  });
+}
+
+/**
+ * nightmarelight and the crawlingnightmare / nightmarebeak it releases in the wild and dawn phases. The creatures
+ * persist; the light's childspawner owns those it released, across saves.
+ */
+export function registerNightmareLights(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    playerInstance,
+  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
+) {
+  const { prefabs } = target;
+  const isPassableAtPoint = groundCreatureWalkable(mapHalfSize, turfMap);
+  registerPrefabFamily(target, nightmareCreatureRegistration, {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    pathfinder,
+    getPlayers: () => [playerInstance],
+    isPassableAtPoint,
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+  registerPrefabFamily(target, nightmareLightRegistration, {
+    scheduler: worldState.scheduler,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    isPassableAtPoint,
+    spawnChild: (prefab, position) => prefabs.spawnAs(NightmareCreatureInstance, prefab, position),
+    resolveChild: entity => (entity instanceof NightmareCreatureInstance ? entity : undefined),
   });
 }
 

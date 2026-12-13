@@ -4,6 +4,7 @@ import {
   archiveName,
   args,
   bankClips,
+  clipSeconds,
   facings,
   firstArgs,
   ops,
@@ -41,11 +42,11 @@ const master = (name, steps, options = {}) => ({
 
 const profile = {
   file: 'prefabs/beefalo.lua',
-  requires: ['util'],
+  requires: ['util', 'worldtiledefs'],
   stubs: {
     'brains/beefalobrain': 'return {}',
     beefalo_globals:
-      'net_string = function() return {} end DefaultSleepTest = function() return true end DefaultWakeTest = function() return false end',
+      'net_string = function() return {} end DefaultSleepTest = function() return true end DefaultWakeTest = function() return false end TheWorld.components = {}',
   },
   scenarios: [
     { name: 'client', master: false, seed: 42 },
@@ -111,7 +112,39 @@ const profile = {
     master('master-pudgy', [call('OnLoad', { tendency: 'PUDGY' }), { task: true }, status, { save: true }], {
       queries: { ...wild, domesticatable: { IsDomesticated: true, GetDomestication: 1 } },
     }),
+    master('stategraph', [], {
+      declarations: true,
+      queries: {
+        ...wild,
+        rideable: { ...wild.rideable, IsSaddled: false },
+        drownable: { GetFallingReason: 'nil' },
+      },
+      replay: {
+        stategraphOnly: true,
+        random: 0.1,
+        steps: [
+          { advance: 80 },
+          { goToState: 'walk_start' },
+          { animationDone: 'animover' },
+          { advance: 43 },
+          { goToState: 'walk_stop' },
+          { animationDone: 'animqueueover' },
+          { advance: 1 },
+          { event: 'gotosleep' },
+          { advance: 1 },
+          { animationDone: 'animover' },
+          { advance: 47 },
+          { event: 'onwakeup' },
+          { advance: 1 },
+          { animationDone: 'animover' },
+          { advance: 1 },
+          { goToState: 'alert' },
+        ],
+      },
+    }),
   ],
+  replayAnimationSeconds: () =>
+    clipSeconds(new Map([['walk_loop', bankClips('anim/beefalo_basic.zip', 'beefalo').get('walk_loop')]]), 'beefalo'),
   clipDomains: () => ({}),
   typeImports: [
     ['EntityPersistData', '../saveRecord'],
@@ -181,6 +214,7 @@ function config(snapshot) {
     minimapIcon: args(client, 'MiniMapEntity', 'SetIcon')[0],
     components: firstArgs(ops(master, 'inst', 'AddComponent')),
     stategraph: args(master, 'inst', 'SetStateGraph')[0],
+    initialState: snapshot.declarations.stategraphs[0].graphs[0].initialState,
     sounds: written(client, 'inst', 'sounds'),
     beard: {
       bits: written(master, 'components.beard', 'bits'),

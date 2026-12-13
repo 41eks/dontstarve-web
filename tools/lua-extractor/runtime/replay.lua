@@ -1,4 +1,4 @@
-local run_fixture_step local traced_callbacks = setmetatable({}, { __mode = "k" }) local function location(info, line) -- traced_callbacks: graph callbacks and node visits, which have their own operations.
+local run_fixture_step, configure_graph_random local traced_callbacks = setmetatable({}, { __mode = "k" }) local function location(info, line) -- traced_callbacks: graph callbacks and node visits, which have their own operations.
     return { file = assert(info.source:match("^@(.+)$")), line = line or info.linedefined }
 end
 
@@ -141,7 +141,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
     env.Entity = {} -- entityscript.lua also declares methods on the engine's Entity class.
     env.require("entityscript")
 
-    local tick = 0
+    local tick = 0; configure_graph_random(env, replay)
     local start_tick = replay.startTick or 0
     env.GetTime = function() return env.GetTick() * env.FRAMES end
     env.GetTick = function() return start_tick + tick end
@@ -163,7 +163,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
     })
     local constructor_mem = inst.sg and recorder.proxyValues(inst.sg).mem inst.sg = nil -- Drop the recorder's stategraph proxy; the constructor's sg.mem writes go to the graph.
     local graph = env.require("stategraphs/" .. sg_name)
-    local brain = brain_module and env.require(brain_module:sub(1, -5))
+    local brain = not replay.stategraphOnly and brain_module and env.require(brain_module:sub(1, -5))
     trace_graph(env, graph, emit)
     env.StateGraphInstance.GoToState = function(self, state, ...)
         local destination = assert(self.sg.states[state], "Unknown state: " .. tostring(state))
@@ -336,6 +336,19 @@ run_fixture_step = function(step, inst, env, recorder)
         env.TheWorld.state[name] = value
         recorder.runWorldWatcher(inst, name, value)
         return true
+    end
+end
+
+-- A graph-only fixture can choose math.random() without enabling world movement or entity queries.
+configure_graph_random = function(env, replay)
+    if not replay.world and replay.random ~= nil then
+        local seeded_random = env.math.random
+        env.math.random = function(...)
+            if select("#", ...) == 0 then
+                return replay.random
+            end
+            return seeded_random(...)
+        end
     end
 end
 

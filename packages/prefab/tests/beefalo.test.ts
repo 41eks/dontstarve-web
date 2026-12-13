@@ -183,25 +183,109 @@ describe('wild beefalo behavior', () => {
   it('times graze_empty from entry and begins the next idle timeout during the post animation', () => {
     const s = setup();
     s.inst.StopBrain();
-    const idleTimer = s.inst.stategraph.sg.timeoutSnapshot!.value;
+    const idleTimer = s.inst.sg.timeoutSnapshot!.value;
     s.scheduler.advanceTo(0.9);
-    expect(s.inst.stategraph.sg.timeoutSnapshot!.value).toBe(idleTimer);
+    expect(s.inst.sg.timeoutSnapshot!.value).toBe(idleTimer);
     s.scheduler.advanceTo(1);
     expect(s.inst.state).toBe('graze_empty');
-    expect(s.playAnimation).toHaveBeenLastCalledWith('graze2_pre', undefined);
-    expect(s.pushAnimation).toHaveBeenLastCalledWith('graze2_loop', undefined);
-    const grazeTimer = s.inst.stategraph.sg.timeoutSnapshot!.value;
+    expect(s.playAnimation).toHaveBeenLastCalledWith('graze2_pre', false);
+    expect(s.pushAnimation).toHaveBeenLastCalledWith('graze2_loop', false);
+    const grazeTimer = s.inst.sg.timeoutSnapshot!.value;
     // No animation completion yet: the timeout must still run during the pre animation.
     s.scheduler.advanceTo(1.9);
-    expect(s.inst.stategraph.sg.timeoutSnapshot!.value).toBe(grazeTimer);
+    expect(s.inst.sg.timeoutSnapshot!.value).toBe(grazeTimer);
     s.scheduler.advanceTo(2);
     expect(s.inst.state).toBe('idle');
     expect(s.clip()).toBe('graze2_pst');
     expect(s.pushAnimation).toHaveBeenLastCalledWith('idle_loop', true);
-    expect(s.inst.stategraph.sg.timeoutSnapshot!.value).toEqual({ status: 'scheduled', endTime: 3 });
+    expect(s.inst.sg.timeoutSnapshot!.value).toEqual({ status: 'scheduled', endTime: 3 });
     s.complete();
     expect(s.clip()).toBe('idle_loop');
     s.dispose();
+  });
+
+  it('matches the Lua graph’s grazes, walk, sleep and alert clip order on the game clock', async () => {
+    type Operation = { kind: string; name: string; target: string; tick: number; args: unknown[] };
+    const snapshot: {
+      recordings: { scenario: { name: string; replay?: { random: number } }; replay?: { operations: Operation[] } }[];
+    } = JSON.parse(
+      await readFile(new URL('../../../tools/lua-extractor/snapshots/beefalo.json', import.meta.url), 'utf8'),
+    );
+    const recording = snapshot.recordings.find(({ scenario }) => scenario.name === 'stategraph')!;
+    const operations = recording.replay!.operations;
+    const s = setup(() => recording.scenario.replay!.random);
+    const states: string[] = [];
+    const clips: { operation: string; args: unknown[] }[] = [];
+    try {
+      s.inst.StopBrain();
+      s.inst.sg.onNewState(({ name }) => states.push(name));
+      for (const operation of ['PlayAnimation', 'PushAnimation'] as const) {
+        const original = s.inst.AnimState[operation].bind(s.inst.AnimState);
+        vi.spyOn(s.inst.AnimState, operation).mockImplementation((clip, loop = false) => {
+          clips.push({ operation, args: [clip, loop] });
+          original(clip, loop);
+        });
+      }
+      const playSound = vi.spyOn(s.inst.SoundEmitter, 'PlaySound');
+      const locomotor = s.inst.components.locomotor;
+      const sleeper = s.inst.components.sleeper;
+      const luaWalk = operations.find(operation => operation.kind === 'transition' && operation.name === 'walk_start')!;
+      s.scheduler.advance(luaWalk.tick * FRAMES);
+      locomotor.WalkInDirection(0);
+      s.complete();
+      s.scheduler.advance(41 * FRAMES);
+      locomotor.Stop();
+      s.complete();
+      sleeper.GoToSleep();
+      s.complete();
+      s.scheduler.advance(46 * FRAMES);
+      sleeper.WakeUp();
+      s.complete();
+      s.inst.sg.goToState('alert');
+
+      const luaStates = operations.filter(({ kind }) => kind === 'transition').map(({ name }) => name);
+      // onNewState publishes the final state after nested onenter transitions from the source init and alert states.
+      expect(states).toEqual(luaStates.slice(2).filter(name => name !== 'alert'));
+      expect(clips).toEqual(
+        operations
+          .filter(({ target, name }) => target === 'AnimState' && /^(Play|Push)Animation$/.test(name))
+          .slice(1)
+          .map(({ name, args: [clip, loop] }) => ({ operation: name, args: [clip, loop ?? false] })),
+      );
+      expect(playSound.mock.calls).toEqual(
+        operations
+          .filter(({ target, name }) => target === 'SoundEmitter' && name === 'PlaySound')
+          .map(({ args }) => args),
+      );
+    } finally {
+      s.dispose();
+    }
+  });
+
+  it('switches gait on locomote and finishes running with the untargeted post clip', () => {
+    const s = setup();
+    try {
+      s.inst.StopBrain();
+      const locomotor = s.inst.components.locomotor;
+      locomotor.WalkInDirection(0);
+      expect(s.inst.state).toBe('walk_start');
+      locomotor.RunInDirection(0);
+      expect(s.inst.state).toBe('run_start');
+      expect(s.clip()).toBe('run2_pre');
+      s.complete();
+      expect(s.inst.state).toBe('run');
+      expect(s.clip()).toBe('run2_loop');
+      locomotor.WalkInDirection(0);
+      expect(s.inst.state).toBe('walk_start');
+      locomotor.RunInDirection(0);
+      locomotor.Stop();
+      expect(s.inst.state).toBe('run_stop');
+      expect(s.clip()).toBe('run2_pst');
+      s.complete();
+      expect(s.inst.state).toBe('idle');
+    } finally {
+      s.dispose();
+    }
   });
 
   it('cancels grazing on sleep and does not replay a cancelled pre animation after returning to the same state', () => {
@@ -210,7 +294,7 @@ describe('wild beefalo behavior', () => {
     s.scheduler.advanceTo(1);
     s.inst.components.sleeper.GoToSleep();
     expect(s.inst.state).toBe('sleep');
-    expect(s.inst.stategraph.sg.timeoutSnapshot!.value).toEqual({ status: 'stopped' });
+    expect(s.inst.sg.timeoutSnapshot!.value).toEqual({ status: 'stopped' });
     // `nowake` keeps sleep_pre playing until animover, even if waking occurs during it.
     s.inst.components.sleeper.WakeUp();
     s.inst.StopBrain();
@@ -234,10 +318,10 @@ describe('wild beefalo behavior', () => {
     const player = s.addPlayer(new THREE.Vector3(10, 0, 0));
     s.tick(1);
     expect(s.inst.state).toBe('actual_alert');
-    expect(s.inst.stategraph.hasStateTag('idle')).toBe(true);
-    expect(s.inst.stategraph.hasStateTag('alert')).toBe(true);
+    expect(s.inst.sg.hasStateTag('idle')).toBe(true);
+    expect(s.inst.sg.hasStateTag('alert')).toBe(true);
     // alert_pre is three frames long, so game time has already reached the queued alert_idle.
-    expect(s.playAnimation).toHaveBeenCalledWith('alert_pre', undefined);
+    expect(s.playAnimation).toHaveBeenCalledWith('alert_pre', false);
     expect(s.clip()).toBe('alert_idle');
     player.setPosition(15, 0, 0);
     s.tick(3);
@@ -274,7 +358,7 @@ describe('wild beefalo behavior', () => {
     try {
       const playSound = vi.spyOn(s.inst.SoundEmitter, 'PlaySound');
       s.inst.StopBrain();
-      s.inst.stategraph.goToState('walk');
+      s.inst.sg.goToState('walk');
       s.scheduler.advanceTo(14 * FRAMES);
       expect(playSound).not.toHaveBeenCalled();
       s.scheduler.advanceTo(15 * FRAMES);
@@ -284,7 +368,7 @@ describe('wild beefalo behavior', () => {
       expect(playSound).toHaveBeenLastCalledWith('dontstarve/beefalo/walk');
 
       s.scheduler.advanceTo(60 * FRAMES);
-      s.inst.stategraph.goToState('walk_stop');
+      s.inst.sg.goToState('walk_stop');
       s.scheduler.advanceTo(90 * FRAMES);
       expect(playSound).toHaveBeenCalledTimes(2);
     } finally {
@@ -635,6 +719,9 @@ describe('original beefalo assets', () => {
         'walk_pre',
         'walk_loop',
         'walk_pst',
+        'run2_pre',
+        'run2_loop',
+        'run2_pst',
         'graze2_pre',
         'graze2_loop',
         'graze2_pst',
@@ -686,7 +773,7 @@ describe('original beefalo assets', () => {
     // The actual brain, locomotor and stategraph over a deterministic two-second walk.
     inst.StopBrain();
     inst.RestartBrain();
-    inst.stategraph.goToState('idle');
+    inst.sg.goToState('idle');
     for (let i = 0; i < 240; i++) {
       s.scheduler.advance(1 / 60);
       physics.step(1 / 60);

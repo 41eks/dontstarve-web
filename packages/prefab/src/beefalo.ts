@@ -7,7 +7,6 @@ import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import {
   createRenderEffect,
-  untrack,
   type ReadonlySignal,
   type WorldContentContext,
   type WorldPhase,
@@ -28,7 +27,11 @@ import { PeriodicSpawner } from '../../componets/src/periodicspawner';
 import { BeefaloBrain } from '../../brains/src/beefalobrain';
 import type { FaceEntityInst } from '../../behaviours/src/faceentity';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
-import { BeefaloStateGraph, type BeefaloStateName } from '../../stategraphs/src/SGBeefalo';
+import {
+  CreateBeefaloStateGraph,
+  type BeefaloStateGraph,
+  type BeefaloStateName,
+} from '../../stategraphs/src/SGBeefalo';
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import {
   BEEFALO_CONFIG as CONFIG,
@@ -38,7 +41,7 @@ import {
   type OnResetBeard as OnResetBeardFn,
 } from './generated/beefalo.schema';
 import type { EntityPersistData } from './saveRecord';
-import { animationLengths } from './animationTimings';
+import { animationLengths, isTimedArchive } from './animationTimings';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 
@@ -113,7 +116,7 @@ type BeefaloComponents = PrefabComponents & {
 export const BEEFALO_HEALTH = CONFIG.health.max;
 
 /** The source banks the stategraph's clips come from, first match wins, as the sprite factory merges them. */
-const BEEFALO_BANKS = ['beefalo_basic.zip', 'beefalo_actions.zip', 'beefalo_actions_domestic.zip'] as const;
+const BEEFALO_BANKS = CONFIG.archives.flatMap(archive => (isTimedArchive(archive) ? [archive] : []));
 const BEEFALO_CLIP_LENGTHS: ReadonlyMap<string, number> = new Map(
   BEEFALO_BANKS.flatMap(bank => [...animationLengths(bank)]).reverse(),
 );
@@ -124,7 +127,7 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
   declare SoundEmitter: SoundEmitter;
   declare sounds: typeof sounds;
   declare didalertnoise?: true;
-  declare sg: BeefaloStateGraph['sg'] | undefined;
+  declare sg: BeefaloStateGraph;
   /** The brain's TheWorld: its day and its entity queries. */
   world!: BrainWorld;
   randomSource: () => number = Math.random;
@@ -132,17 +135,16 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
   hairGrowthPending = false;
   /** The engine's AnimState queue: the stategraph's animover/animqueueover come from game time, not from drawing. */
   readonly animstate: AnimState;
-  /** SetStateGraph("SGBeefalo"). */
-  stategraph!: BeefaloStateGraph;
   declare brain: BeefaloBrain | undefined;
 
   constructor(scheduler: GameTimeScheduler) {
     super(BEEFALO_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
     this.animstate = new AnimState(scheduler, BEEFALO_CLIP_LENGTHS, event => this.PushEvent(event));
+    this.AnimState.BindPlayback(this.animstate);
   }
 
   get state(): BeefaloState {
-    return this.stategraph.stateName;
+    return this.sg.stateName;
   }
 
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
@@ -165,9 +167,9 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
 /** OnResetBeard; brushable, domestication and skins are not ported. has_beard and the shaved build follow the beard's hairy memo. */
 const OnResetBeard: OnResetBeardFn = inst => {
   if (inst.components.sleeper.IsAsleep()) {
-    inst.stategraph.sg.statemem.continuesleeping = true;
+    inst.sg.statemem.continuesleeping = true;
   }
-  inst.stategraph.goToState('shaved');
+  inst.sg.goToState('shaved');
 };
 
 /** CanShaveTest; the beef bell owner is not ported. */
@@ -338,44 +340,15 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random);
   sleeper.SetResistance(CONFIG.sleepResistance);
 
-  // The drawn sprite follows the logical clip at once.
-  let shownAnimation = inst.animstate.animation.value;
-  const stopSprite = createRenderEffect(() => {
-    const animation = inst.animstate.animation.get();
-    if (animation === shownAnimation) {
-      return;
-    }
-    shownAnimation = animation;
-    untrack(() => inst.AnimState.PlayAnimation(animation.name, animation.loop));
-  });
-  inst.stategraph = new BeefaloStateGraph(
-    {
-      entity: inst,
-      locomotor,
-      sleeper,
-      hairGrowthPending: () => inst.hairGrowthPending,
-      growHair: () => {
-        beard.SetBits(BEEFALO_BEARD_BITS);
-        inst.hairGrowthPending = false;
-      },
-      playAnimation: (name, loop) => inst.animstate.PlayAnimation(name, loop),
-      pushAnimation: (name, loop) => inst.animstate.PushAnimation(name, loop),
-      getCurrentAnimationLength: () => inst.animstate.length,
-      isCurrentAnimation: name => inst.animstate.animation.value.name === name,
-      random,
-    },
-    scheduler,
-  );
-  inst.SetStateGraph(() => inst.stategraph.sg);
-  inst.world = CreateBrainWorld(inst, world);
   inst.randomSource = random;
+  inst.SetStateGraph(host => CreateBeefaloStateGraph(host, scheduler));
+  inst.sg.goToState(CONFIG.initialState);
+  inst.world = CreateBrainWorld(inst, world);
   inst.SetBrain(beefalo => new BeefaloBrain(beefalo, WORLD_SCALE));
 
   inst.OnLoad = onload;
   inst.onRemove(() => {
     inst.brain?.Stop();
-    inst.stategraph.dispose();
-    stopSprite();
     inst.animstate.dispose();
   });
   return inst;
@@ -398,7 +371,7 @@ function OnUpdate(inst: BeefaloInstance, world: BeefaloWorld, dt: number): void 
     }
   }
   const step = Math.min(dt, 0.1);
-  inst.stategraph.update(step);
+  inst.sg.update(step);
   inst.brain?.tick(world.scheduler.now);
   inst.components.locomotor.update(step);
 }
@@ -407,7 +380,7 @@ function OnUpdate(inst: BeefaloInstance, world: BeefaloWorld, dt: number): void 
 export const BEEFALO_BUILD = CONFIG.build;
 export const BEEFALO_SHAVED_BUILD = CONFIG.shavedBuild;
 /**
- * beefalo.lua SetBank("beefalo") over its basic, actions and domestic ANIM archives, with both builds it switches
+ * beefalo.lua SetBank("beefalo") over its basic, actions, domestic and quirky ANIM archives, with both builds it switches
  * between, and Hide("HEAT"). Its six faces are the clips' facings, mirrored for the left-hand ones.
  */
 export const BEEFALO_ART = {

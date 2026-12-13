@@ -21,6 +21,8 @@ import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat'
 import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { grassGekkoRegistration, GRASSGEKKO_ART } from '@dontstarve-web/prefab/grassgekko';
 import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/prefab/shadowcreature';
+import type { ChildSpawnerSave } from '../packages/componets/src/childspawner';
+import { nightmareCreatureRegistration, NIGHTMARECREATURE_ART } from '@dontstarve-web/prefab/nightmarecreature';
 import { GRASSGEKKO_CONFIG } from '../packages/prefab/src/generated/grassgekko.schema';
 import { worldFxRegistration } from '@dontstarve-web/prefab/world_fx';
 import { staffProjectileRegistration } from '@dontstarve-web/prefab/staff_projectile';
@@ -1113,13 +1115,35 @@ const seastack: PrefabComponentParser = (value, path) => {
   return components;
 };
 /** childspawner:OnSave of nightmarelight.lua and nightmarefissure.lua: the nightmares are not ported, so none is outside. */
+/**
+ * childspawner.lua OnSave for nightmarelight / nightmarefissure: the children inside, the ids of the crawlingnightmares
+ * outside, and the spawning state a light that releases children writes.
+ */
 const nightmareChildren = (value: unknown, p: string, maxChildren: number) => {
-  const child = object(value, p, ['childreninside', 'childrenoutside']);
-  array(child.childrenoutside, `${p}.childrenoutside`, 0);
-  return {
+  const flags = ['spawning', 'regening', 'queued_spawn'] as const;
+  const delays = ['timetonextspawn', 'timetonextregen', 'emergencychildreninside'] as const;
+  const child = object(value, p, ['childreninside', 'childrenoutside', ...flags, ...delays]);
+  const outside =
+    child.childrenoutside === undefined ? [] : array(child.childrenoutside, `${p}.childrenoutside`, maxChildren);
+  const state: ChildSpawnerSave = {
     childreninside: integer(child.childreninside, `${p}.childreninside`, 0, maxChildren),
-    childrenoutside: [],
+    childrenoutside: outside.map((id, index) => string(id, `${p}.childrenoutside[${index}]`)),
   };
+  for (const key of flags) {
+    const flag = child[key];
+    if (flag !== undefined) {
+      if (typeof flag !== 'boolean') {
+        fail(`${p}.${key}`, 'expected boolean');
+      }
+      state[key] = flag;
+    }
+  }
+  for (const key of delays) {
+    if (child[key] !== undefined) {
+      state[key] = number(child[key], `${p}.${key}`, 0);
+    }
+  }
+  return state;
 };
 const nightmareLight: PrefabComponentParser = (value, path) => {
   const { childspawner } = object(value, path, ['childspawner']);
@@ -1870,6 +1894,12 @@ const WORLD_PREFAB_DEFINITIONS = {
       timers: { growTail: GRASSGEKKO_CONFIG.tailRegrowTime },
     }),
     [{ animation: GRASSGEKKO_ART.animationArchive, build: GRASSGEKKO_ART.buildArchives[0] }],
+  ),
+  // nightmarecreature.lua: they persist, with health and the home knownlocations remembers; the light owns them by id.
+  nightmareCreatures: describePrefabs(
+    nightmareCreatureRegistration.families.nightmareCreatures,
+    componentParser({ keys: ['health', 'knownlocations'], componentHealth: true }),
+    Object.values(NIGHTMARECREATURE_ART).map(art => art.animationArchive),
   ),
   // shadowcreature.lua: inst.persists = false, so c_spawn makes them and no save holds them.
   shadowCreatures: describePrefabs(

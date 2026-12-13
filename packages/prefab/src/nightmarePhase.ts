@@ -71,20 +71,43 @@ export function followNightmarePhase<T extends PrefabInstance>(
   return phase;
 }
 
-type Spawner = 'StartSpawning' | 'StopSpawning' | 'StartRegen' | 'StopRegen';
-interface SpawnsNightmares {
-  readonly components: { readonly childspawner: Pick<ChildSpawner<unknown, ChildSpawnerChild<unknown>>, Spawner> };
+/** A crawlingnightmare or nightmarebeak outside, as ReturnChildren reaches its components. */
+export interface NightmareChild<Home> extends ChildSpawnerChild<Home> {
+  readonly components: {
+    readonly combat?: { SetTarget(target: undefined): void };
+    readonly lootdropper?: { SetLoot(loot: readonly string[]): void; SetChanceLootTable(name: undefined): void };
+    readonly health?: { Kill(): void };
+  };
 }
 
-/**
- * The calm phase's StopSpawning, StartRegen and ReturnChildren, and the wild and dawn phases' StartSpawning and StopRegen.
- * crawlingnightmare, nightmarebeak and ruinsnightmare are not ported, so nothing leaves and no child is outside to return.
- */
+type Spawner = 'StartSpawning' | 'StopSpawning' | 'StartRegen' | 'StopRegen' | 'childrenoutside';
+interface SpawnsNightmares {
+  readonly components: {
+    readonly childspawner: Pick<ChildSpawner<unknown, NightmareChild<unknown>>, Spawner>;
+  };
+}
+
+/** The wild and dawn phases' StartSpawning and StopRegen. */
 export function spawnNightmares(inst: SpawnsNightmares): void {
   inst.components.childspawner.StartSpawning();
   inst.components.childspawner.StopRegen();
 }
+
+/** nightmarelight.lua / nightmarefissure.lua ReturnChildren: each child outside drops its target and dies without loot. */
+function ReturnChildren(inst: SpawnsNightmares): void {
+  for (const child of [...inst.components.childspawner.childrenoutside]) {
+    child.components.combat?.SetTarget(undefined);
+    if (child.components.lootdropper !== undefined) {
+      child.components.lootdropper.SetLoot([]);
+      child.components.lootdropper.SetChanceLootTable(undefined);
+    }
+    child.components.health?.Kill();
+  }
+}
+
+/** The calm phase's StopSpawning, StartRegen and ReturnChildren. */
 export function returnNightmares(inst: SpawnsNightmares): void {
   inst.components.childspawner.StopSpawning();
   inst.components.childspawner.StartRegen();
+  ReturnChildren(inst);
 }

@@ -16,7 +16,6 @@ import {
   State,
   type DefaultStateGraphSpec,
   type StateDefinition,
-  type StateGraphInstance,
   type StateGraphMem,
   type StateGraphSpec,
   type TimelineEvent,
@@ -541,27 +540,23 @@ export const oncorpsedeathanimover = luaFunction('oncorpsedeathanimover', (inst:
 
 // The builders: what a graph's CommonHandlers.* / CommonStates.* calls add, over the graph's own state names.
 
-type Graph<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec> = StateGraphInstance<
-  Inst,
-  Name,
-  Spec
->;
-type Timeline<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec> = readonly TimelineEvent<
-  Inst,
-  Name,
-  Spec
->[];
+type Timeline<Inst, Name extends string, Spec extends StateGraphSpec> = readonly TimelineEvent<Inst, Name, Spec>[];
 
 /** EventHandler(name, fn) calling a commonstates function with inst and the event's data. */
-function handler<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec, E extends string>(
+function handler<Inst, Name extends string, Spec extends StateGraphSpec, E extends string>(
   name: E,
   fn: (inst: Inst, data: EventData<E>) => void,
 ) {
-  return EventHandler<Inst, Name, E, Spec>(name, (sg: Graph<Inst, Name, Spec>, data) => fn(sg.context, data));
+  return EventHandler<Inst, Name, E, Spec>(name, (sg, data) => fn(sg.context, data));
 }
 
 /** CommonHandlers.OnSleep, OnFreeze, OnElectrocute, OnAttacked() and OnDeath, in that order. */
 export const CommonHandlers = {
+  OnLocomote,
+  OnSleepEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
+    handler<Inst, Name, Spec, 'gotosleep'>('gotosleep', onsleepex),
+  OnWakeEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
+    handler<Inst, Name, Spec, 'onwakeup'>('onwakeup', onwakeex),
   OnSleep: <
     Inst extends CommonStatesInst,
     Name extends string,
@@ -637,6 +632,196 @@ function AddSleepStates<Inst extends CommonStatesInst, Name extends string, Spec
       },
       timeline: timelines?.waketimeline,
       events: [on('animover', idleonanimover)],
+    }),
+  );
+}
+
+/** OnLocomote's movement intent and the three destinations shared by the walk and run state sets. */
+interface LocomoteHost {
+  readonly sg: Pick<CommonStatesSG, 'hasStateTag' | 'goToState'>;
+  readonly components: {
+    locomotor: { WantsToMoveForward(): boolean; WantsToRun(): boolean };
+  };
+}
+
+function OnLocomote<Inst extends LocomoteHost, Name extends string, Spec extends StateGraphSpec>(
+  can_run: boolean,
+  can_walk: boolean,
+) {
+  return handler<Inst, Name, Spec, 'locomote'>(
+    'locomote',
+    luaFunction('OnLocomote', (inst: Inst) => {
+      const {
+        sg,
+        components: { locomotor },
+      } = inst;
+      const is_moving = sg.hasStateTag('moving');
+      const is_running = sg.hasStateTag('running');
+      const is_idling = sg.hasStateTag('idle');
+      const should_move = locomotor.WantsToMoveForward();
+      const should_run = locomotor.WantsToRun();
+
+      if (is_moving && !should_move) {
+        sg.goToState(is_running ? 'run_stop' : 'walk_stop');
+      } else if (should_move && (is_idling || (is_moving && is_running !== should_run && can_run && can_walk))) {
+        if (can_run && (should_run || !can_walk)) {
+          sg.goToState('run_start');
+        } else if (can_walk) {
+          sg.goToState('walk_start');
+        }
+      }
+    }),
+  );
+}
+
+interface WalkHost extends CommonStateHost<'walk' | 'idle'> {
+  readonly sg: CommonStateHost<'walk' | 'idle'>['sg'] & Pick<CommonStatesSG, 'setTimeout'>;
+  readonly AnimState: AnimationStateHost['AnimState'] & { GetCurrentAnimationLength(): number };
+  readonly components: { locomotor: { WalkForward(): void; StopMoving(): void } };
+}
+
+/** CommonStates.AddWalkStates(states, timelines) with a direct start and hard stop. */
+function AddWalkStates<Inst extends WalkHost, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines: { walktimeline: Timeline<Inst, Name, Spec> },
+  anims = { startwalk: 'walk_pre', walk: 'walk_loop', stopwalk: 'walk_pst' },
+): void {
+  const walk_start_onenter = luaFunction('walk_start.onenter', (inst: Inst) => {
+    inst.components.locomotor.WalkForward();
+    inst.AnimState.PlayAnimation(anims.startwalk);
+  });
+  const walk_onenter = luaFunction('walk.onenter', (inst: Inst) => {
+    inst.components.locomotor.WalkForward();
+    inst.AnimState.PlayAnimation(anims.walk, true);
+    inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+  });
+  const walk_stop_onenter = luaFunction('walk_stop.onenter', (inst: Inst) => {
+    inst.components.locomotor.StopMoving();
+    inst.AnimState.PlayAnimation(anims.stopwalk);
+  });
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'walk_start' as Name,
+      tags: ['moving', 'canrotate'],
+      onenter: sg => walk_start_onenter(sg.context),
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', walkonanimover)],
+    }),
+    State<Inst, Name, Spec>({
+      name: 'walk' as Name,
+      tags: ['moving', 'canrotate'],
+      onenter: sg => walk_onenter(sg.context),
+      timeline: timelines.walktimeline,
+      ontimeout: sg => walkontimeout(sg.context),
+    }),
+    State<Inst, Name, Spec>({
+      name: 'walk_stop' as Name,
+      tags: ['canrotate'],
+      onenter: sg => walk_stop_onenter(sg.context),
+      events: [handler<Inst, Name, Spec, 'animqueueover'>('animqueueover', idleonanimover)],
+    }),
+  );
+}
+
+interface SleepExHost extends AnimationStateHost {
+  readonly sg: Pick<CommonStatesSG, 'goToState' | 'hasStateTag' | 'hasAnyStateTag'> & {
+    readonly mem: { sleeping?: boolean };
+    readonly statemem: { continuesleeping?: boolean; exitingSleep?: boolean };
+  };
+  readonly components: {
+    health?: { IsDead(): boolean };
+    locomotor?: { StopMoving(): void };
+    sleeper?: { IsAsleep(): boolean; WakeUp(): void };
+  };
+}
+
+export const onsleepex = luaFunction('onsleepex', (inst: SleepExHost) => {
+  inst.sg.mem.sleeping = true;
+  if (!inst.components.health?.IsDead() && !inst.sg.hasAnyStateTag('nosleep', 'sleeping')) {
+    inst.sg.goToState('sleep');
+  }
+});
+
+export const onwakeex = luaFunction('onwakeex', (inst: SleepExHost) => {
+  inst.sg.mem.sleeping = false;
+  if (
+    !inst.sg.statemem.exitingSleep &&
+    inst.sg.hasStateTag('sleeping') &&
+    !inst.sg.hasStateTag('nowake') &&
+    !inst.components.health?.IsDead()
+  ) {
+    inst.sg.statemem.continuesleeping = true;
+    inst.sg.goToState('wake');
+  }
+});
+
+export const sleepexonanimover = luaFunction('sleepexonanimover', (inst: SleepExHost) => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.statemem.continuesleeping = true;
+    inst.sg.goToState(inst.sg.mem.sleeping ? 'sleeping' : 'wake');
+  }
+});
+
+export const sleepingexonanimover = luaFunction('sleepingexonanimover', (inst: SleepExHost) => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.statemem.continuesleeping = true;
+    inst.sg.goToState('sleeping');
+  }
+});
+
+export const wakeexonanimover = luaFunction('wakeexonanimover', (inst: SleepExHost) => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState(inst.sg.mem.sleeping ? 'sleep' : 'idle');
+  }
+});
+
+/** CommonStates.AddSleepExStates(states, timelines), for grounded creatures without custom hooks. */
+function AddSleepExStates<Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines: { sleeptimeline: Timeline<Inst, Name, Spec> },
+  anims = { sleep: 'sleep_pre', sleeping: 'sleep_loop', wake: 'sleep_pst' },
+): void {
+  const sleep_onenter = luaFunction('sleep.onenter', (inst: Inst) => {
+    inst.components.locomotor?.StopMoving();
+    inst.AnimState.PlayAnimation(anims.sleep);
+  });
+  const sleeping_onenter = luaFunction('sleeping.onenter', (inst: Inst) =>
+    inst.AnimState.PlayAnimation(anims.sleeping),
+  );
+  const wake_onenter = luaFunction('wake.onenter', (inst: Inst) => {
+    inst.components.locomotor?.StopMoving();
+    inst.AnimState.PlayAnimation(anims.wake);
+    if (inst.components.sleeper?.IsAsleep()) {
+      inst.components.sleeper.WakeUp();
+    }
+  });
+  const exitSleep = (inst: Inst) => {
+    if (!inst.sg.statemem.continuesleeping && inst.components.sleeper?.IsAsleep()) {
+      // Entity events are synchronous in TS. WakeUp clears mem.sleeping while the old state is still current.
+      inst.sg.statemem.exitingSleep = true;
+      inst.components.sleeper.WakeUp();
+    }
+  };
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'sleep' as Name,
+      tags: ['busy', 'sleeping', 'nowake'],
+      onenter: sg => sleep_onenter(sg.context),
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', sleepexonanimover)],
+      onexit: sg => exitSleep(sg.context),
+    }),
+    State<Inst, Name, Spec>({
+      name: 'sleeping' as Name,
+      tags: ['busy', 'sleeping'],
+      onenter: sg => sleeping_onenter(sg.context),
+      timeline: timelines.sleeptimeline,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', sleepingexonanimover)],
+      onexit: sg => exitSleep(sg.context),
+    }),
+    State<Inst, Name, Spec>({
+      name: 'wake' as Name,
+      tags: ['busy', 'waking', 'nosleep'],
+      onenter: sg => wake_onenter(sg.context),
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', wakeexonanimover)],
     }),
   );
 }
@@ -792,7 +977,7 @@ function AddElectrocuteStates<Inst extends CommonStatesInst, Name extends string
 }
 
 /** CommonStates.AddInitState(states, default_state). */
-function AddInitState<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
+function AddInitState<Inst extends object, Name extends string, Spec extends StateGraphSpec>(
   states: StateDefinition<Inst, Name, Spec>[],
   default_state: Name,
 ): void {
@@ -802,10 +987,18 @@ function AddInitState<Inst extends CommonStatesInst, Name extends string, Spec e
       // The graph enters init as it is made, before SetStateGraph sets inst.sg.
       onenter: sg => {
         const graph: CommonStatesSG = sg;
-        graph.goToState(sg.context.is_corpse ? 'corpse_idle' : default_state);
+        graph.goToState('is_corpse' in sg.context && sg.context.is_corpse ? 'corpse_idle' : default_state);
       },
     }),
   );
 }
 
-export const CommonStates = { AddSleepStates, AddFrozenStates, AddCombatStates, AddElectrocuteStates, AddInitState };
+export const CommonStates = {
+  AddWalkStates,
+  AddSleepStates,
+  AddSleepExStates,
+  AddFrozenStates,
+  AddCombatStates,
+  AddElectrocuteStates,
+  AddInitState,
+};

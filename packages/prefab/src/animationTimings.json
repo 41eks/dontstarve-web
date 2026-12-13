@@ -2751,6 +2751,68 @@
       "frames": 7
     }
   ],
+  "beefalo_actions_quirky.zip": [
+    {
+      "name": "beefalo",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "brush",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 51
+    },
+    {
+      "name": "run2_pre",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "run2_loop",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "run2_pst",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 21
+    },
+    {
+      "name": "fart",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 30
+    },
+    {
+      "name": "beg_pre",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "beg_loop",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 17
+    },
+    {
+      "name": "beg_pst",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "MISC",
+      "bank": 1109020064,
+      "frameRate": 30.0,
+      "frames": 32
+    }
+  ],
   "lightning_goat_basic.zip": [
     {
       "name": "lightning_goat",
