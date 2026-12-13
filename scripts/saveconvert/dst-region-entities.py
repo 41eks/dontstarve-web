@@ -511,6 +511,22 @@ def hive(max_children, max_health, *, hail_work=None):
     return entity(config)
 
 
+def inv_age(value, context):
+    """catcoonden.lua _inv_age: one world age per cached slot, as the one-based slot keys the project reads."""
+    if not isinstance(value, list) or len(value) != 20 or any(not in_range(age, 0, math.inf) for age in value):
+        context.fail('_inv_age', value)
+    context.write('_inv_age', {str(i + 1): age for i, age in enumerate(value)})
+
+
+@needs_items
+def den_inventory(value, context):
+    """catcoonden.lua inventory: cached items by one-based slot; nothing is equipped."""
+    state = table(value, context, 'inventory', ('items', 'equip'))
+    if state.get('equip'):
+        context.fail('inventory.equip', state['equip'])
+    context.write('inventory', context.items(state['items'], 'inventory', 20))
+
+
 def mushtree(grows):
     """mushtree.lua / mushtree_moon.lua OnSave plus growable (the medium and tall trees) and plantregrowth (offspring
     regrowth, not ported). A stump's decay timer and the acid rain visuals keep their time left; onsave's
@@ -727,6 +743,19 @@ ENTITIES = {
     'tentacle_pillar': entity({'overtaken': flag('overtaken'),
                                'health': health(500 * 1.5, shape='max', saved_maximum='ignore', penalty=True),
                                'teleporter': teleporter}),
+    # catcoonden.lua onsave/onload: lives_left, or the repair delay when empty, and the cached slot ages; the
+    # childspawner, its world-settings timers and the cached inventory save themselves. lunarhailbuildup is not ported.
+    'catcoonden': entity({
+        'lives_left': integer(1, 9, into='lives_left'),
+        'delay_remaining': number(0, math.inf, into='delay_remaining'),
+        '_inv_age': inv_age,
+        'childspawner': childspawner(1, max_emergency=0, fields=(*SPAWN_FIELDS, 'emergencychildreninside'),
+                                     keep=('spawning', 'regening', 'queued_spawn', 'timetonextspawn',
+                                           'timetonextregen')),
+        'worldsettingstimer': timers({name: partial for name in SPAWN_TIMERS}, into='worldsettingstimer'),
+        'inventory': den_inventory,
+        'lunarhailbuildup': ignored,
+    }),
     # tentacle.lua has no OnSave: health:OnSave writes the current health (TENTACLE_HEALTH 500). Its SG and combat
     # state are rebuilt on load.
     'tentacle': entity({'health': health(500, shape='max')}),

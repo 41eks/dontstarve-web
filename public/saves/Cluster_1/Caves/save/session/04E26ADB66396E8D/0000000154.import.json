@@ -508,6 +508,7 @@
     "statuemaxwell",
     "sculpture_knightbody",
     "tentacle_pillar",
+    "catcoonden",
     "tentacle",
     "wormhole",
     "trap_starfish",
@@ -870,6 +871,10 @@
     "tentacle_pillar": {
       "source": 10,
       "imported": 10
+    },
+    "catcoonden": {
+      "source": 0,
+      "imported": 0
     },
     "tentacle": {
       "source": 0,

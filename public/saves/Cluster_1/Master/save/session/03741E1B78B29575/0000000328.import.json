@@ -416,6 +416,7 @@
     "statuemaxwell",
     "sculpture_knightbody",
     "tentacle_pillar",
+    "catcoonden",
     "tentacle",
     "wormhole",
     "trap_starfish",
@@ -872,6 +873,10 @@
     "tentacle_pillar": {
       "source": 0,
       "imported": 0
+    },
+    "catcoonden": {
+      "source": 8,
+      "imported": 8
     },
     "tentacle": {
       "source": 120,
@@ -2525,6 +2530,102 @@
         159.83
       ],
       "sourceNode": "Speak to the king:BG_78:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_catcoonden_id_102874",
+      "prefab": "catcoonden",
+      "sourceIndex": 1,
+      "sourceId": 102874,
+      "sourcePosition": [
+        -363.85,
+        0,
+        151.58
+      ],
+      "sourceNode": "Speak to the king:6:MagicalDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_catcoonden_id_102895",
+      "prefab": "catcoonden",
+      "sourceIndex": 2,
+      "sourceId": 102895,
+      "sourcePosition": [
+        -440.31,
+        0,
+        83.24
+      ],
+      "sourceNode": "Speak to the king:BG_79:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_catcoonden_id_102898",
+      "prefab": "catcoonden",
+      "sourceIndex": 3,
+      "sourceId": 102898,
+      "sourcePosition": [
+        -620.76,
+        0,
+        52.9
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_catcoonden_id_102903",
+      "prefab": "catcoonden",
+      "sourceIndex": 4,
+      "sourceId": 102903,
+      "sourcePosition": [
+        -391.35,
+        0,
+        140.58
+      ],
+      "sourceNode": "Speak to the king:5:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_catcoonden_id_102908",
+      "prefab": "catcoonden",
+      "sourceIndex": 5,
+      "sourceId": 102908,
+      "sourcePosition": [
+        -385.825,
+        0,
+        91.665
+      ],
+      "sourceNode": "Speak to the king:BG_84:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_catcoonden_id_102911",
+      "prefab": "catcoonden",
+      "sourceIndex": 6,
+      "sourceId": 102911,
+      "sourcePosition": [
+        -555.53,
+        0,
+        187.51
+      ],
+      "sourceNode": "Speak to the king:BG_82:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_catcoonden_id_102912",
+      "prefab": "catcoonden",
+      "sourceIndex": 7,
+      "sourceId": 102912,
+      "sourcePosition": [
+        -463.89,
+        0,
+        164.27
+      ],
+      "sourceNode": "Speak to the king:BG_78:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_catcoonden_id_102917",
+      "prefab": "catcoonden",
+      "sourceIndex": 8,
+      "sourceId": 102917,
+      "sourcePosition": [
+        -507.84,
+        0,
+        95.87
+      ],
+      "sourceNode": "Speak to the king:2:DeepDeciduous"
     },
     {
       "id": "dst_03741E1B78B29575_tentacle_id_113500",
@@ -124720,6 +124821,41 @@
   },
   "containerItems": {
     "skipped": [
+      {
+        "path": "catcoonden.id_102874.inventory.3",
+        "prefab": "halloweencandy_2",
+        "reason": "unknown item"
+      },
+      {
+        "path": "catcoonden.id_102874.inventory.4",
+        "prefab": "halloweencandy_1",
+        "reason": "unknown item"
+      },
+      {
+        "path": "catcoonden.id_102874.inventory.5",
+        "prefab": "halloweencandy_4",
+        "reason": "unknown item"
+      },
+      {
+        "path": "catcoonden.id_102874.inventory.6",
+        "prefab": "halloweencandy_8",
+        "reason": "unknown item"
+      },
+      {
+        "path": "catcoonden.id_102874.inventory.8",
+        "prefab": "halloweencandy_4",
+        "reason": "unknown item"
+      },
+      {
+        "path": "catcoonden.id_102874.inventory.9",
+        "prefab": "halloweencandy_11",
+        "reason": "unknown item"
+      },
+      {
+        "path": "catcoonden.id_102874.inventory.10",
+        "prefab": "halloweencandy_6",
+        "reason": "unknown item"
+      },
       {
         "path": "sewing_mannequin.id_115376.equip_body",
         "prefab": "costume_doll_body",

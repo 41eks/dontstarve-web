@@ -142,6 +142,11 @@ const steps = [
     '{ scheduler: services.worldState.scheduler, fire: services.prefabFire, getWatchWorldContent: services.worldState.getWatchWorldContent, spawnGroundItem: services.groundItems.spawnGroundItem, cameraHeading: services.view.cameraHeading }',
   ),
   family(
+    'catcoonden',
+    'catcoondenRegistration',
+    '{ scheduler: services.worldState.scheduler, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, restoreItem: record => services.inventory.entities.restore(record) }',
+  ),
+  family(
     'tentacle',
     'tentacleRegistration',
     '{ scheduler: services.worldState.scheduler, componentUpdates: services.worldState.componentUpdates, fx: services.worldFx, spawnGroundItem: services.groundItems.spawnGroundItem }',

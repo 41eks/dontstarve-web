@@ -139,6 +139,10 @@ export interface EntityPersistData {
   /** seastack.lua OnSave: the stack shape (1..5) and the powder-monkey tint. */
   stackid?: number;
   tinted?: boolean;
+  /** catcoonden.lua onsave: the lives left, or the repair delay when empty, and the cached slots' ages. */
+  lives_left?: number;
+  delay_remaining?: number;
+  _inv_age?: Record<number, number>;
   /** inventory.lua OnSave of a creature or a machine that holds or wears items. */
   inventory?: CreatureInventorySave;
   childspawner?: import('../../componets/src/childspawner').ChildSpawnerSave;

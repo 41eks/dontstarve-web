@@ -111,6 +111,7 @@ import { bullkelpPlantRegistration } from '@dontstarve-web/prefab/bullkelp_plant
 import { oceanVineRegistration } from '@dontstarve-web/prefab/oceanvine';
 import { reedsRegistration } from '@dontstarve-web/prefab/reeds';
 import { wormlightPlantRegistration } from '@dontstarve-web/prefab/wormlight_plant';
+import { catcoondenRegistration } from '@dontstarve-web/prefab/catcoonden';
 import { tentacleRegistration } from '@dontstarve-web/prefab/tentacle';
 import { oasislakeRegistration } from '@dontstarve-web/prefab/oasislake';
 import { beehiveRegistration } from '@dontstarve-web/prefab/beehive';
@@ -259,6 +260,12 @@ export function registerScenePrefabs(
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     cameraHeading: services.view.cameraHeading,
+  });
+  registerPrefabFamily(target, catcoondenRegistration, {
+    scheduler: services.worldState.scheduler,
+    fire: services.prefabFire,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
+    restoreItem: record => services.inventory.entities.restore(record),
   });
   registerPrefabFamily(target, tentacleRegistration, {
     scheduler: services.worldState.scheduler,

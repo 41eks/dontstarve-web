@@ -78,7 +78,10 @@ const profile = {
       tuningOverrides: { CATCOONDEN_ENABLED: false },
     },
   ],
-  typeImports: [[instance, '../catcoonden']],
+  typeImports: [
+    [instance, '../catcoonden'],
+    ['EntityPersistData', '../saveRecord'],
+  ],
 };
 
 function config(snapshot) {
@@ -97,6 +100,11 @@ function config(snapshot) {
   const savedKeys = [
     ...new Set(ops(master, 'inst', 'OnSave', { kind: 'return' }).flatMap(op => Object.keys(op.args[0] ?? {}))),
   ];
+  const [snowSymbol, snowBuild, snowSource] = args(client, 'AnimState', 'OverrideSymbol');
+  const [snowLayer] = args(client, 'AnimState', 'Hide');
+  const [lunarWork] = args(master, 'components.lunarhailbuildup', 'SetTotalWorkAmount');
+  const [lunarGlass] = args(master, 'components.lunarhailbuildup', 'SetMoonGlassAmount');
+  const [sharedLoot] = ops(master, 'global', 'SetSharedLootTable', { entity: 0 });
   return {
     prefab: snapshot.prefab,
     archive: archiveName(animation),
@@ -107,7 +115,7 @@ function config(snapshot) {
     ...snapshotClips(snapshot, animation, bank, 1),
     tags: tags(client, snapshot.file),
     minimapIcon: icon,
-    loot: firstArgs(ops(master, 'global', 'SetSharedLootTable', { entity: 0 }).slice(0, 1))[0],
+    loot: { table: sharedLoot.args[0], entries: sharedLoot.args[1] },
     workable: hammerWorkable(master, 'catcoonden'),
     // catcoonden.lua MAX_LIVES.
     maxLives: 9,
@@ -120,6 +128,8 @@ function config(snapshot) {
       inventorySlots: values.CATCOONDEN_INV_SIZE,
       leash: values.CATCOON_DEN_LEASH_MAX_DIST,
     },
+    snow: { symbol: snowSymbol, build: snowBuild, source: snowSource, layer: snowLayer },
+    lunarHail: { work: lunarWork, moonGlass: lunarGlass },
     savedKeys,
   };
 }

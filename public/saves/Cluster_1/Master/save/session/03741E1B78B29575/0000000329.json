@@ -699405,6 +699405,624 @@
           }
         }
       ],
+      "catcoonden": [
+        {
+          "id": "dst_03741E1B78B29575_catcoonden_id_102874",
+          "transform": {
+            "position": [
+              -1049.55,
+              0.0,
+              -400.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "lives_left": 4,
+            "_inv_age": {
+              "1": 184.98908442159,
+              "2": 296.55639630953,
+              "3": 296.55639630953,
+              "4": 221.59176333745,
+              "5": 271.7167220811,
+              "6": 221.59176333745,
+              "7": 272.3902042071,
+              "8": 271.7167220811,
+              "9": 271.7167220811,
+              "10": 271.7167220811,
+              "11": 296.55639630953,
+              "12": 296.55639630953,
+              "13": 296.55639630953,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0
+            },
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 125
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0100304950751,
+                  "initial_time": 121.20365940901,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.90669423625961,
+                  "initial_time": 13.600413543894,
+                  "paused": true
+                }
+              }
+            },
+            "inventory": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102874_0",
+                  "prefab": "spoiled_food",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                },
+                "2": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102874_1",
+                  "prefab": "twigs",
+                  "components": {
+                    "stackable": {
+                      "stack": 6
+                    }
+                  }
+                },
+                "7": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102874_6",
+                  "prefab": "spoiled_food",
+                  "components": {}
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_catcoonden_id_102895",
+          "transform": {
+            "position": [
+              -1278.93,
+              0.0,
+              -195.72
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "lives_left": 5,
+            "_inv_age": {
+              "1": 36.018095111847,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0
+            },
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 110
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.98956436642668,
+                  "initial_time": 118.7477239712,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.93167045806341,
+                  "initial_time": 13.975056870951,
+                  "paused": true
+                }
+              }
+            },
+            "inventory": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102895_0",
+                  "prefab": "spoiled_food",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_catcoonden_id_102898",
+          "transform": {
+            "position": [
+              -1820.28,
+              0.0,
+              -104.7
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "lives_left": 9,
+            "_inv_age": {
+              "1": 125.60427195231,
+              "2": 130.78055783908,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0
+            },
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": [],
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 113
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.94623142821859,
+                  "initial_time": 113.54777138623,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.90366979441691,
+                  "initial_time": 13.555046916254,
+                  "paused": true
+                }
+              }
+            },
+            "inventory": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102898_0",
+                  "prefab": "spoiled_food",
+                  "components": {}
+                },
+                "2": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102898_1",
+                  "prefab": "spoiled_food",
+                  "components": {}
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_catcoonden_id_102903",
+          "transform": {
+            "position": [
+              -1132.05,
+              0.0,
+              -367.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "lives_left": 4,
+            "_inv_age": {
+              "1": 180.40039790471,
+              "2": 195.75492278735,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0
+            },
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 116
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0053074201348,
+                  "initial_time": 120.63689041618,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.92257545553674,
+                  "initial_time": 13.838631833051,
+                  "paused": true
+                }
+              }
+            },
+            "inventory": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102903_0",
+                  "prefab": "spidergland",
+                  "components": {}
+                },
+                "2": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102903_1",
+                  "prefab": "coontail",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_catcoonden_id_102908",
+          "transform": {
+            "position": [
+              -1115.475,
+              0.0,
+              -220.995
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "lives_left": 9,
+            "_inv_age": {
+              "1": 111.97070944111,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0
+            },
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 122
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.005730039651,
+                  "initial_time": 120.68760475812,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0945634142017,
+                  "initial_time": 16.418451213026,
+                  "paused": true
+                }
+              }
+            },
+            "inventory": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102908_0",
+                  "prefab": "cutgrass",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_catcoonden_id_102911",
+          "transform": {
+            "position": [
+              -1624.59,
+              0.0,
+              -508.53
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "lives_left": 7,
+            "_inv_age": {
+              "1": 296.94326612155,
+              "2": 296.94326612155,
+              "3": 296.94326612155,
+              "4": 296.94326612155,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0
+            },
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 130
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.96341214679727,
+                  "initial_time": 115.60945761567,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.94456734453435,
+                  "initial_time": 14.168510168015,
+                  "paused": true
+                }
+              }
+            },
+            "inventory": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102911_0",
+                  "prefab": "pinecone",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                },
+                "2": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102911_1",
+                  "prefab": "spoiled_food",
+                  "components": {}
+                },
+                "3": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102911_2",
+                  "prefab": "spoiled_food",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102911_3",
+                  "prefab": "twigs",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_catcoonden_id_102912",
+          "transform": {
+            "position": [
+              -1349.67,
+              0.0,
+              -438.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "lives_left": 6,
+            "_inv_age": {
+              "1": 112.16502312024,
+              "2": 112.16502312024,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0
+            },
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 118
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.097791229607,
+                  "initial_time": 131.73494755284,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.94184780755123,
+                  "initial_time": 14.127717113268,
+                  "paused": true
+                }
+              }
+            },
+            "inventory": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102912_0",
+                  "prefab": "twigs",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                },
+                "2": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102912_1",
+                  "prefab": "spoiled_food",
+                  "components": {}
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_catcoonden_id_102917",
+          "transform": {
+            "position": [
+              -1481.52,
+              0.0,
+              -233.61
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "lives_left": 9,
+            "_inv_age": {
+              "1": 125.99558679362,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0
+            },
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": false,
+              "timetonextspawn": 0,
+              "timetonextregen": 115
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.95511382838132,
+                  "initial_time": 114.61365940576,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0704551532796,
+                  "initial_time": 16.056827299194,
+                  "paused": true
+                }
+              }
+            },
+            "inventory": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_catcoonden_id_102917_0",
+                  "prefab": "feather_crow",
+                  "components": {}
+                }
+              }
+            }
+          }
+        }
+      ],
       "tentacle": [
         {
           "id": "dst_03741E1B78B29575_tentacle_id_113500",

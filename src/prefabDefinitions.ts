@@ -66,6 +66,7 @@ import { pillarRegistration } from '@dontstarve-web/prefab/pillar';
 import { atriumPillarRegistration } from '@dontstarve-web/prefab/atrium_pillar';
 import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pillar';
 import { tentacleRegistration, TENTACLE_ANIMATION_ARCHIVE } from '@dontstarve-web/prefab/tentacle';
+import { catcoondenRegistration, CATCOONDEN_ARCHIVE, CATCOONDEN_CONFIG } from '@dontstarve-web/prefab/catcoonden';
 import {
   FISSURE_ARCHIVES,
   FISSURE_DREADSTONE_WORK,
@@ -1025,6 +1026,103 @@ const hive =
     }
     return result;
   };
+/**
+ * catcoonden.lua onsave/onload: lives_left, or the repair delay when empty, the cached slot ages, and the
+ * childspawner, world-settings timers and cached inventory that save themselves. lunarhailbuildup is not ported.
+ */
+const catcoonden: PrefabComponentParser = (value, path, context) => {
+  const { lives_left, delay_remaining, _inv_age, childspawner, worldsettingstimer, inventory } = object(value, path, [
+    'lives_left',
+    'delay_remaining',
+    '_inv_age',
+    'childspawner',
+    'worldsettingstimer',
+    'inventory',
+  ]);
+  const result: ReturnType<PrefabComponentParser> = {};
+  if (lives_left !== undefined) {
+    result.lives_left = integer(lives_left, `${path}.lives_left`, 1, CATCOONDEN_CONFIG.maxLives);
+  }
+  if (delay_remaining !== undefined) {
+    result.delay_remaining = number(delay_remaining, `${path}.delay_remaining`, 0);
+  }
+  if (_inv_age !== undefined) {
+    const p = `${path}._inv_age`;
+    const slots = Array.from({ length: CATCOONDEN_CONFIG.childspawn.inventorySlots }, (_, index) => String(index + 1));
+    const ages = object(_inv_age, p, slots);
+    result._inv_age = Object.fromEntries(
+      slots.map(slot => [slot, number(ages[slot], `${p}.${slot}`, 0)]),
+    ) as NonNullable<typeof result._inv_age>;
+  }
+  if (childspawner !== undefined) {
+    const p = `${path}.childspawner`;
+    const states = ['spawning', 'regening', 'queued_spawn'] as const;
+    const delays = ['timetonextspawn', 'timetonextregen'] as const;
+    const child = object(childspawner, p, [
+      'childreninside',
+      'childrenoutside',
+      'emergencychildreninside',
+      ...states,
+      ...delays,
+    ]);
+    const children = array(child.childrenoutside, `${p}.childrenoutside`, 0);
+    const state: NonNullable<typeof result.childspawner> = {
+      childreninside: integer(child.childreninside, `${p}.childreninside`, 0, CATCOONDEN_CONFIG.childspawn.maxChildren),
+      childrenoutside: children.map((id, index) => string(id, `${p}.childrenoutside[${index}]`)),
+      ...(child.emergencychildreninside === undefined
+        ? {}
+        : { emergencychildreninside: integer(child.emergencychildreninside, `${p}.emergencychildreninside`, 0, 0) }),
+    };
+    for (const key of states) {
+      const flag = child[key];
+      if (flag !== undefined) {
+        if (typeof flag !== 'boolean') {
+          fail(`${p}.${key}`, 'expected boolean');
+        }
+        state[key] = flag;
+      }
+    }
+    for (const key of delays) {
+      if (child[key] !== undefined) {
+        state[key] = integer(child[key], `${p}.${key}`, 0);
+      }
+    }
+    result.childspawner = state;
+  }
+  if (worldsettingstimer !== undefined) {
+    const p = `${path}.worldsettingstimer`;
+    const timer = object(worldsettingstimer, p, ['timers']);
+    const names = [CHILD_SPAWN_TIMER, CHILD_REGEN_TIMER] as const;
+    const entries = object(timer.timers, `${p}.timers`, names);
+    const timers: NonNullable<typeof result.worldsettingstimer>['timers'] = {};
+    for (const name of names) {
+      if (entries[name] === undefined) {
+        continue;
+      }
+      const field = `${p}.timers.${name}`;
+      const entry = object(entries[name], field, ['timeleft', 'paused', 'initial_time', 'blocklongupdate']);
+      if (
+        typeof entry.paused !== 'boolean' ||
+        (entry.blocklongupdate !== undefined && typeof entry.blocklongupdate !== 'boolean')
+      ) {
+        fail(field, 'expected boolean timer flags');
+      }
+      timers[name] = {
+        timeleft: number(entry.timeleft, `${field}.timeleft`, 0),
+        paused: entry.paused,
+        ...(entry.initial_time === undefined
+          ? {}
+          : { initial_time: number(entry.initial_time, `${field}.initial_time`, 0) }),
+        ...(entry.blocklongupdate === undefined ? {} : { blocklongupdate: entry.blocklongupdate }),
+      };
+    }
+    result.worldsettingstimer = { timers };
+  }
+  if (inventory !== undefined) {
+    result.inventory = context.slotItems(inventory, `${path}.inventory`, CATCOONDEN_CONFIG.childspawn.inventorySlots);
+  }
+  return result;
+};
 /**
  * spiderden.lua has no OnSave: health:OnSave is kept as the record's `{ current, maximum }`, and growable,
  * childspawner and upgradeable save their own records. The spiders outside are not ported, so none is kept outside.
@@ -2124,6 +2222,7 @@ const WORLD_PREFAB_DEFINITIONS = {
     componentParser({ keys: ['health'], componentHealth: true }),
     [TENTACLE_ANIMATION_ARCHIVE],
   ),
+  catcoonDens: describePrefabs(catcoondenRegistration.families.catcoonDens, catcoonden, [CATCOONDEN_ARCHIVE]),
   caveEntrances: describePrefabs(caveEntranceRegistration.families.caveEntrances, worldMigrator, ['cave_entrance.zip']),
   mushroomPlants: describePrefabs(
     mushroomPlantRegistration.families.mushroomPlants,

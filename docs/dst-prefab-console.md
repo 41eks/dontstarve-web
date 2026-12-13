@@ -1,5 +1,7 @@
 # DST Lua prefab 的 c_spawn / c_give 静态核对
 
+2026-12-13 补充 `catcoonden`（猫窝）。`prefabs/catcoonden.lua` 以 `Prefab("catcoonden", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("catcoonden")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("catcoonden")` 拒绝。`fn` 使用 `anim/catcoon_den.zip` 的同名 bank／build，`idle` 播一次，`MakeSmallObstaclePhysics(inst, .5)`，小地图 `catcoonden.png`。存档字段：`onsave` 的 `lives_left`（有命时）或 `delay_remaining`（空窝未修复时）与 `_inv_age`，以及 `childspawner`、`worldsettingstimer`、缓存的 `inventory`；`lunarhailbuildup` 未移植，校验后丢弃。`Cluster_65` 最新地表快照 `0000000333` 有 8 条，全部导入；洞穴没有。`catcoon` 子代本身未移植。
+
 2026-12-13 补充 `slurtlehole`（蛞蝓龟窝）。`prefabs/slurtlehole.lua` 以 `Prefab("slurtlehole", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("slurtlehole")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("slurtlehole")` 拒绝。`fn` 使用 `anim/slurtle_mound.zip` 的同名 bank／build，循环 `idle`，`MakeObstaclePhysics(inst, 2)`，小地图 `slurtle_den.png`；标签 `blocker`、`cavedweller`、`hostile`、`explosive`、`structure`。存档字段：`health`（`current`／`maximum`）、`childspawner`（`childreninside`、`childrenoutside`、`spawning`、`regening`、`queued_spawn`、`timetonextspawn`、`timetonextregen`、`emergencychildreninside`）和 `worldsettingstimer.timers` 的 `ChildSpawner_SpawnPeriod`／`ChildSpawner_RegenPeriod`。`slurtle`、`snurtle`、`explode_small_slurtlehole` 与地震系统未移植；`Cluster_1` 地表和洞穴都没有该实体。
 
 2026-12-13 补充 `wormlight_lesser`（发光小蠕虫果）。`prefabs/wormlight.lua` 以 `Prefab(...)` 注册 8 个 ID；`wormlight_lesser` 由 `item_commonfn("worm_light_lesser", "worm_light_lesser", lesseritemfn)` 构造，`fn` 添加 `inventoryitem`，所以原版可 `c_give("wormlight_lesser", count)` 放入物品栏（堆叠上限 10），地面形态则通过丢下物品产生；项目的 `c_spawn("wormlight_lesser")` 不在生成名单中，会拒绝。可食用（VEGGIE，+3 生命、+12.5 饥饿、-10 理智），作为 `WORMLIGHT` 燃料值 45，腐烂 4800 秒后变成 `spoiled_food`。`c_save()` 保留 ID、位置或槽位、堆叠数、腐烂进度、燃料与湿度。吃掉后生成的 `wormlight_light_lesser` 法术光效未移植。`Cluster_65` 源存档没有该物品。
@@ -624,6 +626,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `beehive` | 可生成 | 不能入栏 | `prefabs/beehive.lua` |
 | `wasphive` | 可生成 | 不能入栏 | `prefabs/wasphive.lua` |
 | `slurtlehole` | 可生成 | 不能入栏 | `prefabs/slurtlehole.lua`：障碍、可燃、爆炸、350 生命、出怪；`c_save()` 保留生命、出怪组件与两个世界设置计时器。`slurtle`／`snurtle` 子实体和 `explode_small_slurtlehole` 特效未移植 |
+| `catcoonden` | 可生成 | 不能入栏 | `prefabs/catcoonden.lua`：障碍、可燃、锤击 4 次、9 条命、20 格缓存物品栏、出怪；`c_save()` 保留命数或修复延迟、缓存槽位年龄、出怪组件、世界设置计时器与物品栏。`catcoon` 子代和 `collapse_small` 特效未移植 |
 | `chessjunk1`、`chessjunk2`、`chessjunk3` | 可生成 | 不能入栏 | `prefabs/chessjunk.lua` |
 | `chesspiece_malbatross_marble` | 可生成 | 不能入栏 | `prefabs/chesspieces.lua`（存档组名 `chesspiece_malbatross`；其他材质和其他雕像未接入） |
 | `archive_centipede_husk` | 可生成 | 不能入栏 | `prefabs/archive_centipede.lua`（仅残骸；活体 `archive_centipede` 未接入） |

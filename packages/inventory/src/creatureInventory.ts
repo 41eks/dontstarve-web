@@ -233,12 +233,37 @@ export class CreatureInventory {
     }
     const index = this.slots.findIndex(slot => slot.getEntity() === null);
     if (index < 0) {
-      this.drop(item, this.inst.getPosition().clone());
+      // inventory.lua gives a full inventory's leftovers to HandleLeftoversFn, else drops them.
+      if (this.HandleLeftoversFn) {
+        this.HandleLeftoversFn(item);
+      } else {
+        this.drop(item, this.inst.getPosition().clone());
+      }
       return true;
     }
     item.flush();
     this.PutInSlot(index, item);
+    this.inst.PushEvent('gotnewitem', {
+      item,
+      slot: { containerId: `creature:${this.inst.id}`, slotKey: String(index) },
+    });
     return true;
+  }
+  /** inventory.lua HandleLeftoversFn: an item that did not fit. */
+  HandleLeftoversFn?: (leftovers: ItemEntity) => void;
+  /** inventory.lua ForEachItem: every slot's item, in slot order. */
+  ForEachItem(fn: (item: ItemEntity) => void): void {
+    for (const item of this.GetItems()) {
+      fn(item);
+    }
+  }
+  /** inventory.lua RemoveItemBySlot: the item leaves slot `slot` (one-based) and stays valid. */
+  RemoveItemBySlot(slot: number): ItemEntity | undefined {
+    const item = this.GetItemInSlot(slot);
+    if (item !== undefined) {
+      this.RemoveItem(item);
+    }
+    return item;
   }
   private PutInSlot(index: number, item: ItemEntity): void {
     const slot = this.slots[index];
@@ -279,7 +304,7 @@ export class CreatureInventory {
     item.components.inventoryitem.owner = null;
   }
   /** inventory.lua DropItem; an item already removed from its slot, as a failed shelf take leaves it, still drops. */
-  DropItem(item: ItemEntity): void {
+  DropItem(item: ItemEntity, _ondeath?: boolean, _keepequip?: boolean): void {
     item.flush();
     const eslot = [...this.equipslots].find(([, equipped]) => equipped === item)?.[0];
     if (eslot) {
