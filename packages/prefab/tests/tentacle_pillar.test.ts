@@ -97,7 +97,16 @@ it('save records load with the clip, tags, bank and components their Lua declare
   const s = setup();
   try {
     const pillar = s.prefabs.spawnAs(TentaclePillarInstance, TENTACLE_PILLAR_ID, at, record());
-    expect(tags(pillar)).toEqual(['blocker', 'cavedweller', 'tentacle_pillar', 'wet', 'NPCcanaggro', 'inspectable']);
+    expect(tags(pillar)).toEqual([
+      'blocker',
+      'cavedweller',
+      'tentacle_pillar',
+      'wet',
+      'NPCcanaggro',
+      '_health',
+      '_combat',
+      'inspectable',
+    ]);
     expect(pillar.sprite.sprite.value).toMatchObject({ clip: { name: 'idle', loop: true }, billboard: true });
     expect(pillar.physics.json.value!.capsule).toEqual({ radius: 2, height: 24 });
     expect(pillar.getPhysicsRadius()).toBeCloseTo(2 * 3);

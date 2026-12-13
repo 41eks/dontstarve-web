@@ -52,7 +52,7 @@ it('c_spawn makes an artless web that spreads 5-unit creep, and c_save keeps its
     ).toBe(true);
     expect((await executeDebugCommand('c_give("dropperweb")', inventory)).ok).toBe(false);
     const [web] = first.webs();
-    expect(web.listTags()).toEqual(['cavedweller', 'spiderden']);
+    expect(web.listTags()).toEqual(['cavedweller', 'spiderden', '_health']);
     expect(web.minimap.icon).toBe('whitespider_den.png');
     // math.random(2, 3) at the top of the range; health keeps health.lua's default 100.
     expect([web.components.health.maxhealth, web.components.childspawner.maxchildren]).toEqual([100, 3]);

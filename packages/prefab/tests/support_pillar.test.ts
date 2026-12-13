@@ -119,6 +119,7 @@ it('loads a saved pillar with the clip, tags, bank and component values MakePill
       'antlion_sinkhole_blocker',
       'constructionsite',
       'repairconstructionsite',
+      '_constructionsite',
       'inspectable',
       'quake_blocker',
       'HAMMER_workable',

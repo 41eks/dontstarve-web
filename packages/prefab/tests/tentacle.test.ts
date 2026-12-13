@@ -1,12 +1,15 @@
-import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
+import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
+import { Combat } from '../../componets/src/combat';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Health } from '../../componets/src/health';
+import { addComponent } from '../src/components';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { tentaclePrefabs, TENTACLE_ID, TentacleInstance } from '../src/tentacle';
-import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
+import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -51,7 +54,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     updates.dispose();
     scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, scheduler, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, scheduler, updates, dispose };
 }
 /** The imported default save's tentacles, as the game's save reader parses them. */
 async function importedTentacles(): Promise<EntitySaveRecord[]> {
@@ -178,5 +181,32 @@ it('keeps a c_spawn tentacle through c_save and a reload, and rejects c_give', a
     first.dispose();
     second.dispose();
     inventory.dispose();
+  }
+});
+
+class Creature extends PrefabInstance<SpriteState, { health?: Health; combat?: Combat }> {}
+
+it('retargets a character found by the _combat and _health replica tags, and emerges to attack', async () => {
+  const [record] = (await importedTentacles()) as [EntitySaveRecord];
+  const { spawn, prefabs, scheduler, updates, dispose } = setup();
+  try {
+    const inst = spawn(record);
+    // A creature whose combat and health come from addComponent alone: EntityScript:ReplicateComponent tags them.
+    const creature = new Creature('pigman', new SpriteState({ name: 'idle_loop' }));
+    prefabs.track(creature);
+    creature.addTag('character');
+    creature.setPosition(inst.position.x + 1, 0, inst.position.z);
+    addComponent(creature, 'health', Health);
+    addComponent(creature, 'combat', Combat, () => scheduler.now);
+    expect(creature.hasTag('_combat') && creature.hasTag('_health')).toBe(true);
+
+    // The retarget task runs every 2 ± 0.5 seconds.
+    scheduler.advance(3);
+    updates.update(0);
+    expect(inst.components.combat.target).toBe(creature);
+    // newcombattarget sent it to taunt; past .75 seconds there its TryAttack starts the attack.
+    expect(inst.sg!.stateName).toBe('attack_pre');
+  } finally {
+    dispose();
   }
 });

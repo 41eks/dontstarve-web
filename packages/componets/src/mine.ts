@@ -38,15 +38,15 @@ export type MineTestTimeFn<Inst> = LuaFn<[inst: Inst], number>;
 /** Mine:OnSave: sprung, inactive, or nothing for an armed mine. */
 export type MineSaveData = { readonly sprung: true } | { readonly inactive: true };
 
-// mine.lua's MineTest search. "_combat" is the combat replica's tag, which no TS entity carries: the found entities are
-// checked for the combat component instead.
+// mine.lua's MineTest search: "_combat" is the replica tag addComponent gives an entity with combat.
+const mine_must_tags = ['_combat'];
 const mine_test_tags = ['monster', 'character', 'animal'];
 const mine_no_tags = ['notraptrigger', 'flying', 'ghost', 'playerghost', 'spawnprotection'];
 
 /** mine.lua mine_test_fn: alive and attackable. */
 function mine_test_fn(dude: MineTarget): boolean {
   const { health, combat } = dude.components;
-  return !(health?.IsDead() ?? false) && combat !== undefined && combat.CanBeAttacked();
+  return !(health?.IsDead() ?? false) && combat!.CanBeAttacked();
 }
 
 /**
@@ -114,7 +114,7 @@ export class Mine<Inst extends MineInst = MineInst> implements DerivedTags {
     const target = this.inst.TheSim.FindEntities(
       this.inst.position,
       this.radius * this.unitsPerMeter,
-      [],
+      mine_must_tags,
       notags,
       mine_test_tags,
     ).find((v): v is MineTarget => v !== this.inst && (v as MineTarget).IsVisible() && mine_test_fn(v as MineTarget));
