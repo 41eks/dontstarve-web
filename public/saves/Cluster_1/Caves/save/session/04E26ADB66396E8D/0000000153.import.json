@@ -523,6 +523,7 @@
     "stagehand",
     "wood_chair",
     "sewing_mannequin",
+    "punchingbag",
     "nightlight",
     "magician_chest",
     "rabbithouse",
@@ -930,6 +931,10 @@
       "imported": 0
     },
     "sewing_mannequin": {
+      "source": 0,
+      "imported": 0
+    },
+    "punchingbag": {
       "source": 0,
       "imported": 0
     },
