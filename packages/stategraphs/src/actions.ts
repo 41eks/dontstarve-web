@@ -208,7 +208,7 @@ function strfn(act: ActionDescription): string | undefined {
     case 'ATTACK': {
       // The invobject is the weapon; PROP and WHACK are not ported.
       const combat = act.doer?.components?.combat,
-        weapon = act.invobject?.components.weapon;
+        weapon = act.invobject;
       if (!target || !act.invobject || !combat) {
         return undefined;
       }

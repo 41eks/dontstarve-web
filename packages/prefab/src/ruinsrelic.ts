@@ -145,7 +145,7 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
     if (this.replica) {
       this.constructReplica();
     } else {
-      this.constructNatural(world, initialRubble);
+      this.constructNatural(initialRubble);
     }
   }
 
@@ -170,7 +170,7 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
       }
     }
   }
-  private constructNatural(world: RuinsRelicWorld, rubble: boolean): void {
+  private constructNatural(rubble: boolean): void {
     for (const tag of [
       'cavedweller',
       'smashable',
@@ -186,7 +186,7 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
     const health = addComponent(this, 'health', Health, 90 + (Math.random() * 2 - 1) * 20);
     health.nofadeout = true;
     health.canheal = false;
-    const combat = addComponent(this, 'combat', Combat, () => world.scheduler.now);
+    const combat = addComponent(this, 'combat', Combat);
     combat.SetKeepTargetFunction(() => false);
     if (this.animated) {
       combat.onhitfn = () => OnHit(this);

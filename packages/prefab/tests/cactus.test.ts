@@ -49,8 +49,9 @@ async function setup() {
   });
   // The picker: player combat whose GetAttacked runs through the inventory's worn armor.
   const picker = testPlayer({ inventory });
+  picker.BindScheduler(scheduler);
   const health = addComponent(picker, 'health', Health, 150);
-  addComponent(picker, 'combat', Combat, () => scheduler.now);
+  addComponent(picker, 'combat', Combat);
   const events: string[] = [];
   for (const name of ['attacked', 'thorns']) {
     picker.ListenForEvent(name, () => events.push(name));

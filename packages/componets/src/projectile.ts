@@ -17,6 +17,8 @@ export interface ProjectileTarget extends CombatInst {
 /** The weapon inst that launched the projectile. */
 export interface ProjectileOwner {
   readonly isRemoved?: boolean;
+  readonly prefab?: string;
+  hasTag(tag: string): boolean;
   readonly components: { weapon?: Weapon; inventoryitem?: { readonly owner: unknown | null } };
 }
 
@@ -242,16 +244,19 @@ export class Projectile<Inst = unknown> {
     this.onmiss?.(this.inst, attacker, target);
   }
 
-  /** Hit: the holder's combat re-enters DoAttack with this projectile, ignoring hit range, then onhit. */
+  /**
+   * Hit: the holder's combat re-enters DoAttack with the launching weapon and this projectile, ignoring hit range, then
+   * onhit.
+   */
   Hit(target: ProjectileTarget): void {
-    const weapon = this.owner?.components.weapon;
+    const weapon = this.owner?.components.weapon !== undefined ? this.owner : undefined;
     const holder = this.owner?.components.inventoryitem?.owner ? this.attacker : undefined;
     this.Stop();
     const combat = holder?.components.combat;
     if (combat && weapon) {
       combat.ignorehitrange = true;
       try {
-        combat.DoAttack(target, weapon, this);
+        combat.DoAttack(target, weapon, this.inst as object);
       } finally {
         combat.ignorehitrange = false;
       }

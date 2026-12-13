@@ -266,7 +266,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   inst.ListenForEvent('freeze', OnFreeze);
   inst.ListenForEvent('onthaw', OnThaw);
   inst.ListenForEvent('unfreeze', OnUnFreeze);
-  addComponent(inst, 'combat', Combat, () => scheduler.now).SetOnHit((_owner, attacker, damage) =>
+  addComponent(inst, 'combat', Combat).SetOnHit((_owner, attacker, damage) =>
     OnHit(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );
   inst.ListenForEvent('death', OnKilled);

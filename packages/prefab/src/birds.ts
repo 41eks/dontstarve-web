@@ -332,7 +332,7 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   addComponent(inst, 'inspectable', Inspectable);
   inst.flyawaydistance = CONFIG.flyawaydistance;
   // combat.hiteffectsymbol only places hit fx, which the project's combat does not draw.
-  addComponent(inst, 'combat', Combat, () => inst.getTime());
+  addComponent(inst, 'combat', Combat);
   // MakeSmallBurnableCharacter(inst, "crow_body") and MakeSmallPropagator.
   const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
   burnable.SetFXLevel(CONFIG.burnable.fxLevel);

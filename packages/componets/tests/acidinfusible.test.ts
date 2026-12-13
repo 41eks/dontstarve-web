@@ -25,7 +25,7 @@ function setup(raining: boolean) {
   const host = createEmptyEntity('acid_host').instance;
   host.BindScheduler(scheduler);
   const infuse = vi.fn();
-  const combat = addComponent(host, 'combat', Combat, () => scheduler.now);
+  const combat = addComponent(host, 'combat', Combat);
   const acid = addComponent(host, 'acidinfusible', AcidInfusible, scheduler, watch);
   acid.SetFXLevel(3);
   acid.SetMultipliers({ DAMAGE: 1.5, DAMAGE_TAKEN: 0.75, SPEED: 1.15 });

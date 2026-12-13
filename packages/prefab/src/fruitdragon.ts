@@ -666,7 +666,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   health.SetMaxHealth(tuning.HEALTH);
   health.fire_damage_scale = 0;
 
-  const combat = addComponent(inst, 'combat', Combat, () => inst.getTime());
+  const combat = addComponent(inst, 'combat', Combat);
   combat.SetHurtSound(CONFIG.hurtSound);
   combat.hiteffectsymbol = CONFIG.hitEffectSymbol;
   combat.SetAttackPeriod(tuning.ATTACK_PERIOD);

@@ -1,11 +1,11 @@
 import type { CombatActor } from './combat';
-import type { Weapon } from './weapon';
+import type { CombatWeapon } from './combat';
 
 export type DamageReflectFn = (
   inst: CombatActor,
   attacker: CombatActor,
   damage: number,
-  weapon?: Weapon,
+  weapon?: CombatWeapon,
   stimuli?: string,
 ) => number | undefined;
 
@@ -28,7 +28,7 @@ export class DamageReflect {
     this.defaultdamage = value;
   }
 
-  GetReflectedDamage(attacker: CombatActor, damage: number, weapon?: Weapon, stimuli?: string): number {
+  GetReflectedDamage(attacker: CombatActor, damage: number, weapon?: CombatWeapon, stimuli?: string): number {
     return this.reflectdamagefn?.(this.inst, attacker, damage, weapon, stimuli) ?? this.defaultdamage;
   }
 }

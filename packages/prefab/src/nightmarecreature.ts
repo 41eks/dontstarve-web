@@ -258,7 +258,7 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
 
   addComponent(inst, 'health', Health, undefined, scheduler).SetMaxHealth(data.health);
 
-  const combat = addComponent(inst, 'combat', Combat, () => inst.GetTime());
+  const combat = addComponent(inst, 'combat', Combat);
   combat.SetDefaultDamage(data.combat.damage);
   combat.SetAttackPeriod(data.combat.attackPeriod);
   combat.SetRetargetFunction(data.combat.retargetPeriod, () => retargetfn(inst));

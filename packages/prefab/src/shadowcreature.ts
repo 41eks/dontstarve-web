@@ -343,7 +343,7 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
 
   inst.sanityreward = data.sanityreward;
 
-  const combat = addComponent(inst, 'combat', Combat, () => inst.GetTime());
+  const combat = addComponent(inst, 'combat', Combat);
   combat.SetDefaultDamage(data.combat.damage);
   combat.SetAttackPeriod(data.combat.attackPeriod);
   combat.SetRetargetFunction(data.combat.retargetPeriod, () => retargetfn(inst));

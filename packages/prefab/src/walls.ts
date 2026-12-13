@@ -315,7 +315,7 @@ function MakeWallType(
 
     addComponent(inst, 'inspectable', Inspectable);
     addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
-    const combat = addComponent(inst, 'combat', Combat, () => inst.worldServices?.scheduler?.now ?? 0);
+    const combat = addComponent(inst, 'combat', Combat);
     combat.SetKeepTargetFunction(keeptargetfn);
     combat.onhitfn = onhit;
     const health = addComponent(inst, 'health', Health, data.maxhealth);

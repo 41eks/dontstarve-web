@@ -402,7 +402,7 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
   // MakeMediumFreezableCharacter(inst), without the shatter fx and the freeze listeners.
   MakeMediumFreezableCharacter(inst, world);
 
-  addComponent(inst, 'combat', Combat, () => world.scheduler.now);
+  addComponent(inst, 'combat', Combat);
 
   const upgradeable = addComponent(inst, 'upgradeable', Upgradeable);
   upgradeable.upgradetype = UPGRADETYPES.SPIDER;

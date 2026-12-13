@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
-import { Combat, type CombatActor, type CombatInst } from '../src/combat';
+import { Combat, type CombatActor, type CombatInst, type CombatWeapon } from '../src/combat';
 import { GetCreatureImpactSound } from '../src/componentutil';
-import type { Weapon } from '../src/weapon';
 import { GameTimeScheduler } from '../src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 
@@ -13,20 +12,28 @@ type Fixture = CombatInst &
     components: { combat: Combat };
   };
 
+/** GetTime() of every fixture inst. */
+let clock = 0;
+
 function creature(tags: string[] = [], components: Partial<CombatInst['components']> = {}): Fixture {
   const tagSet = new Set(tags);
   const inst = {
+    GetTime: () => clock,
     getPosition: () => new THREE.Vector3(),
     getPhysicsRadius: () => 0.5,
     hasTag: (tag: string) => tagSet.has(tag),
     PushEvent: vi.fn(),
     SoundEmitter: { PlaySound: vi.fn() },
     components: {
-      health: { IsDead: () => false, DoDelta: vi.fn() } as unknown as CombatInst['components']['health'],
+      health: {
+        IsDead: () => false,
+        IsInvincible: () => false,
+        DoDelta: vi.fn(() => 0),
+      } as unknown as CombatInst['components']['health'],
       ...components,
     },
   } as unknown as Fixture;
-  inst.components.combat = new Combat(inst, () => 0);
+  inst.components.combat = new Combat(inst);
   return inst;
 }
 
@@ -88,7 +95,7 @@ it('stops retargeting while in deep sleep', () => {
 });
 
 it('plays the impact sound for the struck armor or creature before the hurt sound', () => {
-  const sharp = { hasTag: (tag: string) => tag === 'sharp' } as unknown as Weapon;
+  const sharp: CombatWeapon = { hasTag: (tag: string) => tag === 'sharp', components: {} };
   const attacker = creature(['player']);
   const armored = creature([], {
     inventory: {
@@ -107,7 +114,7 @@ it('plays the impact sound for the struck armor or creature before the hurt soun
   const spider = creature(['spider', 'small']);
   spider.components.combat.GetAttacked(attacker, 10);
   expect(spider.SoundEmitter.PlaySound).toHaveBeenCalledExactlyOnceWith('dontstarve/impacts/impact_insect_sml_dull');
-  expect(spider.PushEvent).toHaveBeenLastCalledWith('attacked', expect.objectContaining({ noimpactsound: false }));
+  expect(spider.PushEvent).toHaveBeenLastCalledWith('attacked', expect.objectContaining({ noimpactsound: undefined }));
 
   // An event the sound project lacks plays nothing, and noimpactsound silences the impact.
   const deerclops = creature(['epic', 'veggie']);
@@ -123,10 +130,9 @@ it('plays the impact sound for the struck armor or creature before the hurt soun
 });
 
 it('records the last target, the time the target last hit, and shares a target with allies in a spring-grown range', () => {
-  let now = 10;
+  clock = 10;
   const pig = creature();
-  const combat = new Combat(pig, () => now);
-  pig.components.combat = combat;
+  const combat = pig.components.combat;
   const spider = creature(['monster']);
   const rabbit = creature();
 
@@ -135,7 +141,7 @@ it('records the last target, the time the target last hit, and shares a target w
   expect(combat.TargetIs(spider)).toBe(true);
   expect(combat.TargetIs(undefined)).toBe(false);
   // A hit from the target stamps the time; one from anyone else does not while there is a target.
-  now = 12;
+  clock = 12;
   combat.GetAttacked(rabbit, 1);
   expect(combat.lastwasattackedbytargettime).toBe(0);
   combat.GetAttacked(spider, 1);
@@ -146,7 +152,7 @@ it('records the last target, the time the target last hit, and shares a target w
   expect(combat.IsRecentTarget(spider)).toBe(true);
   expect(combat.IsRecentTarget(rabbit)).toBe(false);
   // A retarget suggestion that takes counts as being hit by it now.
-  now = 15;
+  clock = 15;
   combat.SetRetargetFunction(undefined, () => rabbit);
   combat.TryRetarget();
   expect(combat.target).toBe(rabbit);
@@ -157,7 +163,11 @@ it('records the last target, the time the target last hit, and shares a target w
   const busy = allies[1]!;
   busy.components.combat.SetTarget(rabbit);
   const dead = creature(['shadow'], {
-    health: { IsDead: () => true, DoDelta: vi.fn() } as unknown as CombatInst['components']['health'],
+    health: {
+      IsDead: () => true,
+      IsInvincible: () => false,
+      DoDelta: vi.fn(() => 0),
+    } as unknown as CombatInst['components']['health'],
   });
   const FindEntities = vi.fn(() => [pig, dead, ...allies]);
   (pig as { TheSim?: unknown }).TheSim = { FindEntities };
@@ -178,21 +188,21 @@ it('records the last target, the time the target last hit, and shares a target w
 });
 
 it('battle cries on a cooldown and calls onkilledbyother for a killing blow', () => {
-  let now = 0;
+  clock = 0;
   const goToStateIfPresent = vi.fn();
   const horror = creature();
   const sg = { hasStateTag: vi.fn(() => false), hasState: (name: string) => name === 'taunt', goToStateIfPresent };
   (horror as { sg?: unknown }).sg = sg;
-  const combat = new Combat(horror, () => now);
+  const combat = horror.components.combat;
   vi.spyOn(Math, 'random').mockReturnValue(0);
   try {
     combat.BattleCry();
     expect(goToStateIfPresent).toHaveBeenCalledWith('taunt');
     expect(combat.nextbattlecrytime).toBe(5);
-    now = 5;
+    clock = 5;
     combat.BattleCry();
     expect(goToStateIfPresent).toHaveBeenCalledTimes(1);
-    now = 5.1;
+    clock = 5.1;
     sg.hasStateTag.mockReturnValue(true);
     combat.BattleCry();
     expect(goToStateIfPresent).toHaveBeenCalledTimes(1);
@@ -205,7 +215,11 @@ it('battle cries on a cooldown and calls onkilledbyother for a killing blow', ()
   const victim = creature([], {
     health: {
       IsDead: () => dead,
-      DoDelta: vi.fn(() => (dead = true)),
+      IsInvincible: () => false,
+      DoDelta: vi.fn(() => {
+        dead = true;
+        return -50;
+      }),
     } as unknown as CombatInst['components']['health'],
   });
   const player = creature(['player']);

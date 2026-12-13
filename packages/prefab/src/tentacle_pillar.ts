@@ -147,7 +147,7 @@ function fn(world: TentaclePillarWorld, position: ReadonlyVector3): ReturnType<C
 
   addComponent(inst, 'lootdropper', LootDropper, () => undefined).SetChanceLootTable(CONFIG.loot.table);
 
-  addComponent(inst, 'combat', Combat, () => world.scheduler.now).onhitfn = onhit;
+  addComponent(inst, 'combat', Combat).onhitfn = onhit;
 
   addComponent(inst, 'inspectable', Inspectable);
 

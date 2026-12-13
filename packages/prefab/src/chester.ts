@@ -874,7 +874,7 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.setRotation(0);
 
   addComponent(inst, 'container_proxy', ContainerProxy<Storage>, world.getWatchWorldContent, WORLD_SCALE * 3);
-  addComponent(inst, 'combat', Combat, () => inst.GetTime()).SetKeepTargetFunction(ShouldKeepTarget);
+  addComponent(inst, 'combat', Combat).SetKeepTargetFunction(ShouldKeepTarget);
   const health = addComponent(inst, 'health', Health, CONFIG.health, world.scheduler);
   health.SetMaxHealth(CONFIG.health);
   health.StartRegen(...CONFIG.regen);

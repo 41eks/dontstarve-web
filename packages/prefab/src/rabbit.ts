@@ -378,7 +378,7 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   );
   lootdropper.SetLootSetupFn(LootSetupFunction);
   LootSetupFunction(lootdropper);
-  addComponent(inst, 'combat', Combat, () => inst.getTime());
+  addComponent(inst, 'combat', Combat);
   // MakeSmallBurnableCharacter(inst, "chest") and MakeSmallPropagator.
   const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
   burnable.SetFXLevel(CONFIG.burnable.fxLevel);

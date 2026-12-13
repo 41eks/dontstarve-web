@@ -120,7 +120,7 @@ it('starts empty, fills from a water source, puts out a fire around its target a
       expect(can.hasTag(tag)).toBe(true);
     }
     expect(can.components.inspectable?.GetStatus()).toBe('EMPTY');
-    expect(can.components.weapon?.GetDamage(can)).toBe(10);
+    expect(can.components.weapon?.GetDamage(undefined, can)).toBe(10);
 
     // EQUIPPED / USEITEM / POINT: fill at a water source; pour on fire, withered plants and farming soil.
     const pond = waterSource();

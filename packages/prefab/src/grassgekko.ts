@@ -295,7 +295,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   health.SetMaxHealth(CONFIG.health);
   health.fire_damage_scale = PLANTMOB_FIRE_DAMAGE_SCALE;
 
-  addComponent(inst, 'combat', Combat, () => inst.getTime()).SetHurtSound(CONFIG.hurtSound);
+  addComponent(inst, 'combat', Combat).SetHurtSound(CONFIG.hurtSound);
 
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.prefab);
 

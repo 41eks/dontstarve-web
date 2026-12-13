@@ -186,14 +186,14 @@ it('works, takes the set bonus, breaks out of the hand and round-trips through c
       getPhysicsRadius: () => 0,
       hasTag: tag => tag === CONFIG.weapon.bonusTag,
     };
-    expect(weapon.GetDamage()).toBeCloseTo(CONFIG.weapon.damage * CONFIG.setBonus.damageMult);
-    expect(weapon.GetDamage(target)).toBeCloseTo(
+    expect(weapon.GetDamage(undefined, undefined)).toBeCloseTo(CONFIG.weapon.damage * CONFIG.setBonus.damageMult);
+    expect(weapon.GetDamage(undefined, target)).toBeCloseTo(
       CONFIG.weapon.damage * CONFIG.setBonus.damageMult * CONFIG.weapon.bonus,
     );
     expect(planar.GetDamage()).toBe(CONFIG.weapon.planarDamage + CONFIG.setBonus.planarBonus);
     // The owner's head unequip ends the bonus; the hat back restores it.
     const hat = scene.inventory.Unequip('head')!;
-    expect(weapon.GetDamage()).toBe(CONFIG.weapon.damage);
+    expect(weapon.GetDamage(undefined, undefined)).toBe(CONFIG.weapon.damage);
     expect(planar.GetDamage()).toBe(CONFIG.weapon.planarDamage);
     expect(scene.inventory.Equip(hat)).toBe(true);
     expect(planar.GetDamage()).toBe(CONFIG.weapon.planarDamage + CONFIG.setBonus.planarBonus);

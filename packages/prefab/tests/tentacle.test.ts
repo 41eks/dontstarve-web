@@ -2,6 +2,7 @@ import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { Combat } from '../../componets/src/combat';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
@@ -96,7 +97,7 @@ it('loads the imported save records with the clip, tags, bank and component valu
     });
     const { health, combat, sanityaura, acidinfusible, freezable } = inst.components;
     expect(health.maximum.value).toBe(500);
-    expect([combat.attackrange, combat.defaultdamage, combat.min_attack_period]).toEqual([4, 34, 2]);
+    expect([combat.attackrange, combat.defaultdamage, combat.min_attack_period]).toEqual([dstUnitsToWorld(4), 34, 2]);
     expect(sanityaura.aura).toBeCloseTo(-100 / (30 * 5));
     expect(acidinfusible.fxlevel).toBe(1);
     expect(freezable.fxlevel).toBe(4);
@@ -195,9 +196,10 @@ it('retargets a character found by the _combat and _health replica tags, and eme
     const creature = new Creature('pigman', new SpriteState({ name: 'idle_loop' }));
     prefabs.track(creature);
     creature.addTag('character');
-    creature.setPosition(inst.position.x + 1, 0, inst.position.z);
+    // 3 DST units away: inside TENTACLE_ATTACK_DIST (4) once it is converted to world units.
+    creature.setPosition(inst.position.x + dstUnitsToWorld(3), 0, inst.position.z);
     addComponent(creature, 'health', Health);
-    addComponent(creature, 'combat', Combat, () => scheduler.now);
+    addComponent(creature, 'combat', Combat);
     expect(creature.hasTag('_combat') && creature.hasTag('_health')).toBe(true);
 
     // The retarget task runs every 2 ± 0.5 seconds.

@@ -78,7 +78,7 @@ async function setup() {
   player.BindScheduler(scheduler);
   const health = addComponent(player, 'health', Health, undefined, scheduler);
   health.SetMaxHealth(150);
-  addComponent(player, 'combat', Combat, () => scheduler.now);
+  addComponent(player, 'combat', Combat);
   addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
   const isPassableAtPoint = () => true;
