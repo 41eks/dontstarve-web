@@ -1,6 +1,7 @@
 import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS, birdPrefabs } from './birds';
 import { BEDROLL_STRAW_ID, bedrollStrawPrefab } from './bedroll';
+import { BUNDLE_ID, BUNDLEWRAP_ID, bundlePrefab, bundlewrapPrefab } from './bundle';
 import { MUSHROOM_ITEM_IDS } from './food';
 import { FARM_PLOW_ITEM_ID } from './farm_plow';
 import { ROCK_AVOCADO_FRUIT_ID } from './rock_avocado_bush';
@@ -105,6 +106,8 @@ export function itemPrefabs(
       [WATERINGCAN_ID]: wateringcanPrefab(world),
       [OAR_ID]: oarPrefab(world),
       [BEDROLL_STRAW_ID]: bedrollStrawPrefab(world),
+      [BUNDLE_ID]: bundlePrefab(world),
+      [BUNDLEWRAP_ID]: bundlewrapPrefab(world),
     },
     wallItemPrefabs(world),
     {

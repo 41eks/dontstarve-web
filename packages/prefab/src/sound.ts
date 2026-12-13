@@ -2264,6 +2264,21 @@ const sounds = {
     loop: false,
     volume: 0.2818382978439331,
   },
+  // bundle.lua OnWrapped / OnUnwrapped → dontstarve.fev common/together/packaged (together file_index 1453).
+  'dontstarve/common/together/packaged': {
+    bank: 'together',
+    streams: [1453],
+    loop: false,
+    volume: 0.223872110247612,
+    pitchOctaves: -0.1041666641831398,
+  },
+  // bundle.lua skin_wrap_sound of bundle_metal → skin_sfx.fev common/bundle_metal_wrap (skin_sfx file_index 12).
+  'skin_sfx/common/bundle_metal_wrap': {
+    bank: 'skin_sfx',
+    streams: [12],
+    loop: false,
+    volume: 0.2426610141992569,
+  },
   // SGwilson.lua bedroll → dontstarve.fev wilson/use_bedroll (sfx file_index 345).
   'dontstarve/wilson/use_bedroll': {
     bank: 'sfx',
