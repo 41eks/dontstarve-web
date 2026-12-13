@@ -365,6 +365,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("bandage")` 在玩家脚点生成蜂蜜药膏。`c_give("bandage", count)` 给予指定数量，默认一个，每堆最多 40 个。在物品栏中使用（`INVENTORY.healer`）给自己 `HEAL`，拖到其他有 `health` 的生物上（`USEITEM.healer`）给对方 `HEAL`：长动作 1 秒（带 `fasthealer` 标签时 0.5 秒）后回复 30 点生命（`HEALING_MEDLARGE`）并消耗一个。不能被治疗的对象（`health.canheal` 为假，如鬼魂）不提供该动作；目标已死亡或是鬼魂时动作失败，不消耗药膏。未移植：`efficientuser` 的倍率、`maxhealer`、骑乘分支、`ExtraHealRange`、控制器下的“治疗自己”字样。`c_save()` 保留 ID、地面位置、堆叠数和湿度。
 
+`c_spawn("healingsalve")`、`c_spawn("bandage_butterflywings")`、`c_spawn("tillweedsalve")` 在玩家脚点生成治疗药膏、扑腾绷带和犁地草膏，`c_give(<ID>, count)` 给予指定数量，默认一个，每堆最多 40 个。用法与蜂蜜药膏相同（`HEAL`）：治疗药膏回复 20（`HEALING_MED`）；扑腾绷带回复 `HEALING_MEDSMALL` 乘配方中蝴蝶翅膀的数量（3），即 24，沃尔特的 `walter_camp_firstaid` 技能另加 10 点理智，技能树未移植，所以不加；犁地草膏立即回复 10，并给目标挂上 `tillweedsalve_buff`：之后每 3 秒回复 1 点，持续 60 秒（多一帧），共 20 点，持续期间再用一次会重新计时，目标死亡时结束。玩家变成鬼魂时 `debuffable` 停用并清除所有增益，复活后恢复。`c_save()` 保留物品的 ID、地面位置、堆叠数和湿度；玩家身上的 `tillweedsalve_buff` 随玩家的 `stats.debuffable` 保存，读档后按剩余时间继续。其他生物身上的增益不入档。未移植：酸性和喷气孔药膏（`healingsalve_acid`、`healingsalve_fumarole`）及其增益、`RemoveOnDespawn` 的调用方（玩家迁移离开）、`TransferComponent`。
+
 `c_spawn("glasscutter")` 在玩家脚点生成玻璃刀。`c_give("glasscutter", count)` 给予指定数量的独立玻璃刀，默认一把。装备在手部，满耐久 75，基础伤害 68。带有 `shadowsubmissive` 的目标受到 1.25 倍伤害，攻击纯暗影目标消耗 0.5 点耐久，其他命中消耗 1 点。入水切换到浮动姿势并显示两层波纹。支持 `glasscutter_mystical` 与 `glasscutter_terraprisma`。`c_save()` 保存 ID、位置、皮肤、耐久和湿度。
 
 `c_spawn("krampus_sack")` 在玩家脚点生成坎普斯背包。`c_give("krampus_sack", 2)` 给予两个独立背包，省略数量时给予一个。装备到身体槽会打开 Lua 的 2 列 × 7 行侧边容器，卸下即关闭，背包不能放入储物容器。地面显示原版美术和小地图图标，`reskin_tool` 支持 `krampus_sack_basket`、`krampus_sack_garden` 和 `krampus_sack_voidbag`。执行 `c_save()` 后，读档会恢复背包的身份、地面位置或装备槽、皮肤，以及包内物品的槽位和数量。

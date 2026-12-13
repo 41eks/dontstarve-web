@@ -11,7 +11,8 @@ import type { PrefabEntityDefinition } from './prefabInstance';
 import { InventoryPhysics, type LootLaunch } from '../../componets/src/inventoryphysics';
 import { ShouldEntitySink, SinkEntity } from './ocean_util';
 import type { FloaterSize, FloaterSwapData } from '../../componets/src/floater';
-import { MakeInventoryFloatable } from './standardcomponents';
+import { MakeHauntableLaunch, MakeInventoryFloatable } from './standardcomponents';
+import { HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
 import { bindFloatFx, type FloatEffectDefinition } from './float_fx';
 import { TILE_SIZE } from './tile';
 import definitions from './definitions.json' with { type: 'json' };
@@ -281,6 +282,19 @@ export function groundItemPrefab(
       parts.configure?.(inst);
     },
   };
+}
+
+/** A ground item whose prefab ends with the default MakeHauntableLaunch(inst), as the healing items do. */
+export function hauntLaunchItemPrefab(itemId: string, world: ItemPrefabWorld): ItemPrefabDefinition {
+  return groundItemPrefab(itemId, world, {
+    configure: inst =>
+      MakeHauntableLaunch(inst, world.scheduler, {
+        cooldown: HAUNT_COOLDOWN_SMALL,
+        chance: 1,
+        speed: 3,
+        value: HAUNT_TINY,
+      }),
+  });
 }
 
 /** An inventory item outside the ground art catalog, drawn as its inventory image. */

@@ -36,6 +36,10 @@ const placedProducts = new Set(
 export function isPlacedRecipeProduct(prefab: string): boolean {
   return placedProducts.has(prefab);
 }
+/** AllRecipes[name]: the recipe as recipes.lua declares it, with its ingredients. */
+export function getRecipe(name: string): DeconstructionRecipe | undefined {
+  return recipes.get(name);
+}
 export function getDeconstructionRecipe(prefab: string): DeconstructionRecipe | undefined {
   const recipe = recipes.get(prefab);
   return recipe?.noDeconstruction ? undefined : recipe;

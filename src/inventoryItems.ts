@@ -21,6 +21,12 @@ import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/pref
 import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
 import { configureLunarplantKitEntity, LUNARPLANT_KIT_CONFIG } from '../packages/prefab/src/lunarplant_kit';
 import { BANDAGE_ID, configureBandageEntity } from '../packages/prefab/src/bandage';
+import {
+  BANDAGE_BUTTERFLYWINGS_ID,
+  configureBandageButterflywingsEntity,
+} from '../packages/prefab/src/bandage_butterflywings';
+import { configureHealingSalveEntity, HEALINGSALVE_ID } from '../packages/prefab/src/healingsalve';
+import { configureTillweedSalveEntity, TILLWEEDSALVE_ID } from '../packages/prefab/src/tillweedsalve';
 import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab/src/fertilizers';
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
 import { TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
@@ -102,6 +108,15 @@ function withTradable(
     }
     if (itemId === BANDAGE_ID) {
       configureBandageEntity(entity);
+    }
+    if (itemId === BANDAGE_BUTTERFLYWINGS_ID) {
+      configureBandageButterflywingsEntity(entity);
+    }
+    if (itemId === HEALINGSALVE_ID) {
+      configureHealingSalveEntity(entity);
+    }
+    if (itemId === TILLWEEDSALVE_ID) {
+      configureTillweedSalveEntity(entity);
     }
     if (hasTradableGoldValue(itemId)) {
       configureTradableEntity(entity);

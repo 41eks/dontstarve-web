@@ -22,6 +22,10 @@ export interface SavedPlayer {
     penalty?: number;
     sanitySane?: boolean;
     sanityMode?: 0 | 1;
+    /** debuffable.lua OnSave: each buff the player holds, by its debuff name. */
+    debuffable?: import('../../packages/componets/src/debuffable').DebuffableSave<
+      import('@dontstarve-web/prefab/saveRecord').HeldEntityRecord
+    >;
   };
   /** player_common.lua OnSave `is_ghost`: the player resumes as a ghost on load. */
   ghost?: true;

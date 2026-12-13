@@ -61,6 +61,10 @@ export type ActionEntity = PrefabInstance<ArchiveSpriteCommands, ActionComponent
 /** Components owned by a world prefab, beyond the capabilities used to select actions. */
 export interface PrefabComponents extends ActionComponents {
   hunger?: import('../../componets/src/hunger').Hunger;
+  /** debuffable.lua, which EntityScript:AddDebuff adds to any inst that lacks it. */
+  debuffable?: import('./debuffs').EntityDebuffable;
+  /** debuff.lua, on a buff entity a debuffable holds. */
+  debuff?: import('../../componets/src/debuff').DebuffComponent;
   sanity?: import('../../componets/src/sanity').Sanity;
   areaaware?: import('../../componets/src/areaaware').AreaAware;
   /** The player's store, or a creature's or structure's Lua inventory component. */

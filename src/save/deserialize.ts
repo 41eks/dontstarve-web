@@ -14,7 +14,14 @@ import {
   prefabSaveSkins,
   type PrefabDefinition,
 } from '../prefabDefinitions';
-import type { EntitySaveContext } from './prefabComponents';
+import { componentParser, type EntitySaveContext } from './prefabComponents';
+import { TILLWEEDSALVE_BUFF_DURATION, TILLWEEDSALVE_BUFF_ID } from '../../packages/prefab/src/tillweedsalve_buff';
+
+/** tillweedsalve_buff's timer.lua OnSave: its regenover timer, started for BUFF_DURATION. */
+const TILLWEEDSALVE_BUFF_COMPONENTS = componentParser({
+  keys: ['timer'],
+  timers: { regenover: TILLWEEDSALVE_BUFF_DURATION },
+});
 import { PHONOGRAPH_PLAY_TIME } from '@dontstarve-web/prefab/phonograph';
 import { ROPEBRIDGE_HEALTH, type RopeBridgeTileSave } from '../../packages/componets/src/ropebridgemanager';
 import { array, choice, fail, integer, number, object, snapshotId, string, timestamp } from './validation';
@@ -652,6 +659,33 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     }
     return { recipeId, ...(skinId === undefined ? {} : { skinId }) };
   });
+  /** debuffable.lua OnSave: each held buff GetSaveRecord, by its debuff name (the ported buff names its prefab). */
+  const debuffable = (value: unknown, path: string) => {
+    const debuffs = object(object(value, path, ['debuffs']).debuffs, `${path}.debuffs`, [TILLWEEDSALVE_BUFF_ID]);
+    return {
+      debuffs: Object.fromEntries(
+        Object.entries(debuffs).map(([name, record]) => {
+          const p = `${path}.debuffs.${name}`,
+            r = object(record, p, ['id', 'prefab', 'components']);
+          if (r.prefab !== TILLWEEDSALVE_BUFF_ID) {
+            fail(`${p}.prefab`, `expected ${TILLWEEDSALVE_BUFF_ID}`);
+          }
+          return [
+            name,
+            {
+              id: entityId(r.id, `${p}.id`),
+              prefab: TILLWEEDSALVE_BUFF_ID,
+              components: TILLWEEDSALVE_BUFF_COMPONENTS(
+                r.components ?? {},
+                `${p}.components`,
+                context(TILLWEEDSALVE_BUFF_ID),
+              ),
+            },
+          ];
+        }),
+      ),
+    };
+  };
   let stats: SaveDocument['players']['local']['stats'];
   if (player.stats !== undefined) {
     const o = object(player.stats, 'players.local.stats', [
@@ -661,6 +695,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       'penalty',
       'sanitySane',
       'sanityMode',
+      'debuffable',
     ]);
     if (o.sanitySane !== undefined && typeof o.sanitySane !== 'boolean') {
       fail('players.local.stats.sanitySane', 'expected boolean');
@@ -674,6 +709,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...(o.sanityMode === undefined
         ? {}
         : { sanityMode: choice(o.sanityMode, 'players.local.stats.sanityMode', [0, 1]) }),
+      ...(o.debuffable === undefined ? {} : { debuffable: debuffable(o.debuffable, 'players.local.stats.debuffable') }),
     };
   }
   const systemsData = object(world.systems, 'world.systems', [

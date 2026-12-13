@@ -1,5 +1,9 @@
 /** tuning.lua HEALING_SMALL, the healer's default amount. */
 export const HEALING_SMALL = 3;
+/** tuning.lua HEALING_MEDSMALL (bandage_butterflywings.lua, per wing). */
+export const HEALING_MEDSMALL = 8;
+/** tuning.lua HEALING_MED (healingsalve.lua). */
+export const HEALING_MED = 20;
 /** tuning.lua HEALING_MEDLARGE (bandage.lua). */
 export const HEALING_MEDLARGE = 30;
 

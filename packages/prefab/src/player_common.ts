@@ -33,6 +33,9 @@ import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import { registerActionEntity, disposeActionEntity } from './actionEntity';
 import { createArchiveEntity, PrefabInstance, prefabInstance, type EntityTask } from './prefabInstance';
+import { Debuffable } from '../../componets/src/debuffable';
+import { debuffSpawner } from './debuffs';
+import type { HeldEntityRecord } from './saveRecord';
 import { Builder, type BuilderWorld } from '../../componets/src/builder';
 import type { WilsonSoulHopHost } from '../../stategraphs/src/SGwilson';
 import type { PlayerAction } from '../../stategraphs/src/actionfns';
@@ -66,6 +69,8 @@ export interface PlayerStatsSave {
   penalty?: number;
   sanitySane?: boolean;
   sanityMode?: SanityMode;
+  /** debuffable.lua OnSave: the buffs the player holds. */
+  debuffable?: import('../../componets/src/debuffable').DebuffableSave<import('./saveRecord').HeldEntityRecord>;
 }
 
 /** player_common.lua: assemble the player's authoritative stats and eater components. */
@@ -88,6 +93,16 @@ export function createPlayerStats(
   });
   sanity.OnLoad({ current: saved.sanity ?? 35, sane: saved.sanitySane, mode: saved.sanityMode });
   const eater = addComponent(inst, 'eater', Eater);
+  // player_common.lua master_postinit: debuffable, its buffs following the headbase symbol. The ondebuffadded /
+  // ondebuffremoved elixir buff symbol is not ported: no elixir is.
+  const debuffable = addComponent(
+    inst,
+    'debuffable',
+    Debuffable<PrefabInstance, HeldEntityRecord, PrefabInstance>,
+    debuffSpawner(inst, scheduler),
+  );
+  debuffable.SetFollowSymbol('headbase', 0, -200, 0);
+  debuffable.OnLoad(saved.debuffable);
   inst.onRemove(() => {
     eater.dispose();
     health.dispose();
