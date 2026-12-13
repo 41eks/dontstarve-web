@@ -200,11 +200,12 @@ export function todoHelper(todo, file) {
  * The TS statements of a Lua function body with its Lua source and TODOs for unresolved code. Source function
  * scaffolds can include JS syntax drafts and preserve the boolean structure of conditions around the TODOs.
  * `header` notes the `unexecuted` regions. `moved` maps statements ported elsewhere to the note that replaces them.
+ * `prepared` maps whole-component constructor statements to their translation or draft note.
  */
 export function scaffoldFunctionBody(
   source,
   node,
-  { todo, returnType, unexecuted = [], moved = new Map(), jsDraft = false },
+  { todo, returnType, unexecuted = [], moved = new Map(), prepared, jsDraft = false },
 ) {
   const { body, loc } = node;
   let hasTodo = false;
@@ -258,6 +259,10 @@ export function scaffoldFunctionBody(
         }
         const comment = commented(statement);
         const line = statement.loc.start.line;
+        const initializer = prepared?.get(statement);
+        if (initializer) {
+          return `${comment}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
+        }
         const draft = jsDraft ? renderDraftStatement(statement, hole, returnType) : undefined;
         if (draft !== undefined) {
           return `${comment}\n${draft}`;
