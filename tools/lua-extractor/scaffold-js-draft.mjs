@@ -8,13 +8,80 @@ const EQUALITY_OPERATORS = new Map([
   ['==', '==='],
   ['~=', '!=='],
 ]);
-const ARITHMETIC_OPERATORS = new Set(['+', '-', '*', '/']);
+// JS reserved words that are valid Lua names (`local new`, `local continue`). A draft prefixes them with `_`, as the
+// scaffold's parameter names do (uniqueIdentifier).
+const JS_RESERVED = new Set(
+  'case catch class const continue debugger default delete enum export extends finally import instanceof let new null static super switch this throw try typeof var void with yield await implements interface package private protected public'.split(
+    ' ',
+  ),
+);
+const jsName = name => (JS_RESERVED.has(name) ? `_${name}` : name);
+
+// Operators whose JS form is the same: arithmetic and comparisons. Lua `%` (floored) and `^` differ, so they get no draft.
+const SAME_OPERATORS = new Set(['+', '-', '*', '/', '<', '>', '<=', '>=']);
+
+/** A JS string literal's contents for a template literal: JSON escapes, plus a backtick and `${`. */
+function templateText(value) {
+  return JSON.stringify(value)
+    .slice(1, -1)
+    .replaceAll('\\"', '"')
+    .replaceAll('`', '\\`')
+    .replaceAll('${', '\\${')
+    .replaceAll(' ', '\\u2028')
+    .replaceAll(' ', '\\u2029');
+}
+
+/** Whether a Lua expression is always a boolean: a comparison, `not`, a boolean literal, or `and` / `or` of those. */
+function isBoolean(node) {
+  switch (node.type) {
+    case 'BooleanLiteral':
+      return true;
+    case 'UnaryExpression':
+      return node.operator === 'not';
+    case 'BinaryExpression':
+      return EQUALITY_OPERATORS.has(node.operator) || ['<', '>', '<=', '>='].includes(node.operator);
+    case 'LogicalExpression':
+      return isBoolean(node.left) && isBoolean(node.right);
+    default:
+      return false;
+  }
+}
+
+/** Lua `a .. b .. c` as one template literal: string and number operands inline, the rest as `${...}`. */
+function draftConcat(node, self) {
+  const operands = [];
+  const collect = operand => {
+    if (operand.type === 'BinaryExpression' && operand.operator === '..') {
+      collect(operand.left);
+      collect(operand.right);
+    } else {
+      operands.push(operand);
+    }
+  };
+  collect(node);
+  let text = '';
+  for (const operand of operands) {
+    const value = operand.type === 'StringLiteral' ? stringValue(operand) : undefined;
+    if (value !== undefined) {
+      text += templateText(value);
+    } else if (operand.type === 'NumericLiteral' && Number.isFinite(operand.value)) {
+      text += String(operand.value);
+    } else {
+      const drafted = draftExpression(operand, self);
+      if (drafted === undefined) {
+        return undefined;
+      }
+      text += `\${${drafted}}`;
+    }
+  }
+  return `\`${text}\``;
+}
 
 // `self` is how a draft writes the Lua `self`: `'this'` in a class body, `'self'` where the scaffold keeps it a
 // parameter, and null or undefined where it has no JS form, which leaves any draft that uses it out.
 function draftReference(node, self) {
   if (node.type === 'Identifier') {
-    return node.name === 'self' ? (self ?? undefined) : node.name;
+    return node.name === 'self' ? (self ?? undefined) : jsName(node.name);
   }
   if (node.type === 'MemberExpression') {
     const base = draftReference(node.base, self);
@@ -66,18 +133,51 @@ function draftEntityCall(node, self) {
   return `${receiver}.${method.name}(${asArray ? `[${drafted.join(', ')}]` : drafted.join(', ')})`;
 }
 
-// These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
+/**
+ * These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
+ * Lua truthiness differs from JS (0 and "" are true, only nil and false are false), and the value forms assume the
+ * idioms: `a and b or c` drafts `(a ? b : c)`, which differs when `b` is nil or false, and `a or b` drafts `(a ?? b)`,
+ * which differs when `a` is false.
+ */
 function draftExpression(node, self) {
   switch (node.type) {
     case 'BinaryExpression': {
+      if (node.operator === '..') {
+        return draftConcat(node, self);
+      }
       const operator =
-        EQUALITY_OPERATORS.get(node.operator) ?? (ARITHMETIC_OPERATORS.has(node.operator) ? node.operator : undefined);
+        EQUALITY_OPERATORS.get(node.operator) ?? (SAME_OPERATORS.has(node.operator) ? node.operator : undefined);
       if (operator === undefined) {
         return undefined;
       }
       const left = draftExpression(node.left, self);
       const right = draftExpression(node.right, self);
       return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
+    }
+    case 'LogicalExpression': {
+      // `cond and value or default`, the Lua ternary, unless `value` is a boolean (then it is `||`).
+      if (
+        node.operator === 'or' &&
+        node.left.type === 'LogicalExpression' &&
+        node.left.operator === 'and' &&
+        !isBoolean(node.left.right)
+      ) {
+        const parts = [node.left.left, node.left.right, node.right].map(part => draftExpression(part, self));
+        return parts.every(part => part !== undefined) ? `(${parts[0]} ? ${parts[1]} : ${parts[2]})` : undefined;
+      }
+      const left = draftExpression(node.left, self);
+      const right = draftExpression(node.right, self);
+      // `value or default` keeps `value` unless it is nil; between booleans `or` is `||`.
+      const operator = node.operator === 'and' ? '&&' : isBoolean(node.left) ? '||' : '??';
+      return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
+    }
+    case 'UnaryExpression': {
+      const argument = draftExpression(node.argument, self);
+      if (argument === undefined || (node.operator !== 'not' && node.operator !== '-')) {
+        return undefined;
+      }
+      // `- -x` must not draft as the decrement `--x`.
+      return node.operator === 'not' ? `!${argument}` : argument.startsWith('-') ? `-(${argument})` : `-${argument}`;
     }
     case 'CallExpression': {
       const entityCall = draftEntityCall(node, self);
@@ -190,14 +290,34 @@ export function renderDraftStatement(statement, hole, returnType, self) {
     const comparison = renderNilComparison(value, hole);
     return `${note}return ${comparison ?? hole(statement.loc.start.line, returnType)};`;
   }
-  let note = statement.type === 'CallStatement' ? draftNote(statement.expression, self, '', ';') : '';
+  let note = '';
+  if (statement.type === 'CallStatement') {
+    note = draftAssert(statement.expression, self) ?? draftNote(statement.expression, self, '', ';');
+  }
   if (statement.type === 'AssignmentStatement' && statement.variables.length === 1 && statement.init.length === 1) {
     const target = draftReference(statement.variables[0], self);
     if (target !== undefined) {
       note = draftNote(statement.init[0], self, `${target} = `, ';');
     }
   }
+  // `local x = value`: a `let`, since Lua may assign the local again.
+  if (statement.type === 'LocalStatement' && statement.variables.length === 1 && statement.init.length === 1) {
+    note = draftNote(statement.init[0], self, `let ${jsName(statement.variables[0].name)} = `, ';');
+  }
   return note ? `${note}${hole(statement.loc.start.line)};` : undefined;
+}
+
+/** The global `assert(cond, message)` as a throw, with Lua's default message when it has none. */
+function draftAssert(call, self) {
+  const { base, arguments: args } = call;
+  if (base?.type !== 'Identifier' || base.name !== 'assert' || base.isLocal || !args.length || args.length > 2) {
+    return undefined;
+  }
+  const condition = draftExpression(args[0], self);
+  const message = args[1] ? draftExpression(args[1], self) : "'assertion failed!'";
+  return condition !== undefined && message !== undefined
+    ? `// JS draft: if (!${condition}) { throw new Error(${message}); }\n`
+    : undefined;
 }
 
 /**

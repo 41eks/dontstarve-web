@@ -177,6 +177,22 @@ Simple references, equality comparisons and calls get a `// JS draft` showing th
 and their aliases take the tags as one array. Other methods, such as `inst.entity:AddTag`, keep their Lua names. Use the
 original Lua and the project API to fill each TODO, including the receiver, implicit `self`, and any unit conversions.
 
+Drafts also cover these forms:
+
+| Lua | JS draft |
+| --- | --- |
+| `local x = value` | `let x = value;` |
+| `"edible_"..foodtype` | `` `edible_${foodtype}` `` |
+| `assert(cond, msg)` (`msg` defaults to `'assertion failed!'`) | `if (!cond) { throw new Error(msg); }` |
+| `cond and value or default` | `(cond ? value : default)` |
+| `value or default` | `(value ?? default)` |
+| `and` / `or` between booleans (comparisons, `not`) | `&&` / `\|\|` |
+| `<`, `>`, `<=`, `>=`, `not x`, `-x` | the same operators, `!x` |
+
+The value forms assume the Lua idioms: `(cond ? value : default)` differs when `value` is nil or false (a boolean
+`value` drafts `(cond && value) || default`), and `(value ?? default)` differs when `value` is false. Lua truthiness
+also differs: 0 and `""` are true. A Lua name that is a JS reserved word (`local new`) is drafted with a `_` prefix.
+
 A loop over the global `pairs(table)` with one or two variables gets a destructuring `for … of` and scaffolds
 its body statement by statement. The iterable TODO is where the port chooses `Object.entries` for a plain object
 with string keys or a map's `entries()` for typed keys. Check how reads and writes during iteration should work

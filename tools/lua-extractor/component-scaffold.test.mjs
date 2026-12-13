@@ -43,7 +43,7 @@ test('scaffolds a component class with its setters, methods, aliases and local f
   assert.match(output, /\/\/ Lua 10: self\.value = 0\n\/\/ JS draft: this\.value = 0;\nTODO<void>\(10\);/);
   assert.match(
     output,
-    /Add\(n: unknown\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\nTODO<boolean>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn false;/,
+    /Add\(n: unknown\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\n\/\/ JS draft: \(n > MAX\)\nTODO<boolean>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn false;/,
   );
   // Method bodies are drafted with `this` for the Lua `self`; a module function keeps its `self` parameter.
   assert.match(output, /\/\/ JS draft: this\.value = \(this\.value \+ n\);\nTODO<void>\(16\);/);
@@ -113,7 +113,7 @@ test("moves a manager constructor's own functions into methods and keeps the las
   const output = emitComponentScaffold(source, 'components/spawn_manager.lua');
 
   assert.match(output, /export class SpawnManager \{/);
-  assert.match(output, /\/\/ Lua 2: local _active = false\nTODO<void>\(2\);/);
+  assert.match(output, /\/\/ Lua 2: local _active = false\n\/\/ JS draft: let _active = false;\nTODO<void>\(2\);/);
   assert.match(output, /\/\/ Lua 3-5: local function Start is scaffolded as the method Start_L3C5 below\./);
   assert.match(output, /\/\/ Lua 6-8: self:Start is scaffolded as the method Start below\./);
   assert.match(output, /private Start_L3C5\(delay: unknown\): void \{/);
