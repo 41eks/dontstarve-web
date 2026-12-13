@@ -179,6 +179,9 @@ it('releases crawlingnightmares in the wild phase that attack a sane player, kee
     world.run(11);
     const [creature] = world.creatures();
     expect(world.creatures()).toHaveLength(1);
+    // SetMultColour(1, 1, 1, 0.5) on a drawn sprite: its display owns per-entity colour and opacity.
+    await vi.waitFor(() => expect(creature.sprite.loaded).toBe(true));
+    expect(creature.sprite.sprite.value).toMatchObject({ colour: [1, 1, 1], opacity: 0.5 });
     expect(childspawner.childrenoutside.has(creature)).toBe(true);
     expect(creature.persists).toBe(true);
     expect(creature.hasTag('nightmarecreature')).toBe(true);

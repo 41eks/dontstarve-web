@@ -287,6 +287,8 @@ export function nightmareCreaturePrefabs(
   const define = (id: NightmareCreatureId): PrefabEntityDefinition<NightmareCreatureInstance> => ({
     fn: () => fn(world, id),
     assets: NIGHTMARECREATURE_ART[id],
+    // fn SetMultColour(1, 1, 1, .5): each creature draws with its own colour and opacity.
+    assetOptions: { colour: [1, 1, 1], opacity: 1 },
     physics: {
       // MakeCharacterPhysics(inst, 10, 1.5); RemovePhysicsColliders; SetCollisionGroup / CollidesWith(SANITY).
       make: (inst, radius) => {

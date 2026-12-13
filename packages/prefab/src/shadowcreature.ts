@@ -374,6 +374,8 @@ export function shadowCreaturePrefabs(
   const define = (id: ShadowCreatureId): PrefabEntityDefinition<ShadowCreatureInstance> => ({
     fn: () => fn(world, id),
     assets: SHADOWCREATURE_ART[id],
+    // fn SetMultColour(1, 1, 1, .5): each creature draws with its own colour and opacity.
+    assetOptions: { colour: [1, 1, 1], opacity: 1 },
     physics: {
       // MakeCharacterPhysics(inst, 10, 1.5); RemovePhysicsColliders; SetCollisionGroup / CollidesWith(SANITY).
       make: (inst, radius) => {
