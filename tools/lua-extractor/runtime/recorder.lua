@@ -109,7 +109,7 @@ local component_methods = {
     hauntable = { "SetOnHauntFn", "SetHauntValue" },
     -- componentutil.lua MakeRoseTarget_CreateFuel / _IncreasedHorror.
     roseinspectable = { "SetOnResidueActivated", "SetForcedInduceCooldownOnActivate" },
-    sittable = {}, grower = { "Reset" }, crop = { "SetOnMatureFn", "SetOnWitheredFn", "SetOnHarvestFn" }, -- farmplot.lua, plant_normal.lua.
+    sittable = {}, transparentonsanity = { "ForceUpdate" }, shadowsubmissive = {}, grower = { "Reset" }, crop = { "SetOnMatureFn", "SetOnWitheredFn", "SetOnHarvestFn" }, -- farmplot.lua, plant_normal.lua.
     savedrotation = {},
     health = { "SetMaxHealth", "SetInvincible", "Kill", "StartRegen", "SetPercent", "SetCurrentHealth", "SetAbsorptionAmountFromPlayer" },
     playerprox = { "SetDist", "SetOnPlayerNear", "SetOnPlayerFar", "SetPlayerAliveMode" },

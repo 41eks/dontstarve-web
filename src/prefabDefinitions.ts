@@ -20,6 +20,7 @@ import { beefaloRegistration } from '@dontstarve-web/prefab/beefalo';
 import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat';
 import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { grassGekkoRegistration, GRASSGEKKO_ART } from '@dontstarve-web/prefab/grassgekko';
+import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/prefab/shadowcreature';
 import { GRASSGEKKO_CONFIG } from '../packages/prefab/src/generated/grassgekko.schema';
 import { worldFxRegistration } from '@dontstarve-web/prefab/world_fx';
 import { staffProjectileRegistration } from '@dontstarve-web/prefab/staff_projectile';
@@ -1869,6 +1870,12 @@ const WORLD_PREFAB_DEFINITIONS = {
       timers: { growTail: GRASSGEKKO_CONFIG.tailRegrowTime },
     }),
     [{ animation: GRASSGEKKO_ART.animationArchive, build: GRASSGEKKO_ART.buildArchives[0] }],
+  ),
+  // shadowcreature.lua: inst.persists = false, so c_spawn makes them and no save holds them.
+  shadowCreatures: describePrefabs(
+    shadowCreatureRegistration.families.shadowCreatures,
+    empty,
+    Object.values(SHADOWCREATURE_ART).map(art => art.animationArchive),
   ),
   stalagmites: describePrefabs(stalagmiteRegistration.families.stalagmites, empty, id => [`${stalagmiteBank(id)}.zip`]),
   rocks: describePrefabs(rockRegistration.families.rocks, empty, mapPrefabs(ROCK_PREFABS, rockArchives)),

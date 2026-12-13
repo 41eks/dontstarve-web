@@ -4,6 +4,7 @@ import type { Weapon } from './weapon';
 import type { DamageReflect } from './damagereflect';
 import { SourceModifierList } from './sourcemodifierlist';
 import { hasSoundEvent } from '../../prefab/src/sound';
+import { peekWorldContent, WorldContentKey } from '../../signals/src';
 import { GetArmorImpactSound, GetCreatureImpactSound, GetObjectImpactSound, GetWallImpactSound } from './componentutil';
 
 export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoDelta'> = Health>
@@ -17,8 +18,21 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   /** inst.SoundEmitter, which GetAttacked plays the hurt sound on. */
   readonly SoundEmitter?: { PlaySound(sound: string): void };
   readonly inlimbo?: boolean;
-  /** inst.sg: the stategraph whose state tags gate attacks. */
-  readonly sg?: { hasStateTag(tag: string): boolean };
+  /**
+   * inst.sg: the stategraph whose state tags gate attacks. BattleCry asks it for a taunt state (sg.sg.states.taunt)
+   * and goes there.
+   */
+  readonly sg?: {
+    hasStateTag(tag: string): boolean;
+    hasState?(name: string): boolean;
+    goToStateIfPresent?(name: string): void;
+  };
+  /** target.IsValid for SetLastTarget; an inst without it is valid while not removed. */
+  isValid?(): boolean;
+  /** TheSim:FindEntities around the inst, as ShareTarget asks it for the allies to share a target with. */
+  readonly TheSim?: {
+    FindEntities(position: import('three').Vector3, radius: number, mustTags?: readonly string[]): readonly object[];
+  };
   /** inst:IsAsleep() gates the retarget task. */
   IsAsleep?(): boolean;
   /** EntityScript:IsNear(other, distance), in world units, for a keep-target test. */
@@ -41,6 +55,8 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
     /** follower:GetLeader, whose player ShouldAggro still aggroes on through an unkillable follower. */
     follower?: { GetLeader(): object | undefined };
     sanity?: { DoDelta(delta: number): void };
+    /** talker:Say, for a battle cry the combat's GetBattleCryString words. */
+    talker?: { Say(script: string, time?: number): void };
     /** inventory:ApplyDamage: equipped armor absorbs its share before health; creature inventories wear none. */
     inventory?: {
       ApplyDamage?(damage: number, attacker?: CombatActor, weapon?: Weapon): number;
@@ -61,6 +77,10 @@ export type CombatOnHitFn = LuaFn<[inst: CombatActor, attacker: CombatActor, dam
 export type CombatKeepTargetFn = LuaFn<[inst: CombatActor, target: CombatInst], boolean>;
 /** combat.lua cansuggesttargetfn / shouldaggrofn (inst, target) and a target's shouldavoidaggrofn (attacker, target). */
 export type CombatTargetTestFn = LuaFn<[inst: CombatActor, target: CombatInst], boolean>;
+/** combat.lua onkilledbyother(inst, attacker): the attacker's blow killed the inst. */
+export type CombatOnKilledByOtherFn = LuaFn<[inst: CombatActor, attacker: CombatActor]>;
+/** ShareTarget's fn(helper, inst): whether a found ally takes the target. */
+export type CombatShareTargetFn = LuaFn<[helper: CombatInst, inst: CombatActor], boolean>;
 /** combat.lua targetfn(inst): the next target to consider, with forcechange. */
 export type CombatRetargetFn = LuaFn<
   [inst: CombatActor],
@@ -99,7 +119,27 @@ export class Combat {
   shouldavoidaggro?: Map<CombatInst, number>;
   /** AddNoAggroTag / SetNoAggroTags: tags never targeted unless ShouldAggro ignores them. */
   forbiddenaggrotags?: string[];
-  private laststartattacktime?: number;
+  private _laststartattacktime?: number;
+  /** combat.laststartattacktime: when StartAttack last ran; read by keep-target tests such as shadowcreature.lua's. */
+  get laststartattacktime(): number | undefined {
+    return this._laststartattacktime;
+  }
+  /** combat.lastwasattackedtime: when GetAttacked last ran. */
+  lastwasattackedtime = 0;
+  /**
+   * combat.lastwasattackedbytargettime: when the current target last hit the inst, or (TryRetarget) when it became the
+   * target; 0 once the target is dropped.
+   */
+  lastwasattackedbytargettime = 0;
+  /** combat.onkilledbyother: GetAttacked calls it when the blow kills the inst. */
+  onkilledbyother?: CombatOnKilledByOtherFn;
+  /** combat.lasttargetGUID, as the inst itself: the target DropTarget last dropped while it was valid. */
+  private lasttarget?: CombatInst;
+  /** combat.nextbattlecrytime: BattleCry stays quiet until then. */
+  nextbattlecrytime?: number;
+  battlecryenabled = true;
+  /** combat.battlecryinterval: ResetBattleCryCooldown's base interval, 5 when unset. */
+  battlecryinterval?: number;
   private readonly inst: CombatActor;
   private readonly now: () => number;
   private readonly getWeapon: () => Weapon | undefined;
@@ -111,18 +151,77 @@ export class Combat {
   }
 
   target?: CombatInst;
+
+  /** combat.lua SetLastTarget: lasttargetGUID, when the target is valid. The replica's copy is not ported. */
+  SetLastTarget(target: CombatInst | undefined): void {
+    this.lasttarget = target !== undefined && isValidInst(target) ? target : undefined;
+  }
+
+  /** combat.lua TargetIs. */
+  TargetIs(target: CombatInst | undefined): boolean {
+    return target !== undefined && this.target === target;
+  }
+
+  /** combat.lua HasTarget. */
+  HasTarget(): boolean {
+    return this.target !== undefined;
+  }
+
+  /** combat.lua IsRecentTarget: the current target, or the one DropTarget last recorded. */
+  IsRecentTarget(target: CombatInst | undefined): boolean {
+    return target !== undefined && (target === this.target || target === this.lasttarget);
+  }
+
   /**
-   * combat.lua DropTarget: droppedtarget unless SetTarget engages the next target at once. The last-target record, the
-   * target-tracking listeners and the keep-target updates are not ported.
+   * combat.lua DropTarget: records the last target, then droppedtarget unless SetTarget engages the next target at
+   * once. Not ported (Lua 371-372): StopTrackingTarget's listeners and StopUpdatingComponent of the keep-target updates.
    */
   DropTarget(hasnexttarget = false): void {
     const oldtarget = this.target;
     if (oldtarget === undefined) {
       return;
     }
+    this.SetLastTarget(oldtarget);
     this.target = undefined;
     if (!hasnexttarget) {
       this.inst.PushEvent?.('droppedtarget', { target: oldtarget });
+    }
+    this.lastwasattackedbytargettime = 0;
+  }
+
+  /**
+   * combat.lua ShareTarget: up to maxnum living allies within range (world units) that pass fn and take the target
+   * through SuggestTarget. The range grows in spring (SpringCombatMod). Entities carry no "_combat" replica tag, so the
+   * default search keeps those with a combat component; given musttags are passed to the search as well.
+   */
+  ShareTarget(
+    target: CombatInst,
+    range: number,
+    fn: CombatShareTargetFn | undefined,
+    maxnum: number,
+    musttags?: readonly string[],
+  ): void {
+    // NOTE: true param ignores my own forbidden tags when sharing someone else's aggro
+    if (!this.ShouldAggro(target, true) || maxnum <= 0 || this.inst.TheSim === undefined) {
+      return;
+    }
+    const ents = this.inst.TheSim.FindEntities(this.inst.getPosition(), SpringCombatMod(range), musttags);
+    let num_helpers = 0;
+    for (const found of ents) {
+      const v = found as Partial<CombatInst>;
+      const combat = v.components?.combat;
+      if (
+        found !== this.inst &&
+        combat !== undefined &&
+        !(v.components?.health?.IsDead() ?? false) &&
+        (fn === undefined || fn(found as CombatInst, this.inst)) &&
+        combat.SuggestTarget(target)
+      ) {
+        num_helpers += 1;
+        if (num_helpers >= maxnum) {
+          return;
+        }
+      }
     }
   }
 
@@ -280,8 +379,9 @@ export class Combat {
       (this.target !== undefined && this.target.hasTag('structure') && !newtarget.hasTag('structure'))
     ) {
       this.SetTarget(newtarget);
-    } else {
-      this.SuggestTarget(newtarget);
+      this.lastwasattackedbytargettime = this.now();
+    } else if (this.SuggestTarget(newtarget)) {
+      this.lastwasattackedbytargettime = this.now();
     }
   }
 
@@ -325,6 +425,70 @@ export class Combat {
     }
   }
 
+  /** combat.lua ValidateTarget: keeps a target that is still valid (IsValidTarget is CanTarget here), else drops it. */
+  ValidateTarget(): boolean {
+    if (this.target === undefined) {
+      return false;
+    }
+    if (this.CanTarget(this.target)) {
+      return true;
+    }
+    this.DropTarget();
+    return false;
+  }
+
+  /** combat.lua GetGiveUpString: none by default; a prefab assigns its own, as Lua prefabs do. */
+  GetGiveUpString: (target: CombatInst | undefined) => string | undefined = () => undefined;
+
+  /**
+   * combat.lua GiveUp: a talker says GetGiveUpString's line, then giveuptarget and the target is dropped. Not ported
+   * (Lua 523-524): talker:Chatter for a line with a string id, which the talker does not support.
+   */
+  GiveUp(): void {
+    const talker = this.inst.components.talker;
+    if (talker !== undefined) {
+      const str = this.GetGiveUpString(this.target);
+      if (str !== undefined) {
+        talker.Say(str);
+      }
+    }
+    this.inst.PushEvent?.('giveuptarget', { target: this.target });
+    this.DropTarget();
+  }
+
+  /** combat.lua GetBattleCryString: none by default; a prefab assigns its own, as Lua prefabs do. */
+  GetBattleCryString: (target: CombatInst | undefined) => string | undefined = () => undefined;
+
+  /** combat.lua ResetBattleCryCooldown. */
+  ResetBattleCryCooldown(t = this.now()): void {
+    this.nextbattlecrytime = t + (this.battlecryinterval ?? 5) + Math.random() * 3;
+  }
+
+  /**
+   * combat.lua BattleCry: once the cooldown passes, a talker says GetBattleCryString's cry; an inst that cannot talk
+   * taunts when its stategraph has a taunt state and is not busy. Not ported (Lua 551-552): talker:Chatter for a cry
+   * with a string id, which the talker does not support.
+   */
+  BattleCry(): void {
+    if (!this.battlecryenabled) {
+      return;
+    }
+    const t = this.now();
+    if (this.nextbattlecrytime !== undefined && t <= this.nextbattlecrytime) {
+      return;
+    }
+    this.ResetBattleCryCooldown(t);
+    const talker = this.inst.components.talker;
+    if (talker !== undefined) {
+      const cry = this.GetBattleCryString(this.target);
+      if (cry !== undefined) {
+        talker.Say(cry, 2);
+      }
+    } else if (this.inst.sg?.hasState?.('taunt') && !this.inst.sg.hasStateTag('busy')) {
+      this.inst.sg.goToStateIfPresent?.('taunt');
+    }
+  }
+
   /** combat.lua CanAttack: a valid target, off cooldown, sg idle or hit, within attack range. */
   CanAttack(target: CombatInst | undefined): boolean {
     return (
@@ -354,14 +518,14 @@ export class Combat {
   }
 
   InCooldown(): boolean {
-    return this.laststartattacktime !== undefined && this.laststartattacktime + this.min_attack_period > this.now();
+    return this._laststartattacktime !== undefined && this._laststartattacktime + this.min_attack_period > this.now();
   }
   StartAttack(): void {
-    this.laststartattacktime = this.now();
+    this._laststartattacktime = this.now();
   }
   /** Combat.CancelAttack = ResetCooldown. */
   CancelAttack(): void {
-    this.laststartattacktime = undefined;
+    this._laststartattacktime = undefined;
   }
 
   GetAttackRange(): number {
@@ -524,6 +688,7 @@ export class Combat {
     if (!health || health.IsDead()) {
       return true;
     }
+    this.lastwasattackedtime = this.now();
     const original_damage = damage;
     damage *= this.externaldamagetakenmultipliers.Get();
     const inventory = this.inst.components.inventory;
@@ -533,11 +698,16 @@ export class Combat {
     if (damage <= 0 && original_damage > 0) {
       this.PlayHitSounds(weapon);
       this.inst.PushEvent?.('blocked', { attacker, damage, original_damage });
+      this.RecordAttackedByTarget(attacker);
       return false;
     }
     // Only positive damage reaches health; it fires ondelta before onhitfn.
     if (damage > 0) {
       health.DoDelta(-damage, false, attacker.hasTag('player') ? 'player' : undefined, false, attacker);
+      if (health.IsDead()) {
+        attacker.PushEvent?.('killed', { victim: this.inst, attacker });
+        this.onkilledbyother?.(this.inst, attacker);
+      }
     }
     this.PlayHitSounds(weapon);
     this.inst.PushEvent?.('attacked', {
@@ -549,8 +719,29 @@ export class Combat {
       noimpactsound: this.noimpactsound,
     });
     this.onhitfn?.(this.inst, attacker, damage);
+    this.RecordAttackedByTarget(attacker);
     return true;
   }
+
+  /** GetAttacked's end: a hit from the target, or from anyone while there is none, stamps lastwasattackedbytargettime. */
+  private RecordAttackedByTarget(attacker: object): void {
+    if (this.target === undefined || this.target === attacker) {
+      this.lastwasattackedbytargettime = this.lastwasattackedtime;
+    }
+  }
+}
+
+/** IsValid for an inst that may not define it: one not yet removed. */
+function isValidInst(inst: CombatInst): boolean {
+  return inst.isValid?.() ?? !inst.isRemoved;
+}
+
+/** TUNING.SPRING_COMBAT_MOD. */
+const SPRING_COMBAT_MOD = 1.33;
+
+/** simutil.lua SpringCombatMod: in spring, combat ranges and counts grow by TUNING.SPRING_COMBAT_MOD. */
+export function SpringCombatMod(amount: number): number {
+  return peekWorldContent(WorldContentKey.Season)?.season === 'spring' ? amount * SPRING_COMBAT_MOD : amount;
 }
 
 function distanceSq(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }): number {

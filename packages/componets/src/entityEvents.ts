@@ -65,7 +65,8 @@ export interface EntityEventData {
   /** stategraph.lua GoToState. */
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */
-  death: { readonly cause?: string } | undefined;
+  /** health.lua SetVal: the cause's name and the afflicter that dealt the last damage. */
+  death: { readonly cause?: string; readonly afflicter?: { hasTag?(tag: string): boolean } } | undefined;
   /** areaaware.lua UpdatePosition: the new node's data, nil off every node. */
   changearea: import('./areaaware').AreaData | undefined;
   /** health.lua DoDelta. */
