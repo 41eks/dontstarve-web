@@ -68,6 +68,8 @@ const target = (): CombatInst =>
   ({
     getPosition: () => new THREE.Vector3(1, 0, 0),
     getPhysicsRadius: () => 0.25,
+    IsNear: (other: { getPosition(): THREE.Vector3 }, dist: number) =>
+      other.getPosition().distanceTo(new THREE.Vector3(1, 0, 0)) < dist,
     hasTag: (tag: string) => ['_combat', '_health', 'character'].includes(tag),
     components: {
       health: { IsDead: () => false, DoDelta: () => undefined },

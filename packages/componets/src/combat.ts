@@ -16,6 +16,7 @@ import { GetArmorImpactSound, GetCreatureImpactSound, GetObjectImpactSound, GetW
 //   local SpDamageUtil = require("components/spdamageutil")
 // Not ported (Lua 113): AREA_EXCLUDE_TAGS; area damage (SetAreaDamage, DoAreaAttack) is not ported.
 //   local AREA_EXCLUDE_TAGS = { "INLIMBO", "notarget", "noattack", "flight", "invisible", "playerghost" }
+const FRAMES = 1 / 30;
 /** Lua 189. */
 const DEFAULT_SHARE_TARGET_MUST_TAGS = ['_combat'];
 // Not ported (Lua 1286): AREAATTACK_MUST_TAGS, for DoAreaAttack.
@@ -68,7 +69,7 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   readonly entity?: { IsVisible(): boolean };
   /** inst:DoPeriodicTask registers the retarget task; absent where the inst cannot schedule. */
   DoPeriodicTask?(period: number, fn: () => void, initialDelay?: number): { Cancel(): void };
-  /** inst:DoTaskInTime, for BlankOutAttacks' task. */
+  /** inst:DoTaskInTime, for BlankOutAttacks' task and the keep-target update. */
   DoTaskInTime?(delay: number, fn: () => void): { Cancel(): void };
   /** inst:ForceFacePoint, as StartAttack turns to the target. */
   ForceFacePoint?(point: Vector3): void;
@@ -244,6 +245,13 @@ export class Combat {
   lastwasattackedtime: number;
   keeptargetfn?: CombatKeepTargetFn;
   keeptargettimeout: number;
+  /**
+   * inst:StartUpdatingComponent(self). OnUpdate only acts when keeptargettimeout runs out, so instead of every frame
+   * it runs on the frame after that: keepTargetUpdate is that pending task, scheduled at keepTargetUpdateStart.
+   */
+  private updating = false;
+  private keepTargetUpdate?: { Cancel(): void };
+  private keepTargetUpdateStart = 0;
   hiteffectsymbol: string;
   canattack: boolean;
   /** combat.lasttargetGUID, as the inst itself: the target DropTarget last dropped while it was valid. */
@@ -615,28 +623,98 @@ export class Combat {
         this.retargetperiod * Math.random(),
       );
     }
-    // Not ported (Lua 306-308): the keep-target updates; OnUpdate is not ported.
-    //   if self.target ~= nil and self.keeptargetfn ~= nil then
-    //     self.inst:StartUpdatingComponent(self)
-    //   end
+    // Lua 306
+    if (this.target !== undefined && this.keeptargetfn !== undefined) {
+      // Lua 307
+      this.StartUpdatingComponent();
+    }
   }
 
-  // /**
-  //  * Lua 311-346. Not ported: the per-frame keep-target check; the project has no StartUpdatingComponent for combat, and
-  //  * prefabs that need keeptargetfn call it from their stategraph or brain.
-  //  */
-  // OnUpdate(dt: number): void {
-  //   // Lua 312: if self.target == nil then
-  //   //   Lua 313: self.inst:StopUpdatingComponent(self)
-  //   //   Lua 314: return
-  //   // Lua 317: if self.keeptargetfn ~= nil then
-  //   //   Lua 318: self.keeptargettimeout = self.keeptargettimeout - dt
-  //   //   Lua 319: if self.keeptargettimeout < 0 then
-  //   //     Lua 320-322: if self.inst:IsAsleep() then self.inst:StopUpdatingComponent(self) return end
-  //   //     Lua 324: self.keeptargettimeout = 1
-  //   //     Lua 326-338: drop when the target is invalid, in limbo, or keeptargetfn / CanBeAttacked refuse it
-  //   //     Lua 340-343: if drop then self.inst:PushEvent("losttarget") self:DropTarget() end
-  // }
+  /** Lua 311-346. `dt` is the time since the update was scheduled. */
+  OnUpdate(dt: number): void {
+    // Lua 312
+    if (this.target === undefined) {
+      // Lua 313
+      this.StopUpdatingComponent();
+      // Lua 314
+      return;
+    }
+    // Lua 317
+    if (this.keeptargetfn !== undefined) {
+      // Lua 318
+      this.keeptargettimeout = this.keeptargettimeout - dt;
+      // Lua 319
+      if (this.keeptargettimeout < 0) {
+        // Lua 320
+        if (this.inst.IsAsleep?.() === true) {
+          // Lua 321
+          this.StopUpdatingComponent();
+          // Lua 322
+          return;
+        }
+        // Lua 324
+        this.keeptargettimeout = 1;
+        // Lua 326
+        let drop: boolean;
+        // Lua 327
+        if (!isValidInst(this.target) || this.target.inlimbo === true) {
+          // Lua 328
+          drop = true;
+        } else {
+          // Not ported (Lua 330-333, 335-337): iframeskeepaggro; the project has no combat replica, so no
+          // temp_iframes_keep_aggro lets CanBeAttacked pass through a target's iframes.
+          //   local iframeskeepaggro_combat = self.target.sg and self.target.sg:HasStateTag("iframeskeepaggro") and self.inst.replica.combat or nil
+          //   if iframeskeepaggro_combat then
+          //     iframeskeepaggro_combat.temp_iframes_keep_aggro = true
+          //   end
+          // Lua 334
+          drop = !(
+            this.target.components.combat !== undefined &&
+            this.keeptargetfn(this.inst, this.target) &&
+            this.target.components.combat.CanBeAttacked(this.inst)
+          );
+        }
+        // Lua 340
+        if (drop) {
+          // Lua 341
+          this.inst.PushEvent?.('losttarget');
+          // Lua 342
+          this.DropTarget();
+        }
+      }
+    }
+  }
+
+  /** inst:StartUpdatingComponent(self): OnUpdate on the first frame keeptargettimeout has run out. */
+  private StartUpdatingComponent(): void {
+    this.updating = true;
+    this.ScheduleUpdate();
+  }
+
+  /** inst:StopUpdatingComponent(self): keeptargettimeout keeps what it had left. */
+  private StopUpdatingComponent(): void {
+    this.updating = false;
+    if (this.keepTargetUpdate !== undefined) {
+      this.keepTargetUpdate.Cancel();
+      this.keepTargetUpdate = undefined;
+      this.keeptargettimeout = this.keeptargettimeout - (this.inst.GetTime() - this.keepTargetUpdateStart);
+    }
+  }
+
+  private ScheduleUpdate(): void {
+    if (this.keepTargetUpdate !== undefined || this.inst.DoTaskInTime === undefined) {
+      return;
+    }
+    const delay = Math.max(this.keeptargettimeout, 0) + FRAMES;
+    this.keepTargetUpdateStart = this.inst.GetTime();
+    this.keepTargetUpdate = this.inst.DoTaskInTime(delay, () => {
+      this.keepTargetUpdate = undefined;
+      this.OnUpdate(delay);
+      if (this.updating) {
+        this.ScheduleUpdate();
+      }
+    });
+  }
 
   /** Lua 348-350. */
   IsRecentTarget(target: CombatInst | undefined): boolean {
@@ -670,9 +748,10 @@ export class Combat {
     if (this.target) {
       // Lua 370
       this.SetLastTarget(this.target);
-      // Not ported (Lua 371-372): StartTrackingTarget and OnUpdate are not ported.
+      // Not ported (Lua 371): StartTrackingTarget is not ported.
       //   self:StopTrackingTarget(self.target)
-      //   self.inst:StopUpdatingComponent(self)
+      // Lua 372
+      this.StopUpdatingComponent();
       // Lua 373
       const oldtarget = this.target;
       // Lua 374
@@ -697,11 +776,13 @@ export class Combat {
       this.target = target;
       // Lua 390
       this.inst.PushEvent?.('newcombattarget', { target, oldtarget });
-      // Not ported (Lua 391-394): StartTrackingTarget and OnUpdate are not ported.
+      // Not ported (Lua 391): StartTrackingTarget is not ported.
       //   self:StartTrackingTarget(target)
-      //   if self.keeptargetfn then
-      //     self.inst:StartUpdatingComponent(self)
-      //   end
+      // Lua 392
+      if (this.keeptargetfn) {
+        // Lua 393
+        this.StartUpdatingComponent();
+      }
       // Not ported (Lua 395-398): a follower leaving the leader it targets; no ported follower attacks its leader.
       //   local leader = self.inst.components.follower and self.inst.components.follower:GetLeader()
       //   if leader and leader == target and leader.components.leader and not self.inst.components.follower.keepleaderonattacked then
