@@ -644,6 +644,7 @@ export const BEEFALO_CONFIG = {
     'hauntable',
   ],
   stategraph: 'SGBeefalo',
+  initialState: 'init',
   sounds: {
     angry: 'dontstarve/beefalo/angry',
     curious: 'dontstarve/beefalo/curious',

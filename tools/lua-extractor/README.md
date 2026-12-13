@@ -162,6 +162,7 @@ pnpm extract:lua --prefab stagehand --check
 node --test tools/lua-extractor/*.test.mjs
 ```
 
+- `stategraphOnly: true` leaves the recorded brain detached so a replay can drive the original graph with controlled inputs.
 - `startTick` is the elapsed world tick at startup. Trace ticks are relative to it. Each `{ advance: ticks }` drives
   both managers one tick at a time. A timeline row gives the declared frame and the tick at which Lua invoked it.
 - `{ event: 'worked' }` queues an entity event. `{ animationDone: 'animover' }` also sets the value read by
