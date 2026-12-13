@@ -4,6 +4,7 @@ import type { WorkableOnFinishFn } from '../../../componets/src/workable';
 import type { WorkableOnWorkFn } from '../../../componets/src/workable';
 import type { WoodChairInstance } from '../furniture_chairs';
 import type { WoodChairBackInstance } from '../furniture_chairs';
+import type { EventData } from '../../../componets/src/entityEvents';
 
 /** _PlayAnimation from prefabs/furniture_chairs.lua:6. No recorded scenario runs it. */
 export type _PlayAnimation = (inst: WoodChairInstance, anim: string, loop: boolean | undefined) => void;
@@ -29,7 +30,7 @@ export type OnHammered = (
 ) => void;
 
 /** OnBuilt from prefabs/furniture_chairs.lua:45. No recorded scenario runs it. */
-export type OnBuilt = (inst: WoodChairInstance, data: unknown) => void;
+export type OnBuilt = (inst: WoodChairInstance, data: EventData<'onbuilt'>) => void;
 
 /** CancelSitterAnimOver from prefabs/furniture_chairs.lua:55. No recorded scenario runs it. */
 export type CancelSitterAnimOver = (inst: WoodChairInstance) => void;

@@ -193,6 +193,8 @@ function config(snapshot) {
 function signatures(snapshot) {
   return emitPrefabSignatures([snapshot], {
     typeImports: profile.typeImports,
+    // Every scenario records the chair; the back is its child entity.
+    instance,
     staticContracts: prefabContract(`${instance} | ${back}`),
     // The animation helpers and the burnt handler's CancelSitterAnimOver are called from callbacks, not registered.
     localContracts: {
@@ -205,14 +207,6 @@ function signatures(snapshot) {
     },
     registrations: [
       ...workableRegistrations(instance),
-      {
-        target: 'inst',
-        name: 'ListenForEvent',
-        kind: 'call',
-        state: 'onbuilt',
-        parameters: [instance, 'unknown'],
-        returnType: 'void',
-      },
       {
         target: 'components.burnable',
         name: 'SetOnBurntFn',

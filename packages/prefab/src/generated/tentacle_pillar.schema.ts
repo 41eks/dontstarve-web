@@ -59,7 +59,7 @@ export type CustomOnHaunt = (inst: TentaclePillarInstance, haunter: Haunter) => 
 export type OnActivateByOvertake = (inst: unknown, source: unknown, doer: unknown) => void;
 
 /** CreateHiddenGlobalIcon from prefabs/tentacle_pillar.lua:316. No recorded scenario runs it. */
-export type CreateHiddenGlobalIcon = (inst: unknown) => void;
+export type CreateHiddenGlobalIcon = (inst: TentaclePillarInstance) => void;
 
 /** fn from prefabs/tentacle_pillar.lua:324. */
 export type fn = () => TentaclePillarInstance;

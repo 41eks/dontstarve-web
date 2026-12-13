@@ -63,6 +63,14 @@ It does not follow values through locals, so a length computed elsewhere still h
 
 The scaffold imports the generated signature from `./stickheads.schema`. When using the output as a file, place it beside that schema or adjust the import. Run the normal generation command first when the Lua declaration has changed. The placeholders throw with the Lua location so incomplete code fails immediately if invoked.
 
+### Shared API types
+
+`lua-api-types.mjs` holds the extractor's copy of the shared-API rows of `packages/prefab/docs/lua-api-map.md`: what the engine passes to a callback registered with `inst:ListenForEvent(event, fn)`, `inst:WatchWorldState(state, fn)`, `inst:DoTaskInTime` and `inst:DoPeriodicTask`, and the TS form the map gives each.
+
+- Profile signatures: `emitPrefabSignatures` types each such callback the recorded entity registers, without a profile `registrations` entry. A listener gets `(inst, data: EventData<'event'>)`. A world-state watcher gets `(inst, value)`, with the value type of `worldstate.lua` (`boolean` for `isday`, `WorldSeason | undefined` for `season`, `WorldMoonPhase | undefined` for `moonphase` and so on), and `start<toggle>` / `stop<toggle>` watchers get `(inst)`. A task callback gets `(inst, ...extra arguments)`. A callback registered more than once gets the union of the types at each position. The instance is the return type of the profile's `Prefab` static contract, or its `instance` option when that contract is a union of several prefabs.
+- Precedence: profile `registrations`, then `localContracts`, then `staticContracts`, then the shared table. A listener with a `source` argument calls `fn(source, data)`, so the table leaves it to the profile, as `support-pillar-config.mjs` does for `startquake` on `TheWorld.net`.
+- Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
+
 ### A whole component
 
 ```sh

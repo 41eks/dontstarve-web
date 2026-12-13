@@ -13,7 +13,7 @@ export type setfertilityfn = (inst: FarmPlotInstance, fert_percent: number) => v
 export type RefreshDecor = (inst: FarmPlotInstance, burnt: boolean) => void;
 
 /** OnBurntDirty from prefabs/farmplot.lua:224. No recorded scenario runs it. */
-export type OnBurntDirty = (inst: unknown) => void;
+export type OnBurntDirty = (inst: FarmPlotInstance) => void;
 
 /** OnBurnt from prefabs/farmplot.lua:228. */
 export type OnBurnt = (inst: FarmPlotInstance) => void;

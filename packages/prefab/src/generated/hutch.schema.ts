@@ -93,13 +93,13 @@ export type SpawnFX = () => unknown;
 export type PushFXParams = (inst: unknown, data: unknown) => void;
 
 /** OnUpdateFX from prefabs/hutch.lua:558. */
-export type OnUpdateFX = (inst: unknown, data: unknown) => void;
+export type OnUpdateFX = (inst: PrefabInstance, data: unknown) => void;
 
 /** OnAnimDirty from prefabs/hutch.lua:592. */
-export type OnAnimDirty = (inst: unknown) => void;
+export type OnAnimDirty = (inst: PrefabInstance) => void;
 
 /** OnFXDirty from prefabs/hutch.lua:599. */
-export type OnFXDirty = (inst: unknown) => void;
+export type OnFXDirty = (inst: PrefabInstance) => void;
 
 /** InitFX from prefabs/hutch.lua:615. No recorded scenario runs it. */
 export type InitFX = (inst: unknown, hutch: unknown, data: unknown) => void;

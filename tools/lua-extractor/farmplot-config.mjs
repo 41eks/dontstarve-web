@@ -212,22 +212,6 @@ function signatures(snapshot) {
         returnType: 'void',
       },
       {
-        target: 'inst',
-        name: 'ListenForEvent',
-        kind: 'call',
-        state: 'burntup',
-        parameters: [instance],
-        returnType: 'void',
-      },
-      {
-        target: 'inst',
-        name: 'ListenForEvent',
-        kind: 'call',
-        state: 'onbuilt',
-        parameters: [instance],
-        returnType: 'void',
-      },
-      {
         target: 'components.inspectable',
         name: 'getstatus',
         kind: 'write',

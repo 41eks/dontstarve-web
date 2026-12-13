@@ -230,15 +230,7 @@ export function hiveProfile(prefab, instance) {
         registration('components.burnable', 'SetOnIgniteFn'),
         registration('components.combat', 'SetOnHit', ['PrefabInstance | undefined', 'number']),
         registration('components.hauntable', 'SetOnHauntFn', ['Haunter'], 'boolean'),
-        ...['death', ...(bee ? ['freeze', 'onthaw', 'unfreeze'] : [])].map(name =>
-          registration('inst', 'ListenForEvent', [], 'void', name),
-        ),
-        ...(bee
-          ? [
-              registration('inst', 'WatchWorldState', ['boolean'], 'void', 'isday'),
-              registration('inst', 'WatchWorldState', ['WorldSeason | undefined'], 'void', 'season'),
-            ]
-          : [registration('components.playerprox', 'SetOnPlayerNear', ['PrefabInstance | undefined'])]),
+        ...(bee ? [] : [registration('components.playerprox', 'SetOnPlayerNear', ['PrefabInstance | undefined'])]),
       ],
     });
   }

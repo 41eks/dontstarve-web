@@ -322,8 +322,6 @@ function signatures(snapshot) {
       },
       { target: 'components.heater', name: 'heatfn', kind: 'write', parameters: [instance], returnType: 'number' },
       { target: 'components.bathbombable', name: 'SetOnBathBombedFn', kind: 'call', ...entityCallback },
-      { target: 'inst', name: 'WatchWorldState', kind: 'call', state: 'isfullmoon', ...flagged },
-      { target: 'inst', name: 'WatchWorldState', kind: 'call', state: 'moonphase', ...entityCallback },
       ...workableRegistrations(instance),
       ...persistRegistrations(instance),
       { target: 'inst', name: 'OnEntitySleep', kind: 'write', ...entityCallback },

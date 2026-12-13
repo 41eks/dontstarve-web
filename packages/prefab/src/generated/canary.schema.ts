@@ -42,7 +42,7 @@ export type TestGasLevel = (inst: unknown, gaslevel: unknown) => void;
 export type OnInhaleGas = (inst: unknown) => void;
 
 /** StopInhalingGas from prefabs/birds.lua:150. No recorded scenario runs it. */
-export type StopInhalingGas = (inst: unknown) => void;
+export type StopInhalingGas = (inst: BirdInstance) => void;
 
 /** StartInhalingGas from prefabs/birds.lua:159. No recorded scenario runs it. */
 export type StartInhalingGas = (inst: unknown) => void;

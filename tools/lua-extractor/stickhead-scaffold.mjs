@@ -7,6 +7,7 @@ import {
   returnsValue,
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
+import { apiHints } from './lua-api-types.mjs';
 import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
@@ -198,11 +199,12 @@ export function scaffoldFunctionBody(source, node, { todo, returnType, unexecute
   const { body, loc } = node;
   let hasTodo = false;
   let hasUnits = false;
-  // The Lua source of a hole, followed by the DST lengths it writes (see unit-hints.mjs).
+  // The Lua source of a hole, followed by the DST lengths it writes (see unit-hints.mjs) and the lua-api-map form of
+  // the shared registrations it makes (see lua-api-types.mjs).
   const commented = luaNode => {
     const hints = unitHints(source, luaNode);
     hasUnits ||= hints.length > 0;
-    return [luaComment(source, luaNode), ...hints].join('\n');
+    return [luaComment(source, luaNode), ...hints, ...apiHints(luaNode)].join('\n');
   };
   const hole = (line, type = 'void') => {
     hasTodo = true;

@@ -2,6 +2,8 @@ import { isDeepStrictEqual } from 'node:util';
 
 import ts from 'typescript';
 
+import { API_TYPE_IMPORTS, defaultCallbackContracts } from './lua-api-types.mjs';
+
 const instance = 'StickHeadInstance';
 
 // Contracts belong to registration sites. The recorded function identity links each
@@ -24,14 +26,6 @@ const registrations = [
       'Parameters<WorkableOnWorkFn<StickHeadInstance>>[2]',
       'Parameters<WorkableOnWorkFn<StickHeadInstance>>[3]',
     ],
-    returnType: 'void',
-  },
-  {
-    target: 'inst',
-    name: 'WatchWorldState',
-    kind: 'call',
-    state: 'isfullmoon',
-    parameters: [instance, 'boolean'],
     returnType: 'void',
   },
   { target: 'inst', name: 'OnSave', kind: 'write', parameters: [instance, 'EntityPersistData'], returnType: 'void' },
@@ -138,17 +132,30 @@ export function emitStickHeadSignatures(snapshots) {
  */
 export function emitPrefabSignatures(
   snapshots,
-  { registrations, staticContracts, typeImports, helpers = {}, localContracts = {} },
+  {
+    registrations,
+    staticContracts,
+    typeImports: profileImports,
+    helpers = {},
+    localContracts = {},
+    instance = staticContracts.get('Prefab')?.returnType,
+  },
 ) {
   const [{ localFunctions }] = snapshots;
   const contracts = registeredTypes(snapshots, registrations);
+  // ListenForEvent, WatchWorldState and the task callbacks are typed from the shared API table (lua-api-types.mjs).
+  const defaults = instance ? defaultCallbackContracts(snapshots, instance, sourceKey) : new Map();
+  const typeImports = [
+    ...profileImports,
+    ...API_TYPE_IMPORTS.filter(([name]) => !profileImports.some(([imported]) => imported === name)),
+  ];
   // A function no scenario of any snapshot entered: its behaviour comes from the Lua source alone.
   const unrun = fn =>
     snapshots.every(({ unexecuted = [] }) =>
       unexecuted.some(({ kind, startLine }) => kind === 'function' && startLine === fn.startLine),
     );
   const usedTypes = new Set();
-  const names = prefabFunctionNames(localFunctions, typeImports);
+  const names = prefabFunctionNames(localFunctions, profileImports);
   for (const name of Object.keys(localContracts)) {
     if (!names.some(({ exportName }) => exportName === name)) {
       throw new Error(`No local function emits ${name} for its contract`);
@@ -163,6 +170,7 @@ export function emitPrefabSignatures(
       contracts.get(key) ??
       (Object.hasOwn(localContracts, exportName) ? localContracts[exportName] : undefined) ??
       staticContracts.get(staticKind) ??
+      defaults.get(key) ??
       (fn.topLevel && Object.hasOwn(helpers, fn.name) ? helpers[fn.name] : undefined);
     const parameters = fn.parameters.map((name, index) => {
       if (name === '...') {

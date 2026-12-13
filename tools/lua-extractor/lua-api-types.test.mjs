@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { defaultCallbackContracts } from './lua-api-types.mjs';
+import { emitStickHeadScaffold } from './stickhead-scaffold.mjs';
+
+const callback = (name, parameters, startLine) => ({
+  kind: 'callback',
+  name,
+  parameters,
+  file: 'prefabs/x.lua',
+  startLine,
+  startColumn: 0,
+});
+const call = (name, args, entity = 1) => ({ entity, target: 'inst', kind: 'call', name, args });
+
+test('types shared-API callbacks from the recorded registration', () => {
+  const OnEvent = callback('OnEvent', ['inst', 'data'], 1);
+  const OnIsDay = callback('OnIsDay', ['inst', 'isday'], 5);
+  const OnStartDay = callback('OnStartDay', ['inst'], 9);
+  const OnQuake = callback('OnQuake', ['_', 'data'], 13);
+  const OnTask = callback('OnTask', ['inst', 'a'], 17);
+  const snapshots = [
+    {
+      recordings: [
+        {
+          entity: 1,
+          operations: [
+            call('ListenForEvent', ['onbuilt', OnEvent]),
+            call('ListenForEvent', ['death', OnEvent]),
+            call('WatchWorldState', ['isday', OnIsDay]),
+            call('WatchWorldState', ['startday', OnStartDay]),
+            // A listener on another entity is left to the profile.
+            call('ListenForEvent', ['startquake', OnQuake, 'TheWorld.net']),
+            call('DoTaskInTime', [0, OnTask, 'extra']),
+            call('DoTaskInTime', [1, OnTask]),
+            // Another entity's registrations are its own.
+            call('WatchWorldState', ['season', OnIsDay], 2),
+          ],
+        },
+      ],
+    },
+  ];
+  const contracts = defaultCallbackContracts(snapshots, 'XInstance', ({ startLine }) => startLine);
+
+  assert.deepEqual(contracts.get(1), {
+    parameters: ['XInstance', "EventData<'onbuilt'> | EventData<'death'>"],
+    returnType: 'void',
+  });
+  assert.deepEqual(contracts.get(5).parameters, ['XInstance', 'boolean']);
+  assert.deepEqual(contracts.get(9).parameters, ['XInstance']);
+  assert.equal(contracts.has(13), false);
+  // The extra argument is passed once and absent once.
+  assert.deepEqual(contracts.get(17).parameters, ['XInstance', 'unknown']);
+});
+
+test('notes the API map form under a scaffold hole that registers a shared callback', () => {
+  const source = [
+    'local function init(inst)',
+    '    inst:WatchWorldState("isnight", OnIsNight)',
+    '    inst:WatchWorldState("stopday", OnStopDay)',
+    '    inst:ListenForEvent("onbuilt", OnBuilt)',
+    '    inst:ListenForEvent("startquake", OnQuake, TheWorld.net)',
+    '    inst:WatchWorldState("lunarhaillevel", OnHail)',
+    'end',
+  ].join('\n');
+  const output = emitStickHeadScaffold(source, 'prefabs/x.lua', 'init');
+
+  assert.match(
+    output,
+    /\/\/ Lua 2: .*\n\/\/ API map: WatchWorldState\("isnight", fn\) calls fn\(inst, boolean\); port it as a createMemo on the world Cycle signal/,
+  );
+  assert.match(output, /\/\/ API map: WatchWorldState\("stopday", fn\) calls fn\(inst\) as isday turns false;/);
+  assert.match(
+    output,
+    /\/\/ API map: inst\.ListenForEvent\('onbuilt', fn\) calls fn\(inst, data: EventData<'onbuilt'>\)/,
+  );
+  assert.match(
+    output,
+    /\/\/ API map: ListenForEvent\("startquake", fn, source\) calls fn\(source, data: EventData<'startquake'>\)/,
+  );
+  assert.match(
+    output,
+    /\/\/ API map: WatchWorldState\("lunarhaillevel"\) is not in tools\/lua-extractor\/lua-api-types\.mjs/,
+  );
+});

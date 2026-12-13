@@ -20,10 +20,10 @@ export type OnOpen = (inst: ChesterInstance) => void;
 export type OnClose = (inst: ChesterInstance) => void;
 
 /** OnStopFollowing from prefabs/chester.lua:94. */
-export type OnStopFollowing = (inst: unknown) => void;
+export type OnStopFollowing = (inst: PrefabInstance) => void;
 
 /** OnStartFollowing from prefabs/chester.lua:99. */
-export type OnStartFollowing = (inst: unknown) => void;
+export type OnStartFollowing = (inst: PrefabInstance) => void;
 
 /** SetBuild from prefabs/chester.lua:104. */
 export type SetBuild = (inst: ChesterInstance) => void;
@@ -38,7 +38,7 @@ export type EmitFrost = (inst: unknown, frostbreath: unknown) => void;
 export type DoFrostBreath = (inst: unknown) => void;
 
 /** PushFrostBreathTrigger from prefabs/chester.lua:228. No recorded scenario runs it. */
-export type PushFrostBreathTrigger = (inst: unknown) => void;
+export type PushFrostBreathTrigger = (inst: PrefabInstance) => void;
 
 /** TriggerAndDoFrostBreath from prefabs/chester.lua:232. No recorded scenario runs it. */
 export type TriggerAndDoFrostBreath = (inst: unknown) => void;
@@ -104,7 +104,7 @@ export type OnPreLoad = (inst: ChesterInstance, data: EntityPersistData) => void
 export type OnLoadPostPass = (inst: ChesterInstance) => void;
 
 /** OnClientChesterStateDirty from prefabs/chester.lua:584. No recorded scenario runs it. */
-export type OnClientChesterStateDirty = (inst: unknown) => void;
+export type OnClientChesterStateDirty = (inst: PrefabInstance) => void;
 
 /** OnHaunt from prefabs/chester.lua:588. No recorded scenario runs it. */
 export type OnHaunt = (inst: unknown) => unknown;

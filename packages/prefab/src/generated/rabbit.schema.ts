@@ -2,6 +2,7 @@
 import type { RabbitInstance } from '../rabbit';
 import type { RabbitObserver } from '../rabbit';
 import type { EntityEventData } from '../../../componets/src/entityEvents';
+import type { EventData } from '../../../componets/src/entityEvents';
 
 /** DoShadowFx from prefabs/rabbit.lua:50. No recorded scenario runs it. */
 export type DoShadowFx = (inst: unknown, isnightmare: unknown) => void;
@@ -34,19 +35,19 @@ export type BecomeRabbit = (inst: RabbitInstance) => void;
 export type BecomeWinterRabbit = (inst: RabbitInstance) => void;
 
 /** OnEnterLimbo from prefabs/rabbit.lua:142. No recorded scenario runs it. */
-export type OnEnterLimbo = (inst: unknown) => void;
+export type OnEnterLimbo = (inst: RabbitInstance) => void;
 
 /** OnExitLimbo from prefabs/rabbit.lua:146. No recorded scenario runs it. */
-export type OnExitLimbo = (inst: unknown) => void;
+export type OnExitLimbo = (inst: RabbitInstance) => void;
 
 /** OnTimerDone from prefabs/rabbit.lua:150. No recorded scenario runs it. */
-export type OnTimerDone = (inst: unknown, data: unknown) => void;
+export type OnTimerDone = (inst: RabbitInstance, data: EventData<'timerdone'>) => void;
 
 /** BecomeBeardling from prefabs/rabbit.lua:170. */
 export type BecomeBeardling = (inst: unknown, duration: unknown) => void;
 
 /** OnForceNightmareState from prefabs/rabbit.lua:199. No recorded scenario runs it. */
-export type OnForceNightmareState = (inst: unknown, data: unknown) => void;
+export type OnForceNightmareState = (inst: RabbitInstance, data: EventData<'ms_forcenightmarestate'>) => void;
 
 /** OnIsWinter from prefabs/rabbit.lua:206. */
 export type OnIsWinter = (inst: RabbitInstance, iswinter: boolean) => void;

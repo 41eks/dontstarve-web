@@ -207,14 +207,6 @@ function signatures(snapshot) {
         parameters: [instance],
         returnType: 'void',
       },
-      ...['onbuilt', 'equip', 'acting', 'ontalk'].map(state => ({
-        target: 'inst',
-        name: 'ListenForEvent',
-        kind: 'call',
-        state,
-        parameters: [instance, 'unknown'],
-        returnType: 'void',
-      })),
       ...persistRegistrations(instance),
     ],
   });
