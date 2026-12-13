@@ -12974,6 +12974,17 @@
           "target": "inst"
         },
         {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "IsHeld",
+          "source": {
+            "file": "prefabs/bee.lua",
+            "line": 92
+          },
+          "target": "components.inventoryitem"
+        },
+        {
           "args": [
             "dontstarve/bee/bee_fly_LP",
             "buzz"
@@ -12999,6 +13010,17 @@
             "line": 109
           },
           "target": "SoundEmitter"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "IsHeld",
+          "source": {
+            "file": "prefabs/bee.lua",
+            "line": 103
+          },
+          "target": "components.inventoryitem"
         },
         {
           "args": [

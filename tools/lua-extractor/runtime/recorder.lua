@@ -132,7 +132,7 @@ local component_methods = {
     finiteuses = { "SetMaxUses", "SetUses", "SetOnFinished", "SetConsumption", "SetModifyUseConsumption" },
     tool = { "SetAction", "EnableToughWork" },
     shadowlevel = { "SetDefaultLevel" },
-    inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture", "SetOnPutInInventoryFn", "SetOnDroppedFn", "TryToSink" },
+    inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture", "SetOnPutInInventoryFn", "SetOnDroppedFn", "TryToSink", "IsHeld" },
     equippable = { "SetOnEquip", "SetOnUnequip" },
     floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat", "SetSwapData" },
     bloomer = {},
@@ -152,7 +152,7 @@ local component_methods = {
     deployable = { "SetDeployMode", "SetDeploySpacing" },
     fuel = {}, sleepingbag = {}, unwrappable = { "SetOnWrappedFn", "SetOnUnwrappedFn", "SetPeekContainer", "SetUnwrapDelayFn", "Unwrap" }, bundlemaker = { "SetBundlingPrefabs", "SetOnStartBundlingFn", "SetSkinData" }, -- bedroll.lua; bundle.lua.
     stackable = {},
-    tradable = {}, cookable = { "SetOnCookedFn" }, perishable = { "SetPerishTime", "StopPerishing", "StartPerishing", "SetOnPerishFn", "SetPercent" }, -- fossil_piece.lua; rabbit.lua.
+    tradable = {}, cookable = { "SetOnCookedFn" }, perishable = { "SetPerishTime", "StopPerishing", "StartPerishing", "SetOnPerishFn", "SetPercent", "SetLocalMultiplier" }, -- fossil_piece.lua; rabbit.lua.
     deployhelper = {},
     constructionsite = { "SetConstructionPrefab", "SetOnConstructedFn", "Enable", "Disable", "ForceStopConstruction", "DropAllMaterials" },
     -- birdcage.lua.
@@ -205,7 +205,7 @@ local component_methods = {
     boatphysics = { "SetHalting" },
     boatdrifter = {},
     walkingplank = {},
-    edible = { "SetOnEatenFn" }, oar = {}, vasedecoration = {},
+    edible = { "SetOnEatenFn" }, oar = {}, vasedecoration = {}, electricattacks = { "AddSource" },
 }
 -- With scenario.taskHandles, DoTaskInTime and DoPeriodicTask return a handle whose Cancel is recorded. The other
 -- profiles' recordings keep the nil they were written with.
@@ -655,7 +655,7 @@ local function create_entity()
         end
         if name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "trader" or name == "sleeper"
-            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or name == "forgerepair" or name == "explosive" or name == "edible" or name == "cookable" or name == "inventoryitem" or (name == "container_proxy" and scenario.pocketDimensions) then
+            or name == "periodicspawner" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "forgerepairable" or name == "forgerepair" or name == "explosive" or name == "edible" or name == "cookable" or name == "inventoryitem" or name == "perishable" or (name == "container_proxy" and scenario.pocketDimensions) then
             for method, call in pairs(component_calls) do
                 if method:match("^Set") then
                     component_calls[method] = function(component, ...)
@@ -838,7 +838,7 @@ local api = {
                         IsVisible = function() return not state.hidden end,
                         GetParent = function() return state.parented and {} or nil end,
                     },
-                }, { IsValid = function() return true end, HasTag = function(_, tag) if tag == "INLIMBO" then return state.inlimbo == true end for _, own in ipairs(state.tags or {}) do if own == tag then return true end end return false end, PushEvent = function(_, name, data) record(id, "inst", "call", "PushEvent", name, data) end })
+                }, { IsValid = function() return true end, IsInLimbo = function() return state.inlimbo == true end, GetWetMultiplier = function() return 1 end, HasTag = function(_, tag) if tag == "INLIMBO" then return state.inlimbo == true end for _, own in ipairs(state.tags or {}) do if own == tag then return true end end return false end, PushEvent = function(_, name, data) record(id, "inst", "call", "PushEvent", name, data) end })
                 end
             end
             return entities
@@ -1019,7 +1019,7 @@ stackable_methods = function(entity, target)
         Get = function()
             record(entity, target, "call", "Get")
             return create_entity()
-        end,
+        end, StackSize = function() return 1 end,
     }
 end
 

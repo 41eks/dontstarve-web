@@ -1915,3 +1915,32 @@ The prefab file's `--unexecuted` list is empty. Replays did not reach:
   `onexitthaw`. These hooks are unset for this graph or need inputs outside the scope.
 - `behaviours`: `AvoidElectricFence` and `Panic` (no fence or panic trigger); the function distances, platforms,
   back-off and in-range branches of Follow; the home, aquatic, wall and custom-direction branches of Wander.
+
+## Moonstorm spark
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab moonstorm_spark
+pnpm extract:lua --prefab moonstorm_spark
+pnpm extract:lua --prefab moonstorm_spark --declarations
+pnpm extract:lua --prefab moonstorm_spark --replay
+pnpm extract:lua --prefab moonstorm_spark --unexecuted
+pnpm extract:lua --prefab moonstorm_spark --scaffold fn
+pnpm extract:lua --prefab moonstorm_spark --scaffold "stategraphs/SGspore.lua#idle.onenter"
+pnpm extract:lua --prefab moonstorm_spark --check
+```
+
+`prefabs/moonstorm_spark.lua` registers the charged moonstorm spark, a flying item-creature with `SGspore` and
+`sporebrain`. The profile records the client and a MasterSim scenario that wakes and sleeps the spark, runs the
+pickup, dropped, spark chain (blast included) and perish callbacks, plus a second seed for the random spark delay.
+`charged_particle.zip` holds the bank and build, mirrored by `import-rocks.py`. Two replays drive the original
+`SGManager` and `BrainManager`: one follows a nearby character (takeoff timeline, idle, moving, death and removal),
+the other idles and dies with no creature. The schema supplies the archive, bank and build, the looping
+`idle_flight_loop` clip, the four-clip bank table with its durations, tags, the scrapbook fields, the light and
+dynamic shadow, the stategraph, the timing presets (spark delay 5 + 10 random, blast radius 4, 5-frame blast
+interval, radius 1.5 after it), the NET work of 1, walk speed 2, the perish time and its held multiplier, and the
+electric damage multipliers.
+
+The prefab functions all run except for the branches of `dospark1` that need a chargeable receiver, a panicable
+haunted target or an insulated/dead one, and the moonstorm manager branch of `onworked` (no moonstorm manager in the
+sandbox). `SGspore`'s `land` and `land_idle` states are never entered by this prefab (nothing calls them), and
+`idle.ontimeout`'s else branch and the locomote else branch remain unexecuted.
