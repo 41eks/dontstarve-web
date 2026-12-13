@@ -1449,3 +1449,25 @@ supplies the stategraph and brain declarations. `brains/fruitdragonbrain.lua` ca
 without requiring them, so the replay requires both. `SGfruitdragon.lua` passes the global `PlayFootstep` to
 `TimeEvent` as the graph is built, so the profile requires `worldtiledefs`; the recorder lists the `entitytracker`
 methods. The replay never finds a home or a rival, so the home, challenge, nap and save callbacks are unexecuted.
+
+## Wormlight plant
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab wormlight_plant
+pnpm extract:lua --prefab wormlight_plant
+pnpm extract:lua --prefab wormlight_plant --unexecuted
+pnpm extract:lua --prefab wormlight_plant --scaffold fn
+pnpm extract:lua --prefab wormlight_plant --scaffold onregenfn
+pnpm extract:lua --prefab wormlight_plant --check
+```
+
+`prefabs/wormlight_plant.lua` registers one world prefab, `wormlight_plant`, with no stategraph and no brain. The
+client records the declared light; the MasterSim scenario rotates by `math.random()*360` and runs the three pickable
+callbacks through their component fields (`onregenfn`, `onpickedfn`, `makeemptyfn`), then the regrow
+`DoTaskInTime(8*FRAMES)` task that re-enables the light. A second seed checks the rotation range. `worm.zip` holds
+both the `worm` bank and build, mirrored by `import-rocks.py`. The schema supplies the archive, bank and build, the
+looping `berry_idle` clip, the 27-clip bank table, two facings, the `plant` tag, `scrapbook_anim`, the light
+(radius 1.5, intensity 0.8, falloff 0.5, white, enabled), the rotation preset (0..360), `WORMLIGHT_PLANT_REGROW_TIME`
+(1920), the `wormlight_lesser` product and pick sound, the medium burnable (FX level 3, 20 s), the `small`
+propagator and the haunt cooldown. Every prefab function runs in the recordings, so `--unexecuted` is empty.
+`clipsNotInBank` is `{}` and `dynamicClips` is `[]`.
