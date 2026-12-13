@@ -52,21 +52,32 @@ function describeFunction(node, file) {
   };
 }
 
+/**
+ * The calls whose argument at `index` takes a local function, as a static use of that function: Prefab's fn,
+ * DoTaskInTime's fn and prefabutil.lua MakePlacer's postinit_fn.
+ */
+function staticUseKind(node) {
+  const { base } = node;
+  if (base.type === 'Identifier' && !base.isLocal && (base.name === 'Prefab' || base.name === 'MakePlacer')) {
+    return { kind: base.name, index: base.name === 'Prefab' ? 1 : 10 };
+  }
+  if (base.indexer === ':' && base.identifier?.name === 'DoTaskInTime') {
+    return { kind: 'DoTaskInTime', index: 1 };
+  }
+  return undefined;
+}
+
 function staticFunctionUses(nodes) {
   const uses = new Map();
   for (const node of nodes) {
-    if (node.type !== 'CallExpression' || node.arguments[1]?.type !== 'Identifier' || !node.arguments[1].isLocal) {
+    if (node.type !== 'CallExpression') {
       continue;
     }
-    const { base } = node;
-    const kind =
-      base.type === 'Identifier' && base.name === 'Prefab' && !base.isLocal
-        ? 'Prefab'
-        : base.indexer === ':' && base.identifier?.name === 'DoTaskInTime'
-          ? 'DoTaskInTime'
-          : undefined;
-    if (kind) {
-      const { name } = node.arguments[1];
+    const use = staticUseKind(node);
+    const argument = use && node.arguments[use.index];
+    if (argument?.type === 'Identifier' && argument.isLocal) {
+      const { kind } = use;
+      const { name } = argument;
       const references = uses.get(name) ?? [];
       references.push({ kind, line: node.loc.start.line });
       uses.set(name, references);

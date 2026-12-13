@@ -99,7 +99,7 @@ end
 
 local component_methods = {
     lootdropper = { "SetLoot", "SetLootSetupFn", "SetChanceLootTable", "AddChanceLoot", "SpawnLootPrefab", "DropLoot", "SetFlingTarget", "AddRandomLoot" },
-    locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier", "SetAllowPlatformHopping" }, occupier = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn", "SetOnMutateFn" },
+    locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier", "SetAllowPlatformHopping" }, occupier = {}, placer = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn", "SetOnMutateFn" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
     inspectable = { "RecordViews" }, container = { "WidgetSetup", "Close", "DropEverything" }, container_proxy = { "Close", "SetCanBeOpened", "SetMaster", "SetOnOpenFn", "SetOnCloseFn", "GetMaster" }, maprevealable = { "SetIconPrefab", "SetIcon" }, embarker = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
     workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy" },

@@ -68,6 +68,7 @@ The scaffold imports the generated signature from `./stickheads.schema`. When us
 `lua-api-types.mjs` holds the extractor's copy of the shared-API rows of `packages/prefab/docs/lua-api-map.md`: what the engine passes to a callback registered with `inst:ListenForEvent(event, fn)`, `inst:WatchWorldState(state, fn)`, `inst:DoTaskInTime` and `inst:DoPeriodicTask`, and the TS form the map gives each.
 
 - Profile signatures: `emitPrefabSignatures` types each such callback the recorded entity registers, without a profile `registrations` entry. A listener gets `(inst, data: EventData<'event'>)`. A world-state watcher gets `(inst, value)`, with the value type of `worldstate.lua` (`boolean` for `isday`, `WorldSeason | undefined` for `season`, `WorldMoonPhase | undefined` for `moonphase` and so on), and `start<toggle>` / `stop<toggle>` watchers get `(inst)`. A task callback gets `(inst, ...extra arguments)`. A callback registered more than once gets the union of the types at each position. The instance is the return type of the profile's `Prefab` static contract, or its `instance` option when that contract is a union of several prefabs.
+- Static uses: the snapshot's `localFunctions` list each local function a file passes to `Prefab`, `inst:DoTaskInTime` or `MakePlacer` (its `postinit_fn`) as a `staticUses` entry, and a profile's `staticContracts` types it by that kind. Without one, the table types a `MakePlacer` postinit as `(inst: PrefabInstance)`: the placer entity, which `DeployPlacer` creates as a plain `PrefabInstance`. Helpers a postinit calls (boat.lua's `_set_placer_layer`) still need `localContracts`.
 - Precedence: profile `registrations`, then `localContracts`, then `staticContracts`, then the shared table. A listener with a `source` argument calls `fn(source, data)`, so the table leaves it to the profile, as `support-pillar-config.mjs` does for `startquake` on `TheWorld.net`.
 - Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
 
@@ -757,7 +758,9 @@ is listed by `--unexecuted`: the listener is removed whenever the mine is sprung
 
 `prefabs/boat.lua` registers every boat, its kits, collision prefabs and placers; the profile records `boat` (`wood_fn`)
 with `boatlip.lua` and `walkingplank.lua` in `prefabFiles`, so the lip and plank `create_master_pst` spawns run their own
-constructors and stategraphs.
+constructors and stategraphs. A client `placer` scenario builds `boat_item_placer`, prefabutil.lua `MakePlacer` with
+`wood_placer_postinit`; the recorder's `placer` component records its fields, and `CONFIG.placer` gives the clip and the
+orientation, layer, sort order and final offset `_set_placer_layer` sets, which the kit's deploy preview reads.
 
 ```sh
 python3 packages/prefab/scripts/import-building-skins.py --prefab boat

@@ -42,6 +42,8 @@ const profile = {
       steps: [{ call: ['OnLoadPostPass'] }, { call: ['sinkloot'] }, { call: ['postsinkfn'] }],
     }),
     master('master-seed-43', 43, { steps: [{ call: ['sinkloot'] }] }),
+    // prefabutil.lua MakePlacer("boat_item_placer", ...) with wood_placer_postinit: the kit's deploy preview.
+    { name: 'placer', prefab: 'boat_item_placer', master: false, seed: 42, constants: CONSTANTS },
   ],
   typeImports: [[instance, '../boat']],
 };
@@ -90,7 +92,7 @@ const statePlays = (snapshot, file) =>
   );
 
 function config(snapshot) {
-  const [client, first, second] = snapshot.recordings;
+  const [client, first, second, placer] = snapshot.recordings;
   const constants = first.constants;
   const [path, ...otherAssets] = animAssets(client);
   const [bank] = args(client, 'AnimState', 'SetBank');
@@ -271,6 +273,30 @@ function config(snapshot) {
       ...plankClips,
     },
     burnableLocators,
+    placer: placerArt(placer, constants, { bank, build, clips: boatClips.clips }),
+  };
+}
+
+/**
+ * MakePlacer("boat_item_placer", "boat_01", "boat_test", "idle_full", true, ...) with wood_placer_postinit: the kit's
+ * deploy preview on the boat's art, one of the boat's clips, laid on the ground by _set_placer_layer.
+ */
+function placerArt(recording, constants, boat) {
+  const [bank] = args(recording, 'AnimState', 'SetBank');
+  const [build] = args(recording, 'AnimState', 'SetBuild');
+  const [clip] = args(recording, 'AnimState', 'PlayAnimation');
+  if (
+    bank !== boat.bank ||
+    build !== boat.build ||
+    !Object.hasOwn(boat.clips, clip) ||
+    written(recording, 'components.placer', 'onground') !== true
+  ) {
+    throw new Error('Unexpected boat placer art');
+  }
+  return {
+    prefab: recording.scenario.prefab,
+    clip,
+    ...layering(recording, recording.entity, constants),
   };
 }
 
@@ -281,6 +307,9 @@ function signatures(snapshot) {
     localContracts: {
       wood_fn: { parameters: [], returnType: instance },
       OnLoadPostPass: { parameters: [instance], returnType: 'void' },
+      // Helpers the MakePlacer postinits call on their placer entity.
+      _set_placer_layer: { parameters: ['PrefabInstance'], returnType: 'void' },
+      _check_placer_offset: { parameters: ['PrefabInstance', 'number'], returnType: 'void' },
     },
     registrations: [],
   });

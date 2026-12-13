@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import ts from 'typescript';
 
-import { API_TYPE_IMPORTS, defaultCallbackContracts } from './lua-api-types.mjs';
+import { API_STATIC_CONTRACTS, API_TYPE_IMPORTS, defaultCallbackContracts } from './lua-api-types.mjs';
 
 const instance = 'StickHeadInstance';
 
@@ -170,6 +170,7 @@ export function emitPrefabSignatures(
       contracts.get(key) ??
       (Object.hasOwn(localContracts, exportName) ? localContracts[exportName] : undefined) ??
       staticContracts.get(staticKind) ??
+      API_STATIC_CONTRACTS.get(staticKind) ??
       defaults.get(key) ??
       (fn.topLevel && Object.hasOwn(helpers, fn.name) ? helpers[fn.name] : undefined);
     const parameters = fn.parameters.map((name, index) => {
