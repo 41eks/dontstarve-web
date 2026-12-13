@@ -42,7 +42,17 @@
 
 - Align TypeScript implementations with the corresponding DST Lua source under `/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts`: preserve responsibility boundaries, tags and components, action selection and buffering, stategraph timing and lifecycle, validation, state transitions, consumption, and save/load behavior.
 - If Lua alignment depends on missing functionality in `packages/prefab`, `packages/brains`, `packages/componets`, or another package, add the smallest source-faithful implementation in the owning package as part of the same change. Do not bypass missing implementations with application-level prefab special cases, callback chains, or duplicate controllers.
-- Read the relevant prefab, component, brain, action, and stategraph Lua before implementing a behavior. Keep the minimal implementation within the source branches needed by the task; do not invent behavior.
+- Start every port from its scaffold, as the next section describes. Also read the Lua the scaffold does not show, such as the actions, callers and helpers around what you port.
+
+## Porting from a Lua scaffold
+
+- 移植或扩展 Lua 实现时，先用 `tools/lua-extractor` 生成 scaffold，再逐个填写其中的 `TODO`，不对照 Lua 手写骨架。`--source-root` 或 `DST_LUA_ROOT` 指向上面的 Lua 目录，细节见 [lua-extractor](tools/lua-extractor/README.md)：
+  - 整个 prefab 文件：`pnpm extract:lua --scaffold prefabs/<name>.lua`。已有 profile 的 prefab 还可以用 `--prefab <id> --scaffold <函数名>`，得到按录制推断的类型和未执行分支的标注。
+  - 整个组件：`pnpm extract:lua --scaffold components/<name>.lua`。
+  - SG、brain、behaviour 或组件的单个函数：`pnpm extract:lua --scaffold '<文件>.lua#<Lua 名或 @行:列>'`。
+- 名字和结构以 scaffold 为准：保留它给出的 Lua 名字、参数、`if`／`return` 结构、语句顺序和 `// Lua <行>` 标注，`// Units:` 标出的 DST 长度用 `dstUnitsToWorld` 换算。因此 prefab 的 `local function` 是模块顶层的同名函数，组件构造函数的参数是 Lua 去掉 `self` 后的参数，标签、`AddComponent` 和回调注册都出现在 Lua 的位置。
+- 只实现任务需要的源码分支，不发明行为。未实现的部分一律用注释标明，不留可运行的占位：整个函数未实现时，把它的 scaffold 函数或方法整段注释掉（文档注释、签名、各个 hole 和结尾括号，`//` 之后保留代码缩进）；已实现的函数里未实现的语句，在原位置写 `// Not ported (Lua a-b): <原因>.` 并附上原 Lua。不写空方法、`return undefined` 之类的桩。
+- scaffold 不决定归属：代码放在哪个 package、状态由谁持有、用哪个项目接口（`addComponent`、`inst.addTag`、`DoTaskInTime`、signal 等）仍按本文件和各 package 的规则。
 
 
 ## Cross-package ownership

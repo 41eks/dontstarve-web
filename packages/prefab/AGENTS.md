@@ -16,24 +16,25 @@
 
 ## Porting tools
 
-- `python3 scripts/dst-lua-inventory.py <prefab_id>...`：列出 Lua 的资源、bank／build、动画、标签（展开 `Make*` 和组件构造函数）、事件、任务、回调和存档字段，并标出 TS 组件是否存在。先用它代替通读 Lua，再只读有分支的部分；大文件用 `--fn` 限定函数。它按行扫描，不能替代对分支的判断。
+- `pnpm extract:lua --scaffold prefabs/<name>.lua`：代码从 scaffold 开始写，规则见[根 AGENTS.md](../../AGENTS.md#porting-from-a-lua-scaffold)。
+- `python3 scripts/dst-lua-inventory.py <prefab_id>...`：列出 Lua 的资源、bank／build、动画、标签（展开 `Make*` 和组件构造函数）、事件、任务、回调和存档字段，并标出 TS 组件是否存在。动手前用它了解 prefab 的全貌和缺哪些组件；大文件用 `--fn` 限定函数。
 - `python3 scripts/saveconvert/dst-save-diff.py --expect <prefab_id>...`：重新导入存档后、提交前运行，汇总相对 git 的实体组差异和导入数量；有意外变更时退出码为 1。
 
 ## Tags
 
-- When porting a prefab or child/FX entity, keep every tag the Lua source adds (`inst:AddTag(...)`, such as `FX`, `NOCLICK`, `DECOR`), regardless of whether its semantics seem relevant or are consumed yet. Apply them on the entity exactly as in Lua, including non-networked child entities like mist or particles; never drop or substitute a tag because it looks unused. Tags live only on the entity's `PrefabInstance`: write them with `inst.addTag()` / `removeTag()` and read them with `inst.hasTag()`, including tags the component layer derives. A component writes its Lua constructor / `OnRemoveFromEntity` tags with `inst.addTag()` / `removeTag()`; only a tag that follows the component's own state (workable's `<ACTION>_workable`, repairable's `workrepairable`／`healthrepairable`) is derived, through `DerivedTags` (`componets/src/derivedTags.ts`), which `addComponent` registers on the inst. Code that reacts to tag changes reads `inst.tags` in an effect, not individual components. An entity that carries tags, child and FX entities included, is created as a `PrefabInstance`; a model has no tag store of its own (no `userData.tags`), and code that only holds a model reads through `prefabInstance(model)?.hasTag()`.
+- The scaffold gives each `inst:AddTag(...)` its own hole, for child and FX entities too: port every one, including tags nothing reads yet (`FX`, `NOCLICK`, `DECOR`). Tags live only on the entity's `PrefabInstance`: write them with `inst.addTag()` / `removeTag()` and read them with `inst.hasTag()`, including tags the component layer derives. A component writes its Lua constructor / `OnRemoveFromEntity` tags with `inst.addTag()` / `removeTag()`; only a tag that follows the component's own state (workable's `<ACTION>_workable`, repairable's `workrepairable`／`healthrepairable`) is derived, through `DerivedTags` (`componets/src/derivedTags.ts`), which `addComponent` registers on the inst. Code that reacts to tag changes reads `inst.tags` in an effect, not individual components. An entity that carries tags, child and FX entities included, is created as a `PrefabInstance`; a model has no tag store of its own (no `userData.tags`), and code that only holds a model reads through `prefabInstance(model)?.hasTag()`.
 
 ## Components
 
-- 给实体加组件只能用 `addComponent(inst, 'x', X, ...args)`（`src/components.ts`，对应 `inst:AddComponent("x")`），移除只能用 `removeComponent(inst, 'x')`；调用放在 Lua 调用 `AddComponent` 的位置，紧接着按 Lua 配置该组件。不得用 `Object.assign(this.components, {...})`、`this.components.x = ...` 或 `delete inst.components.x` 直接改写 `components`。
-- 组件构造函数和 Lua 的 `Component(inst)` 一样以 `inst` 为第一个参数，其余依赖（scheduler、单位换算等）跟在后面；组件通过 `inst` 访问标签、事件和其他组件，不另拼适配对象。泛型组件传实例化表达式（如 `Workable<MyInstance>`）。`x` 必须在实体的 `components` 类型中声明。
+- 给实体加组件只能用 `addComponent(inst, 'x', X, ...args)`（`src/components.ts`，对应 `inst:AddComponent("x")`），移除只能用 `removeComponent(inst, 'x')`。不得用 `Object.assign(this.components, {...})`、`this.components.x = ...` 或 `delete inst.components.x` 直接改写 `components`。
+- 组件构造函数的参数按 scaffold，是 Lua 去掉 `self` 后的参数（`inst` 在前），Lua 没有的依赖（scheduler、单位换算等）跟在后面；组件通过 `inst` 访问标签、事件和其他组件，不另拼适配对象。泛型组件传实例化表达式（如 `Workable<MyInstance>`）。`x` 必须在实体的 `components` 类型中声明。
 - 实体移除时 `addComponent` 已调用组件的 `OnRemoveEntity`（或其拆除方法），组件仍留在 `components` 上；`onRemove` 里不再手动 `dispose()` 这些组件。
 - 已有的 `Object.assign`／直接赋值写法不能作为继续使用的依据；改动到这样的文件时一并改成 `addComponent`。
 
 ## Prefab callbacks
 
 - Lua prefab 自己定义的特殊回调（如 `OnWork`、`OnFinish`、`OnEat`、`OnAccept`）必须实现在所属 prefab 模块内，与该 prefab 的 `PrefabInstance`／专用实例构造放在同一模块，并按 Lua 注册到真实实例或其组件。回调通过传入的 `inst` 操作所属状态；同一模块内的相关 prefab 可以按源码共享回调。
-- Lua prefab 文件里的 `local function` 回调（赋给 `inst.OnSave`／`inst.OnLoad`／`inst.OnEntitySleep` 等字段，或交给 `ListenForEvent`、`DoTaskInTime`／`DoPeriodicTask`、组件的 `SetOnFinished`／`SetOnEquip`／`SetOnWorkCallback` 等），在 TS 中写成 prefab 模块顶层的同名函数，第一个参数是 `inst`，并在对应 `fn`／`master_postinit` 的位置按 Lua 原样注册（如 `inst.OnSave = onsave`、`inst.ListenForEvent('animover', onanimover)`）。不得把它们写成 `PrefabInstance` 子类的方法、类字段箭头函数或构造函数里的闭包；只有 Lua 本身在 `fn` 内写闭包时才写闭包。
+- Lua prefab 文件里的 `local function` 回调，按 scaffold 写成模块顶层的同名函数，并在 `fn`／`master_postinit` 里 scaffold 标出的位置按 Lua 原样注册（如 `inst.OnSave = onsave`）。不得改写成 `PrefabInstance` 子类的方法、类字段箭头函数或构造函数里的闭包。scaffold 也把工厂里嵌套的 `local function` 提到顶层：它引用的工厂变量（`name`、`data` 等）改为参数传入；Lua 在 `fn` 里直接写的匿名函数保留为闭包。
 - 专用实例子类（或 `XxxInst` 接口）只声明 Lua 挂在 `inst` 上的字段（如 `inst.active`、`inst._light`），以及 Lua 赋给 `inst.X`、供别处以 `inst:X()` 调用的函数字段；这些字段在 `fn` 中赋为模块顶层函数，不在类里实现。
 - 变体（金工具、`MakeAxe` 的 `master_postinit` 等）按 Lua 用参数和共享的模块函数组合，不用子类继承表达。
 - 示例见 `lantern.ts`（`fuelupdate(inst)`、`turnoff(inst)` 等顶层函数，`LanternEntity` 只声明字段）。物品 prefab 的专用实例是 `ItemEntity` 子类，在定义它的模块里紧接类声明调用 `registerItemEntityClass(itemId, factory)`，inventory 构造该 itemId 的每个实例时都用它；回调按 `instanceof` 取得该子类，不用 `as` 断言。已有把回调写成类方法的代码不能作为依据；改动这类文件时按本条迁移。

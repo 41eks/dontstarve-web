@@ -80,6 +80,22 @@ A `components/` file without `#<selector>` prints one TS module for the whole co
 
 The output type-checks for every file under `components/` that defines a `Class`. A file without one, such as a utility module, is rejected.
 
+### A whole prefab file
+
+```sh
+pnpm extract:lua --scaffold prefabs/healingsalve.lua
+```
+
+A `prefabs/` file without `#<selector>` prints one TS module for the whole file. Like the component scaffold it reads only the Lua source, so it works for every prefab, with or without a profile; a prefab with a profile can still use `--prefab <id> --scaffold <name>` for one function typed from its recordings and marked with the branches no scenario ran.
+
+- Every `local function`, at any depth, becomes an exported module function with its Lua name, which is how the prefab rules want callbacks ported. Its names match the profile scaffold's: a nested function that shares a top-level name gets the `_L<line>C<column>` suffix.
+- A function declared inside another (a factory's `fn`, `master_postinit` or `onburnt`) leaves a note where it was, also inside an `if`. It closes over the enclosing function's locals, such as a factory's `name` or `data`: pass them as parameters, or keep a closure where the Lua relies on one. A function inside a loop body stays part of the loop's single hole as well.
+- Module-level functions written as `function f`, `f = function`, `local f = function` and table members (`fns.M = function`, `function fns:M`, which some prefabs use to stay under Lua's upvalue limit) become module functions too; a table member is named `fns_M`, and `:` adds its `self` parameter. A function guarded as `cond and function ... end or nil` names the guard in its doc comment.
+- Every other top-level statement (requires, `assets` and `prefabs` lists, constants, tables, loops and the final `return Prefab(...)`) is listed at the top as Lua to port by hand.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with `// Units:` hints. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+
+The output type-checks, under `strict`, `noUnusedLocals` and `noUnusedParameters`, for every file under `prefabs/`.
+
 ## Stategraph and brain declarations
 
 Set `declarations: true` on a representative scenario in a prefab profile. Generation writes the declarations to

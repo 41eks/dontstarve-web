@@ -9,6 +9,7 @@ import { recordPrefab } from './record.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
 import { emitComponentScaffold, isComponentScaffold } from './component-scaffold.mjs';
+import { emitPrefabScaffold, isPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
 import { emitStickHeadSignatures } from './stickhead-signatures.mjs';
 
@@ -199,12 +200,13 @@ async function main() {
   if ((values.declarations || values.replay) && !values.prefab) {
     throw new Error(`Pass --prefab <prefab id> with ${values.replay ? '--replay' : '--declarations'}`);
   }
-  if (scaffold && isComponentScaffold(values.scaffold)) {
-    // A whole component: one class scaffold of the file.
+  if (scaffold && (isComponentScaffold(values.scaffold) || isPrefabScaffold(values.scaffold))) {
+    // A whole component (one class scaffold) or a whole prefab file (its module functions), from the Lua source alone.
     const file = values.scaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
+    const emit = isComponentScaffold(file) ? emitComponentScaffold : emitPrefabScaffold;
     process.stdout.write(
-      await format(emitComponentScaffold(source, file), {
+      await format(emit(source, file), {
         parser: 'typescript',
         singleQuote: true,
         printWidth: 120,
