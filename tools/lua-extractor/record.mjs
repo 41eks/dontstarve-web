@@ -358,7 +358,13 @@ export async function recordPrefab(
       stategraphs: stategraphDeclarations,
       brains: readBrainDeclarations([...brainModules], readSource),
     };
-    if (brainConstants.length) {
+    if (!Array.isArray(brainConstants)) {
+      // { file: names }: the constants of each named brain file, for a prefab with several brains or shared helpers
+      // (bee.lua's beebrain, killerbeebrain and beecommon).
+      declarations.brainConstants = Object.fromEntries(
+        Object.entries(brainConstants).map(([path, names]) => [path, fileConstants(path, names)]),
+      );
+    } else if (brainConstants.length) {
       const [module] = brainModules;
       if (brainModules.size !== 1) {
         throw new Error('Choose one brain module for the requested constants');

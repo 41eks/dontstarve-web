@@ -25,6 +25,10 @@ Shared readers live in `config-helpers.mjs`:
 - Lua presets: `hammerWorkable` and `propagator(recordings, 'small' | 'medium')`.
 - signature pieces: `prefabContract`, `persistRegistrations` and `workableRegistrations`.
 
+`profile.brainConstants` lists numeric `local` constants to read from the brain into `declarations.brainConstants`:
+an array of names for a prefab with one brain module, or `{ file: names }` for several brains or a shared helper
+(`bee.lua`'s `beebrain`, `killerbeebrain` and `beecommon`). `profile.prefabConstants` reads the prefab file's.
+
 A scenario can supply `animationFrames` keyed by clip for `AnimState:GetCurrentAnimationNumFrames()`. Read the counts
 from the mirrored bank with `bankClips`; the recorder returns the count for the current clip.
 
@@ -235,6 +239,21 @@ node --test tools/lua-extractor/*.test.mjs
   `locomotor.lua`'s `OnUpdate` does for an entity without `pusheventwithdirection`.
 - With `world: true`, an `eater` keeps `eater.lua`'s default diet when the constructor called no `SetDiet` (the
   player).
+- `combat: true` gives the recorder's combat stand-in the queries a brain and graph make, from `combat.lua` and
+  `combat_replica.lua`: `HasTarget`, `InCooldown` (`StartAttack` stamps the time), `IsValidTarget`,
+  `ValidateTarget`, `CanTarget`, `CalcAttackRangeSq` (the target's `physicsRadius` plus the attack range),
+  `BattleCry` (`battlecry` while not busy, then 5 + 3·random s), `GiveUp`, `DropTarget` (`droppedtarget`) and
+  `TryAttack` (`doattack` when in range, off cooldown and not busy or hit). `SetRetargetFunction(period, fn)` keeps
+  both, and the replay runs `TryRetarget` (`combat.lua:250`) every `period` from `period * math.random()`, as the
+  retarget task does. `ShareTarget` is recorded with the target's replay ID; the replays have no other combatants.
+  The stand-in keeps the other profiles' replays, which do not set `combat`, unchanged.
+- `home: 'hive'` makes `homeseeker.home` that replay entity, with `HasHome` as `homeseeker.lua:14`. An entity's
+  `childspawner: { inside }` records `GoHome` (answering true, as for a child the hive released) and
+  `ReleaseAllChildren`; `burning` answers `burnable:IsBurning()`; `electricattacks: true` gives it the component
+  `commonstates.lua:206` tests; `prefab` sets `target.prefab`; `physicsRadius` answers `GetPhysicsRadius`.
+- `{ componentCall: ['pollinator', 'Pollinate', 'flower1'] }` calls a method of the replay entity's component, an
+  argument naming a replay entity passing that entity. `{ event, data, dataTargets: ['attacker'] }` replaces the named
+  `data` fields with replay entities. The replay entity stands on valid ground (`IsOnValidGround`).
 
 Function-level calls are recorded as `functionCall` operations: a call of a Lua function defined in the prefab file or
 under `stategraphs/`, `brains/` or `behaviours/`, and a `components/` method called from one of them. Graph callbacks
@@ -1622,3 +1641,100 @@ the saved fields (`lives_left`, `delay_remaining`, `_inv_age`). `clipsNotInBank`
 Still unexecuted: the item-removing closures inside `ForEachItem` (the den starts empty), `OnInventoryFull` and
 `OnCachedItemAtHome` (they need `TheWorld.components.worldstate:GetWorldAge()`), and the ransack branches for an
 existing child or a cached item.
+
+## Bee and killer bee
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab bee --check
+pnpm extract:lua --prefab bee
+pnpm extract:lua --prefab bee --unexecuted
+pnpm extract:lua --prefab bee --declarations
+pnpm extract:lua --prefab bee --replay
+pnpm extract:lua --prefab bee --scaffold workerbee
+pnpm extract:lua --prefab bee --scaffold killerbee
+pnpm extract:lua --prefab bee --scaffold commonfn
+pnpm extract:lua --prefab bee --scaffold OnDropped
+pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#@13:27'
+pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#StartBuzz'
+pnpm extract:lua --prefab bee --scaffold 'brains/beebrain.lua#BeeBrain:OnStart'
+pnpm extract:lua --prefab bee --scaffold 'brains/killerbeebrain.lua#KillerBeeBrain:OnStart'
+pnpm extract:lua --prefab bee --scaffold 'brains/beecommon.lua#OnAttacked'
+pnpm extract:lua --prefab bee --scaffold 'behaviours/findflower.lua#FindFlower:Visit'
+pnpm extract:lua --prefab bee --check
+```
+
+`prefabs/bee.lua` registers `bee` (`workerbee`) and `killerbee` from `commonfn(build, tags)`, with the `bee` bank in
+`anim/bee.zip` and the `bee_build` / `bee_angry_build` builds; `import-rocks.py --prefab bee` mirrors the three
+archives. Both use four facings, `SGbee`, `MakeFlyingCharacterPhysics` and `MakeSmallPerishableCreature`; the worker runs
+`beebrain` and the killer `killerbeebrain`, sharing `beecommon`. Bee has no skins. The other prefabs `bee.lua` declares
+are only these two. The sandbox defines `ACTIONS.NET` (`workable:SetWorkAction`); the recorder captures the
+`inventoryitem` setters' callbacks for `run`, and a `work` step's `worker: 'catcher'` is an entity whose
+`inventory:GiveItem` is recorded. `pollinator` runs as source (`sourceComponents`).
+
+Construction scenarios:
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `bee-client` (42) | Client | `bee`, `insect`, `smallcreature`, `cattoyairborne`, `flying`, `ignorewalkableplatformdrowning`, `worker`, `pollinator`; `bee_build`, `idle` looped; mass 1, radius .5, group 2048, mask 32, 2048; shadow .8 × .5; `small` floater; `show_spoilage`, `small_livestock`; pristine boundary. |
+| `killerbee-client` (42) | Client | `killer`, `scarytoprey` instead of `worker`, `pollinator`; `bee_angry_build`. |
+| `bee-master` (42) | `EnableBuzz(false)`, `EnableBuzz(true)`; `OnEntitySleep`, `OnEntityWake`; `bonusdamagefn` against `allergictobees` and `player`; net work without and with a `catcher`; pick up, drop; haunt at random .9, then .1 | Buzz `KillSound` / `PlaySound("bee_fly_LP", "buzz")` each way; bonus 10 then 0; `detachchild` only, then `detachchild`, `KillAllSounds` and `GiveItem(bee, nil, position)`; picked up: `StartPerishing`, `GoToState("idle")`, sounds off; dropped: `StopPerishing`, buzz, `GoToState("catchbreath")`, `SetWorkLeft(1)`; the .9 haunt returns false; the .1 haunt spawns `small_puff` and a real `killerbee`, pushes `despawnedfromhaunt`, clears `persists`, hides, removes next frame, `hauntvalue` 3, returns true. |
+| `bee-master-spring` (43) | Spring at construction, then the watcher's `isspring` false | `bee_angry_build` and image `killerbee`, then `bee_build` and the default image; the second propagator draw. |
+| `killerbee-master` (42) | Haunt; `spawnedfromhaunt` | `MakeHauntablePanic` (cooldown 5): `panic` true for 3 s, `hauntvalue` 3; `OnSpawnedFromHaunt` calls `hauntable:Panic()`. |
+
+Replays (MasterSim, start tick 90, `scheduler: true`, `combat: true`, daylight outside the caves, `math.random()` .5,
+`home` remembered at the spawn point; animation completion follows the bank's frame counts):
+
+| Replay | Inputs and steps | Expected transitions (tick:state) and results |
+| --- | --- | --- |
+| `replay-bee-wander` | 84, animover, 213, 24, animover, 2 | `0:idle`; Wander `GoToPoint(-12, 0, 0)` → `78:premoving` (`walk_pre`), `85:moving` (`walk_loop`, timeout 2.5 + random = 3 s) → `176:catchbreath` (`land`, `land_idle`; frame 20 lands, mask 224, stops the buzz, `bee_tired_LP`; timeout `GetRandomWithVariance(4, 2)` = 4 s) → `297:takeoff` (`take_off`, takeoff sound, mask 2080) → `322:idle` with the buzz back. |
+| `replay-bee-pollinate` | flower at 3; `actions: POLLINATE`; 32, animover, 91, 24, animover, 2 | FindFlower's `POLLINATE` intent at 1 → `1:land` → `33:pollinate` (buzz off, `land_idle`, timeout 3 s) → commit `POLLINATE flower` at 124: `pollinator:Pollinate` keeps the flower but returns nothing, so `PerformBufferedAction` pushes `actionfailed`, as in game → `124:takeoff` → `148:idle`. |
+| `replay-bee-full-of-pollen` | six flowers pollinated (`componentCall`), hive home | `IsFullOfPollen` → `GOHOME` → `1:action`, commit `GOHOME hive`, `childspawner:GoHome(bee)`, `6:idle`. |
+| `replay-bee-plant-flower` | the same flowers, no home; wander steps | `176:catchbreath`; its timeout finds fewer than 4 entities within 5 and `CreateFlower` spawns `flower` (`planted`) at the bee and empties its flowers → `297:takeoff`. |
+| `replay-bee-gohome` / `replay-bee-winter` / `replay-killerbee-gohome` | hive home; night (`iscaveday` false, dark) / `iswinter` / killer by day | `IsNight` / `IsWinter` / the killer's `DoAction` → `1:action`, `GOHOME hive`, `GoHome`, `6:idle`. |
+| `replay-bee-home-on-fire` | burning hive home | `HomeOnFire` → Panic → `2:premoving`, `8:moving`. |
+| `replay-bee-beacon` | `beebeacon` at 8; 50, `removeTarget`, 40 | `bee beacon` at 32 → Wander `GoToPoint(8, 0, 0)` at 62; the removed beacon is dropped (`beebrain.lua:39–43`) and Wander picks no new point. |
+| `replay-bee-spring-retarget` | spring; character at .5 | `SpringBeeRetarget` (radius 4) at 30 → `32:taunt` → `39:attack` (`atk`; frame 10 attack sound, frame 15 `DoAttack(player)` at 55) → `67:idle`; in cooldown `Dodge` runs `RunAway` from `GetRunAwayTarget` → `103:attack`. |
+| `replay-bee-no-spring-retarget` | the same character out of spring | `SpringBeeRetarget` returns false without a search; Wander only. |
+| `replay-killerbee-attack` | character at .5 | `KillerRetarget` (radius 8) at 30; the same taunt, attack, dodge and second attack. |
+| `replay-killerbee-giveup` | character at 6 (positions stay fixed) | Chase from 32 (`premoving`, `moving`, re-entered each timeout); `MAX_CHASE_TIME` 10 s after the first failed `TryAttack`, `giveuptarget`, `DropTarget` at 335, `336:idle`. |
+| `replay-killerbee-haunt-panic` | setup: haunt | `PanicTrigger` → Panic `RunInDirection` → `2:premoving`, `8:moving`. |
+| `replay-bee-attacked` | hive home; `attacked` by the character | `OnAttacked`: `SetTarget(player)`, hive `ReleaseAllChildren(player, "killerbee")`, `ShareTarget(player, 30, 7)`; `2:hit` (`bee_hurt`, `hit`) → `26:idle` (`idle_angry`). |
+| `replay-bee-interrupted` | `goToState` catchbreath, land, pollinate, each `attacked` | Each landed state's `onexit` (`catchbreath` 185–187, `land_idle` 217–219, `pollinate` 242–243) kills the tired loop or restores the buzz before `hit`. |
+| `replay-bee-electric-attack` | `attacked` with `stimuli: 'electric'` from an `electricattacks` attacker | `TryElectrocuteOnAttacked` → `2:electrocute` and `electrocute_fx`; no `hit`. |
+| `replay-bee-death` | `death` | `1:death`: buzz off, `bee_death`, `death`, `DropDeathLoot`; frame 12 `LandFlyingCreature`; the animover keeps `death` (not corpsing). |
+| `replay-bee-sleep` | `gotosleep`, `onwakeup` | `1:sleep` (frame 10 lands, 23 stops the buzz) → `35:sleeping`, `89:sleeping` → `94:wake` (frame 1 buzz, 20 rises, 24 idle) → `119:premoving`. |
+| `replay-bee-freeze` | `IsFrozen` true; `freeze`, `onthaw`, `unfreeze` | `1:frozen` (lands, buzz off), `4:thaw` (`frozen_loop_pst`), `7:hit` (buzz back), `31:idle`. |
+| `replay-bee-electrocute` | `electrocute` | `1:electrocute` (`shock_loop`, hurt sound) → `26:electrocute_pst` (`shock_pst`) → `35:idle`. |
+
+`bee.schema.ts` supplies the archive, bank, initial `idle` loop, four facings, the clip table, per-variant build, tags,
+brain module, stats (`BEE_HEALTH` 100, `BEE_DAMAGE` 10, period 2), retarget function and period (2 s), sounds and
+`incineratesound`; the shared tags, physics, shadow, floater, stategraph and components; random loot (`honey` 1,
+`stinger` 5, one drop); the `NET` workable (1); combat range .6, hit symbol `body`, player stunlock and allergy damage;
+the inventory item flags; `watchlight`; perish time 960 (two days); the small propagator; burn time 6; the worker's
+spring build and image; the haunt values; each brain's chase, dodge and wander constants and `beecommon`'s
+(`MAX_WANDER_DIST` 32, `SHARE_TARGET_DIST` 30, `MAX_TARGET_SHARES` 10); the SG timeouts and the death, catchbreath and
+attack timeline frames. `clipsNotInBank` is empty: the bank has every clip, and `walk_*` and `atk` cover the four
+facings the face mode needs. `dynamicClips` are `idle.onenter`'s `start_anim` and the corpse states' `start_anim`.
+
+### Bee coverage
+
+`prefabs/bee.lua` construction runs every function but `KillerRetarget` and `SpringBeeRetarget`, which the replays run
+(`replay-killerbee-*`, `replay-bee-*spring-retarget`), and `OnDropped`'s stack branch (68–78): a dropped stack
+splits off one bee at a time with `stackable:Get()`, dropping and teleporting each, and a fixed `IsStack` answer
+cannot end that loop; port it from
+source. `declarations.functions` lists 155 functions (37 `SGbee.lua`, 49 `commonstates.lua`, 18 `beebrain.lua`, 7
+`killerbeebrain.lua`, 4 `braincommon.lua`, 37 in `behaviours/`, 2 `ocean_util.lua`, `EnableBuzz`). The SG and brain
+regions no replay ran:
+
+| Lua regions | Disposition |
+| --- | --- |
+| `SGbee.lua` 142–144 `idle` `start_anim` | No caller in the states bee uses passes one. |
+| `commonstates.lua` corpse (373–374, 2501–2610, 2862–2863, 2878–2882) | `beecorpse` through `TryEntityToCorpse`; out of scope. |
+| `commonstates.lua` electrocute (149–174, 238–272, 1536–1561, 1578–1579) | Recovery delays, resist, epic, corpse, `burn_on_electrocute` and the `fns` hooks SGbee does not pass. |
+| `commonstates.lua` frozen and thaw (1290–1295, 1305–1306, 1324–1325) | `frozen_pst` and the thawing variants; `replay-bee-freeze` covers freeze, thaw and unfreeze. |
+| `commonstates.lua` sleep (1631–1636, 1690–1691, 1716–1720, 1732–1733, 1745–1746, 1773–1774, 1791–1792), 8–12 | The replays push `gotosleep` / `onwakeup` without the real `sleeper`, which stops the brain; falling and ailments are out of scope. |
+| `behaviours/` (`avoidelectricfence`, `chaseandattack` 13–108, `doaction` 11–54, `findflower` 8–41, `runaway` 8–178, `wander` 36–187) | Options bee's nodes do not pass (`setdirectionFn`, aquatic, walls, timeouts, `max_attacks`, hunter params), invalid or dead targets, other pollinators at a flower, and the electric fence. |
+
+Missing interfaces and gaps: no other bees, so `ShareTarget` and `ReleaseAllChildren` are recorded sinks; the
+replay `hive` stands in for `beehive` / `wasphive` (`childspawner:GoHome` answers true); positions stay fixed, so
+the chase never closes the distance; `combat.lua` and `sleeper.lua` themselves do not run (`inst.replica.combat` is missing).

@@ -13,7 +13,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             HAMMER = { kind = "symbol", name = "ACTIONS.HAMMER" },
             CHOP = { kind = "symbol", name = "ACTIONS.CHOP" },
             DIG = { kind = "symbol", name = "ACTIONS.DIG" },
-            MINE = { kind = "symbol", name = "ACTIONS.MINE" },
+            MINE = { kind = "symbol", name = "ACTIONS.MINE" }, NET = { kind = "symbol", name = "ACTIONS.NET" }, -- bee.lua.
         },
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
         TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return scenario.dedicated == true end, GetServerGameMode = function() return "survival" end }, net_tinybyte = function() return recorder.netVariable(0) end, net_bool = function() return recorder.netVariable(false) end, net_event = function() return recorder.netVariable() end, ErodeAway = recorder.globalCall("ErodeAway"), FindWalkableOffset = recorder.globalCall("FindWalkableOffset"),

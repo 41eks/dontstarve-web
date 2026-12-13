@@ -178,7 +178,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
     recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end }) if replay.scheduler then env.unpack = env.unpack or table.unpack env.toarrayornil = function(...) if select("#", ...) > 0 then return { ... } end end env.require("scheduler") local function scheduled(method, name) return function(self, time, fn, ...) local caller = debug.getinfo(2, "Sl") emit("inst", "call", name, location(caller, caller.currentline), time, fn, ...) return method(self, time, fn, ...) end end local cancel = env.Periodic.Cancel env.Periodic.Cancel = function(task) if task.id == inst.GUID then local at = debug.getinfo(2, "Sl") emit("task", "call", "Cancel", location(at, at.currentline)) end return cancel(task) end recorder.extend(inst, nil, { DoPeriodicTask = scheduled(entity.DoPeriodicTask, "DoPeriodicTask"), DoTaskInTime = scheduled(entity.DoTaskInTime, "DoTaskInTime"), CancelAllPendingTasks = entity.CancelAllPendingTasks }) end -- replay.scheduler: the original scheduler.lua runs the entity's tasks, and the calls and each task's Cancel are recorded; toarrayornil is native, the task arguments or nil.
     recorder.extend(inst, { event_listeners = recorder.replayListeners(inst) }, {
         IsInLimbo = entity.IsInLimbo,
-        IsInLight = function() return replay.inLight == true end,
+        IsInLight = function() return replay.inLight == true end, IsOnValidGround = function() return true end, -- The replay stands on land (pollinator:CreateFlower).
         IsNearPlayer = function() return replay.nearPlayer == true end,
         IsNear = function(self, target, distance)
             return self:GetPosition():DistSq(target:GetPosition()) < distance * distance
@@ -288,7 +288,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
                 env.BrainManager:Update(env.GetTick())
             end
         elseif step.event then
-            inst:PushEvent(step.event, step.data)
+            for _, key in ipairs(step.dataTargets or {}) do step.data[key] = assert(targets_by_id[step.data[key]], "Unknown replay target " .. tostring(step.data[key])) end inst:PushEvent(step.event, step.data) -- dataTargets: data fields naming replay entities, such as an attacker.
         elseif step.animationDone then
             animation_done = true
             inst:PushEvent(step.animationDone)
@@ -327,7 +327,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
 end
 
 run_fixture_step = function(step, inst, env, recorder, targets)
-    if step.locomotor then local locomotor = inst.components.locomotor locomotor[step.locomotor[1]](locomotor, table.unpack(step.locomotor, 2)) return true elseif step.callback then -- locomotor: [method, ...args] on the replay entity's locomotor, as the player controller drives it (RunInDirection).
+    if step.locomotor then local locomotor = inst.components.locomotor locomotor[step.locomotor[1]](locomotor, table.unpack(step.locomotor, 2)) return true elseif step.componentCall then local component = inst.components[step.componentCall[1]] local args = {} for index = 3, #step.componentCall do local value = step.componentCall[index] args[#args + 1] = targets[value] or value end component[step.componentCall[2]](component, table.unpack(args)) return true elseif step.callback then -- locomotor: [method, ...args] on the replay entity's locomotor, as the player controller drives it (RunInDirection). componentCall: [component, method, ...args] on the replay entity, an argument naming a replay target passing that target (pollinator:Pollinate of earlier flowers).
         local component, callback = assert(step.callback:match("^([%w_]+)%.([%w_]+)$"))
         inst.components[component][callback](inst)
         return true
