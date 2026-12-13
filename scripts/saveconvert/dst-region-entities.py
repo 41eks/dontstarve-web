@@ -927,6 +927,11 @@ ENTITIES = {
     'oasis_cactus': pickable_only(),
     'lichen': pickable_only(),
     'reeds': pickable_only(),
+    # cave_banana_tree.lua: the tree saves pickable and, while burning, burnt and no_banana (tree_onsave); the stump
+    # saves burnt (stump_onsave), the burnt tree no_banana (burnt_onsave).
+    'cave_banana_tree': entity({'pickable': pickable(), 'burnt': flag('burnt'), 'no_banana': flag('no_banana')}),
+    'cave_banana_stump': entity({'burnt': flag('burnt')}),
+    'cave_banana_burnt': entity({'no_banana': flag('no_banana')}),
     # livingtree.lua's independent stump/burnt flags and its lunar hail component.
     'livingtree': entity({'stump': flag(('livingtree', 'stump')), 'burnt': flag(('livingtree', 'burnt')),
                           'workable': workable, 'lunarhailbuildup': lunar_hail_buildup(4, keep=True)}),

@@ -516,6 +516,9 @@
     "oasis_cactus",
     "lichen",
     "reeds",
+    "cave_banana_tree",
+    "cave_banana_stump",
+    "cave_banana_burnt",
     "livingtree",
     "evergreen",
     "evergreen_sparse",
@@ -1268,6 +1271,18 @@
     "reeds": {
       "source": 56,
       "imported": 56
+    },
+    "cave_banana_tree": {
+      "source": 0,
+      "imported": 0
+    },
+    "cave_banana_stump": {
+      "source": 0,
+      "imported": 0
+    },
+    "cave_banana_burnt": {
+      "source": 0,
+      "imported": 0
     },
     "livingtree": {
       "source": 0,

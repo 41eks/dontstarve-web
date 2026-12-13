@@ -52,6 +52,7 @@
     "./nightsword": "./src/nightsword.ts",
     "./dreadstonehat": "./src/dreadstonehat.ts",
     "./cactus": "./src/cactus.ts",
+    "./cave_banana_tree": "./src/cave_banana_tree.ts",
     "./armorsnurtleshell": "./src/armorsnurtleshell.ts",
     "./amulet": "./src/amulet.ts",
     "./equipmentVisual": "./src/equipmentVisual.ts",

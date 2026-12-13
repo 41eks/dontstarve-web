@@ -642,6 +642,9 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `monkeytail` | 可生成 | 不能入栏 | `prefabs/monkeytail.lua`：`PICK` 芦苇、冬季暂停再生、`DIG` 挖取；移植后施肥恢复 5–7 次采摘额度 |
 | `sapling` | 可生成 | 不能入栏 | `prefabs/sapling.lua` |
 | `sapling_moon` | 可生成 | 不能入栏 | `prefabs/sapling.lua` |
+| `cave_banana_tree` | 可生成 | 不能入栏 | `prefabs/cave_banana_tree.lua`：`PICK` 香蕉、冬季暂停再生、`CHOP` 倒下成树桩、烧毁成烧焦的树 |
+| `cave_banana_stump` | 可生成 | 不能入栏 | `prefabs/cave_banana_tree.lua`：`DIG` 掉落木头，烧毁留灰烬 |
+| `cave_banana_burnt` | 可生成 | 不能入栏 | `prefabs/cave_banana_tree.lua`：`CHOP` 掉落木炭，保存 `no_banana` |
 | `sanityrock`、`insanityrock` | 可生成 | 不能入栏 | `prefabs/nightmarerock.lua`：无 inventoryitem；项目已接入 `SGnightmarerock`（`raise` / `lower` / `conceal` / `reveal`）、障碍物与寻路墙随激活开关、inspectable 状态，以及 `sanity_raise` / `sanity_lower` 特效；静态布局 `default_pigking` 在猪王周围放置各 4 块，可由 `c_save()` 保存位置与实体 ID |
 | `pond` | 可生成 | 不能入栏 | `prefabs/pond.lua` |
 | `marsh_plant` | 可生成 | 不能入栏 | `prefabs/marsh_plant.lua`：无 inventoryitem；项目已接入可燃、传播、检查和作祟（`MakeHauntableIgnite` 的点燃在源码中已注释） |
@@ -823,3 +826,5 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-05 补充海星陷阱（`prefabs/trap_starfish.lua`）：`c_spawn("trap_starfish")` 无额外参数，`c_give("trap_starfish")` 被拒绝；`dug_trap_starfish` 由仅展示的静态地面物品改为可入栏物品，`c_give("dug_trap_starfish", 12)` 得到 10＋2 两堆潮湿的物品，可在可通行地面以 `DEFAULT` 间距放下。`c_save()` 保存陷阱的 `mine`（`{ sprung: true }` 或 `{ inactive: true }`，待命不写）和 `reset_task_time_remaining`（0～62 秒），物品保存叠数和 `inventoryitemmoisture.wet`。`Cluster_1` 地表导入 7 个陷阱（源 7，其中 2 个已咬合）和 3 堆 `dug_trap_starfish`（源 3），洞穴没有。验证见 `packages/prefab/tests/trapStarfish.test.ts`。
 
 2026-12-05 补充 `bullkelp_plant`。`c_spawn("bullkelp_plant")` 在玩家脚点生成，`c_give("bullkelp_plant")` 被拒绝。源 `prefabs/bullkelp_plant.lua` 的父株带 `kelp` 标签，`idle` 循环并覆盖 `water_ripple` 符号。水下叶片带 `DECOR`，挂在父株下面并同步播放；叶片由父株创建。采摘后 `picking` 接循环 `picked`，再生时 `grow` 接循环 `idle`。陆地生成会触发源的延迟搁浅检查；船上检测和 `bullkelp_root` 尚未接入。默认存档从 Master 导入 276 株、Caves 导入 0 株。调试命令测试通过实际执行器生成、采摘、导出 ZIP 并重载，核对 ID、位置、`pickable` 字段和父子 `picked` 循环。[Vitest 用例](../tests/integration/bullkelpPlant.test.ts)
+
+2026-12-13 补充 `cave_banana_tree`、`cave_banana_stump`、`cave_banana_burnt`：`prefabs/cave_banana_tree.lua` 的三个世界实体，没有 inventoryitem，只可 `c_spawn`，没有 `c_give`。从 prefab 文件 scaffold 移植，保留 Lua 函数名（`tree_fn`、`tree_chopped`、`tree_burnt`、`stump_dug`、`burnt_chopped` 等）。`pickable:SetUp("cave_banana", CAVE_BANANA_GROW_TIME)`（4 游戏日），`picksound` `dontstarve/wilson/pickup_reeds`；`MakeNoGrowInWinter`。树 `MakeMediumBurnable` + `MakeSmallPropagator`，`tree_startburn` 关闭采摘交互、不改 `persists`；树桩 `MakeSmallBurnable`，烧毁留灰烬。`tree_onsave` 在燃烧中写 `burnt` 和 `no_banana`，`stump_onsave` 写 `burnt`，`burnt_onsave` 写 `no_banana`，存在实体记录的顶层。烧焦的树的 `MakeHauntableWorkAndIgnite` 在源码中的工作和点燃分支已注释（HAUNTFIX），只保留冷却。导入器 `ENTITIES`（`scripts/saveconvert/dst-region-entities.py`）已接受三者；`Cluster_65` 最新洞穴快照的 43 棵香蕉树已导入 `Cluster_1`。`AddToRegrowthManager` 未移植。

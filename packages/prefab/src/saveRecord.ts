@@ -96,8 +96,10 @@ export interface EntityPersistData {
   variant?: { anim: string };
   /** rock_avocado_bush.lua on_save: data.burning. */
   burning?: true;
-  /** farmplot.lua onsave: data.burnt, a plot that burnt or is burning. */
+  /** farmplot.lua onsave: data.burnt, a plot that burnt or is burning; cave_banana_tree.lua tree_onsave and stump_onsave. */
   burnt?: true;
+  /** cave_banana_tree.lua tree_onsave (a burning tree without a banana) and burnt_onsave. */
+  no_banana?: true;
   /** grower.lua OnSave: the farm plot's crops (their GetSaveRecord) and its fertility cycles. */
   grower?: import('../../componets/src/grower').GrowerSave<import('./plant_normal').PlantNormalRecord>;
   /** crop.lua OnSave. */

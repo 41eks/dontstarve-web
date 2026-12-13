@@ -17,6 +17,7 @@ import { berrybushRegistration } from '@dontstarve-web/prefab/berrybush';
 import { monkeytailRegistration } from '@dontstarve-web/prefab/monkeytail';
 import { grassRegistration } from '@dontstarve-web/prefab/grass';
 import { caveFernRegistration } from '@dontstarve-web/prefab/cave_fern';
+import { caveBananaTreeRegistration } from '@dontstarve-web/prefab/cave_banana_tree';
 import { lichenRegistration } from '@dontstarve-web/prefab/lichen';
 import { cactusRegistration } from '@dontstarve-web/prefab/cactus';
 import { farmPlotRegistration } from '@dontstarve-web/prefab/farmplot';
@@ -217,6 +218,27 @@ export function registerSaplings(
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
     spawnGroundItem: groundItems.spawnGroundItem,
+  });
+}
+
+export function registerCaveBananaTrees(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    prefabFire,
+    groundItems,
+  }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire' | 'groundItems'>,
+) {
+  const { prefabs } = target;
+  registerPrefabFamily(target, caveBananaTreeRegistration, {
+    scheduler: worldState.scheduler,
+    fire: prefabFire,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    tickingarea: worldState.tickingarea,
+    physics: world,
+    spawnGroundItem: groundItems.spawnGroundItem,
+    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   });
 }
 

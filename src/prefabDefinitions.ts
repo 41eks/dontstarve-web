@@ -242,6 +242,11 @@ import {
   CAVE_FERN_BUILD_ARCHIVES,
 } from '@dontstarve-web/prefab/cave_fern';
 import { cactusRegistration, CACTUS_REGROW_TIME } from '@dontstarve-web/prefab/cactus';
+import {
+  caveBananaTreeRegistration,
+  CAVE_BANANA_GROW_TIME,
+  CAVE_BANANA_TREE_ARCHIVE,
+} from '@dontstarve-web/prefab/cave_banana_tree';
 import { mushroomPlantRegistration } from '@dontstarve-web/prefab/mushroom_plant';
 import { mushtreeRegistration, MUSHTREE_GROWTH_STAGES, MUSHTREE_GROWTH_TIME } from '@dontstarve-web/prefab/mushtree';
 import { TENT_ID, TENT_USES } from '@dontstarve-web/prefab/tent';
@@ -2271,6 +2276,12 @@ const WORLD_PREFAB_DEFINITIONS = {
     cactusRegistration.families.cacti,
     componentParser({ keys: ['pickable'], regrowTime: CACTUS_REGROW_TIME }),
     prefab => [{ animation: `${prefab}.zip`, build: `${prefab}.zip` }],
+  ),
+  /** cave_banana_tree.lua: the tree saves pickable and, while burning, burnt / no_banana; the stump burnt; the burnt tree no_banana. */
+  caveBananaTrees: describePrefabs(
+    caveBananaTreeRegistration.families.caveBananaTrees,
+    componentParser({ keys: ['pickable', 'burnt', 'no_banana'], regrowTime: CAVE_BANANA_GROW_TIME }),
+    [CAVE_BANANA_TREE_ARCHIVE],
   ),
   saplings: describePrefabs(
     saplingRegistration.families.saplings,

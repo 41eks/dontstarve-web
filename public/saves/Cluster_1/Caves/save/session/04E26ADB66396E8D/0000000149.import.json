@@ -608,6 +608,9 @@
     "oasis_cactus",
     "lichen",
     "reeds",
+    "cave_banana_tree",
+    "cave_banana_stump",
+    "cave_banana_burnt",
     "livingtree",
     "evergreen",
     "evergreen_sparse",
@@ -1266,6 +1269,18 @@
       "imported": 258
     },
     "reeds": {
+      "source": 0,
+      "imported": 0
+    },
+    "cave_banana_tree": {
+      "source": 43,
+      "imported": 43
+    },
+    "cave_banana_stump": {
+      "source": 0,
+      "imported": 0
+    },
+    "cave_banana_burnt": {
       "source": 0,
       "imported": 0
     },
@@ -46594,6 +46609,522 @@
         -294.75
       ],
       "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100210",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 1,
+      "sourceId": 100210,
+      "sourcePosition": [
+        -5.11,
+        0,
+        -29.71
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100211",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 2,
+      "sourceId": 100211,
+      "sourcePosition": [
+        -14.35,
+        0,
+        -26.26
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100212",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 3,
+      "sourceId": 100212,
+      "sourcePosition": [
+        -6.16,
+        0,
+        -42.89
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100213",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 4,
+      "sourceId": 100213,
+      "sourcePosition": [
+        -6.51,
+        0,
+        -22.73
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100214",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 5,
+      "sourceId": 100214,
+      "sourcePosition": [
+        -14.1,
+        0,
+        -29.59
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100215",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 6,
+      "sourceId": 100215,
+      "sourcePosition": [
+        -10.05,
+        0,
+        -42.14
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100216",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 7,
+      "sourceId": 100216,
+      "sourcePosition": [
+        -150.05,
+        0,
+        62.19
+      ],
+      "sourceNode": "CaveJungle:BG_52:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100217",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 8,
+      "sourceId": 100217,
+      "sourcePosition": [
+        -201.6,
+        0,
+        193.72
+      ],
+      "sourceNode": "CaveJungle:BG_56:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100218",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 9,
+      "sourceId": 100218,
+      "sourcePosition": [
+        -50.45,
+        0,
+        29.67
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100219",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 10,
+      "sourceId": 100219,
+      "sourcePosition": [
+        -46.39,
+        0,
+        37.29
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100220",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 11,
+      "sourceId": 100220,
+      "sourcePosition": [
+        -45.28,
+        0,
+        33.27
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100221",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 12,
+      "sourceId": 100221,
+      "sourcePosition": [
+        -62.39,
+        0,
+        38.37
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100222",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 13,
+      "sourceId": 100222,
+      "sourcePosition": [
+        -42.32,
+        0,
+        22.91
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100223",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 14,
+      "sourceId": 100223,
+      "sourcePosition": [
+        686.49,
+        0,
+        -262.67
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100224",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 15,
+      "sourceId": 100224,
+      "sourcePosition": [
+        154.54,
+        0,
+        -178.8
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100225",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 16,
+      "sourceId": 100225,
+      "sourcePosition": [
+        213.83,
+        0,
+        -241.52
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100226",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 17,
+      "sourceId": 100226,
+      "sourcePosition": [
+        214.43,
+        0,
+        -237.84
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100227",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 18,
+      "sourceId": 100227,
+      "sourcePosition": [
+        185.28,
+        0,
+        -202.61
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100228",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 19,
+      "sourceId": 100228,
+      "sourcePosition": [
+        237.93,
+        0,
+        -209.21
+      ],
+      "sourceNode": "Residential:BG_62:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100229",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 20,
+      "sourceId": 100229,
+      "sourcePosition": [
+        226.78,
+        0,
+        -273.65
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100230",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 21,
+      "sourceId": 100230,
+      "sourcePosition": [
+        218.42,
+        0,
+        -282.42
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100231",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 22,
+      "sourceId": 100231,
+      "sourcePosition": [
+        234.89,
+        0,
+        -290.69
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100232",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 23,
+      "sourceId": 100232,
+      "sourcePosition": [
+        293.96,
+        0,
+        -145.41
+      ],
+      "sourceNode": "Residential:BG_61:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100233",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 24,
+      "sourceId": 100233,
+      "sourcePosition": [
+        329.56,
+        0,
+        -221.56
+      ],
+      "sourceNode": "Residential:BG_61:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100234",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 25,
+      "sourceId": 100234,
+      "sourcePosition": [
+        54.72,
+        0,
+        -85.26
+      ],
+      "sourceNode": "LichenLand:BG_83:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100235",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 26,
+      "sourceId": 100235,
+      "sourcePosition": [
+        290,
+        0,
+        -230
+      ],
+      "sourceNode": "Residential:BG_61:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100236",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 27,
+      "sourceId": 100236,
+      "sourcePosition": [
+        288,
+        0,
+        -202
+      ],
+      "sourceNode": "Residential:BG_61:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100237",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 28,
+      "sourceId": 100237,
+      "sourcePosition": [
+        138,
+        0,
+        -222
+      ],
+      "sourceNode": "Residential2:1:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100238",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 29,
+      "sourceId": 100238,
+      "sourcePosition": [
+        110,
+        0,
+        -243
+      ],
+      "sourceNode": "Residential2:1:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100239",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 30,
+      "sourceId": 100239,
+      "sourcePosition": [
+        82.14,
+        0,
+        -245.03
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100240",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 31,
+      "sourceId": 100240,
+      "sourcePosition": [
+        81.32,
+        0,
+        -257.22
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100241",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 32,
+      "sourceId": 100241,
+      "sourcePosition": [
+        94.61,
+        0,
+        -254.31
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100242",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 33,
+      "sourceId": 100242,
+      "sourcePosition": [
+        93.02,
+        0,
+        -237.52
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100243",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 34,
+      "sourceId": 100243,
+      "sourcePosition": [
+        97.96,
+        0,
+        -230.09
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100244",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 35,
+      "sourceId": 100244,
+      "sourcePosition": [
+        77.66,
+        0,
+        -254.01
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100245",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 36,
+      "sourceId": 100245,
+      "sourcePosition": [
+        74.58,
+        0,
+        -262.39
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100246",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 37,
+      "sourceId": 100246,
+      "sourcePosition": [
+        213.52,
+        0,
+        -30.68
+      ],
+      "sourceNode": "LichenLand:BG_84:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100247",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 38,
+      "sourceId": 100247,
+      "sourcePosition": [
+        118.51,
+        0,
+        -217.28
+      ],
+      "sourceNode": "Residential2:1:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100248",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 39,
+      "sourceId": 100248,
+      "sourcePosition": [
+        86.37,
+        0,
+        -205.43
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100249",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 40,
+      "sourceId": 100249,
+      "sourcePosition": [
+        69.68,
+        0,
+        -306.01
+      ],
+      "sourceNode": "Residential2:0:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100250",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 41,
+      "sourceId": 100250,
+      "sourcePosition": [
+        58.23,
+        0,
+        -298.11
+      ],
+      "sourceNode": "Residential2:0:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100251",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 42,
+      "sourceId": 100251,
+      "sourcePosition": [
+        118.78,
+        0,
+        -318.92
+      ],
+      "sourceNode": "Residential2:0:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_cave_banana_tree_id_100252",
+      "prefab": "cave_banana_tree",
+      "sourceIndex": 43,
+      "sourceId": 100252,
+      "sourcePosition": [
+        -2.16,
+        0,
+        -9.37
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
     },
     {
       "id": "dst_04E26ADB66396E8D_evergreen_id_118117",

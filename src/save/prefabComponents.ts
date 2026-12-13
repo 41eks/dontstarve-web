@@ -135,6 +135,12 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
       }
       components.burnt = true;
     }
+    if (keys.includes('no_banana') && c.no_banana !== undefined) {
+      if (c.no_banana !== true) {
+        fail(`${path}.no_banana`, 'expected true');
+      }
+      components.no_banana = true;
+    }
     if (keys.includes('crop') && c.crop !== undefined) {
       const p = `${path}.crop`,
         crop = object(c.crop, p, ['prefab', 'percent', 'rate', 'matured']);
