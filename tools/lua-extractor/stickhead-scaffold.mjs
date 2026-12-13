@@ -6,9 +6,9 @@ import {
   parseLuaSource,
   returnsValue,
 } from './lua-source.mjs';
-import { prefabFunctionNames, uniqueIdentifier } from './stickhead-signatures.mjs';
+import { prefabFunctionNames } from './stickhead-signatures.mjs';
 import { apiHints } from './lua-api-types.mjs';
-import { stringValue } from './lua-eval.mjs';
+import { draftPairsLoop, renderDraftCondition, renderDraftStatement } from './scaffold-js-draft.mjs';
 import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
@@ -196,88 +196,6 @@ export function todoHelper(todo, file) {
   return `function ${todo}<T>(line: number): T {\n  throw new Error(${JSON.stringify('Fill ' + file + ':')} + line);\n}\n`;
 }
 
-const EQUALITY_OPERATORS = new Map([
-  ['==', '==='],
-  ['~=', '!=='],
-]);
-const ARITHMETIC_OPERATORS = new Set(['+', '-', '*', '/']);
-
-function draftReference(node) {
-  if (node.type === 'Identifier') {
-    return node.name;
-  }
-  if (node.type === 'MemberExpression') {
-    const base = draftReference(node.base);
-    if (base !== undefined) {
-      return `${base}.${node.identifier.name}`;
-    }
-  }
-  if (node.type === 'IndexExpression') {
-    const base = draftReference(node.base);
-    const index = draftExpression(node.index);
-    if (base !== undefined && index !== undefined) {
-      return `${base}[${index}]`;
-    }
-  }
-  return undefined;
-}
-
-// These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
-function draftExpression(node) {
-  switch (node.type) {
-    case 'BinaryExpression': {
-      const operator =
-        EQUALITY_OPERATORS.get(node.operator) ?? (ARITHMETIC_OPERATORS.has(node.operator) ? node.operator : undefined);
-      if (operator === undefined) {
-        return undefined;
-      }
-      const left = draftExpression(node.left);
-      const right = draftExpression(node.right);
-      return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
-    }
-    case 'CallExpression': {
-      const base = node.base;
-      let callee = draftReference(base);
-      if ((callee === 'math.max' || callee === 'math.min') && base.indexer === '.' && !base.base.isLocal) {
-        callee = `Math.${base.identifier.name}`;
-      }
-      const args = node.arguments.map(draftExpression);
-      return callee !== undefined && args.every(arg => arg !== undefined) ? `${callee}(${args.join(', ')})` : undefined;
-    }
-    case 'StringLiteral': {
-      const value = stringValue(node);
-      return value === undefined
-        ? undefined
-        : JSON.stringify(value).replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
-    }
-    case 'BooleanLiteral':
-      return String(node.value);
-    case 'NilLiteral':
-      return 'undefined';
-    case 'NumericLiteral':
-      return Number.isFinite(node.value) ? String(node.value) : undefined;
-    default:
-      return draftReference(node);
-  }
-}
-
-function pairsIterator(statement) {
-  if (statement.type !== 'ForGenericStatement' || statement.iterators.length !== 1 || statement.variables.length > 2) {
-    return undefined;
-  }
-  const [iterator] = statement.iterators;
-  if (
-    iterator.type === 'CallExpression' &&
-    iterator.base.type === 'Identifier' &&
-    iterator.base.name === 'pairs' &&
-    !iterator.base.isLocal &&
-    iterator.arguments.length === 1
-  ) {
-    return iterator;
-  }
-  return undefined;
-}
-
 /**
  * The TS statements of a Lua function body with its Lua source and TODOs for unresolved code. Source function
  * scaffolds can include JS syntax drafts and preserve the boolean structure of conditions around the TODOs.
@@ -301,42 +219,6 @@ export function scaffoldFunctionBody(
   const hole = (line, type = 'void') => {
     hasTodo = true;
     return `${todo}<${type}>(${line})`;
-  };
-  const draftNote = (expression, prefix = '', suffix = '') => {
-    const draft = jsDraft && draftExpression(expression);
-    return draft ? `// JS draft: ${prefix}${draft}${suffix}\n` : '';
-  };
-  const renderNilComparison = expression => {
-    if (!jsDraft || expression.type !== 'BinaryExpression') {
-      return undefined;
-    }
-    const { left, right } = expression;
-    const operator = EQUALITY_OPERATORS.get(expression.operator);
-    if (!operator || (left.type !== 'NilLiteral' && right.type !== 'NilLiteral')) {
-      return undefined;
-    }
-    const operand = value => (value.type === 'NilLiteral' ? 'undefined' : hole(value.loc.start.line, 'unknown'));
-    return `${operand(left)} ${operator} ${operand(right)}`;
-  };
-  const renderCondition = (condition, group = false) => {
-    if (jsDraft) {
-      if (condition.type === 'LogicalExpression') {
-        const op = condition.operator === 'and' ? '&&' : '||';
-        const expression = `${renderCondition(condition.left, true)} ${op}\n${renderCondition(condition.right, true)}`;
-        return group ? `(\n${expression}\n)` : expression;
-      }
-      if (condition.type === 'UnaryExpression' && condition.operator === 'not') {
-        return `!(\n${renderCondition(condition.argument)}\n)`;
-      }
-      if (condition.type === 'BooleanLiteral') {
-        return String(condition.value);
-      }
-      if (condition.type === 'NilLiteral') {
-        return 'false';
-      }
-    }
-    const comparison = renderNilComparison(condition);
-    return `${draftNote(condition)}${comparison ?? hole(condition.loc.start.line, 'boolean')}`;
   };
 
   const inside = unexecuted.filter(
@@ -364,52 +246,26 @@ export function scaffoldFunctionBody(
             }
             const keyword = index === 0 ? 'if' : '} else if';
             const condition = clause.condition;
-            return `${keyword} (\n${commented(condition)}\n${renderCondition(condition)}\n) {\n${marked(clause)}${render(clause.body)}`;
+            const comment = commented(condition);
+            const test = jsDraft ? renderDraftCondition(condition, hole) : hole(condition.loc.start.line, 'boolean');
+            return `${keyword} (\n${comment}\n${test}\n) {\n${marked(clause)}${render(clause.body)}`;
           });
           return `${branches.join('\n')}\n}`;
         }
-        const iterator = jsDraft && pairsIterator(statement);
-        if (iterator) {
-          const used = new Set([todo, 'eval', 'arguments']);
-          const names = statement.variables.map(variable => uniqueIdentifier(variable.name, used)).join(', ');
-          const note = draftNote(iterator.arguments[0], `for (let [${names}] of Object.entries(`, ')) {');
-          const entries = hole(iterator.loc.start.line, 'Iterable<[unknown, unknown]>');
-          return `${commented(iterator)}\n${note}for (let [${names}] of ${entries}) {\n${marked(statement, 'loop')}void [${names}];\n${render(statement.body)}\n}`;
+        const loop = jsDraft ? draftPairsLoop(statement, todo, hole) : undefined;
+        if (loop) {
+          return `${commented(loop.iterator)}\n${loop.opening}\n${marked(statement, 'loop')}${loop.unused}\n${render(statement.body)}\n}`;
         }
         const comment = commented(statement);
         const line = statement.loc.start.line;
-        if (jsDraft && statement.type === 'BreakStatement') {
-          return `${comment}\nbreak;`;
+        const draft = jsDraft ? renderDraftStatement(statement, hole, returnType) : undefined;
+        if (draft !== undefined) {
+          return `${comment}\n${draft}`;
         }
         if (statement.type === 'ReturnStatement') {
-          const [value] = statement.arguments;
-          if (!value) {
-            return `${comment}\nreturn;`;
-          }
-          if (
-            jsDraft &&
-            statement.arguments.length === 1 &&
-            (value.type === 'BooleanLiteral' || value.type === 'NilLiteral')
-          ) {
-            return `${comment}\nreturn ${draftExpression(value)};`;
-          }
-          const note = statement.arguments.length === 1 ? draftNote(value, 'return ', ';') : '';
-          const comparison = statement.arguments.length === 1 ? renderNilComparison(value) : undefined;
-          return `${comment}\n${note}return ${comparison ?? hole(line, returnType)};`;
+          return statement.arguments.length ? `${comment}\nreturn ${hole(line, returnType)};` : `${comment}\nreturn;`;
         }
-        let note = statement.type === 'CallStatement' ? draftNote(statement.expression, '', ';') : '';
-        if (
-          jsDraft &&
-          statement.type === 'AssignmentStatement' &&
-          statement.variables.length === 1 &&
-          statement.init.length === 1
-        ) {
-          const target = draftReference(statement.variables[0]);
-          if (target !== undefined) {
-            note = draftNote(statement.init[0], `${target} = `, ';');
-          }
-        }
-        return `${comment}\n${note}${hole(line)};`;
+        return `${comment}\n${hole(line)};`;
       })
       .join('\n');
 
