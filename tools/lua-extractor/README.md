@@ -243,14 +243,16 @@ node --test tools/lua-extractor/*.test.mjs
   `combat_replica.lua`: `HasTarget`, `InCooldown` (`StartAttack` stamps the time), `IsValidTarget`,
   `ValidateTarget`, `CanTarget`, `CalcAttackRangeSq` (the target's `physicsRadius` plus the attack range),
   `BattleCry` (`battlecry` while not busy, then 5 + 3·random s), `GiveUp`, `DropTarget` (`droppedtarget`) and
-  `TryAttack` (`doattack` when in range, off cooldown and not busy or hit). `SetRetargetFunction(period, fn)` keeps
+  `TryAttack` (`doattack` when in range, off cooldown and not busy or hit). The attack range defaults to
+  `combat.lua:29`'s 3 until `SetRange` replaces it. `SetRetargetFunction(period, fn)` keeps
   both, and the replay runs `TryRetarget` (`combat.lua:250`) every `period` from `period * math.random()`, as the
   retarget task does. `ShareTarget` is recorded with the target's replay ID; the replays have no other combatants.
   The stand-in keeps the other profiles' replays, which do not set `combat`, unchanged.
 - `home: 'hive'` makes `homeseeker.home` that replay entity, with `HasHome` as `homeseeker.lua:14`. An entity's
   `childspawner: { inside }` records `GoHome` (answering true, as for a child the hive released) and
   `ReleaseAllChildren`; `burning` answers `burnable:IsBurning()`; `electricattacks: true` gives it the component
-  `commonstates.lua:206` tests; `prefab` sets `target.prefab`; `physicsRadius` answers `GetPhysicsRadius`.
+  `commonstates.lua:206` tests; `prefab` sets `target.prefab`; `physicsRadius` answers `GetPhysicsRadius`; `health: { dead }` answers `health:IsDead()` and `inventory: true`
+  gives an empty `inventory` component (`frog.lua` `retargetfn` tests both).
 - `{ componentCall: ['pollinator', 'Pollinate', 'flower1'] }` calls a method of the replay entity's component, an
   argument naming a replay entity passing that entity. `{ event, data, dataTargets: ['attacker'] }` replaces the named
   `data` fields with replay entities. The replay entity stands on valid ground (`IsOnValidGround`).
@@ -1915,3 +1917,81 @@ The prefab file's `--unexecuted` list is empty. Replays did not reach:
   `onexitthaw`. These hooks are unset for this graph or need inputs outside the scope.
 - `behaviours`: `AvoidElectricFence` and `Panic` (no fence or panic trigger); the function distances, platforms,
   back-off and in-range branches of Follow; the home, aquatic, wall and custom-direction branches of Wander.
+
+## Frog
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab frog --check
+pnpm extract:lua --prefab frog
+pnpm extract:lua --prefab frog --unexecuted
+pnpm extract:lua --prefab frog --declarations
+pnpm extract:lua --prefab frog --replay
+pnpm extract:lua --prefab frog --scaffold normalfn
+pnpm extract:lua --prefab frog --scaffold commonfn
+pnpm extract:lua --prefab frog --scaffold retargetfn
+pnpm extract:lua --prefab frog --scaffold ShouldSleep
+pnpm extract:lua --prefab frog --scaffold OnAttacked
+pnpm extract:lua --prefab frog --scaffold OnGoingHome
+pnpm extract:lua --prefab frog --scaffold OnHitOther
+pnpm extract:lua --prefab frog --scaffold 'stategraphs/SGfrog.lua#idle.onenter'
+pnpm extract:lua --prefab frog --scaffold 'stategraphs/SGfrog.lua#idle.ontimeout'
+pnpm extract:lua --prefab frog --scaffold 'stategraphs/SGfrog.lua#@21:9'
+pnpm extract:lua --prefab frog --scaffold 'stategraphs/SGfrog.lua#@38:27'
+pnpm extract:lua --prefab frog --scaffold 'stategraphs/SGfrog.lua#attack.onenter'
+pnpm extract:lua --prefab frog --scaffold 'stategraphs/SGfrog.lua#fall.onupdate'
+pnpm extract:lua --prefab frog --scaffold 'stategraphs/SGfrog.lua#trapped.onenter'
+pnpm extract:lua --prefab frog --scaffold 'brains/frogbrain.lua#FrogBrain:OnStart'
+pnpm extract:lua --prefab frog --scaffold 'brains/frogbrain.lua#GoHomeAction'
+pnpm extract:lua --prefab frog --scaffold 'brains/frogbrain.lua#ShouldGoHome'
+pnpm extract:lua --prefab frog --scaffold 'brains/frogbrain.lua#@39:13'
+pnpm extract:lua --prefab frog --check
+```
+
+`prefabs/frog.lua` registers `frog` (`normalfn` → `commonfn("frog")`) and `lunarfrog` (`lunarfn` →
+`commonfn("froglunar_build", lunar_common_postinit)`). `lunarfrog` is another prefab and not applicable: its build,
+tags, `planarentity` / `planardamage`, scale, sounds, the `islunar` branches of `retargetfn`, `OnHitOther`, SGfrog's
+`idle2` and frogbrain's always-wander test. `commonfn` sets `SGfrog` and `brains/frogbrain.lua`; the frog has no
+skins and no children. `declarations.functions` gives every SG and brain callback's `scaffold` selector; the
+`--declarations` output lists the 29 states (with `CommonStates.AddSleepStates`, `AddFrozenStates`,
+`AddElectrocuteStates`, `AddHopStates`, `AddSinkAndWashAshoreStates`, `AddVoidFallStates`, `AddInitState` and
+`AddCorpseStates` expanded), 12 events and the `GOHOME` action handler. `import-rocks.py --prefab frog` mirrors
+`anim/frog.zip` (the frog bank and build). The profile declares `thief:StealItem`, `embarker` and `drownable`
+through `componentMethods`, and `knownlocations:GetLocation` and `drownable:GetFallingReason` (nil on open ground)
+through `queries`.
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client` (42) | Client | `MakeCharacterPhysics(inst, 1, .3)`; shadow 1.5 × .75; four-faced; bank and build `frog`, `idle` once; `animal`, `prey`, `hostile`, `smallcreature`, `frog`, `canbetrapped`; pristine boundary. |
+| `master` (42) | `attacked` by a player; `goinghome`; `onhitotherfn` on a player; `ShouldSleep` by day; a ghost haunt | Walk 4, run 8, platform hopping; SGfrog, frogbrain; health 100, damage 10, period 1, retarget every 3 s; `froglegs`; `frogsack` shatter; `SetTarget` and `ShareTarget(attacker, 30, frog test, 5)`; `frogsplash` at the frog; one `StealItem`; sleep false; the haunt wakes the sleeper and panics (3 s, value 3, cooldown 5). |
+| `master-night` (43) / `master-night-home` (44) | Night, no home / a home | `ShouldSleep` true / false. |
+| `replay-wander` (60) | Day, no target or home | idle (timeout 1 s at random .5) grunts and idles (volume 1.1: the replay query lists only `entities`, while the engine's `FindEntities` also returns the frog itself, so a lone frog grunts at 1); Wander's `GoToPoint`; `locomote` → `hop` (`jump_pre`, `jump`, `jump_pst` not looped), `WalkForward` at frame 5, walk sound and `Physics:Stop` at 20; `animqueueover` → idle. |
+| `replay-attack` (61) | A player at .5 | Retarget at tick 45 (`retargetfn`, radius 4); `TryAttack` → `doattack` → `attack` (`atk_pre`, `atk`); spit and voice at 20, `DoAttack` at 25; `animqueueover` → idle; attacks again after the 1 s period. |
+| `replay-chase` (62) | A player at 3.5 | `GoToPoint` with run → `aggressivehop`, `RunForward` at frame 5; `animqueueover` → idle → `aggressivehop`. |
+| `replay-giveup` (74) | The same, held | `giveuptarget` / `DropTarget` at tick 292 (MAX_CHASE_TIME 8 s after the run started); retarget finds it again at 315. |
+| `replay-gohome` (63) | Winter day, a pond home | `GOHOME` → `action` (`idle` looped), commit at tick 1 and the pond's `childspawner:GoHome`; `animover` → idle. |
+| `replay-night` (73) | Night, no home | `ShouldGoHome` holds, `go home` fails, `ShouldWanderSleepTest` fails, `StandStill` runs; the frog stays idle. |
+| `replay-attacked` (64) | `attacked` | `OnAttacked`'s `SetTarget` / `ShareTarget`; `hit` (grunt); `animover` → idle. |
+| `replay-electric-attack` (72) | `attacked` with `stimuli: 'electric'` from an `electricattacks` attacker | `electrocute` instead of `hit`. |
+| `replay-death` (65) | `death` | Die sound, `death`, colliders removed, `DropDeathLoot`; the `animover` keeps `death` (not corpsing). |
+| `replay-sleep` (66) | `gotosleep`, `onwakeup` | `sleep` (`sleep_pre`) → `sleeping` (`sleep_loop`) twice → `wake` (`sleep_pst`, wake sound at frame 0) → idle. |
+| `replay-freeze` (67) | `freeze`, `onthaw`, `unfreeze` | `frozen` (looped) → `thaw` (`frozen_loop_pst` looped) → `hit` → idle. |
+| `replay-electrocute` (68) | `electrocute` | `shock_loop`, .8 s timeout → `electrocute_pst` (`shock_pst`) → idle. |
+| `replay-trapped` (69) | `trapped` | `atk_pre`, 1 s timeout → idle (`idle` played). |
+| `replay-fall` (70) | `goToState: 'fall'` | `fall_idle` looped; on the ground at once: splat, idle from `jump_pst` then `idle` looped. |
+| `replay-haunt-panic` (71) | A ghost haunt | `PanicTrigger` → `Panic`'s `RunInDirection` → `aggressivehop`. |
+
+`frog.schema.ts` supplies the archive, bank, build, initial clip, four facings, the clip table (every frog bank clip
+with its facings) and clip seconds, tags, physics, shadow, locomotor, stategraph, brain, components, health, combat
+(damage, period, the default attack range 3, retarget period, distance and tags, share range and count), loot, sounds,
+freezable, hauntable, `frogsplash`, the brain constants, the idle and trapped timeouts, the grunt volume and the hop,
+aggressivehop and attack timeline frames. `clipsNotInBank` is `idle2` (lunarfrog's). `dynamicClips` are idle's
+`playanim` (`fall` passes `jump_pst`), the sink / void-fall clip tables and the corpse start clip.
+
+Coverage. Prefab: `retargetfn` runs only in the replays (the construction phase calls no retarget); the
+`ShareTarget` test function (90) runs in other frogs, which the replays do not have; `OnHitOther`'s `islunar` branch
+(98-114), `common_postinit` (146-147), `lunar_common_postinit` and `lunarfn` are lunarfrog's. SGfrog: `locomote`'s
+stop branch (25-26) needs a moving state without `hopping`, which SGfrog does not have; `idle`'s timeout with
+`WantsToMoveForward` (82-83) needs a pending move that `locomote` has not taken. Brain: the `islunar` wander test
+(40-41) is lunarfrog's; ChaseAndAttack's dead or invalid target (56-63) and the ocean target (74-80) are not recorded.
+commonstates.lua: the boat hop states (`hop_*`, `AddHopStates`), sink / washed ashore, void fall and the corpse
+states need a platform, ocean or void falling and `CanEntityBecomeCorpse`, which the replays do not model.

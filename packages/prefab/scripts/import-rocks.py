@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, reeds, grass gekko, glommer, bee, punching bag, malbatross mast, rope bridge, support pillar, oasis lake, hive and telelocator focus world art, retaining split animation/build archives and original bytes."""
+"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, reeds, grass gekko, glommer, bee, punching bag, frog, malbatross mast, rope bridge, support pillar, oasis lake, hive and telelocator focus world art, retaining split animation/build archives and original bytes."""
 import argparse
 import runpy
 import zipfile
@@ -98,6 +98,9 @@ ASSETS = {
     # punchingbag.lua defaultfn: the punchingbag bank and build in one archive (the lunar and shadow builds are other
     # prefabs).
     'punchingbag': ['punchingbag.zip'],
+    # frog.lua normalfn: commonfn("frog") sets the frog bank and the frog build, both in frog.zip (lunarfrog's froglunar
+    # archives are another prefab).
+    'frog': ['frog.zip'],
 }
 # skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
 SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
@@ -110,7 +113,7 @@ def main():
     parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'glommer', 'wormlight_plant',
-                                                'catcoonden', 'slurtlehole', 'bee', 'punchingbag'])
+                                                'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'frog'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}
