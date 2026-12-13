@@ -23,7 +23,11 @@ interface Operation {
   args?: unknown[];
 }
 interface Recording {
-  scenario: { name: string; replay?: { startTick: number; steps: ReplayStep[] } };
+  scenario: {
+    name: string;
+    queries?: Record<string, Record<string, unknown>>;
+    replay?: { startTick: number; steps: ReplayStep[] };
+  };
   replay?: { operations: Operation[] };
 }
 interface Snapshot {
@@ -116,6 +120,16 @@ function compare(recording: Recording) {
   vi.spyOn(inst.AnimState, 'PushAnimation').mockImplementation((name: string, loop?: boolean) => {
     plays.push([tick, 'push', name, loop === true]);
   });
+  // The Lua fixture answers these component queries with the scenario's fixed values (the frozen replay's freezable).
+  for (const [component, answers] of Object.entries(recording.scenario.queries ?? {})) {
+    const owner = inst.components[component as keyof typeof inst.components] as unknown as Record<
+      string,
+      () => unknown
+    >;
+    for (const [method, value] of Object.entries(answers)) {
+      vi.spyOn(owner, method).mockReturnValue(value);
+    }
+  }
   vi.spyOn(inst.components.combat, 'DoAttack').mockImplementation(() => {
     attacks.push(tick);
     return true;

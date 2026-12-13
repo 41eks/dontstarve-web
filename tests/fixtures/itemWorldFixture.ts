@@ -92,7 +92,7 @@ export class ItemWorldFixture {
         inventory.entities.adopt(entity);
         inventory.configureItem(entity);
       },
-      dropItem: (entity, position) => inventory.DropItem(entity, position),
+      dropItem: (entity, position, launch) => inventory.DropItem(entity, position, launch),
       sprites: this.sprites,
       animationBaseUrl,
       scheduler: this.scheduler,

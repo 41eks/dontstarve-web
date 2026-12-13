@@ -1,5 +1,5 @@
 -- Engine boundaries for open ground and fixture food. AI, graph, action and eater logic use the source modules.
-local mutable_storage local function replay_world(env, recorder, inst, replay, read_action, emit, motion, replay_operations)
+local mutable_storage, add_sittable, track_teleport local function replay_world(env, recorder, inst, replay, read_action, emit, motion, replay_operations)
     env.require("simutil")
     env.STRINGS = env.STRINGS or { UI = { OPTIONS = {} } } -- componentutil.lua reads UI labels while declaring unrelated placement options.
     for _, module in ipairs(replay.requires or {}) do
@@ -7,7 +7,7 @@ local mutable_storage local function replay_world(env, recorder, inst, replay, r
     end
     env.math.atan2 = env.math.atan
     env.IsTeleportingPermittedFromPointToPoint = function() return true end env.bit = env.bit or { bor = function(a, ...) for i = 1, select("#", ...) do a = a | select(i, ...) end return a end, band = function(a, b) return a & b end, bnot = function(a) return ~a end } -- The engine's LuaBitOp, as physics.lua's CollisionMaskBatcher uses it.
-    env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end, IsPassableAtPoint = function() return true end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end }
+    env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end, IsPassableAtPoint = function() return true end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end, GetPlatformAtPoint = function() return nil end, IsPointInAnyVault = function() return false end }
     env.TheWorld.Pathfinder.IsClear = function() return true end
     if replay.random ~= nil then
         local seeded_random = env.math.random
@@ -97,7 +97,7 @@ local mutable_storage local function replay_world(env, recorder, inst, replay, r
         return update_graphs(manager, tick)
     end
 
-    local targets = {}
+    if replay.trackTeleport then track_teleport(recorder, inst, env.Vector3) end; local targets = {}
     local function make_target(config, target)
         targets[config.id] = target
         local valid = true
@@ -109,7 +109,7 @@ local mutable_storage local function replay_world(env, recorder, inst, replay, r
             emit("target", "event", name, { file = caller.source:sub(2), line = caller.currentline }, config.id)
         end
         target.entity = { IsVisible = function() return valid end, IsValid = target.IsValid }
-        if config.food then
+        if config.sittable then add_sittable(env, target, config, emit) end; if config.food then
             local has_tag = target.HasTag
             target.HasTag = function(self, tag)
                 return (tag == "INLIMBO" and self.components.inventoryitem:IsHeld()) or has_tag(self, tag)
@@ -216,6 +216,46 @@ mutable_storage = function(inst, recorder, targets, count)
         end
         return true
     end
+end
+
+-- The fixture supplies position, facing and obstacle geometry. The source component owns occupancy and emits its events.
+add_sittable = function(env, target, config, emit)
+    local entity, tags = env.EntityScript, {}
+    local has_tag = target.HasTag
+    target.HasTag = function(self, tag)
+        local present = tags[tag]
+        if present ~= nil then return present end
+        return has_tag(self, tag)
+    end
+    target.AddTag = function(_, tag) tags[tag] = true end
+    target.RemoveTag = function(_, tag) tags[tag] = false end
+    target.ListenForEvent = entity.ListenForEvent
+    target.RemoveEventCallback = entity.RemoveEventCallback
+    target.PushEvent = function(self, event, data)
+        local caller = debug.getinfo(2, "Sl")
+        emit("target", "event", event, { file = caller.source:sub(2), line = caller.currentline }, config.id)
+        entity.PushEvent_Internal(self, event, data, false)
+    end
+    target.Transform.GetRotation = function() return config.rotation or 0 end
+    target.GetPhysicsRadius = function() return config.physicsRadius or 0 end
+    target.components.sittable = env.require("components/sittable")(target)
+    if config.occupier then
+        target.components.sittable:SetOccupier({ replayId = config.occupier })
+    end
+end
+
+-- Keep world position coherent after a teleport. Motor velocities are commands to the engine, not integrated here.
+track_teleport = function(recorder, inst, vector)
+    local x, y, z = inst.Transform:GetWorldPosition()
+    local teleport = inst.Physics.Teleport
+    recorder.extend(inst, nil, { GetPosition = function() return vector(x, y, z) end })
+    recorder.extend(inst.Transform, nil, { GetWorldPosition = function() return x, y, z end })
+    recorder.extend(inst.Physics, nil, {
+        Teleport = function(self, x1, y1, z1)
+            x, y, z = x1, y1, z1
+            return teleport(self, x1, y1, z1)
+        end,
+    })
 end
 
 return replay_world

@@ -111,6 +111,8 @@ export interface EntityPersistData {
   savedrotation?: import('../../componets/src/savedrotation').SavedRotationSaveData;
   stewer?: import('../../componets/src/stewer').StewerSaveData;
   container?: SlotItemsSave;
+  /** unwrappable.lua OnSave: the wrapped items' save records and the session that wrapped them. */
+  unwrappable?: import('../../componets/src/unwrappable').UnwrappableSave;
   /** chester.lua OnSave's morph form. */
   amorphous?: import('../../componets/src/amorphous').AmorphousSaveData;
   ChesterState?: import('./chester').ChesterState;

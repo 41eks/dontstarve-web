@@ -422,6 +422,8 @@
     "telebase",
     "boat",
     "bedroll_straw",
+    "bundle",
+    "bundlewrap",
     "oar",
     "insanityrock",
     "mast_malbatross",
@@ -894,6 +896,14 @@
     "bedroll_straw": {
       "source": 2,
       "imported": 2
+    },
+    "bundle": {
+      "source": 0,
+      "imported": 0
+    },
+    "bundlewrap": {
+      "source": 0,
+      "imported": 0
     },
     "oar": {
       "source": 8,

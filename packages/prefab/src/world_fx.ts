@@ -201,6 +201,8 @@ const FX_PREFABS = {
     scale: 1.5,
     hideLayers: ['front'],
   },
+  // fx.lua bundle_unwrap (bundle.lua OnUnwrapped): bank and build `bundle`, clip `unwrap`.
+  bundle_unwrap: { archive: 'bundle.zip', bank: 'bundle', anim: 'unwrap' },
   // fx.lua crater_steam_fx1..4 / slow_steam_fx1..5 (hotspring.lua push_special_idle): bank = build, anim steam<N>, FinalOffset1.
   crater_steam_fx1: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam1', finalOffset: 1 },
   crater_steam_fx2: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam2', finalOffset: 1 },

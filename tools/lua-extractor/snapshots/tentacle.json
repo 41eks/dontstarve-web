@@ -3171,14 +3171,6 @@
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
-        "name": "onfreeze",
-        "startLine": 49,
-        "endLine": 53,
-        "text": "local function onfreeze(inst)"
-      },
-      {
-        "file": "stategraphs/commonstates.lua",
-        "kind": "function",
         "name": "electrocute_recovery_delay",
         "startLine": 143,
         "endLine": 153,
@@ -3259,27 +3251,39 @@
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "kind": "function",
-        "name": "onenterfrozenpre",
-        "startLine": 1276,
-        "endLine": 1283,
-        "text": "local function onenterfrozenpre(inst)"
+        "kind": "branch",
+        "clause": "if",
+        "within": "onenterfrozenpre",
+        "startLine": 1277,
+        "endLine": 1278,
+        "text": "if inst.components.locomotor ~= nil then"
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "kind": "function",
-        "name": "onenterfrozenpst",
-        "startLine": 1285,
-        "endLine": 1297,
-        "text": "local function onenterfrozenpst(inst)"
+        "kind": "branch",
+        "clause": "if",
+        "within": "onenterfrozenpst",
+        "startLine": 1290,
+        "endLine": 1291,
+        "text": "if inst.components.freezable == nil then"
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "kind": "function",
-        "name": "onenterfrozen",
-        "startLine": 1299,
-        "endLine": 1302,
-        "text": "local function onenterfrozen(inst)"
+        "kind": "branch",
+        "clause": "elseif",
+        "within": "onenterfrozenpst",
+        "startLine": 1292,
+        "endLine": 1293,
+        "text": "elseif inst.components.freezable:IsThawing() then"
+      },
+      {
+        "file": "stategraphs/commonstates.lua",
+        "kind": "branch",
+        "clause": "elseif",
+        "within": "onenterfrozenpst",
+        "startLine": 1294,
+        "endLine": 1295,
+        "text": "elseif not inst.components.freezable:IsFrozen() then"
       },
       {
         "file": "stategraphs/commonstates.lua",
@@ -13422,6 +13426,1365 @@
             },
             "target": "sg",
             "tick": 42
+          }
+        ],
+        "secondsPerTick": 0.03333333333333333,
+        "loadedFiles": [
+          "beefalo_clothing.lua",
+          "behaviourtree.lua",
+          "brain.lua",
+          "bufferedaction.lua",
+          "class.lua",
+          "clothing.lua",
+          "componentactions.lua",
+          "components/raindome.lua",
+          "components/temperatureoverrider.lua",
+          "componentutil.lua",
+          "constants.lua",
+          "easing.lua",
+          "emote_items.lua",
+          "entitlementlookups.lua",
+          "entityreplica.lua",
+          "entityscript.lua",
+          "entityscriptproxy.lua",
+          "idleanimations_items.lua",
+          "item_blacklist.lua",
+          "misc_items.lua",
+          "prefabs/fertilizer_nutrient_defs.lua",
+          "prefabs/tentacle.lua",
+          "prefabs/trap_fumarole_util.lua",
+          "prefabs/vaultroom_defs.lua",
+          "prefabs/waxed_plant_common.lua",
+          "prefabskins.lua",
+          "simutil.lua",
+          "standardcomponents.lua",
+          "stategraph.lua",
+          "stategraphs/SGtentacle.lua",
+          "stategraphs/commonstates.lua",
+          "techtree.lua",
+          "tuning.lua",
+          "util.lua",
+          "vector3.lua",
+          "vecutil.lua",
+          "worldtiledefs.lua"
+        ]
+      }
+    },
+    {
+      "scenario": {
+        "name": "replay-frozen",
+        "master": true,
+        "seed": 54,
+        "stategraph": true,
+        "tuning": [
+          "TENTACLE_ATTACK_DIST",
+          "TENTACLE_STOPATTACK_DIST",
+          "TENTACLE_ATTACK_AGGRO_TIMEOUT",
+          "TENTACLE_HEALTH",
+          "TENTACLE_DAMAGE",
+          "TENTACLE_ATTACK_PERIOD",
+          "SANITYAURA_MED",
+          "ACID_INFUSION_MULT"
+        ],
+        "queries": {
+          "freezable": {
+            "IsThawing": false,
+            "IsFrozen": true
+          }
+        },
+        "animationFrames": {
+          "misc": 2,
+          "ground_pre": 13,
+          "ground_loop": 30,
+          "ground_pst": 28,
+          "idle": 1,
+          "breach_pre": 18,
+          "breach_loop": 21,
+          "breach_pst": 37,
+          "atk_pre": 25,
+          "atk_loop": 22,
+          "atk_idle": 30,
+          "atk_pst": 43,
+          "hit": 17,
+          "death": 43,
+          "corpse": 2,
+          "corpse_hit": 12,
+          "frozen": 4,
+          "frozen_loop_pst": 6,
+          "shock_loop": 6,
+          "shock_pst": 9
+        },
+        "state": {
+          "isday": true
+        },
+        "spawnStubs": [
+          "electrocute_fx"
+        ],
+        "replay": {
+          "world": true,
+          "random": 0.5,
+          "startTick": 90,
+          "requires": [
+            "componentutil"
+          ],
+          "entities": [],
+          "steps": [
+            {
+              "advance": 1
+            },
+            {
+              "event": "freeze"
+            },
+            {
+              "advance": 1
+            }
+          ]
+        }
+      },
+      "assets": [
+        {
+          "path": "anim/tentacle.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "sound/tentacle.fsb",
+          "type": "SOUND"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "tentacle",
+            [
+              [
+                "monstermeat",
+                1
+              ],
+              [
+                "monstermeat",
+                1
+              ],
+              [
+                "tentaclespike",
+                0.5
+              ],
+              [
+                "tentaclespots",
+                0.2
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 15
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 85
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 86
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 87
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 88
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 89
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.25,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCylinder",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 91
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "tentacle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 93
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "tentacle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 94
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 95
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "atk_idle"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 96
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "monster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 98
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hostile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 99
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wet"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 100
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "WORM_DANGER"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "tentacle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 102
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NPCcanaggro"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 103
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 105
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_last_attacker",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 111
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_last_attacked_time",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 112
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 114
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            500
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxHealth",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 115
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 117
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4,
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRange",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 118
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            34
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDefaultDamage",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 119
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAttackPeriod",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 120
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            2.234408445466691,
+            {
+              "endColumn": 3,
+              "endLine": 40,
+              "file": "prefabs/tentacle.lua",
+              "kind": "callback",
+              "name": "retargetfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 25
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRetargetFunction",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 121
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 49,
+              "file": "prefabs/tentacle.lua",
+              "kind": "callback",
+              "name": "shouldKeepTarget",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "startColumn": 0,
+              "startLine": 42
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetKeepTargetFunction",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 122
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            "freezable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 354
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetShatterFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 355
+          },
+          "target": "components.freezable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetResistance",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 356
+          },
+          "target": "components.freezable"
+        },
+        {
+          "args": [
+            "shatter",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddShatterFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 357
+          },
+          "target": "components.freezable"
+        },
+        {
+          "args": [
+            "sanityaura"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 126
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            -0.6666666666666666
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "aura",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 127
+          },
+          "target": "components.sanityaura"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 129
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 130
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "tentacle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 131
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "acidinfusible"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 133
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 134
+          },
+          "target": "components.acidinfusible"
+        },
+        {
+          "args": [
+            {
+              "DAMAGE": 1.5,
+              "DAMAGE_TAKEN": 1.25,
+              "SPEED": 1.25
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMultipliers",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 135
+          },
+          "target": "components.acidinfusible"
+        },
+        {
+          "args": [
+            "SGtentacle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetStateGraph",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 137
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "attacked",
+            {
+              "endColumn": 3,
+              "endLine": 80,
+              "file": "prefabs/tentacle.lua",
+              "kind": "callback",
+              "name": "OnAttacked",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 51
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/tentacle.lua",
+            "line": 139
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "monstermeat",
+        "tentaclespike",
+        "tentaclespots",
+        "tentaclecorpse"
+      ],
+      "tuning": {
+        "ACID_INFUSION_MULT": {
+          "BERSERKER": {
+            "DAMAGE": 1.5,
+            "DAMAGE_TAKEN": 1.25,
+            "SPEED": 1.25
+          },
+          "STRONGER": {
+            "DAMAGE": 1.5,
+            "DAMAGE_TAKEN": 0.75,
+            "SPEED": 1.15
+          },
+          "WEAKER": {
+            "DAMAGE": 0.85,
+            "DAMAGE_TAKEN": 1.25,
+            "SPEED": 0.85
+          }
+        },
+        "SANITYAURA_MED": 0.6666666666666666,
+        "TENTACLE_ATTACK_AGGRO_TIMEOUT": 2,
+        "TENTACLE_ATTACK_DIST": 4,
+        "TENTACLE_ATTACK_PERIOD": 2,
+        "TENTACLE_DAMAGE": 34,
+        "TENTACLE_HEALTH": 500,
+        "TENTACLE_STOPATTACK_DIST": 6
+      },
+      "replay": {
+        "coverage": [
+          {
+            "enteredFunctions": [
+              106
+            ],
+            "executedLines": [
+              123,
+              124,
+              135,
+              136,
+              141,
+              142,
+              157
+            ],
+            "file": "brain.lua"
+          },
+          {
+            "enteredFunctions": [
+              62,
+              338,
+              1148,
+              1286
+            ],
+            "executedLines": [
+              63,
+              64,
+              65,
+              66,
+              69,
+              71,
+              72,
+              340,
+              1149,
+              1152,
+              1153,
+              1154,
+              1155,
+              1156,
+              1157,
+              1158,
+              1161,
+              1287,
+              1288,
+              1289,
+              1304,
+              1305,
+              1307,
+              1308,
+              1312,
+              1315
+            ],
+            "file": "entityscript.lua"
+          },
+          {
+            "enteredFunctions": [
+              13,
+              27,
+              33,
+              39,
+              59,
+              105,
+              109,
+              148,
+              264,
+              332,
+              392,
+              401,
+              463,
+              473,
+              490,
+              529,
+              616,
+              641,
+              646,
+              718
+            ],
+            "executedLines": [
+              14,
+              15,
+              16,
+              19,
+              21,
+              22,
+              25,
+              28,
+              29,
+              31,
+              34,
+              35,
+              37,
+              40,
+              41,
+              42,
+              60,
+              61,
+              62,
+              64,
+              65,
+              67,
+              68,
+              69,
+              71,
+              73,
+              106,
+              107,
+              110,
+              111,
+              118,
+              119,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              128,
+              129,
+              130,
+              132,
+              133,
+              134,
+              142,
+              143,
+              145,
+              146,
+              149,
+              150,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157,
+              265,
+              266,
+              267,
+              271,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              393,
+              396,
+              398,
+              399,
+              402,
+              464,
+              465,
+              466,
+              467,
+              468,
+              471,
+              474,
+              476,
+              477,
+              478,
+              479,
+              480,
+              484,
+              487,
+              488,
+              491,
+              492,
+              494,
+              530,
+              532,
+              538,
+              550,
+              551,
+              552,
+              553,
+              554,
+              555,
+              556,
+              558,
+              559,
+              560,
+              561,
+              563,
+              565,
+              569,
+              570,
+              579,
+              580,
+              581,
+              582,
+              584,
+              585,
+              590,
+              591,
+              594,
+              596,
+              597,
+              598,
+              599,
+              600,
+              617,
+              642,
+              643,
+              644,
+              647,
+              651,
+              652,
+              655,
+              656,
+              657,
+              668,
+              687,
+              690,
+              719,
+              720,
+              721,
+              723,
+              725,
+              727,
+              728,
+              733,
+              734,
+              737,
+              739,
+              740
+            ],
+            "file": "stategraph.lua"
+          },
+          {
+            "enteredFunctions": [
+              85
+            ],
+            "executedLines": [
+              86,
+              87,
+              88,
+              89
+            ],
+            "file": "stategraphs/SGtentacle.lua"
+          },
+          {
+            "enteredFunctions": [
+              49,
+              1276,
+              1285,
+              1299,
+              2893
+            ],
+            "executedLines": [
+              50,
+              51,
+              53,
+              1277,
+              1280,
+              1281,
+              1282,
+              1283,
+              1290,
+              1292,
+              1294,
+              1297,
+              1300,
+              1301,
+              1302,
+              2894,
+              2895
+            ],
+            "file": "stategraphs/commonstates.lua"
+          }
+        ],
+        "endTick": 2,
+        "operations": [
+          {
+            "args": [
+              {
+                "tags": []
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "init",
+            "source": {
+              "file": "entityscript.lua",
+              "line": 1157
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "init",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 2893
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [
+              {
+                "from": "init",
+                "tags": [
+                  "idle",
+                  "invisible",
+                  "noelectrocute"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 2894
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGtentacle.lua",
+              "line": 85
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [
+              "idle",
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PushAnimation",
+            "source": {
+              "file": "stategraphs/SGtentacle.lua",
+              "line": 86
+            },
+            "target": "AnimState",
+            "tick": 0
+          },
+          {
+            "args": [
+              10
+            ],
+            "entity": 1,
+            "kind": "setTimeout",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGtentacle.lua",
+              "line": 87
+            },
+            "target": "sg",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "KillAllSounds",
+            "source": {
+              "file": "stategraphs/SGtentacle.lua",
+              "line": 88
+            },
+            "target": "SoundEmitter",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 0
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "freeze",
+            "source": {
+              "file": "replay.lua",
+              "line": 291
+            },
+            "target": "inst",
+            "tick": 1
+          },
+          {
+            "args": [
+              "tentacle"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "freeze",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 49
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "from": "idle",
+                "tags": [
+                  "busy",
+                  "frozen"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "frozen",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 51
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "frozen",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 1299
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/commonstates.lua",
+              "function": 1299,
+              "line": 1300
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 1283,
+              "file": "stategraphs/commonstates.lua",
+              "kind": "luaFunction",
+              "name": "onenterfrozenpre",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 1276
+            },
+            "kind": "functionCall",
+            "name": "onenterfrozenpre",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 1300
+            },
+            "target": "function",
+            "tick": 2
+          },
+          {
+            "args": [
+              "frozen",
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 1280
+            },
+            "target": "AnimState",
+            "tick": 2
+          },
+          {
+            "args": [
+              "dontstarve/common/freezecreature"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 1281
+            },
+            "target": "SoundEmitter",
+            "tick": 2
+          },
+          {
+            "args": [
+              "swap_frozen",
+              "frozen",
+              "frozen"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "OverrideSymbol",
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 1282
+            },
+            "target": "AnimState",
+            "tick": 2
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/commonstates.lua",
+              "function": 1299,
+              "line": 1301
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 1297,
+              "file": "stategraphs/commonstates.lua",
+              "kind": "luaFunction",
+              "name": "onenterfrozenpst",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 1285
+            },
+            "kind": "functionCall",
+            "name": "onenterfrozenpst",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/commonstates.lua",
+              "line": 1301
+            },
+            "target": "function",
+            "tick": 2
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 2
           }
         ],
         "secondsPerTick": 0.03333333333333333,

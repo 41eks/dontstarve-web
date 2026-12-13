@@ -33,8 +33,9 @@ const master = (name, seed, options = {}) => ({ name, master: true, seed, stateg
  * A MasterSim replay at tick 90 with math.random() fixed at .5: GetRandomWithVariance(10, 5) timeouts are 10 s,
  * GetRandomWithVariance(2, .5) is 2 s. commonstates.lua's electrocute fx is a bare entity stub.
  */
-const replay = (name, seed, options) =>
+const replay = (name, seed, options, queries) =>
   master(name, seed, {
+    ...(queries ? { queries } : {}),
     animationFrames,
     state: { isday: true },
     spawnStubs: ['electrocute_fx'],
@@ -96,6 +97,13 @@ const profile = {
         { advance: 30 },
       ],
     }),
+    // freeze enters CommonStates' frozen, whose onenter overrides swap_frozen with the frozen build.
+    replay(
+      'replay-frozen',
+      54,
+      { steps: [{ advance: 1 }, { event: 'freeze' }, { advance: 1 }] },
+      { freezable: { IsThawing: false, IsFrozen: true } },
+    ),
   ],
   typeImports: [[instance, '../tentacle']],
 };
@@ -142,11 +150,22 @@ function config(snapshot) {
   const [lootTable] = args(masterRecording, 'components.lootdropper', 'SetChanceLootTable');
   const sharedLoot = ops(masterRecording, 'global', 'SetSharedLootTable', { entity: 0 })[0];
   const [sg] = args(masterRecording, 'inst', 'SetStateGraph');
+  // The builds the art draws from: SetBuild's own first, then each build a recorded OverrideSymbol swaps in (the frozen
+  // state's swap_frozen).
+  const frozen = snapshot.recordings.find(recording => recording.scenario.name === 'replay-frozen');
+  const overrides = frozen.replay.operations.filter(
+    op => op.target === 'AnimState' && op.kind === 'call' && op.name === 'OverrideSymbol',
+  );
+  if (overrides.length !== 1 || overrides[0].args[0] !== 'swap_frozen') {
+    throw new Error('Unexpected tentacle symbol overrides');
+  }
+  const buildArchives = [...new Set([build, ...overrides.map(op => op.args[1])])].map(name => `${name}.zip`);
   return {
     prefab: snapshot.prefab,
     archive: archiveName(animation),
     bank,
     build,
+    buildArchives,
     initialClip,
     facings: 1,
     ...snapshotClips(snapshot, animation, bank, 1),

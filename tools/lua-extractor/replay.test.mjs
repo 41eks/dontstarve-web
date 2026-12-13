@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import glommerPrefab from './glommer-config.mjs';
 import { recordPrefab } from './record.mjs';
 import stagehandPrefab from './stagehand-config.mjs';
+import wilsonPrefab from './wilson-config.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
 const { profile: stagehand } = stagehandPrefab;
@@ -342,3 +343,119 @@ test('records the magician chest callbacks and deferred pocket attachment', { sk
     ],
   );
 });
+
+test(
+  'records the Wilson chair action, occupancy, and standing up through the original Lua graph',
+  { skip: !sourceRoot },
+  async () => {
+    const { profile } = wilsonPrefab;
+    const snapshot = await recordPrefab(sourceRoot, profile.file, 'wilson', {
+      ...profile,
+      scenarios: profile.scenarios.filter(({ replay }) => replay?.animationBanks),
+      replayAnimationSeconds: profile.replayAnimationSeconds(),
+    });
+    const replay = name => snapshot.recordings.find(({ scenario }) => scenario.name === name).replay;
+    const named = (operations, kind, name) => operations.find(op => op.kind === kind && op.name === name);
+    const states = operations => operations.filter(op => op.kind === 'transition').map(op => [op.tick, op.name]);
+    const queue = operations => operations.filter(op => op.name === 'PushAnimation').map(op => op.args);
+    const action = operations => operations.find(op => op.function?.file === 'actions.lua');
+    const occupancyEvents = operations =>
+      operations
+        .filter(op => op.target === 'target' && ['becomesittable', 'becomeunsittable'].includes(op.name))
+        .map(op => [op.tick, op.name, ...op.args]);
+
+    const { operations } = replay('replay-chair');
+    assert.deepEqual(states(operations), [
+      [0, 'init'],
+      [0, 'idle'],
+      [1, 'start_sitting'],
+      [11, 'sit_jumpon'],
+      [25, 'sitting'],
+      [26, 'stop_sitting'],
+      [36, 'sit_jumpoff'],
+      [50, 'stop_sitting_pst'],
+      [54, 'idle'],
+    ]);
+    const intent = named(operations, 'actionIntent', 'ACTIONS.SITON');
+    const start = named(operations, 'transition', 'start_sitting');
+    const commit = named(operations, 'actionCommit', 'ACTIONS.SITON');
+    const run = action(operations);
+    assert.deepEqual(
+      [intent.args, commit.args, run.function.startLine, run.returns],
+      [[{ target: 'chair' }], ['chair'], 5990, [true]],
+    );
+    const occupy = named(operations, 'functionCall', 'SetOccupier');
+    assert.equal(occupy.source.file, 'actions.lua');
+    assert.equal(occupy.function.file, 'components/sittable.lua');
+    assert.deepEqual(occupy.args[1], { entity: 1, kind: 'reference', target: 'inst' });
+    const order = [intent, start, commit, run, occupy].map(op => operations.indexOf(op));
+    assert.ok(order.every((index, i) => index >= 0 && (!i || index > order[i - 1])));
+    assert.deepEqual(occupancyEvents(operations), [
+      [0, 'becomesittable', 'chair'],
+      [1, 'becomeunsittable', 'chair'],
+      [50, 'becomesittable', 'chair'],
+    ]);
+    assert.deepEqual(queue(operations), [['sit2_loop'], ['idle_loop', true]]);
+    assert.deepEqual(
+      operations.filter(op => op.name === 'SetBankAndPlayAnimation').map(op => op.args),
+      [
+        ['wilson_sit', 'sit_jump'],
+        ['wilson_sit', 'sit_loop_pre'],
+        ['wilson_sit', 'sit_off'],
+        ['wilson', 'sit_jump_off'],
+        ['wilson', 'sit_off_pst'],
+      ],
+    );
+    assert.deepEqual(named(operations, 'call', 'Teleport').args, [1, 0, 0]);
+    assert.deepEqual(
+      operations.filter(op => op.name === 'SetMotorVel').map(op => op.args[0]),
+      [30 / 13, ((0.5 + 0.875) * 30) / 13],
+    );
+    assert.deepEqual(
+      operations.filter(op => op.kind === 'timeline').map(op => [op.tick, op.name, op.args[0].frame]),
+      [
+        [23, 'sit_jumpon', 11],
+        [48, 'sit_jumpoff', 11],
+        [54, 'stop_sitting_pst', 3],
+      ],
+    );
+
+    const { operations: occupied } = replay('replay-chair-occupied');
+    assert.deepEqual(action(occupied).returns, []);
+    assert.ok(named(occupied, 'event', 'actionfailed'));
+    assert.deepEqual(named(occupied, 'call', 'Say').args, ['ACTIONFAIL.SITON']);
+    assert.deepEqual(states(occupied).slice(2), [
+      [1, 'start_sitting'],
+      [11, 'sit_jumpon'],
+      [11, 'idle'],
+    ]);
+    assert.deepEqual(occupancyEvents(occupied), [
+      [0, 'becomesittable', 'chair'],
+      [0, 'becomeunsittable', 'chair'],
+    ]);
+
+    const ejected = replay('replay-chair-ejected');
+    assert.ok(
+      ejected.coverage.some(
+        ({ file, enteredFunctions }) => file === 'components/sittable.lua' && enteredFunctions.includes(54),
+      ),
+    );
+    assert.deepEqual(states(ejected.operations).slice(4), [
+      [25, 'sitting'],
+      [25, 'sit_jumpoff'],
+      [39, 'stop_sitting_pst'],
+      [43, 'idle'],
+    ]);
+    assert.deepEqual(occupancyEvents(ejected.operations).slice(2), [
+      [25, 'becomeunsittable', 'chair'],
+      [39, 'becomesittable', 'chair'],
+    ]);
+
+    const { operations: rocking } = replay('replay-rocking-chair');
+    assert.deepEqual(named(rocking, 'functionCall', 'GetRockingChairStateAnim').returns, ['rocking']);
+    assert.deepEqual(queue(rocking), [['rocking_pre'], ['rocking_loop'], ['idle_loop', true]]);
+    assert.equal(named(rocking, 'event', 'ms_sync_chair_rocking').tick, 25);
+    assert.ok(rocking.some(op => op.name === 'PlayAnimation' && op.args[0] === 'sit_pre_nofaced'));
+    assert.deepEqual(named(rocking, 'call', 'SetBankAndPlayAnimation').args, ['wilson_sit_nofaced', 'sit_jump']);
+  },
+);

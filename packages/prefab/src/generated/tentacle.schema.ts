@@ -18,6 +18,7 @@ export const TENTACLE_CONFIG = {
   archive: 'tentacle.zip',
   bank: 'tentacle',
   build: 'tentacle',
+  buildArchives: ['tentacle.zip', 'frozen.zip'],
   initialClip: 'idle',
   facings: 1,
   clips: {
