@@ -466,4 +466,7 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 ## 梦魇灯和裂缝
 
-`nightmarelight`（`nightmarelight.ts`）、`fissure` 与 `fissure_lower`（`nightmarefissure.ts`）跟随梦魇阶段切换动画、光照和声音。梦魇灯的理智光环为 0／-10／-15／-10（平静／警告／狂暴／黎明）；裂缝只在非平静阶段挡路。三者都可以 `c_spawn("nightmarelight")`、`c_spawn("fissure")`、`c_spawn("fissure_lower")`，不能 `c_give`。`c_save()` 保存 `childspawner.childreninside`，裂缝另存 `workable`（绝望石工作量）。影怪、暗影奴仆战斗（绝望石堆、临时裂缝）和 `fissure_grottowar` 未移植，所以不会刷怪，裂缝也不能挖。
+`nightmarelight`（`nightmarelight.ts`）、`fissure` 与 `fissure_lower`（`nightmarefissure.ts`）跟随梦魇阶段切换动画、光照和声音。梦魇灯的理智光环为 0／-10／-15／-10（平静／警告／狂暴／黎明）；裂缝只在非平静阶段挡路。三者都可以 `c_spawn("nightmarelight")`、`c_spawn("fissure")`、`c_spawn("fissure_lower")`，不能 `c_give`。梦魇灯有 1～2 个影怪名额：狂暴和黎明阶段开始放怪（每 30 秒左右一只，在灯外 1.5 码处），停止补充；平静阶段停止放怪，把在外面的影怪都杀掉（不掉落），再每 5 秒左右补回一个名额。放出的都是 `crawlingnightmare`：`SetRareChild`（35% 改放 `nightmarebeak` 或 `ruinsnightmare`）未移植。`c_save()` 保存 `childspawner` 的名额、在外面的影怪 ID 和放怪计时，读档后灯重新认领这些影怪；裂缝另存 `workable`（绝望石工作量）。裂缝的放怪、暗影奴仆战斗（绝望石堆、临时裂缝）和 `fissure_grottowar` 未移植，所以裂缝不会刷怪，也不能挖。
+
+`c_spawn("crawlingnightmare")`、`c_spawn("nightmarebeak")` 在玩家脚点生成影怪（`nightmarecreature.ts`，按 `generated/crawlingnightmare.schema.ts` 组装），无额外参数，不能 `c_give`。外观、数值和声音与爬行恐惧、尖嘴暗影相同，共用 `SGshadowcreature`，但一直可见、对所有非鬼魂玩家都有敌意（不要求理智崩溃），没有理智奖励，理智光环固定为 `-SANITYAURA_LARGE`。`nightmarecreaturebrain` 追打目标；目标带 `shadowdominance` 时改为骚扰；没有目标时在 `home`（放出它的梦魇灯）附近游荡。被打时叫来 30 码内 1 只影怪。进入黎明阶段后，在黎明内随机时刻死亡，不掉落。死亡时按 `nightmare_creature` 表掉噩梦燃料（1 个必掉，1 个 50%）。它们会入档：`c_save()` 保存 ID、位置、`health` 和 `knownlocations.home`。未移植：`ruinsnightmare`（远古梦魇）。
+

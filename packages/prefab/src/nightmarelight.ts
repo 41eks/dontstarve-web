@@ -1,6 +1,8 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { GetWatchWorldContent, WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
-import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
+import type { Vector3 } from 'three';
+import { FindValidPositionByFan } from '../../behaviours/src/simutil';
+import { ChildSpawner } from '../../componets/src/childspawner';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/inspectable';
 import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
@@ -8,11 +10,13 @@ import { SanityAura } from '../../componets/src/sanityaura';
 import { addComponent } from './components';
 import { fade_to, type FadingLight, type FadingLightSettings } from './fadingLight';
 import { spawnNightmareFx } from './nightmarelightfx';
-import { followNightmarePhase, returnNightmares, spawnNightmares } from './nightmarePhase';
-import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
+import { followNightmarePhase, returnNightmares, spawnNightmares, type NightmareChild } from './nightmarePhase';
+import { PrefabInstance, type EntityTask, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
+import type { EntityPersistData } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
+import { WORLD_SCALE } from './tile';
 
 export const NIGHTMARELIGHT_ID = 'nightmarelight' as const;
 export const NIGHTMARELIGHT_ARCHIVES = ['rock_light.zip', 'rock_light_fx.zip'];
@@ -30,12 +34,20 @@ export interface NightmareLightWorld {
   readonly scheduler: GameTimeScheduler;
   /** Standalone contexts without world content have no nightmare phase. */
   readonly getWatchWorldContent?: GetWatchWorldContent;
+  /** SpawnPrefab(childname) at a point; a world without the nightmare creatures spawns none. */
+  readonly spawnChild?: (prefab: string, position: Vector3) => NightmareLightChild | undefined;
+  /** The ground FindWalkableOffset tests. */
+  readonly isPassableAtPoint?: (position: Vector3) => boolean;
+  /** The saved entity a childrenoutside id names, if it is a child this light can own. */
+  readonly resolveChild?: (entity: unknown) => NightmareLightChild | undefined;
 }
+
+export type NightmareLightChild = NightmareChild<NightmareLightInstance>;
 
 export class NightmareLightInstance extends PrefabInstance implements FadingLight {
   declare readonly components: PrefabInstance['components'] & {
     sanityaura: SanityAura;
-    childspawner: ChildSpawner<NightmareLightInstance, ChildSpawnerChild<NightmareLightInstance>>;
+    childspawner: ChildSpawner<NightmareLightInstance, NightmareLightChild>;
     inspectable: Inspectable;
     roseinspectable: RoseInspectable;
   };
@@ -159,7 +171,48 @@ function OnEntityWake(inst: NightmareLightInstance): void {
   }
 }
 
-/** Not ported: childspawner's SetRareChild and the WorldSettings_ChildSpawner_* external timers. */
+/**
+ * childspawner.lua DoSpawnChild: SpawnPrefab(childname) at a walkable point 0.5 past the light's physics radius (1), in
+ * one of 8 directions from a random start.
+ */
+function SpawnChild(inst: NightmareLightInstance, world: NightmareLightWorld): NightmareLightChild | undefined {
+  const { spawnChild, isPassableAtPoint } = world;
+  if (!spawnChild) {
+    return undefined;
+  }
+  const pos = inst.getPosition();
+  // FindWalkableOffset(Vector3(x, 0, z), math.random() * TWOPI, 0.5 + inst:GetPhysicsRadius(0), 8, false, true, NoHoles).
+  const found = FindValidPositionByFan(
+    Math.random() * 2 * Math.PI,
+    (0.5 + 1) * WORLD_SCALE,
+    8,
+    offset => isPassableAtPoint?.(pos.clone().set(pos.x + offset.x, 0, pos.z + offset.z)) ?? true,
+  );
+  if (!found) {
+    return undefined;
+  }
+  const child = spawnChild(
+    inst.components.childspawner.childname!,
+    pos.clone().set(pos.x + found.offset.x, 0, pos.z + found.offset.z),
+  );
+  return child;
+}
+
+/** EntityScript:LoadPostPass's childspawner part: the saved children outside, found among the loaded entities. */
+function OnLoadPostPass(
+  inst: NightmareLightInstance,
+  world: NightmareLightWorld,
+  newents: NewEnts,
+  data: EntityPersistData,
+): void {
+  const ids = data.childspawner?.childrenoutside ?? [];
+  inst.components.childspawner.TakeSavedChildren(id => world.resolveChild?.(newents(id)), ids);
+}
+
+/**
+ * Not ported: childspawner's SetRareChild (nightmarebeak and ruinsnightmare), so every child is a crawlingnightmare, and
+ * the WorldSettings_ChildSpawner_* external timers.
+ */
 function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLightInstance {
   const inst = new NightmareLightInstance(
     NIGHTMARELIGHT_ID,
@@ -175,13 +228,16 @@ function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLigh
   const childspawner = addComponent(
     inst,
     'childspawner',
-    ChildSpawner<NightmareLightInstance, ChildSpawnerChild<NightmareLightInstance>>,
+    ChildSpawner<NightmareLightInstance, NightmareLightChild>,
     world.scheduler,
   );
   childspawner.SetRegenPeriod(REGEN_TIME);
   childspawner.SetSpawnPeriod(RELEASE_TIME);
   childspawner.SetMaxChildren(MINCHILDREN + Math.floor(Math.random() * (NIGHTMARELIGHT_MAXCHILDREN - MINCHILDREN + 1)));
   childspawner.childname = 'crawlingnightmare';
+  // inst.components.childspawner:SetRareChild(GetRareChildFn, .35) — not ported (option: crawlingnightmare only).
+  childspawner.ConfigureSpawning(() => SpawnChild(inst, world), RELEASE_TIME);
+  inst.OnLoadPostPass = (_inst, newents, data) => OnLoadPostPass(inst, world, newents, data);
   addComponent(inst, 'inspectable', Inspectable);
   inst._nightmarephase = followNightmarePhase(inst, world.getWatchWorldContent, OnNightmarePhaseChanged);
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);

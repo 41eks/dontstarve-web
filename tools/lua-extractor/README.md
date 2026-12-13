@@ -1402,3 +1402,11 @@ the shared `shadow_creature` loot table, `SHADOWCREATURE_TARGET_DIST` and the au
 (and `walk_loop` for terrorbeak) differ in length by facing; the logical AnimState keeps the first facing's length,
 as `import-animation-timings.py` does, and `facingDependent` lists them. The recorder stubs `transparentonsanity` and
 `shadowsubmissive`. `TheWorld.has_ocean` is false, so the terrorbeak's `followtosea` branch does not run.
+
+## Nightmare creatures
+
+`nightmarecreature-config.mjs` records `prefabs/nightmarecreature.lua` for `crawlingnightmare` and `nightmarebeak`, on
+the client and MasterSim, into `generated/crawlingnightmare.schema.ts`: the art, tags, stats and sounds of each data
+row (their TUNING values are the CRAWLINGHORROR_* / TERRORBEAK_* ones), the `nightmare_creature` loot table, the
+sanity aura and `NIGHTMARE_SEGS.DAWN * SEG_TIME`, the longest `ScheduleCleanup` delay. `ruinsnightmare` is not
+recorded. The recorder stubs `AnimState:UsePointFiltering`.
