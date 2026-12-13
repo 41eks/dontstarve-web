@@ -120,7 +120,7 @@ export class DragonflyInstance extends PrefabInstance {
     health.fire_damage_scale = 0; // Take no damage from fire
     const knownlocations = addComponent(this, 'knownlocations', KnownLocations);
     const timer = addComponent(this, 'timer', Timer, world.scheduler, ['groundpound_cd']);
-    const combat = addComponent(this, 'combat', Combat, () => world.scheduler.now);
+    const combat = addComponent(this, 'combat', Combat);
     combat.SetDefaultDamage(150);
     combat.SetAttackPeriod(4);
     combat.SetRange(4 * WORLD_SCALE, 5 * WORLD_SCALE);

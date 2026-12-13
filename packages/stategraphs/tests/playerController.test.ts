@@ -415,20 +415,15 @@ describe('PlayerController scene actions', () => {
 describe('PlayerController equipped actions', () => {
   it('offers ATTACK (RANGEDLIGHT) on the right button for a weapon that can light the target', () => {
     const weapon = testItem({ itemId: 'firestaff', count: 1 });
-    const weaponComponent = addComponent(weapon, 'weapon', Weapon);
+    addComponent(weapon, 'weapon', Weapon);
     const target = new PrefabInstance('evergreen', new SpriteState({ name: 'idle', billboard: true }));
     // The doer's combat:CanLightTarget is the rule under test's input: only its answer matters here.
     const doer = testPlayer();
-    const canLight = vi
-      .spyOn(
-        addComponent(doer, 'combat', Combat, () => 0),
-        'CanLightTarget',
-      )
-      .mockReturnValue(true);
+    const canLight = vi.spyOn(addComponent(doer, 'combat', Combat), 'CanLightTarget').mockReturnValue(true);
     // componentactions EQUIPPED.weapon: combat:CanLightTarget on the right button only.
     expect(collectEquippedItemActions(weapon, doer, target, false)).toEqual([]);
     expect(collectEquippedItemActions(weapon, doer, target, true)).toEqual(['ATTACK']);
-    expect(canLight).toHaveBeenLastCalledWith(target, weaponComponent);
+    expect(canLight).toHaveBeenLastCalledWith(target, weapon);
     expect(getActionString({ action: 'ATTACK', doer, invobject: weapon, target })).toBe('点燃');
     canLight.mockReturnValue(false);
     expect(collectEquippedItemActions(weapon, doer, target, true)).toEqual([]);

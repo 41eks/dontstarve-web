@@ -54,7 +54,7 @@ export interface EntityEventData {
   /** combat.lua DoAttack, once the target can be hit, before any damage. */
   onattackother: {
     readonly target: import('./combat').CombatInst;
-    readonly weapon?: import('./weapon').Weapon;
+    readonly weapon?: import('./combat').CombatWeapon;
     readonly projectile?: object;
     readonly stimuli?: string;
   };

@@ -570,7 +570,7 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   inst.setRotation(0);
   SetNormalLight(inst);
 
-  const combat = addComponent(inst, 'combat', Combat, () => inst.GetTime());
+  const combat = addComponent(inst, 'combat', Combat);
   combat.hiteffectsymbol = 'hutch_body';
   combat.SetKeepTargetFunction(ShouldKeepTarget);
   const health = addComponent(inst, 'health', Health, CONFIG.health, world.scheduler);

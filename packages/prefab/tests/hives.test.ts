@@ -325,7 +325,7 @@ const addTarget = (
   target.addTag('player');
   target.addTag('character');
   addComponent(target, 'health', Health, undefined, world.scheduler).SetMaxHealth(100);
-  addComponent(target, 'combat', Combat, () => world.scheduler.now);
+  addComponent(target, 'combat', Combat);
   target.setPosition(position.x, position.y, position.z);
   world.prefabs.track(target);
   return target;

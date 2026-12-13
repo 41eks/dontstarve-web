@@ -107,6 +107,7 @@ function setup(random = () => 0.5) {
     );
   return {
     world,
+    scheduler,
     flowers,
     prefabs,
     displays,
@@ -272,9 +273,10 @@ it('applies rose thorns through combat and respects equipped bramble protection 
   const s = setup();
   // The picker is the player inst, with player_common.lua's health, sanity and combat and its own inventory.
   const picker = testPlayer({ model: withEntity(s.world.player, 'wilson'), inventory: s.inventory });
+  picker.BindScheduler(s.scheduler);
   const health = addComponent(picker, 'health', Health, 150);
   const sanity = vi.spyOn(addComponent(picker, 'sanity', Sanity, 200), 'DoDelta');
-  addComponent(picker, 'combat', Combat, () => 0);
+  addComponent(picker, 'combat', Combat);
   const pushEvent = vi.fn();
   picker.ListenForEvent('thorns', () => pushEvent('thorns'));
   try {
@@ -505,12 +507,10 @@ it('uses the live instance in source callbacks and declares type changes without
     flower.OnLoad!(flower, { flower: { animation: 'rose' } });
     // The picker is a player inst with its own health, sanity and combat.
     const picker = testPlayer();
+    picker.BindScheduler(scheduler);
     addComponent(picker, 'health', Health, 150);
     const sanity = vi.spyOn(addComponent(picker, 'sanity', Sanity, 200), 'DoDelta');
-    const attack = vi.spyOn(
-      addComponent(picker, 'combat', Combat, () => 0),
-      'GetAttacked',
-    );
+    const attack = vi.spyOn(addComponent(picker, 'combat', Combat), 'GetAttacked');
     const thorns = vi.fn();
     picker.ListenForEvent('thorns', () => thorns('thorns'));
     const events: string[] = [];

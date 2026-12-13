@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
-import { Combat, type CombatActor } from '../../componets/src/combat';
+import { Combat, type CombatOwner } from '../../componets/src/combat';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { FREEZE_COLOUR } from '../../componets/src/freezable';
@@ -53,17 +53,15 @@ function setup() {
   );
   const staff = inventory.getEntity(inventorySlotAddress(0))!;
   const sanity = vi.fn();
-  const attacker: CombatActor = {
+  // The player holds the staff in its hand, where combat:GetWeapon finds it.
+  const attacker: CombatOwner = {
+    GetTime: () => scheduler.now,
     getPosition: () => new THREE.Vector3(0, 0, 0),
     getPhysicsRadius: () => 0.5,
     hasTag: tag => tag === 'player',
-    components: { sanity: { DoDelta: sanity } },
+    components: { sanity: { DoDelta: sanity }, inventory: { GetEquippedItem: () => staff } },
   };
-  const combat = new Combat(
-    attacker,
-    () => scheduler.now,
-    () => staff.components.weapon,
-  );
+  const combat = new Combat(attacker);
   combat.SetRange(2);
   attacker.components.combat = combat;
   staff.BindWorld({ spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position) });
@@ -75,7 +73,7 @@ function setup() {
   };
   /** One left-click attack: combat:DoAttack launches the projectile, which hits the hive in flight. */
   const shoot = () => {
-    expect(combat.DoAttack(hive as never)).toBe(true);
+    combat.DoAttack(hive as never);
     fly(1);
   };
   const tint = () => hive.sprite.sprite.value.tint?.add;
@@ -109,7 +107,7 @@ it('is a ranged extinguisher weapon whose ice projectile freezes a beehive on it
     expect(
       ['icestaff', 'weapon', 'rangedweapon', 'extinguisher', 'shadowlevel'].every(tag => s.staff.hasTag(tag)),
     ).toBe(true);
-    expect([s.staff.components.weapon!.GetDamage(), s.staff.icestaff_coldness]).toEqual([0, 1]);
+    expect([s.staff.components.weapon!.GetDamage(undefined, undefined), s.staff.icestaff_coldness]).toEqual([0, 1]);
     // EQUIPPED weapon: the left button attacks a combat target; the right button does nothing to it.
     expect(collectEquippedItemActions(s.staff, s.attacker as never, s.hive as never, false)).toEqual(['ATTACK']);
     expect(collectEquippedItemActions(s.staff, s.attacker as never, s.hive as never, true)).toEqual([]);

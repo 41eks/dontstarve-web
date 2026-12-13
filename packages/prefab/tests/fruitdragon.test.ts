@@ -192,8 +192,8 @@ it('wins a harmless challenge against another fruit dragon, which panics and los
     expect(loser.components.health.current.value).toBe(tuning.HEALTH);
     expect(loser.components.timer.TimerExists('panicing')).toBe(true);
     // combat.lua DoAttack pushes onattackother before GetAttacked: OnLostChallenge drops the loser's target, then the
-    // harmless hit's attacked event makes it target the winner again while its brain runs away.
-    expect(loser.components.combat.target).toBe(winner);
+    // harmless hit is blocked (no damage), and a panicking dragon's onblocked does not take the winner as its target.
+    expect(loser.components.combat.target).toBeUndefined();
     expect(winner.components.combat.target).toBeUndefined();
     expect(['challenge_lose', 'idle']).toContain(loser.sg.stateName);
     expect(['challenge_win', 'idle']).toContain(winner.sg.stateName);

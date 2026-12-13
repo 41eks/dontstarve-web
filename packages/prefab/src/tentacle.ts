@@ -158,7 +158,7 @@ function fn(world: TentacleWorld): TentacleInstance {
   const health = addComponent(inst, 'health', Health, undefined, world.scheduler);
   health.SetMaxHealth(CONFIG.health);
 
-  const combat = addComponent(inst, 'combat', Combat, () => world.scheduler.now);
+  const combat = addComponent(inst, 'combat', Combat);
   combat.SetRange(CONFIG.combat.range);
   combat.SetDefaultDamage(CONFIG.combat.damage);
   combat.SetAttackPeriod(CONFIG.combat.attackPeriod);

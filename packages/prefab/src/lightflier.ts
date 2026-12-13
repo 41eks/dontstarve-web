@@ -327,7 +327,7 @@ export function MakeLightFlier(inst: LightFlier): void {
   const health = addComponent(inst, 'health', Health, 25);
   health.OnLoad({ health: inst.lightflier?.health ?? 25 });
   health.fire_damage_scale = PLANTMOB_FIRE_DAMAGE_SCALE;
-  addComponent(inst, 'combat', Combat, () => inst.getTime());
+  addComponent(inst, 'combat', Combat);
   addComponent(inst, 'homeseeker', HomeSeeker<LightFlierFlowerInstance>);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'formationfollower', FormationFollower<LightFlierPlayer, LightFlier>);

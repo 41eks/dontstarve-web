@@ -109,7 +109,7 @@ export interface FruitDragonStateInst extends CommonStatesInst, FireDamageDoer {
         projectile?: undefined,
         stimuli?: undefined,
         instancemult?: number,
-      ): boolean;
+      ): void;
       HasTarget(): boolean;
     };
     timer: {

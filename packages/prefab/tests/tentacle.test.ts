@@ -197,7 +197,7 @@ it('retargets a character found by the _combat and _health replica tags, and eme
     creature.addTag('character');
     creature.setPosition(inst.position.x + 1, 0, inst.position.z);
     addComponent(creature, 'health', Health);
-    addComponent(creature, 'combat', Combat, () => scheduler.now);
+    addComponent(creature, 'combat', Combat);
     expect(creature.hasTag('_combat') && creature.hasTag('_health')).toBe(true);
 
     // The retarget task runs every 2 ± 0.5 seconds.

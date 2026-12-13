@@ -166,7 +166,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   playerprox.SetOnPlayerNear(onnear);
   playerprox.SetPlayerAliveMode(CONFIG.aliveMode);
   playerprox.SetPlayerSearch(radius => inst.TheSim.FindEntities(inst.position, radius, ['player'], ['INLIMBO']));
-  addComponent(inst, 'combat', Combat, () => scheduler.now).SetOnHit((_owner, attacker, damage) =>
+  addComponent(inst, 'combat', Combat).SetOnHit((_owner, attacker, damage) =>
     onhitbyplayer(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );
   inst.ListenForEvent('death', OnKilled);

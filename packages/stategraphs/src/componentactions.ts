@@ -175,7 +175,10 @@ export interface EquippedActionDoer {
   hasTag(tag: string): boolean;
   readonly sg?: { hasStateTag(tag: string): boolean };
   readonly components?: {
-    combat?: Pick<import('../../componets/src/combat').Combat, 'CanLightTarget' | 'CanExtinguishTarget' | 'CanTarget'>;
+    combat?: Pick<
+      import('../../componets/src/combat').Combat,
+      'CanLightTarget' | 'CanExtinguishTarget' | 'CanTarget' | 'GetWeapon'
+    >;
   };
   /** TheWorld.Map, as deployable:CanDeploy reaches it. */
   readonly Map?: import('../../componets/src/deployable').DeployMap;
@@ -710,7 +713,7 @@ export const COMPONENT_ACTIONS: {
     // The rider gate, the item mimic, TargetForceAttackOnly and combat:IsAlly (no followers or allies) are not ported.
     weapon: (inst, doer, target, actions, right) => {
       const combat = doer?.components?.combat,
-        weapon = inst.components.weapon;
+        weapon = inst;
       if (inst.hasTag('outofammo') || !combat) {
         return;
       }
@@ -721,7 +724,7 @@ export const COMPONENT_ACTIONS: {
         !(target.hasTag('wall') || target.hasTag('mustforceattack')) &&
         target.components.combat !== undefined &&
         combat.CanTarget(target) &&
-        target.components.combat.CanBeAttacked()
+        target.components.combat.CanBeAttacked(doer)
       ) {
         if (target.hasTag('mole') && inst.hasTag('hammer')) {
           actions.push('ATTACK');

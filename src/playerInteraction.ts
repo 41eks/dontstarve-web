@@ -87,8 +87,7 @@ export function bindPlayerInteraction(
     prefabs,
     farmMap,
     buildingPlacement,
-    scheduler,
-  }: Pick<SceneResources, 'registry' | 'prefabs' | 'farmMap' | 'buildingPlacement' | 'scheduler'>,
+  }: Pick<SceneResources, 'registry' | 'prefabs' | 'farmMap' | 'buildingPlacement'>,
   retain: (dispose: () => void) => void,
 ): void {
   if (!hasPlayerInventory(playerEntity)) {
@@ -158,13 +157,7 @@ export function bindPlayerInteraction(
   });
 
   // player_common.lua: combat with UNARMED_DAMAGE, WILSON_ATTACK_PERIOD and DEFAULT_ATTACK_RANGE.
-  const combat = addComponent(
-    playerEntity,
-    'combat',
-    Combat,
-    () => scheduler.now,
-    () => equippedActionEntity(handEquipment.value)?.components.weapon,
-  );
+  const combat = addComponent(playerEntity, 'combat', Combat);
   retain(() => removeComponent(playerEntity, 'combat'));
   combat.SetDefaultDamage(10);
   combat.SetAttackPeriod(0.4);

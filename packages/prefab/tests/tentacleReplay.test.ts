@@ -23,7 +23,7 @@ interface Operation {
   args?: unknown[];
 }
 interface Recording {
-  scenario: { name: string; replay?: { steps: ReplayStep[] } };
+  scenario: { name: string; replay?: { startTick: number; steps: ReplayStep[] } };
   replay?: { operations: Operation[] };
 }
 interface Snapshot {
@@ -35,7 +35,8 @@ const snapshot = JSON.parse(
   await readFile(new URL('../../../tools/lua-extractor/snapshots/tentacle.json', import.meta.url), 'utf8'),
 ) as Snapshot;
 
-function setup() {
+/** The tentacle spawns at the replay's start tick, so GetTime() and combat's cooldown start where the Lua clock did. */
+function setup(startTick: number) {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -43,6 +44,7 @@ function setup() {
   );
   const scene = new THREE.Scene();
   const scheduler = new GameTimeScheduler();
+  scheduler.advance(startTick * dt);
   const updates = new ComponentUpdates();
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, TentacleInstance>(displays, '/dst/data/anim', { scheduler });
@@ -102,7 +104,7 @@ function compare(recording: Recording) {
     );
   const luaAttacks = lua.filter(op => op.target === 'components.combat' && op.name === 'DoAttack').map(op => op.tick);
 
-  const { inst, scheduler, updates, dispose } = setup();
+  const { inst, scheduler, updates, dispose } = setup(recording.scenario.replay!.startTick);
   let tick = 0;
   const transitions: [number, string][] = [];
   const plays: [number, string, string, boolean][] = [];

@@ -267,7 +267,10 @@ export class PlayerController {
     if (!combat || target.isRemoved || target.hasTag('stealth')) {
       return false;
     }
-    return combat.CanLightTarget(target) || (combat.CanTarget(target) && (forceAttack || target.hasTag('hostile')));
+    return (
+      combat.CanLightTarget(target, combat.GetWeapon()) ||
+      (combat.CanTarget(target) && (forceAttack || target.hasTag('hostile')))
+    );
   }
 
   /** playercontroller.lua DoAttackButton: ATTACK the attack target with the hand item as invobject. */

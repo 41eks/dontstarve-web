@@ -32,7 +32,7 @@ import { configureMoleBaitEntity } from '../src/molebait';
 import { StealMoleBaitAction } from '../../stategraphs/src/moleactions';
 import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
 import { Combat } from '../../componets/src/combat';
-import { Weapon } from '../../componets/src/weapon';
+import { configureEquipmentEntity } from '../src/handEquipment';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { inventorySlotAddress } from '../../inventory/src';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -243,17 +243,13 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   hill.components.spawner.TakeOwnership(mole);
   SetAbovePhysics(mole);
   mole.stategraph.goToState('idle');
-  // The attacker is a player inst whose combat swings a hammer.
+  // The attacker is a player inst whose combat swings the hammer in its hand.
   const attacker = testPlayer();
-  const hammer = new Weapon({ hasTag: (tag: string) => tag === 'hammer' });
-  hammer.SetDamage(17);
-  const combat = addComponent(
-    attacker,
-    'combat',
-    Combat,
-    () => f.scheduler.now,
-    () => hammer,
-  );
+  attacker.BindScheduler(f.scheduler);
+  const hammer = testItem({ itemId: 'hammer', count: 1 });
+  configureEquipmentEntity(hammer);
+  expect(attacker.components.inventory.Equip(hammer)).toBe(true);
+  const combat = addComponent(attacker, 'combat', Combat);
   expect(combat.CanTarget(mole)).toBe(true);
   combat.DoAttack(mole);
   expect(mole.stategraph.stateName).toBe('stunned');

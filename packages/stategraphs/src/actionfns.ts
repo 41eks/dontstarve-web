@@ -534,8 +534,8 @@ export const ACTION_FNS = {
         !!target &&
         !target.hasTag('stealth') &&
         (combat.CanTarget(target) ||
-          combat.CanExtinguishTarget(target, act.invobject?.components.weapon) ||
-          combat.CanLightTarget(target, act.invobject?.components.weapon))
+          combat.CanExtinguishTarget(target, act.invobject) ||
+          combat.CanLightTarget(target, act.invobject))
       );
     },
   },

@@ -150,8 +150,8 @@ it('spawns and gives a glasscutter through the console and saves fractional weap
       getPhysicsRadius: () => 0,
       hasTag: tag => tag === 'shadow' || tag === CONFIG.weapon.bonusTag,
     };
-    expect(weapon.GetDamage(dummy)).toBe(85);
-    expect(weapon.GetDamage({ ...dummy, hasTag: () => false })).toBe(68);
+    expect(weapon.GetDamage(dummy, dummy)).toBe(85);
+    expect(weapon.GetDamage(dummy, { ...dummy, hasTag: () => false })).toBe(68);
     weapon.OnAttack(dummy, dummy);
     weapon.OnAttack(dummy, { ...dummy, isRemoved: true });
     expect(item.components.finiteuses.remaining).toBe(73.5);
