@@ -371,6 +371,87 @@ const sounds = {
       { bank: 'sfx', streams: [445, 446, 447, 448, 449, 450, 451, 452], playMode: 'randomNoRepeat' },
     ],
   },
+  // fruitdragon.lua fruit_dragon_sounds and combat:SetHurtSound → turnoftides.fev, imported by
+  // scripts/import-fruitdragon-sounds.py.
+  'turnoftides/creatures/together/fruit_dragon/attack': {
+    bank: 'turnoftides',
+    streams: [510, 517, 511, 512, 513, 514, 515, 516],
+    loop: false,
+    volume: 0.21627184748649597,
+    playMode: 'randomNoRepeat',
+  },
+  'turnoftides/creatures/together/fruit_dragon/attack_fire': {
+    bank: 'turnoftides',
+    streams: [510, 517, 511, 512, 513, 514, 515, 516],
+    loop: false,
+    volume: 0.21627184748649597,
+    playMode: 'randomNoRepeat',
+    layers: [{ bank: 'turnoftides', streams: [431, 432, 433, 434, 435, 436], playMode: 'randomNoRepeat' }],
+  },
+  'turnoftides/creatures/together/fruit_dragon/challenge': {
+    bank: 'turnoftides',
+    streams: [510, 517, 511, 512, 513, 514, 515, 516],
+    loop: false,
+    volume: 0.21627184748649597,
+    playMode: 'randomNoRepeat',
+    layers: [
+      { bank: 'turnoftides', streams: [559, 567, 560, 561, 562, 563, 564, 565, 566], playMode: 'randomNoRepeat' },
+    ],
+  },
+  'turnoftides/creatures/together/fruit_dragon/challenge_pre': {
+    bank: 'turnoftides',
+    streams: [508, 509],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+    layers: [{ bank: 'turnoftides', streams: [913, 914], playMode: 'randomNoRepeat' }],
+  },
+  'turnoftides/creatures/together/fruit_dragon/death': {
+    bank: 'turnoftides',
+    streams: [518, 522, 519, 520, 521],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+  },
+  'turnoftides/creatures/together/fruit_dragon/eat': {
+    bank: 'turnoftides',
+    streams: [523, 525, 526, 527, 528, 529, 530, 531, 532, 533, 524],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+  },
+  'turnoftides/creatures/together/fruit_dragon/hit': {
+    bank: 'turnoftides',
+    streams: [534, 538, 535, 536, 537],
+    loop: false,
+    volume: 0.2137962132692337,
+    playMode: 'randomNoRepeat',
+  },
+  'turnoftides/creatures/together/fruit_dragon/idle': {
+    bank: 'turnoftides',
+    streams: [539, 540, 541, 542, 543, 544, 545, 546, 547, 548],
+    loop: false,
+    volume: 0.07762470841407776,
+    playMode: 'randomNoRepeat',
+  },
+  'turnoftides/creatures/together/fruit_dragon/sleep': {
+    bank: 'turnoftides',
+    streams: [549, 554, 550, 551, 552, 553],
+    loop: false,
+    volume: 0.033113110810518265,
+    playMode: 'randomNoRepeat',
+  },
+  'turnoftides/creatures/together/fruit_dragon/stretch': {
+    bank: 'turnoftides',
+    streams: [555, 556, 557, 558],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+    layers: [
+      { bank: 'turnoftides', streams: [508, 509], playMode: 'randomNoRepeat' },
+      { bank: 'turnoftides', streams: [913, 914], playMode: 'randomNoRepeat' },
+    ],
+  },
   // spiderden.lua OnUpgrade → webber2.fev, imported by scripts/import-spiderden-sounds.py.
   'webber2/common/spiderden_upgrade': {
     bank: 'webber2',

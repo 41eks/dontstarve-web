@@ -51,6 +51,13 @@ export interface EntityEventData {
   droppedtarget: { readonly target: import('./combat').CombatInst };
   /** combat.lua TryAttack's successful request; the stategraph's attack states answer it. */
   doattack: { readonly target?: import('./combat').CombatInst };
+  /** combat.lua DoAttack, once the target can be hit, before any damage. */
+  onattackother: {
+    readonly target: import('./combat').CombatInst;
+    readonly weapon?: import('./weapon').Weapon;
+    readonly projectile?: object;
+    readonly stimuli?: string;
+  };
   /** tool.lua / finiteuses.lua: a depleted tool tells its owner. */
   toolbroke: { readonly tool: { readonly prefab: string; readonly nobrokentoolfx?: boolean } };
   /** inventory.lua GiveItem: a new item received into the inventory. */

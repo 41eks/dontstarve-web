@@ -58,6 +58,8 @@
 
 `grassgekko` 由 `prefabs/grassgekko.lua` 注册为 `Prefab("grassgekko", fn, assets, prefabs)`。`fn` 没有 `inventoryitem`，原版可以 `c_spawn("grassgekko")`，但不能放入物品栏。项目支持 `c_spawn("grassgekko")`，在玩家脚点生成，无额外参数；`c_give("grassgekko")` 会被拒绝。`c_save()` 保留实体 ID、位置、`health`、`knownlocations.herd` 和进行中的 `timer.growTail`。读回时由 `OnLoad` 按该计时隐藏尾巴，`SGgrassgekko` 从 `init` 进入 `idle`。
 
+`fruitdragon` 由 `prefabs/fruitdragon.lua` 注册为 `Prefab("fruitdragon", fn, assets, prefabs)`。`fn` 没有 `inventoryitem`，原版可以 `c_spawn("fruitdragon")`，但不能放入物品栏。项目支持 `c_spawn("fruitdragon")`，在玩家脚点生成，无额外参数；`c_give("fruitdragon")` 会被拒绝。`c_save()` 保留实体 ID、位置、`health`、`_is_ripe`、进行中的 `timer.panicing` / `timer.fire_cd` 和 `entitytracker.home`；读回时由 `OnLoad` 按 `_is_ripe` 换回成熟 build，`LoadPostPass` 重新连上家。
+
 `crawlinghorror`、`terrorbeak` 由 `prefabs/shadowcreature.lua` 的 `MakeShadowCreature` 注册。`fn` 没有 `inventoryitem`，`inst.persists = false`；原版可以 `c_spawn`，但不能放入物品栏，也不进存档。项目支持两者的 `c_spawn`，在玩家脚点生成，无额外参数；`c_give` 会被拒绝；`c_save()` 不写入它们（与原版相同）。
 
 `stagehand` 由 `prefabs/stagehand.lua:133` 注册，构造函数只有世界组件。项目支持 `c_spawn("stagehand")`，在玩家脚点生成，无额外参数。`c_give("stagehand")` 会被拒绝。`c_save()` 保留实体 ID、位置、朝向、已有皮肤和可选的 `lunarhailbuildup`。读回时从 `SGstagehand` 的躲藏状态起步，锤击计数由状态图重新初始化。

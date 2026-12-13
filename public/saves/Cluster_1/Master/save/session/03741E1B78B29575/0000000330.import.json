@@ -582,6 +582,7 @@
     "grassgekkoherd",
     "lightninggoat",
     "grassgekko",
+    "fruitdragon",
     "dragonfly",
     "dragonfly_spawner",
     "acorn",
@@ -1531,6 +1532,10 @@
     "grassgekko": {
       "source": 85,
       "imported": 85
+    },
+    "fruitdragon": {
+      "source": 14,
+      "imported": 14
     },
     "dragonfly": {
       "source": 0,
@@ -94287,6 +94292,174 @@
         -354.4
       ],
       "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109289",
+      "prefab": "fruitdragon",
+      "sourceIndex": 1,
+      "sourceId": 109289,
+      "sourcePosition": [
+        493.323,
+        0,
+        -285.022
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109291",
+      "prefab": "fruitdragon",
+      "sourceIndex": 2,
+      "sourceId": 109291,
+      "sourcePosition": [
+        498.57,
+        0,
+        -291.344
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109292",
+      "prefab": "fruitdragon",
+      "sourceIndex": 3,
+      "sourceId": 109292,
+      "sourcePosition": [
+        497.379,
+        0,
+        -349.333
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109293",
+      "prefab": "fruitdragon",
+      "sourceIndex": 4,
+      "sourceId": 109293,
+      "sourcePosition": [
+        500.098,
+        0,
+        -313.779
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109294",
+      "prefab": "fruitdragon",
+      "sourceIndex": 5,
+      "sourceId": 109294,
+      "sourcePosition": [
+        540.812,
+        0,
+        -315.27
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109295",
+      "prefab": "fruitdragon",
+      "sourceIndex": 6,
+      "sourceId": 109295,
+      "sourcePosition": [
+        546.862,
+        0,
+        -290.414
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109296",
+      "prefab": "fruitdragon",
+      "sourceIndex": 7,
+      "sourceId": 109296,
+      "sourcePosition": [
+        551.02,
+        0,
+        -336.837
+      ],
+      "sourceNode": "MoonIsland_Baths:0:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109297",
+      "prefab": "fruitdragon",
+      "sourceIndex": 8,
+      "sourceId": 109297,
+      "sourcePosition": [
+        518.266,
+        0,
+        -293.386
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109298",
+      "prefab": "fruitdragon",
+      "sourceIndex": 9,
+      "sourceId": 109298,
+      "sourcePosition": [
+        522.77,
+        0,
+        -275.529
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109299",
+      "prefab": "fruitdragon",
+      "sourceIndex": 10,
+      "sourceId": 109299,
+      "sourcePosition": [
+        544.407,
+        0,
+        -304.396
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109300",
+      "prefab": "fruitdragon",
+      "sourceIndex": 11,
+      "sourceId": 109300,
+      "sourcePosition": [
+        563.018,
+        0,
+        -312.265
+      ],
+      "sourceNode": "MoonIsland_Baths:0:MoonIsland_Baths"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109301",
+      "prefab": "fruitdragon",
+      "sourceIndex": 12,
+      "sourceId": 109301,
+      "sourcePosition": [
+        539.556,
+        0,
+        -255.539
+      ],
+      "sourceNode": "MoonIsland_Forest:1:MoonIsland_Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109302",
+      "prefab": "fruitdragon",
+      "sourceIndex": 13,
+      "sourceId": 109302,
+      "sourcePosition": [
+        417.882,
+        0,
+        -388.737
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_fruitdragon_id_109290",
+      "prefab": "fruitdragon",
+      "sourceIndex": 14,
+      "sourceId": 109290,
+      "sourcePosition": [
+        490.608,
+        0,
+        -271.719
+      ],
+      "sourceNode": "MoonIsland_Baths:1:MoonIsland_Baths"
     },
     {
       "id": "dst_03741E1B78B29575_dragonfly_spawner_id_109883",

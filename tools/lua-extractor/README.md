@@ -1435,3 +1435,14 @@ the client and MasterSim, into `generated/crawlingnightmare.schema.ts`: the art,
 row (their TUNING values are the CRAWLINGHORROR_* / TERRORBEAK_* ones), the `nightmare_creature` loot table, the
 sanity aura and `NIGHTMARE_SEGS.DAWN * SEG_TIME`, the longest `ScheduleCleanup` delay. `ruinsnightmare` is not
 recorded. The recorder stubs `AnimState:UsePointFiltering`.
+
+## Fruit dragon
+
+`fruitdragon-config.mjs` records `prefabs/fruitdragon.lua` on the client and MasterSim, into
+`generated/fruitdragon.schema.ts`: the art (`fruit_dragon.zip` and both builds), the `fruitdragon` TUNING table, the
+two loot tables, the light, the sleeper test period and the brain constants. Two MasterSim seeds draw different
+`sleep_variance` values, a third runs `OnLoad` of a ripe save, which forces `MakeRipe`, and a replay on open ground
+supplies the stategraph and brain declarations. `brains/fruitdragonbrain.lua` calls `ChaseAndAttack` and `Follow`
+without requiring them, so the replay requires both. `SGfruitdragon.lua` passes the global `PlayFootstep` to
+`TimeEvent` as the graph is built, so the profile requires `worldtiledefs`; the recorder lists the `entitytracker`
+methods. The replay never finds a home or a rival, so the home, challenge, nap and save callbacks are unexecuted.
