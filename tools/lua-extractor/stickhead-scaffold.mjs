@@ -6,7 +6,7 @@ import {
   parseLuaSource,
   returnsValue,
 } from './lua-source.mjs';
-import { prefabFunctionNames } from './stickhead-signatures.mjs';
+import { prefabFunctionNames, uniqueIdentifier } from './stickhead-signatures.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
@@ -200,6 +200,7 @@ const EQUALITY_OPERATORS = new Map([
   ['==', '==='],
   ['~=', '!=='],
 ]);
+const ARITHMETIC_OPERATORS = new Set(['+', '-', '*', '/']);
 
 function draftReference(node) {
   if (node.type === 'Identifier') {
@@ -211,6 +212,13 @@ function draftReference(node) {
       return `${base}.${node.identifier.name}`;
     }
   }
+  if (node.type === 'IndexExpression') {
+    const base = draftReference(node.base);
+    const index = draftExpression(node.index);
+    if (base !== undefined && index !== undefined) {
+      return `${base}[${index}]`;
+    }
+  }
   return undefined;
 }
 
@@ -218,7 +226,8 @@ function draftReference(node) {
 function draftExpression(node) {
   switch (node.type) {
     case 'BinaryExpression': {
-      const operator = EQUALITY_OPERATORS.get(node.operator);
+      const operator =
+        EQUALITY_OPERATORS.get(node.operator) ?? (ARITHMETIC_OPERATORS.has(node.operator) ? node.operator : undefined);
       if (operator === undefined) {
         return undefined;
       }
@@ -227,7 +236,11 @@ function draftExpression(node) {
       return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
     }
     case 'CallExpression': {
-      const callee = draftReference(node.base);
+      const base = node.base;
+      let callee = draftReference(base);
+      if ((callee === 'math.max' || callee === 'math.min') && base.indexer === '.' && !base.base.isLocal) {
+        callee = `Math.${base.identifier.name}`;
+      }
       const args = node.arguments.map(draftExpression);
       return callee !== undefined && args.every(arg => arg !== undefined) ? `${callee}(${args.join(', ')})` : undefined;
     }
@@ -246,6 +259,23 @@ function draftExpression(node) {
     default:
       return draftReference(node);
   }
+}
+
+function pairsIterator(statement) {
+  if (statement.type !== 'ForGenericStatement' || statement.iterators.length !== 1 || statement.variables.length > 2) {
+    return undefined;
+  }
+  const [iterator] = statement.iterators;
+  if (
+    iterator.type === 'CallExpression' &&
+    iterator.base.type === 'Identifier' &&
+    iterator.base.name === 'pairs' &&
+    !iterator.base.isLocal &&
+    iterator.arguments.length === 1
+  ) {
+    return iterator;
+  }
+  return undefined;
 }
 
 /**
@@ -317,8 +347,8 @@ export function scaffoldFunctionBody(
     ...(self ? [`// No recorded scenario runs this function: every line below comes from the Lua source alone.`] : []),
     ...inside.map(regionNote),
   ];
-  const marked = clause => {
-    const region = inside.find(({ kind, startLine }) => kind === 'branch' && startLine === clause.loc.start.line);
+  const marked = (node, regionKind = 'branch') => {
+    const region = inside.find(({ kind, startLine }) => kind === regionKind && startLine === node.loc.start.line);
     return region ? `${regionNote(region)}\n` : '';
   };
   const render = statements =>
@@ -338,8 +368,19 @@ export function scaffoldFunctionBody(
           });
           return `${branches.join('\n')}\n}`;
         }
+        const iterator = jsDraft && pairsIterator(statement);
+        if (iterator) {
+          const used = new Set([todo, 'eval', 'arguments']);
+          const names = statement.variables.map(variable => uniqueIdentifier(variable.name, used)).join(', ');
+          const note = draftNote(iterator.arguments[0], `for (let [${names}] of Object.entries(`, ')) {');
+          const entries = hole(iterator.loc.start.line, 'Iterable<[unknown, unknown]>');
+          return `${commented(iterator)}\n${note}for (let [${names}] of ${entries}) {\n${marked(statement, 'loop')}void [${names}];\n${render(statement.body)}\n}`;
+        }
         const comment = commented(statement);
         const line = statement.loc.start.line;
+        if (jsDraft && statement.type === 'BreakStatement') {
+          return `${comment}\nbreak;`;
+        }
         if (statement.type === 'ReturnStatement') {
           const [value] = statement.arguments;
           if (!value) {
@@ -356,7 +397,18 @@ export function scaffoldFunctionBody(
           const comparison = statement.arguments.length === 1 ? renderNilComparison(value) : undefined;
           return `${comment}\n${note}return ${comparison ?? hole(line, returnType)};`;
         }
-        const note = statement.type === 'CallStatement' ? draftNote(statement.expression, '', ';') : '';
+        let note = statement.type === 'CallStatement' ? draftNote(statement.expression, '', ';') : '';
+        if (
+          jsDraft &&
+          statement.type === 'AssignmentStatement' &&
+          statement.variables.length === 1 &&
+          statement.init.length === 1
+        ) {
+          const target = draftReference(statement.variables[0]);
+          if (target !== undefined) {
+            note = draftNote(statement.init[0], `${target} = `, ';');
+          }
+        }
         return `${comment}\n${note}${hole(line)};`;
       })
       .join('\n');

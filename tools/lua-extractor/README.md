@@ -148,12 +148,18 @@ Simple references, equality comparisons and calls get a `// JS draft` showing th
 `undefined` for a `nil` argument. Use the original Lua and the project API to fill each TODO, including the
 receiver, implicit `self`, and any unit conversions.
 
+A loop over the global `pairs(table)` with one or two variables gets a destructuring `for … of` and scaffolds
+its body statement by statement. The iterable TODO is where the port chooses `Object.entries` for a plain object
+with string keys or a map's `entries()` for typed keys. Check how reads and writes during iteration should work
+for the chosen collection. The object form in the draft is a starting point.
+
 ```sh
 pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#idle.onenter'
 pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#@158'
 pnpm extract:lua --scaffold 'brains/stagehandbrain.lua#StagehandBrain:OnStart'
 pnpm extract:lua --scaffold 'behaviours/wander.lua#Wander:Visit'
 pnpm extract:lua --scaffold 'components/locomotor.lua#LocoMotor:OnUpdate'
+pnpm extract:lua --scaffold 'components/crittertraits.lua#CritterTraits:DecayTraits'
 pnpm extract:lua --scaffold 'entityscript.lua#EntityScript:AddComponent'
 ```
 

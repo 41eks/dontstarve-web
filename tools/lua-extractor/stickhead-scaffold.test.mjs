@@ -91,6 +91,50 @@ test('scaffolds nil comparisons and returns while drafting equality between unre
   );
 });
 
+test('scaffolds pairs loops with a choice of entry iterator and drafts indexed updates', () => {
+  const file = 'components/crittertraits.lua';
+  const source = [
+    'function CritterTraits:DecayTraits()',
+    '    for k,v in pairs(self.traitscore) do',
+    '        if v == nil then break end',
+    '        self.traitscore[k] = math.max(v - (TUNING.CRITTER_TRAITS[k].decay * DECAY_TICK_RATE), TRAIT_MIN)',
+    '    end',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, file, 'CritterTraits:DecayTraits', [
+    { file, kind: 'loop', startLine: 2, endLine: 4 },
+  ]);
+
+  assert.match(
+    output,
+    /\/\/ Lua 2: pairs\(self.traitscore\)\n\/\/ JS draft: for \(let \[k, v\] of Object.entries\(self.traitscore\)\) \{/,
+  );
+  assert.match(
+    output,
+    /for \(let \[k, v\] of TODO<Iterable<\[unknown, unknown\]>>\(2\)\) \{\n\/\/ Lua 2-4 \(loop body\): no recorded scenario/,
+  );
+  assert.match(output, /\/\/ Lua 3: break\nbreak;/);
+  assert.match(
+    output,
+    /\/\/ JS draft: self.traitscore\[k\] = Math.max\(\(v - \(TUNING.CRITTER_TRAITS\[k\].decay \* DECAY_TICK_RATE\)\), TRAIT_MIN\);\nTODO<void>\(4\);/,
+  );
+});
+
+test('leaves custom pairs iterators as one TODO and generates valid loop bindings for Lua names', () => {
+  const source = [
+    'local function update(inst)',
+    '    for class,TODO in pairs(inst.scores) do end',
+    '    local pairs = inst.iterator',
+    '    for k,v in pairs(inst.scores) do inst:Update(k, v) end',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'components/example.lua', 'update');
+
+  assert.match(output, /for \(let \[_class, _TODO\] of TODO<Iterable<\[unknown, unknown\]>>\(2\)\)/);
+  assert.match(output, /\/\/ Lua 4: for k,v in pairs\(inst.scores\) do inst:Update\(k, v\) end\nTODO<void>\(4\);/);
+  assert.doesNotMatch(output, /JS draft: inst.Update/);
+});
+
 test('lists the functions, branches and loop bodies a run did not reach, and marks them in the scaffold', async () => {
   const source = [
     'local function OnHit(inst)', // 1: never called
