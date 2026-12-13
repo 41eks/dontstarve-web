@@ -163,6 +163,7 @@
     "./inventoryEvents": "./src/inventoryEvents.ts",
     "./localLight": "./src/localLight.ts",
     "./lightbulb": "./src/lightbulb.ts",
+    "./wormlight_lesser": "./src/wormlight_lesser.ts",
     "./butterfly": "./src/butterfly.ts",
     "./fireflies": "./src/fireflies.ts",
     "./bulb_plant": "./src/bulb_plant.ts",

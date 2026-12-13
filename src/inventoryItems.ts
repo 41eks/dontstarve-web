@@ -38,6 +38,11 @@ import { configureFertilizerEntity, FERTILIZER_CYCLES } from '../packages/prefab
 import { HAT_ITEM_SPECS } from '@dontstarve-web/prefab/hats';
 import { TURF_ITEM_SPECS } from '@dontstarve-web/prefab/groundItems';
 import { configureLightbulbEntity, LIGHTBULB_ID } from '@dontstarve-web/prefab/lightbulb';
+import {
+  configureWormlightLesserEntity,
+  WORMLIGHT_LESSER_CONFIG,
+  WORMLIGHT_LESSER_ID,
+} from '@dontstarve-web/prefab/wormlight_lesser';
 import { RECORD_ID, RECORD_ITEM_SPECS } from '@dontstarve-web/prefab/records';
 import { PHONOGRAPH_ID, configurePhonographEntity } from '@dontstarve-web/prefab/phonograph';
 import { BOOK_ITEM_SPECS } from '@dontstarve-web/prefab/books';
@@ -179,29 +184,31 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                 ? configureAmuletEntity
                                 : itemId === LIGHTBULB_ID
                                   ? configureLightbulbEntity
-                                  : itemId === HEATROCK_ID
-                                    ? configureHeatRockEntity
-                                    : itemId === NIGHTMARE_TIMEPIECE_ID
-                                      ? configureNightmareTimepieceEntity
-                                      : itemId === RAZOR_ID
-                                        ? configureRazorEntity
-                                        : itemId === PANFLUTE_ID
-                                          ? configurePanfluteEntity
-                                          : itemId === PHONOGRAPH_ID
-                                            ? configurePhonographEntity
-                                            : itemId === 'moonrocknugget'
-                                              ? configureMoonrockNugget
-                                              : itemId === ICE_ID
-                                                ? configureIceEntity
-                                                : itemId === BEDROLL_STRAW_CONFIG.prefab
-                                                  ? configureBedrollStrawEntity
-                                                  : itemId === LUNARPLANT_KIT_CONFIG.prefab
-                                                    ? configureLunarplantKitEntity
-                                                    : handEquipment
-                                                      ? configureEquipmentEntity
-                                                      : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                        ? configureBurnableItemEntity
-                                                        : undefined,
+                                  : itemId === WORMLIGHT_LESSER_ID
+                                    ? configureWormlightLesserEntity
+                                    : itemId === HEATROCK_ID
+                                      ? configureHeatRockEntity
+                                      : itemId === NIGHTMARE_TIMEPIECE_ID
+                                        ? configureNightmareTimepieceEntity
+                                        : itemId === RAZOR_ID
+                                          ? configureRazorEntity
+                                          : itemId === PANFLUTE_ID
+                                            ? configurePanfluteEntity
+                                            : itemId === PHONOGRAPH_ID
+                                              ? configurePhonographEntity
+                                              : itemId === 'moonrocknugget'
+                                                ? configureMoonrockNugget
+                                                : itemId === ICE_ID
+                                                  ? configureIceEntity
+                                                  : itemId === BEDROLL_STRAW_CONFIG.prefab
+                                                    ? configureBedrollStrawEntity
+                                                    : itemId === LUNARPLANT_KIT_CONFIG.prefab
+                                                      ? configureLunarplantKitEntity
+                                                      : handEquipment
+                                                        ? configureEquipmentEntity
+                                                        : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                          ? configureBurnableItemEntity
+                                                          : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(itemId === OAR_ID ? { equippable: 'hand', maxUses: OAR_MAX_USES, useStep: OAR_USE_STEP } : {}),
@@ -218,6 +225,13 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
             ? { perishTime: LIGHTFLIER_PERISH_TIME, creatureState: 'lightflier' as const }
             : {}),
           ...(itemId === PHONOGRAPH_ID ? { holds: { itemId: RECORD_ID, slots: 1 } } : {}),
+          ...(itemId === WORMLIGHT_LESSER_ID
+            ? {
+                maxStack: WORMLIGHT_LESSER_CONFIG.stackSize,
+                perishTime: WORMLIGHT_LESSER_CONFIG.perishable.perishTime,
+                perishReplacement: WORMLIGHT_LESSER_CONFIG.perishable.onPerishReplacement,
+              }
+            : {}),
           ...(itemId === 'butterfly' ? { creatureState: 'butterfly' as const } : {}),
           ...(itemId === RABBIT_ID ? { perishTime: RABBIT_PERISH_TIME, creatureState: 'rabbit' as const } : {}),
           ...(itemId === CANARY_ID ? { creatureState: 'canary' as const } : {}),
