@@ -276,13 +276,13 @@ local function callback_argument(inst, value)
             end },
         } }, {})
     end
-    local tagged = tostring(value):match("^tagged:(.*)$") if tagged ~= nil then if argument_items[value] == nil then next_entity = next_entity + 1 local id, set = next_entity, {} for tag in tagged:gmatch("[^,]+") do set[tag] = true end argument_items[value] = proxy(id, "inst", {}, { HasTag = function(_, tag) record(id, "inst", "call", "HasTag", tag) return set[tag] == true end }) end return argument_items[value] end local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$") -- `tagged:<tag>,...`: an entity with those tags whose HasTag is recorded, such as glommer's leader.
+    local tagged = tostring(value):match("^tagged:(.*)$") if tagged ~= nil then if argument_items[value] == nil then next_entity = next_entity + 1 local id, set = next_entity, {} for tag in tagged:gmatch("[^,]+") do set[tag] = true end argument_items[value] = proxy(id, "inst", {}, { HasTag = function(_, tag) record(id, "inst", "call", "HasTag", tag) return set[tag] == true end }) end return argument_items[value] end local prefab, foodtype = tostring(value):match("^item:([^:]*):(.*)$") local equipslot if prefab == nil then prefab, equipslot = tostring(value):match("^equip:([^:]*):(.*)$") end -- `tagged:<tag>,...`: an entity with those tags whose HasTag is recorded, such as glommer's leader.
     if prefab == nil then return value end
     if argument_items[value] == nil then
         next_entity = next_entity + 1
         argument_items[value] = proxy(next_entity, "inst", {
             prefab = prefab,
-            components = { edible = foodtype ~= "" and { foodtype = foodtype } or nil },
+            components = { edible = foodtype ~= nil and foodtype ~= "" and { foodtype = foodtype } or nil, equippable = equipslot and { equipslot = equipslot } or nil },
         }, recorded_methods(next_entity, "inst", { "Remove", "Hide", "Show" })) -- SGglommer goo hides and shows the spawned fuel.
     end
     return argument_items[value]
@@ -463,7 +463,7 @@ local function create_entity()
                 record(entity, target, "call", "GiveItem", item)
                 slot = item
             end
-            component_calls.GetItemInSlot = function() return slot end component_calls.ForEachItem = function(_, fn) if slot ~= nil then fn(slot) end end component_calls.RemoveItemBySlot = function(_, index) local item = slot slot = nil record(entity, target, "call", "RemoveItemBySlot", index) return item end component_calls.DropItem = function(_, item, ...) record(entity, target, "call", "DropItem", item, ...) end component_calls.DropEverything = function(_, ...) record(entity, target, "call", "DropEverything", ...) end component_calls.TransferInventory = function(_, other) record(entity, target, "call", "TransferInventory", other) end
+            local equipped = {} component_calls.Equip = function(_, item) record(entity, target, "call", "Equip", item) equipped[item.components.equippable.equipslot] = item end component_calls.GetEquippedItem = function(_, equipslot) return equipped[equipslot] end component_calls.GetItemInSlot = function() return slot end component_calls.ForEachItem = function(_, fn) if slot ~= nil then fn(slot) end end component_calls.RemoveItemBySlot = function(_, index) local item = slot slot = nil record(entity, target, "call", "RemoveItemBySlot", index) return item end component_calls.DropItem = function(_, item, ...) record(entity, target, "call", "DropItem", item, ...) end component_calls.DropEverything = function(_, ...) record(entity, target, "call", "DropEverything", ...) end component_calls.TransferInventory = function(_, other) record(entity, target, "call", "TransferInventory", other) end
         elseif name == "bathbombable" then
             -- components/bathbombable.lua: prefab callbacks read its two state fields.
             local state, onbathbombed = { can_be_bathbombed = true, is_bathbombed = false }, nil

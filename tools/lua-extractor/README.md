@@ -1738,3 +1738,55 @@ regions no replay ran:
 Missing interfaces and gaps: no other bees, so `ShareTarget` and `ReleaseAllChildren` are recorded sinks; the
 replay `hive` stands in for `beehive` / `wasphive` (`childspawner:GoHome` answers true); positions stay fixed, so
 the chase never closes the distance; `combat.lua` and `sleeper.lua` themselves do not run (`inst.replica.combat` is missing).
+
+## Punching bag
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab punchingbag --check
+pnpm extract:lua --prefab punchingbag
+pnpm extract:lua --prefab punchingbag --unexecuted
+pnpm extract:lua --prefab punchingbag --scaffold defaultfn
+pnpm extract:lua --prefab punchingbag --scaffold basefn
+pnpm extract:lua --prefab punchingbag --scaffold do_digits
+pnpm extract:lua --prefab punchingbag --scaffold do_hit_presentation
+pnpm extract:lua --prefab punchingbag --scaffold on_get_item
+pnpm extract:lua --prefab punchingbag --scaffold on_finished_hammering
+pnpm extract:lua --prefab punchingbag --scaffold on_burnt
+pnpm extract:lua --prefab punchingbag --scaffold on_save
+pnpm extract:lua --prefab punchingbag --scaffold on_load
+pnpm extract:lua --prefab punchingbag --check
+```
+
+`prefabs/punchingbag.lua` registers `punchingbag` (`defaultfn` → `basefn()`) and `punchingbag_placer` (`MakePlacer`
+on the `punchingbag` bank and build, `placer` looped). `punchingbag_lunar` / `punchingbag_shadow` and their placers
+are other prefabs: they share `basefn` with another build and tag (`lunar_aligned` / `shadow_aligned`) and add
+`planarentity` and an `inspectable` name override; they are not applicable here. The bag has no stategraph, no
+brain, no skins and no children, so there are no declarations or replays. `import-rocks.py --prefab punchingbag` mirrors
+`anim/punchingbag.zip` (the bank and build). The profile loads `prefabutil` (`MakePlacer`) and declares
+`debuffable` and `health:SetMinHealth` through `componentMethods`, and `burnable:IsBurning()` through `queries`. The
+recorder additions are `scenario.gameMode` (`TheNet:GetServerGameMode()`, otherwise `survival`), the
+`equip:<prefab>:<slot>` argument (an item whose `equippable.equipslot` is the slot) and the inventory stand-in's
+`Equip` / `GetEquippedItem`.
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client` (42) | Client | `SetDeploySmartRadius(1)`; `MakeSmallObstaclePhysics(inst, .25)` (`blocker`, mass 0, group 8192, mask 256, 1024, capsule .25 × 2); `structure`, `equipmentmodel`, `wooden`; shadow 1.3 × .6; icon `punchingbag.png`; bank and build `punchingbag`, `idle` once; `do_digits(inst, 0, true)` overrides `column1`–`column4` with `number0_black` silently; pristine boundary. |
+| `placer` (42) | `punchingbag_placer` | `CLASSIFIED`, `NOCLICK`, `placer`, no sleep, not persisted; `placer` looped, light override 1; `placer` component with no options. |
+| `master` (42) | `healthdelta` −37, +5, −12345.6; `blocked`; `attacked` twice; `onbuilt`; `equip`, `equip` while `inventory.isloading`; the accept test with head, body, hand equipment and `rocks`; `onaccept` with two hats; hammer work and finish; `OnSave`; `on_burnt`; `OnSave`; hammer work | Digits 0037, nothing, 9999, 0000, each with the scale sound; `hit` then `idle` pushed (not looped) and the hit sound, then at hit frame 0 only the sound; `place` then `idle` and the place sound; one swap sound; accept true, true, false, false; `Equip`, then `DropItem(first hat, true, true)` and `Equip`; `DropEverything(true)` with the hit; `DropLoot`, `collapse_big` at the bag with `SetMaterial("wood")`, `Remove`; `OnSave` `{}`; burnt: remove `trader`, `DropEverything()`, remove `combat`, `health`, the four listeners, then `DefaultBurntStructureFn` (`burnt` tag and loop, `burntup`, minimap off, work left 1, `burnable` removed); `OnSave` `{ burnt: true }`; the hammer hit skips the presentation (`burnt`). |
+| `master-seed-43` (43) | Burning; `attacked` twice at hit frame 5; `healthdelta` −8; `OnSave` | Both hits replay `hit`; digits 0008 without the scale sound; `{ burnt: true }`; the second propagator draw. |
+| `master-load-burnt` (44) | `OnLoad({ burnt: true })` | `burnable.onburnt` runs `on_burnt`. |
+| `master-lavaarena` (45) | `gameMode: 'lavaarena'` | `TheWorld:PushEvent("ms_register_for_damage_tracking", { inst })`. |
+
+`punchingbag.schema.ts` supplies the archive, bank, build, idle clip, one facing, the clip table (`burnt`, `hit`, `idle`,
+`place`, `placer`, `swap` in every facing; `swap` is never played), the placer art, tags, deploy radius, physics,
+shadow, minimap icon, the digit symbols (four columns, `number<digit>_black` from the `punchingbag` build, capped at
+9999), the four sounds, `scrapbook_hidehealth`, the component list, combat `hiteffectsymbol` `torso_comp`, health (max
+10009, min 1, `StartRegen(10009, .1)`), inventory `maxslots` 0, the trader flags and accepted slots, hammer work 6,
+`collapse_big` in wood, burn FX (`fire`, level 3, 20 s), the medium propagator, haunt cooldown 3 and value 1, and the
+listened events. `clipsNotInBank` and `dynamicClips` are empty. `do_digits` takes the digit symbols from the literal
+`punchingbag` build even on the lunar and shadow builds.
+
+`--unexecuted`: `on_burnt`'s `activatable` removal (125–126) is unreachable for every bag (none adds `activatable`);
+`basefn`'s tag loop (189–192), `lunarfn` and `shadowfn` are the other prefabs' and not applicable. The health
+component's regen and the attacks that push `healthdelta`, `blocked` and `attacked` are `health.lua` / `combat.lua`
+behaviour outside the recording: the scenarios push the events with the data the callbacks read.
