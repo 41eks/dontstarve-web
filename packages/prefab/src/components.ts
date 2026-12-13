@@ -9,7 +9,58 @@ type Owner = {
   addTagSource?(source: DerivedTags): () => void;
   /** The entity is told of each component it is given, as a loaded item gives a late component its saved record. */
   onComponentAdded?(name: string, component: object): void;
+  /** The entity's own tags, which carry the replica tags of its replicatable components. */
+  addTag?(tag: string): void;
+  removeTag?(tag: string): void;
+  hasTag?(tag: string): boolean;
 };
+
+/** entityreplica.lua REPLICATABLE_COMPONENTS: the components whose presence an entity's tags advertise. */
+const REPLICATABLE_COMPONENTS: ReadonlySet<string> = new Set([
+  'builder',
+  'combat',
+  'container',
+  'constructionsite',
+  'equippable',
+  'fishingrod',
+  'follower',
+  'health',
+  'hunger',
+  'inventory',
+  'inventoryitem',
+  'moisture',
+  'named',
+  'oceanfishingrod',
+  'rider',
+  'sanity',
+  'sheltered',
+  'stackable',
+  'writeable',
+]);
+
+/**
+ * EntityScript:ReplicateComponent on the master sim: `_<name>` marks a replicatable component, as
+ * TheSim:FindEntities must-tags such as combat's `_combat` find it; a `__<name>` placeholder (prefabs that add the
+ * component later declare it on the client) is cleared.
+ */
+function ReplicateComponent(inst: Owner, name: string): void {
+  if (!REPLICATABLE_COMPONENTS.has(name)) {
+    return;
+  }
+  inst.addTag?.(`_${name}`);
+  if (inst.hasTag?.(`__${name}`)) {
+    inst.removeTag?.(`__${name}`);
+  }
+}
+
+/** EntityScript:UnreplicateComponent: the component is gone, and `__<name>` keeps its replica slot declared. */
+function UnreplicateComponent(inst: Owner, name: string): void {
+  if (!REPLICATABLE_COMPONENTS.has(name)) {
+    return;
+  }
+  inst.removeTag?.(`_${name}`);
+  inst.addTag?.(`__${name}`);
+}
 type Lifecycle = { dispose?(): void; OnRemoveEntity?(): void; OnRemoveFromEntity?(): void };
 export type ComponentName<Inst extends Owner> = keyof Inst['components'] & string;
 type Declared<Inst extends Owner, Name extends ComponentName<Inst>> = NonNullable<Inst['components'][Name]>;
@@ -40,6 +91,8 @@ export function addComponent<
   if (existing) {
     return existing as T;
   }
+  // EntityScript:AddComponent replicates before the component's constructor runs.
+  ReplicateComponent(inst, name);
   const component = new Component(inst, ...args);
   Reflect.set(inst.components, name, component);
   inst.onComponentAdded?.(name, component);
@@ -91,13 +144,13 @@ export function removeComponent<Inst extends Owner>(inst: Inst, name: ComponentN
     removals.delete(inst);
   }
   if (tornDown.has(component)) {
-    return;
-  }
-  if (inst.isRemoved && component.OnRemoveEntity) {
+    // The entity's removal already tore it down.
+  } else if (inst.isRemoved && component.OnRemoveEntity) {
     component.OnRemoveEntity();
   } else if (component.OnRemoveFromEntity) {
     component.OnRemoveFromEntity();
   } else {
     component.dispose?.();
   }
+  UnreplicateComponent(inst, name);
 }

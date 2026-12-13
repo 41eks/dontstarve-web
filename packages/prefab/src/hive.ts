@@ -152,11 +152,10 @@ export function addHiveHail(
 
 export function findHiveHauntTarget(
   inst: PrefabInstance,
-  query: { radius: number; cant: readonly string[]; oneOf: readonly string[] },
+  query: { radius: number; must: readonly string[]; cant: readonly string[]; oneOf: readonly string[] },
 ): PrefabInstance | undefined {
   const combat = inst.components.combat;
-  // Combat:CanTarget performs the _combat replica capability check.
-  return inst.TheSim.FindEntities(inst.position, query.radius * WORLD_SCALE, undefined, query.cant, query.oneOf).find(
+  return inst.TheSim.FindEntities(inst.position, query.radius * WORLD_SCALE, query.must, query.cant, query.oneOf).find(
     candidate => candidate.IsVisible() && combat?.CanTarget(candidate),
   );
 }

@@ -87,6 +87,8 @@ export type CombatRetargetFn = LuaFn<
   [target: CombatInst | undefined, forcechange?: boolean] | CombatInst | undefined
 >;
 
+const DEFAULT_SHARE_TARGET_MUST_TAGS = ['_combat'];
+
 /**
  * The supported branches of components/combat.lua: default/weapon damage,
  * attack cooldown, range checks and GetAttacked → health:DoDelta → onhitfn.
@@ -191,8 +193,8 @@ export class Combat {
 
   /**
    * combat.lua ShareTarget: up to maxnum living allies within range (world units) that pass fn and take the target
-   * through SuggestTarget. The range grows in spring (SpringCombatMod). Entities carry no "_combat" replica tag, so the
-   * default search keeps those with a combat component; given musttags are passed to the search as well.
+   * through SuggestTarget. The range grows in spring (SpringCombatMod). Without musttags the search finds the "_combat"
+   * replica tag addComponent gives every entity with combat (DEFAULT_SHARE_TARGET_MUST_TAGS).
    */
   ShareTarget(
     target: CombatInst,
@@ -205,17 +207,20 @@ export class Combat {
     if (!this.ShouldAggro(target, true) || maxnum <= 0 || this.inst.TheSim === undefined) {
       return;
     }
-    const ents = this.inst.TheSim.FindEntities(this.inst.getPosition(), SpringCombatMod(range), musttags);
+    const ents = this.inst.TheSim.FindEntities(
+      this.inst.getPosition(),
+      SpringCombatMod(range),
+      musttags ?? DEFAULT_SHARE_TARGET_MUST_TAGS,
+    );
     let num_helpers = 0;
     for (const found of ents) {
-      const v = found as Partial<CombatInst>;
-      const combat = v.components?.combat;
+      // The _combat must tag guarantees the combat component.
+      const v = found as CombatInst;
       if (
-        found !== this.inst &&
-        combat !== undefined &&
-        !(v.components?.health?.IsDead() ?? false) &&
-        (fn === undefined || fn(found as CombatInst, this.inst)) &&
-        combat.SuggestTarget(target)
+        v !== this.inst &&
+        !(v.components.health?.IsDead() ?? false) &&
+        (fn === undefined || fn(v, this.inst)) &&
+        v.components.combat!.SuggestTarget(target)
       ) {
         num_helpers += 1;
         if (num_helpers >= maxnum) {

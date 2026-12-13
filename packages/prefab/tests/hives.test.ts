@@ -106,8 +106,10 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
       'hive',
       'beehive',
       'SnowCovered',
+      '_health',
       'canlight',
       'freezable',
+      '_combat',
       'inspectable',
     ]);
     // PlayAnimation("cocoon_small", true), with MakeSnowCovered's snow symbol and hidden layer.
@@ -158,7 +160,9 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
       'hive',
       'WORM_DANGER',
       'SnowCovered',
+      '_health',
       'canlight',
+      '_combat',
       'inspectable',
     ]);
     expect(clip(wasps)).toMatchObject({ name: 'cocoon_small', loop: true });
