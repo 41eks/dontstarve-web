@@ -8,6 +8,7 @@ import {
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 import { apiHints } from './lua-api-types.mjs';
+import { stringValue } from './lua-eval.mjs';
 import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
@@ -76,7 +77,7 @@ export function emitStickHeadScaffold(
 
   const { exportName, parameterNames } = names[index];
   const signature = `import type { ${exportName} as LuaSignature } from './${schema}.schema';`;
-  return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, unexecuted);
+  return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, { unexecuted });
 }
 
 /**
@@ -158,11 +159,13 @@ export function emitSourceScaffold(source, file, selector, unexecuted = []) {
   const { loc } = node;
   const name = location ? `callback_L${loc.start.line}C${loc.start.column + 1}` : selector.replace(/[^\w]/g, '_');
   const { parameters, exportName, parameterNames, signature } = sourceFunctionSignature(node, name);
-  const regions = unexecuted.filter(region => region.file === file);
-  return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, regions);
+  return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
+    unexecuted: unexecuted.filter(region => region.file === file),
+    jsDraft: true,
+  });
 }
 
-function emitFunctionScaffold(source, file, node, exportName, parameterNames, signature, unexecuted) {
+function emitFunctionScaffold(source, file, node, exportName, parameterNames, signature, { unexecuted, jsDraft }) {
   const { parameters, loc } = node;
   const occupiedNames = new Set([exportName, ...parameterNames]);
   let todo = 'TODO';
@@ -173,6 +176,7 @@ function emitFunctionScaffold(source, file, node, exportName, parameterNames, si
     todo,
     returnType: 'ReturnType<LuaSignature>',
     unexecuted,
+    jsDraft,
   });
   const helper = hasTodo ? todoHelper(todo, file) : '';
   const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
@@ -192,13 +196,52 @@ export function todoHelper(todo, file) {
   return `function ${todo}<T>(line: number): T {\n  throw new Error(${JSON.stringify('Fill ' + file + ':')} + line);\n}\n`;
 }
 
+// These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
+function draftReference(node) {
+  if (node.type === 'Identifier') {
+    return node.name;
+  }
+  if (node.type === 'MemberExpression') {
+    const base = draftReference(node.base);
+    if (base !== undefined) {
+      return `${base}.${node.identifier.name}`;
+    }
+  }
+  return undefined;
+}
+
+function draftExpression(node) {
+  switch (node.type) {
+    case 'CallExpression': {
+      const callee = draftReference(node.base);
+      const args = node.arguments.map(draftExpression);
+      return callee !== undefined && args.every(arg => arg !== undefined) ? `${callee}(${args.join(', ')})` : undefined;
+    }
+    case 'StringLiteral': {
+      const value = stringValue(node);
+      return value === undefined
+        ? undefined
+        : JSON.stringify(value).replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
+    }
+    case 'BooleanLiteral':
+      return String(node.value);
+    case 'NumericLiteral':
+      return Number.isFinite(node.value) ? String(node.value) : undefined;
+    default:
+      return draftReference(node);
+  }
+}
+
 /**
- * The TS statements of a Lua function body: its `if`/`elseif`/`else` structure and returns, with each condition,
- * statement and returned value a numbered `todo` hole under its Lua source, and the fallthrough return when the body
- * returns a value on some paths only. `header` notes the `unexecuted` regions inside the function. `moved` maps body
- * statements ported elsewhere (a constructor's `function self:Method`) to the note that replaces them.
+ * The TS statements of a Lua function body with its Lua source and TODOs for unresolved code. Source function
+ * scaffolds can include JS syntax drafts and preserve the boolean structure of conditions around the TODOs.
+ * `header` notes the `unexecuted` regions. `moved` maps statements ported elsewhere to the note that replaces them.
  */
-export function scaffoldFunctionBody(source, node, { todo, returnType, unexecuted = [], moved = new Map() }) {
+export function scaffoldFunctionBody(
+  source,
+  node,
+  { todo, returnType, unexecuted = [], moved = new Map(), jsDraft = false },
+) {
   const { body, loc } = node;
   let hasTodo = false;
   let hasUnits = false;
@@ -212,6 +255,26 @@ export function scaffoldFunctionBody(source, node, { todo, returnType, unexecute
   const hole = (line, type = 'void') => {
     hasTodo = true;
     return `${todo}<${type}>(${line})`;
+  };
+  const draftNote = (expression, prefix = '', suffix = '') => {
+    const draft = jsDraft && draftExpression(expression);
+    return draft ? `// JS draft: ${prefix}${draft}${suffix}\n` : '';
+  };
+  const renderCondition = (condition, group = false) => {
+    if (jsDraft) {
+      if (condition.type === 'LogicalExpression') {
+        const op = condition.operator === 'and' ? '&&' : '||';
+        const expression = `${renderCondition(condition.left, true)} ${op}\n${renderCondition(condition.right, true)}`;
+        return group ? `(\n${expression}\n)` : expression;
+      }
+      if (condition.type === 'UnaryExpression' && condition.operator === 'not') {
+        return `!(\n${renderCondition(condition.argument)}\n)`;
+      }
+      if (condition.type === 'BooleanLiteral') {
+        return String(condition.value);
+      }
+    }
+    return `${draftNote(condition)}${hole(condition.loc.start.line, 'boolean')}`;
   };
 
   const inside = unexecuted.filter(
@@ -239,16 +302,25 @@ export function scaffoldFunctionBody(source, node, { todo, returnType, unexecute
             }
             const keyword = index === 0 ? 'if' : '} else if';
             const condition = clause.condition;
-            return `${keyword} (\n${commented(condition)}\n${hole(condition.loc.start.line, 'boolean')}\n) {\n${marked(clause)}${render(clause.body)}`;
+            return `${keyword} (\n${commented(condition)}\n${renderCondition(condition)}\n) {\n${marked(clause)}${render(clause.body)}`;
           });
           return `${branches.join('\n')}\n}`;
         }
         const comment = commented(statement);
         const line = statement.loc.start.line;
         if (statement.type === 'ReturnStatement') {
-          return statement.arguments.length ? `${comment}\nreturn ${hole(line, returnType)};` : `${comment}\nreturn;`;
+          const [value] = statement.arguments;
+          if (!value) {
+            return `${comment}\nreturn;`;
+          }
+          if (jsDraft && statement.arguments.length === 1 && value.type === 'BooleanLiteral') {
+            return `${comment}\nreturn ${value.value};`;
+          }
+          const note = statement.arguments.length === 1 ? draftNote(value, 'return ', ';') : '';
+          return `${comment}\n${note}return ${hole(line, returnType)};`;
         }
-        return `${comment}\n${hole(line)};`;
+        const note = statement.type === 'CallStatement' ? draftNote(statement.expression, '', ';') : '';
+        return `${comment}\n${note}${hole(line)};`;
       })
       .join('\n');
 

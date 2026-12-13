@@ -139,6 +139,11 @@ shared callbacks listed in the JSON. Lines in the snapshot are one-based and col
 column plus one to the selector. If several callbacks share a Lua line, the snapshot reports the candidate columns.
 These scaffolds infer arity and the implicit `self` argument of a Lua method, with
 `unknown` parameter types for the TS port to fill in.
+They also translate `not`, `and` and `or` in conditions to `!`, `&&` and `||`, and emit boolean literal returns
+directly. Each unresolved condition operand has a `TODO<boolean>` for its Lua truth value, where zero and empty
+strings are true.
+Simple references and calls get a `// JS draft` showing the syntax and arguments. Use the original Lua and the
+project API to fill the TODO, including the receiver, implicit `self`, and any unit conversions.
 
 ```sh
 pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#idle.onenter'

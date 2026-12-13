@@ -4,7 +4,7 @@ import test from 'node:test';
 import { LuaFactory } from 'wasmoon';
 
 import { unexecutedRegions } from './lua-source.mjs';
-import { emitStickHeadScaffold } from './stickhead-scaffold.mjs';
+import { emitSourceScaffold, emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 
 test('scaffolds branch conditions, multiline statements and early returns in source order', () => {
   const source = [
@@ -29,6 +29,32 @@ test('scaffolds branch conditions, multiline statements and early returns in sou
   assert.match(output, /} else {\n\/\/ Lua 8: reset_value\(\)\nTODO<void>\(8\);/);
   assert.match(output, /\/\/ Lua 10: fill the fallthrough return\.\nreturn TODO<ReturnType<LuaSignature>>\(10\);/);
   assert.throws(() => emitStickHeadScaffold(source, 'prefabs/stickheads.lua', 'missing'), /Available: update/);
+});
+
+test('scaffolds boolean control flow and drafts calls while leaving unresolved Lua values as TODOs', () => {
+  const source = [
+    'local function onenter(inst)',
+    '    if not (inst:CanStandUp() or inst.ready and inst:WantsToMoveForward()) then',
+    '        inst.sg:GoToState("idle_hiding")',
+    '        return true',
+    '    end',
+    '    inst:Configure({})',
+    '    return 0',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'stategraphs/SGexample.lua', 'onenter');
+
+  assert.match(
+    output,
+    /!\(\n\/\/ JS draft: inst.CanStandUp\(\)\nTODO<boolean>\(2\) \|\|\n\(\n\/\/ JS draft: inst.ready\nTODO<boolean>\(2\) &&\n\/\/ JS draft: inst.WantsToMoveForward\(\)\nTODO<boolean>\(2\)\n\)\n\)/,
+  );
+  assert.match(
+    output,
+    /\/\/ Lua 3: inst.sg:GoToState\("idle_hiding"\)\n\/\/ JS draft: inst.sg.GoToState\("idle_hiding"\);\nTODO<void>\(3\);/,
+  );
+  assert.match(output, /\/\/ Lua 4: return true\nreturn true;/);
+  assert.match(output, /\/\/ Lua 6: inst:Configure\(\{\}\)\nTODO<void>\(6\);/);
+  assert.match(output, /\/\/ Lua 7: return 0\n\/\/ JS draft: return 0;\nreturn TODO<ReturnType<LuaSignature>>\(7\);/);
 });
 
 test('lists the functions, branches and loop bodies a run did not reach, and marks them in the scaffold', async () => {
