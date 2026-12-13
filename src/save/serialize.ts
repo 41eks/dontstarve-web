@@ -13,6 +13,7 @@ export interface RuntimeSaveState {
   playerStats?: SavedPlayer['stats'];
   playerGhost?: boolean;
   playerWortox?: SavedPlayer['wortox'];
+  playerBundler?: SavedPlayer['bundler'];
   tiles?: TurfTileSave[];
   worldtemperature?: SaveDocument['world']['systems']['worldtemperature'];
   weather?: SaveDocument['world']['systems']['weather'];
@@ -23,7 +24,7 @@ export interface RuntimeSaveState {
 /** The player's part of the runtime state. */
 export type PlayerSaveState = Pick<
   RuntimeSaveState,
-  'playerTransform' | 'inventory' | 'playerStats' | 'playerGhost' | 'playerWortox'
+  'playerTransform' | 'inventory' | 'playerStats' | 'playerGhost' | 'playerWortox' | 'playerBundler'
 >;
 
 /** The player's save record: the loaded record's identity with the current position, stats, inventory and builds. */
@@ -37,6 +38,7 @@ export function savePlayer(base: SavedPlayer, state: PlayerSaveState): SavedPlay
     ...(state.playerStats === undefined ? {} : { stats: { ...state.playerStats } }),
     ...(state.playerGhost ? { ghost: true as const } : {}),
     ...(state.playerWortox === undefined ? {} : { wortox: { ...state.playerWortox } }),
+    ...(state.playerBundler === undefined ? {} : { bundler: structuredClone(state.playerBundler) }),
     inventory: structuredClone(state.inventory.inventory),
     builder: { bufferedBuilds: state.inventory.bufferedBuilds.map(build => ({ ...build })) },
   };

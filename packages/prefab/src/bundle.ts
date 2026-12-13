@@ -1,8 +1,19 @@
-import { ItemEntity, randomDropLaunch, registerItemEntityClass } from '@dontstarve-web/inventory';
+import {
+  ItemEntity,
+  randomDropLaunch,
+  registerItemEntityClass,
+  StorageSlot,
+  type InventoryItemSpec,
+  type InventoryStack,
+  type InventoryStore,
+  type ItemSlot,
+} from '@dontstarve-web/inventory';
+import { SpriteState } from '@dontstarve-web/display';
 import { createMemo, createRenderEffect, untrack } from '@dontstarve-web/signals';
 import * as THREE from 'three';
 import { FindValidPositionByFan } from '../../behaviours/src/simutil';
 import { BundleMaker } from '../../componets/src/bundlemaker';
+import { Container } from '../../componets/src/container';
 import { Fuel } from '../../componets/src/fuel';
 import { Unwrappable, type UnwrapDoer, type UnwrappableWorld } from '../../componets/src/unwrappable';
 import { bindBurnableItem } from './burnableItems';
@@ -25,7 +36,9 @@ import {
 import catalog from './groundItems.json' with { type: 'json' };
 import { bindItemWorld, GROUND_ART_DEFINITIONS, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
-import { PrefabInstance } from './prefabInstance';
+import { isIrreplaceable, type BuildingContainer } from './containers';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import type { HeldEntityRecord } from './saveRecord';
 import type { SoundEventPath } from './sound';
 import { MakeHauntableLaunch } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
@@ -321,6 +334,83 @@ export function bundlewrapPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
       world.configureItem(inst);
       bindBurnableItem(inst, world, WRAP_CONFIG.burnable.fxLevel);
       MakeHauntableLaunch(inst, world.scheduler, WRAP_CONFIG.haunt);
+    },
+  };
+}
+
+/** bundle.lua MakeContainer("bundle_container", "ui_bundle_2x2"): the four-slot container a wrap is filled in. */
+export const BUNDLE_CONTAINER_ID = 'bundle_container';
+
+/** The bundling container's world: its slots' item spawns and address, and the storage panel it opens. */
+export interface BundleContainerWorld {
+  inventory: Pick<InventoryStore, 'registerContainer' | 'unregisterContainer'>;
+  spawnItem(state: InventoryStack): ItemEntity;
+  restoreItem(record: HeldEntityRecord): ItemEntity;
+  onContainerInteraction?(change: { buildId: string; containerId?: string; isOpen: boolean; model: THREE.Group }): void;
+}
+
+/** The bundling container: a transform with a container and no art. */
+export class BundleContainerInstance extends PrefabInstance {
+  declare readonly components: PrefabInstance['components'] & { container: BuildingContainer };
+}
+
+/**
+ * containers.lua params.bundle_container.itemtestfn: not item:HasAnyTag("irreplaceable", "_container", "bundle",
+ * "nobundling"). By item ID: the catalog's irreplaceable items, the items with their own container, and the bundle, whose
+ * fn adds the "bundle" tag. No ported item is tagged "nobundling" (only beef_bell and winona_storage_robot are).
+ */
+function BundleContainerItemTest(spec: InventoryItemSpec, itemId?: string): boolean {
+  return (
+    itemId === undefined || !(isIrreplaceable(itemId) || spec.containerSlots !== undefined || itemId === BUNDLE_ID)
+  );
+}
+
+/** The bundling container's address in the inventory, as the storage panel and item moves use it. */
+export function bundleContainerId(inst: PrefabInstance): string {
+  return `world:${BUNDLE_CONTAINER_ID}:${String(inst.entityId)}`;
+}
+
+/** bundle.lua MakeContainer fn: the "bundle" tag, the container's widget setup, and no persistence. */
+export function bundleContainerPrefab(world: BundleContainerWorld): PrefabEntityDefinition<BundleContainerInstance> {
+  const notify = (inst: PrefabInstance, isOpen: boolean) =>
+    world.onContainerInteraction?.({
+      buildId: BUNDLE_CONTAINER_ID,
+      isOpen,
+      model: inst.transform.model,
+      containerId: bundleContainerId(inst),
+    });
+  return {
+    alwaysActive: true,
+    targetable: false,
+    fn() {
+      const inst = new BundleContainerInstance(BUNDLE_CONTAINER_ID, new SpriteState({ name: '' }));
+      inst.addTag('bundle');
+      // Not ported: inst.name = " " is the controller action prompt's blank name; no controller prompt is ported.
+      const container = addComponent(
+        inst,
+        'container',
+        Container<InventoryStack, ItemEntity, ItemSlot>,
+        () => new StorageSlot(BundleContainerItemTest),
+        world.spawnItem,
+        world.restoreItem,
+      );
+      // WidgetSetup("bundle_container"): type "cooker" and four slots.
+      container.type = 'cooker';
+      container.SetNumSlots(BUNDLE_CONTAINER_SLOTS);
+      container.onopenfn = () => notify(inst, true);
+      container.onclosefn = () => notify(inst, false);
+      inst.persists = false;
+      return inst;
+    },
+    onSpawned(inst) {
+      const container = inst.components.container;
+      world.inventory.registerContainer(bundleContainerId(inst), container);
+      inst.onRemove(() => {
+        // Container.OnRemoveEntity = Container.Close; then the engine removes the children, the items in its slots.
+        container.Close();
+        container.DestroyContents();
+        world.inventory.unregisterContainer(bundleContainerId(inst), container);
+      });
     },
   };
 }

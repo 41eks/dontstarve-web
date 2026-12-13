@@ -34,6 +34,7 @@ const steps = [
   step('items', 'registerItems', {
     args: 'target, services, { moleWorld, lightflierWorld, rabbitWorld, birdWorld: rabbitWorld, bernieWorld }, farmMap, reskinEffects',
   }),
+  step('items', 'registerBundleContainer'),
   step('presentation', 'registerStaffLights'),
   step('presentation', 'registerStaffCastingLights'),
   step('plants', 'registerBulbPlants'),

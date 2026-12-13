@@ -49,6 +49,9 @@ export type WilsonStateName =
   | 'doshortaction'
   | 'dolongaction'
   | 'domediumaction'
+  | 'bundle'
+  | 'bundling'
+  | 'bundle_pst'
   | 'till_start'
   | 'pour'
   | 'till'
@@ -152,6 +155,9 @@ export type WilsonAnimationKey =
   | 'build_pre'
   | 'build_loop'
   | 'build_pst'
+  | 'wrap_pre'
+  | 'wrap_loop'
+  | 'wrap_pst'
   | 'light_fire'
   | 'light_fire_pst'
   | 'action_uniqueitem_pre'
@@ -353,6 +359,8 @@ export interface WilsonStateInst {
     readonly combat?: WilsonCombat;
     /** embarker.lua: moves the player across a platform hop. */
     readonly embarker?: WilsonEmbarker;
+    /** bundler.lua: the bundling the bundle states start, finish and stop. */
+    readonly bundler?: { StopBundling(): void; OnFinishBundling(): void };
   };
   PushEvent(name: string, data?: unknown): void;
   /** inst.Transform:SetRotation(inst:GetAngleToPoint(x, y, z)). */
@@ -419,6 +427,10 @@ export interface WilsonCombat {
 export interface WilsonStateMem {
   /** The buffered action a long action, a channel or a book state started with. */
   action: PlayerAction<WilsonAction> | null;
+  /** bundle, bundling: the bundler moved on to the next bundling state, which keeps the sound and the bundling. */
+  bundling: boolean;
+  /** bundle_pst: the timeout wrapped the items. */
+  finished: boolean;
   /** sleeping: the wakeup was asked for, not an interruption. */
   iswaking: boolean;
   /** eat: the eating sound is still owned by the state and is killed at frame 70 or on exit (all food but GEARS). */
@@ -2417,6 +2429,137 @@ const states: WilsonState[] = [
       }
     },
   }),
+  /** SGwilson.lua bundle: the wrap is used; frame 9 starts the bundler's bundling, which goes on to bundling. */
+  State({
+    name: 'bundle',
+    tags: ['doing', 'busy', 'nodangle'],
+    onenter: inst => {
+      // Lua 19558
+      inst.context.entity.locomotor?.stop();
+      // Lua 19559
+      inst.context.entity.SoundEmitter.PlaySound('dontstarve/wilson/make_trap', 'make');
+      // Lua 19560-19561
+      inst.context.playClips([clip('wrap_pre'), { ...clip('wrap_loop'), loop: true }]);
+      // Lua 19562
+      inst.setTimeout(0.7);
+    },
+    timeline: [
+      // Lua 19566-19568
+      TimeEvent(7 * FRAMES, inst => inst.removeStateTag('busy')),
+      // Lua 19569-19571
+      TimeEvent(9 * FRAMES, inst => inst.context.performBufferedAction()),
+    ],
+    ontimeout: inst => {
+      // Lua 19576
+      inst.context.entity.SoundEmitter.KillSound('make');
+      // Lua 19577
+      inst.context.playClips([clip('wrap_pst')]);
+    },
+    events: [
+      // Lua 19581-19585
+      EventHandler('animqueueover', inst => {
+        if (inst.context.animationDone) {
+          inst.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Lua 19590
+      if (!inst.statemem.bundling) {
+        // Lua 19591
+        inst.context.entity.SoundEmitter.KillSound('make');
+      }
+    },
+  }),
+  /** SGwilson.lua bundling: the bundling container is open; leaving the state any other way stops the bundling. */
+  State({
+    name: 'bundling',
+    tags: ['doing', 'nodangle'],
+    onenter: inst => {
+      // Lua 19601
+      inst.context.entity.locomotor?.stop();
+      // Lua 19602
+      if (!inst.context.entity.SoundEmitter.PlayingSound('make')) {
+        // Lua 19603
+        inst.context.entity.SoundEmitter.PlaySound('dontstarve/wilson/make_trap', 'make');
+      }
+      // Lua 19605
+      if (inst.context.currentAnimation !== 'wrap_loop') {
+        // Lua 19606
+        inst.context.playClips([{ ...clip('wrap_loop'), loop: true }]);
+      }
+    },
+    // Not ported (Lua 19610-19629): onupdate stops the bundling when the player cannot see itself, CanEntitySeeTarget's
+    // light query, or when PEEKBUNDLE's peeked source is gone; neither the light query nor PEEKBUNDLE is ported.
+    //   local shouldstop = not CanEntitySeeTarget(inst, inst)
+    //   if not shouldstop and inst.sg.statemem.peeksourceinst then ... end
+    //   if shouldstop then
+    //       inst.AnimState:PlayAnimation("wrap_pst")
+    //       inst.sg:GoToState("idle", true)
+    //   end
+    onexit: inst => {
+      // Lua 19632
+      if (!inst.statemem.bundling) {
+        // Lua 19633
+        inst.context.entity.SoundEmitter.KillSound('make');
+        // Lua 19634
+        inst.context.entity.components.bundler?.StopBundling();
+      }
+      // Not ported (Lua 19636-19639): PEEKBUNDLE's statemem.peekcontainer.
+      //   if inst.sg.statemem.peekcontainer and inst.sg.statemem.peekcontainer:IsValid() then
+      //       inst.sg.statemem.peekcontainer:Remove()
+      //       inst.sg.statemem.peekcontainer = nil
+      //   end
+    },
+  }),
+  /** SGwilson.lua bundle_pst: the container was closed with items; the timeout wraps them. */
+  State({
+    name: 'bundle_pst',
+    tags: ['doing', 'busy', 'nodangle'],
+    onenter: inst => {
+      // Lua 19648
+      inst.context.entity.locomotor?.stop();
+      // Lua 19649
+      if (!inst.context.entity.SoundEmitter.PlayingSound('make')) {
+        // Lua 19650
+        inst.context.entity.SoundEmitter.PlaySound('dontstarve/wilson/make_trap', 'make');
+      }
+      // Lua 19652
+      if (inst.context.currentAnimation !== 'wrap_loop') {
+        // Lua 19653
+        inst.context.playClips([{ ...clip('wrap_loop'), loop: true }]);
+      }
+      // Lua 19655
+      inst.setTimeout(0.7);
+    },
+    ontimeout: inst => {
+      // Lua 19659
+      inst.removeStateTag('busy');
+      // Lua 19660
+      inst.context.playClips([clip('wrap_pst')]);
+      // Lua 19661
+      inst.statemem.finished = true;
+      // Lua 19662
+      inst.context.entity.components.bundler?.OnFinishBundling();
+    },
+    events: [
+      // Lua 19666-19670
+      EventHandler('animqueueover', inst => {
+        if (inst.context.animationDone) {
+          inst.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Lua 19675
+      inst.context.entity.SoundEmitter.KillSound('make');
+      // Lua 19676
+      if (!inst.statemem.finished) {
+        // Lua 19677
+        inst.context.entity.components.bundler?.StopBundling();
+      }
+    },
+  }),
   State({
     name: 'domediumaction',
     onenter: inst => inst.goToState('dolongaction', 0.5),
@@ -2939,8 +3082,10 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
     }
     return 'tent';
   }),
-  // SGwilson.lua UNWRAP: domediumaction only for quagmire_fasthands, a Gorge tag no ported player has.
-  ActionHandler('UNWRAP', 'dolongaction'),
+  ActionHandler('UNWRAP', inst =>
+    inst.context.entity.hasTag('quagmire_fasthands') ? 'domediumaction' : 'dolongaction',
+  ),
+  ActionHandler('BUNDLE', 'bundle'),
   ActionHandler('TERRAFORM', 'terraform'),
   ActionHandler('FISH', 'fishing_pre'),
   ActionHandler('EAT', (inst, action) => {

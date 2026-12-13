@@ -89,11 +89,12 @@ export interface BuildingContainerDefinition {
 }
 
 /** The actions a container widget's button performs. */
-export type ContainerButtonAction = 'COOK' | 'INCINERATE';
+export type ContainerButtonAction = 'COOK' | 'INCINERATE' | 'WRAPBUNDLE';
 
 /**
- * containers.lua widget.buttoninfo. validfn: `full` is the cooker's container:IsFull(), `notempty` the furnace's
- * not container:IsEmpty().
+ * containers.lua widget.buttoninfo. validfn: `full` is the cooker's container:IsFull(), `notempty` the furnace's and the
+ * bundle container's not container:IsEmpty() (the bundle container's IsReadOnlyContainer check has nothing to test: no
+ * read-only container is ported).
  */
 export interface ContainerButtonInfo {
   action: ContainerButtonAction;
@@ -148,6 +149,20 @@ const CREATURE_STORAGE_PANELS = {
     hudPosition: { x: 0, y: 200 },
     slotGrid: { x: -80, y: 80, columnSpacing: 80, rowSpacing: 80 },
   },
+  // containers.lua params.bundle_container: slotpos (±37.5, ±36), animbank ui_bundle_2x2, pos (200, 0), and the
+  // STRINGS.ACTIONS.WRAPBUNDLE button at (0, -100), enabled while the container is not empty.
+  bundle_container: {
+    // The container's name is a blank " "; the panel title is only its accessible name.
+    title: '打包',
+    type: 'cooker',
+    slotCount: 4,
+    columns: 2,
+    singleItems: false,
+    panelArchive: 'ui_bundle_2x2.zip',
+    hudPosition: { x: 200, y: 0 },
+    slotGrid: { x: -37.5, y: 36, columnSpacing: 75, rowSpacing: 72 },
+    button: { action: 'WRAPBUNDLE', text: '打包', validfn: 'notempty', y: -100 },
+  },
   shadow_container: {
     title: '暗影储物空间',
     type: 'chest',
@@ -171,7 +186,8 @@ export function storagePanelDefinition(prefab: StoragePanelId): BuildingContaine
   if (isStorageBuildingId(prefab)) {
     return { ...buildingContainerDefinition(prefab), title: definitions.animatedBuildings[prefab].buildLabel };
   }
-  return CREATURE_STORAGE_PANELS[prefab];
+  const panel: BuildingContainerDefinition & { title: string } = CREATURE_STORAGE_PANELS[prefab];
+  return panel;
 }
 
 interface RawButtonInfo {

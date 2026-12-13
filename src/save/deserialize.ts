@@ -24,6 +24,9 @@ const TILLWEEDSALVE_BUFF_COMPONENTS = componentParser({
   timers: { regenover: TILLWEEDSALVE_BUFF_DURATION },
 });
 import { PHONOGRAPH_PLAY_TIME } from '@dontstarve-web/prefab/phonograph';
+import { BUNDLE_CONTAINER_ID, BUNDLE_CONTAINER_SLOTS, BUNDLE_ID, BUNDLEWRAP_ID } from '@dontstarve-web/prefab/bundle';
+import { isIrreplaceable } from '@dontstarve-web/prefab/containers';
+import type { BundlerSave } from '../../packages/componets/src/bundler';
 import { ROPEBRIDGE_HEALTH, type RopeBridgeTileSave } from '../../packages/componets/src/ropebridgemanager';
 import { array, choice, fail, integer, number, object, snapshotId, string, timestamp } from './validation';
 import type {
@@ -355,6 +358,40 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     const components = parsers.get(prefab)!(o.components, `${path}.components`, context(prefab));
     return { id, prefab, ...(skinname === undefined ? {} : { skinname }), components };
   };
+  /**
+   * bundler.lua OnSave of the player: the bundlewrap it started from, the bundle it makes and that bundle's skin, and
+   * bundle_container's GetSaveRecord while it holds items. Its slots refuse what containers.lua's itemtestfn does.
+   */
+  const bundler = (value: unknown, path: string): BundlerSave => {
+    const o = object(value, path, ['item', 'wrapped', 'wrappedskinname', 'wrappedskin_id', 'bundling']);
+    const optional = <T>(key: keyof typeof o, parse: (v: unknown, p: string) => T) =>
+      o[key] === undefined ? {} : { [key]: parse(o[key], `${path}.${key}`) };
+    let bundling: BundlerSave['bundling'];
+    if (o.bundling !== undefined) {
+      const record = object(o.bundling, `${path}.bundling`, ['prefab', 'data']);
+      choice(record.prefab, `${path}.bundling.prefab`, [BUNDLE_CONTAINER_ID]);
+      const data = object(record.data, `${path}.bundling.data`, ['container']);
+      const container = slotItems(data.container, `${path}.bundling.data.container`, BUNDLE_CONTAINER_SLOTS, child =>
+        child === BUNDLE_ID || catalog.items[child].containerSlots !== undefined || isIrreplaceable(child)
+          ? 'bundle_container cannot hold it'
+          : undefined,
+      );
+      if (!Object.keys(container.items).length) {
+        fail(`${path}.bundling.data.container.items`, 'expected bundled items');
+      }
+      bundling = { prefab: BUNDLE_CONTAINER_ID, data: { container } };
+    }
+    if (o.item === undefined && bundling === undefined) {
+      fail(path, 'expected item or bundling');
+    }
+    return {
+      ...optional('item', (v, p) => choice(v, p, [BUNDLEWRAP_ID])),
+      ...optional('wrapped', (v, p) => choice(v, p, [BUNDLE_ID])),
+      ...optional('wrappedskinname', (v, p) => itemSkin(v, p, BUNDLE_ID, false)),
+      ...optional('wrappedskin_id', string),
+      ...(bundling === undefined ? {} : { bundling }),
+    };
+  };
   /** container.lua / inventory.lua OnSave's items: held records under one-based slots, each stack within `maxStack`. */
   const slotItems = (
     value: unknown,
@@ -639,6 +676,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     'wortox',
     'inventory',
     'builder',
+    'bundler',
   ]);
   if (player.shardId !== shardId) {
     fail('players.local.shardId', 'player must belong to this shard');
@@ -907,6 +945,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
                 };
               })(),
             }),
+        ...(player.bundler === undefined ? {} : { bundler: bundler(player.bundler, 'players.local.bundler') }),
         inventory,
         builder: { bufferedBuilds },
       },

@@ -8,6 +8,7 @@ import { IsGroundTargetBlocked } from '../../packages/prefab/src/mapEntities';
 import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import type { ItemPrefabWorld } from '@dontstarve-web/prefab/groundPrefab';
 import { BERNIE_ITEM_ID, type BernieWorld } from '@dontstarve-web/prefab/bernie';
+import { BUNDLE_CONTAINER_ID, bundleContainerPrefab } from '@dontstarve-web/prefab/bundle';
 import { SAVE_CATALOG } from '../save/catalog';
 import { ITEM_PREFAB_REGISTRATION } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
@@ -51,6 +52,32 @@ export function registerItems(
   );
   const world = createItemWorld(target, services, companions, farmMap, reskinEffects);
   registerPrefabFamily(target, ITEM_PREFAB_REGISTRATION, world, icons);
+}
+
+/**
+ * bundle.lua MakeContainer("bundle_container"): the bundler's SpawnPrefab of the wrap's bundling container. It never
+ * persists, so it has no save family; its slots are an inventory container the storage panel opens.
+ */
+export function registerBundleContainer(
+  { prefabs }: ScenePrefabTarget,
+  { inventory, onBuildingInteraction }: ScenePrefabInputs<'inventory' | 'onBuildingInteraction'>,
+) {
+  prefabs.register({
+    [BUNDLE_CONTAINER_ID]: bundleContainerPrefab({
+      inventory,
+      spawnItem(state) {
+        const item = inventory.entities.create(state);
+        inventory.configureItem(item);
+        return item;
+      },
+      restoreItem(record) {
+        const item = inventory.entities.restore(record);
+        inventory.configureItem(item);
+        return item;
+      },
+      onContainerInteraction: onBuildingInteraction,
+    }),
+  });
 }
 
 /** TheWorld as the item prefabs reach it. */

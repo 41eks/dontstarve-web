@@ -213,8 +213,8 @@ export class Unwrappable<
     }
   }
 
-  // Not ported (Lua 141-180): peeking needs bundle_container, its read-only container UI and SGwilson's bundling state,
-  // none of which is ported.
+  // Not ported (Lua 141-180): peeking opens bundle_container read-only through SGwilson's bundling state; the read-only
+  // container (IsReadOnlyContainer), its UI and PEEKBUNDLE are not ported.
   // /** Lua 141-180. */
   // PeekInContainer(doer: unknown): unknown {
   //   // Lua 142-178: open a read-only peekcontainer holding the wrapped items and go to "bundling".

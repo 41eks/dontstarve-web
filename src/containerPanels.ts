@@ -1,6 +1,6 @@
 import type { InventoryStore, ItemEntity } from '@dontstarve-web/inventory';
 import type { Object3D } from 'three';
-import { isStoragePanelId } from '@dontstarve-web/prefab/containers';
+import { isStoragePanelId, storagePanelDefinition } from '@dontstarve-web/prefab/containers';
 import { prefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import type { PlayerInstance } from '@dontstarve-web/prefab/player_common';
 import { createChestInventoryPanel, type GameUiEventMap, type mountGameUi, type SlotItem } from '@dontstarve-web/ui';
@@ -44,9 +44,8 @@ export function createContainerPanels({
       if (!isStoragePanelId(buildId)) {
         return;
       }
-      // Furnaces and cook pots share the panel that has a widget button.
-      const panel =
-        buildId === 'cookpot' || buildId === 'dragonflyfurnace' ? cookPot : buildId === 'icebox' ? iceBox : chest;
+      // Furnaces, cook pots and the bundle container share the panel that has a widget button.
+      const panel = storagePanelDefinition(buildId).button ? cookPot : buildId === 'icebox' ? iceBox : chest;
       const instance = prefabInstance(model);
       const containerId = address ?? (instance && `world:${buildId}:${String(instance.entityId)}`);
       const container = address ? inventory.getContainer?.(address) : instance?.components.container;

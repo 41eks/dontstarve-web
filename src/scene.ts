@@ -344,6 +344,7 @@ export async function startScene(
     playerStats: getPlayerStats(),
     playerGhost: playerGhostMode.value,
     playerWortox: playerInstance.wortox?.OnSave(),
+    playerBundler: playerInstance.components.bundler?.OnSave(),
   });
   const getSaveState = (): RuntimeSaveState => {
     clockUpdater.flush();

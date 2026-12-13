@@ -145,6 +145,7 @@
     "./burnableItems": "./src/burnableItems.ts",
     "./portal": "./src/portal.ts",
     "./nightmaregrowth": "./src/nightmaregrowth.ts",
+    "./bundle": "./src/bundle.ts",
     "./chester": "./src/chester.ts",
     "./hutch": "./src/hutch.ts",
     "./beefalo": "./src/beefalo.ts",

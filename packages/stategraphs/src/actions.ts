@@ -69,6 +69,8 @@ export const ACTIONS = {
   SHAVE: { priority: 0, strings: { GENERIC: '刮', SELF: '给自己刮胡子' } },
   SLEEPIN: { priority: 0, strings: { GENERIC: '睡觉' } },
   UNWRAP: { priority: 2, rmb: true, strings: { GENERIC: '打开' } },
+  BUNDLE: { priority: 2, rmb: true, strings: { GENERIC: '使用' } },
+  WRAPBUNDLE: { priority: 0, instant: true, strings: { GENERIC: '打包' } },
   MIGRATE: { priority: 0, rmb: false, ghost_valid: true, encumbered_valid: true, strings: { GENERIC: '进入' } },
   // Action({ ghost_valid=true, encumbered_valid=true }); MAP_WORMHOLE belongs to the unported JUMPIN_MAP.
   JUMPIN: { priority: 0, ghost_valid: true, encumbered_valid: true, strings: { GENERIC: '跳入', HAUNT: '闹鬼' } },

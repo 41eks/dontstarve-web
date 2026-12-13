@@ -13,11 +13,18 @@ CHARACTER_KEYS = ('DESCRIBE', 'DESCRIBE_GENERIC', 'DESCRIBE_TOODARK', 'DESCRIBE_
 ENTRY = re.compile(r'msgctxt "((?:[^"\\]|\\.)*)"\nmsgid "((?:[^"\\]|\\.)*)"\nmsgstr "((?:[^"\\]|\\.)*)"')
 
 
+# GetActionFailString(inst, action, reason): the ported actions' failure lines and each character's fallback.
+ACTIONFAIL_ACTIONS = ('WRAPBUNDLE',)
+
+
 def wanted(path):
     if path[:2] in (['STRINGS', 'ARCHIVE_RUNE_STATUE'], ['STRINGS', 'NIGHTMARE_OVERGROWTH']):
         return path[1:]
-    if path[:2] == ['STRINGS', 'CHARACTERS'] and len(path) > 3 and path[2] in CHARACTERS and path[3] in CHARACTER_KEYS:
-        return path[1:]
+    if path[:2] == ['STRINGS', 'CHARACTERS'] and len(path) > 3 and path[2] in CHARACTERS:
+        if path[3] in CHARACTER_KEYS or path[3] == 'ACTIONFAIL_GENERIC':
+            return path[1:]
+        if path[3] == 'ACTIONFAIL' and len(path) > 4 and path[4] in ACTIONFAIL_ACTIONS:
+            return path[1:]
     return None
 
 

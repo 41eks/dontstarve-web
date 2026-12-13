@@ -13,6 +13,7 @@ import { preparePickReceiver } from './pick.ts';
 import { canPickUp, performPickupAction, type PickupDoer } from './pickup.ts';
 import { performRummageAction } from './rummage.ts';
 import { performCookAction } from './cook.ts';
+import { performWrapBundleAction } from './bundle.ts';
 import type { StewerHarvester } from '../../componets/src/stewer';
 import { ItemEntity } from '../../inventory/src/entity';
 import { PrefabInstance } from '../../prefab/src/prefabInstance';
@@ -32,6 +33,12 @@ export interface PlayerActionDoer extends PickupDoer {
   readonly components: PickupDoer['components'] & {
     builder?: Pick<import('../../componets/src/builder').Builder, 'MakeRecipeAtPoint' | 'DoBuild'>;
     playercontroller?: Pick<import('./playercontroller').PlayerController, 'DoAction'>;
+    /** bundler.lua: the player's bundling, which BUNDLE starts and WRAPBUNDLE finishes. */
+    bundler?: Pick<
+      import('../../componets/src/bundler').Bundler<ItemEntity>,
+      'CanStartBundling' | 'StartBundling' | 'IsBundling' | 'FinishBundling'
+    >;
+    talker?: { Say(script: string): void };
   };
   CanSoulhop?(): boolean;
   CanBlinkTo?(pos: Vector3): boolean;
@@ -510,6 +517,26 @@ export const ACTION_FNS = {
       unwrappable.Unwrap(playerDoer(act));
       return true;
     },
+  },
+  /** actions.lua BUNDLE.fn: in the bundle state, the wrap starts the doer's bundling. */
+  BUNDLE: {
+    fn: act => {
+      const target = act.invobject ?? act.target;
+      const bundler = act.doer?.components.bundler;
+      if (target !== undefined && bundler !== undefined && bundler.CanStartBundling()) {
+        // Not ported (Lua 4334-4338): CanEntitySeeTarget(act.doer, act.doer)'s silent fail in the dark; its light query
+        // is not ported.
+        return bundler.StartBundling(target as ItemEntity) ?? false;
+      }
+      return false;
+    },
+  },
+  /**
+   * actions.lua WRAPBUNDLE.fn: the bundling container's button. A container with items finishes the bundling; an empty
+   * one has the doer say ACTIONFAIL.WRAPBUNDLE.EMPTY.
+   */
+  WRAPBUNDLE: {
+    fn: act => performWrapBundleAction(act.target, playerDoer(act)),
   },
   // In jumpin_pre, an active teleporter sends the doer into jumpin; anything else back to idle.
   JUMPIN: {

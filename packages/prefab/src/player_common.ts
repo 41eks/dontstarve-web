@@ -250,6 +250,8 @@ const PLAYER_ANIMATION_ARCHIVES: readonly string[] = [
   'player_boat_jump.zip',
   // player_common.lua: the heavy-lifting idle, walk, talk and lift clips.
   'player_encumbered.zip',
+  // player_common.lua: SGwilson's bundle states' wrap_pre, wrap_loop and wrap_pst.
+  'player_wrap_bundle.zip',
   ...Object.values(EMOTES).map(definition => definition.archive),
 ];
 export type PlayerBody = CANNON.Body & { canJump: boolean };
@@ -295,6 +297,12 @@ export class PlayerInstance extends PrefabInstance {
     combat?: import('../../componets/src/combat').Combat;
     /** reader.lua, which ACTIONS.READ reaches on the doer; bound by the scene with the books' world services. */
     reader?: import('../../componets/src/reader').Reader<PlayerInstance, import('./books').BookWorld>;
+    /** player_common.lua master_postinit AddComponent("bundler"), bound by the scene with the shared manager. */
+    bundler?: import('../../componets/src/bundler').Bundler<
+      import('@dontstarve-web/inventory').ItemEntity,
+      import('./bundle').BundleContainerInstance,
+      import('./bundle').BundleInstance
+    >;
     /**
      * player_common.lua AddComponent("locomotor"), constructed before the stategraph: its `locomotor` tag and its
      * configuration. The player's walking is the scene's `locomotor` below, so nothing updates this component.
@@ -660,7 +668,7 @@ export function MakePlayerCharacter(
         inst.AnimState.SetBank('wilson');
         inst.AnimState.SetBuild(PlayerBuild(inst));
         // player_common_extensions.lua SetupOverrideBuilds, for the ported states' item and emote prop symbols.
-        for (const build of ['player_actions_uniqueitem', 'player_emote_extra']) {
+        for (const build of ['player_actions_uniqueitem', 'player_wrap_bundle', 'player_emote_extra']) {
           inst.AnimState.AddOverrideBuild(build);
         }
         // inst.Transform:SetFourFaced()

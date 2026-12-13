@@ -108,3 +108,25 @@ export function GetDescription(inst: SpeakerInst, item: DescribedInst, modifier?
     STRINGS.CHARACTERS.GENERIC.DESCRIBE_GENERIC
   );
 }
+
+/**
+ * stringutil.lua GetActionFailString: the character's ACTIONFAIL[action][reason], its ACTIONFAIL.GENERIC[reason] or its
+ * ACTIONFAIL_GENERIC, else the generic character's ACTIONFAIL[action][reason]. Only the strings of the ported failures
+ * are imported.
+ */
+export function GetActionFailString(inst: SpeakerInst, action: string, reason?: string): string | undefined {
+  const special = GetSpecialCharacterString(inst);
+  if (special !== undefined) {
+    return special;
+  }
+  const character_tbl = characterTable(inst.prefab?.toUpperCase());
+  if (character_tbl !== undefined) {
+    const actionfail = character_tbl.ACTIONFAIL as Table | undefined;
+    return (
+      getcharacterstring(actionfail, action, reason) ??
+      getcharacterstring(actionfail, 'GENERIC', reason) ??
+      asString(character_tbl.ACTIONFAIL_GENERIC)
+    );
+  }
+  return getcharacterstring(GENERIC.ACTIONFAIL as Table | undefined, action, reason);
+}

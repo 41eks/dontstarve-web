@@ -321,6 +321,10 @@ def main():
     assets.add('anim/player_boat_jump.zip')
     # player_common.lua: SGwilson's heavy-lifting states and the carrier's idle, walk and talk clips.
     assets.add('anim/player_encumbered.zip')
+    # player_common.lua: SGwilson's bundle, bundling and bundle_pst play player_wrap_bundle's wrap clips; bundle.lua
+    # MakeContainer("bundle_container", "ui_bundle_2x2") declares the bundling container's widget.
+    assets.add('anim/player_wrap_bundle.zip')
+    assets.add('anim/ui_bundle_2x2.zip')
     assets.add('anim/mole_move_fx.zip')
 
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.
