@@ -114,6 +114,7 @@ import { wormlightPlantRegistration } from '@dontstarve-web/prefab/wormlight_pla
 import { tentacleRegistration } from '@dontstarve-web/prefab/tentacle';
 import { oasislakeRegistration } from '@dontstarve-web/prefab/oasislake';
 import { beehiveRegistration } from '@dontstarve-web/prefab/beehive';
+import { slurtleholeRegistration } from '@dontstarve-web/prefab/slurtlehole';
 import { shadowForgeRegistration } from '@dontstarve-web/prefab/shadow_forge';
 import { spiderdenRegistration } from '@dontstarve-web/prefab/spiderden';
 import { dropperwebRegistration } from '@dontstarve-web/prefab/dropperweb';
@@ -275,6 +276,11 @@ export function registerScenePrefabs(
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.isOceanAtWorld(position),
+  });
+  registerPrefabFamily(target, slurtleholeRegistration, {
+    scheduler: services.worldState.scheduler,
+    worldEvents: services.worldEvents,
+    fire: services.prefabFire,
   });
   registerPrefabFamily(target, shadowForgeRegistration, { scheduler: services.worldState.scheduler });
   registerPrefabFamily(target, spiderdenRegistration, {
