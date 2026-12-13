@@ -14,6 +14,7 @@
     "./stagehand": "./src/stagehand.ts",
     "./grassgekko": "./src/grassgekko.ts",
     "./shadowcreature": "./src/shadowcreature.ts",
+    "./nightmarecreature": "./src/nightmarecreature.ts",
     "./lightflier": "./src/lightflier.ts",
     "./lightflier_flower": "./src/lightflier_flower.ts",
     "./backpack": "./src/backpack.ts",

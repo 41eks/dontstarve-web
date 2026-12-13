@@ -255,8 +255,14 @@ function OnDeath(inst: ShadowCreatureInstance, data: EventData<'death'> | undefi
   }
 }
 
-/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the passable ground. */
-function CreateBrainWorld(inst: ShadowCreatureInstance, world: ShadowCreatureWorld): BrainWorld {
+/**
+ * The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the passable ground. Shared
+ * with nightmarecreature.lua's creatures.
+ */
+export function CreateBrainWorld(
+  inst: PrefabInstance,
+  world: Pick<ShadowCreatureWorld, 'isPassableAtPoint'>,
+): BrainWorld {
   const origin = new Vector3();
   const at = (from: BrainEntity) => {
     const { x, y, z } = from.getPosition();
@@ -277,7 +283,13 @@ function CreateBrainWorld(inst: ShadowCreatureInstance, world: ShadowCreatureWor
 }
 
 /** Each frame while awake: the brain and the locomotor; the physics binding moves the creature with its body. */
-function OnUpdate(inst: ShadowCreatureInstance, dt: number): void {
+export function OnUpdate(
+  inst: PrefabInstance & {
+    readonly brain?: { tick(now: number): void };
+    readonly components: { readonly health: Health; readonly locomotor: LocoMotor };
+  },
+  dt: number,
+): void {
   if (inst.status.value !== 'active' || inst.components.health.IsDead()) {
     return;
   }
