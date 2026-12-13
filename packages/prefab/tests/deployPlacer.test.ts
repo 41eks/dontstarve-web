@@ -61,7 +61,7 @@ it('draws a plant placer in its item skin through the shared batches, tinted whe
     turf: landTurf({ canDeployPlantAtPoint: () => valid }),
     ents: { FindEntities: () => [], GetEntitiesOnTileAtPoint: () => [] },
   });
-  const placer = new DeployPlacer(world, map, () => item);
+  const placer = new DeployPlacer(world, map, () => item, { track() {} });
   try {
     placer.update();
     const [preview] = world.scene.children;
@@ -102,7 +102,7 @@ it("turns the wall preview to the camera's facing as the shared camera rotates",
     turf: landTurf({}),
     ents: { FindEntities: () => [], GetEntitiesOnTileAtPoint: () => [] },
   });
-  const placer = new DeployPlacer(world, map, () => item);
+  const placer = new DeployPlacer(world, map, () => item, { track() {} });
   const facing = vi.spyOn(ResidentSprite.prototype, 'setFacing');
   vi.spyOn(PointerRaycaster.prototype, 'groundPoint').mockReturnValue(new THREE.Vector3(3, 0, 4));
   const rotation = (heading: number) =>

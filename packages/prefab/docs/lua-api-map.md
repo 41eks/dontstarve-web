@@ -39,7 +39,7 @@
 | `Builder:MakeRecipeAtPoint` / `ACTIONS.BUILD.fn` | `Builder.MakeRecipeAtPoint` 入队带配方、落点、旋转和皮肤的 `BUILD`；命中帧调用 `Builder.DoBuild` | `builder.ts`、`actionfns.ts` | 库存的预付配方在成功生成后结算 |
 | `Builder:CanLearn` 的 `builder_tag` 判定 | 配方保留 `builderTag`，制作请求和放置命中都检查持有者标签 | `builder.ts`、`src/main.ts` | `magician_chest` 需要 `shadowmagic`。技能与其他配方解锁条件由各自的移植覆盖 |
 | `DEPLOYMODE.DEFAULT`（`deployable` 不设 `mode`） | `addComponent(inst, 'deployable', Deployable, ondeploy, { mode: 'DEFAULT', spacing, placer })`；`CanDeploy` 走 `DeployMap.canDeployAtPoint`（可通行 + `IsDeployPointClear`） | `trap_starfish.ts` | 不计船平台半径；背包右键与 `PLANT` 一样把物品拿到光标上 |
-| `DEPLOYMODE.WALL` / `placer.snap_to_meters` | `Deployable.GetPlacement` 和 `createDeployMap` 共用墙格吸附；`CanDeployWallAtPoint` 在选取和命中时校验 | `walls.ts`、`fence.ts` | 栅栏把朝向带入 `DEPLOY`，生成时按当前邻墙修正 |
+| `DEPLOYMODE.WALL` / `placer.snap_to_meters` | 预览由 placer 组件的 `snap_to_meters` 吸附；`DEPLOY` 用 `Deployable.GetPlacement` 和 `createDeployMap` 的同一墙格吸附；`CanDeployWallAtPoint` 在选取和命中时校验 | `walls.ts`、`fence.ts`、`deployPlacer.ts` | 栅栏把朝向带入 `DEPLOY`，生成时按当前邻墙修正；预览的 `fixedcameraoffset` 与 `onupdatetransform = placerupdate` 见 placer 行 |
 
 ## 动画
 
@@ -162,6 +162,7 @@
 | `locomotor:SetAllowPlatformHopping`、`EnableHopDelay`、`hop_distance_fn`，`embarker` | 玩家：`ConfigurePlayerLocomotor(inst, locomotor, map)`；`addComponent(inst, 'embarker', Embarker, WORLD_SCALE, componentUpdates)` | `player_common.ts`、`locomotor.ts` | 跳船扫描在场景的 `Locomotor.update` 里、岸边挡住之前进行。hop delay 的 tick 按 `FRAMES` 计；船不移动，所以只有两条船之间的跳跃免延迟 |
 | `boatring`／`boatringdata`／`boatphysics`／`hullhealth` | `componets/src/boatring.ts`、`boatphysics.ts`、`hullhealth.ts` | `boat.ts` | 只有存档字段与查询；转向、移动、碰撞和漏水未移植 |
 | `MakePlacer(name, bank, build, anim, onground)` 加 `postinit_fn` 设的图层，作为物品 `deployable` 的放置预览 | `Deployable` 的 `placer: { bank, build, animationArchive, animation, ground: { meshOrder, depthOffset } }`（`CUSTOM` 模式也可给 `placer`） | `boat.ts`（`boat_item_placer`） | `ground` 让预览平放；不给时按公告板绘制 |
+| `inst:AddComponent("placer")` 及 `snap_to_tile`／`snap_to_meters`／`fixedcameraoffset`／`onupdatetransform`／`oncanbuild`／`oncannotbuild`／`LinkEntity`／`testfn`／`can_build` | `addComponent(inst, 'placer', Placer<PrefabInstance>, placerWorld)`（`componets/src/placer.ts`），同名字段；`placerWorld` 注入 `TheInput.GetWorldPosition`（指针的地面点）、`TheCamera.GetHeading` 和 `Map.GetTileCenterPoint` | `buildingPlacer.ts`、`deployPlacer.ts`、`gridplacer.ts`、`fence.ts`（`placerupdate`） | 拥有者每帧调 `OnUpdate`（`StartWallUpdatingComponent`），按 `playercontroller.lua` 设 `SetBuilder` 和 `testfn`；指针不在地面时 `testfn` 报 `mouse_blocked`、位置不动。可建／不可建的 `SetAddColour` 改为 `SetMultColour`（共享批次没有加色）。手柄、轴对齐、船沿、`snaptogrid`、`snap_to_half_tile`、`GetDeployAction`、部署辅助圈和物品栏图标事件未移植 |
 | `Map:CanDeployBoatAtPointInWater`、`IsDeployPointClear2`、`IsSurroundedByWater` | `DeployMap.canDeployBoatAtPointInWater`（`deployMap.ts`）、`IsDeployPointClear2`（`mapEntities.ts`） | `boat.ts`（`boat_item`） | 参数按 DST 单位传；没有鼠标悬停实体参数 |
 | `entity:SetParent` 的子实体在父实体下有局部偏移（`Transform:SetPosition(x, 0, z)`） | 子实例 `setPosition` 写局部坐标；`attachFx` 不改它的根节点位置 | `boat.ts`（`walkingplank`） | |
 | `inventoryitem:SetOnDroppedFn(fn)`、`SetOnPutInInventoryFn(fn)` | 同名方法 | `fireflies.ts` | `ondropfn` 在 `OnDropped` 推 `ondropped` 之前调用，与 Lua 相同；只推事件不会调用它们 |

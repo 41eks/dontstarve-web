@@ -183,5 +183,5 @@ export function bindPlayerInteraction(
       }
     }
   });
-  deployPlacer = new DeployPlacer(view, deployMap, () => inventory.GetActiveItem());
+  deployPlacer = new DeployPlacer(view, deployMap, () => inventory.GetActiveItem(), prefabs);
 }

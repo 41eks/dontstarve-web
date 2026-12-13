@@ -171,7 +171,7 @@ export async function checkCursorPreview() {
   configureWallItemEntity(slot);
   let held = true;
   const map = createDeployMap({ turf: { isPassableAtPoint: () => true } as TurfMap, ents: chest.prefabs });
-  const deploy = new DeployPlacer(world, map, () => (held ? slot : null));
+  const deploy = new DeployPlacer(world, map, () => (held ? slot : null), chest.prefabs);
   window.dispatchEvent(new PointerEvent('pointermove', { clientX: 200, clientY: 220 }));
   deploy.update();
   const wallPreview = scene.children.find(child => prefabInstance(child)?.prefab === 'wall_stone_item_placer')!;

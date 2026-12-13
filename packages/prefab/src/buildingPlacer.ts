@@ -5,8 +5,10 @@ import { PointerRaycaster } from '@dontstarve-web/stategraphs/pointerRaycaster';
 import type { MouseControlPointer, PlayerPlacement } from '@dontstarve-web/stategraphs';
 import { bindActionCancellation } from '@dontstarve-web/stategraphs/actionEvents';
 import * as THREE from 'three';
-import { BuildCursor, declarePlacer, entityPlacer } from './buildCursor';
-import { createArchiveEntity, type PrefabInstance, type PrefabEntityManager } from './prefabInstance';
+import { Placer, type PlacerWorld } from '../../componets/src/placer';
+import { BuildCursor, declarePlacer } from './buildCursor';
+import { addComponent } from './components';
+import { createArchiveEntity, prefabInstance, type PrefabInstance, type PrefabEntityManager } from './prefabInstance';
 import type { WorldContext } from './worldContext';
 
 /** The shared archive a placer draws: its bank, build and animation archives. */
@@ -61,12 +63,13 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
   /** Placers are made translucent through their materials, so they draw from resources apart from the buildings'. */
   private readonly sprites = new SpriteResources();
   private readonly ents?: Pick<PrefabEntityManager<string, PrefabInstance>, 'track'>;
+  /** TheInput's mouse point and TheCamera's heading, which the placer component reads. */
+  private readonly placerWorld: PlacerWorld;
   private placer?: {
     buildId: BuildId;
     skinId?: string;
     instance: PrefabInstance;
     display: PrefabDisplay;
-    tintedAsValid?: boolean;
   };
 
   constructor(
@@ -93,6 +96,11 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
     this.ownsPointer = !world.mouseActions?.pointer;
     this.pointer = world.mouseActions?.pointer ?? new PointerRaycaster(world);
     this.cursor = new BuildCursor(world, this.pointer);
+    const { cameraHeading } = world;
+    this.placerWorld = {
+      TheInput: { GetWorldPosition: () => this.pointer.groundPoint() },
+      TheCamera: { GetHeading: () => cameraHeading.value },
+    };
   }
 
   get active(): boolean {
@@ -129,10 +137,19 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
     );
     this.ents?.track(instance);
     this.displays.mount(display);
+    // MakePlacer: inst:AddComponent("placer"); no ported building's placer snaps, turns or offsets.
+    const placer = addComponent(instance, 'placer', Placer<PrefabInstance>, this.placerWorld);
+    // playercontroller.lua StartBuildPlacementMode: SetBuilder(self.inst, recipe) and the builder's testfn.
+    placer.SetBuilder(prefabInstance(this.player), buildId, undefined);
+    placer.testfn = pt => [
+      this.canBuildAtPoint(buildId, pt, skinId),
+      // The pointer off the ground blocks the placer, as the HUD under the mouse does.
+      this.pointer.groundPoint() === undefined,
+    ];
     this.actionEvents?.emit('action:begin', { owner: this, action: 'BUILD' });
     this.cursor.show(`: 建造 ${spec.buildLabel}`, 'left');
     this.placer = { buildId, skinId, instance, display };
-    this.cursor.setPreview(entityPlacer(instance));
+    // placer:OnUpdate(0) so that its position is accurate on the first frame.
     this.followPointer();
   }
 
@@ -149,21 +166,13 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
   /** The display advances the placer's clip, and the placer follows the pointer. */
   update(dt: number): void {
     this.displays.update(dt);
-    this.followPointer();
+    this.followPointer(dt);
   }
 
-  private followPointer(): boolean {
+  /** The cursor label follows the pointer, and the placer component its world point. */
+  private followPointer(dt = 0): void {
     this.cursor.update();
-    const placer = this.placer;
-    if (!placer || !this.cursor.previewVisible) {
-      return false;
-    }
-    const canBuild = this.canBuildAtPoint(placer.buildId, placer.instance.position, placer.skinId);
-    if (canBuild !== placer.tintedAsValid) {
-      placer.tintedAsValid = canBuild;
-      placer.instance.sprite.setColour(canBuild ? [1, 1, 1] : [0.75, 0.25, 0.25]);
-    }
-    return canBuild;
+    this.placer?.instance.components.placer?.OnUpdate(dt);
   }
 
   /** The placer's sprite and its ground-contact point for depth sorting. */
@@ -199,14 +208,16 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
     this.sprites.dispose();
   }
 
+  /** playercontroller.lua OnLeftClick: the placer's can_build, position and rotation after this pointer's update. */
   getPlacement(pointer: MouseControlPointer): ReturnType<PlayerPlacement['getPlacement']> {
     const placer = this.placer;
     if (!placer) {
       return undefined;
     }
     this.pointer.trackPointer(pointer);
-    const canBuild = this.followPointer();
-    if (!this.cursor.previewVisible) {
+    this.followPointer();
+    const component = placer.instance.components.placer;
+    if (!component || component.mouse_blocked) {
       return undefined;
     }
     return {
@@ -214,7 +225,7 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
       point: placer.instance.position.clone(),
       rotation: placer.instance.rotation,
       skin: placer.skinId,
-      canBuild,
+      canBuild: component.can_build,
     };
   }
 }
