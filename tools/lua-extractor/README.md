@@ -91,6 +91,9 @@ A `components/` file without `#<selector>` prints one TS module for the whole co
 - Lua keeps the last definition of a name. An earlier method of the same name, and a constructor local function that shares a method's name, get the `_L<line>C<column>` suffix.
 - The file's local and global functions become module functions. Other top-level statements, such as requires, constants, tables and loops, are listed at the top as Lua to port by hand, and assignments to other class fields are listed in the class doc comment.
 - Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+- In a class without a base or property setters, simple constructor assignments to `self` fields become JavaScript
+  assignments in Lua source order. Assigning `nil` deletes the field. Empty tables and entity calls such as
+  `AddTag` and `ListenForEvent` get JS drafts beside their TODOs so the port can choose the collection and wire the entity.
 
 The output type-checks for every file under `components/` that defines a `Class`. A file without one, such as a utility module, is rejected.
 

@@ -3,6 +3,7 @@ import { basename } from 'node:path';
 import luaparse from 'luaparse';
 
 import { luaParameterNames, luaText, returnsValue } from './lua-source.mjs';
+import { draftComponentConstructor } from './scaffold-js-draft.mjs';
 import { lineLabel, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -24,7 +25,8 @@ function classParts(call) {
   }
   const base = ctorIndex > 0 && call.arguments[0].type === 'Identifier' ? call.arguments[0].name : undefined;
   const props = call.arguments[ctorIndex + 2];
-  return { ctor: call.arguments[ctorIndex], base, props };
+  const plainClass = ctorIndex === 0 && (!props || props.type === 'NilLiteral');
+  return { ctor: call.arguments[ctorIndex], base, props, plainClass };
 }
 
 /**
@@ -211,8 +213,8 @@ export function emitComponentScaffold(source, file) {
       forward: names.map((name, i) => (parameters[i].type === 'VarargLiteral' ? `...${name}` : name)),
     };
   };
-  const body = (fn, { moved, returnType = 'unknown' } = {}) => {
-    const result = scaffoldFunctionBody(source, fn, { todo, returnType, moved });
+  const body = (fn, { moved, prepared, returnType = 'unknown' } = {}) => {
+    const result = scaffoldFunctionBody(source, fn, { todo, returnType, moved, prepared });
     hasTodo ||= result.hasTodo;
     return result.statements;
   };
@@ -226,7 +228,7 @@ export function emitComponentScaffold(source, file) {
   });
 
   const classTexts = [...classes.values()].map(owner => {
-    const { ctor, base, props } = owner;
+    const { ctor, base, props, plainClass } = owner;
     const docs = [`Lua ${lineLabel(owner.statement)}: components/${basename(file)} \`${owner.name}\`.`];
     if (base) {
       docs.push(`Inherits \`${base}\` (\`Class(${base}, ...)\`): port the base class's members as well.`);
@@ -248,8 +250,14 @@ export function emitComponentScaffold(source, file) {
       docs.push(`Lua ${lineLabel(note)}: \`${luaText(source, note).split('\n')[0].trim()}\` (port by hand).`);
     }
     const ctorParameters = signature(ctor.parameters.slice(1));
+    const { fields, statements } = draftComponentConstructor(source, ctor, {
+      plainClass,
+      memberNames: owner.members.map(member => member.name),
+    });
+    const declarations = [...fields].map(field => `declare ${field}?: unknown;`).join('\n');
     const ctorText = `constructor(${ctorParameters.list.join(', ')}) {\n${unused(ctorParameters.names)}${body(ctor, {
       moved: owner.moved,
+      prepared: statements,
       returnType: 'never',
     })}\n}`;
     const methods = owner.members.map(entry => {
@@ -293,7 +301,8 @@ export function emitComponentScaffold(source, file) {
     }
 
     const keyword = owner.name === exported ? 'export class' : 'class';
-    return `/**\n${docs.map(line => ` * ${line}`).join('\n')}\n */\n${keyword} ${owner.name} {\n${[ctorText, ...methods].join('\n\n')}\n}`;
+    const members = declarations ? [declarations, ctorText, ...methods] : [ctorText, ...methods];
+    return `/**\n${docs.map(line => ` * ${line}`).join('\n')}\n */\n${keyword} ${owner.name} {\n${members.join('\n\n')}\n}`;
   });
 
   function hole(statement) {

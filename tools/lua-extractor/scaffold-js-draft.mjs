@@ -1,5 +1,7 @@
 import { stringValue } from './lua-eval.mjs';
+import { walkLua } from './lua-source.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
+import { unitHints } from './unit-hints.mjs';
 
 const EQUALITY_OPERATORS = new Map([
   ['==', '==='],
@@ -154,4 +156,68 @@ export function renderDraftStatement(statement, hole, returnType) {
     }
   }
   return note ? `${note}${hole(statement.loc.start.line)};` : undefined;
+}
+
+/** Keep constructor assignments in Lua source order. Class declarations only provide their TypeScript types. */
+export function draftComponentConstructor(source, ctor, { plainClass, memberNames }) {
+  const fields = new Set();
+  const statements = new Map();
+  let useFields = plainClass && ctor.parameters[0]?.name === 'self';
+  walkLua(ctor, node => {
+    if (node.variables?.some(variable => variable.type === 'Identifier' && variable.name === 'self')) {
+      useFields = false;
+    }
+  });
+  const occupied = new Set(['constructor', '__proto__', ...memberNames]);
+
+  for (const statement of ctor.body) {
+    if (statement.type === 'CallStatement' && statement.expression.type === 'CallExpression') {
+      const { base, arguments: args } = statement.expression;
+      if (base?.indexer === ':' && base.base.type === 'Identifier' && base.base.name === 'inst') {
+        const name = base.identifier.name;
+        const method =
+          name === 'AddTag' && args.length === 1
+            ? 'addTag'
+            : name === 'ListenForEvent' && args.length === 2
+              ? name
+              : undefined;
+        if (method) {
+          const drafted = args.map(draftExpression);
+          if (drafted.every(arg => arg !== undefined)) {
+            statements.set(statement, { draft: `// JS draft: inst.${method}(${drafted.join(', ')});\n` });
+          }
+        }
+      }
+    }
+    if (
+      !useFields ||
+      statement.type !== 'AssignmentStatement' ||
+      statement.variables.length !== 1 ||
+      statement.init.length !== 1
+    ) {
+      continue;
+    }
+    const [target] = statement.variables;
+    const [value] = statement.init;
+    if (target.type !== 'MemberExpression' || target.base.type !== 'Identifier' || target.base.name !== 'self') {
+      continue;
+    }
+    const name = target.identifier.name;
+    if (occupied.has(name)) {
+      continue;
+    }
+    if (value.type === 'TableConstructorExpression' && value.fields.length === 0) {
+      statements.set(statement, { draft: `// JS draft: this.${name} = {};\n` });
+    } else if (value.type === 'NilLiteral') {
+      fields.add(name);
+      statements.set(statement, { code: `delete this.${name};` });
+    } else if (value.type === 'BooleanLiteral' || value.type === 'NumericLiteral' || value.type === 'StringLiteral') {
+      const literal = draftExpression(value);
+      if (literal !== undefined && unitHints(source, statement).length === 0) {
+        fields.add(name);
+        statements.set(statement, { code: `this.${name} = ${literal};` });
+      }
+    }
+  }
+  return { fields, statements };
 }

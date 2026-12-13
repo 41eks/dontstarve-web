@@ -40,6 +40,7 @@ test('scaffolds a component class with its setters, methods, aliases and local f
     output,
     /export class Counter \{\nconstructor\(inst: unknown\) \{\nvoid \[inst\];\n\/\/ Lua 9: self\.inst = inst\nTODO<void>\(9\);/,
   );
+  assert.match(output, /\/\/ Lua 10: self\.value = 0\nTODO<void>\(10\);/);
   assert.match(
     output,
     /Add\(n: unknown\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\nTODO<boolean>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn TODO<unknown>\(14\);/,
@@ -52,6 +53,31 @@ test('scaffolds a component class with its setters, methods, aliases and local f
   assert.match(output, /OnRemoveFromEntity\(reason: unknown\): void \{\nCleanup\(this, reason\);\n\}/);
   assert.ok(isComponentScaffold('components/counter.lua'));
   assert.ok(!isComponentScaffold('components/counter.lua#Counter:Add'));
+});
+
+test('translates plain constructor fields in place and drafts collection and entity operations', () => {
+  const source = [
+    'local function OnRespawn(inst) end',
+    'return Class(function(self, inst)',
+    '    inst:AddTag("bearded")',
+    '    self.bits = 0',
+    '    self.callbacks = {}',
+    '    self.prize = nil',
+    '    self.attackrange = 5',
+    '    inst:ListenForEvent("ms_respawnedfromghost", OnRespawn)',
+    'end)',
+  ].join('\n');
+  const output = emitComponentScaffold(source, 'components/beard.lua');
+
+  assert.match(output, /declare bits\?: unknown;\ndeclare prize\?: unknown;/);
+  assert.match(
+    output,
+    /\/\/ JS draft: inst.addTag\("bearded"\);\nTODO<void>\(3\);\n\/\/ Lua 4: self.bits = 0\nthis.bits = 0;/,
+  );
+  assert.match(output, /\/\/ JS draft: this.callbacks = \{\};\nTODO<void>\(5\);/);
+  assert.match(output, /\/\/ Lua 6: self.prize = nil\ndelete this.prize;/);
+  assert.match(output, /\/\/ Lua 7: self.attackrange = 5\n\/\/ Units: [^\n]+\nTODO<void>\(7\);/);
+  assert.match(output, /\/\/ JS draft: inst.ListenForEvent\("ms_respawnedfromghost", OnRespawn\);\nTODO<void>\(8\);/);
 });
 
 test("moves a manager constructor's own functions into methods and keeps the last of a redefined name", () => {
