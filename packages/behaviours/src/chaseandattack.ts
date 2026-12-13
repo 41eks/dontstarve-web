@@ -22,6 +22,14 @@ export interface ChaseAndAttackInst {
   };
 }
 
+interface ChaseTarget extends CombatInst {
+  /** EntityScript:IsOnValidGround asks the map for visual ground at the target position. */
+  IsOnValidGround?(): boolean;
+}
+
+/** World units; the spider queen supplies a standoff distance for targets off visual ground. */
+type OceanTargetDistance = number | ((inst: ChaseAndAttackInst, target: ChaseTarget) => number);
+
 /** A target ChaseAndAttack keeps chasing while it is valid: target.entity:IsValid(). */
 function isValidTarget(target: CombatInst): boolean {
   return target.isValid?.() ?? !target.isRemoved;
@@ -29,8 +37,7 @@ function isValidTarget(target: CombatInst): boolean {
 
 /**
  * behaviours/chaseandattack.lua: chase the combat target and TryAttack it, until it dies or is lost, max_attacks hits
- * land, or the chase runs past give_up_dist (world units) or max_chase_time without a hit. Not ported (Lua 74-82): the
- * distance_from_ocean_target branch, which stops short of a target off valid ground; the world has no ocean.
+ * land, or the chase runs past give_up_dist (world units) or max_chase_time without a hit.
  */
 export class ChaseAndAttack extends BehaviourNode {
   private readonly inst: ChaseAndAttackInst;
@@ -39,6 +46,7 @@ export class ChaseAndAttack extends BehaviourNode {
   private readonly give_up_dist?: number;
   private readonly max_attacks?: number;
   private readonly walk: boolean;
+  private readonly distance_from_ocean_target?: OceanTargetDistance;
   numattacks = 0;
   private startruntime?: number;
   private readonly stopListening: (() => void)[];
@@ -50,6 +58,7 @@ export class ChaseAndAttack extends BehaviourNode {
     max_attacks?: number,
     findnewtargetfn?: (inst: ChaseAndAttackInst) => CombatInst | undefined,
     walk = false,
+    distance_from_ocean_target?: OceanTargetDistance,
   ) {
     super('ChaseAndAttack');
     this.inst = inst;
@@ -58,6 +67,7 @@ export class ChaseAndAttack extends BehaviourNode {
     this.give_up_dist = give_up_dist;
     this.max_attacks = max_attacks;
     this.walk = walk;
+    this.distance_from_ocean_target = distance_from_ocean_target;
 
     // we need to store this function as a key to use to remove itself later
     const onattackfn = () => this.OnAttackOther();
@@ -103,7 +113,7 @@ export class ChaseAndAttack extends BehaviourNode {
     if (this.status !== RUNNING) {
       return;
     }
-    const target = combat.target;
+    const target: ChaseTarget | undefined = combat.target;
     if (target === undefined || !isValidTarget(target)) {
       this.status = FAILED;
       combat.SetTarget(undefined);
@@ -116,11 +126,22 @@ export class ChaseAndAttack extends BehaviourNode {
       locomotor.Stop();
       return;
     }
-    const target_position = target.getPosition();
-    const facing_point = target_position;
+    const facing_point = target.getPosition();
+    let target_position = facing_point;
     const me = this.inst.getPosition();
-    const dsq = target_position.distanceToSquared(me);
+    let dsq = target_position.distanceToSquared(me);
     const running = locomotor.WantsToRun();
+
+    const ocean_distance = this.distance_from_ocean_target;
+    if (
+      ocean_distance !== undefined &&
+      dsq > combat.CalcAttackRangeSq(target) &&
+      target.IsOnValidGround?.() === false
+    ) {
+      const distance = typeof ocean_distance === 'function' ? ocean_distance(this.inst, target) : ocean_distance;
+      target_position = me.clone().sub(facing_point).normalize().multiplyScalar(distance).add(facing_point);
+      dsq = target_position.distanceToSquared(me);
+    }
 
     if (!this.inst.sg?.hasStateTag('longattack')) {
       // GetPhysicsRadius(0) + target:GetPhysicsRadius(-.1) + .1: an inst without a body counts as radius 0.

@@ -40,6 +40,8 @@ export interface EntityEventData {
     /** combat.noimpactsound: the stategraph skips its own impact sound too. */
     readonly noimpactsound?: boolean;
   };
+  /** epicscare.lua Scare, also emitted by wagboss_missile.lua. */
+  epicscare: { readonly scarer?: object; readonly duration: number };
   /** combat.lua EngageTarget. */
   newcombattarget: {
     readonly target?: import('./combat').CombatInst;
