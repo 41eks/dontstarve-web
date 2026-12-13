@@ -33,6 +33,7 @@ import { declareHeatRockSprite, HEATROCK_ID } from './heatrock';
 import { lanternPrefabs } from './lantern';
 import { lightbulbPrefabs } from './lightbulb';
 import { wormlightLesserPrefabs } from './wormlight_lesser';
+import { moonstormSparkPrefabs } from './moonstorm_spark';
 import { lightflierPrefabs } from './lightflier';
 import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
 import { multitoolAxePickaxePrefab } from './multitool_axe_pickaxe';
@@ -130,6 +131,7 @@ export function itemPrefabs(
     birdPrefabs(world),
     lightbulbPrefabs(world),
     wormlightLesserPrefabs(world),
+    moonstormSparkPrefabs(world),
     lanternPrefabs(world),
     phonographPrefabs(world),
     torchPrefabs(world),
