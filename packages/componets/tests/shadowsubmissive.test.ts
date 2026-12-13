@@ -31,7 +31,7 @@ function player(equipped: boolean, inherent = false) {
       tasks.push(task);
       return task;
     },
-    components: { inventory: { EquipHasTag: tag => equipped && tag === 'shadowdominance' } },
+    components: { inventory: { EquipHasTag: (tag: string) => equipped && tag === 'shadowdominance' } },
   };
   return { holder, tags, tasks };
 }

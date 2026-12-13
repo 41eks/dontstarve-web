@@ -1376,3 +1376,13 @@ threshold, burnt (`burnable:SetOnBurntFn`, then `burntup` and `OnSave`) and hamm
 `plant-normal-config.mjs` runs `prefabs/plant_normal.lua` for `plant_normal` and the three `plant_dug_*_fx`. The
 `matured` scenario sets a carrot crop and runs the `crop` mature and wither callbacks. The recorder stores the `crop`
 `Set*` callbacks and records `grower:Reset`.
+
+## Shadow creatures
+
+`shadowcreature-config.mjs` records `prefabs/shadowcreature.lua` for both prefabs `MakeShadowCreature` returns,
+`crawlinghorror` and `terrorbeak`, on the client and MasterSim, into `generated/crawlinghorror.schema.ts`. The config
+holds each creature's art, mult colour, tags, walk speed, health, combat values, sanity reward and `inst.sounds`, and
+the shared `shadow_creature` loot table, `SHADOWCREATURE_TARGET_DIST` and the aura. `walk_pre`, `walk_pst`, `atk`
+(and `walk_loop` for terrorbeak) differ in length by facing; the logical AnimState keeps the first facing's length,
+as `import-animation-timings.py` does, and `facingDependent` lists them. The recorder stubs `transparentonsanity` and
+`shadowsubmissive`. `TheWorld.has_ocean` is false, so the terrorbeak's `followtosea` branch does not run.

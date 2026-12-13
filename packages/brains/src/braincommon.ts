@@ -34,3 +34,24 @@ export const ElectricFencePanicTrigger = luaFunction(
       new AvoidElectricFence(inst),
     ),
 );
+
+/** The shadow creature a hermitcrabtea_moon_tree_blossom_buff scares sets `_shadow_creature_panic_task`. */
+export interface ShadowCreaturePanicInst extends Pick<BrainInst, 'components'> {
+  readonly _shadow_creature_panic_task?: unknown;
+}
+
+export const ShouldTriggerPanicShadowCreature = luaFunction(
+  'ShouldTriggerPanicShadowCreature',
+  // Set by hermitcrabtea_moon_tree_blossom_buff. Expand this to a better system if we do more with panicking shadow creatures
+  (inst: ShadowCreaturePanicInst): boolean => inst._shadow_creature_panic_task !== undefined,
+);
+
+export const PanicTriggerShadowCreature = luaFunction(
+  'BrainCommon.PanicTriggerShadowCreature',
+  (inst: ShadowCreaturePanicInst): BehaviourNode =>
+    WhileNode(
+      luaFunction('function@120', () => ShouldTriggerPanicShadowCreature(inst)),
+      'PanicTriggerShadowCreature',
+      new Panic(inst),
+    ),
+);

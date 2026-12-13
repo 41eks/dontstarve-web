@@ -12,6 +12,7 @@ import { dragonflyRegistration, DRAGONFLY_ID } from '@dontstarve-web/prefab/drag
 import { dragonflySpawnerRegistration } from '@dontstarve-web/prefab/dragonfly_spawner';
 import { stagehandRegistration } from '@dontstarve-web/prefab/stagehand';
 import { grassGekkoRegistration } from '@dontstarve-web/prefab/grassgekko';
+import { shadowCreatureRegistration } from '@dontstarve-web/prefab/shadowcreature';
 import {
   BEEFALO_BEHAVIOR,
   beefaloRegistration,
@@ -363,6 +364,34 @@ export function registerGrassGekkos(
     getPlayers: () => [playerInstance],
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+}
+
+/** crawlinghorror and terrorbeak on the shared manager: SpawnPrefab and c_spawn; they never persist. */
+export function registerShadowCreatures(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    pathfinder,
+    playerInstance,
+  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
+) {
+  registerPrefabFamily(target, shadowCreatureRegistration, {
+    scheduler: worldState.scheduler,
+    componentUpdates: worldState.componentUpdates,
+    pathfinder,
+    getPlayers: () => [playerInstance],
+    isPassableAtPoint: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot(id, position) {
       const item = SAVE_CATALOG.items[id];
       if (item) {

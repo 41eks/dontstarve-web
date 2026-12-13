@@ -425,6 +425,37 @@ export class Combat {
     }
   }
 
+  /** combat.lua ValidateTarget: keeps a target that is still valid (IsValidTarget is CanTarget here), else drops it. */
+  ValidateTarget(): boolean {
+    if (this.target === undefined) {
+      return false;
+    }
+    if (this.CanTarget(this.target)) {
+      return true;
+    }
+    this.DropTarget();
+    return false;
+  }
+
+  /** combat.lua GetGiveUpString: none by default; a prefab assigns its own, as Lua prefabs do. */
+  GetGiveUpString: (target: CombatInst | undefined) => string | undefined = () => undefined;
+
+  /**
+   * combat.lua GiveUp: a talker says GetGiveUpString's line, then giveuptarget and the target is dropped. Not ported
+   * (Lua 523-524): talker:Chatter for a line with a string id, which the talker does not support.
+   */
+  GiveUp(): void {
+    const talker = this.inst.components.talker;
+    if (talker !== undefined) {
+      const str = this.GetGiveUpString(this.target);
+      if (str !== undefined) {
+        talker.Say(str);
+      }
+    }
+    this.inst.PushEvent?.('giveuptarget', { target: this.target });
+    this.DropTarget();
+  }
+
   /** combat.lua GetBattleCryString: none by default; a prefab assigns its own, as Lua prefabs do. */
   GetBattleCryString: (target: CombatInst | undefined) => string | undefined = () => undefined;
 

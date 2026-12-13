@@ -7,7 +7,8 @@ export interface ShadowDominanceHolder {
   addTag(tag: string): void;
   removeTag(tag: string): void;
   DoTaskInTime(time: number, fn: () => void): { Cancel(): void };
-  readonly components: { readonly inventory?: { EquipHasTag(tag: string): boolean } };
+  /** inventory:EquipHasTag; a creature's inventory may lack it, and then wears nothing that grants dominance. */
+  readonly components: { readonly inventory?: object };
 }
 
 /** A shadowsubmissive target test reads only these. */
@@ -25,11 +26,18 @@ export interface ShadowSubmissiveInst {
  */
 const shadowsubmissiveTasks = new WeakMap<ShadowDominanceHolder, { Cancel(): void }>();
 
+/** inventory ~= nil and inventory:EquipHasTag(tag). */
+function EquipHasTag(inventory: object | undefined, tag: string): boolean {
+  return inventory !== undefined && 'EquipHasTag' in inventory && typeof inventory.EquipHasTag === 'function'
+    ? inventory.EquipHasTag(tag) === true
+    : false;
+}
+
 /** Lua 3-14: the attacker's dominance returns from its equipment or its inherentshadowdominance tag. */
 function OnReactivate(attacker: ShadowDominanceHolder): void {
   shadowsubmissiveTasks.delete(attacker);
 
-  if (attacker.components.inventory?.EquipHasTag('shadowdominance')) {
+  if (EquipHasTag(attacker.components.inventory, 'shadowdominance')) {
     attacker.addTag('shadowdominance');
     return;
   }
@@ -95,8 +103,7 @@ export class ShadowSubmissive {
     return (
       target !== undefined &&
       target.isValid() &&
-      ((target.components.inventory?.EquipHasTag('shadowdominance') ?? false) ||
-        target.hasTag('inherentshadowdominance'))
+      (EquipHasTag(target.components.inventory, 'shadowdominance') || target.hasTag('inherentshadowdominance'))
     );
   }
 }

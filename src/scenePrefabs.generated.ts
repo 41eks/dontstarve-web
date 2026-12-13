@@ -65,6 +65,7 @@ import {
   registerLightningGoats,
   registerStagehand,
   registerGrassGekkos,
+  registerShadowCreatures,
 } from './scenePrefabs/creatures';
 import { createBernieWorld, registerItems } from './scenePrefabs/items';
 import {
@@ -214,6 +215,7 @@ export function registerScenePrefabs(
   registerLightningGoats(target, services);
   registerStagehand(target, services);
   registerGrassGekkos(target, services);
+  registerShadowCreatures(target, services);
   registerLivingTrees(target, services);
   registerEvergreens(target, services);
   registerPineconeSaplings(target, services);

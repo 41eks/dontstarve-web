@@ -104,6 +104,7 @@ const steps = [
   step('creatures', 'registerLightningGoats'),
   step('creatures', 'registerStagehand'),
   step('creatures', 'registerGrassGekkos'),
+  step('creatures', 'registerShadowCreatures'),
   step('plants', 'registerLivingTrees'),
   step('plants', 'registerEvergreens'),
   step('plants', 'registerPineconeSaplings'),
