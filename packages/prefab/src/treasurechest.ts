@@ -1,14 +1,20 @@
 import { LootDropper } from '../../componets/src/lootdropper';
-import { addComponent } from './components';
+import { addComponent, removeComponent } from './components';
+import { getBoundWatchWorldContent } from '@dontstarve-web/signals';
 import { SpriteState } from '@dontstarve-web/display';
 import { Workable } from '../../componets/src/workable';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingContainer, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
 import { PlaySound } from './sound';
-import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt } from './standardcomponents';
+import {
+  DefaultBurntStructureFn,
+  MakeMediumPropagator,
+  MakeSmallBurnable,
+  onloadBurnt,
+  onsaveBurnt,
+} from './standardcomponents';
 import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
-import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 
 export const TREASURE_CHEST_ID = 'treasurechest' as const;
@@ -62,6 +68,30 @@ function onbuilt(inst: PrefabInstance): void {
   inst.sprite.pushAnimation('closed', false);
 }
 
+function regular_OnBurnt(inst: TreasureChestInstance): void {
+  // Not ported (Lua 344-345): the upgraded chest and its inspect status are not implemented.
+  //   inst.components.upgradeable.upgradetype = nil
+  //   inst.components.inspectable.getstatus = nil
+  // Not ported (Lua 347-360): the supported chest drops all items in DefaultBurntStructureFn below.
+  //   if inst.components.container then
+  //       inst.components.container:DropEverything(nil, true)
+  //   end
+  //   if regular_ShouldCollapse(inst) then
+  //       inst.components.container:DropEverythingUpToMaxStacks(TUNING.COLLAPSED_CHEST_MAX_EXCESS_STACKS_DROPS)
+  //       if not inst.components.container:IsEmpty() then
+  //           regular_ConvertToCollapsed(inst, true, true)
+  //           return
+  //       end
+  //   elseif inst.components.container ~= nil then
+  //       inst.components.container:DropEverything()
+  //   end
+  // Lua 363: DefaultBurntStructureFn(inst)
+  DefaultBurntStructureFn(inst);
+  inst.components.burnable?.SetOnExtinguishFn(undefined);
+  removeComponent(inst, 'burnable');
+  removeComponent(inst, 'propagator');
+}
+
 /** treasurechest.lua MakeChest("treasurechest", "chest", "treasure_chest"), as far as it is ported. */
 export class TreasureChestInstance extends PrefabInstance {
   constructor(world: PrefabWorldContext) {
@@ -90,23 +120,12 @@ export class TreasureChestInstance extends PrefabInstance {
     workable.SetOnFinishCallback(onhammered);
     addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
     this.ListenForEvent('onbuilt', () => onbuilt(this));
-    const burn = new BurnableBinding(
-      this,
-      {
-        burnTime: 10,
-        fxLevel: 2,
-        propagator: 'medium',
-        onExtinguish: () => {
-          PlaySound('dontstarve/common/fireOut', this.position);
-        },
-        onBurnt: () => {
-          DefaultBurntStructureFn(this);
-          burn.dispose();
-        },
-      },
-      { fire, scheduler },
-    );
-    this.onRemove(() => burn.dispose());
+    // Lua 168-169: MakeSmallBurnable(inst, nil, nil, true) and MakeMediumPropagator(inst)
+    const burnable = MakeSmallBurnable(this, undefined, undefined, true, undefined, { fire, scheduler });
+    MakeMediumPropagator(this, { scheduler, watchWorldContent: getBoundWatchWorldContent() });
+    burnable.SetOnExtinguishFn(() => PlaySound('dontstarve/common/fireOut', this.position));
+    // Lua 407: inst.components.burnable:SetOnBurntFn(regular_OnBurnt)
+    burnable.SetOnBurntFn(() => regular_OnBurnt(this));
   }
 }
 

@@ -11,7 +11,7 @@ import { CAMPFIREFIRE_ART, CampfireFire } from './campfirefire';
 import { Fire, FIRE_ART, FIRE_ART_OPTIONS, FIRE_ID } from './fire';
 import { NIGHTLIGHT_FLAME, NIGHTLIGHT_FLAME_ART } from './nightlight_flame';
 import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
-import { propagatorMakers, type PropagatorSize } from './standardcomponents';
+import { bindBurnableFire, propagatorMakers, type PropagatorSize } from './standardcomponents';
 
 /** tuning.lua TREE_BURN_TIME. */
 export const TREE_BURN_TIME = 45;
@@ -129,8 +129,7 @@ export class BurnableBinding {
     this.burnable = addComponent(owner, 'burnable', Burnable, env.scheduler);
     this.burnable.SetFXLevel(spec.fxLevel);
     this.burnable.SetBurnTime(spec.burnTime);
-    this.burnable.SetFXSpawner(data => (data.prefab === FIRE_ID ? env.fire.spawn(owner) : undefined));
-    this.burnable.SetSmokeSpawner(data => env.fire.spawnSmoke(owner, data));
+    bindBurnableFire(owner, this.burnable, env.fire);
     const { prefab, offset } = spec.fx ?? { prefab: FIRE_ID, offset: { x: 0, y: 0, z: 0 } };
     this.burnable.AddBurnFX(prefab, offset);
     this.burnable.SetOnIgniteFn(spec.onIgnite ? () => spec.onIgnite!() : undefined);

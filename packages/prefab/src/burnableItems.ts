@@ -1,4 +1,3 @@
-import { addComponent } from './components';
 import { FIRE_ART, FIRE_ART_OPTIONS } from './fire';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import {
@@ -11,16 +10,15 @@ import {
 import { PrefabInstance } from './prefabInstance';
 import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
 import { SpriteState } from '@dontstarve-web/display';
-import { Burnable } from '../../componets/src/burnable';
+import type { Burnable } from '../../componets/src/burnable';
 import type { Propagator } from '../../componets/src/propagator';
-import { propagatorMakers, type PropagatorSize } from './standardcomponents';
+import { burnableMakers, DefaultBurntFn, propagatorMakers, type PropagatorSize } from './standardcomponents';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { GROUND_ART_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import { WALLS_CONFIG } from './generated/walls.schema';
 import { BEDROLL_STRAW_CONFIG } from './generated/bedroll_straw.schema';
 import { BUNDLE_CONFIG } from './generated/bundle.schema';
 import { BUNDLEWRAP_CONFIG } from './generated/bundlewrap.schema';
-import catalog from './groundItems.json' with { type: 'json' };
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { TILE_SIZE } from './tile';
 
@@ -98,7 +96,6 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   // boat.lua common_item_fn_pst: MakeLargeBurnable (FX level 4, 30 seconds) and MakeLargePropagator.
   boat_item: { burnTime: 30, tags: [], fxLevel: 4, propagatorSize: 'large' },
 };
-const ASH_MAX_STACK = 40; // ash.lua: TUNING.STACK_SIZE_SMALLITEM
 
 /** The inst owns the burning clock and persistence; its world spawns the ash and finds the fire's neighbours. */
 export class BurnableItemController {
@@ -106,7 +103,7 @@ export class BurnableItemController {
   readonly burnt = readonlySignal(this.burntState);
   readonly burnable: Burnable;
   readonly propagator: Propagator;
-  private world?: Pick<ItemPrefabWorld, 'spawnGroundItem'>;
+  private world?: Pick<ItemPrefabWorld, 'spawnGroundItem' | 'map'>;
   private removed = false;
   private readonly entity: ItemEntity;
   /** Whether the components keep their own game-time clock, as an item outside any world does. */
@@ -118,6 +115,7 @@ export class BurnableItemController {
       tags,
       burnTime,
       burnTimeVariance = 0,
+      fxLevel = 2,
       propagatorSize = 'small',
       flashpoint,
     } = BURNABLE_ITEM_DEFINITIONS[entity.prefab];
@@ -126,32 +124,33 @@ export class BurnableItemController {
     }
     const scheduler = entity.components.perishable.scheduler;
     this.ownsClock = !scheduler;
-    this.burnable = addComponent(entity, 'burnable', Burnable, scheduler);
-    this.burnable.SetBurnTime(burnTime + Math.random() * burnTimeVariance);
+    this.burnable = burnableMakers[fxLevel](
+      entity,
+      burnTime + Math.random() * burnTimeVariance,
+      undefined,
+      false,
+      undefined,
+      {
+        scheduler,
+      },
+    );
     this.propagator = propagatorMakers[propagatorSize](entity, {
       scheduler,
       fixed: flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
     });
-    this.burnable.SetOnIgniteFn(() => {
-      entity.persists = false;
-    }); // DefaultBurnFn
-    this.burnable.SetOnExtinguishFn(() => {
-      entity.persists = true;
-    }); // DefaultExtinguishFn
     this.burnable.SetOnBurntFn(() => {
-      const count = Math.min(ASH_MAX_STACK, entity.components.stackable.count);
-      const position = entity.transform.position.clone();
-      // DefaultBurntFn creates one ash stack at the original inst's position, then removes the inst.
-      const spawnGroundItem = this.world?.spawnGroundItem;
-      if (!spawnGroundItem) {
+      const world = this.world;
+      if (!world?.spawnGroundItem) {
         throw new Error('Burning item requires a world to spawn ash');
       }
-      spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count }, position);
-      this.burntState.set(true);
-      entity.remove();
+      DefaultBurntFn(
+        entity,
+        { spawnGroundItem: world.spawnGroundItem, isOcean: position => world.map?.isOceanAtPoint(position) ?? false },
+        () => this.burntState.set(true),
+      );
     });
   }
-  bind(world: Pick<ItemPrefabWorld, 'spawnGroundItem'>): void {
+  bind(world: Pick<ItemPrefabWorld, 'spawnGroundItem' | 'map'>): void {
     this.world = world;
     this.propagator.setWorldContent(getBoundWatchWorldContent());
   }
@@ -168,9 +167,6 @@ export class BurnableItemController {
       return;
     }
     this.removed = true;
-    this.burnable.SetOnExtinguishFn(undefined);
-    this.burnable.dispose();
-    this.propagator.dispose();
     this.world = undefined;
   }
 }

@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { addComponent, removeComponent } from './components';
+import { Burnable } from '../../componets/src/burnable';
+import { FIRE_ID } from './fire';
+import type { FireFxHost } from './treeFire';
 import { Freezable } from '../../componets/src/freezable';
 import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } from '../../componets/src/floater';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
@@ -146,22 +149,117 @@ export function DefaultExtinguishFn(inst: PrefabInstance): void {
   }
 }
 
-export function DefaultBurntFn(
-  inst: PrefabInstance,
-  world: {
-    spawnGroundItem: SpawnGroundItem;
-    isOcean?(position: ReadonlyVector3): boolean;
-  },
-): void {
+interface BurntWorld {
+  spawnGroundItem: SpawnGroundItem;
+  isOcean?(position: ReadonlyVector3): boolean;
+}
+
+const ASH_MAX_STACK = 40; // ash.lua: TUNING.STACK_SIZE_SMALLITEM
+
+export function DefaultBurntFn(inst: PrefabInstance, world: BurntWorld, beforeRemove?: () => void): void {
   inst.components.growable?.StopGrowing();
   if (inst.components.workable?.GetWorkAction() !== 'HAMMER') {
     inst.components.workable?.SetWorkLeft(0);
   }
+  // Lua 31-41: ash stays at the burnt entity's position and inherits its stack size, up to the ash stack limit.
   if (!world.isOcean?.(inst.position)) {
-    world.spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count: 1 }, inst.position);
+    const count = Math.min(ASH_MAX_STACK, inst.components.stackable?.count ?? 1);
+    world.spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count }, inst.position);
   }
+  // Lua 43: inst:Remove()
+  beforeRemove?.();
   inst.remove();
 }
+
+type BurnOffset = Parameters<Burnable['AddBurnFX']>[1];
+
+interface BurnableOptions {
+  readonly scheduler?: GameTimeScheduler;
+  readonly world?: BurntWorld;
+  readonly fire?: FireFxHost;
+}
+
+/** Spawn the effects declared by Burnable using the world's shared fire resources. */
+export function bindBurnableFire(inst: PrefabInstance, burnable: Burnable, fire: FireFxHost): void {
+  burnable.SetFXSpawner(data => (data.prefab === FIRE_ID ? fire.spawn(inst) : undefined));
+  burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
+}
+
+function makeBurnable(
+  inst: PrefabInstance,
+  fxLevel: number,
+  time: number,
+  offset: BurnOffset | undefined,
+  structure: boolean | undefined,
+  sym: string | undefined,
+  options: BurnableOptions | undefined,
+): Burnable {
+  // Lua 165-168, 177-180, 189-192: add the burnable and declare its generic fire.
+  const burnable = addComponent(inst, 'burnable', Burnable, options?.scheduler);
+  burnable.SetFXLevel(fxLevel);
+  burnable.SetBurnTime(time);
+  burnable.AddBurnFX(FIRE_ID, offset ?? { x: 0, y: 0, z: 0 }, sym);
+  // Lua 169-171, 181-183, 193-195: register the default callbacks.
+  burnable.SetOnIgniteFn(() => DefaultBurnFn(inst));
+  burnable.SetOnExtinguishFn(() => DefaultExtinguishFn(inst));
+  burnable.SetOnBurntFn(() => {
+    if (structure) {
+      DefaultBurntStructureFn(inst);
+      removeComponent(inst, 'burnable'); // Lua 127-129 of DefaultBurntStructureFn.
+    } else {
+      if (!options?.world) {
+        throw new Error(`${inst.prefab} needs a world to spawn ash`);
+      }
+      DefaultBurntFn(inst, options.world);
+    }
+  });
+  if (options?.fire) {
+    bindBurnableFire(inst, burnable, options.fire);
+  }
+  return burnable;
+}
+
+export function MakeSmallBurnable(
+  inst: PrefabInstance,
+  time?: number,
+  offset?: BurnOffset,
+  structure?: boolean,
+  sym?: string,
+  options?: BurnableOptions,
+): Burnable {
+  // Lua 165-173: use FX level 2 and default to 10 seconds.
+  return makeBurnable(inst, 2, time ?? 10, offset, structure, sym, options);
+}
+
+export function MakeMediumBurnable(
+  inst: PrefabInstance,
+  time?: number,
+  offset?: BurnOffset,
+  structure?: boolean,
+  sym?: string,
+  options?: BurnableOptions,
+): Burnable {
+  // Lua 177-185: use FX level 3 and default to 20 seconds.
+  return makeBurnable(inst, 3, time ?? 20, offset, structure, sym, options);
+}
+
+export function MakeLargeBurnable(
+  inst: PrefabInstance,
+  time?: number,
+  offset?: BurnOffset,
+  structure?: boolean,
+  sym?: string,
+  options?: BurnableOptions,
+): Burnable {
+  // Lua 189-197: use FX level 4 and default to 30 seconds.
+  return makeBurnable(inst, 4, time ?? 30, offset, structure, sym, options);
+}
+
+export const burnableMakers = {
+  2: MakeSmallBurnable,
+  3: MakeMediumBurnable,
+  4: MakeLargeBurnable,
+} as const;
 
 /** standardcomponents.lua MakeNoGrowInWinter: the instance owns the world-state binding. */
 export function MakeNoGrowInWinter(
