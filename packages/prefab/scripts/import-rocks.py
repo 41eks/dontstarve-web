@@ -103,6 +103,7 @@ ASSETS = {
     # frog.lua normalfn: commonfn("frog") sets the frog bank and the frog build, both in frog.zip (lunarfrog's froglunar
     # archives are another prefab).
     'frog': ['frog.zip'],
+    'monkey': ['kiki_basic.zip', 'kiki_nightmare_skin.zip'],
     # nitre_formation.lua: the crystal bank and build in one archive, spawned by pond_cave.
     'nitre_formation': ['pond_nitrecrystal.zip'],
     # marsh_plant.lua: the marsh_plant and pond_algae art, the latter spawned by pond_cave.
@@ -119,7 +120,7 @@ def main():
     parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'glommer', 'wormlight_plant',
-                                                'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog',
+                                                'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'monkey',
                                                 'nitre_formation', 'marsh_plant'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'

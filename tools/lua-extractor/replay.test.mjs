@@ -530,3 +530,26 @@ test('records SGtrap settling the original trap component and its engine returns
   assert.deepEqual(loot.returns, [loot.args[1]]);
   assert.ok(snapshot.declarations.functions.some(fn => fn.scaffold === 'stategraphs/SGtrap.lua#sprung.onexit'));
 });
+
+test(
+  'monkey runs the original frame-25 pickup with a live and an invalidated item',
+  { skip: !sourceRoot },
+  async () => {
+    const {
+      default: { profile },
+    } = await import('./monkey-config.mjs');
+    const { recordings } = await recordPrefab(sourceRoot, profile.file, 'monkey', {
+      ...profile,
+      replayAnimationSeconds: profile.replayAnimationSeconds(),
+    });
+    for (const r of recordings.filter(r => ['cancel', 'action'].includes(r.scenario.name))) {
+      const ops = r.replay.operations;
+      const frame = ops.findIndex(o => o.kind === 'timeline' && o.args[0].frame === 25);
+      const commit = ops.findIndex(o => o.kind === 'actionCommit');
+      const result = ops.findIndex(o => o.kind === 'actionResult');
+      assert.ok(frame >= 0 && commit > frame && result > commit);
+      assert.equal(ops[result].tick, 28);
+      assert.deepEqual(ops[result].args, [r.scenario.name === 'action']);
+    }
+  },
+);

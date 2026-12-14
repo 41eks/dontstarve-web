@@ -177,7 +177,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
     local motion, animation_done, current_clip, make_target, hold_target, remove_target, move_target = { moving = false, running = false }, false
     recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end }) if replay.scheduler then env.unpack = env.unpack or table.unpack env.toarrayornil = function(...) if select("#", ...) > 0 then return { ... } end end env.require("scheduler") local function scheduled(method, name) return function(self, time, fn, ...) local caller = debug.getinfo(2, "Sl") emit("inst", "call", name, location(caller, caller.currentline), time, fn, ...) return method(self, time, fn, ...) end end local cancel = env.Periodic.Cancel env.Periodic.Cancel = function(task) if task.id == inst.GUID then local at = debug.getinfo(2, "Sl") emit("task", "call", "Cancel", location(at, at.currentline)) end return cancel(task) end recorder.extend(inst, nil, { DoPeriodicTask = scheduled(entity.DoPeriodicTask, "DoPeriodicTask"), DoTaskInTime = scheduled(entity.DoTaskInTime, "DoTaskInTime"), CancelAllPendingTasks = entity.CancelAllPendingTasks }) end -- replay.scheduler: the original scheduler.lua runs the entity's tasks, and the calls and each task's Cancel are recorded; toarrayornil is native, the task arguments or nil.
     recorder.extend(inst, { event_listeners = recorder.replayListeners(inst) }, {
-        IsInLimbo = entity.IsInLimbo,
+        IsInLimbo = entity.IsInLimbo, GetDistanceSqToInst = entity.GetDistanceSqToInst,
         IsInLight = function() return replay.inLight == true end, IsOnValidGround = function() return true end, -- The replay stands on land (pollinator:CreateFlower).
         IsNearPlayer = function() return replay.nearPlayer == true end,
         IsNear = function(self, target, distance)
@@ -195,7 +195,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
             if action then
                 emit("inst", "actionCommit", action.action.name, from_caller(), action.target and action.target.replayId)
             end
-            return entity.PerformBufferedAction(self)
+            if replay.actionResults then local result = table.pack(entity.PerformBufferedAction(self)) emit("inst", "actionResult", action and action.action.name or "none", from_caller(), result[1] == true) return table.unpack(result, 1, result.n) end return entity.PerformBufferedAction(self)
         end,
         -- Facing has no simulation effect in this recorder.
         FacePoint = recorder.replaySink(inst, "inst", "FacePoint"), DropDeathLoot = recorder.replaySink(inst, "inst", "DropDeathLoot"),

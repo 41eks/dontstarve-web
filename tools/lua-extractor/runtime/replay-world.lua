@@ -109,7 +109,7 @@ local mutable_storage, add_sittable, track_teleport, trap_target, trap_lifetime 
             emit("target", "event", name, { file = caller.source:sub(2), line = caller.currentline }, config.id)
         end
         target.entity = { IsVisible = function() return valid end, IsValid = target.IsValid } target.GetPhysicsRadius = function(_, default) return config.physicsRadius or default end target.prefab = config.prefab
-        if config.sittable then add_sittable(env, target, config, emit) end; if config.food then
+        if config.pickableItem then target.components.inventoryitem = { canbepickedup = true, IsHeld = function() return false end } end; if config.sittable then add_sittable(env, target, config, emit) end; if config.food then
             local has_tag = target.HasTag
             target.HasTag = function(self, tag)
                 return (tag == "INLIMBO" and self.components.inventoryitem:IsHeld()) or has_tag(self, tag)
