@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { defaultCallbackContracts } from './lua-api-types.mjs';
+import { readFileSync } from 'node:fs';
+
+import { defaultCallbackContracts, MAKE_FUNCTIONS } from './lua-api-types.mjs';
 import { emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
@@ -111,4 +113,25 @@ test('types a MakePlacer postinit_fn as the placer entity, unless the profile sa
     emit(new Map([['MakePlacer', { parameters: ['XPlacer'], returnType: 'void' }]])),
     /export type placer_postinit = \(inst: XPlacer\) => void;/,
   );
+});
+
+test('records every standardcomponents.ts Make* export as same, and notes the helpers ported another way or not at all', () => {
+  const file = new URL('../../packages/prefab/src/standardcomponents.ts', import.meta.url);
+  const exported = new Set(
+    [...readFileSync(file, 'utf8').matchAll(/^export (?:function|const) (Make\w+)/gm)].map(([, name]) => name),
+  );
+  const same = [...MAKE_FUNCTIONS].filter(([, make]) => make.port === 'same').map(([name]) => name);
+  assert.deepEqual([...exported].sort(), same.sort());
+
+  const source = [
+    'local function fn(inst)',
+    '    MakeHauntableLaunch(inst)',
+    '    MakeHauntableDropFirstItem(inst)',
+    '    MakeLunarHailBuildup(inst)',
+    'end',
+  ].join('\n');
+  const output = emitStickHeadScaffold(source, 'prefabs/x.lua', 'fn');
+  assert.doesNotMatch(output, /API map: MakeHauntableLaunch /);
+  assert.match(output, /\/\/ API map: MakeHauntableDropFirstItem has no TS port; add the smallest source-faithful one/);
+  assert.match(output, /\/\/ API map: MakeLunarHailBuildup is ported as `addComponent\(inst, 'lunarhailbuildup'/);
 });

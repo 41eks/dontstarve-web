@@ -1,6 +1,6 @@
 # Lua → TS API map
 
-查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。`WatchWorldState`、`ListenForEvent`、实体任务和 `MakePlacer` 的 `postinit_fn` 的回调参数与写法另有提取器副本 `tools/lua-extractor/lua-api-types.mjs`，scaffold 的签名和 `// API map:` 注释由它生成；实体方法的改名（`AddTag` → `addTag`、`Remove` → `remove`、标签数组等）在它的 `ENTITY_METHODS`，状态图方法的改名（`GoToState` → `goToState`、`GetTimeInState()` → `elapsedTime` 等）在它的 `SG_METHODS`，scaffold 的 `// JS draft:` 按它们写；改这几行时同步改它，并重新生成 schema（见 [lua-extractor](../../../tools/lua-extractor/README.md#shared-api-types)）。
+查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。`WatchWorldState`、`ListenForEvent`、实体任务和 `MakePlacer` 的 `postinit_fn` 的回调参数与写法另有提取器副本 `tools/lua-extractor/lua-api-types.mjs`，scaffold 的签名和 `// API map:` 注释由它生成；实体方法的改名（`AddTag` → `addTag`、`Remove` → `remove`、标签数组等）在它的 `ENTITY_METHODS`，状态图方法的改名（`GoToState` → `goToState`、`GetTimeInState()` → `elapsedTime` 等）在它的 `SG_METHODS`，各个 Lua `Make*` 在 TS 的对应方式（同名同参、另有写法或未移植）在它的 `MAKE_FUNCTIONS`，scaffold 的 `// JS draft:` 按它们写；改这几行时同步改它，并重新生成 schema（见 [lua-extractor](../../../tools/lua-extractor/README.md#shared-api-types)）。
 
 `sprite` 指 `inst.sprite`（`SpriteState`）。它只声明，由 display 绘制。
 

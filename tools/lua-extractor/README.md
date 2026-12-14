@@ -82,6 +82,7 @@ The scaffold imports the generated signature from `./stickheads.schema`. When us
   `AddComponent`, `TheWorld` events and `animover` need a choice, so they have no draft form; their holes keep the Lua
   name or an `// API map:` line.
 - Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
+- `MAKE_FUNCTIONS` records each Lua `Make*` helper of `standardcomponents.lua`, `prefabutil.lua` and `componentutil.lua`: `same` when `standardcomponents.ts` exports it with Lua's parameters (a test keeps this in step with the exports), `ported` with the TS form the project uses instead, or `missing`. A hole that calls a `ported` or `missing` helper gets an `// API map:` line saying how to write it or that it needs a port; a port that adds the helper marks it `same`.
 
 ### Comment out unported functions
 

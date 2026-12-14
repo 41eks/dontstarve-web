@@ -269,11 +269,20 @@ function* calls(node) {
 
 /**
  * The API map notes for one scaffold hole: an `// API map:` line for each `WatchWorldState` or `ListenForEvent` the
- * statement makes, naming the callback's TS parameter types and the map's TS form. Empty when it makes none.
+ * statement makes, naming the callback's TS parameter types and the map's TS form, and for each Make* helper it calls
+ * that has no same-name TS function (MAKE_FUNCTIONS). Empty when it makes none.
  */
 export function apiHints(node) {
   const notes = new Set();
   for (const call of calls(node)) {
+    const make = call.base.type === 'Identifier' ? MAKE_FUNCTIONS.get(call.base.name) : undefined;
+    if (make?.port === 'ported') {
+      notes.add(`// API map: ${call.base.name} is ported as ${make.ts}.`);
+    } else if (make?.port === 'missing') {
+      notes.add(
+        `// API map: ${call.base.name} has no TS port; add the smallest source-faithful one to standardcomponents.ts with Lua's parameters and mark it same in MAKE_FUNCTIONS (lua-api-types.mjs).`,
+      );
+    }
     const name = call.base.type === 'MemberExpression' ? call.base.identifier.name : undefined;
     const event = stringValue(call.arguments[0]);
     if (event === undefined) {
@@ -299,6 +308,128 @@ export function apiHints(node) {
   }
   return [...notes];
 }
+
+const SAME = Object.freeze({ port: 'same' });
+const MISSING = Object.freeze({ port: 'missing' });
+
+/**
+ * Each Lua Make* helper of standardcomponents.lua, prefabutil.lua and componentutil.lua and how the TS port writes it.
+ * `same`: standardcomponents.ts exports a function of the same name that takes Lua's parameters and reads TheWorld from
+ * inst.worldServices, so the draft keeps the call (lua-api-types.test.mjs checks the exports). `ported`: the project
+ * writes it another way, which `ts` gives. `missing`: nothing ports it yet; a port adds the smallest source-faithful one
+ * to standardcomponents.ts with Lua's parameters and marks it `same` here. Scaffold holes that call a `ported` or
+ * `missing` helper get an `// API map:` note (apiHints); lua-api-map.md has the details.
+ */
+export const MAKE_FUNCTIONS = new Map([
+  ['MakeSmallBurnable', SAME],
+  ['MakeMediumBurnable', SAME],
+  ['MakeLargeBurnable', SAME],
+  ['MakeSmallPropagator', SAME],
+  ['MakeMediumPropagator', SAME],
+  ['MakeLargePropagator', SAME],
+  ['MakeSmallBurnableCharacter', SAME],
+  ['MakeMediumBurnableCharacter', SAME],
+  ['MakeLargeBurnableCharacter', SAME],
+  ['MakeTinyFreezableCharacter', SAME],
+  ['MakeSmallFreezableCharacter', SAME],
+  ['MakeMediumFreezableCharacter', SAME],
+  ['MakeLargeFreezableCharacter', SAME],
+  ['MakeHugeFreezableCharacter', SAME],
+  ['MakeInventoryPhysics', SAME],
+  ['MakeCharacterPhysics', SAME],
+  ['MakeFlyingGiantCharacterPhysics', SAME],
+  ['MakeGhostPhysics', SAME],
+  ['MakeObstaclePhysics', SAME],
+  ['MakeWaterObstaclePhysics', SAME],
+  ['MakeSmallObstaclePhysics', SAME],
+  ['MakeHeavyObstaclePhysics', SAME],
+  ['MakeSmallHeavyObstaclePhysics', SAME],
+  ['MakePondPhysics', SAME],
+  ['MakeNoGrowInWinter', SAME],
+  ['MakeSnowCoveredPristine', SAME],
+  ['MakeSnowCovered', SAME],
+  ['MakeHauntable', SAME],
+  ['MakeHauntableLaunch', SAME],
+  ['MakeHauntableWork', SAME],
+  ['MakeHauntableWorkAndIgnite', SAME],
+  ['MakeHauntableIgnite', SAME],
+  ['MakeHauntableLaunchAndIgnite', SAME],
+  ['MakeHauntableLaunchAndPerish', SAME],
+  ['MakeHauntablePanic', SAME],
+  ['MakeHauntablePanicAndIgnite', SAME],
+  ['MakeHauntableLaunchAndDropFirstItem', SAME],
+  ['MakeInventoryFloatable', SAME],
+  ['MakeForgeRepairable', SAME],
+  [
+    'MakePlacer',
+    {
+      port: 'ported',
+      ts: "the deployable's `placer` declaration (`addComponent(inst, 'deployable', Deployable, ..., { placer })`), or `buildingPlacer(declaration, id)` for a building; its postinit_fn runs on the placer entity (API_STATIC_CONTRACTS)",
+    },
+  ],
+  [
+    'MakeLunarHailBuildup',
+    {
+      port: 'ported',
+      ts: "`addComponent(inst, 'lunarhailbuildup', LunarHailBuildup)` and `declareLunarHailBuildup(inst, snow, buildup)` where the source's MakeSnowCovered reaches it",
+    },
+  ],
+  [
+    'MakeRoseTarget_CreateFuel_IncreasedHorror',
+    { port: 'ported', ts: "`addComponent(inst, 'roseinspectable', RoseInspectable)`, as atrium_rubble.ts" },
+  ],
+  [
+    'MakeSmallPerishableCreature',
+    {
+      port: 'ported',
+      ts: "the item's perishable with the starve time and an onperish that drops its loot, stopped on the ground (birds.ts configureBirdEntity)",
+    },
+  ],
+  [
+    'MakeFeedableSmallLivestock',
+    { port: 'ported', ts: "MakeSmallPerishableCreature's port plus the item's eater (birds.ts configureBirdEntity)" },
+  ],
+  [
+    'MakeFeedableSmallLivestockPristine',
+    { port: 'ported', ts: "the fn's tags, written before the master components (birds.ts)" },
+  ],
+  ['MakeDragonflyBait', { port: 'ported', ts: 'nothing: DST keeps it as an empty function for mods' }],
+  ['MakeSmallBurnableCorpse', MISSING],
+  ['MakeMediumBurnableCorpse', MISSING],
+  ['MakeLargeBurnableCorpse', MISSING],
+  ['MakeProjectilePhysics', MISSING],
+  ['MakeFlyingCharacterPhysics', MISSING],
+  ['MakeTinyFlyingCharacterPhysics', MISSING],
+  ['MakeGiantCharacterPhysics', MISSING],
+  ['MakeTinyGhostPhysics', MISSING],
+  ['MakeCollidesWithElectricField', MISSING],
+  ['MakeGolfBallPhysics', MISSING],
+  ['MakeGolfObstaclePhysics', MISSING],
+  ['MakeSmallPerishableCreaturePristine', MISSING],
+  ['MakeSmallPerishableCreatureAlwaysPerishing', MISSING],
+  ['MakeHauntableLaunchAndSmash', MISSING],
+  ['MakeHauntableFreeze', MISSING],
+  ['MakeHauntableChangePrefab', MISSING],
+  ['MakeHauntableLaunchOrChangePrefab', MISSING],
+  ['MakeHauntablePerish', MISSING],
+  ['MakeHauntablePlayAnim', MISSING],
+  ['MakeHauntableGoToState', MISSING],
+  ['MakeHauntableGoToStateWithChanceFunction', MISSING],
+  ['MakeHauntableDropFirstItem', MISSING],
+  ['MakeDeployableFertilizerPristine', MISSING],
+  ['MakeDeployableFertilizer', MISSING],
+  ['MakeWaxablePlant', MISSING],
+  ['MakeCraftingMaterialRecycler', MISSING],
+  ['MakeHermitCrabAreaListener', MISSING],
+  ['MakeFumaroleToolPristine', MISSING],
+  ['MakeFumaroleTool', MISSING],
+  ['MakeDeployableKitItem', MISSING],
+  ['MakeRoseTarget_CreateFuel', MISSING],
+  ['MakeComponentAnInventoryItemSource', MISSING],
+  ['MakeItemSocketable_Client', MISSING],
+  ['MakeItemSocketable_Server', MISSING],
+  ['MakeInstSocketHolder_Client', MISSING],
+]);
 
 /**
  * The prefabs world_fx.ts plays (the keys of its FX_PREFABS), which a draft spawns through the world's fx instead of
