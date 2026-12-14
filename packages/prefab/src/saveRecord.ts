@@ -137,6 +137,8 @@ export interface EntityPersistData {
   livingtree?: { stump?: true; burnt?: true };
   lunarhailbuildup?: import('../../componets/src/lunarhailbuildup').LunarHailBuildupSaveData;
   workable?: { workleft: number; maxwork?: number };
+  /** acidlevel.lua OnSave: the acid level out of its maximum. */
+  acidlevel?: import('../../componets/src/acidlevel').AcidLevelSaveState;
   /** seastack.lua OnSave: the stack shape (1..5) and the powder-monkey tint. */
   stackid?: number;
   tinted?: boolean;
@@ -154,6 +156,8 @@ export interface EntityPersistData {
   fishable?: import('../../componets/src/fishable').FishableSave;
   /** pond.lua's inst.plants: offsets from the pond, in DST units. */
   plants?: { offset: [number, number, number] }[];
+  /** pond.lua's inst.nitreformations: offset x/y/z and the crystal's animation 1..3. */
+  nitreformations?: [number, number, number, number][];
   finiteuses?: { uses: number };
   moonbase?: import('./moonbase').MoonbaseSaveState;
   lightningrod?: import('./lightning_rod').LightningRodSaveState;

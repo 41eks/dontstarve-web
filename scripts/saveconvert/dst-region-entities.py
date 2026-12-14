@@ -372,6 +372,25 @@ def pond_plants(value, context):
         context.write('plants', plants)
 
 
+def nitre_formations(value, context):
+    """pond.lua OnSave: each crystal's offset x/y/z and animation 1..3; offsets turn with the world (Z is negated)."""
+    if not isinstance(value, list) or any(
+            not isinstance(v, list) or len(v) != 4 or not all(in_range(axis, -math.inf, math.inf) for axis in v[:3])
+            or v[3] not in (1, 2, 3) for v in value):
+        context.fail('nitreformations', value)
+    forms = [[x, y, 0 - z, anim] for x, y, z, anim in value]
+    if forms:
+        context.write('nitreformations', forms)
+
+
+def acid_level(value, context):
+    """acidlevel.lua OnSave: the current level out of 100."""
+    state = table(value, context, 'acidlevel', ('current',), ('current',))
+    if not in_range(state['current'], 0, 100):
+        context.fail('acidlevel', state)
+    context.write('acidlevel', {'current': state['current']})
+
+
 def lava_rocks(value, context):
     """lava_pond.lua saves the rock layout spawned around the pool."""
     if not isinstance(value, list) or any(
@@ -1086,6 +1105,18 @@ ENTITIES = {
     # pond.lua saves plants and the unported frog childspawner and worldsettingstimer. A frozen pond has no plants.
     'pond': entity({'plants': pond_plants, 'childspawner': ignored, 'worldsettingstimer': ignored}),
     # pond_mos restores its mosquito child spawner and the two world settings timers.
+    # pond.lua pondcave: the workable saves workleft, acidlevel its current level, the child spawner the
+    # mosquito state (no child prefab is registered, so the outside children regenerate), and the plants.
+    'pond_cave': entity({
+        'workable': work_left(3, maxwork=3, require_maxwork=True, keep='workable'),
+        'acidlevel': acid_level,
+        'nitreformations': nitre_formations,
+        'childspawner': childspawner(
+            1, fields=(*SPAWN_FIELDS, 'emergencychildreninside'),
+            keep=('queued_spawn', 'spawning', 'regening', 'timetonextspawn', 'timetonextregen',
+                  'emergencychildreninside')),
+        'plants': pond_plants,
+    }),
     'pond_mos': entity({
         'fishable': fishable(10),
         'childspawner': childspawner(

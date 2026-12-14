@@ -303,7 +303,7 @@ export function registerNightmareRocks(
 
 export function registerPonds(
   target: ScenePrefabTarget,
-  { worldState, world }: ScenePrefabInputs<'worldState' | 'world'>,
+  { worldState, world, groundItems }: ScenePrefabInputs<'worldState' | 'world' | 'groundItems'>,
 ) {
   const { registry } = target;
   registerPrefabFamily(target, pondRegistration, {
@@ -311,6 +311,7 @@ export function registerPonds(
     tickingarea: worldState.tickingarea,
     getWatchWorldContent: worldState.getWatchWorldContent,
     physics: world,
+    spawnGroundItem: groundItems.spawnGroundItem,
     spawnPrefab: (prefab, position) => registry.SpawnPrefab(prefab, position),
   });
 }

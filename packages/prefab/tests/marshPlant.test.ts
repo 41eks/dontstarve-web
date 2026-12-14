@@ -221,7 +221,10 @@ it('haunting fails with the source cooldown, and c_spawn plants save and reload 
       })
     ).ok,
   ).toBe(true);
-  const records = { marsh_plant: deserializeSave(exported, SAVE_CATALOG).world.entities.marsh_plant };
+  const records = {
+    marsh_plant: deserializeSave(exported, SAVE_CATALOG).world.entities.marsh_plant,
+    pond_algae: [],
+  };
   expect(records.marsh_plant).toHaveLength(1);
   expect(records.marsh_plant[0].transform.position).toEqual([6, 0, 9]);
   await restored.restoreAll(records);

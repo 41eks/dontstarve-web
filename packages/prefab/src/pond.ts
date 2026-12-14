@@ -1,6 +1,6 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
-import { SpriteState } from '@dontstarve-web/display';
+import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import {
   createEffect,
   createMemo,
@@ -20,26 +20,39 @@ import {
   type ChildSpawnerChild,
   type ChildSpawnerTimerName,
 } from '../../componets/src/childspawner';
+import { AcidLevel } from '../../componets/src/acidlevel';
 import { Fishable } from '../../componets/src/fishable';
+import { LootDropper } from '../../componets/src/lootdropper';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { SlipperyFeetTarget } from '../../componets/src/slipperyfeettarget';
 import { WaterSource } from '../../componets/src/watersource';
+import { Workable } from '../../componets/src/workable';
 import { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import { WILSON_RUN_SPEED } from '../../componets/src/slipperyfeet';
 import { COLLISION } from '../../componets/src/physicsState';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { MARSH_PLANT_ID } from './marsh_plant';
-import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
+import {
+  createArchiveEntity,
+  PrefabInstance,
+  type EntityTask,
+  type PrefabComponents,
+  type PrefabEntityDefinition,
+} from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { WORLD_SCALE } from './tile';
+import { groundLootSpawner } from './groundPrefab';
+import { STRINGS } from '../../componets/src/stringutil';
 import { MakePondPhysics } from './standardcomponents';
 import { POND_MOS_CONFIG as MOS } from './generated/pond_mos.schema';
+import { POND_CAVE_CONFIG as CAVE } from './generated/pond_cave.schema';
 
 export const POND_ID = 'pond' as const;
 export const POND_MOS_ID = MOS.prefab;
-export const POND_IDS = [POND_ID, POND_MOS_ID] as const;
+export const POND_CAVE_ID = CAVE.prefab;
+export const POND_IDS = [POND_ID, POND_MOS_ID, POND_CAVE_ID] as const;
 /** tuning.lua FISH_RESPAWN_TIME = day_time / 3, day_time = 8 * 60 * 0.5 * 2 / 2. */
 const FISH_RESPAWN_TIME = 480 / 3;
 /** pondfish.lua `inst.build`: the build SGwilson's catchfish swaps into fish01. */
@@ -59,6 +72,8 @@ export interface PondWorld {
   tickingarea?: TileStateQuery;
   getWatchWorldContent?: GetWatchWorldContent;
   physics?: CANNON.World;
+  /** SpawnPrefab for the loot the cave pond's mining drops. */
+  spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
   /** SpawnPrefab for the plants around the pond. */
   spawnPrefab?: (prefab: string, position: Vector3) => PrefabInstance | undefined;
 }
@@ -77,6 +92,9 @@ interface PondComponents extends PrefabComponents {
   childspawner?: ChildSpawner<PondInstance, PondChild>;
   worldsettingstimer?: WorldSettingsTimer<ChildSpawnerTimerName>;
   slipperyfeettarget?: SlipperyFeetTarget;
+  lootdropper?: LootDropper;
+  workable?: Workable<PondInstance>;
+  acidlevel?: AcidLevel;
 }
 
 /** The per-Prefab part of pond.lua's commonfn and its own fn. */
@@ -98,6 +116,8 @@ interface PondVariant {
   readonly noWetPrefix?: boolean;
   /** EntityScript:SetDeploySmartRadius, in DST units. */
   readonly deployRadius?: number;
+  /** commonfn adds a childspawner even when the variant configures nothing on it. */
+  readonly hasChildSpawner?: boolean;
   readonly childSpawner?: {
     readonly childname: string;
     readonly minChildren: number;
@@ -149,6 +169,24 @@ const POND_MOS_VARIANT: PondVariant = {
   },
 };
 
+const POND_CAVE_VARIANT: PondVariant = {
+  id: POND_CAVE_ID,
+  pondType: CAVE.pondType,
+  clip: CAVE.clips[CAVE.initialClip].name,
+  minimapIcon: CAVE.minimapIcon,
+  fish: { prefab: CAVE.fish.prefab, respawnTime: CAVE.fish.respawnTime },
+  plantType: CAVE.plantType,
+  daySpawn: false,
+  tags: CAVE.tags,
+  hauntValue: CAVE.hauntable.hauntValue,
+  frozenClip: CAVE.clips.frozen.name,
+  plantCount: { min: 2, max: 4 },
+  scrapbookAnim: CAVE.scrapbookAnim,
+  noWetPrefix: CAVE.noWetPrefix,
+  deployRadius: CAVE.deployRadius,
+  hasChildSpawner: true,
+};
+
 /**
  * pond.lua's pond inst: marsh_tile art on the ground, the fishable, watersource, inspectable and hauntable
  * components, and (for pond_mos) the mosquito child spawner. The plants are child entities.
@@ -169,8 +207,17 @@ export class PondInstance extends PrefabInstance {
   planttype = '';
   no_wet_prefix?: boolean;
   scrapbook_anim?: string;
+  scrapbook_specialinfo?: string;
   /** The season watcher OnIsDay reads for iswinter; the snowlevel and day watchers call their callbacks. */
   season?: ReadonlySignal<{ season: WorldSeason }>;
+  /** The cave pond's acid state: grown nitre, its layout and spawned crystals, and the display-name callback. */
+  acidinfused?: boolean;
+  nitreformations?: [number, number, number, number][];
+  nitreformation_ents?: PrefabInstance[];
+  highlightchildren?: PrefabInstance[];
+  displaynamefn?: (inst: PondInstance) => string | undefined;
+  /** The sprite resources of this prefab's definition, for the nitre child's own archive. */
+  sprites?: SpriteResources;
 
   constructor(variant: PondVariant, world: PondWorld) {
     super(variant.id, new SpriteState({ name: variant.clip }));
@@ -278,6 +325,9 @@ function OnSave(inst: PondInstance, data: EntityPersistData): void {
   if (inst.plants !== undefined) {
     data.plants = inst.plants;
   }
+  if (inst.nitreformations !== undefined) {
+    data.nitreformations = inst.nitreformations;
+  }
 }
 
 /** pond.lua OnLoad: restore the saved plants only while OnInit's task has not run yet. */
@@ -365,7 +415,7 @@ function commonfn(variant: PondVariant, world: PondWorld): PondInstance {
   const fishable = addComponent(inst, 'fishable', Fishable, world.scheduler);
   fishable.SetRespawnTime(variant.fish.respawnTime);
   addComponent(inst, 'watersource', WaterSource<PondInstance>);
-  if (variant.childSpawner) {
+  if (variant.childSpawner || variant.hasChildSpawner) {
     const Spawner: new (home: PondInstance, scheduler: GameTimeScheduler) => ChildSpawner<PondInstance, PondChild> =
       ChildSpawner;
     addComponent(inst, 'childspawner', Spawner, world.scheduler);
@@ -421,6 +471,206 @@ function pondfrog(world: PondWorld): PondInstance {
   return inst;
 }
 
+/** pond.lua SpawnNitreFormations: the saved or newly drawn crystals as pond children. */
+function SpawnNitreFormations(inst: PondInstance): void {
+  if (inst.nitreformation_ents !== undefined) {
+    return;
+  }
+  if (inst.nitreformations === undefined) {
+    inst.nitreformations = [];
+    let theta = Math.random() * 2 * Math.PI;
+    const count = 3 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < count; i++) {
+      theta += (2 * Math.PI) / count;
+      const radius = Math.sqrt(Math.random()) * 1.25 + 0.25;
+      inst.nitreformations.push([
+        Math.cos(theta) * radius,
+        0,
+        Math.sin(theta) * radius,
+        1 + Math.floor(Math.random() * 3),
+      ]);
+    }
+  }
+  inst.nitreformation_ents = [];
+  for (const v of inst.nitreformations) {
+    if (v.length < 4) {
+      continue;
+    }
+    const sprites = inst.sprites;
+    if (!sprites) {
+      continue;
+    }
+    const clip = { name: `idle${v[3]}`, held: true, billboard: true };
+    const child = new PrefabInstance('nitre_formation', new SpriteState(clip), undefined, inst.status);
+    const source = sprites.archive(
+      { animationArchive: 'pond_nitrecrystal.zip', buildArchives: ['pond_nitrecrystal.zip'], bank: 'pond_rock' },
+      { dynamicParent: true, pickable: false },
+    );
+    createArchiveEntity('nitre_formation', source, { ...clip, instance: child }, 'nitre_formation', nitre => {
+      nitre.addTag('FX');
+      // AnimState:SetScale(0.75, 0.75): the sprite has no animation scale, so the transform is scaled instead.
+      nitre.setScale(0.75, 0.75, 0.75);
+    });
+    inst.AddChild(child);
+    child.setPosition(v[0], v[1], v[2]);
+    child.persists = false;
+    inst.nitreformation_ents.push(child);
+  }
+  // TheNet:IsDedicated() is false here, so the crystals join the scrapbook highlight.
+  inst.highlightchildren = inst.nitreformation_ents;
+}
+
+/** pond.lua DespawnNitreFormations: remove the crystals and forget the layout. */
+function DespawnNitreFormations(inst: PondInstance): void {
+  for (const nitre of inst.nitreformation_ents ?? []) {
+    if (!nitre.isRemoved) {
+      nitre.remove();
+    }
+  }
+  inst.nitreformation_ents = undefined;
+  inst.nitreformations = undefined;
+  inst.highlightchildren = undefined;
+}
+
+/** pond.lua PlayBubble: the cave bubble loop, once. */
+function PlayBubble(inst: PondInstance): void {
+  if (!inst.AnimState.IsCurrentAnimation(CAVE.clips.bubble_cave.name)) {
+    inst.AnimState.PlayAnimation(CAVE.clips.bubble_cave.name, true);
+  }
+  // Not ported: SoundEmitter:PlaySound("hookline_2/creatures/boss/crabking/bubble").
+}
+
+/** pond.lua SetBackToNormal_Cave: splash then idle, spawner and fishing back on, plants and nitre off. */
+function SetBackToNormal_Cave(inst: PondInstance): void {
+  inst.AnimState.PushAnimation(CAVE.clips.splash_cave.name, true);
+  inst.AnimState.PushAnimation(CAVE.clips[CAVE.acid.clips.normal].name, true);
+  // Not ported: SoundEmitter:PlaySound("turnoftides/common/together/water/splash/small").
+  inst.components.workable?.SetWorkable(false);
+  inst.components.childspawner?.StartSpawning();
+  inst.components.fishable?.Unfreeze();
+  if (inst.components.watersource) {
+    inst.components.watersource.available = true;
+  }
+  if (inst.components.inspectable) {
+    inst.components.inspectable.nameoverride = 'pond';
+  }
+  DespawnNitreFormations(inst);
+}
+
+/** pond.lua SetAcidic_Cave: the nitre loop, workable on, spawner and fishing off, crystals placed. */
+function SetAcidic_Cave(inst: PondInstance): void {
+  // The source plays "idle_nitre"; the bank spells the clip "Idle_Nitre", so the port plays the bank's name.
+  inst.AnimState.PlayAnimation(CAVE.clips.Idle_Nitre.name, true);
+  // Not ported: SoundEmitter:PlaySound("hookline_2/common/shells/creature/dig").
+  inst.components.workable?.SetWorkable(true);
+  inst.components.childspawner?.StopSpawning();
+  inst.components.fishable?.Freeze();
+  if (inst.components.watersource) {
+    inst.components.watersource.available = false;
+  }
+  if (inst.components.inspectable) {
+    inst.components.inspectable.nameoverride = 'nitre_formation';
+  }
+  SpawnNitreFormations(inst);
+}
+
+type AcidLevelDelta = { readonly oldpercent: number; readonly newpercent: number };
+
+/** pond.lua OnAcidLevelDelta_Cave: grow nitre above the work threshold, dissolve it at zero, bubble between. */
+function OnAcidLevelDelta_Cave(inst: PondInstance, data?: AcidLevelDelta): void {
+  if (!data) {
+    return;
+  }
+  const oldacidic = data.oldpercent;
+  const newacidic = data.newpercent;
+  if (newacidic > oldacidic) {
+    // Grow nitre.
+    if (newacidic >= CAVE.acid.workStartsPercent) {
+      if (!inst.acidinfused) {
+        inst.acidinfused = true;
+        // Make the extreme pop so when it flips state it has time to go backwards.
+        inst.components.acidlevel?.SetPercent(1);
+        SetAcidic_Cave(inst);
+      }
+    } else {
+      PlayBubble(inst);
+    }
+  } else if (newacidic < oldacidic) {
+    // Dissolve nitre.
+    if (newacidic < CAVE.acid.workStartsPercent) {
+      if (newacidic === 0) {
+        if (inst.acidinfused) {
+          inst.acidinfused = undefined;
+          inst.components.acidlevel?.SetPercent(0);
+          SetBackToNormal_Cave(inst);
+        }
+      } else {
+        PlayBubble(inst);
+      }
+    }
+  }
+}
+
+/** pond.lua OnStopIsAcidRaining: return to normal when the rain ends and no nitre is infused. */
+function OnStopIsAcidRaining(inst: PondInstance): void {
+  if (!inst.acidinfused) {
+    // Stop bubbling when idle even if slightly acidic.
+    SetBackToNormal_Cave(inst);
+  }
+}
+
+/** pond.lua OnPondCaveMinedFinished: 2 + math.random(2) nitre, the work and acid reset. */
+function OnPondCaveMinedFinished(inst: PondInstance): void {
+  const pt = inst.position;
+  for (let i = 0; i < 3 + Math.floor(Math.random() * 2); i++) {
+    inst.components.lootdropper?.SpawnLootPrefab('nitre', pt);
+  }
+  inst.components.workable?.SetWorkLeft(CAVE.workable.maxWork);
+  inst.components.acidlevel?.SetPercent(0);
+}
+
+/** pond.lua PondCaveDisplayNameFn: the crystal's name while it is mineable. */
+function PondCaveDisplayNameFn(inst: PondInstance): string | undefined {
+  return inst.hasTag('MINE_workable') ? STRINGS.NAMES.NITRE_FORMATION : undefined;
+}
+
+/** pond.lua OnPreLoadCave: an older save's crystal layout. */
+function OnPreLoadCave(inst: PondInstance, data: EntityPersistData): void {
+  inst.nitreformations = data?.nitreformations;
+}
+
+/** pond.lua pondcave: the shared cave pond plus its nitre, workable and acid components. */
+function pondcave(world: PondWorld, sprites: SpriteResources): PondInstance {
+  const inst = commonfn(POND_CAVE_VARIANT, world);
+  inst.sprites = sprites;
+  inst.displaynamefn = PondCaveDisplayNameFn;
+  inst.scrapbook_anim = CAVE.scrapbookAnim;
+  inst.scrapbook_specialinfo = CAVE.scrapbookSpecialInfo;
+  inst.components.fishable!.AddFish(CAVE.fish.prefab);
+  addComponent(
+    inst,
+    'lootdropper',
+    LootDropper,
+    world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
+  );
+  const workable = addComponent(inst, 'workable', Workable<PondInstance>);
+  workable.SetWorkAction(CAVE.workable.action);
+  workable.SetOnFinishCallback(() => OnPondCaveMinedFinished(inst));
+  workable.SetMaxWork(CAVE.workable.maxWork);
+  workable.SetWorkLeft(CAVE.workable.maxWork);
+  workable.SetWorkable(false);
+  workable.savestate = CAVE.workable.savestate;
+  const acidlevel = addComponent(inst, 'acidlevel', AcidLevel);
+  inst.ListenForEvent('acidleveldelta', (_inst, data) => OnAcidLevelDelta_Cave(inst, data));
+  acidlevel.SetOnStopIsAcidRainingFn(() => OnStopIsAcidRaining(inst));
+  acidlevel.SetOnStopIsRainingFn(() => OnStopIsAcidRaining(inst));
+  inst.ListenForEvent('gainrainimmunity', () => OnStopIsAcidRaining(inst));
+  inst.planttype = CAVE.plantType;
+  inst.task = inst.DoTaskInTime(0, () => SpawnPlants(inst));
+  inst.OnPreLoad = OnPreLoadCave;
+  return inst;
+}
+
 /** The Prefab table pond.lua returns, as far as it is ported. */
 export function pondPrefabs(
   world: PondWorld,
@@ -437,6 +687,12 @@ export function pondPrefabs(
       assets: { animationArchive: MOS.archive, buildArchives: [MOS.archive], bank: MOS.bank },
       physics: { make: MakePondPhysics, radius: MOS.physics.radius },
       minimapIcon: POND_MOS_VARIANT.minimapIcon,
+    },
+    [POND_CAVE_ID]: {
+      fn: (_position, sprites) => pondcave(world, sprites),
+      assets: { animationArchive: CAVE.archive, buildArchives: [CAVE.archive], bank: CAVE.bank },
+      physics: { make: MakePondPhysics, radius: CAVE.physics.radius },
+      minimapIcon: POND_CAVE_VARIANT.minimapIcon,
     },
   };
 }

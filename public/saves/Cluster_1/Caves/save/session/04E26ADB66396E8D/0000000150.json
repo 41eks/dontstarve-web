@@ -363422,6 +363422,3842 @@
           }
         }
       ],
+      "pond_cave": [
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101753",
+          "transform": {
+            "position": [
+              -180.0,
+              0.0,
+              8.07
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.12425105787146,
+                0,
+                0.42367380935827,
+                1
+              ],
+              [
+                0.71360898339705,
+                0,
+                -0.74792065492078,
+                3
+              ],
+              [
+                -0.89083868841641,
+                0,
+                -0.21642426775429,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  0.52600926218639,
+                  0,
+                  1.9240254690983
+                ]
+              },
+              {
+                "offset": [
+                  0.55442735193663,
+                  0,
+                  1.889774445279
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101757",
+          "transform": {
+            "position": [
+              -147.39,
+              0.0,
+              -51.18
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.33305011866311,
+                0,
+                -0.83362849004838,
+                2
+              ],
+              [
+                -0.93584418309383,
+                0,
+                -0.37388719309664,
+                2
+              ],
+              [
+                -0.29318474549753,
+                0,
+                0.73384497707249,
+                2
+              ],
+              [
+                0.84283159259071,
+                0,
+                0.33672692965312,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.1214903602962,
+                  0,
+                  -2.022272484251
+                ]
+              },
+              {
+                "offset": [
+                  0.80083297282813,
+                  0,
+                  1.7549185485717
+                ]
+              },
+              {
+                "offset": [
+                  1.8143094339486,
+                  0,
+                  -1.0138605990562
+                ]
+              },
+              {
+                "offset": [
+                  1.870388470282,
+                  0,
+                  -1.3300971253363
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101762",
+          "transform": {
+            "position": [
+              -215.64,
+              0.0,
+              -48.75
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.37089575961339,
+                0,
+                1.2301731680458,
+                2
+              ],
+              [
+                1.3879157825995,
+                0,
+                0.41845497189994,
+                1
+              ],
+              [
+                0.29181307010128,
+                0,
+                -0.96787466456305,
+                1
+              ],
+              [
+                -1.1747920759694,
+                0,
+                -0.35419842565469,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.74563131315335,
+                  0,
+                  1.622715932034
+                ]
+              },
+              {
+                "offset": [
+                  1.8141557986584,
+                  0,
+                  0.81072871771789
+                ]
+              },
+              {
+                "offset": [
+                  0.11892737522743,
+                  0,
+                  -2.2199729172253
+                ]
+              },
+              {
+                "offset": [
+                  0.15995330662423,
+                  0,
+                  1.8443883120786
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101767",
+          "transform": {
+            "position": [
+              -1416.0,
+              0.0,
+              644.07
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.29487391100187,
+                0,
+                -0.82088389211771,
+                3
+              ],
+              [
+                -0.70886265623761,
+                0,
+                -0.25463418860458,
+                3
+              ],
+              [
+                -0.26806968205471,
+                0,
+                0.74626501617647,
+                3
+              ],
+              [
+                1.1841331696725,
+                0,
+                0.42535854612469,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.60580581021876,
+                  0,
+                  -1.9423466813993
+                ]
+              },
+              {
+                "offset": [
+                  -1.4436236564487,
+                  0,
+                  -1.5861513065104
+                ]
+              },
+              {
+                "offset": [
+                  -0.52278196558585,
+                  0,
+                  1.8253715166699
+                ]
+              },
+              {
+                "offset": [
+                  1.1111405274618,
+                  0,
+                  1.6935642908388
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101772",
+          "transform": {
+            "position": [
+              -1383.39,
+              0.0,
+              584.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.2913549424947,
+                0,
+                -0.36071220974385,
+                1
+              ],
+              [
+                -0.31727295162298,
+                0,
+                0.82345351935746,
+                3
+              ],
+              [
+                0.87058867973782,
+                0,
+                -0.13677502254682,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.5743551559904,
+                  0,
+                  -1.2772930919305
+                ]
+              },
+              {
+                "offset": [
+                  0.99460712842372,
+                  0,
+                  1.7776425182868
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101776",
+          "transform": {
+            "position": [
+              -132.0,
+              0.0,
+              1376.07
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -1.277205510355,
+                0,
+                -0.18291317948323,
+                2
+              ],
+              [
+                0.32097887112365,
+                0,
+                0.80048249643137,
+                1
+              ],
+              [
+                0.87413369360061,
+                0,
+                -1.112818063101,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.1562238114162,
+                  0,
+                  -1.6699698561166
+                ]
+              },
+              {
+                "offset": [
+                  2.0419098123209,
+                  0,
+                  -0.2324575674013
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101780",
+          "transform": {
+            "position": [
+              -99.39,
+              0.0,
+              1316.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.59805974103904,
+                0,
+                0.28027079275589,
+                1
+              ],
+              [
+                0.17889541451143,
+                0,
+                0.38173847593519,
+                3
+              ],
+              [
+                1.2908706870623,
+                0,
+                -0.60494516848721,
+                3
+              ],
+              [
+                -0.57592205561538,
+                0,
+                -1.2289393127739,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.3042516293194,
+                  0,
+                  -1.7705451078315
+                ]
+              },
+              {
+                "offset": [
+                  -1.5274067203761,
+                  0,
+                  1.0439000699443
+                ]
+              },
+              {
+                "offset": [
+                  1.7094393896202,
+                  0,
+                  -1.1161122633975
+                ]
+              },
+              {
+                "offset": [
+                  -1.2928298097084,
+                  0,
+                  1.1036816871206
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101785",
+          "transform": {
+            "position": [
+              -167.64,
+              0.0,
+              1319.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.75133208869077,
+                0,
+                0.091436263977249,
+                3
+              ],
+              [
+                -0.34900384320145,
+                0,
+                -0.81976233232981,
+                2
+              ],
+              [
+                -0.6362432685803,
+                0,
+                0.8462051628617,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.0947931565037,
+                  0,
+                  -1.7822189107799
+                ]
+              },
+              {
+                "offset": [
+                  1.4568709984535,
+                  0,
+                  -1.880482514387
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101789",
+          "transform": {
+            "position": [
+              -18.96,
+              0.0,
+              1315.65
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.42985113684674,
+                0,
+                0.82421780753735,
+                3
+              ],
+              [
+                0.48057760385034,
+                0,
+                -0.75561290409281,
+                3
+              ],
+              [
+                -0.86712277884549,
+                0,
+                -0.037204094441745,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.6795237054166,
+                  0,
+                  -0.69482429495711
+                ]
+              },
+              {
+                "offset": [
+                  1.0181853803166,
+                  0,
+                  1.7890849250383
+                ]
+              },
+              {
+                "offset": [
+                  0.45518245245493,
+                  0,
+                  1.9603717329821
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101793",
+          "transform": {
+            "position": [
+              -7.05,
+              0.0,
+              1411.77
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.8267928114457,
+                0,
+                0.1554489152026,
+                3
+              ],
+              [
+                0.54589627175926,
+                0,
+                0.6358265625862,
+                3
+              ],
+              [
+                0.43665178396562,
+                0,
+                -1.2432718749853,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.6452097841859,
+                  0,
+                  0.5603756195179
+                ]
+              },
+              {
+                "offset": [
+                  -0.16992212469761,
+                  0,
+                  1.9880709395932
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101797",
+          "transform": {
+            "position": [
+              -112.38,
+              0.0,
+              1155.69
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.93895497526705,
+                0,
+                -0.93363217966578,
+                1
+              ],
+              [
+                -1.434688407781,
+                0,
+                -0.38879780074392,
+                1
+              ],
+              [
+                0.33863950213991,
+                0,
+                1.2783434393994,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  2.1365369442028,
+                  0,
+                  0.17860908717446
+                ]
+              },
+              {
+                "offset": [
+                  0.77602481996806,
+                  0,
+                  -2.0806257911167
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101801",
+          "transform": {
+            "position": [
+              -196.59,
+              0.0,
+              1204.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.2836589884748,
+                0,
+                -1.2801045642254,
+                2
+              ],
+              [
+                -0.87086898378378,
+                0,
+                0.27467901462359,
+                2
+              ],
+              [
+                0.52571243464525,
+                0,
+                0.48163066328607,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.7665029329914,
+                  0,
+                  0.14088165850288
+                ]
+              },
+              {
+                "offset": [
+                  -1.6411466317069,
+                  0,
+                  -1.0171314706215
+                ]
+              },
+              {
+                "offset": [
+                  2.0070706139213,
+                  0,
+                  -0.42512452160777
+                ]
+              },
+              {
+                "offset": [
+                  -1.6502399015308,
+                  0,
+                  -0.049730917099946
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101805",
+          "transform": {
+            "position": [
+              -147.27,
+              0.0,
+              1133.01
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.52357371442306,
+                0,
+                0.3179409148161,
+                2
+              ],
+              [
+                0.029464916554848,
+                0,
+                -1.3308898357868,
+                1
+              ],
+              [
+                -1.279318278148,
+                0,
+                0.70132715250631,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.94119800678976,
+                  0,
+                  1.3543721159949
+                ]
+              },
+              {
+                "offset": [
+                  2.0502329831662,
+                  0,
+                  -0.96500068731721
+                ]
+              },
+              {
+                "offset": [
+                  -1.0741721620863,
+                  0,
+                  1.3122381489046
+                ]
+              },
+              {
+                "offset": [
+                  1.8198148516729,
+                  0,
+                  1.1793783994261
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101809",
+          "transform": {
+            "position": [
+              260.4,
+              0.0,
+              690.18
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.37774076004904,
+                0,
+                -0.23597644250829,
+                3
+              ],
+              [
+                -0.52576202644729,
+                0,
+                0.84161683837635,
+                2
+              ],
+              [
+                0.74822054631706,
+                0,
+                0.46741692029365,
+                3
+              ],
+              [
+                0.740950550585,
+                0,
+                -1.1860812086228,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.57141275305732,
+                  0,
+                  1.8196473441419
+                ]
+              },
+              {
+                "offset": [
+                  0.24568648403193,
+                  0,
+                  1.8023475770164
+                ]
+              },
+              {
+                "offset": [
+                  1.3333352922834,
+                  0,
+                  1.3295018941058
+                ]
+              },
+              {
+                "offset": [
+                  -0.47094767134538,
+                  0,
+                  1.8082832275928
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101814",
+          "transform": {
+            "position": [
+              328.35,
+              0.0,
+              677.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.6388349618978,
+                0,
+                0.97402778643233,
+                2
+              ],
+              [
+                1.1911106639782,
+                0,
+                -0.78121296562357,
+                2
+              ],
+              [
+                -0.64587317741907,
+                0,
+                -0.9847589108909,
+                3
+              ],
+              [
+                -0.67402201417922,
+                0,
+                0.44207037390958,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.9388327842798,
+                  0,
+                  0.17671233338634
+                ]
+              },
+              {
+                "offset": [
+                  1.4746285139906,
+                  0,
+                  -1.560180320147
+                ]
+              },
+              {
+                "offset": [
+                  -1.2867272575495,
+                  0,
+                  0.97003047033509
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101819",
+          "transform": {
+            "position": [
+              257.88,
+              0.0,
+              723.12
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -1.0844596319238,
+                0,
+                0.74701149222638,
+                2
+              ],
+              [
+                0.82806073169988,
+                0,
+                1.2021213136004,
+                1
+              ],
+              [
+                0.35092487200581,
+                0,
+                -0.24172860342564,
+                2
+              ],
+              [
+                -0.49819533786483,
+                0,
+                -0.72324554354153,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.61519709708738,
+                  0,
+                  1.7341473483844
+                ]
+              },
+              {
+                "offset": [
+                  0.96313072183807,
+                  0,
+                  1.9268389916443
+                ]
+              },
+              {
+                "offset": [
+                  1.2988305132975,
+                  0,
+                  -1.7563953979843
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101824",
+          "transform": {
+            "position": [
+              259.77,
+              0.0,
+              776.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.13712991943046,
+                0,
+                -1.0058578854203,
+                1
+              ],
+              [
+                -1.291363312015,
+                0,
+                0.52795953020384,
+                1
+              ],
+              [
+                0.46641888622593,
+                0,
+                0.3613139148772,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  0.80349764463504,
+                  0,
+                  1.8077504103147
+                ]
+              },
+              {
+                "offset": [
+                  1.9997321906764,
+                  0,
+                  0.1614873617452
+                ]
+              },
+              {
+                "offset": [
+                  0.23802005500192,
+                  0,
+                  1.9465068906567
+                ]
+              },
+              {
+                "offset": [
+                  -1.5113054498763,
+                  0,
+                  -1.0571683177725
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101828",
+          "transform": {
+            "position": [
+              -255.45,
+              0.0,
+              -186.96
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.19139764962755,
+                0,
+                -0.86394335959442,
+                1
+              ],
+              [
+                -0.68513509790129,
+                0,
+                0.1517845423075,
+                3
+              ],
+              [
+                0.25934884437743,
+                0,
+                1.1706659530793,
+                1
+              ],
+              [
+                0.74313801234739,
+                0,
+                -0.1646344836529,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.51947017321446,
+                  0,
+                  -2.1063570632763
+                ]
+              },
+              {
+                "offset": [
+                  0.99921769438238,
+                  0,
+                  -2.0415613394134
+                ]
+              },
+              {
+                "offset": [
+                  0.54079307902327,
+                  0,
+                  -2.3073649093034
+                ]
+              },
+              {
+                "offset": [
+                  0.92324336910049,
+                  0,
+                  1.7425624278417
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101833",
+          "transform": {
+            "position": [
+              -244.23,
+              0.0,
+              -127.44
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -1.2368894267089,
+                0,
+                -0.25713556062688,
+                1
+              ],
+              [
+                0.40590422071014,
+                0,
+                1.2305014008241,
+                1
+              ],
+              [
+                0.97502279187495,
+                0,
+                -1.0926556193935,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.98678392001439,
+                  0,
+                  -1.8563393980469
+                ]
+              },
+              {
+                "offset": [
+                  1.1935368164259,
+                  0,
+                  -1.8494870735922
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101837",
+          "transform": {
+            "position": [
+              -366.9,
+              0.0,
+              -65.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.1497022255691,
+                0,
+                -0.34721371010802,
+                2
+              ],
+              [
+                -0.9737927901741,
+                0,
+                -0.41985366271065,
+                2
+              ],
+              [
+                -0.57758459250338,
+                0,
+                1.3396279748143,
+                1
+              ],
+              [
+                0.81282688642254,
+                0,
+                0.35045273374142,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.392939127141,
+                  0,
+                  -1.4344421330888
+                ]
+              },
+              {
+                "offset": [
+                  -1.4387361027832,
+                  0,
+                  -1.3319466115016
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101842",
+          "transform": {
+            "position": [
+              -426.6,
+              0.0,
+              -6.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.90578381419082,
+                0,
+                0.0019871272876522,
+                2
+              ],
+              [
+                0.002940230707721,
+                0,
+                -1.3402329088778,
+                3
+              ],
+              [
+                -0.7270544192613,
+                0,
+                -0.001595027040104,
+                3
+              ],
+              [
+                -0.0022705898100089,
+                0,
+                1.0349933350277,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.8653335308489,
+                  0,
+                  -0.26757279427819
+                ]
+              },
+              {
+                "offset": [
+                  0.48636551837398,
+                  0,
+                  -2.2323830680045
+                ]
+              },
+              {
+                "offset": [
+                  -1.7048207471103,
+                  0,
+                  0.065063649488077
+                ]
+              },
+              {
+                "offset": [
+                  2.0499144702647,
+                  0,
+                  -0.33121392496657
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101847",
+          "transform": {
+            "position": [
+              -500.1,
+              0.0,
+              -28.59
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                1.2445239996426,
+                0,
+                0.32109764318026,
+                1
+              ],
+              [
+                0.18516556205626,
+                0,
+                -0.717672616977,
+                3
+              ],
+              [
+                -1.1741776504363,
+                0,
+                -0.30294769432998,
+                3
+              ],
+              [
+                -0.26563232363177,
+                0,
+                1.0295491382818,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.5939020779121,
+                  0,
+                  0.34030747739193
+                ]
+              },
+              {
+                "offset": [
+                  -1.7708006694212,
+                  0,
+                  -0.03754978841249
+                ]
+              },
+              {
+                "offset": [
+                  0.8793597047482,
+                  0,
+                  -1.995764741186
+                ]
+              },
+              {
+                "offset": [
+                  1.7633213210765,
+                  0,
+                  -1.4018657244219
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101852",
+          "transform": {
+            "position": [
+              -508.98,
+              0.0,
+              -64.65
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.82472670947598,
+                0,
+                -1.0416676811116,
+                3
+              ],
+              [
+                -0.4433506890122,
+                0,
+                1.1180628892317,
+                3
+              ],
+              [
+                0.79676763818399,
+                0,
+                -0.11722956044573,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  2.013968390327,
+                  0,
+                  0.70122470538243
+                ]
+              },
+              {
+                "offset": [
+                  0.71019890941996,
+                  0,
+                  1.8666089471597
+                ]
+              },
+              {
+                "offset": [
+                  1.6139287254023,
+                  0,
+                  1.1375760190139
+                ]
+              },
+              {
+                "offset": [
+                  1.8317370298792,
+                  0,
+                  -1.1990679037521
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101856",
+          "transform": {
+            "position": [
+              -485.07,
+              0.0,
+              -570.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.87430956083257,
+                0,
+                1.1653928615725,
+                2
+              ],
+              [
+                1.1386920458988,
+                0,
+                0.1373579542464,
+                2
+              ],
+              [
+                -0.49895623978412,
+                0,
+                -1.1685561330661,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.9063040414699,
+                  0,
+                  -1.1522942885835
+                ]
+              },
+              {
+                "offset": [
+                  -1.7997133828559,
+                  0,
+                  0.26559866520988
+                ]
+              },
+              {
+                "offset": [
+                  2.1357536329959,
+                  0,
+                  0.21171784620016
+                ]
+              },
+              {
+                "offset": [
+                  1.6178897416786,
+                  0,
+                  1.0719617420972
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101860",
+          "transform": {
+            "position": [
+              -508.53,
+              0.0,
+              -472.53
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -1.2144019562408,
+                0,
+                -0.53960511227092,
+                2
+              ],
+              [
+                0.13705721272448,
+                0,
+                1.2947518821839,
+                1
+              ],
+              [
+                1.1694585381464,
+                0,
+                -0.85099047577227,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.2216465754062,
+                  0,
+                  -1.6166764818666
+                ]
+              },
+              {
+                "offset": [
+                  -0.24360680484611,
+                  0,
+                  1.9443306625624
+                ]
+              },
+              {
+                "offset": [
+                  0.40100475994357,
+                  0,
+                  -2.1815164743708
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101864",
+          "transform": {
+            "position": [
+              -520.17,
+              0.0,
+              -536.46
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.99911269444299,
+                0,
+                -0.424459603575,
+                1
+              ],
+              [
+                -0.15721966382267,
+                0,
+                -0.3700709340024,
+                2
+              ],
+              [
+                -1.2786888685507,
+                0,
+                0.54323378459664,
+                3
+              ],
+              [
+                0.52098022444273,
+                0,
+                1.2263074069015,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.095391178492,
+                  0,
+                  1.7431481907517
+                ]
+              },
+              {
+                "offset": [
+                  -1.0044417668047,
+                  0,
+                  -1.6284510278586
+                ]
+              },
+              {
+                "offset": [
+                  1.4820799817337,
+                  0,
+                  1.3306496421285
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101869",
+          "transform": {
+            "position": [
+              -546.3,
+              0.0,
+              -522.3
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.82289892475978,
+                0,
+                -0.33028646192741,
+                2
+              ],
+              [
+                -0.54126423394056,
+                0,
+                -0.42487821345253,
+                3
+              ],
+              [
+                -0.14992159017113,
+                0,
+                1.0493359327939,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  0.65134522292803,
+                  0,
+                  1.7344657835345
+                ]
+              },
+              {
+                "offset": [
+                  1.7299501150025,
+                  0,
+                  -1.3174814166569
+                ]
+              },
+              {
+                "offset": [
+                  -1.7925780702322,
+                  0,
+                  -0.76883697176847
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101873",
+          "transform": {
+            "position": [
+              -116.79,
+              0.0,
+              -173.31
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.8310532964265,
+                0,
+                -0.089330940796508,
+                3
+              ],
+              [
+                0.39408260133479,
+                0,
+                0.89077652667453,
+                3
+              ],
+              [
+                0.42405072481791,
+                0,
+                -0.58076810346325,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  0.074719462529808,
+                  0,
+                  2.0534254939048
+                ]
+              },
+              {
+                "offset": [
+                  2.066251058026,
+                  0,
+                  0.60670598562689
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101877",
+          "transform": {
+            "position": [
+              1851.33,
+              0.0,
+              483.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.49578388296687,
+                0,
+                1.3497849951381,
+                2
+              ],
+              [
+                0.55576160301803,
+                0,
+                -0.096310615181924,
+                1
+              ],
+              [
+                -0.66652614892659,
+                0,
+                -0.79909799155792,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.5148823988758,
+                  0,
+                  -1.0011103757077
+                ]
+              },
+              {
+                "offset": [
+                  1.7206954467484,
+                  0,
+                  -1.4878977407051
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101881",
+          "transform": {
+            "position": [
+              1928.37,
+              0.0,
+              785.46
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.76648895856118,
+                0,
+                0.79527254635126,
+                2
+              ],
+              [
+                1.0478889781819,
+                0,
+                1.0099623522269,
+                3
+              ],
+              [
+                0.97290969708067,
+                0,
+                -1.0094449026632,
+                2
+              ],
+              [
+                -0.99436035190083,
+                0,
+                -0.95837110693666,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.44031233872133,
+                  0,
+                  1.8836757321885
+                ]
+              },
+              {
+                "offset": [
+                  0.82451114032604,
+                  0,
+                  1.8178528468814
+                ]
+              },
+              {
+                "offset": [
+                  1.5705546229973,
+                  0,
+                  -1.5535161836449
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101886",
+          "transform": {
+            "position": [
+              1928.1,
+              0.0,
+              512.73
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.42958529729224,
+                0,
+                0.37335689320259,
+                1
+              ],
+              [
+                0.78507459138627,
+                0,
+                -0.90330862474328,
+                1
+              ],
+              [
+                -1.1202833260624,
+                0,
+                -0.97364948186474,
+                1
+              ],
+              [
+                -0.88882452512234,
+                0,
+                1.0226835363614,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.2414559583091,
+                  0,
+                  1.351966902615
+                ]
+              },
+              {
+                "offset": [
+                  -1.6447755710409,
+                  0,
+                  -0.80215668901732
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101891",
+          "transform": {
+            "position": [
+              1855.05,
+              0.0,
+              615.36
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -1.3165967962435,
+                0,
+                -0.1999533959154,
+                3
+              ],
+              [
+                -0.21497145122097,
+                0,
+                1.4154834563605,
+                3
+              ],
+              [
+                0.96052708546284,
+                0,
+                0.1458765911895,
+                3
+              ],
+              [
+                0.21896219972545,
+                0,
+                -1.4417606129527,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.4604114919524,
+                  0,
+                  1.0230116139199
+                ]
+              },
+              {
+                "offset": [
+                  0.37710833819602,
+                  0,
+                  1.8833545926643
+                ]
+              },
+              {
+                "offset": [
+                  0.75139725032087,
+                  0,
+                  -2.1843165065474
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101896",
+          "transform": {
+            "position": [
+              1852.02,
+              0.0,
+              557.67
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                1.1952566981441,
+                0,
+                0.56950424047035,
+                2
+              ],
+              [
+                0.63471127750524,
+                0,
+                -1.3321110747115,
+                3
+              ],
+              [
+                -1.0620586368832,
+                0,
+                -0.50603932885073,
+                3
+              ],
+              [
+                -0.23923708197255,
+                0,
+                0.50210288941127,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.4288988510988,
+                  0,
+                  -1.3725978070592
+                ]
+              },
+              {
+                "offset": [
+                  1.3965385622931,
+                  0,
+                  -1.5648817151891
+                ]
+              },
+              {
+                "offset": [
+                  -0.81904345992212,
+                  0,
+                  -1.8237525712546
+                ]
+              },
+              {
+                "offset": [
+                  1.0976023179132,
+                  0,
+                  -1.9814776038978
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101901",
+          "transform": {
+            "position": [
+              1997.91,
+              0.0,
+              783.96
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.89066607132571,
+                0,
+                -0.50693842440949,
+                2
+              ],
+              [
+                -0.53545417114926,
+                0,
+                0.94076684667967,
+                1
+              ],
+              [
+                0.62184349251415,
+                0,
+                0.35393327586309,
+                1
+              ],
+              [
+                0.65241902335943,
+                0,
+                -1.1462683837205,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.465089597383,
+                  0,
+                  1.3227107666451
+                ]
+              },
+              {
+                "offset": [
+                  -1.8501465063532,
+                  0,
+                  -0.37141804220853
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101906",
+          "transform": {
+            "position": [
+              1890.24,
+              0.0,
+              716.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.62027098636521,
+                0,
+                -0.16564121023397,
+                2
+              ],
+              [
+                -0.36640197716237,
+                0,
+                1.3720529779977,
+                3
+              ],
+              [
+                1.3928372826816,
+                0,
+                0.37195235346142,
+                1
+              ],
+              [
+                0.18019306410988,
+                0,
+                -0.67476281689639,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.92902355756254,
+                  0,
+                  1.7063056156459
+                ]
+              },
+              {
+                "offset": [
+                  -1.8403367947271,
+                  0,
+                  0.10386033021893
+                ]
+              },
+              {
+                "offset": [
+                  -0.045588733253685,
+                  0,
+                  1.9122366806775
+                ]
+              },
+              {
+                "offset": [
+                  -0.23584122244625,
+                  0,
+                  -2.3354447612684
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101911",
+          "transform": {
+            "position": [
+              1997.64,
+              0.0,
+              774.63
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.52340364619412,
+                0,
+                0.34551727858223,
+                1
+              ],
+              [
+                0.39005205763632,
+                0,
+                0.59086674336543,
+                2
+              ],
+              [
+                1.2069637199457,
+                0,
+                -0.79675948552418,
+                3
+              ],
+              [
+                -0.38371954898118,
+                0,
+                -0.58127400133743,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.375641732261,
+                  0,
+                  -1.6662185968484
+                ]
+              },
+              {
+                "offset": [
+                  -0.042621568877314,
+                  0,
+                  -2.3939816953642
+                ]
+              },
+              {
+                "offset": [
+                  -1.3827707512332,
+                  0,
+                  1.2562172143423
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101916",
+          "transform": {
+            "position": [
+              1923.96,
+              0.0,
+              700.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -1.2079918566558,
+                0,
+                -0.88421464075969,
+                1
+              ],
+              [
+                -0.083918469808861,
+                0,
+                0.77210177920684,
+                2
+              ],
+              [
+                1.2310127244728,
+                0,
+                -0.54286342568238,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.9791909020221,
+                  0,
+                  0.82981737111111
+                ]
+              },
+              {
+                "offset": [
+                  -1.3986907288198,
+                  0,
+                  -1.3988114509616
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101920",
+          "transform": {
+            "position": [
+              1924.53,
+              0.0,
+              735.54
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.69603215711555,
+                0,
+                -0.72637728620019,
+                1
+              ],
+              [
+                -0.35423000408795,
+                0,
+                1.217511400969,
+                3
+              ],
+              [
+                1.3459799578866,
+                0,
+                -0.33005294108095,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.86975411716,
+                  0,
+                  -0.037019805477039
+                ]
+              },
+              {
+                "offset": [
+                  0.89133131832166,
+                  0,
+                  -2.1946335428168
+                ]
+              },
+              {
+                "offset": [
+                  1.4590321161583,
+                  0,
+                  1.1498521893148
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101924",
+          "transform": {
+            "position": [
+              1935.06,
+              0.0,
+              596.55
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.49989263713477,
+                0,
+                1.276775796434,
+                3
+              ],
+              [
+                0.94472146933735,
+                0,
+                0.36988428820775,
+                3
+              ],
+              [
+                0.54504359773318,
+                0,
+                -1.3920958659758,
+                1
+              ],
+              [
+                -1.1195133941878,
+                0,
+                -0.43832010638928,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.6908739872849,
+                  0,
+                  0.034065531098228
+                ]
+              },
+              {
+                "offset": [
+                  -1.5793833867325,
+                  0,
+                  0.632354625635
+                ]
+              },
+              {
+                "offset": [
+                  1.5534849005391,
+                  0,
+                  -1.6759386191217
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101929",
+          "transform": {
+            "position": [
+              1890.33,
+              0.0,
+              751.62
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -1.248904793439,
+                0,
+                -0.46948437940927,
+                3
+              ],
+              [
+                -0.30632970779923,
+                0,
+                0.81488683590407,
+                3
+              ],
+              [
+                1.3419478462671,
+                0,
+                0.50446083249427,
+                2
+              ],
+              [
+                0.28273017932329,
+                0,
+                -0.75210825257062,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.68239716755214,
+                  0,
+                  1.5573336977999
+                ]
+              },
+              {
+                "offset": [
+                  0.56281081619801,
+                  0,
+                  -2.2210919745964
+                ]
+              },
+              {
+                "offset": [
+                  -0.096390166770546,
+                  0,
+                  1.965708178181
+                ]
+              },
+              {
+                "offset": [
+                  1.6078351144362,
+                  0,
+                  -1.549336157101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101934",
+          "transform": {
+            "position": [
+              584.97,
+              0.0,
+              231.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                1.3458135610113,
+                0,
+                -0.46516650010478,
+                2
+              ],
+              [
+                -0.46909850178037,
+                0,
+                -1.3571895762139,
+                3
+              ],
+              [
+                -0.84390472827041,
+                0,
+                0.29168691729964,
+                1
+              ],
+              [
+                0.35948813900236,
+                0,
+                1.0400663254622,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.6334687751214,
+                  0,
+                  0.91243442507344
+                ]
+              },
+              {
+                "offset": [
+                  -1.0172084306135,
+                  0,
+                  1.3851411948245
+                ]
+              },
+              {
+                "offset": [
+                  1.0858467860423,
+                  0,
+                  1.4851005536967
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101939",
+          "transform": {
+            "position": [
+              584.88,
+              0.0,
+              327.09
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.92120362140214,
+                0,
+                0.1305788492855,
+                3
+              ],
+              [
+                -0.34000500951804,
+                0,
+                -0.84441826330053,
+                1
+              ],
+              [
+                -0.81696145628033,
+                0,
+                1.0431156171171,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.093356047687,
+                  0,
+                  -1.8700110189423
+                ]
+              },
+              {
+                "offset": [
+                  1.6966149168752,
+                  0,
+                  1.1791579086475
+                ]
+              },
+              {
+                "offset": [
+                  0.46519156357397,
+                  0,
+                  1.8730611633949
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101943",
+          "transform": {
+            "position": [
+              655.68,
+              0.0,
+              320.22
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.47944978591474,
+                0,
+                1.0520679803498,
+                2
+              ],
+              [
+                1.1822248808147,
+                0,
+                -0.53876505757855,
+                3
+              ],
+              [
+                -0.38590228380672,
+                0,
+                -0.84679448873317,
+                3
+              ],
+              [
+                -0.96419564957115,
+                0,
+                0.43940449324683,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.6972070056023,
+                  0,
+                  0.75066079337142
+                ]
+              },
+              {
+                "offset": [
+                  1.8499789116232,
+                  0,
+                  1.1020096695317
+                ]
+              },
+              {
+                "offset": [
+                  -0.53190504141839,
+                  0,
+                  -2.147806480502
+                ]
+              },
+              {
+                "offset": [
+                  0.080086306514064,
+                  0,
+                  -2.3774889027929
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101948",
+          "transform": {
+            "position": [
+              572.49,
+              0.0,
+              248.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.020708724786865,
+                0,
+                0.40238939877674,
+                2
+              ],
+              [
+                1.1866720625453,
+                0,
+                -0.06107135334633,
+                2
+              ],
+              [
+                -0.030849319408617,
+                0,
+                -0.59943039551032,
+                1
+              ],
+              [
+                -0.51903100313845,
+                0,
+                0.026711613756525,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.6624814714088,
+                  0,
+                  0.66575643608102
+                ]
+              },
+              {
+                "offset": [
+                  -1.3819393001121,
+                  0,
+                  1.1992360596591
+                ]
+              },
+              {
+                "offset": [
+                  -1.6163811961283,
+                  0,
+                  -0.25806848664349
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101953",
+          "transform": {
+            "position": [
+              556.89,
+              0.0,
+              160.62
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -1.0725559432289,
+                0,
+                1.0062241033202,
+                2
+              ],
+              [
+                0.86877899595111,
+                0,
+                0.92605024306725,
+                1
+              ],
+              [
+                1.0593506035762,
+                0,
+                -0.9938354431902,
+                2
+              ],
+              [
+                -0.73558809898372,
+                0,
+                -0.78407919739762,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  0.36079316444081,
+                  0,
+                  1.9401890492077
+                ]
+              },
+              {
+                "offset": [
+                  0.88114589053116,
+                  0,
+                  1.8018011539063
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101958",
+          "transform": {
+            "position": [
+              544.71,
+              0.0,
+              171.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.44053903106391,
+                0,
+                1.1572069206207,
+                3
+              ],
+              [
+                1.0093663559654,
+                0,
+                0.38425736013314,
+                1
+              ],
+              [
+                0.33813427493076,
+                0,
+                -0.88821034109952,
+                1
+              ],
+              [
+                -0.70673209894285,
+                0,
+                -0.26904702049575,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.6666649815504,
+                  0,
+                  -1.4975615250958
+                ]
+              },
+              {
+                "offset": [
+                  0.55522070258078,
+                  0,
+                  1.7953577531487
+                ]
+              },
+              {
+                "offset": [
+                  2.0568571223434,
+                  0,
+                  -0.10318697890561
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101963",
+          "transform": {
+            "position": [
+              596.91,
+              0.0,
+              235.74
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                0.076376878024593,
+                0,
+                -0.44280280199688,
+                1
+              ],
+              [
+                -1.212765861131,
+                0,
+                0.44653845294843,
+                2
+              ],
+              [
+                0.96263705180706,
+                0,
+                0.80165117064314,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  0.41175407348477,
+                  0,
+                  1.8670312213609
+                ]
+              },
+              {
+                "offset": [
+                  1.1177678430702,
+                  0,
+                  1.4273099804809
+                ]
+              },
+              {
+                "offset": [
+                  2.0661470121085,
+                  0,
+                  0.042338486148543
+                ]
+              },
+              {
+                "offset": [
+                  0.17735830511403,
+                  0,
+                  1.8375414229916
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101967",
+          "transform": {
+            "position": [
+              -1451.64,
+              0.0,
+              587.25
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                1.4380875065548,
+                0,
+                -0.18786137063555,
+                2
+              ],
+              [
+                -0.6330207266205,
+                0,
+                -0.82668328210778,
+                3
+              ],
+              [
+                -0.54810694254226,
+                0,
+                1.3195042989438,
+                2
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.737509007872,
+                  0,
+                  -0.92853336224721
+                ]
+              },
+              {
+                "offset": [
+                  2.0400098172677,
+                  0,
+                  -0.098057566471835
+                ]
+              },
+              {
+                "offset": [
+                  1.8972971131185,
+                  0,
+                  -1.1487319546068
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101971",
+          "transform": {
+            "position": [
+              5.82,
+              0.0,
+              41.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -1.0734378175262,
+                0,
+                -0.44549845589223,
+                1
+              ],
+              [
+                0.09892048092291,
+                0,
+                0.75539348547593,
+                1
+              ],
+              [
+                0.67458652338766,
+                0,
+                -0.51689105122144,
+                3
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  0.42244978862186,
+                  0,
+                  1.9514930353091
+                ]
+              },
+              {
+                "offset": [
+                  1.9307686284063,
+                  0,
+                  -1.0993928665657
+                ]
+              },
+              {
+                "offset": [
+                  0.36680402491942,
+                  0,
+                  -2.1180064335455
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pond_cave_id_101975",
+          "transform": {
+            "position": [
+              -522.6,
+              0.0,
+              -451.56
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": 3,
+              "workleft": 3
+            },
+            "acidlevel": {
+              "current": 100
+            },
+            "nitreformations": [
+              [
+                -0.29393074029013,
+                0,
+                -0.75723077320624,
+                3
+              ],
+              [
+                -0.63255223317169,
+                0,
+                0.78714376924881,
+                1
+              ],
+              [
+                1.4802667053413,
+                0,
+                0.22877417512977,
+                1
+              ]
+            ],
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 0,
+              "emergencychildreninside": 0
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.856986314134,
+                  0,
+                  -1.1224055777784
+                ]
+              },
+              {
+                "offset": [
+                  0.83642268312389,
+                  0,
+                  1.8767447286597
+                ]
+              },
+              {
+                "offset": [
+                  -1.1002756946402,
+                  0,
+                  -1.5421533631002
+                ]
+              }
+            ]
+          }
+        }
+      ],
       "nightmaregrowth": [
         {
           "id": "dst_04E26ADB66396E8D_nightmaregrowth_id_114699",

@@ -655,6 +655,7 @@
     "grotto_waterfall_small1",
     "grotto_waterfall_small2",
     "pond",
+    "pond_cave",
     "pond_mos",
     "nightmaregrowth",
     "hotspring",
@@ -1463,6 +1464,10 @@
     "pond": {
       "source": 4,
       "imported": 4
+    },
+    "pond_cave": {
+      "source": 50,
+      "imported": 50
     },
     "pond_mos": {
       "source": 0,
@@ -89581,6 +89586,606 @@
         -469.22
       ],
       "sourceNode": "GreenForest:5:GreenMushPonds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101627",
+      "prefab": "pond_cave",
+      "sourceIndex": 1,
+      "sourceId": 101627,
+      "sourcePosition": [
+        -76,
+        0,
+        -22.69
+      ],
+      "sourceNode": "ToadStoolTask1:2:ToadstoolArenaMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101631",
+      "prefab": "pond_cave",
+      "sourceIndex": 2,
+      "sourceId": 101631,
+      "sourcePosition": [
+        -65.13,
+        0,
+        -2.94
+      ],
+      "sourceNode": "ToadStoolTask1:2:ToadstoolArenaMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101636",
+      "prefab": "pond_cave",
+      "sourceIndex": 3,
+      "sourceId": 101636,
+      "sourcePosition": [
+        -87.88,
+        0,
+        -3.75
+      ],
+      "sourceNode": "ToadStoolTask1:2:ToadstoolArenaMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101641",
+      "prefab": "pond_cave",
+      "sourceIndex": 4,
+      "sourceId": 101641,
+      "sourcePosition": [
+        -488,
+        0,
+        -234.69
+      ],
+      "sourceNode": "ToadStoolTask2:0:ToadstoolArenaCave"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101646",
+      "prefab": "pond_cave",
+      "sourceIndex": 5,
+      "sourceId": 101646,
+      "sourcePosition": [
+        -477.13,
+        0,
+        -214.94
+      ],
+      "sourceNode": "ToadStoolTask2:0:ToadstoolArenaCave"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101650",
+      "prefab": "pond_cave",
+      "sourceIndex": 6,
+      "sourceId": 101650,
+      "sourcePosition": [
+        -60,
+        0,
+        -478.69
+      ],
+      "sourceNode": "ToadStoolTask3:2:ToadstoolArenaMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101654",
+      "prefab": "pond_cave",
+      "sourceIndex": 7,
+      "sourceId": 101654,
+      "sourcePosition": [
+        -49.13,
+        0,
+        -458.94
+      ],
+      "sourceNode": "ToadStoolTask3:2:ToadstoolArenaMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101659",
+      "prefab": "pond_cave",
+      "sourceIndex": 8,
+      "sourceId": 101659,
+      "sourcePosition": [
+        -71.88,
+        0,
+        -459.75
+      ],
+      "sourceNode": "ToadStoolTask3:2:ToadstoolArenaMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101663",
+      "prefab": "pond_cave",
+      "sourceIndex": 9,
+      "sourceId": 101663,
+      "sourcePosition": [
+        -22.32,
+        0,
+        -458.55
+      ],
+      "sourceNode": "ToadStoolTask3:0:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101667",
+      "prefab": "pond_cave",
+      "sourceIndex": 10,
+      "sourceId": 101667,
+      "sourcePosition": [
+        -18.35,
+        0,
+        -490.59
+      ],
+      "sourceNode": "ToadStoolTask3:0:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101671",
+      "prefab": "pond_cave",
+      "sourceIndex": 11,
+      "sourceId": 101671,
+      "sourcePosition": [
+        -53.46,
+        0,
+        -405.23
+      ],
+      "sourceNode": "ToadStoolTask3:1:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101675",
+      "prefab": "pond_cave",
+      "sourceIndex": 12,
+      "sourceId": 101675,
+      "sourcePosition": [
+        -81.53,
+        0,
+        -421.49
+      ],
+      "sourceNode": "ToadStoolTask3:1:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101679",
+      "prefab": "pond_cave",
+      "sourceIndex": 13,
+      "sourceId": 101679,
+      "sourcePosition": [
+        -65.09,
+        0,
+        -397.67
+      ],
+      "sourceNode": "ToadStoolTask3:1:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101683",
+      "prefab": "pond_cave",
+      "sourceIndex": 14,
+      "sourceId": 101683,
+      "sourcePosition": [
+        70.8,
+        0,
+        -250.06
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101688",
+      "prefab": "pond_cave",
+      "sourceIndex": 15,
+      "sourceId": 101688,
+      "sourcePosition": [
+        93.45,
+        0,
+        -245.71
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101693",
+      "prefab": "pond_cave",
+      "sourceIndex": 16,
+      "sourceId": 101693,
+      "sourcePosition": [
+        69.96,
+        0,
+        -261.04
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101698",
+      "prefab": "pond_cave",
+      "sourceIndex": 17,
+      "sourceId": 101698,
+      "sourcePosition": [
+        70.59,
+        0,
+        -278.75
+      ],
+      "sourceNode": "Residential2:2:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101702",
+      "prefab": "pond_cave",
+      "sourceIndex": 18,
+      "sourceId": 101702,
+      "sourcePosition": [
+        -101.15,
+        0,
+        42.32
+      ],
+      "sourceNode": "ToadStoolTask1:0:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101707",
+      "prefab": "pond_cave",
+      "sourceIndex": 19,
+      "sourceId": 101707,
+      "sourcePosition": [
+        -97.41,
+        0,
+        22.48
+      ],
+      "sourceNode": "ToadStoolTask1:0:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101711",
+      "prefab": "pond_cave",
+      "sourceIndex": 20,
+      "sourceId": 101711,
+      "sourcePosition": [
+        -138.3,
+        0,
+        1.99
+      ],
+      "sourceNode": "ToadStoolTask1:1:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101716",
+      "prefab": "pond_cave",
+      "sourceIndex": 21,
+      "sourceId": 101716,
+      "sourcePosition": [
+        -158.2,
+        0,
+        -17.86
+      ],
+      "sourceNode": "ToadStoolTask1:1:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101721",
+      "prefab": "pond_cave",
+      "sourceIndex": 22,
+      "sourceId": 101721,
+      "sourcePosition": [
+        -182.7,
+        0,
+        -10.47
+      ],
+      "sourceNode": "ToadStoolTask1:1:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101726",
+      "prefab": "pond_cave",
+      "sourceIndex": 23,
+      "sourceId": 101726,
+      "sourcePosition": [
+        -185.66,
+        0,
+        1.55
+      ],
+      "sourceNode": "ToadStoolTask1:1:ToadstoolArenaBGMud"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101730",
+      "prefab": "pond_cave",
+      "sourceIndex": 24,
+      "sourceId": 101730,
+      "sourcePosition": [
+        -177.69,
+        0,
+        170.22
+      ],
+      "sourceNode": "CaveJungle:2:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101734",
+      "prefab": "pond_cave",
+      "sourceIndex": 25,
+      "sourceId": 101734,
+      "sourcePosition": [
+        -185.51,
+        0,
+        137.51
+      ],
+      "sourceNode": "CaveJungle:2:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101738",
+      "prefab": "pond_cave",
+      "sourceIndex": 26,
+      "sourceId": 101738,
+      "sourcePosition": [
+        -189.39,
+        0,
+        158.82
+      ],
+      "sourceNode": "CaveJungle:2:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101743",
+      "prefab": "pond_cave",
+      "sourceIndex": 27,
+      "sourceId": 101743,
+      "sourcePosition": [
+        -198.1,
+        0,
+        154.1
+      ],
+      "sourceNode": "CaveJungle:2:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101747",
+      "prefab": "pond_cave",
+      "sourceIndex": 28,
+      "sourceId": 101747,
+      "sourcePosition": [
+        -54.93,
+        0,
+        37.77
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101751",
+      "prefab": "pond_cave",
+      "sourceIndex": 29,
+      "sourceId": 101751,
+      "sourcePosition": [
+        601.11,
+        0,
+        -181.27
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101755",
+      "prefab": "pond_cave",
+      "sourceIndex": 30,
+      "sourceId": 101755,
+      "sourcePosition": [
+        626.79,
+        0,
+        -281.82
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101760",
+      "prefab": "pond_cave",
+      "sourceIndex": 31,
+      "sourceId": 101760,
+      "sourcePosition": [
+        626.7,
+        0,
+        -190.91
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101765",
+      "prefab": "pond_cave",
+      "sourceIndex": 32,
+      "sourceId": 101765,
+      "sourcePosition": [
+        602.35,
+        0,
+        -225.12
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101770",
+      "prefab": "pond_cave",
+      "sourceIndex": 33,
+      "sourceId": 101770,
+      "sourcePosition": [
+        601.34,
+        0,
+        -205.89
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101775",
+      "prefab": "pond_cave",
+      "sourceIndex": 34,
+      "sourceId": 101775,
+      "sourcePosition": [
+        649.97,
+        0,
+        -281.32
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101780",
+      "prefab": "pond_cave",
+      "sourceIndex": 35,
+      "sourceId": 101780,
+      "sourcePosition": [
+        614.08,
+        0,
+        -258.7
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101785",
+      "prefab": "pond_cave",
+      "sourceIndex": 36,
+      "sourceId": 101785,
+      "sourcePosition": [
+        649.88,
+        0,
+        -278.21
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101790",
+      "prefab": "pond_cave",
+      "sourceIndex": 37,
+      "sourceId": 101790,
+      "sourcePosition": [
+        625.32,
+        0,
+        -253.62
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101794",
+      "prefab": "pond_cave",
+      "sourceIndex": 38,
+      "sourceId": 101794,
+      "sourcePosition": [
+        625.51,
+        0,
+        -265.18
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101798",
+      "prefab": "pond_cave",
+      "sourceIndex": 39,
+      "sourceId": 101798,
+      "sourcePosition": [
+        629.02,
+        0,
+        -218.85
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101803",
+      "prefab": "pond_cave",
+      "sourceIndex": 40,
+      "sourceId": 101803,
+      "sourcePosition": [
+        614.11,
+        0,
+        -270.54
+      ],
+      "sourceNode": "MuddySacred:0:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101808",
+      "prefab": "pond_cave",
+      "sourceIndex": 41,
+      "sourceId": 101808,
+      "sourcePosition": [
+        178.99,
+        0,
+        -97.01
+      ],
+      "sourceNode": "LichenLand:7:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101813",
+      "prefab": "pond_cave",
+      "sourceIndex": 42,
+      "sourceId": 101813,
+      "sourcePosition": [
+        178.96,
+        0,
+        -129.03
+      ],
+      "sourceNode": "LichenLand:7:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101817",
+      "prefab": "pond_cave",
+      "sourceIndex": 43,
+      "sourceId": 101817,
+      "sourcePosition": [
+        202.56,
+        0,
+        -126.74
+      ],
+      "sourceNode": "LichenLand:7:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101822",
+      "prefab": "pond_cave",
+      "sourceIndex": 44,
+      "sourceId": 101822,
+      "sourcePosition": [
+        174.83,
+        0,
+        -102.96
+      ],
+      "sourceNode": "LichenLand:7:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101827",
+      "prefab": "pond_cave",
+      "sourceIndex": 45,
+      "sourceId": 101827,
+      "sourcePosition": [
+        169.63,
+        0,
+        -73.54
+      ],
+      "sourceNode": "LichenLand:7:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101832",
+      "prefab": "pond_cave",
+      "sourceIndex": 46,
+      "sourceId": 101832,
+      "sourcePosition": [
+        165.57,
+        0,
+        -77.22
+      ],
+      "sourceNode": "LichenLand:7:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101837",
+      "prefab": "pond_cave",
+      "sourceIndex": 47,
+      "sourceId": 101837,
+      "sourcePosition": [
+        182.97,
+        0,
+        -98.58
+      ],
+      "sourceNode": "LichenLand:7:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101841",
+      "prefab": "pond_cave",
+      "sourceIndex": 48,
+      "sourceId": 101841,
+      "sourcePosition": [
+        -499.88,
+        0,
+        -215.75
+      ],
+      "sourceNode": "ToadStoolTask2:0:ToadstoolArenaCave"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101845",
+      "prefab": "pond_cave",
+      "sourceIndex": 49,
+      "sourceId": 101845,
+      "sourcePosition": [
+        -14.06,
+        0,
+        -33.92
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pond_cave_id_101849",
+      "prefab": "pond_cave",
+      "sourceIndex": 50,
+      "sourceId": 101849,
+      "sourcePosition": [
+        -190.2,
+        0,
+        130.52
+      ],
+      "sourceNode": "CaveJungle:2:WetWilds"
     },
     {
       "id": "dst_04E26ADB66396E8D_nightmaregrowth_id_100696",

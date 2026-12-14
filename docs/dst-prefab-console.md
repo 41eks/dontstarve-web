@@ -2,6 +2,8 @@
 
 2026-12-13 补充 `trap`（陷阱）。`prefabs/trap.lua:92` 以 `Prefab("trap", fn, assets)` 注册，带 inventoryitem 和 `SGtrap`。项目支持 `c_spawn("trap")`（未布置）和 `c_give("trap", count)`（每格一个）。丢下布置、放诱饵和检查分别接入 `ondropped`、`BAIT`、`CHECKTRAP`。存档保留皮肤、耐久、诱饵引用、捕获物和饥饿倒计时。
 
+2026-12-14 补充 `pond_cave`（洞穴池）。`prefabs/pond.lua` 用 `Prefab("pond_cave", pondcave, assets, prefabs_cave)` 注册。`fn` 没有 `inventoryitem`，原版可 `c_spawn("pond_cave")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("pond_cave")` 拒绝。`fn` 使用 `anim/marsh_tile.zip` 的同名 bank／build，循环 `idle_cave`，平放背景层，`MakePondPhysics(inst, 1.95)`，小地图 `pond_cave.png`；MasterSim 另加 `lootdropper`、`MINE` 工作量 3 的 `workable`（`savestate`）、`acidlevel` 和 `acidleveldelta`／`gainrainimmunity` 监听，酸雨时生成硝石晶体并在 `SetAcidic_Cave`／`SetBackToNormal_Cave` 间切换。存档字段：`workable`（`maxwork`／`workleft`）、`acidlevel.current`、`nitreformations`、`childspawner` 与 `plants`。`Cluster_65` 最新洞穴快照 `0000000154` 有 50 条，全部导入；地表没有。未移植：蚊子子实体、`splash.zip` 播放、酸雨的周期性伤害与 `acidlevel` 的降雨计时器，以及同文件 `pond`／`pond_mos` 的各自分支。
+
 2026-12-14 补充 `pond_mos`（蚊子池）。`prefabs/pond.lua` 用 `Prefab("pond_mos", pondmos, assets, prefabs_mos)` 注册（同文件还有 `pond`、`pond_cave`）。`fn` 没有 `inventoryitem`，原版可 `c_spawn("pond_mos")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("pond_mos")` 拒绝。`fn` 使用 `anim/marsh_tile.zip` 的同名 bank／build，循环 `idle_mos`，平放在背景层（`SetOrientation(OnGround)`、`SetLayer(LAYER_BACKGROUND)`、`SetSortOrder(3)`），`MakePondPhysics(inst, 1.95)` 给出障碍碰撞，小地图 `pond_mos.png`；MasterSim 加 `inspectable`（nameoverride `pond`）、`fishable`（`pondfish`）、`hauntable`（`HAUNT_TINY`）、`watersource` 和蚊子 `childspawner`（`math.random(3, 4)` 只、75／150 秒、两个 `worldsettingstimer`），`OnInit` 按昼夜启停出怪，雪层高于 0.02 时冻结、融雪后恢复。存档字段：`childspawner`、`worldsettingstimer` 与 `plants`（池边植物偏移，子实体本身不入档）；`fishable` 只在钓走鱼后保存。`Cluster_65` 最新地表快照 `0000000333` 有 15 条，全部导入；洞穴没有。未移植：蚊子子实体、`splash.zip` 的播放，以及同文件 `pond` 的青蛙出怪器。
 
 2026-12-13 补充 `carrot_planted`（种下的胡萝卜）。`prefabs/carrot.lua` 以 `Prefab("carrot_planted", fn, assets)` 注册（同文件没有其他 Prefab；可食用的 `carrot` 物品在 `veggies.lua`）。`fn` 没有 `inventoryitem`，原版可 `c_spawn("carrot_planted")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("carrot_planted")` 拒绝。`fn` 使用 `anim/carrot.zip` 的同名 bank／build，`planted` 播一次，`SetRayTestOnBB(true)`；MasterSim 加 `inspectable`、`pickable`（`SetUp("carrot", 10)`、`picksound`、`remove_when_picked`、`quickpick`）、`MakeSmallBurnable`、`MakeSmallPropagator`、`hauntable`（`HAUNT_TINY`）。存档字段：该 prefab 没有自己的 `OnSave`，只有 `pickable`（项目省略默认的 `caninteractwith`）。`Cluster_65` 最新地表快照 `0000000333` 有 45 株、洞穴快照 `0000000154` 有 91 株，全部导入。未移植：`AddToRegrowthManager`（regrowthmanager 世界组件）和 `halloweenmoonmutable` 的万圣节变形。
@@ -682,7 +684,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `lava_pond` | 可生成 | 不能入栏 | `prefabs/lava_pond.lua`：有 heater，无 inventoryitem；项目已接入供热接口、外观、障碍和布局存档 |
 | `lava_pond_rock`、`lava_pond_rock2`～`lava_pond_rock7` | 可生成 | 不能入栏 | `prefabs/lava_pond.lua:makerock` 的 7 个实际 ID；无 inventoryitem，独立生成时可持久化，池的子焦岩不独立持久化 |
 | `pond_mos` | 可生成 | 不能入栏 | `prefabs/pond.lua`：蚊子池，3～4 只蚊子出怪、冻结／融雪；`c_save()` 保留出怪器、世界设置计时器和植物偏移 |
-| `pond_cave` | 可生成 | 不能入栏 | `prefabs/pond.lua` |
+| `pond_cave` | 可生成 | 不能入栏 | `prefabs/pond.lua`：硝石晶体随酸度生成、可开采 3 次、`c_save()` 保留酸度、工作量、晶体布局、出怪器和植物偏移 |
 | `rock1` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |
 | `rock2` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |
 | `rock_flintless` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |

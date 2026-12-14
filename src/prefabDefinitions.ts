@@ -242,6 +242,7 @@ import {
 } from '@dontstarve-web/prefab/wasphive';
 import { saplingRegistration, SAPLING_REGROW_TIME } from '@dontstarve-web/prefab/sapling';
 import { pondRegistration } from '@dontstarve-web/prefab/pond';
+import { POND_CAVE_CONFIG } from '../packages/prefab/src/generated/pond_cave.schema';
 import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
 import { tumbleweedRegistration } from '@dontstarve-web/prefab/tumbleweed';
 import { HOTSPRING_WORK, hotspringRegistration } from '@dontstarve-web/prefab/hotspring';
@@ -1132,96 +1133,123 @@ const catcoonden: PrefabComponentParser = (value, path, context) => {
   return result;
 };
 /**
- * pond_mos: the mosquito child spawner, the two world settings timers and the marsh plant offsets. The saved
- * spawner flags and delays keep the reloaded spawner where the save left it.
+ * The pond family's saved components: the fishable, child spawner, world settings timers, workable, acid level and
+ * marsh plant offsets. `maxChildren` and `maxWork` are the recorded prefab's limits.
  */
-const pondMos: PrefabComponentParser = (value, path) => {
-  const { fishable, childspawner, worldsettingstimer, plants } = object(value, path, [
-    'fishable',
-    'childspawner',
-    'worldsettingstimer',
-    'plants',
-  ]);
-  const result: ReturnType<PrefabComponentParser> = {};
-  if (fishable !== undefined) {
-    const p = `${path}.fishable`,
-      fish = object(fishable, p, ['fish']);
-    result.fishable = { fish: integer(fish.fish, `${p}.fish`, 0, 9) };
-  }
-  if (plants !== undefined) {
-    result.plants = array(plants, `${path}.plants`, 16).map((plant, index) => {
-      const p = `${path}.plants[${index}]`,
-        offset = array(object(plant, p, ['offset']).offset, `${p}.offset`, 3);
-      const [x, y, z] = offset.map((axis, i) => number(axis, `${p}.offset[${i}]`, -16, 16));
-      return { offset: [x, y, z] };
-    });
-  }
-  if (childspawner !== undefined) {
-    const p = `${path}.childspawner`;
-    const states = ['spawning', 'regening', 'queued_spawn'] as const;
-    const delays = ['timetonextspawn', 'timetonextregen'] as const;
-    const child = object(childspawner, p, [
-      'childreninside',
-      'childrenoutside',
-      'emergencychildreninside',
-      ...states,
-      ...delays,
-    ]);
-    const children = array(child.childrenoutside, `${p}.childrenoutside`, 0);
-    const state: NonNullable<typeof result.childspawner> = {
-      childreninside: integer(child.childreninside, `${p}.childreninside`, 0, 4),
-      childrenoutside: children.map((id, index) => string(id, `${p}.childrenoutside[${index}]`)),
-      ...(child.emergencychildreninside === undefined
-        ? {}
-        : { emergencychildreninside: integer(child.emergencychildreninside, `${p}.emergencychildreninside`, 0, 0) }),
-    };
-    for (const key of states) {
-      const flag = child[key];
-      if (flag !== undefined) {
-        if (typeof flag !== 'boolean') {
-          fail(`${p}.${key}`, 'expected boolean');
-        }
-        state[key] = flag;
-      }
+function pondComponents({ maxChildren, maxWork }: { maxChildren: number; maxWork?: number }): PrefabComponentParser {
+  return (value, path) => {
+    const { fishable, childspawner, worldsettingstimer, workable, acidlevel, nitreformations, plants } = object(
+      value,
+      path,
+      ['fishable', 'childspawner', 'worldsettingstimer', 'workable', 'acidlevel', 'nitreformations', 'plants'],
+    );
+    const result: ReturnType<PrefabComponentParser> = {};
+    if (fishable !== undefined) {
+      const p = `${path}.fishable`,
+        fish = object(fishable, p, ['fish']);
+      result.fishable = { fish: integer(fish.fish, `${p}.fish`, 0, 9) };
     }
-    for (const key of delays) {
-      if (child[key] !== undefined) {
-        state[key] = integer(child[key], `${p}.${key}`, 0);
-      }
+    if (plants !== undefined) {
+      result.plants = array(plants, `${path}.plants`, 16).map((plant, index) => {
+        const p = `${path}.plants[${index}]`,
+          offset = array(object(plant, p, ['offset']).offset, `${p}.offset`, 3);
+        const [x, y, z] = offset.map((axis, i) => number(axis, `${p}.offset[${i}]`, -16, 16));
+        return { offset: [x, y, z] };
+      });
     }
-    result.childspawner = state;
-  }
-  if (worldsettingstimer !== undefined) {
-    const p = `${path}.worldsettingstimer`;
-    const timer = object(worldsettingstimer, p, ['timers']);
-    const names = [CHILD_SPAWN_TIMER, CHILD_REGEN_TIMER] as const;
-    const entries = object(timer.timers, `${p}.timers`, names);
-    const timers: NonNullable<typeof result.worldsettingstimer>['timers'] = {};
-    for (const name of names) {
-      if (entries[name] === undefined) {
-        continue;
-      }
-      const field = `${p}.timers.${name}`;
-      const entry = object(entries[name], field, ['timeleft', 'paused', 'initial_time', 'blocklongupdate']);
-      if (
-        typeof entry.paused !== 'boolean' ||
-        (entry.blocklongupdate !== undefined && typeof entry.blocklongupdate !== 'boolean')
-      ) {
-        fail(field, 'expected boolean timer flags');
-      }
-      timers[name] = {
-        timeleft: number(entry.timeleft, `${field}.timeleft`, 0),
-        paused: entry.paused,
-        ...(entry.initial_time === undefined
+    if (childspawner !== undefined) {
+      const p = `${path}.childspawner`;
+      const states = ['spawning', 'regening', 'queued_spawn'] as const;
+      const delays = ['timetonextspawn', 'timetonextregen'] as const;
+      const child = object(childspawner, p, [
+        'childreninside',
+        'childrenoutside',
+        'emergencychildreninside',
+        ...states,
+        ...delays,
+      ]);
+      const children = array(child.childrenoutside, `${p}.childrenoutside`, 0);
+      const state: NonNullable<typeof result.childspawner> = {
+        childreninside: integer(child.childreninside, `${p}.childreninside`, 0, maxChildren),
+        childrenoutside: children.map((id, index) => string(id, `${p}.childrenoutside[${index}]`)),
+        ...(child.emergencychildreninside === undefined
           ? {}
-          : { initial_time: number(entry.initial_time, `${field}.initial_time`, 0) }),
-        ...(entry.blocklongupdate === undefined ? {} : { blocklongupdate: entry.blocklongupdate }),
+          : { emergencychildreninside: integer(child.emergencychildreninside, `${p}.emergencychildreninside`, 0, 0) }),
+      };
+      for (const key of states) {
+        const flag = child[key];
+        if (flag !== undefined) {
+          if (typeof flag !== 'boolean') {
+            fail(`${p}.${key}`, 'expected boolean');
+          }
+          state[key] = flag;
+        }
+      }
+      for (const key of delays) {
+        if (child[key] !== undefined) {
+          state[key] = integer(child[key], `${p}.${key}`, 0);
+        }
+      }
+      result.childspawner = state;
+    }
+    if (worldsettingstimer !== undefined) {
+      const p = `${path}.worldsettingstimer`;
+      const timer = object(worldsettingstimer, p, ['timers']);
+      const names = [CHILD_SPAWN_TIMER, CHILD_REGEN_TIMER] as const;
+      const entries = object(timer.timers, `${p}.timers`, names);
+      const timers: NonNullable<typeof result.worldsettingstimer>['timers'] = {};
+      for (const name of names) {
+        if (entries[name] === undefined) {
+          continue;
+        }
+        const field = `${p}.timers.${name}`;
+        const entry = object(entries[name], field, ['timeleft', 'paused', 'initial_time', 'blocklongupdate']);
+        if (
+          typeof entry.paused !== 'boolean' ||
+          (entry.blocklongupdate !== undefined && typeof entry.blocklongupdate !== 'boolean')
+        ) {
+          fail(field, 'expected boolean timer flags');
+        }
+        timers[name] = {
+          timeleft: number(entry.timeleft, `${field}.timeleft`, 0),
+          paused: entry.paused,
+          ...(entry.initial_time === undefined
+            ? {}
+            : { initial_time: number(entry.initial_time, `${field}.initial_time`, 0) }),
+          ...(entry.blocklongupdate === undefined ? {} : { blocklongupdate: entry.blocklongupdate }),
+        };
+      }
+      result.worldsettingstimer = { timers };
+    }
+    if (workable !== undefined) {
+      const p = `${path}.workable`,
+        work = object(workable, p, ['maxwork', 'workleft']);
+      if (maxWork === undefined) {
+        fail(p, 'this pond has no saved workable');
+      }
+      result.workable = {
+        maxwork: integer(work.maxwork, `${p}.maxwork`, maxWork, maxWork),
+        workleft: integer(work.workleft, `${p}.workleft`, 0, maxWork),
       };
     }
-    result.worldsettingstimer = { timers };
-  }
-  return result;
-};
+    if (acidlevel !== undefined) {
+      const p = `${path}.acidlevel`,
+        acid = object(acidlevel, p, ['current']);
+      result.acidlevel = { current: number(acid.current, `${p}.current`, 0, 100) };
+    }
+    if (nitreformations !== undefined) {
+      result.nitreformations = array(nitreformations, `${path}.nitreformations`, 4).map(
+        (entry, index): [number, number, number, number] => {
+          const p = `${path}.nitreformations[${index}]`;
+          const values = array(entry, p, 4);
+          const [x, y, z] = values.slice(0, 3).map((axis, i) => number(axis, `${p}[${i}]`, -16, 16));
+          return [x!, y!, z!, integer(values[3], `${p}[3]`, 1, 3)];
+        },
+      );
+    }
+    return result;
+  };
+}
 /**
  * spiderden.lua has no OnSave: health:OnSave is kept as the record's `{ current, maximum }`, and growable,
  * childspawner and upgradeable save their own records. The spiders outside are not ported, so none is kept outside.
@@ -2697,7 +2725,9 @@ const WORLD_PREFAB_DEFINITIONS = {
     {
       pond: componentParser({ keys: ['fishable', 'plants'] }),
       // pond_mos keeps its mosquito spawner and the two world settings timers.
-      pond_mos: pondMos,
+      pond_mos: pondComponents({ maxChildren: 4 }),
+      // pond_cave keeps its workable, acid level and the child spawner the acid toggles.
+      pond_cave: pondComponents({ maxChildren: 1, maxWork: POND_CAVE_CONFIG.workable.maxWork }),
     },
     ['marsh_tile.zip'],
   ),
