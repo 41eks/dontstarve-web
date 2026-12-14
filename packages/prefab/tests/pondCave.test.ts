@@ -97,6 +97,10 @@ it('imports the cave ponds and rebuilds the acidic state from the saved acid lev
     expect(inst.components.watersource?.available).toBe(false);
     expect(inst.nitreformation_ents).toHaveLength(acidic.components.nitreformations!.length);
     expect(inst.highlightchildren).toBe(inst.nitreformation_ents);
+    // nitre_formation.lua scales its art alone, not the child transform.
+    const [nitre] = inst.nitreformation_ents!;
+    expect(nitre.sprite.sprite.value.animScale).toEqual([0.75, 0.75]);
+    expect(nitre.scale.toArray()).toEqual([1, 1, 1]);
     // The time-0 task spawns the algae plants.
     scheduler.advance(0);
     expect(inst.plant_ents!.length).toBeGreaterThanOrEqual(2);

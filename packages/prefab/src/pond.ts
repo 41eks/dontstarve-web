@@ -501,8 +501,8 @@ function SpawnNitreFormations(inst: PondInstance): void {
     );
     createArchiveEntity('nitre_formation', source, { ...clip, instance: child }, 'nitre_formation', nitre => {
       nitre.addTag('FX');
-      // AnimState:SetScale(0.75, 0.75): the sprite has no animation scale, so the transform is scaled instead.
-      nitre.setScale(0.75, 0.75, 0.75);
+      // nitre_formation.lua: AnimState:SetScale(0.75, 0.75).
+      nitre.AnimState.SetScale(0.75, 0.75);
     });
     inst.AddChild(child);
     child.setPosition(v[0], v[1], v[2]);

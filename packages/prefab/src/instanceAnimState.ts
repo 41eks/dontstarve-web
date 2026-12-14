@@ -7,7 +7,14 @@ import type { AnimState as LogicalPlayback } from '../../componets/src/animstate
 /** The sprite commands AnimState playback is written with. */
 export type AnimStateSprite = Pick<
   ArchiveSpriteCommands,
-  'start' | 'playOnce' | 'pushAnimation' | 'setColour' | 'setAddColour' | 'setFloatParams' | 'setOceanBlendParams'
+  | 'start'
+  | 'playOnce'
+  | 'pushAnimation'
+  | 'setColour'
+  | 'setAddColour'
+  | 'setAnimScale'
+  | 'setFloatParams'
+  | 'setOceanBlendParams'
 > &
   /** A factory sprite's state also takes a named bank and build and a playback rate. */
   Partial<Pick<SpriteState, 'setArtSource' | 'setPlaybackRate' | 'setPercent'>>;
@@ -159,5 +166,12 @@ export class InstanceAnimState extends AnimState {
   /** AnimState:SetAddColour(r, g, b, a): the entity's added colour; the source's freeze tint keeps alpha 0. */
   SetAddColour(r: number, g: number, b: number, _a = 0): void {
     this.sprite.setAddColour([r, g, b]);
+  }
+  /**
+   * AnimState:SetScale(x, y, z): the art alone is scaled, not the transform, its children or its physics; a negative x
+   * mirrors it. The flat art has no depth to scale, so z (hull.lua passes one) is ignored.
+   */
+  SetScale(x: number, y: number, _z?: number): void {
+    this.sprite.setAnimScale(x, y);
   }
 }

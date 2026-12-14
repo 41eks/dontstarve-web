@@ -17,8 +17,6 @@ export interface HullAttachment {
   setPosition(x: number, y: number, z: number): void;
   addTag(tag: string): void;
   entityParent?: object;
-  /** AnimState:SetScale. */
-  setScale(x: number, y?: number, z?: number): void;
 }
 
 /** The boat lip's AnimState, playing clips of the lip's clip table. */
@@ -26,6 +24,7 @@ export interface HullLip extends HullAttachment {
   readonly AnimState: {
     PlayAnimation(clip: keyof typeof BOAT_CONFIG.lip.clips, loop?: boolean): void;
     PushAnimation(clip: keyof typeof BOAT_CONFIG.lip.clips, loop?: boolean): void;
+    SetScale(x: number, y: number, z?: number): void;
   };
 }
 
@@ -91,7 +90,7 @@ export class Hull {
     this.AttachEntityToBoat(obj, 0, 0, true);
     obj.addTag('ignoremouseover');
     if (scale !== undefined) {
-      obj.setScale(scale, scale, scale);
+      obj.AnimState.SetScale(scale, scale, scale);
     }
   }
 

@@ -87,6 +87,8 @@ for (const [method, field, tsOwner] of [
   ['SetDeltaTimeMultiplier', 'playbackRate'],
   ['SetMultColour', 'multColour'],
   ['SetAddColour', 'addColour'],
+  // The art alone, unlike Transform:SetScale: its own field, so the two never share a setter.
+  ['SetScale', 'scale'],
   ['SetLightOverride', 'lightOverride', 'SpriteState.setLightOverride'],
   ['OverrideSymbol', 'symbolOverrides', 'SpriteState.setSymbolOverride'],
   ['ClearOverrideSymbol', 'symbolOverrides', 'SpriteState.setSymbolOverride'],

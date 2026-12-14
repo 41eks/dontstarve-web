@@ -313,6 +313,11 @@ export interface ArchiveSprite {
   setColour(colour: readonly [number, number, number]): void;
   /** AnimState:SetErosionParams's amount on the shared-batch instance. */
   setErosion(amount: number): void;
+  /**
+   * AnimState:SetScale(x, y): the art alone is scaled about its origin, after the facing flip; a negative scale mirrors
+   * it. The batches take it from the visual's scale.
+   */
+  setAnimScale(x: number, y: number): void;
   /** AnimState:SetFloatParams and SetOceanBlendParams, on the sprite's own materials and its shared-batch instance. */
   setOceanShading(shading: import('./oceanShading').SpriteOceanShading): void;
   /** A positive SetFinalOffset: drawn after the others on its foot, by its own and its shared-batch instance's key. */
@@ -456,6 +461,8 @@ function constructArchiveSprite(
   const bankHash = smallHash(definition.bank);
   let facing: number | undefined;
   let flipped = false;
+  let animScaleX = 1,
+    animScaleY = 1;
   const findClip = (name: string) => {
     const clips = artSource?.animations.animations ?? parsed.animations,
       bank = artSource?.bank ?? bankHash;
@@ -675,11 +682,7 @@ function constructArchiveSprite(
     }
     // Frames replace baked vertex geometry, not Object3D transforms. Only a facing flip
     // invalidates the transform; animation and spatial-envelope changes have their own owners.
-    const scaleX = flipped ? -scale : scale;
-    if (visual.scale.x !== scaleX) {
-      visual.scale.x = scaleX;
-      matrixGate?.markDirty();
-    }
+    applyVisualScale();
     const instanced = !ownFrame && batched();
     if (drawnInstanced !== instanced) {
       drawnInstanced = instanced;
@@ -715,6 +718,16 @@ function constructArchiveSprite(
     elapsed = 0;
     previousFrame = -1;
     update(0);
+  };
+  /** The sprite scale, the facing flip and AnimState:SetScale on the visual. */
+  const applyVisualScale = (): void => {
+    const x = (flipped ? -scale : scale) * animScaleX,
+      y = -scale * animScaleY;
+    if (visual.scale.x !== x || visual.scale.y !== y) {
+      visual.scale.x = x;
+      visual.scale.y = y;
+      matrixGate?.markDirty();
+    }
   };
   /** The appearance changed: draw the current frame again, paused or not. */
   const redraw = () => {
@@ -913,6 +926,13 @@ function constructArchiveSprite(
     setErosion(amount: number) {
       if (!disposed) {
         instances?.setErosion(amount);
+      }
+    },
+    setAnimScale(x: number, y: number) {
+      animScaleX = x;
+      animScaleY = y;
+      if (!disposed) {
+        applyVisualScale();
       }
     },
     setOceanShading(shading) {

@@ -297,6 +297,9 @@ it(
       world.manager.update(0.1, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 3));
       expect(card.quaternion.equals(new THREE.Quaternion())).toBe(true);
       expect(prefabInstance(card)!.sprite.sprite.value.ground).toEqual({ renderOrder: 3, flat: true });
+      // deck_of_cards.lua mirrors and stretches the card art alone; the entity keeps its own scale.
+      expect(prefabInstance(card)!.sprite.sprite.value.animScale).toEqual([-1, 1.4]);
+      expect(card.scale.toArray()).toEqual([1, 1, 1]);
       const before = registry.exportRecords();
       let archive!: Uint8Array;
       const result = await executeDebugCommand('c_save()', world.inventory, undefined, async () => {

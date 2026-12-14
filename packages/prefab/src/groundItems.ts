@@ -240,7 +240,8 @@ export function groundItemPrefab(
       }
       if (art.ground) {
         inst.sprite.setGround(3);
-        inst.setScale(-1, 1.4, 1);
+        // deck_of_cards.lua: AnimState:SetScale(-1, 1.4) on the art laid on the ground.
+        inst.AnimState.SetScale(-1, 1.4);
       } else if (art.scale !== undefined) {
         inst.setScale(art.scale);
       }

@@ -197,6 +197,7 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
   private loading = false;
   private request?: Promise<void>;
   private oceanShading: SpriteOceanShading = NO_OCEAN_SHADING;
+  private animScale: readonly [number, number] = [1, 1];
   /** Settles when the sprite being built for the logical clip is drawn, or immediately when none is. */
   get pending(): Promise<void> | undefined {
     return this.request;
@@ -265,6 +266,9 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
     sprite.onDrawnInstanced?.(this.syncBatchFacing);
     if (this.oceanShading !== NO_OCEAN_SHADING) {
       sprite.setOceanShading(this.oceanShading);
+    }
+    if (this.animScale[0] !== 1 || this.animScale[1] !== 1) {
+      sprite.setAnimScale(...this.animScale);
     }
     const renderGroup = sprite.model.children[0];
     if (!(renderGroup instanceof THREE.Group)) {
@@ -562,6 +566,11 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
   /** Erosion is keyed by the drawn sprite model; its owner sets it every update. */
   setErosion(amount: number): void {
     this.sprite?.setErosion(amount);
+  }
+  /** AnimState:SetScale, kept across releases: a sprite drawn later is scaled the same. */
+  setAnimScale(x: number, y: number): void {
+    this.animScale = [x, y];
+    this.sprite?.setAnimScale(x, y);
   }
   /** Kept across releases: a sprite drawn later, on wake or a new appearance, floats and blends the same. */
   setOceanShading(shading: SpriteOceanShading): void {

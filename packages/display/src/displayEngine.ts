@@ -56,6 +56,8 @@ export interface DisplayEngine {
   setColour(colour: readonly number[]): void;
   setOpacity(opacity: number): void;
   setErosion?(amount: number): void;
+  /** AnimState:SetScale. Archive sprites only. */
+  setAnimScale?(x: number, y: number): void;
   /** AnimState:SetFloatParams and SetOceanBlendParams. Archive sprites only. */
   setOceanShading?(shading: SpriteOceanShading): void;
   setDepthOffset?(enabled: boolean): void;
@@ -162,6 +164,9 @@ export class ArchiveEngine implements DisplayEngine {
   }
   setErosion(amount: number): void {
     this.resident.setErosion(amount);
+  }
+  setAnimScale(x: number, y: number): void {
+    this.resident.setAnimScale(x, y);
   }
   setOceanShading(shading: SpriteOceanShading): void {
     this.resident.setOceanShading(shading);

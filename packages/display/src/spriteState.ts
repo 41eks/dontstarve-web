@@ -231,6 +231,8 @@ export interface SpriteDeclaration {
   readonly paused?: boolean;
   readonly visible?: boolean;
   readonly erosion?: number;
+  /** AnimState:SetScale(x, y): the art alone, not the transform or its children; undefined is (1, 1). */
+  readonly animScale?: readonly [number, number];
   /** Background art keeps its source orientation and draw order across visual reloads. */
   readonly ground?: { readonly renderOrder: number; readonly flat: boolean };
   /** LAYER_BACKGROUND art that draws by mesh order among the ground layers, keeping its group order. */
@@ -311,6 +313,8 @@ export interface ArchiveSpriteCommands {
   setPaused(paused: boolean): void;
   setVisible(visible: boolean): void;
   setErosion(amount: number): void;
+  /** AnimState:SetScale(x, y): scales the art alone about its origin; a negative scale mirrors it. */
+  setAnimScale(x: number, y: number): void;
   /** AnimState:SetFloatParams(offset, enabled, bob): bob at the waterline and cut what lies below it. */
   setFloatParams(offset: number, enabled: number, bob: number): void;
   /** AnimState:SetOceanBlendParams(amount): multiply the colour by the ocean's under it by `amount`. */
@@ -773,6 +777,12 @@ export class SpriteState
   }
   setErosion(erosion: number): void {
     this.write({ erosion });
+  }
+  setAnimScale(x: number, y: number): void {
+    const [currentX, currentY] = this.state.animScale ?? [1, 1];
+    if (x !== currentX || y !== currentY) {
+      this.write({ animScale: x === 1 && y === 1 ? undefined : [x, y] });
+    }
   }
   /**
    * Display-only orientation and the entity's group order. The terrain is drawn at group order 0 and ordered by its

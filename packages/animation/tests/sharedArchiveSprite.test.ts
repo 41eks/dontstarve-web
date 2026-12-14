@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ArchiveSpriteAssets, createSharedArchiveSprite, type ArchiveSprite } from '../src/archiveSprite';
+import { SPRITE_SCALE } from '../src/units';
 import { isSpriteEntityRendered, spriteRenderOrderKey, updateSpriteRenderOrders } from '../src/renderOrder';
 
 beforeEach(() =>
@@ -64,6 +65,34 @@ it('changes baked animation geometry without invalidating static transforms, and
     expect(update).toHaveBeenCalledTimes(initialVisits + 2);
     sprite.start('idle_loop');
     expect(isSpriteEntityRendered(sprite.model)).toBe(false);
+  } finally {
+    sprite.dispose();
+    assets.dispose();
+  }
+});
+
+it('scales and mirrors the art alone with AnimState:SetScale, keeping it batched and across redrawn frames', async () => {
+  const assets = new ArchiveSpriteAssets();
+  const sprite = await createSharedArchiveSprite(assets, definition, { instancedAnimations: ['idle_loop'] });
+  const scene = new THREE.Scene();
+  scene.add(sprite.model);
+  const visual = sprite.model.children[0];
+  try {
+    scene.updateMatrixWorld();
+    const before = visual.matrixWorld.clone();
+    sprite.setAnimScale(-0.5, 2);
+    expect(visual.scale.toArray()).toEqual([-0.5 * SPRITE_SCALE, -2 * SPRITE_SCALE, SPRITE_SCALE]);
+    // The entity's own transform stays; the static billboard's visual takes the new scale at once.
+    expect(sprite.model.scale.toArray()).toEqual([1, 1, 1]);
+    scene.updateMatrixWorld();
+    expect(visual.matrixWorld.elements[0]).toBeCloseTo(-0.5 * before.elements[0]);
+    // Still drawn by the idle batch, which takes the scale from the visual.
+    expect(isSpriteEntityRendered(sprite.model)).toBe(false);
+    sprite.setFrame(5);
+    sprite.playOnce('chop');
+    expect(visual.scale.x).toBe(-0.5 * SPRITE_SCALE);
+    sprite.setAnimScale(1, 1);
+    expect(visual.scale.toArray()).toEqual([SPRITE_SCALE, -SPRITE_SCALE, SPRITE_SCALE]);
   } finally {
     sprite.dispose();
     assets.dispose();

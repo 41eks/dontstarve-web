@@ -148,6 +148,22 @@ end`;
   assert.equal(analyzeState(source, file).sites.find(s => s.expression === 'duration').unit, 'seconds');
 });
 
+test('AnimState:SetScale scales the art and Transform:SetScale the entity, each with its own draft', () => {
+  const source = `local function fn(inst)
+  inst.AnimState:SetScale(-1, 1)
+  inst.Transform:SetScale(2, 2, 2)
+end`;
+  const file = 'prefabs/example.lua';
+  const owners = analyzeState(source, file)
+    .sites.filter(site => site.api)
+    .map(site => site.owner);
+  assert.deepEqual(owners, ['AnimState.scale', 'Transform.scale']);
+  assert.equal(stateAPI('AnimState', 'SetScale').tsOwner, 'InstanceAnimState.SetScale');
+  const notes = drafts(emitPrefabScaffold(source, file, options));
+  assert.match(notes, /inst.AnimState.SetScale\(-1, 1\)/);
+  assert.match(notes, /inst.setScale\(/);
+});
+
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
   const source = 'local function fn(inst) local flag = inst:HasTag("hot") inst:Unknown() end';
   for (const text of [

@@ -30,6 +30,7 @@ function fake(clip: { name: string; loop: boolean }) {
     setAnimation: vi.fn(),
     setOpacity: vi.fn(),
     setColour: vi.fn(),
+    setAnimScale: (x: number, y: number) => calls.push(`scale:${x},${y}`),
     setBuildArchive: (a: string) => calls.push(`build:${a}`),
     setSymbolOverride: vi.fn(),
     setSymbolHidden: vi.fn(),
@@ -39,7 +40,7 @@ function fake(clip: { name: string; loop: boolean }) {
   return { sprite, calls, finish: () => complete?.() };
 }
 
-it('releases the drawn sprite while unloaded and rebuilds it with the logical clip; owners dress it again from `art`', async () => {
+it('releases the drawn sprite while unloaded and rebuilds it with the logical clip and AnimState scale; owners dress it again from `art`', async () => {
   const created: ReturnType<typeof fake>[] = [];
   const make = (clip: { name: string; loop: boolean }) => {
     const entry = fake(clip);
@@ -53,6 +54,7 @@ it('releases the drawn sprite while unloaded and rebuilds it with the logical cl
     make({ name: 'idle', loop: true }),
   );
   resident.start('sway');
+  resident.setAnimScale(-1, 1);
   const stop = createEffect(() => {
     resident.art.get();
     resident.setBuildArchive('bloom');
@@ -65,7 +67,7 @@ it('releases the drawn sprite while unloaded and rebuilds it with the logical cl
   await new Promise(resolve => setTimeout(resolve, 0));
   stop();
   expect(created).toHaveLength(2);
-  expect(created[1].calls).toEqual(expect.arrayContaining(['build:bloom', 'start:sway']));
+  expect(created[1].calls).toEqual(expect.arrayContaining(['build:bloom', 'start:sway', 'scale:-1,1']));
   expect(resident.model.children[0]).toBe(created[1].sprite.model);
 });
 

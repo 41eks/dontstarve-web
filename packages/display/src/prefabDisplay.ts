@@ -209,6 +209,7 @@ export class PrefabDisplay {
     paused?: boolean;
     playbackRate?: number;
     erosion?: number;
+    animScale?: SpriteJson['animScale'];
     oceanShading?: SpriteJson['oceanShading'];
     ground?: SpriteJson['ground'];
     meshOrder?: number;
@@ -881,6 +882,10 @@ export class PrefabDisplay {
         controller.setErosion?.(json.erosion);
       }
     }
+    if (json.animScale !== applied.animScale) {
+      applied.animScale = json.animScale;
+      controller.setAnimScale?.(...(json.animScale ?? [1, 1]));
+    }
     if (json.oceanShading !== applied.oceanShading) {
       applied.oceanShading = json.oceanShading;
       controller.setOceanShading?.(json.oceanShading ?? NO_OCEAN_SHADING);
@@ -975,6 +980,9 @@ export class PrefabDisplay {
     this.applyFrameSource(json, fresh);
     if (json.erosion !== undefined) {
       controller.setErosion?.(json.erosion);
+    }
+    if (json.animScale) {
+      controller.setAnimScale?.(...json.animScale);
     }
     if (json.oceanShading) {
       controller.setOceanShading?.(json.oceanShading);

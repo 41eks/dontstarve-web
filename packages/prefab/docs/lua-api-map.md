@@ -81,6 +81,7 @@
 | `Hide(layer)`、`Show(layer)` | `sprite.hideLayer`、`sprite.showLayer` | `display/src/spriteState.ts` | |
 | `SetMultColour` | `sprite.setColour(rgba)` | `walls.ts` | |
 | `SetAddColour` | `inst.AnimState.SetAddColour` 写 sprite json 的 `tint.add` | `freezable.ts`、`componets/src/placer.ts` | 只有加色时实例化的 clip 留在共享批次，由批次的逐实例 `spriteTint` 加上；其他绘制路径用私有材质 |
+| `AnimState:SetScale(x, y[, z])` | `inst.AnimState.SetScale` 写 sprite json 的 `animScale`（`SpriteState.setAnimScale`） | `pond.ts`（nitre_formation）、`componets/src/hull.ts`（`SetBoatLip`） | 只缩放美术：archive sprite 的 visual 在朝向翻转之后乘上它，负值镜像；不改 transform、子实体和物理，与 `Transform:SetScale` 不同。共享批次从 visual 取缩放，实例化的 clip 留在批次里；resident 跨休眠保留。z 被忽略；plain-clip 的 FX 不接受 |
 | 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |
 | `repairable.testvalidrepairfn` / `onrepaired` | `Repairable` 的同名字段 | `walls.ts` | 组件在建立时读取 `health` 与 `workable`，加在两者之后 |
 | `repairable.checkmaterialfn`、重物 `SCENE.repairable` 与 `ACTIONS.REPAIR` | `Repairable.checkmaterialfn` 在材质匹配后校验部件，成功消耗后把部件交给 `onrepaired`。右键取身体槽的重物，沿用 `SGwilson` 的 `dolongaction` | `moon_altar.ts`、`moon_fissure.ts`、`sculptures.ts` | 校验回调保留 `WRONGPIECE` 原因，现有动作提交接口返回布尔值。骑乘与 forgerepairable 分支未移植 |
