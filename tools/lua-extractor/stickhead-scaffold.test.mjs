@@ -111,6 +111,30 @@ test('drafts stategraph calls on an sg field under their StateGraphInstance name
   assert.match(output, /\/\/ JS draft: inst.brain.GoToState\("idle"\);\nTODO<void>\(6\);/);
 });
 
+test('drafts entity tasks with the Lua extra arguments in a closure', () => {
+  const source = [
+    'local function onequip(inst, owner)',
+    '    inst.task = inst:DoPeriodicTask(TUNING.PERIOD, healowner, nil, owner)',
+    '    inst:DoPeriodicTask(1, tick, 0.5)',
+    '    inst:DoPeriodicTask(1, tick, nil)',
+    '    owner:DoTaskInTime(0, onhit, inst, 2)',
+    '    inst:DoTaskInTime(0, inst.Remove)',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'prefabs/example.lua', 'onequip');
+
+  // A nil initialdelay is left out: both default it to the period.
+  assert.match(
+    output,
+    /\/\/ JS draft: inst\.task = inst\.DoPeriodicTask\(TUNING\.PERIOD, inst => healowner\(inst, owner\)\);/,
+  );
+  assert.match(output, /\/\/ JS draft: inst\.DoPeriodicTask\(1, tick, 0\.5\);/);
+  assert.match(output, /\/\/ JS draft: inst\.DoPeriodicTask\(1, tick\);/);
+  // The closure's parameter does not shadow an argument it passes on.
+  assert.match(output, /\/\/ JS draft: owner\.DoTaskInTime\(0, entity => onhit\(entity, inst, 2\)\);/);
+  assert.match(output, /\/\/ JS draft: inst\.DoTaskInTime\(0, inst\.Remove\);/);
+});
+
 test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {
   const source = [
     'local function OnHit(self, inst)',

@@ -28,8 +28,11 @@ export const API_STATIC_CONTRACTS = new Map([['MakePlacer', { parameters: ['Pref
 /**
  * The EntityScript methods whose TS form in lua-api-map.md is the same call under the TS name (`inst:AddTag(tag)` →
  * `inst.addTag(tag)`). `tags` marks the methods that take their tags as one array: Lua's varargs and its table form
- * both become `(['a', 'b'])`. The Lua aliases `HasAllTags` and `HasAnyTag` have no TS alias. JS drafts use this table
- * for an entity receiver; any other method keeps its Lua name.
+ * both become `(['a', 'b'])`. The Lua aliases `HasAllTags` and `HasAnyTag` have no TS alias. `task` marks the
+ * entityscript.lua tasks, which call `fn(inst, ...)` with the arguments from `extraFrom` on: the TS task takes
+ * `fn(inst)` only, so the draft moves those arguments into a closure, and drops a nil `initialdelay` (the argument at
+ * that index), which defaults to the period in both. JS drafts use this table for an entity receiver; any other method
+ * keeps its Lua name.
  */
 export const ENTITY_METHODS = new Map([
   ['AddTag', { name: 'addTag' }],
@@ -44,8 +47,8 @@ export const ENTITY_METHODS = new Map([
   ['ListenForEvent', { name: 'ListenForEvent' }],
   ['PushEvent', { name: 'PushEvent' }],
   ['RemoveEventCallback', { name: 'RemoveEventCallback' }],
-  ['DoTaskInTime', { name: 'DoTaskInTime' }],
-  ['DoPeriodicTask', { name: 'DoPeriodicTask' }],
+  ['DoTaskInTime', { name: 'DoTaskInTime', task: { extraFrom: 2 } }],
+  ['DoPeriodicTask', { name: 'DoPeriodicTask', task: { extraFrom: 3, initialdelay: 2 } }],
   ['PushEventInTime', { name: 'PushEventInTime' }],
   ['CancelAllPendingTasks', { name: 'CancelAllPendingTasks' }],
 ]);

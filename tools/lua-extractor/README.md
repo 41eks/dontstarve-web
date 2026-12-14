@@ -77,8 +77,10 @@ The scaffold imports the generated signature from `./stickheads.schema`. When us
 - Precedence: profile `registrations`, then `localContracts`, then `staticContracts`, then the shared table. A listener with a `source` argument calls `fn(source, data)`, so the table leaves it to the profile, as `support-pillar-config.mjs` does for `startquake` on `TheWorld.net`.
 - JS drafts: `ENTITY_METHODS` lists the EntityScript methods whose map form is the same call under the TS name
   (`AddTag` → `addTag`, `Remove` → `remove`, `ListenForEvent` / `PushEvent` / `DoTaskInTime` unchanged), and which
-  take their tags as one array. `AddComponent`, `TheWorld` events and `animover` need a choice, so they have no draft
-  form; their holes keep the Lua name or an `// API map:` line.
+  take their tags as one array. `DoTaskInTime` and `DoPeriodicTask` move the Lua arguments after `fn` (and after
+  `initialdelay`) into a closure, as the TS tasks call `fn(inst)` only, and leave out a nil `initialdelay`.
+  `AddComponent`, `TheWorld` events and `animover` need a choice, so they have no draft form; their holes keep the Lua
+  name or an `// API map:` line.
 - Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
 
 ### Comment out unported functions
@@ -132,7 +134,7 @@ A `prefabs/` file without `#<selector>` prints one TS module for the whole file.
 - A function declared inside another (a factory's `fn`, `master_postinit` or `onburnt`) leaves a note where it was, also inside an `if`. It closes over the enclosing function's locals, such as a factory's `name` or `data`: pass them as parameters, or keep a closure where the Lua relies on one. A function inside a loop body stays part of the loop's single hole as well.
 - Module-level functions written as `function f`, `f = function`, `local f = function` and table members (`fns.M = function`, `function fns:M`, which some prefabs use to stay under Lua's upvalue limit) become module functions too; a table member is named `fns_M`, and `:` adds its `self` parameter. A function guarded as `cond and function ... end or nil` names the guard in its doc comment.
 - Every other top-level statement (requires, `assets` and `prefabs` lists, constants, tables, loops and the final `return Prefab(...)`) is listed at the top as Lua to port by hand.
-- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with `// Units:` hints. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with the JS drafts and `// Units:` hints. Parameters are `unknown`, and a function that returns a value returns `unknown`.
 
 The output type-checks, under `strict`, `noUnusedLocals` and `noUnusedParameters`, for every file under `prefabs/`.
 
@@ -188,6 +190,8 @@ Drafts also cover these forms:
 | `local x = value` | `let x = value;` |
 | `"edible_"..foodtype` | `` `edible_${foodtype}` `` |
 | `assert(cond, msg)` (`msg` defaults to `'assertion failed!'`) | `if (!cond) { throw new Error(msg); }` |
+| `inst:DoPeriodicTask(t, healowner, nil, owner)` | `inst.DoPeriodicTask(t, inst => healowner(inst, owner))` |
+| `owner:DoTaskInTime(0, onhit, inst)` | `owner.DoTaskInTime(0, entity => onhit(entity, inst))` (the parameter avoids the names passed on) |
 | `cond and value or default` | `(cond ? value : default)` |
 | `value or default` | `(value ?? default)` |
 | `and` / `or` between booleans (comparisons, `not`) | `&&` / `\|\|` |
