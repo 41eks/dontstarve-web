@@ -38,8 +38,6 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
       fxLevel?: 2 | 3 | 4;
       propagatorSize?: 'small' | 'medium' | 'large';
       igniteSound?: SoundEventPath;
-      loopSound?: SoundEventPath;
-      explosive?: true;
       /** propagator.flashpoint = low + math.random() * span, set after MakeSmallPropagator. */
       flashpoint?: { readonly low: number; readonly span: number };
     }
@@ -62,14 +60,8 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   // walls.lua itemfn: MakeSmallBurnable(MED_BURNTIME), MakeSmallPropagator.
   wall_wood_item: { burnTime: WALL_ITEMS.wall_wood_item.burnable.burnTime, tags: [] },
   wall_hay_item: { burnTime: WALL_ITEMS.wall_hay_item.burnable.burnTime, tags: [] },
-  // gunpowder.lua MakeSmallBurnable(3 + math.random() * 3); SetOnBurntFn(nil) leaves removal to the explosive component.
-  gunpowder: {
-    burnTime: 3,
-    burnTimeVariance: 3,
-    tags: ['molebait', 'explosive'],
-    explosive: true,
-    loopSound: 'dontstarve/common/blackpowder_fuse_LP',
-  },
+  // gunpowder.lua MakeSmallBurnable(3 + math.random() * 3); its tags and burnable callbacks are gunpowder.ts fn's.
+  gunpowder: { burnTime: 3, burnTimeVariance: 3, tags: [] },
   rock_avocado_fruit_ripe: { burnTime: 7.5, tags: ['molebait', 'cookable'] },
   rock_avocado_fruit_ripe_cooked: { burnTime: 7.5, tags: [] },
   rock_avocado_fruit_sprout: { burnTime: 7.5, tags: ['deployedplant'] },
@@ -126,7 +118,6 @@ export class BurnableItemController {
       burnTime,
       burnTimeVariance = 0,
       propagatorSize = 'small',
-      explosive,
       flashpoint,
     } = BURNABLE_ITEM_DEFINITIONS[entity.prefab];
     for (const tag of tags) {
@@ -154,20 +145,18 @@ export class BurnableItemController {
     this.burnable.SetOnExtinguishFn(() => {
       entity.persists = true;
     }); // DefaultExtinguishFn
-    if (!explosive) {
-      this.burnable.SetOnBurntFn(() => {
-        const count = Math.min(ASH_MAX_STACK, entity.components.stackable.count);
-        const position = entity.transform.position.clone();
-        // DefaultBurntFn creates one ash stack at the original inst's position, then removes the inst.
-        const spawnGroundItem = this.world?.spawnGroundItem;
-        if (!spawnGroundItem) {
-          throw new Error('Burning item requires a world to spawn ash');
-        }
-        spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count }, position);
-        this.burntState.set(true);
-        entity.remove();
-      });
-    }
+    this.burnable.SetOnBurntFn(() => {
+      const count = Math.min(ASH_MAX_STACK, entity.components.stackable.count);
+      const position = entity.transform.position.clone();
+      // DefaultBurntFn creates one ash stack at the original inst's position, then removes the inst.
+      const spawnGroundItem = this.world?.spawnGroundItem;
+      if (!spawnGroundItem) {
+        throw new Error('Burning item requires a world to spawn ash');
+      }
+      spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count }, position);
+      this.burntState.set(true);
+      entity.remove();
+    });
   }
   bind(world: Pick<ItemPrefabWorld, 'spawnGroundItem'>): void {
     this.world = world;
@@ -210,7 +199,7 @@ export function bindBurnableItem(
   world: ItemPrefabWorld,
   fxLevel: 2 | 3 | 4 = BURNABLE_ITEM_DEFINITIONS[inst.prefab].fxLevel ?? 2,
 ): void {
-  const { igniteSound, loopSound } = BURNABLE_ITEM_DEFINITIONS[inst.prefab];
+  const { igniteSound } = BURNABLE_ITEM_DEFINITIONS[inst.prefab];
   configureBurnableItemEntity(inst);
   const controller = inst.getComponent<BurnableItemController>('burnable_item')!;
   controller.bind(world);
@@ -246,15 +235,12 @@ export function bindBurnableItem(
     fire = undefined;
   };
   let sound: SoundHandle | undefined;
-  let loop: SoundHandle | undefined;
   let burningNow = false;
   const clearBurning = () => {
     burningNow = false;
     untrack(killFire);
     sound?.stop();
     sound = undefined;
-    loop?.stop();
-    loop = undefined;
     inst.light.set(null);
   };
   // Runs only when the burning state flips; a rerun from another value read by the sounds or light changes nothing.
@@ -267,9 +253,6 @@ export function bindBurnableItem(
       // The fire's own signals are not the burning effect's.
       untrack(spawnFire);
       sound = PlaySound('dontstarve/common/campfire', inst.position);
-      if (loopSound) {
-        loop = PlaySound(loopSound, inst.position);
-      }
       inst.light.set({
         colour: [1, 1, 192 / 255],
         radius: (fxLevel + 1) * (TILE_SIZE / 4),

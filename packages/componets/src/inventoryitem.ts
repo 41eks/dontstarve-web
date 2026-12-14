@@ -28,6 +28,8 @@ export interface InventoryActor {
  * such as a chest or a worn backpack, or a creature.
  */
 export interface ItemHolder {
+  /** owner.prefab, which an onputininventoryfn reads (gunpowder.lua OnPutInInv: a mole). */
+  readonly prefab?: string;
   hasTag(tag: string): boolean;
   getPosition(): import('three').Vector3;
   PushEvent(name: string, data?: unknown): void;
