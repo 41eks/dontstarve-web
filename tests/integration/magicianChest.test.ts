@@ -123,7 +123,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('restores burnt art and hail, then round-trips a debug spawn and the shared shadow slots', async () => {
+it('restores burnt art and clears hail, then round-trips a debug spawn and the shared shadow slots', async () => {
   const context = setup();
   const burnt: EntitySaveRecord = {
     id: 'magician:burnt',
@@ -154,7 +154,9 @@ it('restores burnt art and hail, then round-trips a debug spawn and the shared s
     expect(chest.components.burnable).toBeUndefined();
     expect(chest.components.workable?.GetWorkLeft()).toBe(CONFIG.burntWorkLeft);
     expect(chest.minimap.enabled).toBe(false);
-    expect(chest.GetPersistData()).toMatchObject(burnt.components);
+    // magician_chest.lua OnLoad calls onburnt, whose Burnable wrapper removes lunar hail.
+    expect(chest.components.lunarhailbuildup).toBeUndefined();
+    expect(chest.GetPersistData().building).toEqual({ burnt: true });
     expect(
       collectSceneActions(chest, { components: { inventory: context.inventory }, hasTag: () => false }, false),
     ).not.toContain('RUMMAGE');
@@ -200,7 +202,9 @@ it('restores burnt art and hail, then round-trips a debug spawn and the shared s
 
     const entities = deserializeSave(json, SAVE_CATALOG).world.entities;
     expect(entities[ID]).toHaveLength(2);
-    expect(entities[ID].find(record => record.id === burnt.id)).toMatchObject(burnt);
+    const savedBurnt = entities[ID].find(record => record.id === burnt.id);
+    expect(savedBurnt).toMatchObject({ ...burnt, components: { building: { burnt: true } } });
+    expect(savedBurnt?.components.lunarhailbuildup).toBeUndefined();
     expect(entities[ID].find(record => record.id === spawned.entityId)).toMatchObject({
       transform: { position: spawned.position.toArray() },
       components: { building: {} },
