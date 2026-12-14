@@ -18,7 +18,7 @@ import { EntityTracker } from '../../componets/src/entitytracker';
 import type { EventData } from '../../componets/src/entityEvents';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
-import { Hauntable } from '../../componets/src/hauntable';
+import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
@@ -37,7 +37,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeCharacterPhysics, MakeSmallFreezableCharacter } from './standardcomponents';
+import { MakeCharacterPhysics, MakeHauntablePanicAndIgnite, MakeSmallFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -79,9 +79,6 @@ const LIGHT = {
   intensity: CONFIG.light.intensity,
   colour: CONFIG.light.colour,
 } as const;
-
-/** tuning.lua HAUNT_CHANCE_ALWAYS. */
-const HAUNT_CHANCE_ALWAYS = 1;
 
 type FruitDragonComponents = PrefabInstance['components'] & {
   timer: Timer;
@@ -712,16 +709,10 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   inst.SetStateGraph(entity => FruitDragonStateGraph(entity, scheduler));
   inst.sg.mem.burn_on_electrocute = true; //it's plant-based. will have the short stun, but won't actually burn though.
 
-  // MakeHauntablePanicAndIgnite(inst): the ignite branch is commented out in the source.
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.panicable = CONFIG.hauntable.panicable;
-  hauntable.SetCooldown(CONFIG.hauntable.cooldown);
-  hauntable.SetOnHauntFn(() => {
-    if (inst.random() <= HAUNT_CHANCE_ALWAYS) {
-      hauntable.Panic(CONFIG.hauntPanicTime);
-      return true;
-    }
-    return false;
+  // Lua 469: MakeHauntablePanicAndIgnite(inst)
+  MakeHauntablePanicAndIgnite(inst, scheduler, {
+    panictime: CONFIG.hauntPanicTime,
+    cooldown: CONFIG.hauntable.cooldown,
   });
 
   inst._findnewhometask = inst.DoPeriodicTask(3, FindNewHome, 0.1 + inst.random());

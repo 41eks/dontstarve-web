@@ -8,7 +8,14 @@ import { Freezable } from '../../componets/src/freezable';
 import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } from '../../componets/src/floater';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
-import { Hauntable, HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
+import {
+  Hauntable,
+  HAUNT_COOLDOWN_MEDIUM,
+  HAUNT_COOLDOWN_SMALL,
+  HAUNT_SMALL,
+  HAUNT_TINY,
+  type Haunter,
+} from '../../componets/src/hauntable';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { EquipmentInventory } from '../../inventory/src/creatureInventory';
 import { ForgeRepairable, type ForgeRepairableOnRepairedFn } from '../../componets/src/forgerepairable';
@@ -36,49 +43,249 @@ export { WORLD_SCALE } from './tile';
 /** Cannon group of the world's ground body. */
 export { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 
-/** The default Lua helper launches the item; HAUNTFIX disables dropping its contents. */
-export function MakeHauntableLaunchAndDropFirstItem(inst: ItemEntity, scheduler: GameTimeScheduler): void {
-  MakeHauntableLaunch(inst, scheduler, { cooldown: HAUNT_COOLDOWN_SMALL, chance: 1, speed: 3, value: HAUNT_TINY });
+/** standardcomponents.lua MakeHauntable (Lua 1047-1051). */
+export function MakeHauntable(
+  inst: PrefabInstance,
+  scheduler: GameTimeScheduler,
+  cooldown = HAUNT_COOLDOWN_SMALL,
+  haunt_value = HAUNT_TINY,
+): Hauntable {
+  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  hauntable.SetCooldown(cooldown);
+  hauntable.SetHauntValue(haunt_value);
+  return hauntable;
 }
 
-/** standardcomponents.lua MakeHauntableLaunch. */
-export function MakeHauntableLaunch(
-  inst: PrefabInstance & {
-    components: {
-      inventoryitem: { readonly isLanded: boolean; SetLanded(landed: boolean, poll: boolean): void };
-      inventoryphysics?: Pick<import('../../componets/src/inventoryphysics').InventoryPhysics, 'Launch'>;
-    };
-  },
-  scheduler: GameTimeScheduler,
-  { cooldown, chance, speed, value }: { cooldown: number; chance: number; speed: number; value: number },
-): void {
+function makeFailedHaunt(inst: PrefabInstance, scheduler: GameTimeScheduler, cooldown: number): Hauntable {
   const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.SetHauntValue(value);
+  hauntable.SetCooldown(cooldown);
+  hauntable.SetOnHauntFn(() => false);
+  return hauntable;
+}
+
+/** Lua 1107-1122: HAUNTFIX comments out the work attempt, leaving return false. */
+export function MakeHauntableWork(
+  inst: PrefabInstance,
+  scheduler: GameTimeScheduler,
+  cooldown = HAUNT_COOLDOWN_SMALL,
+): Hauntable {
+  return makeFailedHaunt(inst, scheduler, cooldown);
+}
+
+/** Lua 1173-1189: HAUNTFIX comments out the ignition attempt, leaving return false. */
+export function MakeHauntableIgnite(
+  inst: PrefabInstance,
+  scheduler: GameTimeScheduler,
+  cooldown = HAUNT_COOLDOWN_MEDIUM,
+): Hauntable {
+  return makeFailedHaunt(inst, scheduler, cooldown);
+}
+
+/** Lua 1124-1153: HAUNTFIX comments out both attempts, leaving ret false. */
+export function MakeHauntableWorkAndIgnite(
+  inst: PrefabInstance,
+  scheduler: GameTimeScheduler,
+  cooldown = HAUNT_COOLDOWN_MEDIUM,
+): Hauntable {
+  return makeFailedHaunt(inst, scheduler, cooldown);
+}
+
+const HAUNT_CHANCE_ALWAYS = 1;
+const HAUNT_PANIC_TIME_SMALL = 3;
+const LAUNCH_SPEED_SMALL = 3;
+
+interface PanicHauntOptions {
+  readonly panictime?: number;
+  readonly chance?: number;
+  readonly cooldown?: number;
+  readonly value?: number;
+}
+
+/** standardcomponents.lua MakeHauntablePanic (Lua 1339-1357). */
+export function MakeHauntablePanic(
+  inst: PrefabInstance,
+  scheduler: GameTimeScheduler,
+  {
+    panictime = HAUNT_PANIC_TIME_SMALL,
+    chance = HAUNT_CHANCE_ALWAYS,
+    cooldown = HAUNT_COOLDOWN_MEDIUM,
+    value = HAUNT_SMALL,
+  }: PanicHauntOptions = {},
+): Hauntable {
+  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  hauntable.panicable = true;
+  hauntable.SetCooldown(cooldown);
+  hauntable.SetOnHauntFn(() => {
+    // Lua 1344-1346: wake a sleeper before rolling for panic.
+    inst.components.sleeper?.WakeUp();
+    // Lua 1348-1355: the panic timer is active only on a successful roll.
+    if (Math.random() <= chance) {
+      hauntable.Panic(panictime);
+      hauntable.SetHauntValueForHaunt(value);
+      return true;
+    }
+    return false;
+  });
+  return hauntable;
+}
+
+/** Lua 1359-1382: HAUNTFIX leaves the panic branch, including its successful result. */
+export function MakeHauntablePanicAndIgnite(
+  inst: PrefabInstance & { random?: () => number },
+  scheduler: GameTimeScheduler,
+  {
+    panictime = HAUNT_PANIC_TIME_SMALL,
+    chance = HAUNT_CHANCE_ALWAYS,
+    cooldown = HAUNT_COOLDOWN_MEDIUM,
+    value = HAUNT_SMALL,
+  }: PanicHauntOptions = {},
+): Hauntable {
+  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  hauntable.panicable = true;
+  hauntable.SetCooldown(cooldown);
+  hauntable.SetOnHauntFn(() => {
+    // Lua 1364-1368: this variant rolls without waking the sleeper.
+    if ((inst.random?.() ?? Math.random()) <= chance) {
+      hauntable.Panic(panictime);
+      hauntable.SetHauntValueForHaunt(value);
+      // Lua 1369-1377: the ignition attempt is commented out.
+      return true;
+    }
+    return false;
+  });
+  return hauntable;
+}
+
+type LaunchHauntEntity = PrefabInstance & {
+  components: {
+    inventoryitem?: { readonly isLanded: boolean; SetLanded(landed: boolean, poll: boolean): void };
+    inventoryphysics?: Pick<import('../../componets/src/inventoryphysics').InventoryPhysics, 'Launch'>;
+  };
+};
+
+interface LaunchHauntOptions {
+  readonly chance?: number;
+  readonly speed?: number;
+  readonly cooldown?: number;
+  readonly value?: number;
+}
+
+/** physics.lua Launch, using the item's InventoryPhysics flight and landing. */
+function Launch(inst: LaunchHauntEntity, launcher: Haunter, basespeed: number): void {
+  const from = launcher.getPosition?.();
+  const physics = inst.components.inventoryphysics;
+  if (physics && from && !inst.inlimbo) {
+    const { x, z } = inst.getPosition();
+    const dx = x - from.x;
+    const dz = z - from.z;
+    const angle = dx || dz ? Math.atan2(dz, dx) + ((Math.random() - 0.5) * Math.PI) / 9 : Math.random() * 2 * Math.PI;
+    physics.Launch({
+      angle,
+      height: 0.1,
+      speed: { min: basespeed, range: 2 },
+      ySpeed: { min: 10, range: 0 },
+    });
+  }
+}
+
+function updateHauntedLanding(inst: LaunchHauntEntity): void {
+  const item = inst.components.inventoryitem;
+  if (item?.isLanded) {
+    item.SetLanded(false, true);
+  }
+}
+
+/** standardcomponents.lua MakeHauntableLaunch (Lua 1053-1069). */
+export function MakeHauntableLaunch(
+  inst: LaunchHauntEntity,
+  scheduler: GameTimeScheduler,
+  {
+    chance = HAUNT_CHANCE_ALWAYS,
+    speed = LAUNCH_SPEED_SMALL,
+    cooldown = HAUNT_COOLDOWN_SMALL,
+    value = HAUNT_TINY,
+  }: LaunchHauntOptions = {},
+): Hauntable {
+  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
   hauntable.SetCooldown(cooldown);
   hauntable.SetOnHauntFn((_inst, haunter) => {
-    if (chance < 1 && Math.random() > chance) {
-      return false;
+    // Lua 1057-1067: launch on a successful roll and let the inventory item settle again.
+    if (Math.random() <= chance) {
+      Launch(inst, haunter, speed);
+      hauntable.SetHauntValueForHaunt(value);
+      updateHauntedLanding(inst);
+      return true;
     }
-    const from = haunter.getPosition?.();
-    if (from && !inst.inlimbo) {
-      const { x, z } = inst.getPosition();
-      const dx = x - from.x;
-      const dz = z - from.z;
-      // physics.lua Launch: scatter by up to ten degrees away from the haunter.
-      const angle = dx || dz ? Math.atan2(dz, dx) + ((Math.random() - 0.5) * Math.PI) / 9 : Math.random() * 2 * Math.PI;
-      inst.components.inventoryphysics?.Launch({
-        angle,
-        height: 0.1,
-        speed: { min: speed, range: 2 },
-        ySpeed: { min: 10, range: 0 },
-      });
-    }
-    const item = inst.components.inventoryitem;
-    if (item.isLanded) {
-      item.SetLanded(false, true);
-    }
-    return true;
+    return false;
   });
+  return hauntable;
+}
+
+/** Lua 1191-1217: HAUNTFIX leaves the launch, but comments out the true result with the ignition attempt. */
+export function MakeHauntableLaunchAndIgnite(
+  inst: LaunchHauntEntity,
+  scheduler: GameTimeScheduler,
+  {
+    chance = HAUNT_CHANCE_ALWAYS,
+    speed = LAUNCH_SPEED_SMALL,
+    cooldown = HAUNT_COOLDOWN_SMALL,
+    value = HAUNT_TINY,
+  }: LaunchHauntOptions = {},
+): Hauntable {
+  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  hauntable.SetCooldown(cooldown);
+  hauntable.SetOnHauntFn((_inst, haunter) => {
+    // Lua 1195-1202: launch and restart the landing check on a successful roll.
+    if (Math.random() <= chance) {
+      Launch(inst, haunter, speed);
+      hauntable.SetHauntValueForHaunt(value);
+      updateHauntedLanding(inst);
+    }
+    // Lua 1204-1215: ignition and return true are commented out.
+    return false;
+  });
+  return hauntable;
+}
+
+/** The launch shared by the Perish and DropFirstItem variants after HAUNTFIX. */
+function makeHauntableLaunchWithSuccessCooldown(
+  inst: LaunchHauntEntity,
+  scheduler: GameTimeScheduler,
+  {
+    chance = HAUNT_CHANCE_ALWAYS,
+    speed = LAUNCH_SPEED_SMALL,
+    cooldown = HAUNT_COOLDOWN_SMALL,
+    value = HAUNT_TINY,
+  }: LaunchHauntOptions,
+): Hauntable {
+  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  hauntable.SetOnHauntFn((_inst, haunter) => {
+    // Lua 1314-1322, 1489-1497: set the configured cooldown only after a successful roll.
+    if (Math.random() <= chance) {
+      Launch(inst, haunter, speed);
+      hauntable.SetHauntValueForHaunt(value);
+      hauntable.SetCooldown(cooldown);
+      updateHauntedLanding(inst);
+      // Lua 1333, 1522: both variants report success after launching.
+      return true;
+    }
+    return false;
+  });
+  return hauntable;
+}
+
+/** Lua 1311-1337: HAUNTFIX comments out the freshness change. */
+export function MakeHauntableLaunchAndPerish(
+  inst: LaunchHauntEntity,
+  scheduler: GameTimeScheduler,
+  options: LaunchHauntOptions = {},
+): Hauntable {
+  return makeHauntableLaunchWithSuccessCooldown(inst, scheduler, options);
+}
+
+/** Lua 1486-1526: HAUNTFIX comments out dropping a held item. */
+export function MakeHauntableLaunchAndDropFirstItem(inst: ItemEntity, scheduler: GameTimeScheduler): Hauntable {
+  return makeHauntableLaunchWithSuccessCooldown(inst, scheduler, {});
 }
 
 /** An entity with a declared inst.Physics; `PrefabInstance` is one. */

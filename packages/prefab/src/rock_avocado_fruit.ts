@@ -5,6 +5,7 @@ import { Workable, type Worker } from '../../componets/src/workable';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import { configureTradableEntity } from './tradable';
 import { bindBurnableItem, configureBurnableItemEntity } from './burnableItems';
+import { MakeHauntableLaunchAndPerish } from './standardcomponents';
 import { Deployable } from '../../componets/src/deployable';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
@@ -164,6 +165,8 @@ export function rockAvocadoFruitPrefabs(world: ItemPrefabWorld): Record<string, 
     rock_avocado_fruit_ripe: groundItemPrefab('rock_avocado_fruit_ripe', world, {
       configure: inst => {
         bindBurnableItem(inst, world);
+        // Lua 227: MakeHauntableLaunchAndPerish(inst)
+        MakeHauntableLaunchAndPerish(inst, world.scheduler);
         inst.ListenForEvent('split_open', () =>
           inst.sprite.playOnce('split_open', () => inst.sprite.playOnce('idle_split_open')),
         );

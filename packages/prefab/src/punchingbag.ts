@@ -3,7 +3,7 @@ import type { ItemEntity } from '@dontstarve-web/inventory';
 import { AnimState as AnimPlayback } from '../../componets/src/animstate';
 import { Combat } from '../../componets/src/combat';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { Hauntable } from '../../componets/src/hauntable';
+import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
@@ -39,7 +39,7 @@ import {
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
-import { DefaultBurntStructureFn, MakeSmallObstaclePhysics, WORLD_SCALE } from './standardcomponents';
+import { DefaultBurntStructureFn, MakeHauntable, MakeSmallObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
@@ -372,10 +372,8 @@ function MakePunchingBag(
     workable.SetOnFinishCallback(on_finished_hammering);
     workable.SetOnWorkCallback(on_hammered);
 
-    // Lua 244: MakeHauntable(inst): DefaultOnHauntFn, cooldown HAUNT_COOLDOWN_SMALL and haunt value HAUNT_TINY.
-    const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-    hauntable.SetCooldown(CONFIG.hauntable.cooldown);
-    hauntable.SetHauntValue(CONFIG.hauntable.hauntValue);
+    // Lua 244: MakeHauntable(inst)
+    MakeHauntable(inst, scheduler, CONFIG.hauntable.cooldown, CONFIG.hauntable.hauntValue);
     // Lua 245-247: MakeMediumBurnable(inst, nil, nil, true), SetOnBurntFn(on_burnt) and MakeMediumPropagator. The
     // structure's DefaultBurnFn / DefaultExtinguishFn change nothing; RemoveComponent("burnable") is the binding's.
     const burn = new BurnableBinding(
