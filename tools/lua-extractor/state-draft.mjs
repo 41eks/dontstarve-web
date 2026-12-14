@@ -104,6 +104,15 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       return null;
     },
     draftCall(node, self) {
+      // mainfunctions.lua CreateEntity() is prefabInstance.ts CreateEntity(); its display-name argument is not ported.
+      if (
+        node.base.type === 'Identifier' &&
+        node.base.name === 'CreateEntity' &&
+        !node.base.isLocal &&
+        node.arguments.length === 0
+      ) {
+        return 'CreateEntity()';
+      }
       if (node.base.indexer === '.') {
         if (fact(node.arguments.at(-1))?.arity) {
           return null;

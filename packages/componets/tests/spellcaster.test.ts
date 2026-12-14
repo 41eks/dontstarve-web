@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
 import { SpellCaster, type SpellCastDoer, type SpellTarget } from '../src/spellcaster';
 
@@ -12,7 +13,7 @@ function caster() {
 }
 
 const doer = (tags: string[] = []): SpellCastDoer => ({
-  position: { x: 0, y: 0, z: 0 },
+  position: new Vector3(),
   hasTag: tag => tags.includes(tag),
   components: {},
 });

@@ -460,7 +460,7 @@ for (const [access, names] of [
 for (const [kind, names] of [
   ['event', ['PushEvent', 'ListenForEvent', 'RemoveEventCallback']],
   ['task', ['DoTaskInTime', 'DoPeriodicTask', 'PushEventInTime', 'CancelAllPendingTasks']],
-  ['lifecycle', ['Remove', 'IsValid']],
+  ['lifecycle', ['Remove', 'IsValid', 'SetPrefabName']],
 ]) {
   for (const name of names) {
     const handle = kind === 'task' && name !== 'CancelAllPendingTasks' ? { receiver: 'Task' } : undefined;

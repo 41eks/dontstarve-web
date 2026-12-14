@@ -264,6 +264,25 @@ end`;
   assert.match(drafts(emitPrefabScaffold(source, file)), /inst.worldServices\?.spawnPrefab\?.\("frogsplash"/);
 });
 
+test('CreateEntity() declares the inst the rest of fn drafts on, and SetPrefabName maps to the same method', () => {
+  const source = `local function fn()
+  local inst = CreateEntity()
+  inst.AnimState:SetBank("frog")
+  inst:AddTag("animal")
+  inst:SetPrefabName("frog")
+  local named = CreateEntity("debug name")
+  named:AddTag("fx")
+  return inst
+end`;
+  const notes = drafts(emitPrefabScaffold(source, 'prefabs/frog.lua', options));
+  assert.match(notes, /const inst = CreateEntity\(\);/);
+  assert.match(notes, /inst.AnimState.SetBank\("frog"\);/);
+  assert.match(notes, /inst.addTag\("animal"\);/);
+  assert.match(notes, /inst.SetPrefabName\("frog"\);/);
+  // The display-name argument is not ported, so that entity and its uses keep their holes.
+  assert.doesNotMatch(notes, /named|debug name|"fx"/);
+});
+
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
   const source = 'local function fn(inst) local flag = inst:HasTag("hot") inst:Unknown() end';
   for (const text of [

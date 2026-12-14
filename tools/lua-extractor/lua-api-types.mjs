@@ -57,6 +57,7 @@ export const ENTITY_METHODS = new Map([
   ['PushEventInTime', { name: 'PushEventInTime' }],
   ['IsValid', { name: 'isValid', returnsBoolean: true }],
   ['CancelAllPendingTasks', { name: 'CancelAllPendingTasks' }],
+  ['SetPrefabName', { name: 'SetPrefabName' }],
 ]);
 
 /**

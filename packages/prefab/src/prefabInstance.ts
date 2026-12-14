@@ -402,6 +402,7 @@ export class PrefabInstance<
   Sprite extends ArchiveSpriteCommands = SpriteState,
   Components extends object = PrefabComponents,
 > {
+  /** inst.prefab: written only by EntityScript:SetPrefabName, which spawning calls after the prefab fn. */
   readonly prefab: string;
   private readonly lifecycle = createSignal<PrefabStatus>('active');
   /**
@@ -1066,6 +1067,18 @@ export class PrefabInstance<
     }
     return this.sim;
   }
+  /**
+   * EntityScript:SetPrefabName (Lua 814-818). Spawning calls it with the prefab ID after the fn, as SpawnPrefabFromSim
+   * does; once the entity is in a world, its prefab indexes it and cannot change.
+   */
+  SetPrefabName(name: string): void {
+    if (this.sim && name !== this.prefab) {
+      throw new Error(`${this.prefab} is in a world: its prefab name cannot change to ${name}`);
+    }
+    (this as { prefab: string }).prefab = name;
+    // Not ported (Lua 816-817): self.entity:SetPrefabName(name), the engine's debug name, and self.name from
+    // STRINGS.NAMES; there is no display-name field.
+  }
   BindSim(sim: EntityQuery): void {
     this.sim = sim;
   }
@@ -1531,6 +1544,16 @@ export function createArchiveEntity<Instance extends PrefabInstance<SpriteState,
 }
 
 /** Transform-only prefab with the same entity-owned root and display lifecycle; a billboard display turns its visual to the camera. */
+/**
+ * mainfunctions.lua CreateEntity(): an entity with no prefab name until spawning calls SetPrefabName, whose Transform
+ * is its root and whose AnimState faces the camera (the engine's default orientation) with no animation playing yet.
+ * The prefab fn's SetBank / SetBuild / PlayAnimation give it its art. Not ported: the `name` argument, the entity's
+ * display name, which PrefabInstance does not have.
+ */
+export function CreateEntity(): PrefabInstance {
+  return new PrefabInstance('', new SpriteState({ name: '', none: true, billboard: true }));
+}
+
 export function createEmptyEntity<Instance extends PrefabInstance<SpriteState, object> = PrefabInstance>(
   prefab: string,
   ownerStatus?: ReadonlySignal<PrefabStatus>,
@@ -1837,6 +1860,8 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
       throw new Error(`Unsupported ${prefabId} skin: ${skinId}`);
     }
     const instance = fn(position, this.resources);
+    // SpawnPrefabFromSim: inst:SetPrefabName(inst.prefab or name); an fn that made its entity with CreateEntity() has none.
+    instance.SetPrefabName(instance.prefab || prefabId);
     // Its display starts after OnLoad; what OnLoad plays waits for it, which draws or settles it as its art has loaded.
     instance.sprite.bindPendingDisplay();
     // The world's scheduler for inst:DoTaskInTime, unless the prefab's fn already bound the one it scheduled on; binding

@@ -9,7 +9,8 @@
 | Lua | TS | 示例 | 差异 |
 | --- | --- | --- | --- |
 | `Prefab(name, fn, assets)` | `PrefabEntityDefinition`：`fn`、`assets` | `atrium_pillar.ts` | 只由 `PrefabEntityManager` 管理 |
-| `CreateEntity()` | `new PrefabInstance(id, new SpriteState(clip))` | `atrium_pillar.ts` | 根节点由默认的 `Transform` 创建为 `TransformRoot` |
+| `CreateEntity()` | `CreateEntity()`（`prefabInstance.ts`）；或 `new PrefabInstance(id, new SpriteState(clip))` | `entityScript.test.ts`、`atrium_pillar.ts` | 根节点由默认的 `Transform` 创建为 `TransformRoot`；`CreateEntity()` 的实体还没有 prefab 名，`AnimState` 面向镜头、尚无动画，由 fn 的 `SetBank`／`SetBuild`／`PlayAnimation` 补上；不支持显示名参数 `CreateEntity(name)`。需要 prefab 专用实例子类时仍用 `new` |
+| `inst:SetPrefabName(name)` | `inst.SetPrefabName(name)` | `entityScript.test.ts` | `PrefabEntityManager` 在 fn 返回后调用 `SetPrefabName(inst.prefab \|\| id)`，同 `SpawnPrefabFromSim`；实体进入世界后改名会抛错；引擎调试名和 `STRINGS.NAMES` 显示名未移植 |
 | `Transform:SetPosition` | `inst.setPosition(x, y, z)`、`copyPosition` | `atrium_pillar.ts` | 位置不是信号；scaffold 把 `SetPosition(v:Get())` 起草为 `copyPosition(v)`，`Vector3` 运算起草为 three.js `Vector3` 的 `clone()` 后运算，`Vector3(inst.Transform:GetWorldPosition())` 起草为 `inst.getPosition()`（只读，不要原地修改） |
 | `Transform:SetScale`、`SetRotation` | `inst.setScale`、`inst.setRotation(degrees)` | `moontree.ts`、`lightflier.ts` | |
 | `inst:Remove()` | `inst.remove()` | `vault_pillar.ts` | 按 Lua 顺序：离开 `AddChild` 的父实体，推 `onremove`（此时仍有效），撤销双向事件监听、取消 `DoTaskInTime` 任务，执行组件与 `onRemove` 回调，`Remove` 脚本子实体，调用 `inst.OnRemoveEntity`，`persists = false`，最后 Retire 并移除 `entity:SetParent` 的子实体 |
