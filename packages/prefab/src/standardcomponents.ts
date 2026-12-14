@@ -723,6 +723,23 @@ export function MakeSmallObstaclePhysics(inst: PhysicsEntity, rad: number, heigh
   return phys;
 }
 
+/** standardcomponents.lua MakeInventoryPhysics (Lua 371-387). PhysicsState stores the sphere radius in DST units. */
+export function MakeInventoryPhysics(inst: PhysicsEntity, mass = 1, rad = 0.5): PhysicsState {
+  // Lua 374: local phys = inst.entity:AddPhysics()
+  const phys = inst.physics;
+  // Lua 375-384: apply the inventory body's mass, contact properties and collision filters.
+  phys.SetMass(mass);
+  phys.SetFriction(0.1);
+  phys.SetDamping(0);
+  phys.SetRestitution(0.5);
+  phys.SetCollisionGroup(COLLISION.ITEMS);
+  phys.SetCollisionMask(COLLISION.WORLD, COLLISION.OBSTACLES, COLLISION.SMALLOBSTACLES);
+  // Lua 385: PhysicsBinding converts rad when it creates the sphere.
+  phys.SetSphere(rad);
+  // Lua 386: return phys
+  return phys;
+}
+
 /** standardcomponents.lua MakeFlyingGiantCharacterPhysics: a flying giant collides with world, characters and giants. */
 export function MakeFlyingGiantCharacterPhysics(inst: PhysicsEntity, mass: number, rad: number): PhysicsState {
   const phys = inst.physics;

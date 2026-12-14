@@ -14,7 +14,7 @@ import {
 } from './generated/trap.schema';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
-import { MakeHauntableLaunch } from './standardcomponents';
+import { MakeHauntableLaunch, MakeInventoryPhysics } from './standardcomponents';
 
 export const TRAP_ID = 'trap';
 export { TRAP_CONFIG } from './generated/trap.schema';
@@ -96,25 +96,14 @@ function fn(world: ItemPrefabWorld): TrapItem & ReturnType<LuaFn> {
   return inst;
 }
 
-// Lua 46, MakeInventoryPhysics. The manager registers the resulting body with the scene.
-function makeInventoryPhysics(inst: ItemEntity): void {
-  const { mass, friction, damping, restitution, group, mask, radius } = CONFIG.physics;
-  inst.physics.SetMass(mass);
-  inst.physics.SetFriction(friction);
-  inst.physics.SetDamping(damping[0]);
-  inst.physics.SetRestitution(restitution);
-  inst.physics.SetCollisionGroup(group);
-  inst.physics.SetCollisionMask(...mask);
-  inst.physics.SetSphere(radius);
-}
-
 export function trapPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
   return {
     fn: () => fn(world),
     assets: { animationArchive: CONFIG.archive, buildArchives: [CONFIG.archive], bank: CONFIG.bank },
     assetOptions: { instancedAnimations: 'all' },
     skins: CONFIG.skins,
-    physics: { make: makeInventoryPhysics, radius: CONFIG.physics.radius },
+    // Lua 46: MakeInventoryPhysics(inst)
+    physics: { make: (inst, radius) => MakeInventoryPhysics(inst, undefined, radius), radius: CONFIG.physics.radius },
     onSpawned(inst) {
       world.configureItem(inst);
       // Saves made by the old static converter preserved just the drawn empty/full variant.

@@ -211,7 +211,8 @@
 | Lua | TS | 示例 | 差异 |
 | --- | --- | --- | --- |
 | `MakeObstaclePhysics(inst, r, h)` 等 | 定义的 `physics: { make: MakeObstaclePhysics, radius, height }` | `monkeypillar.ts` | 实现在 `standardcomponents.ts`，Lua 在函数内加 `blocker`，TS 除 `MakeHeavyObstaclePhysics` 外要另外 `addTag` |
-| `MakeInventoryPhysics(inst, mass, rad)` 用于世界实体 | 用 `PrefabEntityDefinition.physics.make` 把录制的质量、摩擦、阻尼、反弹、碰撞组、掩码和球半径写入 `inst.physics`，`followBody: true` 同步碰撞体的地面位置 | `bullkelp_plant.ts` | 道具自身的抛飞与落地继续由 `InventoryPhysics` 负责 |
+| `MakeInventoryPhysics(inst, mass, rad)` | `standardcomponents.ts` 的同名函数声明球形碰撞体，默认质量为 1、半径为 0.5 DST 单位。`PrefabEntityDefinition.physics.make` 接收半径，可用 `(inst, radius) => MakeInventoryPhysics(inst, undefined, radius)` | `trap.ts`、`oar.ts`、`bullkelp_plant.ts` | manager 将碰撞体绑定到物理世界。海带用 `followBody: true` 同步碰撞体的地面位置。 |
+| 普通掉落物的抛飞、着地和下沉 | `bindItemWorld` 装配 `InventoryPhysics` 和落地轮询 | `groundItems.ts` | 该路径由物品自身的飞行组件推进，普通物品无需注册 Cannon 碰撞体。 |
 | `Physics:SetCollisionCallback(fn)` | `inst.physics.SetCollisionCallback(other => fn(inst, other))` | `bullkelp_plant.ts` | Cannon 碰撞由物理绑定转给 prefab 回调；回调按 Lua 使用实体调度器延迟检查 |
 | `MakeWaterObstaclePhysics(inst, r, h, restitution)` | 定义的 `physics: { make: MakeWaterObstaclePhysics, radius, height }`，`fn` 中在 Lua 调用处 `addTag('blocker')` 并设置 `addComponent(inst, 'waterphysics', WaterPhysics).restitution` | `watertree_pillar.ts` | 碰撞掩码含 `OBSTACLES`；船的碰撞逻辑尚未移植 |
 | `distancefade:Setup(range, fadedist)`、`colourtweener:StartTween(colour, time, fn)` | 组件通过 `SpriteState` 声明淡出或渐变，display 采样相机深度或渐变时间 | `oceanvine_deco.ts`、`atrium_gate.ts` | 渐变完成回调由游戏调度器执行 |

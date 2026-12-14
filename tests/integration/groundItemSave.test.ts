@@ -565,6 +565,7 @@ describe('trap', () => {
       const [ground, caught] = [...source.manager.prefabs.instances('trap')].filter(inst => !inst.inlimbo);
       const armed = trapAt(source.manager, ground.entityId);
       const full = trapAt(source.manager, caught.entityId);
+      expect(armed.physics.GetRadius()).toBe(TRAP_CONFIG.physics.radius);
       const held = source.inventory.getEntity(inventorySlotAddress(0)) as TrapItem;
       expect(held).toBeInstanceOf(TrapItem);
       held.components.finiteuses.setUses(5);

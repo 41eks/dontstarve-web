@@ -34,6 +34,7 @@ import {
   DefaultExtinguishFn,
   MakeHauntableLaunch,
   MakeInventoryFloatable,
+  MakeInventoryPhysics,
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import { BurnableBinding } from './treeFire';
@@ -101,18 +102,6 @@ const UseModifier: ModifyUse = (uses, action, doer) =>
   Object.hasOwn(CONFIG.finiteUses.consumption, action) && doer?.hasTag('master_crewman')
     ? uses * CONFIG.rowing.masterCrewmanMultiplier
     : uses;
-
-function makeInventoryPhysics(inst: ItemEntity, radius: number): void {
-  const { mass, friction, damping, restitution, group, mask } = CONFIG.physics;
-  const physics = inst.physics;
-  physics.SetMass(mass);
-  physics.SetFriction(friction);
-  physics.SetDamping(damping);
-  physics.SetRestitution(restitution);
-  physics.SetCollisionGroup(group);
-  physics.SetCollisionMask(...mask);
-  physics.SetSphere(radius);
-}
 
 const [front, back] = CONFIG.floater.effects;
 const rippleEffects = [
@@ -218,7 +207,8 @@ export function oarPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
     fn: oar,
     assets: { animationArchive: OAR_ARCHIVE, buildArchives: [OAR_ARCHIVE], bank: CONFIG.bank },
     skins: OAR_SKINS,
-    physics: { make: makeInventoryPhysics, radius: CONFIG.physics.radius },
+    // Lua 76: MakeInventoryPhysics(inst)
+    physics: { make: (inst, radius) => MakeInventoryPhysics(inst, undefined, radius), radius: CONFIG.physics.radius },
     onSpawned: inst => world.configureItem(inst),
   };
 }

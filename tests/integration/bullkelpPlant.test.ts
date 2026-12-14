@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { Body, World } from 'cannon-es';
+import { Body, Sphere, World } from 'cannon-es';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { strFromU8, unzipSync } from 'fflate';
 import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -67,6 +68,7 @@ function setup() {
     ground,
     spawnGroundItem: world.spawnGroundItem,
     scheduler,
+    physics,
     definition: bullkelpPlantRegistration.create(world)[ID],
     prefabs,
     registry,
@@ -123,7 +125,9 @@ it('restores the source save with both Lua banks, the ripple symbol and the atta
       group: CONFIG.physics.group,
       mass: CONFIG.physics.mass,
       friction: CONFIG.physics.friction,
+      damping: CONFIG.physics.damping,
       restitution: CONFIG.physics.restitution,
+      mask: CONFIG.physics.mask.reduce((mask, group) => mask | group, 0),
     });
     expect(inst.sprite.sprite.value).toMatchObject({ depthOffset: true });
     expect(inst.sprite.sprite.value.appearance.get('archive-symbol:water_ripple')).toEqual({
@@ -162,6 +166,14 @@ it('restores the source save with both Lua banks, the ripple symbol and the atta
       buildArchives: ['bullkelp.zip', 'swimming_ripple.zip'],
     });
     expect([...world.prefabs.instances(CONFIG.leaves.prefab)]).toEqual([]);
+
+    const body = inst.physicsBody!;
+    expect(body.shapes).toEqual([expect.any(Sphere)]);
+    expect(body.boundingRadius).toBeCloseTo(dstUnitsToWorld(CONFIG.physics.radius));
+    body.velocity.set(1, 0, -1);
+    world.physics.step(1 / 60);
+    expect(body.position.x).toBeGreaterThan(record.transform.position[0]);
+    expect(inst.position.toArray()).toEqual([body.position.x, 0, body.position.z]);
   } finally {
     world.dispose();
   }
