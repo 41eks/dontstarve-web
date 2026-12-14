@@ -18,6 +18,7 @@ import { monkeytailRegistration } from '@dontstarve-web/prefab/monkeytail';
 import { grassRegistration } from '@dontstarve-web/prefab/grass';
 import { caveFernRegistration } from '@dontstarve-web/prefab/cave_fern';
 import { carrotPlantedRegistration } from '@dontstarve-web/prefab/carrot_planted';
+import { monkeybarrelRegistration } from '@dontstarve-web/prefab/monkeybarrel';
 import { caveBananaTreeRegistration } from '@dontstarve-web/prefab/cave_banana_tree';
 import { lichenRegistration } from '@dontstarve-web/prefab/lichen';
 import { cactusRegistration } from '@dontstarve-web/prefab/cactus';
@@ -265,6 +266,26 @@ export function registerCarrotPlants(
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
     spawnGroundItem: groundItems.spawnGroundItem,
+  });
+}
+
+export function registerMonkeyBarrels(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    prefabFire,
+    groundItems,
+    worldEvents,
+  }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems' | 'worldEvents'>,
+) {
+  const { registry } = target;
+  registerPrefabFamily(target, monkeybarrelRegistration, {
+    scheduler: worldState.scheduler,
+    fire: prefabFire,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    spawnGroundItem: groundItems.spawnGroundItem,
+    spawnPrefab: (prefab, position) => registry.SpawnPrefab(prefab, position),
+    worldEvents,
   });
 }
 

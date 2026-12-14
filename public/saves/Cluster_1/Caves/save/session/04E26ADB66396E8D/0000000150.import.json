@@ -657,6 +657,7 @@
     "pond",
     "pond_cave",
     "pond_mos",
+    "monkeybarrel",
     "nightmaregrowth",
     "hotspring",
     "stafflight",
@@ -1474,6 +1475,10 @@
     "pond_mos": {
       "source": 0,
       "imported": 0
+    },
+    "monkeybarrel": {
+      "source": 26,
+      "imported": 26
     },
     "nightmaregrowth": {
       "source": 1,
@@ -90112,6 +90117,318 @@
         130.52
       ],
       "sourceNode": "CaveJungle:2:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107827",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 1,
+      "sourceId": 107827,
+      "sourcePosition": [
+        162.53,
+        0,
+        -241.28
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107828",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 2,
+      "sourceId": 107828,
+      "sourcePosition": [
+        -237.44,
+        0,
+        105.97
+      ],
+      "sourceNode": "CaveJungle:BG_54:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107829",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 3,
+      "sourceId": 107829,
+      "sourcePosition": [
+        714.91,
+        0,
+        -237.95
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107830",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 4,
+      "sourceId": 107830,
+      "sourcePosition": [
+        -54.18,
+        0,
+        42.8
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107831",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 5,
+      "sourceId": 107831,
+      "sourcePosition": [
+        114.77,
+        0,
+        -201.32
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107832",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 6,
+      "sourceId": 107832,
+      "sourcePosition": [
+        173.69,
+        0,
+        -209.13
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107833",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 7,
+      "sourceId": 107833,
+      "sourcePosition": [
+        225.72,
+        0,
+        -181.43
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107834",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 8,
+      "sourceId": 107834,
+      "sourcePosition": [
+        254.87,
+        0,
+        -269.81
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107835",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 9,
+      "sourceId": 107835,
+      "sourcePosition": [
+        70.88,
+        0,
+        -197.11
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107836",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 10,
+      "sourceId": 107836,
+      "sourcePosition": [
+        94.72,
+        0,
+        -337.96
+      ],
+      "sourceNode": "Residential2:BG_12:BGWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107837",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 11,
+      "sourceId": 107837,
+      "sourcePosition": [
+        189.98,
+        0,
+        -178.73
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107838",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 12,
+      "sourceId": 107838,
+      "sourcePosition": [
+        97.51,
+        0,
+        -189.19
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107839",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 13,
+      "sourceId": 107839,
+      "sourcePosition": [
+        62.01,
+        0,
+        -214.24
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107840",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 14,
+      "sourceId": 107840,
+      "sourcePosition": [
+        93.07,
+        0,
+        -214.21
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107841",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 15,
+      "sourceId": 107841,
+      "sourcePosition": [
+        145.58,
+        0,
+        -194.28
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107842",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 16,
+      "sourceId": 107842,
+      "sourcePosition": [
+        134.43,
+        0,
+        -209.23
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107843",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 17,
+      "sourceId": 107843,
+      "sourcePosition": [
+        170.47,
+        0,
+        -262.73
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107846",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 18,
+      "sourceId": 107846,
+      "sourcePosition": [
+        -61.7,
+        0,
+        34.88
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107847",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 19,
+      "sourceId": 107847,
+      "sourcePosition": [
+        193.42,
+        0,
+        -194.8
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107848",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 20,
+      "sourceId": 107848,
+      "sourcePosition": [
+        190.54,
+        0,
+        -201.08
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107849",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 21,
+      "sourceId": 107849,
+      "sourcePosition": [
+        297,
+        0,
+        -216
+      ],
+      "sourceNode": "Residential:BG_61:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107850",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 22,
+      "sourceId": 107850,
+      "sourcePosition": [
+        170.84,
+        0,
+        -169.42
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107851",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 23,
+      "sourceId": 107851,
+      "sourcePosition": [
+        136.31,
+        0,
+        -234.94
+      ],
+      "sourceNode": "Residential2:1:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107852",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 24,
+      "sourceId": 107852,
+      "sourcePosition": [
+        110.73,
+        0,
+        -198.57
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107844",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 25,
+      "sourceId": 107844,
+      "sourcePosition": [
+        194.32,
+        0,
+        -262.21
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107845",
+      "prefab": "monkeybarrel",
+      "sourceIndex": 26,
+      "sourceId": 107845,
+      "sourcePosition": [
+        -17.4,
+        0,
+        -29.51
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
     },
     {
       "id": "dst_04E26ADB66396E8D_nightmaregrowth_id_114699",

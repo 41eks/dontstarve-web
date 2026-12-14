@@ -367653,6 +367653,970 @@
           }
         }
       ],
+      "monkeybarrel": [
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101226",
+          "transform": {
+            "position": [
+              535.59,
+              0.0,
+              663.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 123,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0925548693148,
+                  "initial_time": 131.10658431777,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0104400386825,
+                  "initial_time": 30.313201160476,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101227",
+          "transform": {
+            "position": [
+              -664.32,
+              0.0,
+              -377.91
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 114,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.97118534354288,
+                  "initial_time": 116.54224122515,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0901576674986,
+                  "initial_time": 32.704730024958,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101228",
+          "transform": {
+            "position": [
+              2192.73,
+              0.0,
+              653.85
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 125,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.94123109491571,
+                  "initial_time": 112.94773138988,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.05916661242,
+                  "initial_time": 31.774998372601,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101229",
+          "transform": {
+            "position": [
+              -114.54,
+              0.0,
+              -188.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 127,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0758078988585,
+                  "initial_time": 129.09694786302,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 32.651643408847,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101230",
+          "transform": {
+            "position": [
+              392.31,
+              0.0,
+              543.96
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 108,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0362454927844,
+                  "initial_time": 124.34945913412,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 27.302554168809,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101231",
+          "transform": {
+            "position": [
+              569.07,
+              0.0,
+              567.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 121,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.94775426980289,
+                  "initial_time": 113.73051237635,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0888338217486,
+                  "initial_time": 32.665014652457,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101232",
+          "transform": {
+            "position": [
+              725.16,
+              0.0,
+              484.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 116,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.9525016310747,
+                  "initial_time": 114.30019572896,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 27.834844596878,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101233",
+          "transform": {
+            "position": [
+              812.61,
+              0.0,
+              749.43
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 129,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0146183214883,
+                  "initial_time": 121.75419857859,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0427116292395,
+                  "initial_time": 31.281348877186,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101234",
+          "transform": {
+            "position": [
+              260.64,
+              0.0,
+              531.33
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 127,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0909296661129,
+                  "initial_time": 130.91155993354,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0471001808408,
+                  "initial_time": 31.413005425225,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101235",
+          "transform": {
+            "position": [
+              332.16,
+              0.0,
+              953.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 4,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 126,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0942758039558,
+                  "initial_time": 131.3130964747,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.94318657704703,
+                  "initial_time": 28.295597311411,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101236",
+          "transform": {
+            "position": [
+              617.94,
+              0.0,
+              476.19
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 117,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0792396328829,
+                  "initial_time": 129.50875594595,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0460536908233,
+                  "initial_time": 31.381610724698,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101237",
+          "transform": {
+            "position": [
+              340.53,
+              0.0,
+              507.57
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 117,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.97564335355434,
+                  "initial_time": 117.07720242652,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0353179826251,
+                  "initial_time": 31.059539478752,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101238",
+          "transform": {
+            "position": [
+              234.03,
+              0.0,
+              582.72
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 122,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0793020876076,
+                  "initial_time": 129.51625051292,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0026183796354,
+                  "initial_time": 30.078551389062,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101239",
+          "transform": {
+            "position": [
+              327.21,
+              0.0,
+              582.63
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 111,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0804203363556,
+                  "initial_time": 129.65044036267,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.90447547705948,
+                  "initial_time": 27.134264311784,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101240",
+          "transform": {
+            "position": [
+              484.74,
+              0.0,
+              522.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 130,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.99835828340108,
+                  "initial_time": 119.80299400813,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 31.294858248973,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101241",
+          "transform": {
+            "position": [
+              451.29,
+              0.0,
+              567.69
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 1,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 126,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0539564384972,
+                  "initial_time": 126.47477261966,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0915795964169,
+                  "initial_time": 32.747387892508,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101242",
+          "transform": {
+            "position": [
+              559.41,
+              0.0,
+              728.19
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 123,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0081842387813,
+                  "initial_time": 120.98210865375,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.96390153301505,
+                  "initial_time": 28.917045990451,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101243",
+          "transform": {
+            "position": [
+              630.96,
+              0.0,
+              726.63
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 117,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0751371973602,
+                  "initial_time": 129.01646368322,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0612558290272,
+                  "initial_time": 31.837674870816,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101244",
+          "transform": {
+            "position": [
+              -4.2,
+              0.0,
+              28.53
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 109,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0759135518167,
+                  "initial_time": 129.109626218,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 31.074810515641,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101245",
+          "transform": {
+            "position": [
+              -137.1,
+              0.0,
+              -164.64
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 131,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.94913238870193,
+                  "initial_time": 113.89588664423,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.98366759114053,
+                  "initial_time": 29.510027734216,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101246",
+          "transform": {
+            "position": [
+              628.26,
+              0.0,
+              524.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 125,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0837554248012,
+                  "initial_time": 130.05065097614,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 29.607272181801,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101247",
+          "transform": {
+            "position": [
+              619.62,
+              0.0,
+              543.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 130,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.98411648652612,
+                  "initial_time": 118.09397838313,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 29.257058500372,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101248",
+          "transform": {
+            "position": [
+              939.0,
+              0.0,
+              588.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 122,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.92071990855521,
+                  "initial_time": 110.48638902662,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.96660439513312,
+                  "initial_time": 28.998131853994,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101249",
+          "transform": {
+            "position": [
+              560.52,
+              0.0,
+              448.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 0,
+              "childrenoutside": [],
+              "queued_spawn": false,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 117,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0117468881215,
+                  "initial_time": 121.40962657458,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 29.078274888936,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101250",
+          "transform": {
+            "position": [
+              456.93,
+              0.0,
+              644.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 129,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.91403970714054,
+                  "initial_time": 109.68476485686,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.97475850108889,
+                  "initial_time": 29.242755032667,
+                  "paused": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101251",
+          "transform": {
+            "position": [
+              380.19,
+              0.0,
+              535.71
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": true,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 108,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.9994961778865,
+                  "initial_time": 119.93954134638,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 1.0380007802364,
+                  "initial_time": 31.140023407093,
+                  "paused": true
+                }
+              }
+            }
+          }
+        }
+      ],
       "nightmaregrowth": [
         {
           "id": "dst_04E26ADB66396E8D_nightmaregrowth_id_100696",

@@ -564,6 +564,7 @@
     "pond",
     "pond_cave",
     "pond_mos",
+    "monkeybarrel",
     "nightmaregrowth",
     "hotspring",
     "stafflight",
@@ -1474,6 +1475,10 @@
     "pond_mos": {
       "source": 15,
       "imported": 15
+    },
+    "monkeybarrel": {
+      "source": 0,
+      "imported": 0
     },
     "nightmaregrowth": {
       "source": 0,
