@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { readFileSync } from 'node:fs';
 
-import { defaultCallbackContracts, MAKE_FUNCTIONS } from './lua-api-types.mjs';
+import { defaultCallbackContracts, PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
 import { emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
 
@@ -115,27 +115,46 @@ test('types a MakePlacer postinit_fn as the placer entity, unless the profile sa
   );
 });
 
-test('records every standardcomponents.ts and componentutil.ts Make* export as same, and notes the helpers ported another way or not at all', () => {
-  const files = ['../../packages/prefab/src/standardcomponents.ts', '../../packages/componets/src/componentutil.ts'];
-  const exported = new Set(
-    files.flatMap(file =>
-      [...readFileSync(new URL(file, import.meta.url), 'utf8').matchAll(/^export (?:function|const) (Make\w+)/gm)].map(
-        ([, name]) => name,
-      ),
-    ),
+test('records every TS export of a Lua public function as same, in its module, and notes the functions ported another way or not at all', () => {
+  const exportsOf = module =>
+    new Set(
+      [
+        ...readFileSync(new URL(`../../${module}`, import.meta.url), 'utf8').matchAll(
+          /^export (?:async )?(?:function|const|class) (\w+)/gm,
+        ),
+      ].map(([, name]) => name),
+    );
+  const modules = new Set([...PUBLIC_FUNCTIONS.values()].map(({ module }) => module));
+  const exported = [...modules].flatMap(module =>
+    [...exportsOf(module)].filter(name => PUBLIC_FUNCTIONS.has(name)).map(name => `${name} in ${module}`),
   );
-  const same = [...MAKE_FUNCTIONS].filter(([, make]) => make.port === 'same').map(([name]) => name);
-  assert.deepEqual([...exported].sort(), same.sort());
+  const same = [...PUBLIC_FUNCTIONS]
+    .filter(([, fn]) => fn.port === 'same')
+    .map(([name, { module }]) => `${name} in ${module}`);
+  assert.deepEqual(exported.sort(), same.sort());
+  assert.equal(PUBLIC_FUNCTIONS.get('Launch2')?.lua, 'physics.lua');
 
   const source = [
+    'local function GetStackSize(inst) return 1 end',
     'local function fn(inst)',
     '    MakeHauntableLaunch(inst)',
     '    MakeSmallBurnableCorpse(inst)',
     '    MakeDragonflyBait(inst)',
+    '    LaunchToXZ(inst, 0, 0)',
+    '    GetStackSize(inst)',
     'end',
   ].join('\n');
   const output = emitStickHeadScaffold(source, 'prefabs/x.lua', 'fn');
   assert.doesNotMatch(output, /API map: MakeHauntableLaunch /);
-  assert.match(output, /\/\/ API map: MakeSmallBurnableCorpse has no TS port; add the smallest source-faithful one/);
+  assert.match(
+    output,
+    /\/\/ API map: MakeSmallBurnableCorpse \(standardcomponents\.lua\) has no TS port; add the smallest source-faithful one to packages\/prefab\/src\/standardcomponents\.ts/,
+  );
+  assert.match(
+    output,
+    /\/\/ API map: LaunchToXZ \(physics\.lua\) has no TS port; add .* to packages\/prefab\/src\/physics\.ts/,
+  );
   assert.match(output, /\/\/ API map: MakeDragonflyBait is ported as nothing: DST keeps it as an empty function/);
+  // A local function of the same name is the prefab's own.
+  assert.doesNotMatch(output, /API map: GetStackSize/);
 });
