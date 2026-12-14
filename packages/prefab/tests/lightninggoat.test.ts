@@ -94,7 +94,6 @@ function setup(random: () => number = () => 0) {
     { ...lightningGoatPrefabs(world), ...herdPrefabs({ scheduler, random }) },
   );
   const inst = prefabs.spawnAs(LightningGoatInstance, 'lightninggoat', new THREE.Vector3());
-  const body = inst.physicsBody!;
   return {
     world,
     prefabs,

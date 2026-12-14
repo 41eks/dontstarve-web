@@ -6,7 +6,7 @@ import type { CombatInst } from '../../packages/componets/src/combat';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { Workable } from '../../packages/componets/src/workable';
 import { prefabDisplay } from '../../packages/display/src';
-import { equipmentSlotAddress, inventorySlotAddress } from '../../packages/inventory/src';
+import { inventorySlotAddress } from '../../packages/inventory/src';
 import { addComponent } from '../../packages/prefab/src/components';
 import { LUNARPLANT_KIT_CONFIG as KIT } from '../../packages/prefab/src/generated/lunarplant_kit.schema';
 import { PICKAXE_LUNARPLANT_CONFIG as CONFIG } from '../../packages/prefab/src/generated/pickaxe_lunarplant.schema';

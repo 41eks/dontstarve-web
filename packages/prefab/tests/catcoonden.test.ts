@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { CATCOONDEN_ID, CatcoonDenInstance, catcoondenPrefabs } from '../src/catcoonden';
 import { FireFxHost } from '../src/treeFire';
@@ -19,7 +18,6 @@ import { serializeSave } from '../../../src/save/serialize';
 
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 function setup(playerPosition = new THREE.Vector3()) {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
@@ -34,12 +32,10 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
     scheduler,
   });
-  const updates = new ComponentUpdates();
   const fire = FireFxHost.create('/dst/data/anim');
   const definitions = catcoondenPrefabs({
     scheduler,
     fire,
-    componentUpdates: updates,
     spawnGroundItem: () => undefined,
   });
   prefabs.register(definitions);
