@@ -15,6 +15,8 @@ export interface WorldEvents {
   spawnAsh: THREE.Vector3;
   resetruins: undefined;
   ms_sendlightningstrike: THREE.Vector3;
+  /** TheWorld.net's warnquake: monkeybarrel calls its children home before a quake. */
+  warnquake: undefined;
   ms_deltamoisture: number;
   itemplanted: { doer: unknown; pos: THREE.Vector3 };
   plantkilled: { doer: import('@dontstarve-web/stategraphs/pick').PickActor | undefined; pos: THREE.Vector3 };

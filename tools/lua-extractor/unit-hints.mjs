@@ -48,6 +48,11 @@ const LENGTH_ARGUMENTS = new Map([
   ['SetRunSpeed', [0]],
 ]);
 
+/** The argument positions of a call that are lengths in DST units: LENGTH_ARGUMENTS for the callee name. */
+export function lengthArguments(name) {
+  return LENGTH_ARGUMENTS.get(name) ?? [];
+}
+
 /** Fields holding a speed in DST units per second. */
 const SPEED_FIELDS = new Set(['walkspeed', 'runspeed']);
 

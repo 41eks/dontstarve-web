@@ -89,8 +89,8 @@ export function configureLightStaffEntity(inst: ItemEntity): void {
   inst.components.finiteuses.setOnFinished(onfinished);
   const spellcaster = addComponent(inst, 'spellcaster', SpellCaster<ItemEntity>, spellCastMap);
   spellcaster.SetSpellFn(createlight);
-  spellcaster.canUseOnPoint = true;
-  spellcaster.canUseOnPointWater = true;
+  spellcaster.canuseonpoint = true;
+  spellcaster.canuseonpoint_water = true;
 }
 export function isLightStaff(itemId: string | null | undefined): itemId is LightStaffId {
   return itemId === YELLOWSTAFF_ID || itemId === OPALSTAFF_ID;
@@ -424,8 +424,8 @@ export function configureGreenStaffEntity(inst: ItemEntity): void {
   inst.components.finiteuses.setMaxUses(GREENSTAFF_USES);
   inst.components.finiteuses.setOnFinished(onfinished);
   const spellcaster = addComponent(inst, 'spellcaster', SpellCaster<ItemEntity>);
-  spellcaster.canUseOnTargets = true;
-  spellcaster.canOnlyUseOnRecipes = true;
+  spellcaster.canuseontargets = true;
+  spellcaster.canonlyuseonrecipes = true;
   spellcaster.SetSpellFn(destroystructure);
 }
 
@@ -625,9 +625,9 @@ export function configureTeleStaffEntity(inst: ItemEntity): void {
   inst.components.finiteuses.setOnFinished(onfinished);
   const spellcaster = addComponent(inst, 'spellcaster', SpellCaster<ItemEntity>);
   spellcaster.SetSpellFn(teleport_func);
-  spellcaster.canUseOnTargets = true;
-  spellcaster.canUseFromInventory = true;
-  spellcaster.canOnlyUseOnLocomotorsPvP = true;
+  spellcaster.canuseontargets = true;
+  spellcaster.canusefrominventory = true;
+  spellcaster.canonlyuseonlocomotorspvp = true;
 }
 
 /** swap_staffs symbol `swap_purplestaff`, or the skin build's. */

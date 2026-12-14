@@ -76,6 +76,7 @@ const steps = [
   step('plants', 'registerCaveBananaTrees'),
   step('plants', 'registerCaveFerns'),
   step('plants', 'registerCarrotPlants'),
+  step('plants', 'registerMonkeyBarrels'),
   step('plants', 'registerLichens'),
   step('plants', 'registerCacti'),
   step('plants', 'registerPlantNormal'),

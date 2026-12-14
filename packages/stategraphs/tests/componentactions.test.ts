@@ -64,15 +64,15 @@ it('validates reskin spells and advances each tool cache only after a successful
   try {
     expect(collectEquippedItemActions(first, undefined, picked, true)).toEqual(['CASTSPELL']);
     // CanCast only asks; the tool's cache advances with a cast.
-    expect(first.components.spellcaster!.canCast(doer, target, target.position.clone())).toBe(true);
+    expect(first.components.spellcaster!.CanCast(doer, target, target.position.clone())).toBe(true);
     expect(first._cached_reskinname!.size).toBe(0);
     sprite.setVisible(false);
-    expect(first.components.spellcaster!.canCast(doer, target, target.position.clone())).toBe(false);
+    expect(first.components.spellcaster!.CanCast(doer, target, target.position.clone())).toBe(false);
     sprite.setVisible(true);
     picked.addTag('nomagic');
     expect(collectEquippedItemActions(first, undefined, picked, true)).toEqual([]);
     picked.removeTag('nomagic');
-    expect(first.components.spellcaster!.castSpell(target, target.position.clone(), doer)).toBe(true);
+    first.components.spellcaster!.CastSpell(target, target.position.clone(), doer);
     expect(sprite.skinId.value).toBe('skin_a');
     expect(nextReskin(sprite.skinNames, sprite.skinId.value, first._cached_reskinname, target.prefab)).toBe('skin_b');
     expect(nextReskin(sprite.skinNames, sprite.skinId.value, second._cached_reskinname, target.prefab)).toBeUndefined();

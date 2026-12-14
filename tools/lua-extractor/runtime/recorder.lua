@@ -141,7 +141,7 @@ local component_methods = {
     spawner = { "Configure", "CancelSpawning" },
     worldsettingstimer = { "AddTimer", "StartTimer" },
     childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
-        "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren", "SetRareChild", "StartRegen", "StopRegen" },
+        "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren", "SetRareChild", "StartRegen", "StopRegen", "SetSpawnedFn" },
     timer = {},
     sanityaura = {}, damagereflect = { "SetDefaultDamage" },
     moonaltarlinktarget = { "TryEstablishLink" },

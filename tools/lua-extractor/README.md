@@ -80,6 +80,8 @@ loop represented by one TODO can have several hints. The default scaffold stays 
 | `network` | Replication setup, `TheNet` queries and operations on recognized netvars and net events. |
 | `stategraph` | State changes, state tags, timeouts and event dispatch on a state graph. |
 | `query` | Entity queries such as sleep, proximity, squared distance, radius and platform. |
+| `component` | A component method call that the ported TS component class has under the Lua name; `tsOwner` names the class method and file. |
+| `module` | A call to a registered function of a `require`d Lua module, such as `cooking.GetRecipe`; `tsOwner` names its TS export and file. |
 | `unknown` | An unresolved method call or local value. Review these against the Lua source. |
 
 For example, `local x, y, z = self.inst.Transform:GetWorldPosition()` has one engine read and three snapshots of
@@ -112,8 +114,28 @@ Use `--state-drafts` with any scaffold selector to include state hints and restr
 scaffold and `--state-hints` keep their existing draft behavior. The restricted mode has three layers.
 
 1. [The registry](state-api.mjs) records result types, units, multi-value arity and explicit method adapters.
-   `stateField(owner)` defines component reads and optional writes. The initial field mappings cover
-   `Propagator` and `Burnable`. A documented `tsOwner` alone does not authorize a draft.
+   `stateField(owner)` defines component reads and optional writes. The field mappings cover `Propagator`,
+   `Burnable`, `Stewer.product` and the read-only `EntityScript.prefab`. A documented `tsOwner` alone does not
+   authorize a draft. `luaModuleFunction(module, name)` maps a function of a module bound by
+   `local name = require("name")` to its TS export, and `recordField(record, field)` gives the TS type of each
+   listed field of the table it returns. `cooking.GetRecipe` drafts as `GetRecipe(...)`; the port adds the import.
+   Lua's `recipe and recipe.stacksize or 1` drafts as `(recipe?.stacksize ?? 1)` when the field is listed and not
+   boolean, since `??` would keep a false that Lua's `or` replaces, and the default has the field's type.
+   A component method with no registration maps to the ported TS class ([ts-components.mjs](ts-components.mjs)
+   reads the exported classes in `packages/componets/src` and `packages/prefab/src/components`, matching the class
+   name to the component without case, and `<id>.ts` when several match). When that class has a public method of
+   the Lua name that accepts the call's argument count, `inst.components.container:Close()` drafts as the statement
+   `inst.components.container!.Close();`, and `self:Method()` in the component's own file as `this.Method()`, private
+   methods included. Whether such a method changes state is unknown, so it drafts only as a statement; inside an
+   expression a method needs an entry in `COMPONENT_QUERIES`, whose return type a test checks against the TS method.
+   An argument with a length unit keeps the hole, since the TS method's unit is unknown.
+   `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())` has no receiver to reference, so the
+   restricted mode uses the default scaffold's spawn-at draft for that exact statement:
+   `x.worldServices?.spawnPrefab?.(id, x.getPosition())`, or `fx?.spawn` for a world FX prefab.
+   A call statement of a public function marked `same` in `PUBLIC_FUNCTIONS` drafts as the same call, such as
+   `MakeCharacterPhysics(inst, 1, dstUnitsToWorld(0.3))`: its length arguments (unit-hints.mjs) become world units.
+   A function argument (a local function or a function expression) or a DST length at another position keeps the
+   hole, since the TS signature decides those. `CreateEntity()` drafts as prefabInstance.ts `CreateEntity()`.
 2. [The analyzer](state-analysis.mjs) follows aliases, typed reads and calculations. The JSON report includes
    `valueType` and `unit` when known. A local binding gets `reassigned` if a later assignment targets that
    binding, even inside a closure. [The drafter](state-draft.mjs) chooses `const` or `let` accordingly. It reads a
@@ -180,6 +202,7 @@ The scaffold imports the generated signature from `./stickheads.schema`. When us
   name or an `// API map:` line.
 - Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
 - `PUBLIC_FUNCTIONS` (from `PUBLIC_FUNCTION_TABLE`) records every global function of `standardcomponents.lua`, `prefabutil.lua`, `componentutil.lua`, `physics.lua`, `worldtiledefs.lua` and `worldsettingsutil.lua`, with the TS module where each file's same-name ports go (`standardcomponents.ts`, `componentutil.ts`, `physics.ts`, `worldtiledefs.ts`, `worldsettingsutil.ts`): `same` when that module, or the one `sameIn` names, exports it with Lua's parameters (a test keeps this in step with the exports both ways), `ported` with the TS form the project uses instead, or `missing`. A hole that calls a `ported` or `missing` function by its global name gets an `// API map:` line saying how to write it, or which module a port adds it to; a port that adds it marks it `same`.
+- `HANDLE_NOTES` gives an `// API map:` line to engine handle calls that have no TS statement of their own: `entity:AddTransform` and `entity:AddAnimState`, and the `Transform:Set*Faced` facings, which an instance subclass writes in its `setRotation` override.
 
 ### Comment out unported functions
 
@@ -1339,6 +1362,21 @@ pnpm extract:lua --prefab chester_eyebone --check
 The schema supplies the `chester_eyebone.zip` bank/build and its three builds, the `dead` / `idle_loop` clips, the three tags, `chester_eyebone.png` at priority 7, `scrapbook_anim` / `scrapbook_specialinfo`, the item sphere (radius 0.5, mass 1, friction 0.1, restitution 0.5), `inventoryitem` sinks and closed-eye image, the haunt cooldown (3), `CHESTER_RESPAWN_TIME`, the `FindWalkableOffset` spawn arguments (30, 12, require walkable), the open/closed eye images of the three states, and the four skin initializers with their Chester skin links. `clipsNotInBank` is `{}` and `dynamicClips` is `[]`.
 
 `--unexecuted` leaves `OnPutInInventory` (its callback is registered but not invoked) and four branch bodies: `SetBuild`'s shadow and snow build branches (their `SetBuild` calls are recorded, but the line hook lists them), `SpawnChester`'s place-and-spawn branch (`FindWalkableOffset` answers nil), and `RebindChester`'s found-Chester branch (no Chester entity exists).
+
+## Monkey barrel
+
+```sh
+pnpm extract:lua --prefab monkeybarrel
+pnpm extract:lua --prefab monkeybarrel --unexecuted
+pnpm extract:lua --prefab monkeybarrel --scaffold fn
+pnpm extract:lua --prefab monkeybarrel --check
+```
+
+`prefabs/monkeybarrel.lua` registers the barrel (and, separately, two `ruinsrespawner` Prefabs that this profile does not record). It has no SG or brain. The profile records the client and seven MasterSim scenarios: the periodic shake with both forced clip choices, a work hit that releases children and reschedules the shake, a hammer finish, the monkey-danger / safe-to-spawn cycle, an acid-rain response followed by a safe-to-spawn while it rains, and an old-save `OnPreLoad`. Two seeds expose the max-children draw and the shake period. The recorder's `childspawner` methods gained `SetSpawnedFn`, appended to an existing line.
+
+The schema supplies the `monkey_barrel.zip` bank/build, the eight-clip bank table (`idle`, `hit`, `move1`, `move2`, `shake`, `spawn`, `break`, `idle_broken`), the `cavedweller` tag, `monkeybarrel.png`, the obstacle capsule (radius 1, mass 0), the monkey child spawner (3-4 children, 30 / 120 s, enabled), the HAMMER workable (4 works), the `monkey_barrel` shared loot table, `HAUNT_SMALL`, the large burnable (FX level 4, 30 s) and propagator, the shake preset (10 ± 3 s, `move1` / `move2` / `idle`), the danger delay (60-120 s) and the acid response delay (3 + 7 s), the listened events (`warnquake`, `monkeydanger`, `safetospawn`, `onignite`) and the `isacidraining` watcher. `clipsNotInBank` is `{}` and `dynamicClips` is `[]`.
+
+`--unexecuted` leaves `ReturnChildren`'s loop and `ongohome` (no monkey child exists), `OnHaunt` (the haunt callback is not invoked by the recorder), `onsafetospawn`'s pending-task cancel, the zero-children and disabled-spawner branches (normal tuning), and `onruinsrespawn` (the sibling respawner Prefabs are out of scope).
 
 ## Reeds
 

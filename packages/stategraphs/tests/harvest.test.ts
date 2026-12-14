@@ -48,6 +48,7 @@ it('walks to a finished pot, gives its product to the doer at the hit frame, and
       removeTag: tag => instance.removeTag(tag),
     },
     new GameTimeScheduler(),
+    () => {},
   );
   instance.components.stewer = stewer;
   registerActionEntity(prefabInstance(model)!);

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { SpriteState } from '../../display/src';
+import { PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { GameTimeScheduler } from '../../signals/src';
-import { GetTaskRemaining, PrefabInstance } from '../src/prefabInstance';
+import { CreateEntity, GetTaskRemaining, PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { PrefabWorldContext } from '../src/worldContext';
 import { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import { Brain } from '../../brains/src/brain';
@@ -39,6 +39,37 @@ it('preloads an item before its stack, then finishes loading its configured comp
     expect(order).toEqual(['preload', 'component', 'load']);
   } finally {
     item.remove();
+  }
+});
+
+it('spawns a CreateEntity() fn under its prefab ID, as SetPrefabName names it, and then keeps the name', () => {
+  const manager = new PrefabEntityManager<'probe', PrefabInstance>(
+    new PrefabDisplayGroup(new THREE.Scene()),
+    undefined,
+    {},
+    {
+      probe: {
+        fn: () => {
+          const inst = CreateEntity();
+          expect(inst.prefab).toBe('');
+          inst.AnimState.PlayAnimation('idle', true);
+          return inst;
+        },
+      },
+    },
+  );
+  try {
+    const inst = manager.spawn('probe', new THREE.Vector3(1, 0, 2));
+    expect(inst.prefab).toBe('probe');
+    expect([...manager.instances('probe')]).toEqual([inst]);
+    expect(inst.sprite.sprite.value.clip).toMatchObject({ name: 'idle', loop: true });
+    expect(() => inst.SetPrefabName('other')).toThrow('cannot change');
+    // An fn that names its entity keeps that name, as `inst.prefab or name`.
+    const named = entity('named');
+    named.SetPrefabName('renamed');
+    expect(named.prefab).toBe('renamed');
+  } finally {
+    manager.dispose();
   }
 });
 

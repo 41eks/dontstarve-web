@@ -245,6 +245,7 @@ import {
 } from '@dontstarve-web/prefab/wasphive';
 import { saplingRegistration, SAPLING_REGROW_TIME } from '@dontstarve-web/prefab/sapling';
 import { pondRegistration } from '@dontstarve-web/prefab/pond';
+import { monkeybarrelRegistration, MONKEYBARREL_ANIMATION_ARCHIVE } from '@dontstarve-web/prefab/monkeybarrel';
 import { POND_CAVE_CONFIG } from '../packages/prefab/src/generated/pond_cave.schema';
 import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
 import { tumbleweedRegistration } from '@dontstarve-web/prefab/tumbleweed';
@@ -2748,6 +2749,10 @@ const WORLD_PREFAB_DEFINITIONS = {
     saplingRegistration.families.saplings,
     componentParser({ keys: ['pickable', 'witherable'], regrowTime: SAPLING_REGROW_TIME }),
   ),
+  // monkeybarrel.lua has no own OnSave: the monkey child spawner and the world settings timers save.
+  monkeybarrels: describePrefabs(monkeybarrelRegistration.families.monkeybarrels, pondComponents({ maxChildren: 4 }), [
+    { animation: MONKEYBARREL_ANIMATION_ARCHIVE, build: MONKEYBARREL_ANIMATION_ARCHIVE },
+  ]),
   ponds: describePrefabs(
     pondRegistration.families.ponds,
     {

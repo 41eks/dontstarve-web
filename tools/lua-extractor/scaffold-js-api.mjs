@@ -111,7 +111,7 @@ function draftCallStatement(call, self, drafter) {
  * entity's world services: `x.worldServices?.fx?.spawn(id, x.getPosition())` for a prefab world_fx.ts plays
  * (WORLD_FX_PREFABS), `x.worldServices?.spawnPrefab?.(id, x.getPosition())` for any other. Undefined for another call.
  */
-function draftSpawnAt(node, self, drafter) {
+export function draftSpawnAt(node, self, drafter) {
   const { base, arguments: args } = node;
   const transform = base.type === 'MemberExpression' && base.indexer === ':' && base.identifier.name === 'SetPosition';
   const spawn = transform && base.base.type === 'MemberExpression' && base.base.identifier.name === 'Transform';

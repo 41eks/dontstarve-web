@@ -9,7 +9,9 @@
 | Lua | TS | 示例 | 差异 |
 | --- | --- | --- | --- |
 | `Prefab(name, fn, assets)` | `PrefabEntityDefinition`：`fn`、`assets` | `atrium_pillar.ts` | 只由 `PrefabEntityManager` 管理 |
-| `CreateEntity()` | `new PrefabInstance(id, new SpriteState(clip))` | `atrium_pillar.ts` | 根节点由默认的 `Transform` 创建为 `TransformRoot` |
+| `CreateEntity()` | `CreateEntity()`（`prefabInstance.ts`）；或 `new PrefabInstance(id, new SpriteState(clip))` | `entityScript.test.ts`、`atrium_pillar.ts` | 根节点由默认的 `Transform` 创建为 `TransformRoot`；`CreateEntity()` 的实体还没有 prefab 名，`AnimState` 面向镜头、尚无动画，由 fn 的 `SetBank`／`SetBuild`／`PlayAnimation` 补上；不支持显示名参数 `CreateEntity(name)`。需要 prefab 专用实例子类时仍用 `new` |
+| `inst.entity:AddTransform()`、`AddAnimState()` | 无对应调用：`Transform` 由 `PrefabInstance` 构造时创建；`inst.AnimState` 首次使用时创建，用 archive 美术的 fn 写 `inst.sprite.setAnimState(inst.AnimState.json, sprites.archives)` | `cook_pot.ts` | scaffold 在这些行给出 `// API map:` 说明 |
+| `inst:SetPrefabName(name)` | `inst.SetPrefabName(name)` | `entityScript.test.ts` | `PrefabEntityManager` 在 fn 返回后调用 `SetPrefabName(inst.prefab \|\| id)`，同 `SpawnPrefabFromSim`；实体进入世界后改名会抛错；引擎调试名和 `STRINGS.NAMES` 显示名未移植 |
 | `Transform:SetPosition` | `inst.setPosition(x, y, z)`、`copyPosition` | `atrium_pillar.ts` | 位置不是信号；scaffold 把 `SetPosition(v:Get())` 起草为 `copyPosition(v)`，`Vector3` 运算起草为 three.js `Vector3` 的 `clone()` 后运算，`Vector3(inst.Transform:GetWorldPosition())` 起草为 `inst.getPosition()`（只读，不要原地修改） |
 | `Transform:SetScale`、`SetRotation` | `inst.setScale`、`inst.setRotation(degrees)` | `moontree.ts`、`lightflier.ts` | |
 | `inst:Remove()` | `inst.remove()` | `vault_pillar.ts` | 按 Lua 顺序：离开 `AddChild` 的父实体，推 `onremove`（此时仍有效），撤销双向事件监听、取消 `DoTaskInTime` 任务，执行组件与 `onRemove` 回调，`Remove` 脚本子实体，调用 `inst.OnRemoveEntity`，`persists = false`，最后 Retire 并移除 `entity:SetParent` 的子实体 |
@@ -102,7 +104,7 @@
 | 独立实体的 `SetFinalOffset`（负值） | `sprite.setBehindFoot(true)` | `ruinsrelic.ts` | 同一脚点上排在其他实体之前（排序层 0），不区分具体数值 |
 | `Follower:FollowSymbol` | `sprite.followSymbol`、`attachFx` | `display/src/spriteState.ts` | |
 | 只播 clip 的装饰 FX（不换肤、不覆盖符号、不着色、不按朝向选帧）：符号跟随者，或画在宿主之后的子实体 billboard | `new PrefabInstance(id, new SpriteState({ ...clip, plainClips: sprites.archive(...) }), undefined, owner.status)` + `attachFx(key, { sprite, active, sortLayer, composite? })`，不建 display | `acidsmoke_endless.ts`（跟随者）、`flies.ts` 的宿主 `poop.ts`／`stickheads.ts`、`acidsmoke_fx.ts`（子实体） | `plainClips` 声明该 sprite 只播这个 archive 的 clip，`SpriteState` 拒绝其他写入（队列、帧、外观、着色、朝向、跟随者、FX）；display 据此从共享帧画它：有 `composite` 的合成进宿主的帧，没有的（`sortLayer` 2、非 background）作为共享批次里位于宿主原点的实例，都没有自己的 display、sprite 或 model；标签、计时和 `AnimState` 仍在实例上。需要逐实体外观的跟随者照旧用 `createArchiveEntity` 的 `display` |
-| `SetFourFaced`、`SetEightFaced` | `sprite.setFacing`、`setFacingRotation` | `lightflier.ts` | |
+| `SetFourFaced`、`SetSixFaced`、`SetEightFaced` | 实例子类覆盖 `setRotation`：先 `super.setRotation(degrees)`，再 `this.sprite.setFacingRotation(degrees, 4／6／8)`；`SetNoFaced` 写 `this.sprite.setFacing(0)` | `lightninggoat.ts`、`beefalo.ts`、`mandrake_active.ts`、`lightflier.ts` | scaffold 在这些行给出 `// API map:` 说明，不起草代码 |
 | `SetTwoFaced` | `sprite.setFacing(twoFacingFromRotation(rotation, heading))` | `birds.ts`、`wormlight_plant.ts` | 左右两向；clip 同时列出左右时左侧镜像绘制。静态实体用短路的 `watchSignal(cameraHeading, …, active)` 跟随镜头朝向 |
 | `Physics:SetMotorVel(x, y, z)` 带竖直分量、`Physics:Stop`、落地 `Teleport(x, 0, z)` | 实例的 `motor`（源单位，前／上／右）由逐帧更新积分到位置，`GetHeight()` 返回源单位高度 | `birds.ts` | 不绑定刚体；只有飞离和下落的鸟会离开地面 |
 | `SetSkin`、皮肤 | `sprite.setSkinSource`，换肤写 `inst.skinId` | `wormhole.ts` | 没有源皮肤就不做 |
@@ -186,6 +188,7 @@
 | `inst:WatchWorldState("isnight", fn)`（只在值变化时调用） | 世界 `Cycle` 信号上的 `createMemo` + `createEffect`，比较上一次的值再调用，`inst.onRemove` 里停止 | `fireflies.ts`（`WatchIsNight`） | |
 | `inst:ListenForEvent(event, fn, source)`、`PushEvent`、`RemoveEventCallback` | 同名方法 | `mushroom_light.ts` | `fn(inst, data)`，`inst` 是推送事件的实体；`source` 监听别的实体，双方记账，任一方 Remove 时自动解除；`ListenForEvent` 另返回取消函数；`PushEvent` 在 `inst.sg` 监听该事件时转发给它，再转给 `inst.brain`，不要再手写转发；不用 `model` 事件 |
 | `TheWorld:PushEvent("atriumpowered", ispowered)` 与以 `TheWorld` 为 source 的 `ListenForEvent` | 用场景注入的 `worldEvents.emit`／`on`，随实例移除退订 | `atrium_gate.ts`、`atrium_fence.ts` | 大门的读档后阶段派发已供电事件。 |
+| `TheWorld.net` 上的 `ListenForEvent`（如 `warnquake`） | 场景注入的 `worldEvents.on`，事件登记在 `WorldEvents` | `monkeybarrel.ts` | 网络事件源不是实体，不能作为 `inst.ListenForEvent` 的 source |
 | `IsAnyPlayerInRangeSq(x, y, z, rangesq)`（未指定 `isalive`） | 对世界注入的玩家按 `inst.IsVisible()` 和 `distanceToSquared(...) < rangesq` 查询，平方距离用世界单位 | `atrium_fence.ts` | 可见的玩家均参与，包括可见的玩家鬼魂。 |
 | 事件的 `data`（如 `{ name = name }`） | 推送方在 `EntityEventData`（`componets/src/entityEvents.ts`）登记数据形状；prefab 自己推的事件在推送方旁用 `declare module '../../componets/src/entityEvents'` 补登记 | `timer.ts`、`player_common_extensions.ts` | `ListenForEvent`、`PushEvent`、`EventHandler`、`sg.listenForEvent` 按事件名推出 `data` 类型，监听方不再写 `data as`；已登记事件 `PushEvent` 必须带数据（数据可缺省的事件除外），未登记事件的 `data` 是 `unknown`；组件的结构接口用 `EventListening['ListenForEvent']` |
 | `inst:WatchWorldState("nightmarephase", fn)`（只影响外观） | `watchNightmarePhase(inst, world.getWatchWorldContent, fn)` | `atrium_statue.ts`、`ruins_statue_mage.ts` | 睡眠时不跟随；睡眠中变过的阶段在醒来时以 `instant` 调用一次 |

@@ -1,4 +1,5 @@
 import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
+import { componentMethod } from './ts-components.mjs';
 
 // Receiver + method, never the method name alone. Owners describe observable Lua state,
 // not the internal layout of the engine. tsOwner documents the API. Only explicit templates are usable by the state drafter.
@@ -13,7 +14,36 @@ export function receiverAPI(value, method) {
     return stateAPI(value?.receiver, method);
   }
   const api = stateAPI(value.owner, method);
-  return api?.kind === 'lua-retained' ? api : undefined;
+  if (api) {
+    return api.kind === 'lua-retained' ? api : undefined;
+  }
+  return portedComponentCall(value.owner, method);
+}
+
+/**
+ * A method of the ported TS component class with the Lua name, which accepts the Lua call's arguments. It drafts as a
+ * statement only: whether it changes state is unknown, so a use inside an expression needs a registered query (below).
+ * Arguments with a length unit keep the hole, as the TS method's unit is unknown.
+ */
+function portedComponentCall(owner, method) {
+  const ts = componentMethod(owner, method);
+  if (!ts) {
+    return undefined;
+  }
+  const name = ts.className + '.' + method;
+  return {
+    kind: 'component',
+    owner: name,
+    access: 'call',
+    tsOwner: name + ' (' + ts.path + ')',
+    draft: {
+      template: method + '($args)',
+      minArgs: ts.required,
+      maxArgs: ts.accepted,
+      private: ts.private,
+      unitless: true,
+    },
+  };
 }
 
 function register(receiver, method, kind, owner, access, tsOwner, result, draft, note) {
@@ -430,7 +460,7 @@ for (const [access, names] of [
 for (const [kind, names] of [
   ['event', ['PushEvent', 'ListenForEvent', 'RemoveEventCallback']],
   ['task', ['DoTaskInTime', 'DoPeriodicTask', 'PushEventInTime', 'CancelAllPendingTasks']],
-  ['lifecycle', ['Remove', 'IsValid']],
+  ['lifecycle', ['Remove', 'IsValid', 'SetPrefabName']],
 ]) {
   for (const name of names) {
     const handle = kind === 'task' && name !== 'CancelAllPendingTasks' ? { receiver: 'Task' } : undefined;
@@ -524,15 +554,22 @@ for (const method of ['ClearStateGraph', 'RemoveFromScene', 'ReturnToScene', 'St
   );
 }
 
-// Explicitly verified, side-effect-free component queries can appear inside expressions.
-for (const [component, method, valueType] of [
+// Explicitly verified, side-effect-free component queries can appear inside expressions. A test checks each against
+// the ported TS method's parameters and return type.
+export const COMPONENT_QUERIES = Object.freeze([
   ['Propagator', 'GetHeatResistance', 'number'],
   ['Propagator', 'CanSpreadHeat', 'boolean'],
   ['Propagator', 'AcceptsHeat', 'boolean'],
   ['Burnable', 'IsBurning', 'boolean'],
   ['Burnable', 'IsSmoldering', 'boolean'],
   ['Burnable', 'IsControlledBurn', 'boolean'],
-]) {
+  ['Container', 'IsEmpty', 'boolean'],
+  ['Container', 'IsFull', 'boolean'],
+  ['Container', 'IsOpen', 'boolean'],
+  ['Stewer', 'IsCooking', 'boolean'],
+  ['Stewer', 'IsDone', 'boolean'],
+]);
+for (const [component, method, valueType] of COMPONENT_QUERIES) {
   register(
     component,
     method,
@@ -628,8 +665,53 @@ plain('Burnable.flammability', 'number');
 plain('Burnable.burntime', 'number | undefined', 'seconds');
 plain('Burnable.smoldertimeremaining', 'number | undefined', 'seconds');
 
+// inst.prefab is PrefabInstance.prefab, set once by the factory.
+field('EntityScript.prefab', 'string', undefined, 'prefab');
+plain('Stewer.product', 'string | undefined');
+
 export function stateField(owner) {
   return fields.get(owner);
+}
+
+// Lua modules a scaffold reaches through `local name = require("name")`, with the TS export each function maps to.
+// A function's `record` names the table it returns, or nil when `optional`; only the record's listed fields draft,
+// with their TS value types. Register each function once, with the module that exports it.
+const records = new Map();
+const modules = new Map();
+function record(name, fieldTypes) {
+  records.set(name, Object.freeze(fieldTypes));
+}
+function moduleFunction(module, name, path, result) {
+  if (!modules.has(module)) {
+    modules.set(module, new Map());
+  }
+  modules.get(module).set(name, Object.freeze({ tsName: name, path, ...result }));
+}
+record('PreparedFoodRecipe', {
+  cooktime: 'number',
+  stacksize: 'number | undefined',
+  perishtime: 'number | undefined',
+  foodtype: 'string | undefined',
+  overridebuild: 'string | undefined',
+  overridesymbolname: 'string | undefined',
+  potlevel: 'string | undefined',
+});
+moduleFunction('cooking', 'GetRecipe', 'packages/componets/src/cooking.ts', {
+  record: 'PreparedFoodRecipe',
+  optional: true,
+});
+
+/** The module `require(name)` loads, when a function of it is registered. */
+export function luaModule(name) {
+  return modules.has(name) ? name : undefined;
+}
+/** A registered function of a required module: its TS export (`tsName` in `path`) and returned record. */
+export function luaModuleFunction(module, name) {
+  return modules.get(module)?.get(name);
+}
+/** The TS value type of a registered record field, such as `number | undefined` for an optional one. */
+export function recordField(record, field) {
+  return records.get(record)?.[field];
 }
 
 // The port already owns this derived value. Match the complete guarded expression,

@@ -108,6 +108,8 @@ ASSETS = {
     'nitre_formation': ['pond_nitrecrystal.zip'],
     # marsh_plant.lua: the marsh_plant and pond_algae art, the latter spawned by pond_cave.
     'marsh_plant': ['marsh_plant.zip', 'pond_plant_cave.zip'],
+    # monkeybarrel.lua: the barrel bank and the monkey_barrel build in one archive.
+    'monkeybarrel': ['monkey_barrel.zip'],
 }
 # skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
 SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
@@ -121,7 +123,7 @@ def main():
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'glommer', 'wormlight_plant',
                                                 'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'monkey',
-                                                'nitre_formation', 'marsh_plant'])
+                                                'nitre_formation', 'marsh_plant', 'monkeybarrel'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

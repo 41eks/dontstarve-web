@@ -1,12 +1,24 @@
 import { basename } from 'node:path';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
-import { componentName, derivedRead, isEngineField, networkReceiver, receiverAPI, stateField } from './state-api.mjs';
+import {
+  componentName,
+  derivedRead,
+  isEngineField,
+  luaModule,
+  luaModuleFunction,
+  networkReceiver,
+  receiverAPI,
+  recordField,
+  stateField,
+} from './state-api.mjs';
 
 const entity = { receiver: 'EntityScript' };
 const unknown = { kind: 'unknown' };
 const nil = { kind: 'temporary' };
 const temporary = { kind: 'temporary' };
+/** A function value: a local function, or a function expression. */
+const luaFunction = { kind: 'temporary', valueType: 'function' };
 const component = owner => ({ receiver: 'component', owner });
 function inputs(values) {
   const names = [...new Set(values.flatMap(value => value.inputs ?? (value.owner ? [value.owner] : [])))];
@@ -163,6 +175,15 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
       expression(node.index, scope);
       return base.receiver === 'entities' ? entity : unknown;
     }
+    if (base.receiver === 'module') {
+      const fn = luaModuleFunction(base.module, name);
+      return fn ? { receiver: 'module-function', module: base.module, name, fn } : unknown;
+    }
+    if (base.receiver === 'record') {
+      const valueType = node.type === 'MemberExpression' ? recordField(base.record, name) : undefined;
+      // A field of a record that may be nil reads through `?.`.
+      return valueType ? { ...temporary, valueType, recordField: true, optionalBase: base.optional } : unknown;
+    }
     if (base.receiver === 'components') {
       return component(name === basename(file, '.lua') && className ? className : componentName(name));
     }
@@ -206,6 +227,32 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     const args = Array.isArray(node.arguments) ? node.arguments : [node.arguments ?? node.argument];
     const values = args.map(arg => expression(arg, scope));
     if (!method) {
+      if (base.receiver === 'module-function') {
+        const { module, name, fn } = base;
+        record(node, scope, {
+          kind: 'module',
+          access: 'call',
+          api: module + '.' + name,
+          tsOwner: fn.tsName + ' (' + fn.path + ')',
+          ...inputs(values),
+        });
+        return {
+          ...temporary,
+          receiver: 'record',
+          owner: module + '.' + name,
+          record: fn.record,
+          optional: fn.optional,
+          ...inputs(values),
+        };
+      }
+      if (
+        node.base.type === 'Identifier' &&
+        node.base.name === 'require' &&
+        !scope.bindings.has('require') &&
+        luaModule(stringValue(args[0]))
+      ) {
+        return { receiver: 'module', module: stringValue(args[0]) };
+      }
       if (
         node.base.type === 'MemberExpression' &&
         node.base.base.name === 'math' &&
@@ -290,6 +337,29 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
         if (read) {
           return { ...temporary, ...typeOf(right), ...inputs([left, right]), read };
         }
+        // `record and record.field or default`: the field unless the record or the field is nil, as `?.` and `??` read
+        // it. A boolean field could be false, which `??` would keep, so only other value types qualify.
+        const guarded = node.left.type === 'LogicalExpression' && left.guardedField;
+        if (
+          node.operator === 'or' &&
+          guarded &&
+          right.valueType &&
+          guarded.replace(' | undefined', '') === right.valueType
+        ) {
+          return { ...temporary, valueType: right.valueType, ...inputs([left, right]), nilDefault: true };
+        }
+        if (
+          node.operator === 'and' &&
+          left.receiver === 'record' &&
+          right.recordField &&
+          !right.valueType.includes('boolean') &&
+          node.left.type === 'Identifier' &&
+          node.right.type === 'MemberExpression' &&
+          node.right.base.type === 'Identifier' &&
+          node.right.base.name === node.left.name
+        ) {
+          return { ...temporary, ...inputs([left, right]), guardedField: right.valueType };
+        }
         // Lua's guarded value: predicate and value or nil.
         if (node.operator === 'and') {
           // A guard can return false or nil, so its value need not have the RHS type.
@@ -318,7 +388,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
         return call(node, scope);
       case 'FunctionDeclaration':
         visitFunction(node, scope);
-        return temporary;
+        return luaFunction;
       case 'TableKeyString':
         return expression(node.value, scope);
       default:
@@ -381,7 +451,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
           break;
         case 'FunctionDeclaration':
           if (node.isLocal) {
-            bind(scope, node.identifier.name, temporary);
+            bind(scope, node.identifier.name, luaFunction);
           }
           visitFunction(node, scope);
           break;

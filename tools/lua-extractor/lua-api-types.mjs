@@ -57,6 +57,7 @@ export const ENTITY_METHODS = new Map([
   ['PushEventInTime', { name: 'PushEventInTime' }],
   ['IsValid', { name: 'isValid', returnsBoolean: true }],
   ['CancelAllPendingTasks', { name: 'CancelAllPendingTasks' }],
+  ['SetPrefabName', { name: 'SetPrefabName' }],
 ]);
 
 /**
@@ -284,6 +285,14 @@ export function apiHints(node) {
       );
     }
     const name = call.base.type === 'MemberExpression' ? call.base.identifier.name : undefined;
+    const owner =
+      call.base.type === 'MemberExpression' && call.base.base.type === 'MemberExpression'
+        ? call.base.base.identifier.name
+        : undefined;
+    const handleNote = name && HANDLE_NOTES.get(owner + ':' + name);
+    if (handleNote) {
+      notes.add(`// API map: ${owner}:${name} ${handleNote}`);
+    }
     const event = stringValue(call.arguments[0]);
     if (event === undefined) {
       continue;
@@ -308,6 +317,32 @@ export function apiHints(node) {
   }
   return [...notes];
 }
+
+/**
+ * Engine handle calls whose TS form is not a statement of their own, by `<handle>:<method>`: the note says where the
+ * port writes it instead (lua-api-map.md has the same rows).
+ */
+const ROTATION_FACING =
+  "has no call of its own: the prefab's instance subclass overrides setRotation to call super.setRotation(degrees) and then this.sprite.setFacingRotation(degrees, ";
+const HANDLE_NOTES = new Map([
+  ['entity:AddTransform', "has no TS call: the PrefabInstance's Transform, made by its constructor, is the root."],
+  [
+    'entity:AddAnimState',
+    "has no TS call: inst.AnimState is made on first use; an fn with archive art declares it with inst.sprite.setAnimState(inst.AnimState.json, sprites.archives), sprites being the fn's SpriteResources.",
+  ],
+  ['Transform:SetFourFaced', ROTATION_FACING + '4) (lightninggoat.ts).'],
+  ['Transform:SetSixFaced', ROTATION_FACING + '6) (beefalo.ts).'],
+  [
+    'Transform:SetEightFaced',
+    ROTATION_FACING +
+      '8); OnGround art that follows the camera calls SetEightFaced(inst, world.cameraFacing) (eightFaced.ts) instead.',
+  ],
+  [
+    'Transform:SetTwoFaced',
+    'is written as sprite.setFacing(twoFacingFromRotation(rotation, heading)), following the camera heading (birds.ts).',
+  ],
+  ['Transform:SetNoFaced', 'is written as this.sprite.setFacing(0) (mandrake_active.ts).'],
+]);
 
 const SAME = Object.freeze({ port: 'same' });
 const MISSING = Object.freeze({ port: 'missing' });

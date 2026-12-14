@@ -1,8 +1,10 @@
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, jsName } from './scaffold-js-syntax.mjs';
-import { draftEntityCall, draftMathCall, DST_API } from './scaffold-js-api.mjs';
+import { draftEntityCall, draftMathCall, draftSpawnAt, DST_API } from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
+import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
+import { lengthArguments } from './unit-hints.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
 // the port needs an owner, a timer, a callback adapter or an unresolved unit conversion.
@@ -18,6 +20,11 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     ...DST_API,
     isBoolean: node => fact(node)?.valueType === 'boolean',
     draftLogical(node, self, drafter) {
+      if (fact(node)?.nilDefault) {
+        const value = drafter.draftReference(node.left.right, self);
+        const fallback = drafter.draftExpression(node.right, self);
+        return value !== undefined && fallback !== undefined ? '(' + value + ' ?? ' + fallback + ')' : null;
+      }
       const read = fact(node)?.read;
       if (read) {
         const base = drafter.draftReference(node.right.base, self);
@@ -33,7 +40,9 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       }
       if (node.type === 'LogicalExpression') {
         return (
-          fact(node)?.read || (fact(node.left)?.valueType === 'boolean' && fact(node.right)?.valueType === 'boolean')
+          fact(node)?.read ||
+          fact(node)?.nilDefault ||
+          (fact(node.left)?.valueType === 'boolean' && fact(node.right)?.valueType === 'boolean')
         );
       }
       if (node.type === 'UnaryExpression' && node.operator === 'not') {
@@ -73,6 +82,10 @@ export function createStateDrafter({ site, fact, binding }, fn) {
         return null;
       }
       const field = node.identifier.name;
+      // A registered field of a module function's record; a record that may be nil reads it through `?.`.
+      if (fact(node)?.recordField) {
+        return base + (fact(node).optionalBase ? '?.' : '.') + field;
+      }
       const owner = site(node)?.owner;
       const mapping = stateField(owner);
       if (mapping?.read && (!mapping.privateRead || base === 'this')) {
@@ -93,6 +106,15 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       return null;
     },
     draftCall(node, self) {
+      // mainfunctions.lua CreateEntity() is prefabInstance.ts CreateEntity(); its display-name argument is not ported.
+      if (
+        node.base.type === 'Identifier' &&
+        node.base.name === 'CreateEntity' &&
+        !node.base.isLocal &&
+        node.arguments.length === 0
+      ) {
+        return 'CreateEntity()';
+      }
       if (node.base.indexer === '.') {
         if (fact(node.arguments.at(-1))?.arity) {
           return null;
@@ -103,6 +125,12 @@ export function createStateDrafter({ site, fact, binding }, fn) {
         }
         if (new Set(units.filter(Boolean)).size > 1) {
           return null;
+        }
+        // A registered function of a required Lua module calls its TS export by name; the port imports it.
+        const fn = fact(node.base)?.receiver === 'module-function' ? fact(node.base).fn : undefined;
+        if (fn) {
+          const args = node.arguments.map(arg => syntax.draftExpression(arg, self));
+          return args.every(arg => arg !== undefined) ? fn.tsName + '(' + args.join(', ') + ')' : null;
         }
         return draftMathCall(node, self, syntax) ?? null;
       }
@@ -120,6 +148,39 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       }
     }
     return syntax.draftReference(receiver, self);
+  }
+
+  /**
+   * A call statement of a Lua public function its TS module exports under the same name with Lua's parameters
+   * (`same` in PUBLIC_FUNCTIONS), such as MakeCharacterPhysics(inst, 1, .3). Its length arguments (unit-hints.mjs)
+   * become world units; a callback argument, or a DST length anywhere else, keeps the hole, since the TS signature
+   * decides those.
+   */
+  function publicFunctionCall(node, self) {
+    if (
+      node.type !== 'CallExpression' ||
+      node.base.type !== 'Identifier' ||
+      node.base.isLocal ||
+      PUBLIC_FUNCTIONS.get(node.base.name)?.port !== 'same'
+    ) {
+      return undefined;
+    }
+    const lengths = lengthArguments(node.base.name);
+    const args = node.arguments.map((arg, index) => {
+      const value = syntax.draftExpression(arg, self);
+      const { unit, arity, valueType } = fact(arg) ?? {};
+      if (value === undefined || arity || valueType === 'function') {
+        return undefined;
+      }
+      if (!lengths.includes(index)) {
+        return ['dst', 'dst²', 'world', 'world²'].includes(unit) ? undefined : value;
+      }
+      if (unit === 'world' || value === '0') {
+        return value;
+      }
+      return unit === 'dst' || arg.type === 'NumericLiteral' ? 'dstUnitsToWorld(' + value + ')' : undefined;
+    });
+    return args.every(arg => arg !== undefined) ? node.base.name + '(' + args.join(', ') + ')' : undefined;
   }
 
   function mappedCall(node, self, statement, tuple = false) {
@@ -148,6 +209,9 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     }
     const base = callReceiver(receiver, self);
     if (!base || base === 'TheWorld') {
+      return undefined;
+    }
+    if (api.draft.private && base !== 'this') {
       return undefined;
     }
     const finish = call => (api.draft.after ? call + '; ' + base + '.' + api.draft.after : call);
@@ -180,6 +244,9 @@ export function createStateDrafter({ site, fact, binding }, fn) {
         return undefined;
       }
       const { unit: units, valueType, arity } = fact(arg) ?? {};
+      if (api.draft.unitless && ['dst', 'dst²', 'world', 'world²'].includes(units)) {
+        return undefined;
+      }
       if (api.draft.vectorArg === index && (valueType !== 'Vector3' || units !== 'world')) {
         return undefined;
       }
@@ -201,8 +268,11 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     if (parts.some(part => part === undefined)) {
       return undefined;
     }
+    // inst.components.<id> is optional on the entity, as are its sound emitter and stategraph.
     const suffix =
-      receiver.type === 'MemberExpression' && ['SoundEmitter', 'sg'].includes(receiver.identifier.name) && base !== 'sg'
+      receiver.type === 'MemberExpression' &&
+      ((['SoundEmitter', 'sg'].includes(receiver.identifier.name) && base !== 'sg') ||
+        fact(receiver)?.receiver === 'component')
         ? '!.'
         : '.';
     const call = base + suffix + template.replace('$args', () => parts.join(', '));
@@ -300,7 +370,12 @@ export function createStateDrafter({ site, fact, binding }, fn) {
         draft = assignment(node, self);
         break;
       case 'CallStatement':
-        draft = mappedCall(node.expression, self, true);
+        // SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition()) has no receiver mappedCall can
+        // reference; the spawn-at adapter matches the whole statement and spawns through x's world services.
+        draft =
+          mappedCall(node.expression, self, true) ??
+          draftSpawnAt(node.expression, self, syntax) ??
+          publicFunctionCall(node.expression, self);
         break;
       default:
         return syntax.renderDraftStatement(node, hole, returnType, self);

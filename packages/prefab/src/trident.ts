@@ -65,7 +65,7 @@ export function configureTridentEntity(inst: ItemEntity): void {
   inst.components.finiteuses.setOnFinished(on_uses_finished);
   const spellcaster = addComponent(inst, 'spellcaster', SpellCaster<ItemEntity>, spellCastMap);
   spellcaster.SetSpellFn(create_water_explosion);
-  spellcaster.canUseOnPointWater = true;
+  spellcaster.canuseonpoint_water = true;
 }
 
 /** trident.lua on_equipped: swap_object uses swap_trident, or the same symbol of the skin build. SGwilson's play_strum names the plain swap_trident. */

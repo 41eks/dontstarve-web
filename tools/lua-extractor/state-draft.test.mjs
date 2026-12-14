@@ -5,7 +5,8 @@ import { emitPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 import { emitStateScaffold } from './state-scaffold.mjs';
 import { analyzeState } from './state-analysis.mjs';
-import { stateAPI, stateField } from './state-api.mjs';
+import { COMPONENT_QUERIES, stateAPI, stateField } from './state-api.mjs';
+import { componentClass, componentMethod } from './ts-components.mjs';
 
 const options = { stateDrafts: true };
 const file = 'components/propagator.lua';
@@ -162,6 +163,145 @@ end`;
   const notes = drafts(emitPrefabScaffold(source, file, options));
   assert.match(notes, /inst.AnimState.SetScale\(-1, 1\)/);
   assert.match(notes, /inst.setScale\(/);
+});
+
+test('a required module function calls its TS export, and a guarded record field reads through ?. and ??', () => {
+  const source = `local cooking = require("cooking")
+local Stewer = Class(function(self, inst)
+  self.inst = inst
+end)
+function Stewer:Harvest(other)
+  local recipe = cooking.GetRecipe(self.inst.prefab, self.product)
+  local stacksize = recipe and recipe.stacksize or 1
+  if stacksize > 1 then
+    print(stacksize)
+  end
+  local perish = recipe and recipe.cookpot_perishtime or 0
+  local wrong = recipe and other.stacksize or 1
+  local named = recipe and recipe.foodtype or 1
+  local result = cooking.CalculateRecipe(self.inst.prefab, {})
+end
+function Stewer:Shadowed(require)
+  local cooking = require("cooking")
+  local recipe = cooking.GetRecipe(self.inst.prefab, self.product)
+end
+return Stewer`;
+  const file = 'components/stewer.lua';
+  const call = analyzeState(source, file).sites.find(site => site.api === 'cooking.GetRecipe');
+  assert.equal(call.kind, 'module');
+  assert.equal(call.tsOwner, 'GetRecipe (packages/componets/src/cooking.ts)');
+  const notes = drafts(emitComponentScaffold(source, file, options));
+  assert.equal(notes.match(/const recipe = GetRecipe\(this.inst.prefab, this.product\);/g).length, 1);
+  assert.match(notes, /const stacksize: number = \(recipe\?.stacksize \?\? 1\);/);
+  assert.match(notes, /\(stacksize > 1\)/);
+  // An unregistered field or function, another table's field and a default of another type keep their holes.
+  assert.doesNotMatch(notes, /perish|wrong|named|CalculateRecipe|result/);
+});
+
+test('ported component methods draft as statements, and only registered queries inside expressions', () => {
+  const source = `local function fn(inst)
+  local x, y, z = inst.Transform:GetWorldPosition()
+  inst.components.container:Close()
+  inst.components.container:SetNumSlots(4)
+  inst.components.container:SetNumSlots()
+  inst.components.container:SetNumSlots(4, 5)
+  inst.components.container:SetNumSlots(x)
+  inst.components.container:watchOpeners()
+  inst.components.container:LuaOnlyMethod()
+  local count = inst.components.container:NumItems()
+  if inst.components.container:IsFull() then
+    inst.components.container:DropEverything()
+  end
+end`;
+  const file = 'prefabs/example.lua';
+  const close = analyzeState(source, file).sites.find(site => site.api === 'Container:Close');
+  assert.equal(close.kind, 'component');
+  assert.equal(close.tsOwner, 'Container.Close (packages/componets/src/container.ts)');
+  const notes = drafts(emitPrefabScaffold(source, file, options));
+  assert.match(notes, /inst.components.container!.Close\(\);/);
+  assert.match(notes, /inst.components.container!.SetNumSlots\(4\);/);
+  assert.match(notes, /inst.components.container!.IsFull\(\)/);
+  // Too few or too many arguments, a length, a private method, a method TS lacks and a query nobody registered.
+  assert.equal(notes.match(/SetNumSlots/g).length, 1);
+  assert.doesNotMatch(notes, /watchOpeners|LuaOnlyMethod|NumItems|count/);
+  // A component's own methods draft on `this`, private ones included.
+  const own = `local Container = Class(function(self, inst) self.inst = inst end)
+function Container:Tidy()
+  self:watchOpeners()
+  self:Close()
+end
+return Container`;
+  const ownNotes = drafts(emitComponentScaffold(own, 'components/container.lua', options));
+  assert.match(ownNotes, /this.watchOpeners\(\);/);
+  assert.match(ownNotes, /this.Close\(\);/);
+});
+
+test('registered component queries match their ported TS methods', () => {
+  for (const [component, method, valueType] of COMPONENT_QUERIES) {
+    const ts = componentMethod(component, method);
+    assert.ok(ts, `${component}.${method} has no TS method`);
+    assert.equal(ts.required, 0, `${component}.${method} takes arguments`);
+    assert.ok(!ts.private, `${component}.${method} is private`);
+    assert.equal(ts.returnType, valueType, `${component}.${method} returns ${ts.returnType}`);
+  }
+  assert.equal(componentClass('container').className, 'Container');
+  assert.equal(componentMethod('Container', 'Close').accepted, 1);
+  assert.equal(componentClass('nosuchcomponent'), undefined);
+});
+
+test('spawning a prefab at an entity drafts through its world services, and other placements keep the hole', () => {
+  const source = `local function OnGoingHome(inst)
+  SpawnPrefab("frogsplash").Transform:SetPosition(inst.Transform:GetWorldPosition())
+  SpawnPrefab("frogsplash").Transform:SetPosition(1, 0, 2)
+  local id = mystery()
+  SpawnPrefab(id).Transform:SetPosition(inst.Transform:GetWorldPosition())
+  SpawnPrefab("frogsplash").Transform:SetPosition(TheWorld.Map:GetTileCenterPoint(1, 2))
+end`;
+  const file = 'prefabs/frog.lua';
+  const notes = drafts(emitPrefabScaffold(source, file, options));
+  assert.equal(notes.trim(), '// JS draft: inst.worldServices?.spawnPrefab?.("frogsplash", inst.getPosition());');
+  // The default scaffold already drafted it; the state draft now agrees.
+  assert.match(drafts(emitPrefabScaffold(source, file)), /inst.worldServices\?.spawnPrefab\?.\("frogsplash"/);
+});
+
+test('CreateEntity() declares the inst the rest of fn drafts on, and SetPrefabName maps to the same method', () => {
+  const source = `local function fn()
+  local inst = CreateEntity()
+  inst.AnimState:SetBank("frog")
+  inst:AddTag("animal")
+  inst:SetPrefabName("frog")
+  local named = CreateEntity("debug name")
+  named:AddTag("fx")
+  return inst
+end`;
+  const notes = drafts(emitPrefabScaffold(source, 'prefabs/frog.lua', options));
+  assert.match(notes, /const inst = CreateEntity\(\);/);
+  assert.match(notes, /inst.AnimState.SetBank\("frog"\);/);
+  assert.match(notes, /inst.addTag\("animal"\);/);
+  assert.match(notes, /inst.SetPrefabName\("frog"\);/);
+  // The display-name argument is not ported, so that entity and its uses keep their holes.
+  assert.doesNotMatch(notes, /named|debug name|"fx"/);
+});
+
+test('a same-name public function drafts with its lengths in world units, and notes say where handle calls go', () => {
+  const source = `local function onhaunt(inst) return true end
+local function fn()
+  local inst = CreateEntity()
+  inst.entity:AddTransform()
+  inst.Transform:SetFourFaced()
+  MakeCharacterPhysics(inst, 1, .3)
+  MakeHauntableLaunch(inst)
+  AddHauntableCustomReaction(inst, onhaunt)
+  return inst
+end`;
+  const output = emitPrefabScaffold(source, 'prefabs/frog.lua', options);
+  const notes = drafts(output);
+  assert.match(notes, /MakeCharacterPhysics\(inst, 1, dstUnitsToWorld\(0?\.3\)\);/);
+  assert.match(notes, /MakeHauntableLaunch\(inst\);/);
+  // A callback argument keeps the hole: the TS signature decides its parameters.
+  assert.doesNotMatch(notes, /AddHauntableCustomReaction/);
+  assert.match(output, /API map: entity:AddTransform has no TS call/);
+  assert.match(output, /API map: Transform:SetFourFaced .*setFacingRotation\(degrees, 4\)/);
 });
 
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
