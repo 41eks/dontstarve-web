@@ -8,7 +8,7 @@ import type { PrefabWorldContext } from './worldContext';
 import { createMemo, createRenderEffect, untrack, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { PrefabEntityDefinition } from './prefabInstance';
-import { InventoryPhysics, type LootLaunch } from '../../componets/src/inventoryphysics';
+import { InventoryPhysics } from '../../componets/src/inventoryphysics';
 import { ShouldEntitySink, SinkEntity } from './ocean_util';
 import type { FloaterSize, FloaterSwapData } from '../../componets/src/floater';
 import { MakeHauntableLaunch, MakeInventoryFloatable } from './standardcomponents';
@@ -445,8 +445,6 @@ export function bindItemWorld(
     ShouldEntitySink: (item, sinks) => ShouldEntitySink(item, sinks, map),
     SinkEntity,
   });
-  // physics.lua LaunchAt, from whoever throws the inst.
-  inst.ListenForEvent('launch', (_inst, launch) => inst.components.inventoryphysics?.Launch(launch as LootLaunch));
   // RemoveFromScene takes the body out of the physics world: a flight caught mid-air ends at once.
   inst.ListenForEvent('enterlimbo', () => inst.components.inventoryphysics?.Stop());
 }

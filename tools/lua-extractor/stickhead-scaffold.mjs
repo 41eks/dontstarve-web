@@ -91,7 +91,7 @@ export function emitStickHeadScaffold(
  * and EntityScript's own entityscript.lua / entityreplica.lua.
  */
 const SOURCE_SCAFFOLD_FILE =
-  /^(?:(?:stategraphs|brains|behaviours|components)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree|entityscript|entityreplica)\.lua$/;
+  /^(?:(?:stategraphs|brains|behaviours|components)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree|entityscript|entityreplica|physics|standardcomponents|componentutil)\.lua$/;
 
 /**
  * Splits `--scaffold <file>#<name or @line:column>`; undefined when the value names no source file selector. `sources`

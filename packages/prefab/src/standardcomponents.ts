@@ -3,6 +3,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { addComponent, removeComponent } from './components';
 import { Burnable } from '../../componets/src/burnable';
 import { FIRE_ID } from './fire';
+import { Launch } from './physics';
 import type { FireFxHost } from './treeFire';
 import { Freezable } from '../../componets/src/freezable';
 import { WaterPhysics } from '../../componets/src/waterphysics';
@@ -15,7 +16,6 @@ import {
   HAUNT_COOLDOWN_SMALL,
   HAUNT_SMALL,
   HAUNT_TINY,
-  type Haunter,
 } from '../../componets/src/hauntable';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { EquipmentInventory } from '../../inventory/src/creatureInventory';
@@ -175,24 +175,6 @@ type LaunchHauntEntity = PrefabInstance & {
     inventoryphysics?: Pick<import('../../componets/src/inventoryphysics').InventoryPhysics, 'Launch'>;
   };
 };
-
-/** physics.lua Launch, using the item's InventoryPhysics flight and landing. */
-function Launch(inst: LaunchHauntEntity, launcher: Haunter, basespeed: number): void {
-  const from = launcher.getPosition?.();
-  const physics = inst.components.inventoryphysics;
-  if (physics && from && !inst.inlimbo) {
-    const { x, z } = inst.getPosition();
-    const dx = x - from.x;
-    const dz = z - from.z;
-    const angle = dx || dz ? Math.atan2(dz, dx) + ((Math.random() - 0.5) * Math.PI) / 9 : Math.random() * 2 * Math.PI;
-    physics.Launch({
-      angle,
-      height: 0.1,
-      speed: { min: basespeed, range: 2 },
-      ySpeed: { min: 10, range: 0 },
-    });
-  }
-}
 
 function updateHauntedLanding(inst: LaunchHauntEntity): void {
   const item = inst.components.inventoryitem;

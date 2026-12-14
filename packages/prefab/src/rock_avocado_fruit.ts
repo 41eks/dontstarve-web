@@ -11,8 +11,7 @@ import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
 import type { ArchiveSpriteCommands } from '@dontstarve-web/display';
 import type { ItemPrefabWorld, SpawnGroundItem } from './groundPrefab';
-import type { LootLaunch } from '../../componets/src/inventoryphysics';
-import type { Vector3 } from 'three';
+import { LaunchAt } from './physics';
 import catalog from './groundItems.json' with { type: 'json' };
 
 export const ROCK_AVOCADO_ITEM_IDS = [
@@ -26,16 +25,8 @@ type Product = (typeof PRODUCTS)[number];
 export function rockAvocadoProduct(roll: number): Product {
   return roll < 0.65 ? PRODUCTS[0] : roll < 0.66 ? PRODUCTS[1] : PRODUCTS[2];
 }
-/** physics.lua LaunchAt with TUNING.ROCK_FRUIT_LOOT: a negative speedmult scatters away from `target`. */
-function scatterLaunch(origin: Vector3, target?: Vector3): LootLaunch {
-  const direction = target ? Math.atan2(target.z - origin.z, target.x - origin.x) : 0;
-  return {
-    angle: direction + ((Math.random() * 2 - 1) * 65 * Math.PI) / 180,
-    height: 0.5,
-    speed: { min: -1.8, range: -3.6 },
-    ySpeed: { min: 0.4, range: 2 },
-  };
-}
+/** tuning.lua TUNING.ROCK_FRUIT_LOOT: LaunchAt's angle offset, speed multiplier (negative: away from the miner) and height. */
+const ROCK_FRUIT_LOOT = { ANGLE: 65, SPEED: -1.8, HEIGHT: 0.5 } as const;
 interface FruitPresentation {
   sprite: ArchiveSpriteCommands;
   spawnGroundItem: SpawnGroundItem;
@@ -82,16 +73,21 @@ export class RockAvocadoFruit {
       const id = rockAvocadoProduct(Math.random());
       counts.set(id, (counts.get(id) ?? 0) + 1);
     }
-    const origin = this.entity.getPosition(),
-      target = worker.getPosition?.();
+    const origin = this.entity.getPosition();
+    const miner = worker;
     for (const [prefab, amount] of counts) {
       if (!amount) {
         continue;
       }
-      const product = presentation.spawnGroundItem(
-        { ...catalog.items[prefab], itemId: prefab, count: amount },
-        origin,
-        { launch: scatterLaunch(origin, target) },
+      const product = presentation.spawnGroundItem({ ...catalog.items[prefab], itemId: prefab, count: amount }, origin);
+      LaunchAt(
+        product,
+        this.entity,
+        miner,
+        ROCK_FRUIT_LOOT.SPEED,
+        ROCK_FRUIT_LOOT.HEIGHT,
+        undefined,
+        ROCK_FRUIT_LOOT.ANGLE,
       );
       if (prefab === 'rock_avocado_fruit_ripe') {
         product?.PushEvent('split_open', undefined);
@@ -106,9 +102,17 @@ export class RockAvocadoFruit {
   }
   /** OnExplosion_rock_avocado_fruit_full: a fruit that survives the blast is thrown away from it. */
   private explode(data: { explosive?: Worker } | undefined): void {
-    const target = data?.explosive?.getPosition?.();
-    if (target) {
-      this.entity.PushEvent('launch', scatterLaunch(this.entity.getPosition(), target));
+    const miner = data?.explosive;
+    if (miner) {
+      LaunchAt(
+        this.entity,
+        this.entity,
+        miner,
+        ROCK_FRUIT_LOOT.SPEED,
+        ROCK_FRUIT_LOOT.HEIGHT,
+        undefined,
+        ROCK_FRUIT_LOOT.ANGLE,
+      );
     }
   }
   dispose(): void {

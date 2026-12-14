@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { LootLaunch } from './inventoryphysics';
 import { WORLD_SCALE } from '../../prefab/src/tile';
+import { Launch2 } from '../../prefab/src/physics';
 
 // componentutil.lua's file locals for PushAwayItemsOnBoatPlace.
 const ITEM_LAUNCHSPEED = 2;
@@ -48,34 +49,23 @@ export interface BoatPlaceInst {
 
 /**
  * componentutil.lua PushAwayItemsOnBoatPlace: birds under a placed boat fly away, and the rest are launched off its
- * edge, the nearest first. Launch2 only moves an entity with active Physics; here only inventory items fly
- * (inventoryphysics), and other entities keep their place.
+ * edge, the nearest first. Launch2 only moves an entity with active Physics, which only inventory items have here.
  */
 export function PushAwayItemsOnBoatPlace(inst: BoatPlaceInst): void {
   const platform_radius = inst.components.walkableplatform!.platform_radius;
   const pos = inst.getPosition();
-  // Launch2(item, inst, ITEM_LAUNCHSPEED, ITEM_LAUNCHMULT, ITEM_STARTHEIGHT, platform_radius + item:GetPhysicsRadius(0.25),
-  // ITEM_VERTICALSPEED): from the boat's edge, away from its centre.
   const launch_with_delay = (item: BoatPlaceEntity) => {
-    const physics = item.components.inventoryphysics;
-    if (item.isRemoved || !physics) {
-      return;
-    }
-    const x1 = item.getPosition();
-    const dx = x1.x - pos.x,
-      dz = x1.z - pos.z;
-    const angle =
-      dx * dx + dz * dz > 0
-        ? Math.atan2(dz, dx) + ((Math.random() * 20 - 10) * Math.PI) / 180
-        : 2 * Math.PI * Math.random();
-    const startradius = platform_radius * WORLD_SCALE + item.getPhysicsRadius(0.25 * WORLD_SCALE);
-    item.setPosition(pos.x + startradius * Math.cos(angle), 0, pos.z + startradius * Math.sin(angle));
-    physics.Launch({
-      angle,
-      height: ITEM_STARTHEIGHT,
-      speed: { min: ITEM_LAUNCHSPEED, range: ITEM_LAUNCHMULT },
-      ySpeed: { min: ITEM_VERTICALSPEED, range: 0 },
-    });
+    // Lua 75: item:GetPhysicsRadius(0.25), in DST units.
+    Launch2(
+      item,
+      inst,
+      ITEM_LAUNCHSPEED,
+      ITEM_LAUNCHMULT,
+      ITEM_STARTHEIGHT,
+      platform_radius + item.getPhysicsRadius(0.25 * WORLD_SCALE) / WORLD_SCALE,
+      ITEM_VERTICALSPEED,
+    );
+
     item.components.inventoryitem?.SetLanded(false, true);
   };
 

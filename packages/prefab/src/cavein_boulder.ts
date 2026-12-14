@@ -11,6 +11,7 @@ import { addComponent } from './components';
 import type { SpawnGroundItem } from './groundPrefab';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { PlaySound } from './sound';
+import { LaunchAt } from './physics';
 
 export const CAVEIN_BOULDER_ID = 'cavein_boulder' as const;
 /** cavein_boulder.lua OnSave: symbol variation and the ground/raised formation pose. */
@@ -51,9 +52,11 @@ export class CaveinBoulderInstance extends PrefabInstance {
   variation = 1;
   raised?: true;
   formed?: true;
+  readonly world: CaveinBoulderWorld;
 
   constructor(world: CaveinBoulderWorld) {
     super(CAVEIN_BOULDER_ID, new SpriteState({ name: 'idle', billboard: true }));
+    this.world = world;
     this.sprite.playOnce('idle');
     this.addTag('heavy');
     this.addTag('boulder');
@@ -81,17 +84,12 @@ function OnWorked(inst: CaveinBoulderInstance, worker: Worker): void {
   const { lootdropper } = inst.components;
   if (inst.raised) {
     lootdropper.DropLoot(new THREE.Vector3(inst.position.x, 2, inst.position.z));
-  } else if (inst.formed && worker.sg?.hasStateTag('working') && worker.getPosition) {
-    const target = worker.getPosition();
-    // LaunchAt(loot, inst, worker, 1, 1).
-    for (const loot of lootdropper.GenerateLoot()) {
-      lootdropper.SpawnLootPrefab(loot)?.PushEvent('launch', {
-        angle:
-          Math.atan2(target.z - inst.position.z, target.x - inst.position.x) + ((Math.random() * 2 - 1) * Math.PI) / 6,
-        height: 1,
-        speed: { min: 1, range: 2 },
-        ySpeed: { min: 6, range: 2 },
-      });
+  } else if (inst.formed && worker.sg?.hasStateTag('working')) {
+    for (const v of lootdropper.GenerateLoot()) {
+      const loot = inst.world.spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[v], itemId: v, count: 1 }, inst.position);
+      // Not ported (Lua 110): the boulder has no inventoryitem moisture to inherit.
+      //   loot.components.inventoryitem:InheritMoisture(inst.components.inventoryitem:GetMoisture(), inst.components.inventoryitem:IsWet())
+      LaunchAt(loot, inst, worker, 1, 1);
     }
   } else {
     lootdropper.DropLoot(inst.position);
