@@ -8,7 +8,13 @@ import {
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 import { apiHints } from './lua-api-types.mjs';
-import { draftPairsLoop, markVectorLocals, renderDraftCondition, renderDraftStatement } from './scaffold-js-draft.mjs';
+import {
+  draftPairsLoop,
+  markNonEntityLocals,
+  markVectorLocals,
+  renderDraftCondition,
+  renderDraftStatement,
+} from './scaffold-js-draft.mjs';
 import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
@@ -226,6 +232,7 @@ export function scaffoldFunctionBody(
 ) {
   const { body, loc } = node;
   if (jsDraft) {
+    markNonEntityLocals(source, node);
     markVectorLocals(node);
   }
   let hasTodo = false;

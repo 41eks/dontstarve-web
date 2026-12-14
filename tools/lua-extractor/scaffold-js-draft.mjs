@@ -1,5 +1,5 @@
-import { ENTITY_METHODS, SG_METHODS, WORLD_FX_PREFABS } from './lua-api-types.mjs';
-import { stringValue } from './lua-eval.mjs';
+import { CALLBACK_VALUE_PARAMETERS, ENTITY_METHODS, SG_METHODS, WORLD_FX_PREFABS } from './lua-api-types.mjs';
+import { parseLua, stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { unitHints } from './unit-hints.mjs';
@@ -463,12 +463,161 @@ function draftSetPosition(node, self) {
     : undefined;
 }
 
-/** A receiver drafted as an entity: a name such as `inst` or `target` (not `self` or `TheWorld`), or an `.inst` field. */
+/**
+ * A receiver drafted as an entity: a name such as `inst` or `target` (not `self` or `TheWorld`), or an `.inst` field.
+ * DST names entities this way and the entity methods (HasTag, Remove, IsValid) belong almost only to entities, so a name
+ * is one unless markNonEntityLocals found it holds something else; then its methods keep their Lua names.
+ */
 function isEntityReceiver(node) {
   if (node.type === 'Identifier') {
-    return node.name !== 'self' && node.name !== 'TheWorld';
+    return node.name !== 'self' && node.name !== 'TheWorld' && !NON_ENTITY_NAMES.has(node);
   }
   return node.type === 'MemberExpression' && node.identifier.name === 'inst';
+}
+
+/** Name nodes markNonEntityLocals found to hold something other than an entity. */
+const NON_ENTITY_NAMES = new WeakSet();
+/** Per source: the non-entity parameter indices of each function a registration passes (CALLBACK_VALUE_PARAMETERS). */
+const CALLBACK_PARAMETERS = new Map();
+
+/** The key a function node has in every parse of its source. */
+const functionKey = fn => `${fn.loc.start.line}:${fn.loc.start.column}`;
+
+/**
+ * The functions a source registers where lua-api-types.mjs CALLBACK_VALUE_PARAMETERS knows the callback's arguments
+ * (`ListenForEvent("e", fn)` calls `fn(inst, data)`), passed inline or by the name of the one function so named, with
+ * the indices of the parameters that receive something other than an entity.
+ */
+function callbackParameters(source) {
+  let found = CALLBACK_PARAMETERS.get(source);
+  if (found) {
+    return found;
+  }
+  found = new Map();
+  CALLBACK_PARAMETERS.set(source, found);
+  let chunk;
+  try {
+    chunk = parseLua(source);
+  } catch {
+    return found;
+  }
+  const byName = new Map();
+  const name = (key, fn) => byName.set(key, byName.has(key) ? null : fn);
+  const calls = [];
+  walkLua(chunk, node => {
+    if (node.type === 'FunctionDeclaration' && node.identifier?.type === 'Identifier') {
+      name(node.identifier.name, node);
+    } else if (node.type === 'LocalStatement' || node.type === 'AssignmentStatement') {
+      node.variables.forEach((variable, index) => {
+        if (variable.type === 'Identifier' && node.init[index]?.type === 'FunctionDeclaration') {
+          name(variable.name, node.init[index]);
+        }
+      });
+    } else if (
+      node.type === 'CallExpression' &&
+      node.base.type === 'MemberExpression' &&
+      node.base.indexer === ':' &&
+      CALLBACK_VALUE_PARAMETERS.has(node.base.identifier.name)
+    ) {
+      calls.push(node);
+    }
+  });
+  for (const call of calls) {
+    const { argument, values } = CALLBACK_VALUE_PARAMETERS.get(call.base.identifier.name);
+    const callback = call.arguments[argument];
+    const fn =
+      callback?.type === 'FunctionDeclaration'
+        ? callback
+        : callback?.type === 'Identifier'
+          ? byName.get(callback.name)
+          : undefined;
+    if (fn && values.length) {
+      const indices = found.get(functionKey(fn)) ?? new Set();
+      values.forEach(index => indices.add(index));
+      found.set(functionKey(fn), indices);
+    }
+  }
+  return found;
+}
+
+/**
+ * Whether a Lua expression is something other than an entity: `TheWorld`, a literal, a table, a function, arithmetic,
+ * a concatenation, a comparison, `not`, a Vector3, or a name already known to hold no entity.
+ */
+function isNonEntityValue(node, names) {
+  switch (node.type) {
+    case 'Identifier':
+      return isGlobal(node, 'TheWorld') || names.has(node.name);
+    case 'NumericLiteral':
+    case 'StringLiteral':
+    case 'BooleanLiteral':
+    case 'TableConstructorExpression':
+    case 'FunctionDeclaration':
+      return true;
+    case 'BinaryExpression':
+    case 'UnaryExpression':
+      return true;
+    case 'CallExpression':
+      return isGlobal(node.base, 'Vector3') || isGlobal(node.base, 'Point');
+    default:
+      return false;
+  }
+}
+
+/**
+ * Marks the names of a function that hold no entity (see isEntityReceiver): the parameters of it, or of a function inside
+ * it, that a known registration passes a value other than an entity (callbackParameters), and the locals every value
+ * assigned to which is not an entity.
+ */
+export function markNonEntityLocals(source, fn) {
+  const registered = callbackParameters(source);
+  const names = new Set();
+  const assigned = new Map();
+  walkLua(fn, node => {
+    if (node.type === 'FunctionDeclaration') {
+      // A parameter holds its value in its own function only, so its name nodes are marked there.
+      const indices = registered.get(functionKey(node));
+      const parameters = new Set(
+        node.parameters
+          .filter((parameter, index) => indices?.has(index) && parameter.type === 'Identifier')
+          .map(parameter => parameter.name),
+      );
+      if (parameters.size) {
+        walkLua(node, inner => {
+          if (inner.type === 'Identifier' && parameters.has(inner.name)) {
+            NON_ENTITY_NAMES.add(inner);
+          }
+        });
+      }
+    } else if (node.type === 'LocalStatement' || node.type === 'AssignmentStatement') {
+      node.variables.forEach((variable, index) => {
+        if (variable.type === 'Identifier') {
+          const values = assigned.get(variable.name) ?? [];
+          values.push(node.init[index] ?? null);
+          assigned.set(variable.name, values);
+        }
+      });
+    }
+  });
+  let added = true;
+  while (added) {
+    added = false;
+    for (const [name, values] of assigned) {
+      if (
+        !names.has(name) &&
+        name !== 'inst' &&
+        values.every(value => value !== null && isNonEntityValue(value, names))
+      ) {
+        names.add(name);
+        added = true;
+      }
+    }
+  }
+  walkLua(fn, node => {
+    if (node.type === 'Identifier' && names.has(node.name)) {
+      NON_ENTITY_NAMES.add(node);
+    }
+  });
 }
 
 /** The TS form lua-api-map.md gives an EntityScript method call on an entity, or undefined for any other call. */

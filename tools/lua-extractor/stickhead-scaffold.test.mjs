@@ -122,6 +122,7 @@ test('drafts entity tasks with the Lua extra arguments in a closure', () => {
     '    inst:DoTaskInTime(0, inst.ListenForEvent, "ping", onping)',
     '    inst:DoTaskInTime(0, fns.Toggle, true)',
     'end',
+    'inst.components.equippable:SetOnEquip(onequip)',
   ].join('\n');
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'onequip');
 
@@ -153,6 +154,7 @@ test('drafts optional entity fields with ! and SpawnPrefab at an entity through 
     '        return',
     '    end',
     'end',
+    'inst.components.inventoryitem:SetOnPutInInventoryFn(OnExplodeFn)',
   ].join('\n');
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'OnExplodeFn');
 
@@ -174,7 +176,8 @@ test('drafts Vector3 locals as three.js vectors, math functions as Math and Tran
     '        return',
     '    end',
     '    local pos = Vector3(lighting.Transform:GetWorldPosition())',
-    '    local pos0 = ThePlayer:GetPosition()',
+    '    local other = SpawnPrefab("wilson")',
+    '    local pos0 = other:GetPosition()',
     '    local diff = pos - pos0',
     '    local distsq = diff:LengthSq()',
     '    local normpos = pos',
@@ -191,18 +194,19 @@ test('drafts Vector3 locals as three.js vectors, math functions as Math and Tran
     '    local speed = Vector3(lighting.Physics:GetVelocity()):Length()',
     '    unit:Normalize()',
     '    lighting.Transform:SetPosition(normpos:Get())',
-    '    lighting.Transform:SetPosition(ThePlayer.Transform:GetWorldPosition())',
+    '    lighting.Transform:SetPosition(other.Transform:GetWorldPosition())',
     '    lighting.Transform:SetPosition(1, 0, 2)',
     '    local x = lighting.Transform:GetWorldPosition()',
     '    local r = math.random(3)',
     'end',
+    'inst:DoTaskInTime(0, PlayThunderSound)',
   ].join('\n');
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'PlayThunderSound');
   const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
 
   draft('lighting.isValid()');
   draft('let pos = lighting.getPosition();');
-  draft('let pos0 = ThePlayer.getPosition();');
+  draft('let pos0 = other.getPosition();');
   draft('let diff = pos.clone().sub(pos0);');
   draft('let distsq = diff.lengthSq();');
   // normpos is a vector in both of its assignments.
@@ -216,13 +220,45 @@ test('drafts Vector3 locals as three.js vectors, math functions as Math and Tran
   // A new vector needs no copy.
   draft('let twice = new Vector3(1, 0, 2).multiplyScalar(scale);');
   draft('lighting.copyPosition(normpos);');
-  draft('lighting.copyPosition(ThePlayer.getPosition());');
+  draft('lighting.copyPosition(other.getPosition());');
   draft('lighting.setPosition(1, 0, 2);');
   draft('let r = math.random(3);');
   // Normalize changes the vector in place, and GetWorldPosition returns three values: no draft.
   assert.doesNotMatch(output, /JS draft: unit\./);
   assert.doesNotMatch(output, /JS draft: let x =/);
   assert.doesNotMatch(output, /JS draft: let speed =/);
+});
+
+test('keeps Lua method names on names known to hold no entity', () => {
+  const source = [
+    'local function onworked(inst, worker, workleft)',
+    '    local ground = TheWorld',
+    '    local count = 0',
+    '    local target = worker',
+    '    ground:HasTag("cave")',
+    '    workleft:Remove()',
+    '    count:IsValid()',
+    '    target:PushEvent("worked")',
+    '    worker:Remove()',
+    'end',
+    'local function onisday(inst, isday)',
+    '    isday:Remove()',
+    'end',
+    'inst.components.workable:SetOnWorkCallback(onworked)',
+    'inst:WatchWorldState("isday", onisday)',
+  ].join('\n');
+  const worked = emitSourceScaffold(source, 'prefabs/example.lua', 'onworked');
+  const draft = (output, text) => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
+
+  // A local holding TheWorld or a number, and workable's workleft, are no entities.
+  draft(worked, 'ground.HasTag("cave");');
+  draft(worked, 'workleft.Remove();');
+  draft(worked, 'count.IsValid();');
+  // Any other name is drafted as an entity.
+  draft(worked, 'target.PushEvent("worked");');
+  draft(worked, 'worker.remove();');
+  // WatchWorldState calls fn(inst, value).
+  draft(emitSourceScaffold(source, 'prefabs/example.lua', 'onisday'), 'isday.Remove();');
 });
 
 test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {

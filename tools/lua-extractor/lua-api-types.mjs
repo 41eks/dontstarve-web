@@ -59,6 +59,24 @@ export const ENTITY_METHODS = new Map([
 ]);
 
 /**
+ * Registrations whose callback the source calls with values other than entities: the method, the index of its callback
+ * argument and the indices of the callback's parameters that receive such a value (`WatchWorldState("isday", fn)` calls
+ * `fn(inst, value)`). JS drafts treat any other name as a possible entity (see scaffold-js-draft.mjs isEntityReceiver);
+ * these parameters keep their Lua method names. Only a method one component owns belongs here, matched by its name
+ * alone: `SetOnHit` is combat's `onhitfn(inst, attacker, damage)` and complexprojectile's `(inst, attacker, target)`.
+ * `ListenForEvent`'s `data` is not one either: `onputininventory` passes the owner itself.
+ */
+export const CALLBACK_VALUE_PARAMETERS = new Map([
+  // entityscript.lua WatchWorldState: fn(inst, value).
+  ['WatchWorldState', { argument: 1, values: [1] }],
+  // equippable.lua onequiptomodelfn(inst, owner, from_ground); inventoryitem.lua onpickupfn(inst, pickupguy, src_pos).
+  ['SetOnEquipToModel', { argument: 0, values: [2] }],
+  ['SetOnPickupFn', { argument: 0, values: [2] }],
+  // workable.lua onwork(inst, worker, workleft, numworks).
+  ['SetOnWorkCallback', { argument: 0, values: [2, 3] }],
+]);
+
+/**
  * stategraph.lua StateGraphInstance methods and their TS form on `StateGraphInstance` (packages/stategraphs/src/
  * stategraph.ts): the same call under the camelCase name (`inst.sg:GoToState(s)` → `inst.sg.goToState(s)`).
  * `property` marks a method whose TS form is a getter: `inst.sg:GetTimeInState()` → `inst.sg.elapsedTime`. JS drafts use

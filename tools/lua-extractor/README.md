@@ -174,7 +174,11 @@ becomes `return undefined`, and `== nil` / `~= nil` become `=== undefined` / `!=
 the value being compared.
 Simple references, equality comparisons and calls get a `// JS draft` showing the syntax and arguments, including
 `undefined` for a `nil` argument. Calls of the EntityScript methods in `ENTITY_METHODS` on an entity receiver (a name such as
-`inst` or `target` other than `self` and `TheWorld`, or an `.inst` field) use the TS form of the map:
+`inst` or `target` other than `self` and `TheWorld`, or an `.inst` field) use the TS form of the map. A name known to
+hold no entity is not a receiver: a local every assigned value of which is `TheWorld`, a literal, a table, a function,
+arithmetic or a Vector3, and a parameter that a registration in `CALLBACK_VALUE_PARAMETERS` passes a value
+(`WatchWorldState`'s `value`, `SetOnWorkCallback`'s `workleft`); `local ground = TheWorld` keeps
+`ground.HasTag("cave")`. Entity forms:
 `inst:AddTag("x")` drafts `inst.addTag("x")`, `inst:Remove()` drafts `inst.remove()`, and `HasTags` / `HasOneOfTags`
 and their aliases take the tags as one array. Calls of the StateGraphInstance methods in `SG_METHODS` on an `.sg`
 field use the TS `StateGraphInstance` names: `inst.sg:GoToState("idle")` drafts `inst.sg.goToState("idle")`,
