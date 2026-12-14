@@ -12,6 +12,7 @@ import { commentOutFunctions } from './comment-out.mjs';
 import { emitComponentScaffold, isComponentScaffold } from './component-scaffold.mjs';
 import { emitPrefabScaffold, isPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
+import { emitStateScaffold, STATE_SELECTOR } from './state-scaffold.mjs';
 import { emitStickHeadSignatures } from './stickhead-signatures.mjs';
 
 const { values } = parseArgs({
@@ -242,7 +243,10 @@ async function main() {
       const prefabSource = await readFile(resolve(values['source-root'], prefabFile), 'utf8');
       replayRegions = (await checkedSnapshot(values.prefab, prefabFile, prefabSource)).declarations?.unexecuted ?? [];
     }
-    await printScaffold(emitSourceScaffold(source, file, selector, replayRegions));
+    // `State:<name>` in an SG file: the State table, with each callback scaffolded in place.
+    const emit =
+      file.startsWith('stategraphs/') && STATE_SELECTOR.test(selector) ? emitStateScaffold : emitSourceScaffold;
+    await printScaffold(emit(source, file, selector, replayRegions));
     return;
   }
   // Generation and --check cover every snapshot unless --prefab names one: the profiles share the recorder and

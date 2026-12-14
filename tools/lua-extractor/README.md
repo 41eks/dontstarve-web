@@ -212,6 +212,36 @@ pnpm extract:lua --scaffold 'components/crittertraits.lua#CritterTraits:DecayTra
 pnpm extract:lua --scaffold 'entityscript.lua#EntityScript:AddComponent'
 ```
 
+### A whole State table
+
+In an SG file, `State:<name>` (or `State:@<line>` for a table whose name is not a literal, or one of several with the
+same name) scaffolds a `State{ ... }` table as one `State<Context, StateName>({ ... })` in the form of the ports under
+`packages/stategraphs/src`, importing from `./stategraph`. `state-scaffold.mjs` writes it:
+
+```sh
+pnpm extract:lua --scaffold 'stategraphs/SGbee.lua#State:premoving'
+pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
+```
+
+- Fields keep their Lua order. `name` and literal `tags` are written out; `onenter`, `onexit`, `onupdate` and
+  `ontimeout` become arrows over `sg` followed by the Lua parameters StateDefinition passes (`data`, `nextState`,
+  `dt`), with bodies scaffolded as in the function scaffold.
+- Callbacks take the graph, not the entity: the drafts write the Lua entity parameter as `sg.context` and its `.sg`
+  as `sg` (`inst.sg:GoToState("moving")` drafts `sg.goToState("moving")`, see `SG_METHODS`).
+- `timeline` entries: `TimeEvent` and `FrameEvent` (`n * FRAMES`) with an inline function become `TimeEvent(time, sg
+  => { … })`; a time made of anything but numbers and `FRAMES` is a `TODO<number>`. `events` entries:
+  `EventHandler("name", function …)` becomes `EventHandler('name', (sg, data) => { … })`.
+- A callback passed by name (`TimeEvent(2*FRAMES, PlayFootstep)`, `onenter = onenterfrozen`) keeps the time or event
+  name and leaves the function as a typed TODO: scaffold that function with its own selector. Any other entry
+  (`SoundFrameEvent`, with a draft, and `CommonHandlers.*`) is one typed TODO under its Lua source.
+- A key the Lua table sets twice keeps its last value, as Lua does; the earlier one stays as a note. Fields with no
+  `StateDefinition` counterpart (`server_states`) stay as notes.
+- `Context` and `StateName` (this state and the states it goes to by name) are placeholders for the graph's own types.
+- States a `CommonStates.Add*` builder adds have no table in the SG file: scaffold the commonstates.lua function.
+
+Every State table of every SG file (3610) scaffolds and type-checks under `strict`, `noUnusedLocals` and
+`noUnusedParameters` beside `packages/stategraphs/src/stategraph.ts`.
+
 ### Functions the graph and brain use
 
 `declarations.functions` (`graph-functions.mjs`) lists every SG, brain and behaviour function the recorded graph and
