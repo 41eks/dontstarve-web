@@ -42,6 +42,8 @@ export interface EquipmentOwner {
   readonly components?: {
     readonly health?: { IsHurt(): boolean; DoDelta(amount: number, overtime?: boolean, cause?: string): number };
     readonly hunger?: { readonly current: number; DoDelta(delta: number): void };
+    /** oldager (Wanda): amulet.lua healowner skips an owner that has one. No ported owner has it yet. */
+    readonly oldager?: unknown;
     readonly sanity?: EquipmentSanity;
     /** inventory:GetEquippedItem(eslot): the worn inst, with the components equipment callbacks reach. */
     readonly inventory?: { GetEquippedItem(kind: 'hand' | 'body' | 'head'): EquippedItem | null };
