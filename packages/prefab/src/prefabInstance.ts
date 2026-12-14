@@ -1053,6 +1053,9 @@ export class PrefabInstance<
   }
 
   private sim?: EntityQuery;
+  get boundSim(): EntityQuery | undefined {
+    return this.sim;
+  }
   /**
    * TheSim's entity queries for the world this entity is in, bound by the PrefabEntityManager that spawns or tracks it.
    * An entity outside any world has no TheSim to ask.

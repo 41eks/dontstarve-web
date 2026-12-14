@@ -1,3 +1,4 @@
+import { GetTileInfo, GROUND_TILE_DEFINITIONS } from '../../prefab/src/groundTiles';
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -34,10 +35,11 @@ it('uses the current spring radius for neighbour queries and heat falloff withou
   const propagator = new Propagator(source, 'default', nearby, 3, scheduler, getBoundWatchWorldContent());
   source.components.propagator = propagator;
   propagator.heatoutput = 15;
+  vi.spyOn(Math, 'random').mockReturnValue(0);
   propagator.spreading.set(true);
   scheduler.advance(0.5);
   expect(nearby).toHaveBeenLastCalledWith(9);
-  expect(nearHeat).toHaveBeenLastCalledWith(15 * (1 - 36 / 81) * 0.5);
+  expect(nearHeat).toHaveBeenLastCalledWith(15 * (1 - 36 / 81) * 0.5, source);
   expect(farHeat).toHaveBeenCalledOnce();
 
   const deadline = propagator.timer.value;
@@ -118,7 +120,7 @@ it('spreads an item fire through TheSim to the propagators in range, leaving out
   );
   source.propagator.heatoutput = 15;
   source.propagator.spreading.set(true);
-  source.propagator.Update(0.5);
+  source.propagator.Update(0.835);
   // MakeSmallPropagator's range is 4 units (12 here): only the log on the ground within it is heated.
   expect(heated.map(spy => spy.mock.calls.length > 0)).toEqual([true, false, false]);
   for (const { entity } of [source, near, held, far]) {
@@ -168,6 +170,7 @@ it('damages health with heat inside its damage range, including its own burning 
   source.components.propagator!.dispose();
   source.components.propagator = propagator;
   expect([propagator.damages, propagator.damagerange]).toEqual([true, 2]);
+  vi.spyOn(Math, 'random').mockReturnValue(0);
   propagator.spreading.set(true);
   scheduler.advance(0.5);
   // damagerange 2 at 3 units per meter: within 6 units, heatoutput * dt.
@@ -186,4 +189,31 @@ it('damages health with heat inside its damage range, including its own burning 
   }
   unbind();
   scheduler.dispose();
+});
+
+it('blocks heat on scale turf while melt events still end when the fire stops', () => {
+  const ents = testEnts();
+  const source = ents.track(testItem({ itemId: 'log', count: 1 }));
+  const target = ents.track(testItem({ itemId: 'cutgrass', count: 1 }));
+  configureBurnableItemEntity(source);
+  configureBurnableItemEntity(target);
+  const from = source.components.propagator!,
+    to = target.components.propagator!;
+  const tile = GROUND_TILE_DEFINITIONS.SCALE.tileId;
+  vi.spyOn(target, 'GetCurrentTileType').mockReturnValue([tile, GetTileInfo(tile)]);
+  target.addTag('meltable');
+  const stop = vi.fn();
+  target.ListenForEvent('stopfiremelt', stop);
+  from.StartSpreading();
+  from.OnUpdate(0.5);
+  expect(to.CanSpreadHeat()).toBe(false);
+  expect(to.currentheat.value).toBe(0);
+  expect(target.hasTag('firemelt')).toBe(true);
+  from.StopSpreading();
+  from.OnUpdate(0.5);
+  expect(target.hasTag('firemelt')).toBe(false);
+  expect(stop).toHaveBeenCalledOnce();
+  source.destroy();
+  target.destroy();
+  ents.dispose();
 });

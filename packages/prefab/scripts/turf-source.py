@@ -56,7 +56,7 @@ def read_tiles(scripts):
             if index >= len(args):
                 return {}
             return {m[1]: m[2] if m[2] is not None else m[3]
-                    for m in re.finditer(r'\b(\w+)\s*=\s*(?:"([^"]*)"|(true|false))', args[index])}
+                    for m in re.finditer(r'\b(\w+)\s*=\s*(?:"([^"]*)"|(true|false|-?[0-9]+))', args[index])}
 
         name = args[0].strip('"')
         terrain = fields(3)

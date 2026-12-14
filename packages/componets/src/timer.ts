@@ -14,9 +14,9 @@ export class ComponentTimer {
   private cancelTask?: () => void;
 
   private scheduler: GameTimeScheduler;
-  private readonly onDone: () => void;
+  private readonly onDone?: () => void;
 
-  constructor(scheduler: GameTimeScheduler, onDone: () => void) {
+  constructor(scheduler: GameTimeScheduler, onDone?: () => void) {
     this.scheduler = scheduler;
     this.onDone = onDone;
   }
@@ -54,7 +54,7 @@ export class ComponentTimer {
       this.cancelTask = undefined;
       batch(() => {
         this.state.set(Object.freeze({ status: 'expired' }));
-        this.onDone();
+        this.onDone?.();
       });
     });
     this.state.set(Object.freeze({ status: 'scheduled', endTime: this.scheduler.now + seconds }));

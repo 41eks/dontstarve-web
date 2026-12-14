@@ -16,6 +16,8 @@ export const GROUND_TILE_DEFINITIONS = definitions;
 
 /** worldtiledefs.lua GetTileInfo's fields PlayFootstep reads. */
 export interface TileInfo {
+  readonly no_fire_spread?: boolean;
+  readonly flashpoint_modifier?: number;
   readonly runsound?: string;
   readonly walksound?: string;
   readonly snowsound?: string;

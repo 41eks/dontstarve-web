@@ -2,6 +2,10 @@ import type { SoundEventPath } from '../../prefab/src/sound';
 /** One entry of a fire prefab's firefx.levels; radius is in DST units. */
 export interface FireFXLevel {
   readonly anim: string;
+  readonly anim_controlled_burn?: string;
+  readonly pre_controlled_burn?: string;
+  readonly pst_controlled_burn?: string;
+  readonly pst_fast?: string;
   readonly pre?: string;
   readonly pst?: string;
   readonly sound?: SoundEventPath;
@@ -36,6 +40,7 @@ export interface FireFXInst {
 
 /** components/firefx.lua: a fire level's animation, sound and light, with the light's radius flicker. */
 export class FireFX {
+  private controlled_burn?: object;
   level?: number;
   percent = 1;
   levels: readonly FireFXLevel[] = [];
@@ -101,11 +106,15 @@ export class FireFX {
     this.setLight({ intensity: percent * (high - low) + low });
   }
 
-  SetLevel(lev: number, immediate = false): void {
-    if (!(lev > 0 && lev !== this.level)) {
+  /** Lua 88-135. */
+  SetLevel(lev: number, immediate = false, controlled_burn?: object): void {
+    // Lua 89-90
+    const stopcontrolled = this.controlled_burn !== undefined && controlled_burn === undefined;
+    this.controlled_burn = controlled_burn;
+    if (!((lev > 0 && lev !== this.level) || stopcontrolled)) {
       return;
     }
-    if (this.playignitesound && (this.level === undefined || lev > this.level)) {
+    if (this.playignitesound && (this.level === undefined || lev > this.level || stopcontrolled)) {
       this.inst.PlaySound(
         this.lightsound ??
           (lev >= this.bigignitesoundthresh ? 'dontstarve/common/fireBurstLarge' : 'dontstarve/common/fireBurstSmall'),
@@ -116,11 +125,13 @@ export class FireFX {
     }
     this.level = Math.min(lev, this.levels.length);
     const params = this.levels[this.level - 1];
+    // Lua 103-108
+    const anim = (controlled_burn && params.anim_controlled_burn) ?? params.anim;
     if (immediate || params.pre === undefined) {
-      this.inst.PlayAnimation(params.anim, true);
+      this.inst.PlayAnimation(anim, true);
     } else {
-      this.inst.PlayAnimation(params.pre);
-      this.inst.PushAnimation(params.anim, true);
+      this.inst.PlayAnimation((controlled_burn && params.pre_controlled_burn) ?? params.pre);
+      this.inst.PushAnimation(anim, true);
     }
     this.current_radius = this.GetLevelRadius(this.level);
     this.lightState = {
@@ -149,14 +160,19 @@ export class FireFX {
   }
 
   /** Kills the fx; true when a going-out animation plays and the entity should be removed after it. */
-  Extinguish(): boolean {
+  /** Lua 139-155. */
+  Extinguish(fast = false): boolean {
     if (this.playingsound !== undefined) {
       this.inst.KillSound('fire');
       this.playingsound = undefined;
       this.playingsoundintensity = undefined;
     }
     this.inst.PlaySound(this.extinguishsound ?? 'dontstarve/common/fireOut');
-    const pst = this.level === undefined ? undefined : this.levels[this.level - 1]?.pst;
+    const leveldata = this.level === undefined ? undefined : this.levels[this.level - 1];
+    const pst =
+      (fast ? leveldata?.pst_fast : undefined) ??
+      (this.controlled_burn && leveldata?.pst_controlled_burn) ??
+      leveldata?.pst;
     if (pst === undefined) {
       return false;
     }

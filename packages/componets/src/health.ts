@@ -45,6 +45,7 @@ function clamp(value: number, maxhealth: number): number {
 }
 
 export interface HealthInst {
+  readonly components?: object;
   hasTag?(tag: string): boolean;
   PushEvent?(name: string, data: unknown): void;
   readonly sg?: { hasStateTag(tag: string): boolean };
@@ -252,9 +253,15 @@ export class Health {
 
   /** Positive amounts heal; negative amounts damage after absorption. Returns the applied delta, as in Lua. */
   GetFireDamageScale(): number {
-    // Not ported (Lua 191): the burnable's GetControlledBurn().damage factor; controlled burns are not ported.
-    // ... * (self.inst.components.burnable and self.inst.components.burnable:GetControlledBurn() and self.inst.components.burnable:GetControlledBurn().damage or 1)
-    return this.fire_damage_scale * this.externalfiredamagemultipliers.Get();
+    // Lua 191
+    const components = this.inst.components as
+      | { burnable?: Pick<import('./burnable').Burnable, 'GetControlledBurn'> }
+      | undefined;
+    return (
+      this.fire_damage_scale *
+      this.externalfiredamagemultipliers.Get() *
+      (components?.burnable?.GetControlledBurn()?.damage ?? 1)
+    );
   }
 
   DoFireDamage(amount: number, doer?: FireDamageDoer, instant?: boolean): void {

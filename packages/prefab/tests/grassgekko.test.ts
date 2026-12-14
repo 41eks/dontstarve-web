@@ -719,6 +719,8 @@ it('takes fire damage from its own propagator while burning, at the plant creatu
     expect(health.fire_damage_scale).toBe(1.25);
     const declareFire = vi.fn();
     burnable.SetFXSpawner(declareFire);
+    // Use the earliest first tick of the randomized propagation schedule.
+    vi.spyOn(Math, 'random').mockReturnValueOnce(0);
     burnable.Ignite();
     expect(declareFire).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ prefab: 'character_fire', follow: 'grassgecko_body', x: 1, y: 0, z: 1 }),

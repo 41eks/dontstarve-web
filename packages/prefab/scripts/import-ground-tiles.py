@@ -83,6 +83,8 @@ def main():
             'minimap': {'atlas': mini_atlas_path, 'texture': mini_texture_path, 'noise': mini_noise_path},
             # isinvisibletile: GROUND_INVISIBLETILES, whose top and skirt the ground renderer skips.
             **({'invisible': True} if ground.get('isinvisibletile') == 'true' else {}),
+            **({'no_fire_spread': True} if ground.get('no_fire_spread') == 'true' else {}),
+            **({'flashpoint_modifier': int(ground['flashpoint_modifier'])} if 'flashpoint_modifier' in ground else {}),
             # worldtiledefs.lua PlayFootstep's tileinfo: the run / walk / snow / mud sounds, and nogroundoverlays.
             **{key: ground[key] for key in ('runsound', 'walksound', 'snowsound', 'mudsound') if key in ground},
             **({'nogroundoverlays': True} if ground.get('nogroundoverlays') == 'true' else {}),

@@ -1,3 +1,4 @@
+import { removeComponent } from '../../prefab/src/components';
 import type { LuaFn } from './luaFn';
 import type { Vector3 } from 'three';
 import type { WorkInst } from './workable';
@@ -5,20 +6,54 @@ import { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import type { Propagator } from './propagator';
 import type { FireFX } from './firefx';
-import { batch, createMemo, createSignal, readonlySignal } from '../../signals/src';
+import { peekWorldContent, WorldContentKey, batch, createMemo, createSignal, readonlySignal } from '../../signals/src';
 
 const SMOLDER_TICK_TIME = 2;
 // tuning.lua: MIN_SMOLDER_TIME = .5*seg_time, MAX_SMOLDER_TIME = seg_time.
 const MIN_SMOLDER_TIME = 15;
 const MAX_SMOLDER_TIME = 30;
 
+interface Smotherer {
+  components: {
+    finiteuses?: { Use(): void };
+    stackable?: { Get(): { Remove(): void } };
+    health?: { DoFireDamage(amount: number, source?: undefined, instant?: boolean): void };
+    combat?: object;
+  };
+  PushEvent?(event: string, data: unknown): void;
+}
+interface ControlledBurn {
+  readonly duration_creature?: number;
+  readonly damage?: number;
+}
+function controlledBurner(entity?: IgniteSource) {
+  const inst = entity as
+    | { hasTag?(tag: string): boolean; components?: { skilltreeupdater?: { IsActivated(skill: string): boolean } } }
+    | undefined;
+  return inst?.hasTag?.('controlled_burner') ? inst : undefined;
+}
+
 export interface BurnableInst extends WorkInst {
+  readonly worldServices?: {
+    worldEvents?: { emit(event: 'plantkilled', data: { doer: undefined; pos: Vector3 }): void };
+  };
+  readonly sprite?: object;
+  onRemove(fn: () => void): () => void;
+  ListenForEvent?(event: 'death', fn: () => void): () => void;
   components: {
     burnable?: Burnable;
     propagator?: Propagator;
+    lunarhailbuildup?: object;
+    diseaseable?: { IsDiseased(): boolean };
+    rainimmunity?: object;
     explosive?: { OnBurnt(): void };
     /** propagator.lua OnUpdate heat damage. */
-    health?: { readonly vulnerabletoheatdamage?: boolean; DoFireDamage(amount: number): void };
+    health?: {
+      nofadeout?: boolean;
+      destroytime?: number;
+      readonly vulnerabletoheatdamage?: boolean;
+      DoFireDamage(amount: number): void;
+    };
   };
   getPosition(): Vector3;
 }
@@ -31,6 +66,9 @@ export type BurnableOnBurntFn = LuaFn<[inst: BurnableInst]>;
 
 /** One AddBurnFX entry; offsets are in animation pixels when following a symbol. */
 export interface BurnFXData {
+  build?: string;
+  finaloffset?: number;
+  radius_levels?: readonly number[];
   readonly prefab: string;
   readonly x: number;
   readonly y: number;
@@ -43,7 +81,11 @@ export interface BurnFXData {
 
 /** An fx child SpawnFX made: SpawnPrefab(v.prefab), followed or parented as `data` says. */
 export interface BurnFX {
-  readonly components: { firefx?: FireFX };
+  readonly components: { firefx?: FireFX; heater?: { IsEndothermic(): boolean; IsExothermic(): boolean } };
+  SetBuild?(build: string): void;
+  SetFinalOffset?(offs: number): void;
+  readonly prefab?: string;
+  FollowSymbol?(inst: BurnableInst, symbol: string, x: number, y: number, z: number, layered?: boolean): void;
   Remove(): void;
   /** fx:ListenForEvent("animover", fx.Remove) after a going-out animation. */
   RemoveOnAnimOver(): void;
@@ -93,23 +135,25 @@ function onignorefuel(self: Burnable, ignorefuel: boolean): void {
   AddOrRemoveTag(self.inst, 'burnableignorefuel', ignorefuel);
 }
 
-// /** Lua 25-27. */
-// function onstokeablefire(self: unknown, stokeablefire: unknown): void {
-//   void [self, stokeablefire];
-//   // Lua 26: self.inst:AddOrRemoveTag("stokeablefire", stokeablefire)
-//   // JS draft: self.inst.AddOrRemoveTag("stokeablefire", stokeablefire);
-//   TODO<void>(26);
-// }
-
+/** Lua 25-27. */
+function onstokeablefire(self: Burnable, stokeablefire: boolean): void {
+  AddOrRemoveTag(self.inst, 'stokeablefire', stokeablefire);
+}
 /** Lua 212-249. One smolder tick, every SMOLDER_TICK_TIME seconds while smoldering. */
 function SmolderUpdate(inst: BurnableInst, self: Burnable): void {
   // Lua 213-222: the heat of every propagator within 12 units (TheSim:FindEntities(x, y, z, 12)).
   // The ported propagator sums it: NearbyHeat(12). Without a propagator of its own the inst cannot search.
   const nearbyheat = inst.components.propagator?.NearbyHeat(12) ?? 0;
-  // Not ported (Lua 224-233): smoldering slows or reverses in the rain; TheWorld.state.israining is not injected.
-  //   if TheWorld.state.israining and inst.components.rainimmunity == nil then
-  //       ...
-  //   end
+  // Lua 224-233: rainRate is precipitationRate during rain, zero otherwise.
+  const rate = peekWorldContent(WorldContentKey.RainRate) ?? 0;
+  if (rate > 0 && !inst.components.rainimmunity) {
+    if (nearbyheat > 0) {
+      const rainmod = 1.8 * rate;
+      self.smoldertimeremaining = self.smoldertimeremaining! + SMOLDER_TICK_TIME * rainmod;
+    } else {
+      self.smoldertimeremaining = self.smoldertimeremaining! + SMOLDER_TICK_TIME * 3;
+    }
+  }
   // Lua 236: local heatmod = math.clamp(Remap(nearbyheat, 20, 90, 1, 2.2), 1, 2.2)
   const heatmod = Math.min(2.2, Math.max(1, 1 + ((nearbyheat - 20) / (90 - 20)) * (2.2 - 1)));
   // Lua 238: self.smoldertimeremaining = self.smoldertimeremaining - SMOLDER_TICK_TIME * heatmod
@@ -134,10 +178,9 @@ function SmolderUpdate(inst: BurnableInst, self: Burnable): void {
 
 /** Lua 291-315. The `self.task` callback: the burn time ran out. */
 function DoneBurning(inst: BurnableInst, self: Burnable): void {
-  // Not ported (Lua 292-293, 312-314): TheWorld's "plantkilled" event for a burnt plant; no world event bus is
-  // injected here.
-  //   local isplant = inst:HasTag("plant") and not (inst.components.diseaseable ~= nil and inst.components.diseaseable:IsDiseased())
-  //   local pos = isplant and inst:GetPosition() or nil
+  // Lua 292-293
+  const isplant = inst.hasTag('plant') && !inst.components.diseaseable?.IsDiseased();
+  const pos = isplant ? inst.getPosition().clone() : undefined;
   // Lua 295: inst:PushEvent("onburnt")
   inst.PushEvent?.('onburnt', undefined);
   if (
@@ -166,63 +209,40 @@ function DoneBurning(inst: BurnableInst, self: Burnable): void {
       self.Extinguish();
     }
   }
+  // Lua 312-314
+  if (pos) {
+    inst.worldServices?.worldEvents?.emit('plantkilled', { doer: undefined, pos });
+  }
 }
 
-// /** Lua 317-321. */
-// function OnHealthErodeAway(inst: unknown): void {
-//   void [inst];
-//   // Lua 318: local self = inst.components.burnable
-//   // JS draft: let self = inst.components.burnable;
-//   TODO<void>(318);
-//   // Lua 319: self.fastextinguish = true
-//   TODO<void>(319);
-//   // Lua 320: self:KillFX()
-//   TODO<void>(320);
-// }
-
-// /** Lua 323-336. */
-// function OnKilled(inst: unknown): void {
-//   void [inst];
-//   // Lua 324: local self = inst.components.burnable
-//   // JS draft: let self = inst.components.burnable;
-//   TODO<void>(324);
-//   if (
-//     // Lua 325: self ~= nil and self:IsBurning() and not self.nocharring
-//     TODO<unknown>(325) !== undefined &&
-//     TODO<boolean>(325) &&
-//     !TODO<boolean>(325)
-//   ) {
-//     // Lua 326: inst.AnimState:SetMultColour(.2, .2, .2, 1)
-//     // JS draft: inst.AnimState.SetMultColour(0.2, 0.2, 0.2, 1);
-//     TODO<void>(326);
-//   }
-//   if (
-//     // Lua 330: inst.components.health ~= nil and not inst.components.health.nofadeout
-//     // JS draft: (inst.components.health !== undefined)
-//     TODO<unknown>(330) !== undefined &&
-//     !(
-//       // JS draft: inst.components.health.nofadeout
-//       TODO<boolean>(330)
-//     )
-//   ) {
-//     if (
-//       // Lua 331: self.task ~= nil
-//       TODO<unknown>(331) !== undefined
-//     ) {
-//       // Lua 332: self.task:Cancel()
-//       TODO<void>(332);
-//     }
-//     // Lua 334: self.task = inst:DoTaskInTime(inst.components.health.destroytime or 2, OnHealthErodeAway)
-//     TODO<void>(334);
-//   }
-// }
+/** Lua 317-321. */
+function OnHealthErodeAway(inst: BurnableInst) {
+  const self = inst.components.burnable;
+  if (self) {
+    self.fastextinguish = true;
+    self.KillFX();
+  }
+}
+/** Lua 323-336. */
+function OnKilled(inst: BurnableInst) {
+  const self = inst.components.burnable;
+  // Lua 325-327
+  if (self?.IsBurning() && !self.nocharring) {
+    if (inst.sprite && 'setMultColour' in inst.sprite && typeof inst.sprite.setMultColour === 'function') {
+      inst.sprite.setMultColour([0.2, 0.2, 0.2, 1]);
+    }
+  }
+  const health = inst.components.health;
+  if (health && !health.nofadeout) {
+    self?.scheduleErosion(health.destroytime ?? 2);
+  }
+}
 
 /**
  * Lua 29-68: components/burnable.lua `Burnable`.
  *
  * Property setters (Lua 61-68): `burning` → `onburning`, `canlight` → `oncanlight`, `smoldering` → `onsmoldering` and
- * `ignorefuel` → `onignorefuel` run after each assignment, including the constructor's first one. Not ported:
- * `stokeablefire` → `onstokeablefire` (controlled burns).
+ * `ignorefuel` → `onignorefuel` run after each assignment, including the constructor's first one.
  *
  * `burning` and `smoldering` are private signals behind read-only views, so displays and `phase` follow them; Lua's
  * assignments go through `SetBurning` / `SetSmoldering`, which run the setters. `self.task` is the burn timer and
@@ -230,6 +250,22 @@ function DoneBurning(inst: BurnableInst, self: Burnable): void {
  */
 export class Burnable {
   readonly inst: BurnableInst;
+  private controlled_burn?: ControlledBurn;
+  private stopDeath?: () => void;
+  private readonly erosion: ComponentTimer;
+  readonly erosionTimer;
+  readonly smolderTimer;
+  onsmoldering?: LuaFn<[inst: BurnableInst]>;
+  onstopsmoldering?: LuaFn<[inst: BurnableInst]>;
+  nocharring = false;
+  fastextinguish = false;
+  fxprefab?: string;
+  get stokeablefire() {
+    return this.inst.hasTag('stokeablefire');
+  }
+  set stokeablefire(value: boolean) {
+    onstokeablefire(this, value);
+  }
   flammability: number;
   private readonly fxdata: BurnFXData[];
   private fxlevel: number;
@@ -276,6 +312,9 @@ export class Burnable {
       this.smolder_task.start(SMOLDER_TICK_TIME);
       SmolderUpdate(this.inst, this);
     });
+    this.smolderTimer = this.smolder_task.snapshot;
+    this.erosion = new ComponentTimer(this.scheduler, () => OnHealthErodeAway(inst));
+    this.erosionTimer = this.erosion.snapshot;
     this.timer = this.task.snapshot;
     this.phaseMemo = createMemo(() => {
       if (this.removedState.get()) {
@@ -305,9 +344,8 @@ export class Burnable {
     // Lua 42: self.smoldering = false
     this.SetSmoldering(false);
     // Lua 43: self.stokeablefire = false
-    // Not ported (Lua 43): stokeablefire; controlled burns are not ported.
-    // Lua 45-47: onignite, onextinguish and onburnt start nil.
-    // Not ported (Lua 48-49): onsmoldering and onstopsmoldering; see SetOnSmolderingFn below.
+    this.stokeablefire = false;
+    // Lua 45-49: callbacks start nil.
     // Lua 50: self.canlight = true
     this.canlight = true;
     // Lua 52: self.lightningimmune = false
@@ -354,21 +392,15 @@ export class Burnable {
       : undefined;
   }
 
-  // /** Lua 71-73. */
-  // SetOnStopSmolderingFn(fn: unknown): void {
-  //   void [fn];
-  //   // Lua 72: self.onstopsmoldering = fn
-  //   // JS draft: this.onstopsmoldering = fn;
-  //   TODO<void>(72);
-  // }
+  /** Lua 71-73. */
+  SetOnStopSmolderingFn(fn: Burnable['onstopsmoldering']): void {
+    this.onstopsmoldering = fn;
+  }
 
-  // /** Lua 76-78. */
-  // SetOnSmolderingFn(fn: unknown): void {
-  //   void [fn];
-  //   // Lua 77: self.onsmoldering = fn
-  //   // JS draft: this.onsmoldering = fn;
-  //   TODO<void>(77);
-  // }
+  /** Lua 76-78. */
+  SetOnSmolderingFn(fn: Burnable['onsmoldering']): void {
+    this.onsmoldering = fn;
+  }
 
   /** Lua 81-83. */
   SetOnIgniteFn(fn: BurnableOnIgniteFn | undefined): void {
@@ -376,33 +408,36 @@ export class Burnable {
     this.onignite = fn;
   }
 
-  // /** Lua 85-87. */
-  // OnBurnt_Internal(): void {
-  //   // Lua 86: RemoveLunarHailBuildup(self.inst)
-  //   // JS draft: RemoveLunarHailBuildup(this.inst);
-  //   TODO<void>(86);
-  // }
-
+  /** Lua 85-87. */
+  OnBurnt_Internal(): void {
+    // Lua 86: standardcomponents.lua RemoveLunarHailBuildup
+    if (this.inst.components.lunarhailbuildup) {
+      removeComponent(this.inst, 'lunarhailbuildup');
+    }
+  }
   /** Lua 90-104. */
   SetOnBurntFn(fn: BurnableOnBurntFn | undefined): void {
-    // Not ported (Lua 94-100): the wrapper that also runs OnBurnt_Internal (lunar hail buildup) after fn.
-    // Lua 95-102: self.onburnt = fn (wrapped), or nil
-    this.onburnt = fn;
+    if (fn) {
+      this.onburnt = inst => {
+        fn(inst);
+        if (!inst.isRemoved) {
+          this.OnBurnt_Internal();
+        }
+      };
+    } else {
+      this.onburnt = undefined;
+    }
   }
-
   /** Lua 107-109. */
   SetOnExtinguishFn(fn: BurnableOnExtinguishFn | undefined): void {
     // Lua 108: self.onextinguish = fn
     this.onextinguish = fn;
   }
 
-  // /** Lua 112-114. */
-  // SetBurningFX(name: unknown): void {
-  //   void [name];
-  //   // Lua 113: self.fxprefab = name
-  //   // JS draft: this.fxprefab = name;
-  //   TODO<void>(113);
-  // }
+  /** Lua 112-114. */
+  SetBurningFX(name: string): void {
+    this.fxprefab = name;
+  }
 
   /** Lua 116-118. */
   SetBurnTime(time: number): void {
@@ -454,48 +489,38 @@ export class Burnable {
     this.spawnsmoke = spawn;
   }
 
-  // /** Lua 139-147. */
-  // OverrideBurnFXBuild(build: unknown): void {
-  //   void [build];
-  //   // Lua 140-142: for i, v in ipairs(self.fxdata) do
-  //   //   v.build = build
-  //   //   end
-  //   TODO<void>(140);
-  //   // Lua 143-146: for i, v in ipairs(self.fxchildren) do
-  //   //   v.AnimState:SetBank(build)
-  //   //   v.AnimState:SetBuild(build)
-  //   //   end
-  //   TODO<void>(143);
-  // }
+  /** Lua 139-147. */
+  OverrideBurnFXBuild(build: string): void {
+    for (const v of this.fxdata) {
+      v.build = build;
+    }
+    for (const v of this.fxchildren) {
+      v.SetBuild?.(build);
+    }
+  }
 
-  // /** Lua 149-156. */
-  // OverrideBurnFXFinalOffset(offs: unknown): void {
-  //   void [offs];
-  //   // Lua 150-152: for i, v in ipairs(self.fxdata) do
-  //   //   v.finaloffset = offs
-  //   //   end
-  //   TODO<void>(150);
-  //   // Lua 153-155: for i, v in ipairs(self.fxchildren) do
-  //   //   v.AnimState:SetFinalOffset(offs)
-  //   //   end
-  //   TODO<void>(153);
-  // }
+  /** Lua 149-156. */
+  OverrideBurnFXFinalOffset(offs: number): void {
+    for (const v of this.fxdata) {
+      v.finaloffset = offs;
+    }
+    for (const v of this.fxchildren) {
+      v.SetFinalOffset?.(offs);
+    }
+  }
 
-  // /** Lua 158-168. */
-  // OverrideBurnFXRadius(radius_levels: unknown): void {
-  //   void [radius_levels];
-  //   // Lua 159-161: for i, v in ipairs(self.fxdata) do
-  //   //   v.radius_levels = radius_levels
-  //   //   end
-  //   TODO<void>(159);
-  //   // Lua 162-167: for i, v in ipairs(self.fxchildren) do
-  //   //   if v.components.firefx ~= nil then
-  //   //   v.components.firefx.radius_levels = radius_levels
-  //   //   v.components.firefx:UpdateRadius()
-  //   //   end
-  //   //   end
-  //   TODO<void>(162);
-  // }
+  /** Lua 158-168. */
+  OverrideBurnFXRadius(radius_levels: readonly number[] | undefined): void {
+    for (const v of this.fxdata) {
+      v.radius_levels = radius_levels;
+    }
+    for (const v of this.fxchildren) {
+      if (v.components.firefx) {
+        v.components.firefx.radius_levels = radius_levels;
+        v.components.firefx.UpdateRadius();
+      }
+    }
+  }
 
   /** Lua 171-173. An optional offset added on top of every AddBurnFX offset; Lua also takes `x, y, z`. */
   SetFXOffset(offset: { x: number; y: number; z: number } | undefined): void {
@@ -554,21 +579,21 @@ export class Burnable {
     return largestRadius;
   }
 
-  // /** Lua 200-204. */
-  // GetDebugString(): unknown {
-  //   // Lua 201-203: return (self.smoldering and string.format("SMOLDERING %.2f", self.smoldertimeremaining))
-  //   //   or (self.burning and "BURNING")
-  //   //   or "NOT BURNING"
-  //   // JS draft: return ((this.smoldering ? string.format("SMOLDERING %.2f", this.smoldertimeremaining) : (this.burning && "BURNING")) ?? "NOT BURNING");
-  //   return TODO<unknown>(201);
-  // }
+  /** Lua 200-204. */
+  GetDebugString(): string {
+    return this.IsSmoldering()
+      ? `SMOLDERING ${this.smoldertimeremaining?.toFixed(2)}`
+      : this.IsBurning()
+        ? 'BURNING'
+        : 'NOT BURNING';
+  }
 
   /** Lua 206-210. Removing the entity kills the fire without running the prefab's extinguish callback. */
   OnRemoveEntity(): void {
     // Lua 207: self:StopSmoldering()
     this.StopSmoldering();
     // Lua 208: self.fastextinguish = true
-    // Not ported (Lua 208): fastextinguish; the ported firefx has one going-out animation.
+    this.fastextinguish = true;
     // Lua 209: self:KillFX()
     this.KillFX();
     // The entity's removal cancels its tasks.
@@ -584,7 +609,8 @@ export class Burnable {
     ) {
       // Lua 253: self.smoldering = true
       this.SetSmoldering(true);
-      // Not ported (Lua 254-256): onsmoldering; see SetOnSmolderingFn above.
+      // Lua 254-256
+      this.onsmoldering?.(this.inst);
       // Lua 258-277: self.smoke = SpawnPrefab("smoke_plant"), following the only burn fx's symbol (with fxoffset) when
       // it has one and otherwise a child at the origin. The smoke spawner places it from that entry.
       // Lua 260: local fxdata1 = #self.fxdata == 1 and self.fxdata[1] or nil
@@ -605,32 +631,22 @@ export class Burnable {
     }
   }
 
-  // /** Lua 338-340. */
-  // IsControlledBurn(): unknown {
-  //   // Lua 339: return self.controlled_burn ~= nil
-  //   // JS draft: return (this.controlled_burn !== undefined);
-  //   return TODO<unknown>(339) !== undefined;
-  // }
+  /** Lua 338-340. */
+  IsControlledBurn(): boolean {
+    return this.controlled_burn !== undefined;
+  }
 
-  // /** Lua 342-344. */
-  // GetControlledBurn(): unknown {
-  //   // Lua 343: return self.controlled_burn
-  //   // JS draft: return this.controlled_burn;
-  //   return TODO<unknown>(343);
-  // }
+  /** Lua 342-344. */
+  GetControlledBurn(): ControlledBurn | undefined {
+    return this.controlled_burn;
+  }
 
-  // /** Lua 346-350. */
-  // StokeControlledBurn(): void {
-  //   // Lua 347: self.controlled_burn = nil
-  //   // JS draft: this.controlled_burn = undefined;
-  //   TODO<void>(347);
-  //   // Lua 348: self.stokeablefire = false
-  //   // JS draft: this.stokeablefire = false;
-  //   TODO<void>(348);
-  //   // Lua 349: self:SetFXLevel(self.fxlevel, 1)
-  //   // JS draft: this.SetFXLevel(this.fxlevel, 1);
-  //   TODO<void>(349);
-  // }
+  /** Lua 346-350. */
+  StokeControlledBurn(): void {
+    this.controlled_burn = undefined;
+    this.stokeablefire = false;
+    this.SetFXLevel(this.fxlevel, 1);
+  }
 
   /** Lua 352-390. Burning damage is done in the propagator component, not here. */
   Ignite(immediate = false, source?: IgniteSource, doer?: IgniteSource): void {
@@ -639,14 +655,25 @@ export class Burnable {
       !(this.IsBurning() || this.inst.hasTag('fireimmune')) &&
       !this.removedState.value
     ) {
-      // Not ported (Lua 356-367): Willow's controlled burn (the controlled_burner doer or source); no skilltreeupdater
-      // is ported, so no burn is controlled and stokeablefire stays false.
+      // Lua 356-367
+      const controlled_burn_source = controlledBurner(doer) ?? controlledBurner(source);
+      if (controlled_burn_source) {
+        const skills = controlled_burn_source.components?.skilltreeupdater;
+        this.controlled_burn = {
+          duration_creature: skills?.IsActivated('willow_controlled_burn_2') ? 3 : undefined,
+          damage: skills?.IsActivated('willow_controlled_burn_3') ? 1.5 : undefined,
+        };
+        this.stokeablefire = !this.inst.components.health;
+      } else {
+        this.controlled_burn = undefined;
+        this.stokeablefire = false;
+      }
       // Lua 369: self:StopSmoldering()
       this.StopSmoldering();
       // Lua 371: self.burning = true
       this.SetBurning(true);
       // Lua 372: self.inst:ListenForEvent("death", OnKilled)
-      // Not ported (Lua 372): OnKilled; see it above.
+      this.stopDeath = this.inst.ListenForEvent?.('death', () => OnKilled(this.inst));
       // Lua 373: self:SpawnFX(immediate)
       this.SpawnFX(immediate);
       // Lua 375: self.inst:PushEvent("onignite", { source = source, doer = doer })
@@ -671,72 +698,62 @@ export class Burnable {
         this.inst.components.propagator !== undefined
       ) {
         // Lua 385: self.inst.components.propagator:StartSpreading(source)
-        // The ported propagator has no StartSpreading: it spreads while its spreading signal is set.
-        this.inst.components.propagator.spreading.set(true);
+        this.inst.components.propagator.StartSpreading(source);
       }
       // Lua 388: self:ExtendBurning()
       this.ExtendBurning();
     }
   }
 
-  // /** Lua 392-396. */
-  // CalculateControlledBurnDuration(): unknown {
-  //   if (
-  //     // Lua 393: self.controlled_burn.duration_creature and self.inst.components.health
-  //     // JS draft: this.controlled_burn.duration_creature
-  //     TODO<boolean>(393) &&
-  //     // JS draft: this.inst.components.health
-  //     TODO<boolean>(393)
-  //   ) {
-  //     // Lua 394: return self.controlled_burn.duration_creature
-  //     // JS draft: return this.controlled_burn.duration_creature;
-  //     return TODO<unknown>(394);
-  //   }
-  //   // Lua 396: fill the fallthrough return.
-  //   return TODO<unknown>(396);
-  // }
+  /** Lua 392-396. */
+  CalculateControlledBurnDuration(): number | undefined {
+    if (this.controlled_burn?.duration_creature && this.inst.components.health) {
+      return this.controlled_burn.duration_creature;
+    }
+    return undefined;
+  }
 
   /** Lua 399-404. */
   ExtendBurning(): void {
     // Lua 400-403: cancel self.task, then DoneBurning after self.burntime (times a controlled burn's duration), if any
-    // Not ported (Lua 403): the controlled burn's duration multiplier.
+    this.erosion.stop();
     if (this.burntime !== undefined) {
-      this.task.start(this.burntime);
+      this.task.start(this.burntime * (this.CalculateControlledBurnDuration() ?? 1));
     } else {
       this.task.stop();
     }
   }
 
-  // /** Lua 406-415. */
-  // LongUpdate(dt: unknown): void {
-  //   void [dt];
-  //   if (
-  //     // Lua 408: self.burning
-  //     // JS draft: this.burning
-  //     TODO<boolean>(408)
-  //   ) {
-  //     if (
-  //       // Lua 409: self.task ~= nil
-  //       // JS draft: (this.task !== undefined)
-  //       TODO<unknown>(409) !== undefined
-  //     ) {
-  //       // Lua 410: self.task:Cancel()
-  //       // JS draft: this.task.Cancel();
-  //       TODO<void>(410);
-  //       // Lua 411: self.task = nil
-  //       // JS draft: this.task = undefined;
-  //       TODO<void>(411);
-  //       // Lua 412: DoneBurning(self.inst, self)
-  //       // JS draft: DoneBurning(this.inst, this);
-  //       TODO<void>(412);
-  //     }
-  //   }
-  // }
+  /** Lua 406-415. */
+  LongUpdate(dt: number): void {
+    void dt;
+    if (this.IsBurning()) {
+      if (this.task.snapshot.value.status === 'scheduled' || this.erosion.snapshot.value.status === 'scheduled') {
+        this.task.stop();
+        this.erosion.stop();
+        DoneBurning(this.inst, this);
+      }
+    }
+  }
 
+  scheduleErosion(seconds: number) {
+    this.task.stop();
+    this.erosion.start(seconds);
+  }
   /** Lua 417-429. */
-  SmotherSmolder(smotherer?: unknown): void {
-    void smotherer;
-    // Not ported (Lua 418-427): the smotherer's cost (finiteuses, a stack item, or fire damage to a creature).
+  SmotherSmolder(smotherer?: Smotherer): void {
+    // Lua 418-427
+    if (smotherer) {
+      const c = smotherer.components;
+      if (c.finiteuses) {
+        c.finiteuses.Use();
+      } else if (c.stackable) {
+        c.stackable.Get().Remove();
+      } else if (c.health && c.combat) {
+        c.health.DoFireDamage(3, undefined, true);
+        smotherer.PushEvent?.('burnt', undefined);
+      }
+    }
     // Lua 428: self:StopSmoldering(-1) -- After you smother something, it has a bit of forgiveness before it will light again
     this.StopSmoldering(-1);
   }
@@ -768,16 +785,24 @@ export class Burnable {
         // Lua 445: self.inst.components.propagator:StopSpreading(true, heatpct)
         this.inst.components.propagator.StopSpreading(true, heatpct);
       }
-      // Not ported (Lua 448-450): onstopsmoldering; see SetOnStopSmolderingFn above.
+      // Lua 448-450
+      this.onstopsmoldering?.(this.inst);
     }
   }
 
   /** Lua 454-494. */
-  Extinguish(resetpropagator = false, heatpct?: number, smotherer?: unknown): void {
-    void smotherer;
+  Extinguish(resetpropagator = false, heatpct?: number, smotherer?: Smotherer): void {
     // Lua 455: self:StopSmoldering(heatpct)
     this.StopSmoldering(heatpct);
-    // Not ported (Lua 457-463): the smotherer's cost (finiteuses or a stack item).
+    // Lua 457-463
+    if (smotherer) {
+      const c = smotherer.components;
+      if (c.finiteuses) {
+        c.finiteuses.Use();
+      } else if (c.stackable) {
+        c.stackable.Get().Remove();
+      }
+    }
     if (
       // Lua 465: self.burning
       this.IsBurning()
@@ -788,7 +813,9 @@ export class Burnable {
         this.task.stop();
       }
       // Lua 471: self.inst:RemoveEventCallback("death", OnKilled)
-      // Not ported (Lua 471): OnKilled is not registered (Lua 372).
+      this.erosion.stop();
+      this.stopDeath?.();
+      this.stopDeath = undefined;
       if (
         // Lua 473: self.inst.components.propagator ~= nil
         this.inst.components.propagator !== undefined
@@ -804,7 +831,9 @@ export class Burnable {
           this.inst.components.propagator.StopSpreading();
         }
       }
-      // Not ported (Lua 481-482): controlled_burn and stokeablefire (controlled burns).
+      // Lua 481-482
+      this.controlled_burn = undefined;
+      this.stokeablefire = false;
       // Lua 484: self.burning = false
       this.SetBurning(false);
       // Lua 485: self:KillFX()
@@ -840,7 +869,7 @@ export class Burnable {
     for (const v of this.fxdata) {
       // Lua 505-532: local fx = v.prefab ~= nil and SpawnPrefab(v.prefab) or nil, scaled by v.scale and parented or
       // following v.follow at the offset. The fx spawner places it from the entry with fxoffset added.
-      // Not ported (Lua 507-512, 515): v.build, v.finaloffset (OverrideBurnFX*) and the inst's own Transform scale.
+      // Lua 507-515: the spawner receives the build, offset and scale.
       const fx = this.spawnfx?.({ ...v, x: v.x + fxoffset.x, y: v.y + fxoffset.y, z: v.z + fxoffset.z });
       if (
         // Lua 506: fx ~= nil
@@ -853,9 +882,10 @@ export class Burnable {
           // Lua 535: fx.components.firefx ~= nil
           fx.components.firefx !== undefined
         ) {
-          // Not ported (Lua 536): fx.components.firefx.radius_levels = v.radius_levels (OverrideBurnFXRadius).
+          // Lua 536
+          fx.components.firefx.radius_levels = v.radius_levels;
           // Lua 537: fx.components.firefx:SetLevel(self.fxlevel, immediate, self.controlled_burn)
-          fx.components.firefx.SetLevel(this.fxlevel, immediate);
+          fx.components.firefx.SetLevel(this.fxlevel, immediate, this.controlled_burn);
           // Lua 538: fx.components.firefx:AttachLightTo(self.inst)
           fx.components.firefx.AttachLightTo(this.inst);
         }
@@ -863,23 +893,20 @@ export class Burnable {
     }
   }
 
-  // /** Lua 546-558. */
-  // FixFX(): void {
-  //   // Lua 547: local fxoffset = self.fxoffset or Vector3(0, 0, 0)
-  //   // JS draft: let fxoffset = (this.fxoffset ?? Vector3(0, 0, 0));
-  //   TODO<void>(547);
-  //   // Lua 548-557: for i, fx in ipairs(self.fxchildren) do
-  //   //   if fx.Follower ~= nil then
-  //   //   for k, v in pairs(self.fxdata) do
-  //   //   if v.prefab == fx.prefab and v.follow ~= nil then
-  //   //   fx.Follower:FollowSymbol(self.inst.GUID, v.follow, v.x + fxoffset.x, v.y + fxoffset.y, v.z + fxoffset.z, v.followlayered)
-  //   //   break
-  //   //   end
-  //   //   end
-  //   //   end
-  //   //   end
-  //   TODO<void>(548);
-  // }
+  /** Lua 546-558. */
+  FixFX(): void {
+    const fxoffset = this.fxoffset ?? { x: 0, y: 0, z: 0 };
+    for (const fx of this.fxchildren) {
+      if (fx.FollowSymbol) {
+        for (const v of this.fxdata) {
+          if (v.prefab === fx.prefab && v.follow !== undefined) {
+            fx.FollowSymbol(this.inst, v.follow, v.x + fxoffset.x, v.y + fxoffset.y, v.z + fxoffset.z, v.followlayered);
+            break;
+          }
+        }
+      }
+    }
+  }
 
   /** Lua 560-573. */
   KillFX(): void {
@@ -890,7 +917,7 @@ export class Burnable {
       if (
         // Lua 563: fx.components.firefx ~= nil and fx.components.firefx:Extinguish(self.fastextinguish)
         fx.components.firefx !== undefined &&
-        fx.components.firefx.Extinguish()
+        fx.components.firefx.Extinguish(this.fastextinguish)
       ) {
         // Lua 566-567: remove once the pst animation has finished (fx:ListenForEvent("animover", fx.Remove)), with
         // a timed fallback in case it goes asleep.
@@ -904,29 +931,25 @@ export class Burnable {
     }
   }
 
-  // /** Lua 575-582. */
-  // HasEndothermicHeat(): unknown {
-  //   // Lua 576-580: for i, v in ipairs(self.fxchildren) do
-  //   //   if v.components.heater ~= nil and v.components.heater:IsEndothermic() then
-  //   //   return true
-  //   //   end
-  //   //   end
-  //   TODO<void>(576);
-  //   // Lua 581: return false
-  //   return false;
-  // }
+  /** Lua 575-582. */
+  HasEndothermicHeat(): boolean {
+    for (const v of this.fxchildren) {
+      if (v.components.heater?.IsEndothermic()) {
+        return true;
+      }
+    }
+    return false;
+  }
 
-  // /** Lua 584-591. */
-  // HasExothermicHeat(): unknown {
-  //   // Lua 585-589: for i, v in ipairs(self.fxchildren) do
-  //   //   if v.components.heater ~= nil and v.components.heater:IsExothermic() then
-  //   //   return true
-  //   //   end
-  //   //   end
-  //   TODO<void>(585);
-  //   // Lua 590: return false
-  //   return false;
-  // }
+  /** Lua 584-591. */
+  HasExothermicHeat(): boolean {
+    for (const v of this.fxchildren) {
+      if (v.components.heater?.IsExothermic()) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   /** Lua 593-604. */
   OnRemoveFromEntity(): void {
@@ -974,6 +997,9 @@ export class Burnable {
       return;
     }
     this.removedState.set(true);
+    this.stopDeath?.();
+    this.stopDeath = undefined;
+    this.erosion.stop();
     this.task.stop();
     this.smolder_task.stop();
     this.spawnfx = undefined;

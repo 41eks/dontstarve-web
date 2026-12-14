@@ -1257,6 +1257,8 @@
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_dragonfly_noise.tex"
     },
+    "no_fire_spread": true,
+    "flashpoint_modifier": 250,
     "runsound": "dontstarve/movement/run_marble",
     "walksound": "dontstarve/movement/run_marble",
     "snowsound": "dontstarve/movement/run_ice",
