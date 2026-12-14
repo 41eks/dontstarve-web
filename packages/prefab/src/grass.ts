@@ -6,8 +6,8 @@ import { Pickable } from './components/pickable';
 import { Workable } from '../../componets/src/workable';
 import { Witherable } from '../../componets/src/witherable';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { BurnableBinding } from './treeFire';
-import { DefaultBurnFn, DefaultExtinguishFn, DefaultBurntFn, MakeNoGrowInWinter } from './standardcomponents';
+import { getBoundWatchWorldContent } from '@dontstarve-web/signals';
+import { MakeMediumBurnable, MakeNoGrowInWinter, MakeSmallPropagator } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
 import { SpringGrowthMod } from './simutil';
 import type { PlantPrefabWorld } from './worldContext';
@@ -131,20 +131,14 @@ function fn(world: PlantPrefabWorld): GrassInstance {
   workable.SetOnFinishCallback(dig_up);
   workable.SetWorkLeft(1);
 
-  // MakeMediumBurnable + MakeSmallPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'small',
-      burnTime: 20,
-      fxLevel: 3,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
-    },
+  // Lua 275: MakeMediumBurnable(inst)
+  MakeMediumBurnable(inst, undefined, undefined, undefined, undefined, {
+    scheduler: world.scheduler,
+    fire: world.fire,
     world,
-  );
-  inst.onRemove(() => burn.dispose());
+  });
+  // Lua 276: MakeSmallPropagator(inst)
+  MakeSmallPropagator(inst, { scheduler: world.scheduler, watchWorldContent: getBoundWatchWorldContent() });
   MakeNoGrowInWinter(inst, world.getWatchWorldContent);
   return inst;
 }

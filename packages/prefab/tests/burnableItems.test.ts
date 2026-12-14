@@ -18,7 +18,8 @@ import { executeDebugCommand } from '../../../src/debugCommands';
 import { INVENTORY_ITEM_SPECS } from '../../../src/inventoryItems';
 import { ItemEntity, inventorySlotAddress } from '../../inventory/src';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
-import type { BurnableItemController } from '../src/burnableItems';
+import { configureBurnableItemEntity, type BurnableItemController } from '../src/burnableItems';
+import { testItem } from '../../../tests/fixtures/testInventory';
 import { performPickupAction } from '../../stategraphs/src/pickup';
 import { serializeSave } from '../../../src/save/serialize';
 import { deserializeSave } from '../../../src/save/deserialize';
@@ -28,6 +29,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { prefabInstance } from '../src/prefabInstance';
+import type { ReadonlyVector3 } from '../src/transform';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -163,6 +165,32 @@ it('burns dropped live grass/log stacks to prepared ash, notifies signals and im
     inventory.dispose();
     restored.manager.dispose();
     restored.inventory.dispose();
+  }
+});
+
+it('caps ash from an overstacked item and leaves no ash on the ocean', () => {
+  const spawnGroundItem = vi.fn();
+  const map = { isOceanAtPoint: (point: ReadonlyVector3) => point.x > 0, isPassableAtPoint: () => true };
+  const land = testItem({ itemId: 'log', count: 45 });
+  const ocean = testItem({ itemId: 'log', count: 1 });
+  ocean.setPosition(1, 0, 0);
+  try {
+    for (const item of [land, ocean]) {
+      configureBurnableItemEntity(item);
+      const controller = item.getComponent<BurnableItemController>('burnable_item')!;
+      controller.bind({ spawnGroundItem, map });
+      controller.burnable.Ignite();
+      controller.OnUpdate(15);
+      expect(item.isRemoved).toBe(true);
+      expect(controller.burnt.value).toBe(true);
+    }
+    expect(spawnGroundItem).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ itemId: 'ash', count: 40 }),
+      land.position,
+    );
+  } finally {
+    land.destroy();
+    ocean.destroy();
   }
 });
 

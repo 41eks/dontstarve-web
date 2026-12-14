@@ -3,11 +3,10 @@ import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { ItemHolder } from '../../componets/src/inventoryitem';
 import { Bait } from '../../componets/src/bait';
 import { Explosive } from '../../componets/src/explosive';
-import { HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
 import { bindBurnableItem, configureBurnableItemEntity } from './burnableItems';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
-import { DefaultBurnFn, DefaultExtinguishFn, MakeHauntableLaunch } from './standardcomponents';
+import { DefaultBurnFn, DefaultExtinguishFn, MakeHauntableLaunchAndIgnite } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 
 /**
@@ -103,11 +102,10 @@ export function fn(inst: ItemEntity): ItemEntity {
   // Lua 78
   addComponent(inst, 'bait', Bait);
 
-  // Lua 80: MakeHauntableLaunchAndIgnite(inst), whose ignite branch is commented out in standardcomponents.lua. Its
-  // cooldown runs on the world's scheduler, so an inst gets it once bound to a world.
+  // Lua 80: MakeHauntableLaunchAndIgnite(inst), once the world scheduler is available.
   const scheduler = inst.components.perishable.scheduler;
   if (scheduler) {
-    MakeHauntableLaunch(inst, scheduler, { cooldown: HAUNT_COOLDOWN_SMALL, chance: 1, speed: 3, value: HAUNT_TINY });
+    MakeHauntableLaunchAndIgnite(inst, scheduler);
   }
 
   // Lua 82

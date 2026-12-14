@@ -118,7 +118,10 @@ it('loads imported gekkos with their clip, tags, hidden tail and the bank and bu
   const context = setup(new Vector3(...regrowing.transform.position));
   try {
     await context.registry.restoreAll({ [ID]: [regrowing, { ...tailed, transform: regrowing.transform }] });
-    const [first, second] = context.prefabs.instances(ID) as GrassGekkoInstance[];
+    const [first, second] = context.prefabs.instances(ID);
+    if (!(first instanceof GrassGekkoInstance) || !(second instanceof GrassGekkoInstance)) {
+      throw new Error('Expected two grassgekkos in the shared manager');
+    }
     for (const inst of [first, second]) {
       expect(inst.status.value).toBe('active');
       expect(inst.sg.stateName).toBe('idle');
@@ -289,7 +292,7 @@ type ReplayStep =
   | { event: string; data?: Record<string, unknown> }
   | { goToState: string }
   | { removeTarget: string };
-type LuaValue = { kind: string; entity?: number; class?: string } | Record<string, unknown> | number | string | boolean;
+type LuaValue = Record<string, unknown> | number | string | boolean;
 interface LuaOperation {
   tick: number;
   kind: string;
@@ -573,6 +576,9 @@ it.each(REPLAYS)('matches the original Lua grassgekko replay %s', async name => 
         inst.animstate.resume();
         inst.animstate.SetTime(inst.animstate.length - secondsPerTick / 2);
       } else if ('goToState' in step) {
+        if (!inst.sg.hasState(step.goToState)) {
+          throw new Error('Unknown state in the grassgekko replay: ' + step.goToState);
+        }
         inst.sg.goToState(step.goToState);
       } else if ('removeTarget' in step) {
         targets.find(target => target.prefab === step.removeTarget)!.remove();

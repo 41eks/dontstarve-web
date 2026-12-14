@@ -11,7 +11,7 @@ import {
 } from './generated/bedroll_straw.schema';
 import { bindItemWorld, GROUND_ART_DEFINITIONS, recordedFloatEffects, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
-import { MakeHauntableLaunch } from './standardcomponents';
+import { MakeHauntableLaunchAndIgnite } from './standardcomponents';
 
 export { BEDROLL_STRAW_CONFIG } from './generated/bedroll_straw.schema';
 export const BEDROLL_STRAW_ID = CONFIG.prefab;
@@ -75,8 +75,8 @@ export function bedrollStrawPrefab(world: ItemPrefabWorld): ItemPrefabDefinition
     onSpawned(inst) {
       world.configureItem(inst);
       bindBurnableItem(inst, world, CONFIG.burnable.fxLevel);
-      // MakeHauntableLaunchAndIgnite: its ignite branch is commented out in standardcomponents.lua.
-      MakeHauntableLaunch(inst, world.scheduler, CONFIG.haunt);
+      // Lua 80: MakeHauntableLaunchAndIgnite(inst)
+      MakeHauntableLaunchAndIgnite(inst, world.scheduler, CONFIG.haunt);
     },
   };
 }

@@ -16,7 +16,7 @@ import { Combat } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
-import { Hauntable } from '../../componets/src/hauntable';
+import type { Hauntable } from '../../componets/src/hauntable';
 import { Health, PLANTMOB_FIRE_DAMAGE_SCALE } from '../../componets/src/health';
 import { HerdMember } from '../../componets/src/herdmember';
 import { herdSpawn } from './herds';
@@ -40,7 +40,12 @@ import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeCharacterPhysics, MakeSmallFreezableCharacter, WORLD_SCALE } from './standardcomponents';
+import {
+  MakeCharacterPhysics,
+  MakeHauntablePanicAndIgnite,
+  MakeSmallFreezableCharacter,
+  WORLD_SCALE,
+} from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -71,9 +76,6 @@ SetSharedLootTable(
   CONFIG.prefab,
   CONFIG.loot.map(({ prefab, chance }) => [prefab, chance]),
 );
-
-/** tuning.lua HAUNT_CHANCE_ALWAYS. */
-const HAUNT_CHANCE_ALWAYS = 1;
 
 type GrassGekkoComponents = PrefabInstance['components'] & {
   timer: Timer;
@@ -352,16 +354,10 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   inst.SetStateGraph(entity => GrassGekkoStateGraph(entity, scheduler));
   inst.sg.mem.burn_on_electrocute = true;
 
-  // MakeHauntablePanicAndIgnite(inst): the ignite branch is commented out in the source.
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.panicable = CONFIG.hauntable.panicable;
-  hauntable.SetCooldown(CONFIG.hauntable.cooldown);
-  hauntable.SetOnHauntFn(() => {
-    if (inst.random() <= HAUNT_CHANCE_ALWAYS) {
-      hauntable.Panic(CONFIG.hauntPanicTime);
-      return true;
-    }
-    return false;
+  // Lua 168: MakeHauntablePanicAndIgnite(inst)
+  MakeHauntablePanicAndIgnite(inst, scheduler, {
+    panictime: CONFIG.hauntPanicTime,
+    cooldown: CONFIG.hauntable.cooldown,
   });
 
   inst.OnLoad = OnLoad;

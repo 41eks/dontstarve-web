@@ -18,7 +18,7 @@ import { Combat } from '../../componets/src/combat';
 import { Cookable } from '../../componets/src/cookable';
 import { Eater } from '../../componets/src/eater';
 import { ErodeAway } from '../../componets/src/erodeaway';
-import { Hauntable } from '../../componets/src/hauntable';
+import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
@@ -38,7 +38,12 @@ import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { groundLootSpawner } from './groundPrefab';
 import { spawnWorldItem } from './worldContext';
-import { MakeCharacterPhysics, MakeTinyFreezableCharacter, WORLD_SCALE } from './standardcomponents';
+import {
+  MakeCharacterPhysics,
+  MakeHauntablePanic,
+  MakeTinyFreezableCharacter,
+  WORLD_SCALE,
+} from './standardcomponents';
 
 const CONFIG = RABBIT_CONFIG;
 export const RABBIT_ID = CONFIG.prefab;
@@ -408,15 +413,8 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   }
   inst.task = undefined;
   BecomeRabbit(inst);
-  // MakeHauntablePanic(inst)
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.panicable = CONFIG.hauntable.panicable;
-  hauntable.SetCooldown(CONFIG.hauntable.cooldown);
-  hauntable.SetOnHauntFn(() => {
-    inst.components.sleeper?.WakeUp();
-    hauntable.Panic(CONFIG.hauntPanicTime);
-    return true;
-  });
+  // Lua 430: MakeHauntablePanic(inst)
+  MakeHauntablePanic(inst, scheduler, { panictime: CONFIG.hauntPanicTime, cooldown: CONFIG.hauntable.cooldown });
   inst.ListenForEvent('attacked', OnAttacked);
   inst.erosion = new ErodeAway(
     scheduler,

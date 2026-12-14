@@ -9,7 +9,7 @@ import {
 } from '@dontstarve-web/signals';
 import { AnimState } from '../../componets/src/animstate';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { Hauntable, HAUNT_COOLDOWN_SMALL } from '../../componets/src/hauntable';
+import { MakeHauntableWork } from './standardcomponents';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
@@ -144,9 +144,8 @@ function fn(
   inst.minimap.SetCanUseCache(MOONDIAL_CONFIG.minimap.cache);
   inst.minimap.SetDrawOverFogOfWar(MOONDIAL_CONFIG.minimap.overFog);
 
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.SetCooldown(HAUNT_COOLDOWN_SMALL);
-  hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work callback is commented out in Lua.
+  // Lua 188: MakeHauntableWork(inst)
+  MakeHauntableWork(inst, scheduler);
 
   const workable = addComponent(inst, 'workable', Workable<MoondialInstance>);
   workable.SetWorkAction(MOONDIAL_CONFIG.workable.action);

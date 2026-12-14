@@ -40,7 +40,7 @@ import { isIrreplaceable, type BuildingContainer } from './containers';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
 import type { SoundEventPath } from './sound';
-import { MakeHauntableLaunch } from './standardcomponents';
+import { MakeHauntableLaunchAndIgnite } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 
 export { BUNDLE_CONFIG } from './generated/bundle.schema';
@@ -271,8 +271,8 @@ export function bundlePrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
       burnable.SetOnBurntFn(() => onburnt(inst));
       burnable.SetOnIgniteFn(() => onignite(inst));
       burnable.SetOnExtinguishFn(() => onextinguish(inst));
-      // MakeHauntableLaunchAndIgnite: its ignite branch is commented out in standardcomponents.lua.
-      MakeHauntableLaunch(inst, world.scheduler, CONFIG.haunt);
+      // Lua 62: MakeHauntableLaunchAndIgnite(inst)
+      MakeHauntableLaunchAndIgnite(inst, world.scheduler, CONFIG.haunt);
     },
   };
 }
@@ -333,7 +333,8 @@ export function bundlewrapPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
     onSpawned(inst) {
       world.configureItem(inst);
       bindBurnableItem(inst, world, WRAP_CONFIG.burnable.fxLevel);
-      MakeHauntableLaunch(inst, world.scheduler, WRAP_CONFIG.haunt);
+      // Lua 385: MakeHauntableLaunchAndIgnite(inst)
+      MakeHauntableLaunchAndIgnite(inst, world.scheduler, WRAP_CONFIG.haunt);
     },
   };
 }

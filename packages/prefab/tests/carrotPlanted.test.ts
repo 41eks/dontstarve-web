@@ -87,7 +87,7 @@ it('loads the imported save records with the clip, tags, bank and component valu
       rayTestOnBB: true,
     });
     const { pickable, burnable } = inst.components;
-    expect([pickable.product, pickable.regrowTime, pickable.picksound, pickable.quickpick]).toEqual([
+    expect([pickable.product, pickable.regenTime, pickable.picksound, pickable.quickpick]).toEqual([
       'carrot',
       CARROT_PLANTED_REGROW_TIME,
       'dontstarve/wilson/pickup_plants',

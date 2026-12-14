@@ -26,7 +26,7 @@ export interface Haunter {
 }
 
 /**
- * components/hauntable.lua, for a fixed haunt value: DoHaunt runs onhaunt, sends `respawnfromghost` for an
+ * components/hauntable.lua: DoHaunt runs onhaunt, sends `respawnfromghost` for an
  * instant-rez value, then holds the `haunted` tag for the cooldown. The cooldown is a game-time timer
  * whose expiry is StopHaunt. Panic has its own deadline; flicker and shader fx are not ported.
  */
@@ -42,6 +42,7 @@ export class Hauntable {
   /** hauntable.lua DefaultOnHauntFn; SetOnHauntFn(nil) leaves DoHaunt only pushing `haunted`. */
   private onhaunt?: HauntableOnHauntFn = () => true;
   private hauntvalue: number | undefined;
+  private noWipeValue = false; // Lua 17: self.no_wipe_value = false
   /** self.cooldown: replaces both defaults of DoHaunt. */
   private cooldownSeconds: number | undefined;
   private hauntedValue = false;
@@ -73,9 +74,16 @@ export class Hauntable {
     this.cooldownSeconds = seconds;
   }
   SetHauntValue(value: number | undefined): void {
-    if (value) {
+    // Lua 47-49: nil leaves the existing value alone. Lua considers 0 a value.
+    if (value !== undefined) {
       this.hauntvalue = value;
+      this.noWipeValue = true;
     }
+  }
+
+  /** Assignment to self.hauntvalue inside a haunt callback. */
+  SetHauntValueForHaunt(value: number): void {
+    this.hauntvalue = value;
   }
 
   DoHaunt(doer: Haunter): void {
@@ -87,6 +95,10 @@ export class Hauntable {
       if (success) {
         if (this.hauntvalue === HAUNT_INSTANT_REZ && doer.hasTag('playerghost')) {
           doer.PushEvent('respawnfromghost', { source: this.inst });
+        }
+        // Lua 94-96: clear the callback's value unless SetHauntValue marked it persistent.
+        if (!this.noWipeValue) {
+          this.hauntvalue = undefined;
         }
       }
       this.setHaunted(true);

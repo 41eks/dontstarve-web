@@ -8,9 +8,14 @@ import { Pickable } from './components/pickable';
 import { Workable, type Worker } from '../../componets/src/workable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Inspectable } from '../../componets/src/inspectable';
-import { Hauntable, HAUNT_COOLDOWN_MEDIUM } from '../../componets/src/hauntable';
+import type { Hauntable } from '../../componets/src/hauntable';
 import { BurnableBinding } from './treeFire';
-import { DefaultExtinguishFn, MakeNoGrowInWinter, MakeObstaclePhysics } from './standardcomponents';
+import {
+  DefaultExtinguishFn,
+  MakeHauntableWorkAndIgnite,
+  MakeNoGrowInWinter,
+  MakeObstaclePhysics,
+} from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
 import type { EntityPersistData } from './saveRecord';
 import type { PlantPrefabWorld } from './worldContext';
@@ -512,11 +517,8 @@ function burnt_fn(world: CaveBananaTreeWorld): CaveBananaBurntInstance {
   // Lua 303
   workable.SetOnFinishCallback(burnt_chopped);
 
-  // Lua 305: MakeHauntableWorkAndIgnite. Its work and ignite branches are commented out in the Lua (HAUNTFIX), so the
-  // haunt keeps the cooldown and returns false.
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
-  hauntable.SetCooldown(HAUNT_COOLDOWN_MEDIUM);
-  hauntable.SetOnHauntFn(() => false);
+  // Lua 305: MakeHauntableWorkAndIgnite(inst)
+  MakeHauntableWorkAndIgnite(inst, world.scheduler);
 
   // Lua 307
   inst.OnSave = burnt_onsave;

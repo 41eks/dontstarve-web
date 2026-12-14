@@ -3,11 +3,10 @@ import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import type { TileStateQuery } from '@dontstarve-web/signals';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { Hauntable, HAUNT_COOLDOWN_MEDIUM } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
+import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeHauntableIgnite } from './standardcomponents';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 
 export const MARSH_PLANT_ID = 'marsh_plant' as const;
@@ -56,10 +55,8 @@ export class MarshPlantInstance extends PrefabInstance {
       },
       world,
     );
-    // MakeHauntableIgnite: the source's #HAUNTFIX comments out igniting, so a haunt only fails.
-    const hauntable = addComponent(this, 'hauntable', Hauntable, world.scheduler);
-    hauntable.SetCooldown(HAUNT_COOLDOWN_MEDIUM);
-    hauntable.SetOnHauntFn(() => false);
+    // Lua 29: MakeHauntableIgnite(inst)
+    MakeHauntableIgnite(this, world.scheduler);
     addComponent(this, 'inspectable', Inspectable);
     this.addTag('inspectable');
     this.onRemove(() => {

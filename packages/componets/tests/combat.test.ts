@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
-import { Combat, type CombatActor, type CombatInst, type CombatWeapon } from '../src/combat';
+import { Combat, type CombatInst, type CombatOwner, type CombatWeapon } from '../src/combat';
 import { GetCreatureImpactSound } from '../src/componentutil';
 import { GameTimeScheduler } from '../src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 
 type Fixture = CombatInst &
-  CombatActor & {
+  CombatOwner & {
     PushEvent: ReturnType<typeof vi.fn>;
     SoundEmitter: { PlaySound: ReturnType<typeof vi.fn> };
     components: { combat: Combat };
