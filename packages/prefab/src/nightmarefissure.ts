@@ -167,7 +167,7 @@ function OnEntityWake(inst: FissureInstance): void {
 
 /**
  * Make's fn. Not ported: what shadowthrallmanager drives (the controlled state, the dreadstone stack and its mining, temp
- * fissures), childspawner's SetRareChild and the WorldSettings_ChildSpawner_* external timers.
+ * fissures), childspawner's SetRareChild and the WorldSettings_ChildSpawner_* calls (worldsettingsutil.ts): their save parser in src/prefabDefinitions.ts keeps neither the worldsettingstimer record nor the childspawner's spawning / regening / timetonext* fields, so the timers would not survive a save.
  */
 function fn(name: FissureId, world: FissureWorld, sprites: SpriteResources): FissureInstance {
   const { build, fx } = FISSURES[name];

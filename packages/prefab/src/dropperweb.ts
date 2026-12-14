@@ -70,8 +70,9 @@ function fn(world: DropperwebWorld): DropperwebInstance {
   );
   childspawner.SetRegenPeriod(DROPPERWEB_REGEN_TIME);
   childspawner.SetSpawnPeriod(DROPPERWEB_RELEASE_TIME);
-  // WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod add this signature component; their external timers are not
-  // ported, and TUNING.DROPPERWEB_ENABLED is true so childreninside is kept.
+  // Not called yet: WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod (worldsettingsutil.ts) and the OnPreLoad's
+  // WorldSettings_ChildSpawner_PreLoad; their save parser in src/prefabDefinitions.ts keeps neither the worldsettingstimer record nor the childspawner's spawning / regening / timetonext* fields, so the timers would not survive a save. The signature component stands in, and TUNING.DROPPERWEB_ENABLED is true
+  // so childreninside is kept.
   addComponent(inst, 'worldsettingstimer', WorldSettingsTimer);
   const random = world.random ?? Math.random;
   childspawner.SetMaxChildren(

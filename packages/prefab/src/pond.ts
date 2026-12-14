@@ -14,12 +14,7 @@ import {
 } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
 import type * as CANNON from 'cannon-es';
-import {
-  ChildSpawner,
-  ChildSpawnerPreLoad,
-  type ChildSpawnerChild,
-  type ChildSpawnerTimerName,
-} from '../../componets/src/childspawner';
+import { ChildSpawner, type ChildSpawnerChild, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
 import { AcidLevel } from '../../componets/src/acidlevel';
 import { Fishable } from '../../componets/src/fishable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -48,6 +43,11 @@ import { STRINGS } from '../../componets/src/stringutil';
 import { MakePondPhysics } from './standardcomponents';
 import { POND_MOS_CONFIG as MOS } from './generated/pond_mos.schema';
 import { POND_CAVE_CONFIG as CAVE } from './generated/pond_cave.schema';
+import {
+  WorldSettings_ChildSpawner_PreLoad,
+  WorldSettings_ChildSpawner_RegenPeriod,
+  WorldSettings_ChildSpawner_SpawnPeriod,
+} from './worldsettingsutil';
 
 export const POND_ID = 'pond' as const;
 export const POND_MOS_ID = MOS.prefab;
@@ -343,10 +343,7 @@ function OnPreLoadMosquito(inst: PondInstance, data: EntityPersistData): void {
   if (!spawner) {
     return;
   }
-  const timers = ChildSpawnerPreLoad(data.childspawner, spawner.spawnPeriod, spawner.regenPeriod);
-  if (timers !== undefined && data.worldsettingstimer === undefined) {
-    inst.components.worldsettingstimer?.OnLoad(timers);
-  }
+  WorldSettings_ChildSpawner_PreLoad(inst, data, spawner.spawnPeriod, spawner.regenPeriod);
 }
 
 /** pond.lua ReturnChildren: send every outside child home. */
@@ -442,12 +439,8 @@ function pondmos(world: PondWorld): PondInstance {
         Math.floor(Math.random() * (MOS.childspawner.maxChildren - MOS.childspawner.minChildren + 1)),
     );
   }
-  const timers = addComponent(inst, 'worldsettingstimer', WorldSettingsTimer<ChildSpawnerTimerName>, world.scheduler);
-  spawner.UseExternalTimers(
-    timers,
-    { duration: MOS.childspawner.spawnPeriod, enabled },
-    { duration: MOS.childspawner.regenPeriod, enabled },
-  );
+  WorldSettings_ChildSpawner_SpawnPeriod(inst, MOS.childspawner.spawnPeriod, enabled);
+  WorldSettings_ChildSpawner_RegenPeriod(inst, MOS.childspawner.regenPeriod, enabled);
   if (!enabled) {
     spawner.childreninside = 0;
   }

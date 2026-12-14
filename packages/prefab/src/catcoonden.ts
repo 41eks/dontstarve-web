@@ -3,7 +3,7 @@ import { peekWorldContent, WorldContentKey, type GetWatchWorldContent } from '@d
 import type { InventoryItemSpec, InventoryStack, ItemEntity } from '@dontstarve-web/inventory';
 import { Activatable } from '../../componets/src/activatable';
 import type { Burnable } from '../../componets/src/burnable';
-import { ChildSpawner, ChildSpawnerPreLoad, type ChildSpawnerChild } from '../../componets/src/childspawner';
+import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -29,6 +29,11 @@ import {
 } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
 import type { ReadonlyVector3 } from './transform';
+import {
+  WorldSettings_ChildSpawner_PreLoad,
+  WorldSettings_ChildSpawner_RegenPeriod,
+  WorldSettings_ChildSpawner_SpawnPeriod,
+} from './worldsettingsutil';
 
 export const CATCOONDEN_ID = CONFIG.prefab;
 export const CATCOONDEN_ARCHIVE = CONFIG.archive;
@@ -279,10 +284,7 @@ function canspawn(inst: CatcoonDenInstance): boolean {
 
 /** catcoonden.lua OnPreLoad: an older save carries the child spawner's timers in its spawner record. */
 function OnPreLoad(inst: CatcoonDenInstance, data: EntityPersistData): void {
-  const timers = ChildSpawnerPreLoad(data.childspawner, CONFIG.childspawn.releaseTime, CONFIG.childspawn.regenTime);
-  if (timers !== undefined && data.worldsettingstimer === undefined) {
-    inst.components.worldsettingstimer.OnLoad(timers);
-  }
+  WorldSettings_ChildSpawner_PreLoad(inst, data, CONFIG.childspawn.releaseTime, CONFIG.childspawn.regenTime);
 }
 
 /** The tail of inventory.lua DropItem: the item lands at the position and announces the drop. */
@@ -327,12 +329,8 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
   spawner.SetRegenPeriod(CONFIG.childspawn.regenTime);
   spawner.SetSpawnPeriod(CONFIG.childspawn.releaseTime);
   spawner.SetMaxChildren(CONFIG.childspawn.maxChildren);
-  const timers = addComponent(inst, 'worldsettingstimer', WorldSettingsTimer<ChildSpawnerTimerName>, world.scheduler);
-  spawner.UseExternalTimers(
-    timers,
-    { duration: CONFIG.childspawn.releaseTime, enabled: CONFIG.childspawn.enabled },
-    { duration: CONFIG.childspawn.regenTime, enabled: CONFIG.childspawn.enabled },
-  );
+  WorldSettings_ChildSpawner_SpawnPeriod(inst, CONFIG.childspawn.releaseTime, CONFIG.childspawn.enabled);
+  WorldSettings_ChildSpawner_RegenPeriod(inst, CONFIG.childspawn.regenTime, CONFIG.childspawn.enabled);
   if (!CONFIG.childspawn.enabled) {
     spawner.childreninside = 0;
   }

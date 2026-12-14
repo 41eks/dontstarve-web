@@ -1,11 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
-import {
-  ChildSpawner,
-  ChildSpawnerPreLoad,
-  type ChildSpawnerChild,
-  type ChildSpawnerTimerName,
-} from '../../componets/src/childspawner';
+import { ChildSpawner, type ChildSpawnerChild, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
 import { Combat } from '../../componets/src/combat';
 import { Explosive } from '../../componets/src/explosive';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
@@ -26,6 +21,11 @@ import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
 import type { WorldEventEmitter } from './worldContext';
+import {
+  WorldSettings_ChildSpawner_PreLoad,
+  WorldSettings_ChildSpawner_RegenPeriod,
+  WorldSettings_ChildSpawner_SpawnPeriod,
+} from './worldsettingsutil';
 
 export const SLURTLEHOLE_ID = 'slurtlehole' as const;
 export const SLURTLEHOLE_ARCHIVES = [CONFIG.archive];
@@ -122,18 +122,13 @@ const OnExplodeFn: Lua.OnExplodeFn = inst => {
   // The explosion FX prefab is outside slurtlehole.lua and is not in the ported FX catalog.
 };
 
-const OnPreLoad: Lua.OnPreLoad = (_inst, data) => {
-  if (data.childspawner === undefined || data.worldsettingstimer !== undefined) {
-    return;
-  }
-  const timers = ChildSpawnerPreLoad(
-    data.childspawner,
+const OnPreLoad: Lua.OnPreLoad = (inst, data) => {
+  WorldSettings_ChildSpawner_PreLoad(
+    inst,
+    data,
     CONFIG.tuning.SLURTLEHOLE_SPAWN_PERIOD,
     CONFIG.tuning.SLURTLEHOLE_REGEN_PERIOD,
   );
-  if (timers) {
-    data.worldsettingstimer = timers;
-  }
 };
 
 function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
@@ -160,10 +155,15 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   } else {
     spawner.SetMaxChildren(min + Math.floor(random() * (max - min + 1)));
   }
-  spawner.UseExternalTimers(
-    addComponent(inst, 'worldsettingstimer', WorldSettingsTimer<ChildSpawnerTimerName>, scheduler),
-    CONFIG.timers.ChildSpawner_SpawnPeriod,
-    CONFIG.timers.ChildSpawner_RegenPeriod,
+  WorldSettings_ChildSpawner_SpawnPeriod(
+    inst,
+    CONFIG.timers.ChildSpawner_SpawnPeriod.duration,
+    CONFIG.timers.ChildSpawner_SpawnPeriod.enabled,
+  );
+  WorldSettings_ChildSpawner_RegenPeriod(
+    inst,
+    CONFIG.timers.ChildSpawner_RegenPeriod.duration,
+    CONFIG.timers.ChildSpawner_RegenPeriod.enabled,
   );
   if (!CONFIG.tuning.SLURTLEHOLE_ENABLED) {
     spawner.childreninside = 0;

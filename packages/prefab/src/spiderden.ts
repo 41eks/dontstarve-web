@@ -378,8 +378,9 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
   childspawner.childname = 'spider';
   childspawner.SetRegenPeriod(SPIDERDEN_REGEN_TIME);
   childspawner.SetSpawnPeriod(SPIDERDEN_RELEASE_TIME);
-  // WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod add this signature component; their external timers are not
-  // ported, and TUNING.SPIDERDEN_ENABLED is true so childreninside is kept.
+  // Not called yet: WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod (worldsettingsutil.ts) and the OnPreLoad's
+  // WorldSettings_ChildSpawner_PreLoad; their save parser in src/prefabDefinitions.ts keeps neither the worldsettingstimer record nor the childspawner's spawning / regening / timetonext* fields, so the timers would not survive a save. The signature component stands in, and TUNING.SPIDERDEN_ENABLED is true
+  // so childreninside is kept.
   addComponent(inst, 'worldsettingstimer', WorldSettingsTimer);
   // childspawner:SetGoHomeFn(OnGoHome) and SetSpawnedFn(onspawnspider) are prefab callbacks, not registered here.
   childspawner.allowboats = true;

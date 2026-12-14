@@ -6,14 +6,13 @@ import {
   type ReadonlySignal,
   type SeasonState,
 } from '@dontstarve-web/signals';
-import { ChildSpawner, ChildSpawnerPreLoad, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
+import { ChildSpawner } from '../../componets/src/childspawner';
 import { Combat } from '../../componets/src/combat';
 import type { Freezable } from '../../componets/src/freezable';
 import { Hauntable } from '../../componets/src/hauntable';
 import type { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import { addComponent, removeComponent } from './components';
 import { BEEHIVE_CONFIG as CONFIG } from './generated/beehive.schema';
 import type * as Lua from './generated/beehive.schema';
@@ -41,6 +40,11 @@ import {
 } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { WorldPhase } from '@dontstarve-web/signals';
+import {
+  WorldSettings_ChildSpawner_PreLoad,
+  WorldSettings_ChildSpawner_RegenPeriod,
+  WorldSettings_ChildSpawner_SpawnPeriod,
+} from './worldsettingsutil';
 
 export type { HiveWorld } from './hive';
 export const BEEHIVE_ID = 'beehive' as const;
@@ -196,17 +200,8 @@ const OnInit: Lua.OnInit = inst => {
   OnIsDay(inst, wasDay);
 };
 
-const OnPreLoad: Lua.OnPreLoad = (_inst, data) => {
-  if (data.worldsettingstimer === undefined) {
-    const timers = ChildSpawnerPreLoad(
-      data.childspawner,
-      CONFIG.tuning.BEEHIVE_RELEASE_TIME,
-      CONFIG.tuning.BEEHIVE_REGEN_TIME,
-    );
-    if (timers) {
-      data.worldsettingstimer = timers;
-    }
-  }
+const OnPreLoad: Lua.OnPreLoad = (inst, data) => {
+  WorldSettings_ChildSpawner_PreLoad(inst, data, CONFIG.tuning.BEEHIVE_RELEASE_TIME, CONFIG.tuning.BEEHIVE_REGEN_TIME);
 };
 
 function fn(world: HiveWorld): ReturnType<Lua.fn> {
@@ -256,10 +251,15 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   spawner.SetMaxEmergencyChildren(child.maxEmergencyChildren);
   spawner.SetEmergencyRadius(child.emergencyRadius);
   configureHiveRelease(inst, spawner, world);
-  spawner.UseExternalTimers(
-    addComponent(inst, 'worldsettingstimer', WorldSettingsTimer<ChildSpawnerTimerName>, scheduler),
-    CONFIG.timers.ChildSpawner_SpawnPeriod,
-    CONFIG.timers.ChildSpawner_RegenPeriod,
+  WorldSettings_ChildSpawner_SpawnPeriod(
+    inst,
+    CONFIG.timers.ChildSpawner_SpawnPeriod.duration,
+    CONFIG.timers.ChildSpawner_SpawnPeriod.enabled,
+  );
+  WorldSettings_ChildSpawner_RegenPeriod(
+    inst,
+    CONFIG.timers.ChildSpawner_RegenPeriod.duration,
+    CONFIG.timers.ChildSpawner_RegenPeriod.enabled,
   );
   if (!child.emergencyEnabled) {
     spawner.childreninside = 0;

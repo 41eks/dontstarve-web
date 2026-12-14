@@ -140,7 +140,9 @@ function fn(world: WatertreePillarWorld, sprites: SpriteResources): WatertreePil
   childspawner.SetRegenPeriod(GRASSGATOR_REGEN_TIME);
   childspawner.SetSpawnPeriod(GRASSGATOR_RELEASE_TIME);
   childspawner.SetMaxChildren(GRASSGATOR_MAXCHILDREN);
-  // WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod add the component; TUNING.GRASSGATOR_ENABLED is true.
+  // Not ported (Lua 484-485): WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod. The pillar binds no world
+  // scheduler for the timers, and its record (OnSave) keeps only the childspawner's counts, so the timers would not
+  // survive a save; the signature component stands in. TUNING.GRASSGATOR_ENABLED is true.
   addComponent(inst, 'worldsettingstimer', WorldSettingsTimer);
   addComponent(inst, 'timer', Timer, world.scheduler);
   addComponent(inst, 'lightningblocker', LightningBlocker);

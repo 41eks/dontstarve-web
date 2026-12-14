@@ -1,10 +1,15 @@
-import { ChildSpawner, type ChildSpawnerChild, type ChildSpawnerTarget } from '../../componets/src/childspawner';
+import {
+  ChildSpawner,
+  type ChildSpawnerChild,
+  type ChildSpawnerTarget,
+  type ChildSpawnerTimerName,
+} from '../../componets/src/childspawner';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Health } from '../../componets/src/health';
 import { Burnable } from '../../componets/src/burnable';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
-import { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
+import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { addComponent } from './components';
@@ -33,7 +38,7 @@ export interface HiveWorld {
 export interface HiveBody<Home extends PrefabInstance> extends PrefabInstance {
   readonly components: PrefabInstance['components'] & {
     childspawner?: HiveChildSpawner<Home>;
-    worldsettingstimer: WorldSettingsTimer;
+    worldsettingstimer: WorldSettingsTimer<ChildSpawnerTimerName>;
     burnable: Burnable;
     propagator: Propagator;
     lunarhailbuildup: LunarHailBuildup;

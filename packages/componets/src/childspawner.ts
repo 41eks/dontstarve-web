@@ -1,6 +1,5 @@
 import { ComponentTimer } from './timer';
 import type { GameTimeScheduler } from './gameTimeScheduler';
-import type { WorldSettingsTimer, WorldSettingsTimerSave } from './worldsettingstimer';
 
 export const CHILD_SPAWN_TIMER = 'ChildSpawner_SpawnPeriod';
 export const CHILD_REGEN_TIMER = 'ChildSpawner_RegenPeriod';
@@ -17,31 +16,6 @@ interface ReleaseOptions<Child> {
   nearbyPlayers(radius: number): number;
   spawn(prefab: string, target?: ChildSpawnerTarget): Child | undefined;
   resolve(child: unknown): Child | undefined;
-}
-
-/** worldsettingsutil.lua WorldSettings_ChildSpawner_PreLoad. */
-export function ChildSpawnerPreLoad(
-  child: ChildSpawnerSave | undefined,
-  spawnPeriod: number,
-  regenPeriod: number,
-): WorldSettingsTimerSave<ChildSpawnerTimerName> | undefined {
-  if (child?.timetonextspawn === undefined || child.timetonextregen === undefined) {
-    return;
-  }
-  return {
-    timers: {
-      [CHILD_SPAWN_TIMER]: {
-        timeleft: Math.min(child.timetonextspawn, spawnPeriod) / spawnPeriod,
-        paused: child.spawning ?? false,
-        initial_time: 0,
-      },
-      [CHILD_REGEN_TIMER]: {
-        timeleft: Math.min(child.timetonextregen, regenPeriod) / regenPeriod,
-        paused: child.regening ?? false,
-        initial_time: 0,
-      },
-    },
-  };
 }
 
 export interface ChildSpawnerChild<Home> {
@@ -83,7 +57,15 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
   emergencydetectionradius = 10;
   onchildkilled?: (child: Child) => void;
   ongohome?: (child: Child) => void;
-  private externalTimers?: WorldSettingsTimer<ChildSpawnerTimerName>;
+  /** childspawner.lua useexternaltimer: worldsettingsutil.lua's timers replace the periodic update, through the hooks. */
+  useexternaltimer = false;
+  regentimerstart?(inst: Home): void;
+  regentimerstop?(inst: Home): void;
+  spawntimerstart?(inst: Home): void;
+  spawntimerstop?(inst: Home): void;
+  spawntimerset?(inst: Home, time: number): void;
+  /** childspawner.lua spawnoffscreen: whether a child may spawn while the entity sleeps. */
+  spawnoffscreen = false;
   private releaseOptions?: ReleaseOptions<Child>;
   private readonly emergencyOutside = new Set<Child>();
   private readonly listeners = new Map<Child, (() => void)[]>();
@@ -99,9 +81,9 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
   private regenPeriod = 20;
   private regenVariance = 2;
   private tickPeriod = 0;
-  private spawning = false;
+  private isSpawning = false;
   private queued = false;
-  private regening = true;
+  private isRegening = true;
   private awake = true;
   private spawnChild?: () => Child | undefined;
   private readonly home: Home;
@@ -110,19 +92,25 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     this.home = home;
     this.random = random;
     this.childreninside = saved?.childreninside ?? 1;
-    this.spawning = saved?.spawning ?? false;
+    this.isSpawning = saved?.spawning ?? false;
     this.queued = saved?.queued_spawn ?? false;
-    this.regening = saved?.regening ?? true;
+    this.isRegening = saved?.regening ?? true;
     this.nextSpawn = saved?.timetonextspawn ?? 0;
     this.nextRegen = saved?.timetonextregen ?? 0;
     this.regen = new ComponentTimer(scheduler, () => {
+      if (this.useexternaltimer) {
+        return;
+      }
       this.childreninside = Math.min(this.maxchildren, this.childreninside + 1);
       this.nextRegen = this.GetTimeToNextRegen();
       this.startRegen();
     });
     this.timer = this.regen.snapshot;
     this.spawnTick = new ComponentTimer(scheduler, () => {
-      if (!this.spawning || this.queued || !this.spawnChild || this.childreninside === 0) {
+      if (this.useexternaltimer) {
+        return;
+      }
+      if (!this.isSpawning || this.queued || !this.spawnChild || this.childreninside === 0) {
         return;
       }
       this.nextSpawn -= this.tickPeriod;
@@ -134,7 +122,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
           this.QueueSpawnChild();
         }
       }
-      if (this.spawning && !this.queued && this.childreninside > 0) {
+      if (this.isSpawning && !this.queued && this.childreninside > 0) {
         this.spawnTick.start(this.tickPeriod);
       }
     });
@@ -143,7 +131,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
         return;
       }
       this.queued = false;
-      if (this.spawning) {
+      if (this.isSpawning) {
         this.SpawnChild();
       }
       this.startSpawnUpdate();
@@ -155,6 +143,69 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
   }
   get numchildrenoutside(): number {
     return this.childrenoutside.size;
+  }
+  /** self.spawning */
+  get spawning(): boolean {
+    return this.isSpawning;
+  }
+  /** self.regening */
+  get regening(): boolean {
+    return this.isRegening;
+  }
+  /** self.queued_spawn */
+  get queued_spawn(): boolean {
+    return this.queued;
+  }
+  /** ChildSpawner:IsFull (Lua 169-171). */
+  IsFull(): boolean {
+    return this.numchildrenoutside + this.childreninside >= this.maxchildren;
+  }
+  /** ChildSpawner:IsEmergencyFull (Lua 177-179). */
+  IsEmergencyFull(): boolean {
+    return this.emergencyOutside.size + this.emergencychildreninside >= this.maxemergencychildren;
+  }
+  /** ChildSpawner:DoRegen (Lua 185-194). */
+  DoRegen(): void {
+    if (this.isRegening) {
+      if (!this.IsFull()) {
+        this.AddChildrenInside(1);
+      }
+      if (!this.IsEmergencyFull()) {
+        this.AddEmergencyChildrenInside(1);
+      }
+    }
+  }
+  /**
+   * ChildSpawner:StartUpdate (Lua 234-246): resumes the external timers whose work is due. Without them the update is
+   * the regen and spawn timers, which startRegen and startSpawnUpdate arm.
+   */
+  StartUpdate(): void {
+    if (this.useexternaltimer) {
+      if (this.isSpawning && !this.queued && this.childreninside > 0) {
+        this.spawntimerstart?.(this.home);
+      }
+      if (this.isRegening && !(this.IsFull() && this.IsEmergencyFull())) {
+        this.regentimerstart?.(this.home);
+      }
+    }
+    // Not ported (Lua 242-245): the DoPeriodicTask(OnUpdate); this port's internal update is the regen and spawnTick
+    // timers.
+  }
+  /** ChildSpawner:TryStopUpdate (Lua 248-260): pauses the external timers whose work is over. */
+  TryStopUpdate(): void {
+    if (this.useexternaltimer) {
+      if (!(this.isSpawning && this.childreninside > 0)) {
+        this.spawntimerstop?.(this.home);
+      }
+      if (!(this.isRegening && !(this.IsFull() && this.IsEmergencyFull()))) {
+        this.regentimerstop?.(this.home);
+      }
+    }
+    // Not ported (Lua 256-259): cancelling the periodic task; the internal timers stop where they are armed.
+  }
+  /** ChildSpawner:CanSpawnOffscreenOrAwake (Lua 717-719). */
+  CanSpawnOffscreenOrAwake(): boolean {
+    return this.spawnoffscreen || this.awake;
   }
   GetTimeToNextSpawn(): number {
     return this.spawnPeriod + (this.random() * 2 - 1) * this.spawnVariance;
@@ -213,7 +264,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
         child.ListenForEvent(event, () => this.OnChildKilled(child)),
       ),
     );
-    if (!this.externalTimers && this.childreninside + this.numchildrenoutside >= this.maxchildren) {
+    if (!this.useexternaltimer && this.childreninside + this.numchildrenoutside >= this.maxchildren) {
       this.nextRegen = this.regen.remainingSeconds ?? this.nextRegen;
       this.regen.stop();
     }
@@ -245,7 +296,8 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
       this.childreninside = Math.min(this.maxchildren, this.childreninside + 1);
     }
     this.regen.stop();
-    this.syncExternalTimers();
+    this.TryStopUpdate();
+    this.StartUpdate();
     return true;
   }
   private forget(child: Child): void {
@@ -255,12 +307,13 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     this.emergencyOutside.delete(child);
   }
   private startRegen(): void {
-    if (this.externalTimers) {
-      this.syncExternalTimers();
+    if (this.useexternaltimer) {
+      this.TryStopUpdate();
+      this.StartUpdate();
       return;
     }
     if (
-      this.regening &&
+      this.isRegening &&
       this.childreninside + this.numchildrenoutside < this.maxchildren &&
       this.timer.value.status !== 'scheduled'
     ) {
@@ -269,68 +322,6 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
   }
   ConfigureRelease(options: ReleaseOptions<Child>): void {
     this.releaseOptions = options;
-  }
-  /** worldsettingsutil.lua registers nominal maxima, with childspawner's sampled initial delays. */
-  UseExternalTimers(
-    timers: WorldSettingsTimer<ChildSpawnerTimerName>,
-    spawn: { duration: number; enabled: boolean },
-    regen: { duration: number; enabled: boolean },
-  ): void {
-    this.regen.stop();
-    this.spawnTick.stop();
-    this.externalTimers = timers;
-    timers.AddTimer(CHILD_SPAWN_TIMER, spawn.duration, spawn.enabled, () => {
-      const ready = this.shouldSpawn();
-      timers.StartTimer(CHILD_SPAWN_TIMER, this.GetTimeToNextSpawn(), !ready);
-      if (ready) {
-        if (this.awake) {
-          this.SpawnChild();
-        } else {
-          this.QueueSpawnChild();
-        }
-      }
-    });
-    timers.AddTimer(CHILD_REGEN_TIMER, regen.duration, regen.enabled, () => {
-      const ready = this.shouldRegen();
-      timers.StartTimer(CHILD_REGEN_TIMER, this.GetTimeToNextRegen(), !ready);
-      if (ready) {
-        if (this.childreninside + this.numchildrenoutside < this.maxchildren) {
-          this.childreninside++;
-        }
-        if (this.emergencychildreninside + this.emergencyOutside.size < this.maxemergencychildren) {
-          this.emergencychildreninside++;
-        }
-        this.syncExternalTimers();
-      }
-    });
-    timers.StartTimer(CHILD_SPAWN_TIMER, this.GetTimeToNextSpawn(), !this.shouldSpawn());
-    timers.StartTimer(CHILD_REGEN_TIMER, this.GetTimeToNextRegen(), !this.shouldRegen());
-  }
-  private shouldSpawn(): boolean {
-    return this.spawning && !this.queued && this.childreninside > 0;
-  }
-  private shouldRegen(): boolean {
-    return (
-      this.regening &&
-      (this.childreninside + this.numchildrenoutside < this.maxchildren ||
-        this.emergencychildreninside + this.emergencyOutside.size < this.maxemergencychildren)
-    );
-  }
-  private syncExternalTimers(): void {
-    const timers = this.externalTimers;
-    if (!timers) {
-      return;
-    }
-    if (this.shouldSpawn()) {
-      timers.ResumeTimer(CHILD_SPAWN_TIMER);
-    } else {
-      timers.PauseTimer(CHILD_SPAWN_TIMER);
-    }
-    if (this.shouldRegen()) {
-      timers.ResumeTimer(CHILD_REGEN_TIMER);
-    } else {
-      timers.PauseTimer(CHILD_REGEN_TIMER);
-    }
   }
   CanSpawn(): boolean {
     return this.awake && this.childreninside > 0 && (this.releaseOptions?.valid() ?? true);
@@ -382,26 +373,28 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     this.spawnChild = spawn;
     this.spawnPeriod = period;
     this.spawnVariance = variance;
-    if (!this.spawning) {
+    if (!this.isSpawning) {
       this.nextSpawn = period;
     }
     this.startSpawnUpdate();
   }
   StartSpawning(): void {
-    this.spawning = true;
+    this.isSpawning = true;
     this.nextSpawn = 0;
     this.startSpawnUpdate();
-    this.externalTimers?.SetTimeLeft(CHILD_SPAWN_TIMER, 0);
+    if (this.useexternaltimer) {
+      this.spawntimerset?.(this.home, 0);
+    }
   }
   StopSpawning(): void {
-    this.spawning = false;
+    this.isSpawning = false;
     this.spawnTick.stop();
-    this.syncExternalTimers();
+    this.TryStopUpdate();
   }
   StartRegen(): void {
-    this.regening = true;
-    if (this.externalTimers) {
-      this.syncExternalTimers();
+    this.isRegening = true;
+    if (this.useexternaltimer) {
+      this.StartUpdate();
     } else if (this.childreninside + this.numchildrenoutside < this.maxchildren) {
       this.regen.stop();
       this.nextRegen = this.GetTimeToNextRegen();
@@ -409,13 +402,18 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     }
   }
   StopRegen(): void {
-    this.regening = false;
+    this.isRegening = false;
     this.regen.stop();
-    this.syncExternalTimers();
+    this.TryStopUpdate();
   }
   AddChildrenInside(count: number): void {
     this.childreninside = Math.min(this.maxchildren, this.childreninside + count);
     this.startSpawnUpdate();
+  }
+  /** ChildSpawner:AddEmergencyChildrenInside (Lua 811-817). */
+  AddEmergencyChildrenInside(count: number): void {
+    this.emergencychildreninside = Math.min(this.maxemergencychildren, this.emergencychildreninside + count);
+    this.TryStopUpdate();
   }
   OnEntitySleep(): void {
     this.awake = false;
@@ -427,13 +425,14 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     }
   }
   private startSpawnUpdate(): void {
-    if (this.externalTimers) {
-      this.syncExternalTimers();
+    if (this.useexternaltimer) {
+      this.TryStopUpdate();
+      this.StartUpdate();
       return;
     }
     if (
       !this.spawnChild ||
-      !this.spawning ||
+      !this.isSpawning ||
       this.queued ||
       this.childreninside === 0 ||
       this.spawnTick.snapshot.value.status === 'scheduled'
@@ -443,10 +442,11 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     this.tickPeriod = 5 + this.random() * 5;
     this.spawnTick.start(this.tickPeriod);
   }
-  private QueueSpawnChild(): void {
+  /** ChildSpawner:QueueSpawnChild (Lua 579-582). */
+  QueueSpawnChild(): void {
     this.queued = true;
     this.spawnTick.stop();
-    this.syncExternalTimers();
+    this.TryStopUpdate();
   }
   /** childspawner.lua ChildSpawner:SpawnChild(target, prefab, radius); the radius branch is not ported. */
   SpawnChild(target?: ChildSpawnerTarget, override?: string): Child | undefined {
@@ -465,7 +465,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     if (child) {
       this.childreninside--;
       this.TakeOwnership(child);
-      this.syncExternalTimers();
+      this.TryStopUpdate();
     }
     return child;
   }
@@ -476,16 +476,16 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
       ...(this.emergencyOutside.size
         ? { emergencychildrenoutside: [...this.emergencyOutside].map(child => child.id) }
         : {}),
-      ...(this.spawnChild || this.externalTimers
+      ...(this.spawnChild || this.useexternaltimer
         ? {
-            spawning: this.spawning,
-            regening: this.regening,
+            spawning: this.isSpawning,
+            regening: this.isRegening,
             queued_spawn: this.queued,
             timetonextspawn: Math.floor(this.nextSpawn),
             timetonextregen: Math.floor(this.nextRegen),
           }
         : {}),
-      ...(this.spawnChild || this.externalTimers || this.maxemergencychildren > 0
+      ...(this.spawnChild || this.useexternaltimer || this.maxemergencychildren > 0
         ? { emergencychildreninside: this.emergencychildreninside }
         : {}),
     };
@@ -500,8 +500,8 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     if (data.emergencychildreninside !== undefined) {
       this.emergencychildreninside = Math.max(0, Math.min(this.maxemergencychildren, data.emergencychildreninside));
     }
-    this.spawning = data.spawning || this.spawning;
-    this.regening = data.regening || this.regening;
+    this.isSpawning = data.spawning || this.isSpawning;
+    this.isRegening = data.regening || this.isRegening;
     this.queued = data.queued_spawn || this.queued;
     this.nextRegen = data.timetonextregen ?? this.nextRegen;
     this.nextSpawn = data.timetonextspawn ?? this.nextSpawn;
@@ -514,7 +514,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     } else {
       this.startSpawnUpdate();
     }
-    if (this.regening) {
+    if (this.isRegening) {
       this.startRegen();
     } else {
       this.regen.stop();
@@ -532,7 +532,8 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
         this.ownChild(child, this.emergencyOutside);
       }
     }
-    this.syncExternalTimers();
+    this.StartUpdate();
+    this.TryStopUpdate();
   }
   /** ChildSpawner:LoadPostPass's childrenoutside loop, which the prefab calls: its children may join after the post pass. */
   TakeSavedChildren(resolve: (id: string) => Child | undefined, ids: readonly string[]): string[] {
@@ -554,8 +555,6 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     this.regen.stop();
     this.spawnTick.stop();
     this.queuedSpawn.stop();
-    this.externalTimers?.PauseTimer(CHILD_SPAWN_TIMER);
-    this.externalTimers?.PauseTimer(CHILD_REGEN_TIMER);
     for (const child of this.listeners.keys()) {
       this.forget(child);
     }

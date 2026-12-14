@@ -212,7 +212,7 @@ function OnLoadPostPass(
 
 /**
  * Not ported: childspawner's SetRareChild (nightmarebeak and ruinsnightmare), so every child is a crawlingnightmare, and
- * the WorldSettings_ChildSpawner_* external timers.
+ * the WorldSettings_ChildSpawner_* calls (worldsettingsutil.ts): their save parser in src/prefabDefinitions.ts keeps neither the worldsettingstimer record nor the childspawner's spawning / regening / timetonext* fields, so the timers would not survive a save.
  */
 function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLightInstance {
   const inst = new NightmareLightInstance(
