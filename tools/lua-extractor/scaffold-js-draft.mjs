@@ -97,6 +97,9 @@ function draftReference(node, self) {
   if (member !== undefined) {
     return member;
   }
+  if (node.type === 'MemberExpression' && isGlobal(node.base, 'math') && MATH_CONSTANTS.has(node.identifier.name)) {
+    return MATH_CONSTANTS.get(node.identifier.name);
+  }
   if (node.type === 'MemberExpression') {
     const base = draftReference(node.base, self);
     if (base !== undefined) {
@@ -170,6 +173,294 @@ function draftSpawnAt(node, self) {
   return fx
     ? `${entity}.worldServices?.fx?.spawn(${id}, ${entity}.getPosition())`
     : `${entity}.worldServices?.spawnPrefab?.(${id}, ${entity}.getPosition())`;
+}
+
+/** A global name, not shadowed by a local: `math`, `Vector3`. */
+function isGlobal(node, name) {
+  return node.type === 'Identifier' && node.name === name && !node.isLocal;
+}
+
+// Lua's math functions that JS Math has under the same name and meaning; math.max / math.min take any count in both.
+// math.random is left in its Lua form: its integer forms (random(n), random(m, n)) have no JS counterpart.
+const MATH_FUNCTIONS = new Set([
+  'abs',
+  'acos',
+  'asin',
+  'atan',
+  'ceil',
+  'cos',
+  'exp',
+  'floor',
+  'log',
+  'max',
+  'min',
+  'pow',
+  'sin',
+  'sqrt',
+  'tan',
+]);
+const MATH_CONSTANTS = new Map([
+  ['pi', 'Math.PI'],
+  ['huge', 'Infinity'],
+]);
+
+/**
+ * vector3.lua Vector3 values, drafted as three.js `Vector3`s. A function's locals every assignment of which is a vector
+ * (`Vector3(...)`, `x:GetPosition()`, vector arithmetic or another vector local) are vectors: markVectorLocals records
+ * their name nodes here, so that `pos - pos0` drafts `pos.clone().sub(pos0)` rather than JS arithmetic on objects.
+ */
+const VECTOR_NAMES = new WeakSet();
+// Calls whose Lua form has no single-value draft: `x.Transform:GetWorldPosition()` returns three values.
+const UNDRAFTED = new WeakSet();
+
+/** vector3.lua methods that return a value, as three.js `Vector3` methods; the vector-valued ones copy first. */
+const VECTOR_METHODS = new Map([
+  ['LengthSq', { draft: v => `${v}.lengthSq()` }],
+  ['Length', { draft: v => `${v}.length()` }],
+  ['Dot', { draft: (v, o) => `${v}.dot(${o})`, args: 1 }],
+  ['DistSq', { draft: (v, o) => `${v}.distanceToSquared(${o})`, args: 1 }],
+  ['Dist', { draft: (v, o) => `${v}.distanceTo(${o})`, args: 1 }],
+  ['Cross', { draft: (v, o) => `${v}.clone().cross(${o})`, args: 1, vector: true }],
+  ['GetNormalized', { draft: v => `${v}.clone().normalize()`, vector: true }],
+]);
+
+/** `x.Transform:GetWorldPosition()` on an entity `x`, or undefined. */
+function worldPositionOf(node) {
+  if (
+    node.type === 'CallExpression' &&
+    node.arguments.length === 0 &&
+    node.base.type === 'MemberExpression' &&
+    node.base.indexer === ':' &&
+    node.base.identifier.name === 'GetWorldPosition' &&
+    node.base.base.type === 'MemberExpression' &&
+    node.base.base.indexer === '.' &&
+    node.base.base.identifier.name === 'Transform' &&
+    isEntityReceiver(node.base.base.base)
+  ) {
+    return node.base.base.base;
+  }
+  return undefined;
+}
+
+/** Whether a Lua expression is a Vector3 value. */
+function isVector(node, names) {
+  switch (node.type) {
+    case 'Identifier':
+      return names ? names.has(node.name) : VECTOR_NAMES.has(node);
+    case 'CallExpression': {
+      const { base } = node;
+      if (isGlobal(base, 'Vector3') || isGlobal(base, 'Point')) {
+        return true;
+      }
+      if (base.type !== 'MemberExpression' || base.indexer !== ':') {
+        return false;
+      }
+      if (base.identifier.name === 'GetPosition' && node.arguments.length === 0) {
+        return isEntityReceiver(base.base);
+      }
+      return VECTOR_METHODS.get(base.identifier.name)?.vector === true && isVector(base.base, names);
+    }
+    case 'BinaryExpression':
+      if (node.operator === '+' || node.operator === '-') {
+        return isVector(node.left, names) && isVector(node.right, names);
+      }
+      if (node.operator === '*') {
+        return isVector(node.left, names) !== isVector(node.right, names);
+      }
+      return node.operator === '/' && isVector(node.left, names) && !isVector(node.right, names);
+    case 'UnaryExpression':
+      return node.operator === '-' && isVector(node.argument, names);
+    default:
+      return false;
+  }
+}
+
+/** A vector expression whose draft is already a new vector, which the operators above need not copy. */
+function isNewVector(node) {
+  if (node.type === 'CallExpression') {
+    const { base } = node;
+    return (
+      isGlobal(base, 'Vector3') ||
+      isGlobal(base, 'Point') ||
+      (base.type === 'MemberExpression' && VECTOR_METHODS.get(base.identifier.name)?.vector === true)
+    );
+  }
+  return node.type === 'BinaryExpression' || node.type === 'UnaryExpression';
+}
+
+/**
+ * Marks the vector locals of a function (see VECTOR_NAMES): a name is one when every value assigned to it is a vector,
+ * found again until no name is added, as `diff = pos - pos0` needs `pos` and `pos0` first.
+ */
+export function markVectorLocals(fn) {
+  const assigned = new Map();
+  walkLua(fn, node => {
+    if (node.type === 'LocalStatement' || node.type === 'AssignmentStatement') {
+      node.variables.forEach((variable, index) => {
+        if (variable.type !== 'Identifier') {
+          return;
+        }
+        const values = assigned.get(variable.name) ?? [];
+        values.push(node.init[index] ?? null);
+        assigned.set(variable.name, values);
+      });
+    }
+  });
+  const names = new Set();
+  let added = true;
+  while (added) {
+    added = false;
+    for (const [name, values] of assigned) {
+      if (!names.has(name) && values.every(value => value !== null && isVector(value, names))) {
+        names.add(name);
+        added = true;
+      }
+    }
+  }
+  if (!names.size) {
+    return;
+  }
+  walkLua(fn, node => {
+    if (node.type === 'Identifier' && names.has(node.name)) {
+      VECTOR_NAMES.add(node);
+    }
+  });
+}
+
+/**
+ * `a + b`, `a - b` between vectors, `v * s`, `s * v` and `v / s` as three.js calls on a copy: Lua's Vector3 operators
+ * return a new vector. null for arithmetic without a vector; undefined for a vector form with no draft (`v * w`).
+ */
+function draftVectorArithmetic(node, self) {
+  if (EQUALITY_OPERATORS.has(node.operator) && isVector(node.left) && isVector(node.right)) {
+    // vector3.lua __eq compares the components.
+    const a = draftExpression(node.left, self);
+    const b = draftExpression(node.right, self);
+    if (a === undefined || b === undefined) {
+      return undefined;
+    }
+    return node.operator === '==' ? `${a}.equals(${b})` : `!${a}.equals(${b})`;
+  }
+  if (!['+', '-', '*', '/'].includes(node.operator)) {
+    return null;
+  }
+  const left = isVector(node.left);
+  const right = isVector(node.right);
+  if (!left && !right) {
+    return null;
+  }
+  if (!isVector(node)) {
+    return undefined;
+  }
+  const a = draftExpression(node.left, self);
+  const b = draftExpression(node.right, self);
+  if (a === undefined || b === undefined) {
+    return undefined;
+  }
+  const copy = (operand, drafted) => (isNewVector(operand) ? drafted : `${drafted}.clone()`);
+  switch (node.operator) {
+    case '+':
+      return `${copy(node.left, a)}.add(${b})`;
+    case '-':
+      return `${copy(node.left, a)}.sub(${b})`;
+    case '*':
+      return left ? `${copy(node.left, a)}.multiplyScalar(${b})` : `${copy(node.right, b)}.multiplyScalar(${a})`;
+    default:
+      return `${copy(node.left, a)}.divideScalar(${b})`;
+  }
+}
+
+/**
+ * `Vector3(x, y, z)` as `new Vector3(x, y, z)`, `Vector3(x.Transform:GetWorldPosition())` and `x:GetPosition()` as
+ * `x.getPosition()` (the entity's own vector, which a draft only reads: every vector form above copies first), and the
+ * VECTOR_METHODS of a vector. `x.Transform:GetWorldPosition()` anywhere else has no draft. Undefined for another call.
+ */
+function draftVectorCall(node, self) {
+  const { base, arguments: args } = node;
+  if (worldPositionOf(node) !== undefined) {
+    UNDRAFTED.add(node);
+    return undefined;
+  }
+  if (isGlobal(base, 'Vector3') || isGlobal(base, 'Point')) {
+    const entity = args.length === 1 ? worldPositionOf(args[0]) : undefined;
+    if (entity !== undefined) {
+      const drafted = draftReference(entity, self);
+      return drafted === undefined ? undefined : `${drafted}.getPosition()`;
+    }
+    // Vector3() or Vector3(x, y, z): one call argument may return several values (Physics:GetVelocity()).
+    const drafted = args.map(arg => draftExpression(arg, self));
+    if ((args.length !== 0 && args.length !== 3) || drafted.some(arg => arg === undefined)) {
+      UNDRAFTED.add(node);
+      return undefined;
+    }
+    return `new Vector3(${drafted.join(', ')})`;
+  }
+  if (base.type !== 'MemberExpression' || base.indexer !== ':') {
+    return undefined;
+  }
+  if (base.identifier.name === 'GetPosition' && args.length === 0 && isEntityReceiver(base.base)) {
+    const drafted = draftReference(base.base, self);
+    return drafted === undefined ? undefined : `${drafted}.getPosition()`;
+  }
+  if (!isVector(base.base)) {
+    return undefined;
+  }
+  // Normalize changes the vector in place, which a draft of a position the entity owns must not; Get and
+  // GetNormalizedAndLength return several values.
+  const method = VECTOR_METHODS.get(base.identifier.name);
+  if (!method || args.length !== (method.args ?? 0)) {
+    UNDRAFTED.add(node);
+    return undefined;
+  }
+  const receiver = draftExpression(base.base, self);
+  const drafted = args.map(arg => draftExpression(arg, self));
+  return receiver === undefined || drafted.some(arg => arg === undefined)
+    ? undefined
+    : method.draft(receiver, ...drafted);
+}
+
+/**
+ * `x.Transform:SetPosition(...)` on an entity, in its lua-api-map form: `x.copyPosition(v)` for `v:Get()` of a vector
+ * or for `y.Transform:GetWorldPosition()` (`y.getPosition()`), `x.setPosition(a, b, c)` for three values.
+ */
+function draftSetPosition(node, self) {
+  const { base, arguments: args } = node;
+  if (
+    base.type !== 'MemberExpression' ||
+    base.indexer !== ':' ||
+    base.identifier.name !== 'SetPosition' ||
+    base.base.type !== 'MemberExpression' ||
+    base.base.indexer !== '.' ||
+    base.base.identifier.name !== 'Transform' ||
+    !isEntityReceiver(base.base.base)
+  ) {
+    return undefined;
+  }
+  const entity = draftReference(base.base.base, self);
+  if (entity === undefined) {
+    return undefined;
+  }
+  if (args.length === 1) {
+    const [arg] = args;
+    const from = worldPositionOf(arg);
+    if (from !== undefined) {
+      const drafted = draftReference(from, self);
+      return drafted === undefined ? undefined : `${entity}.copyPosition(${drafted}.getPosition())`;
+    }
+    const isGet =
+      arg.type === 'CallExpression' &&
+      arg.arguments.length === 0 &&
+      arg.base.type === 'MemberExpression' &&
+      arg.base.indexer === ':' &&
+      arg.base.identifier.name === 'Get' &&
+      isVector(arg.base.base);
+    const vector = isGet ? draftExpression(arg.base.base, self) : undefined;
+    return vector === undefined ? undefined : `${entity}.copyPosition(${vector})`;
+  }
+  const drafted = args.map(arg => draftExpression(arg, self));
+  return args.length === 3 && drafted.every(arg => arg !== undefined)
+    ? `${entity}.setPosition(${drafted.join(', ')})`
+    : undefined;
 }
 
 /** A receiver drafted as an entity: a name such as `inst` or `target` (not `self` or `TheWorld`), or an `.inst` field. */
@@ -270,6 +561,10 @@ export function draftExpression(node, self) {
       if (node.operator === '..') {
         return draftConcat(node, self);
       }
+      const vectorDraft = draftVectorArithmetic(node, self);
+      if (vectorDraft !== null) {
+        return vectorDraft;
+      }
       const operator =
         EQUALITY_OPERATORS.get(node.operator) ?? (SAME_OPERATORS.has(node.operator) ? node.operator : undefined);
       if (operator === undefined) {
@@ -298,6 +593,12 @@ export function draftExpression(node, self) {
     }
     case 'UnaryExpression': {
       const argument = draftExpression(node.argument, self);
+      if (node.operator === '-' && isVector(node.argument)) {
+        if (argument === undefined) {
+          return undefined;
+        }
+        return `${isNewVector(node.argument) ? argument : `${argument}.clone()`}.negate()`;
+      }
       if (argument === undefined || (node.operator !== 'not' && node.operator !== '-')) {
         return undefined;
       }
@@ -305,14 +606,27 @@ export function draftExpression(node, self) {
       return node.operator === 'not' ? `!${argument}` : argument.startsWith('-') ? `-(${argument})` : `-${argument}`;
     }
     case 'CallExpression': {
-      const entityCall = draftEntityCall(node, self) ?? draftStateGraphCall(node, self) ?? draftSpawnAt(node, self);
+      const entityCall =
+        draftEntityCall(node, self) ??
+        draftStateGraphCall(node, self) ??
+        draftSpawnAt(node, self) ??
+        draftVectorCall(node, self) ??
+        draftSetPosition(node, self);
       if (entityCall !== undefined) {
         return entityCall;
       }
+      if (UNDRAFTED.has(node)) {
+        return undefined;
+      }
       const base = node.base;
       let callee = draftReference(base, self);
-      if ((callee === 'math.max' || callee === 'math.min') && base.indexer === '.' && !base.base.isLocal) {
-        callee = `Math.${base.identifier.name}`;
+      if (base.type === 'MemberExpression' && isGlobal(base.base, 'math')) {
+        const name = base.identifier.name;
+        if (name === 'atan' && node.arguments.length === 2) {
+          callee = 'Math.atan2';
+        } else if (MATH_FUNCTIONS.has(name) && (name !== 'log' || node.arguments.length === 1)) {
+          callee = `Math.${name}`;
+        }
       }
       const args = node.arguments.map(arg => draftExpression(arg, self));
       return callee !== undefined && args.every(arg => arg !== undefined) ? `${callee}(${args.join(', ')})` : undefined;

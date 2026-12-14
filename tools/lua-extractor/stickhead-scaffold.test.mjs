@@ -167,6 +167,64 @@ test('drafts optional entity fields with ! and SpawnPrefab at an entity through 
   assert.match(output, /\/\/ JS draft: \(inst\.components\.explosive !== undefined\)/);
 });
 
+test('drafts Vector3 locals as three.js vectors, math functions as Math and Transform:SetPosition', () => {
+  const source = [
+    'local function PlayThunderSound(lighting, scale)',
+    '    if not lighting:IsValid() then',
+    '        return',
+    '    end',
+    '    local pos = Vector3(lighting.Transform:GetWorldPosition())',
+    '    local pos0 = ThePlayer:GetPosition()',
+    '    local diff = pos - pos0',
+    '    local distsq = diff:LengthSq()',
+    '    local normpos = pos',
+    '    if distsq > 100 then',
+    '        local normdiff = diff * (10 / math.sqrt(distsq))',
+    '        normpos = pos0 + normdiff',
+    '    end',
+    '    local flipped = -normpos',
+    '    local unit = flipped:GetNormalized()',
+    '    local angle = math.atan(unit.z, unit.x) + math.pi',
+    '    local same = pos == pos0',
+    '    local mixed = scale * 2',
+    '    local twice = Vector3(1, 0, 2) * scale',
+    '    local speed = Vector3(lighting.Physics:GetVelocity()):Length()',
+    '    unit:Normalize()',
+    '    lighting.Transform:SetPosition(normpos:Get())',
+    '    lighting.Transform:SetPosition(ThePlayer.Transform:GetWorldPosition())',
+    '    lighting.Transform:SetPosition(1, 0, 2)',
+    '    local x = lighting.Transform:GetWorldPosition()',
+    '    local r = math.random(3)',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'prefabs/example.lua', 'PlayThunderSound');
+  const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
+
+  draft('lighting.isValid()');
+  draft('let pos = lighting.getPosition();');
+  draft('let pos0 = ThePlayer.getPosition();');
+  draft('let diff = pos.clone().sub(pos0);');
+  draft('let distsq = diff.lengthSq();');
+  // normpos is a vector in both of its assignments.
+  draft('let normdiff = diff.clone().multiplyScalar((10 / Math.sqrt(distsq)));');
+  draft('normpos = pos0.clone().add(normdiff);');
+  draft('let flipped = normpos.clone().negate();');
+  draft('let unit = flipped.clone().normalize();');
+  draft('let angle = (Math.atan2(unit.z, unit.x) + Math.PI);');
+  draft('let same = pos.equals(pos0);');
+  draft('let mixed = (scale * 2);');
+  // A new vector needs no copy.
+  draft('let twice = new Vector3(1, 0, 2).multiplyScalar(scale);');
+  draft('lighting.copyPosition(normpos);');
+  draft('lighting.copyPosition(ThePlayer.getPosition());');
+  draft('lighting.setPosition(1, 0, 2);');
+  draft('let r = math.random(3);');
+  // Normalize changes the vector in place, and GetWorldPosition returns three values: no draft.
+  assert.doesNotMatch(output, /JS draft: unit\./);
+  assert.doesNotMatch(output, /JS draft: let x =/);
+  assert.doesNotMatch(output, /JS draft: let speed =/);
+});
+
 test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {
   const source = [
     'local function OnHit(self, inst)',

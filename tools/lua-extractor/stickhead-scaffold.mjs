@@ -8,7 +8,7 @@ import {
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 import { apiHints } from './lua-api-types.mjs';
-import { draftPairsLoop, renderDraftCondition, renderDraftStatement } from './scaffold-js-draft.mjs';
+import { draftPairsLoop, markVectorLocals, renderDraftCondition, renderDraftStatement } from './scaffold-js-draft.mjs';
 import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
@@ -225,6 +225,9 @@ export function scaffoldFunctionBody(
   { todo, returnType, unexecuted = [], moved = new Map(), prepared, jsDraft = false, self = 'self', renderReturn },
 ) {
   const { body, loc } = node;
+  if (jsDraft) {
+    markVectorLocals(node);
+  }
   let hasTodo = false;
   let hasUnits = false;
   // The Lua source of a hole, followed by the DST lengths it writes (see unit-hints.mjs) and the lua-api-map form of

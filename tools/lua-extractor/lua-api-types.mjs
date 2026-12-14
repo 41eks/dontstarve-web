@@ -54,6 +54,7 @@ export const ENTITY_METHODS = new Map([
   ['DoTaskInTime', { name: 'DoTaskInTime', task: { extraFrom: 2 } }],
   ['DoPeriodicTask', { name: 'DoPeriodicTask', task: { extraFrom: 3, initialdelay: 2 } }],
   ['PushEventInTime', { name: 'PushEventInTime' }],
+  ['IsValid', { name: 'isValid' }],
   ['CancelAllPendingTasks', { name: 'CancelAllPendingTasks' }],
 ]);
 
