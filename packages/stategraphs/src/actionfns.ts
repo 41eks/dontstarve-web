@@ -190,6 +190,35 @@ function callback_L1680C24(act: PlayerAction): boolean {
   return false;
 }
 
+// actions.lua:2277, trader branch of ACTIONS.GIVE.
+function callback_L2277C19(act: PlayerAction): boolean {
+  const item = act.invobject,
+    trader = act.target?.components.trader;
+  if (!item || !trader) {
+    return false;
+  }
+  const giver = playerDoer(act);
+  // Lua 2291: local count
+  let count: number | undefined;
+  // Lua 2293: act.target.components.trader:IsAcceptingStacks()
+  if (trader.IsAcceptingStacks()) {
+    // Lua 2294-2301: inventory:CanAcceptCount(act.invobject) or stackable.stacksize or 1
+    count = trader.inst.components?.inventory?.CanAcceptCount?.(item) ?? item.components.stackable.count;
+    // Lua 2303-2304
+    if (count <= 0) {
+      return false;
+    }
+  }
+  // Lua 2308-2310: an inability to accept fails GIVE. A refusal still completes the interaction.
+  const able = trader.AbleToAccept(item, giver, count);
+  if (!able.ok || !giver.components.inventory.CanAccessItem(item)) {
+    return false;
+  }
+  // Lua 2313-2315
+  trader.AcceptGift(giver, item, count);
+  return true;
+}
+
 export const ACTION_FNS = {
   BUILD: {
     fn: act =>
@@ -204,30 +233,7 @@ export const ACTION_FNS = {
     validfn: act => components(act).trap?.IsSprung() === true,
     fn: callback_L1680C24,
   },
-  GIVE: {
-    fn: act => {
-      const item = act.invobject,
-        trader = act.target?.components.trader;
-      if (!item || !trader) {
-        return false;
-      }
-      const inventory = playerDoer(act).components.inventory;
-      return trader.AcceptGift(
-        item,
-        deleteItem => {
-          const taken = inventory.RemoveItem(item);
-          if (!taken) {
-            return false;
-          }
-          if (deleteItem) {
-            taken.remove();
-          }
-          return taken;
-        },
-        act.doer,
-      );
-    },
-  },
+  GIVE: { fn: callback_L2277C19 },
   // The rider, quagmire and doer's fertilizable branches are not ported, nor CHEVO_fertilized.
   FERTILIZE: {
     fn: act => {

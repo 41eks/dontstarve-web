@@ -189,6 +189,26 @@ export class CreatureInventory {
   GetItemInSlot(slot: number): ItemEntity | undefined {
     return this.slots[slot - 1]?.getEntity() ?? undefined;
   }
+  /** inventory.lua CanAcceptCount, Lua 912-945. Creature inventories have ordinary slots and no overflow. */
+  CanAcceptCount(item: ItemEntity): number {
+    const stacksize = item.components.stackable.count;
+    let acceptcount = 0;
+    for (const slot of this.slots) {
+      const v = slot.getEntity();
+      if (v) {
+        if (v.components.stackable.CanStackWith(item)) {
+          acceptcount += Math.max(0, slot.maxStack(item.prefab) - v.components.stackable.count);
+          if (acceptcount >= stacksize) {
+            return stacksize;
+          }
+        }
+      } else {
+        return stacksize;
+      }
+    }
+    return acceptcount;
+  }
+
   GiveItem(item: ItemEntity): boolean {
     if (item.isRemoved || item.components.inventoryitem.owner) {
       return false;

@@ -14,6 +14,8 @@ import { PointerRaycaster } from '../src/pointerRaycaster';
 import type { ActionWorldContext } from '../src/actionContext';
 import type { WorldContext } from '../../prefab/src/worldContext';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { addComponent } from '../../prefab/src/components';
+import { Inventory } from '../../componets/src/inventory';
 import { Trader } from '../../componets/src/trader';
 
 vi.mock('../../prefab/src/sound', () => ({
@@ -79,9 +81,8 @@ function setup() {
 it('gives one item from a stack through the shared action and passes the detached inst to the trader', () => {
   const s = setup(),
     target = createEmptyEntity('trader');
-  const trader = new Trader(target.instance),
+  const trader = addComponent(target.instance, 'trader', Trader),
     accepted = vi.fn();
-  target.instance.components.trader = trader;
   target.instance.copyPosition(s.instance.position);
   trader.SetOnAccept((_inst, _giver, item) => accepted(item));
   try {
@@ -101,9 +102,52 @@ it('gives one item from a stack through the shared action and passes the detache
     expect(taken.components.stackable.count).toBe(1);
     expect(taken.isRemoved).toBe(true);
   } finally {
-    trader.dispose();
     target.instance.remove();
     target.display.dispose();
+    s.dispose();
+  }
+});
+
+it('limits GIVE to the receiving inventory capacity and distinguishes refusal from a full inventory', () => {
+  const s = setup(),
+    target = s.inventory.entities.create({ itemId: 'log', count: 1 });
+  const trader = addComponent(target, 'trader', Trader);
+  const inventory = addComponent(target, 'inventory', Inventory, 1, vi.fn(), { twigs: { maxStack: 4 } });
+  try {
+    target.copyPosition(s.instance.position);
+    trader.SetAcceptStacks();
+    trader.deleteitemonaccept = false;
+    const accepted = vi.fn(),
+      refused = vi.fn();
+    trader.SetOnAccept(accepted);
+    trader.SetOnRefuse(refused);
+    const held = s.inventory.entities.create({ itemId: 'twigs', count: 2 });
+    expect(inventory.GiveItem(held)).toBe(true);
+    s.inventory.add('twigs', 5);
+    s.inventory.transfer(inventorySlotAddress(0), cursorSlotAddress(), 5);
+    const source = s.inventory.GetActiveItem()!;
+    const give = () => {
+      const description = s.world.mouseActions!.GetUseItemActions(target, source, false)[0];
+      return s.controller.createAction(description)!.do();
+    };
+    trader.SetAcceptTest(() => false);
+    expect(give()).toBe(true);
+    expect(refused).toHaveBeenCalledOnce();
+    expect(source.components.stackable.count).toBe(5);
+    const wants = vi.fn(() => true);
+    trader.SetAcceptTest(wants);
+    expect(give()).toBe(true);
+    expect(wants).toHaveBeenCalledWith(target, source, s.instance, 2);
+    expect(accepted).toHaveBeenCalledWith(target, s.instance, expect.anything(), 2);
+    expect(held.components.stackable.count).toBe(4);
+    expect(source.components.stackable.count).toBe(3);
+    expect(give()).toBe(false);
+    expect(s.inventory.GetActiveItem()).toBe(source);
+    expect(source.components.stackable.count).toBe(3);
+    expect(accepted).toHaveBeenCalledOnce();
+    expect(refused).toHaveBeenCalledOnce();
+  } finally {
+    target.remove();
     s.dispose();
   }
 });

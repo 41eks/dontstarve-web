@@ -114,7 +114,7 @@ it('runs a ground-only record for 64 seconds through its machine and releases ea
   secondInst.destroy();
 });
 
-it('preserves a loaded skinned record across reskin, pickup, inventory transfer, drop and save/load; rejects failed trades', async () => {
+it('preserves a loaded skinned record across reskin, pickup, inventory transfer, drop and save/load and keeps refused items on the cursor', async () => {
   vi.stubGlobal(
     'fetch',
     async (url: string) =>
@@ -197,7 +197,9 @@ it('preserves a loaded skinned record across reskin, pickup, inventory transfer,
     skinned.configure(INVENTORY_ITEM_SPECS.record);
     expect(plain.hasTag('cattoy')).toBe(true);
     const invalid = testItem({ itemId: 'twigs', count: 1 });
-    expect(give(model, invalid)).toBe(false);
+    // actions.lua 2308-2315: SetAcceptTest refuses the item after the GIVE action passes AbleToAccept.
+    expect(give(model, invalid)).toBe(true);
+    expect(prefabInstance(model)!.components.phonograph!.record).toBeUndefined();
     expect(inventory.GetActiveItem()).toBe(invalid);
     inventory.extract(cursor, 1, invalid);
     invalid.destroy();

@@ -200,9 +200,9 @@ export class InventoryStore {
     const held = item.components.inventoryitem?.slot;
     return !item.isRemoved && !!held && this.getEntity(held.address) === item;
   }
-  /** inventory.lua RemoveItem(item): detach one inst, configuring a split stack through the usual item registry. */
-  RemoveItem(item: ItemEntity): ItemEntity | null {
-    return this.CanAccessItem(item) ? this.extract(item.components.inventoryitem.slot!.address, 1, item) : null;
+  /** Lua 1390-1403: extract splits a partial stack or detaches the original inst for a whole stack. */
+  RemoveItem(item: ItemEntity, count = 1): ItemEntity | null {
+    return this.CanAccessItem(item) ? this.extract(item.components.inventoryitem.slot!.address, count, item) : null;
   }
   /** inventory.lua ConsumeByName: item slots, active item, then the equipped overflow container. */
   ConsumeByName(prefab: string, amount = 1): void {
@@ -455,14 +455,13 @@ export class InventoryStore {
     return this.giveToSlots(entity, this.receptionSlots(), source);
   }
 
-  private giveToSlots(
-    entity: ItemEntity,
-    slots: readonly RegisteredItemSlot[],
-    source?: import('../../componets/src/inventoryitem').ItemPosition,
-    dropPosition?: import('../../componets/src/inventoryitem').ItemPosition,
-  ): boolean {
-    const state = entity.snapshot(),
-      spec = this.requireItemSpec(entity.prefab);
+  /** inventory.lua CanAcceptCount, Lua 912-1010. Count the same receiving slots as GiveItem, including overflow. */
+  CanAcceptCount(item: ItemEntity): number {
+    return this.acceptCount(item.snapshot(false), this.receptionSlots());
+  }
+
+  private acceptCount(state: InventoryStack, slots: readonly RegisteredItemSlot[]): number {
+    const spec = this.requireItemSpec(state.itemId);
     const capacity = slots.reduce((total, { slot }) => {
       const stack = slot.get();
       return (
@@ -472,7 +471,17 @@ export class InventoryStore {
           : 0)
       );
     }, 0);
-    const count = Math.min(state.count, capacity);
+    return Math.min(state.count, capacity);
+  }
+
+  private giveToSlots(
+    entity: ItemEntity,
+    slots: readonly RegisteredItemSlot[],
+    source?: import('../../componets/src/inventoryitem').ItemPosition,
+    dropPosition?: import('../../componets/src/inventoryitem').ItemPosition,
+  ): boolean {
+    const state = entity.snapshot(),
+      count = this.acceptCount(state, slots);
     if (count === 0) {
       this.DropItem(entity, dropPosition);
       return true;
