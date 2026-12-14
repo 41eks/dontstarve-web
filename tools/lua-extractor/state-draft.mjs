@@ -167,6 +167,9 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     if (!base || base === 'TheWorld') {
       return undefined;
     }
+    if (api.draft.private && base !== 'this') {
+      return undefined;
+    }
     const finish = call => (api.draft.after ? call + '; ' + base + '.' + api.draft.after : call);
     if (args.length && fact(args.at(-1))?.arity) {
       if (args.length === 1 && fact(args[0]).arity === 3 && fact(args[0]).unit === 'world') {
@@ -197,6 +200,9 @@ export function createStateDrafter({ site, fact, binding }, fn) {
         return undefined;
       }
       const { unit: units, valueType, arity } = fact(arg) ?? {};
+      if (api.draft.unitless && ['dst', 'dst²', 'world', 'world²'].includes(units)) {
+        return undefined;
+      }
       if (api.draft.vectorArg === index && (valueType !== 'Vector3' || units !== 'world')) {
         return undefined;
       }
@@ -218,8 +224,11 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     if (parts.some(part => part === undefined)) {
       return undefined;
     }
+    // inst.components.<id> is optional on the entity, as are its sound emitter and stategraph.
     const suffix =
-      receiver.type === 'MemberExpression' && ['SoundEmitter', 'sg'].includes(receiver.identifier.name) && base !== 'sg'
+      receiver.type === 'MemberExpression' &&
+      ((['SoundEmitter', 'sg'].includes(receiver.identifier.name) && base !== 'sg') ||
+        fact(receiver)?.receiver === 'component')
         ? '!.'
         : '.';
     const call = base + suffix + template.replace('$args', () => parts.join(', '));

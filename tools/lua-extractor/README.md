@@ -80,6 +80,7 @@ loop represented by one TODO can have several hints. The default scaffold stays 
 | `network` | Replication setup, `TheNet` queries and operations on recognized netvars and net events. |
 | `stategraph` | State changes, state tags, timeouts and event dispatch on a state graph. |
 | `query` | Entity queries such as sleep, proximity, squared distance, radius and platform. |
+| `component` | A component method call that the ported TS component class has under the Lua name; `tsOwner` names the class method and file. |
 | `module` | A call to a registered function of a `require`d Lua module, such as `cooking.GetRecipe`; `tsOwner` names its TS export and file. |
 | `unknown` | An unresolved method call or local value. Review these against the Lua source. |
 
@@ -120,6 +121,14 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    listed field of the table it returns. `cooking.GetRecipe` drafts as `GetRecipe(...)`; the port adds the import.
    Lua's `recipe and recipe.stacksize or 1` drafts as `(recipe?.stacksize ?? 1)` when the field is listed and not
    boolean, since `??` would keep a false that Lua's `or` replaces, and the default has the field's type.
+   A component method with no registration maps to the ported TS class ([ts-components.mjs](ts-components.mjs)
+   reads the exported classes in `packages/componets/src` and `packages/prefab/src/components`, matching the class
+   name to the component without case, and `<id>.ts` when several match). When that class has a public method of
+   the Lua name that accepts the call's argument count, `inst.components.container:Close()` drafts as the statement
+   `inst.components.container!.Close();`, and `self:Method()` in the component's own file as `this.Method()`, private
+   methods included. Whether such a method changes state is unknown, so it drafts only as a statement; inside an
+   expression a method needs an entry in `COMPONENT_QUERIES`, whose return type a test checks against the TS method.
+   An argument with a length unit keeps the hole, since the TS method's unit is unknown.
 2. [The analyzer](state-analysis.mjs) follows aliases, typed reads and calculations. The JSON report includes
    `valueType` and `unit` when known. A local binding gets `reassigned` if a later assignment targets that
    binding, even inside a closure. [The drafter](state-draft.mjs) chooses `const` or `let` accordingly. It reads a

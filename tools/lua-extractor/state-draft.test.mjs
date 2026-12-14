@@ -5,7 +5,8 @@ import { emitPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 import { emitStateScaffold } from './state-scaffold.mjs';
 import { analyzeState } from './state-analysis.mjs';
-import { stateAPI, stateField } from './state-api.mjs';
+import { COMPONENT_QUERIES, stateAPI, stateField } from './state-api.mjs';
+import { componentClass, componentMethod } from './ts-components.mjs';
 
 const options = { stateDrafts: true };
 const file = 'components/propagator.lua';
@@ -195,6 +196,57 @@ return Stewer`;
   assert.match(notes, /\(stacksize > 1\)/);
   // An unregistered field or function, another table's field and a default of another type keep their holes.
   assert.doesNotMatch(notes, /perish|wrong|named|CalculateRecipe|result/);
+});
+
+test('ported component methods draft as statements, and only registered queries inside expressions', () => {
+  const source = `local function fn(inst)
+  local x, y, z = inst.Transform:GetWorldPosition()
+  inst.components.container:Close()
+  inst.components.container:SetNumSlots(4)
+  inst.components.container:SetNumSlots()
+  inst.components.container:SetNumSlots(4, 5)
+  inst.components.container:SetNumSlots(x)
+  inst.components.container:watchOpeners()
+  inst.components.container:LuaOnlyMethod()
+  local count = inst.components.container:NumItems()
+  if inst.components.container:IsFull() then
+    inst.components.container:DropEverything()
+  end
+end`;
+  const file = 'prefabs/example.lua';
+  const close = analyzeState(source, file).sites.find(site => site.api === 'Container:Close');
+  assert.equal(close.kind, 'component');
+  assert.equal(close.tsOwner, 'Container.Close (packages/componets/src/container.ts)');
+  const notes = drafts(emitPrefabScaffold(source, file, options));
+  assert.match(notes, /inst.components.container!.Close\(\);/);
+  assert.match(notes, /inst.components.container!.SetNumSlots\(4\);/);
+  assert.match(notes, /inst.components.container!.IsFull\(\)/);
+  // Too few or too many arguments, a length, a private method, a method TS lacks and a query nobody registered.
+  assert.equal(notes.match(/SetNumSlots/g).length, 1);
+  assert.doesNotMatch(notes, /watchOpeners|LuaOnlyMethod|NumItems|count/);
+  // A component's own methods draft on `this`, private ones included.
+  const own = `local Container = Class(function(self, inst) self.inst = inst end)
+function Container:Tidy()
+  self:watchOpeners()
+  self:Close()
+end
+return Container`;
+  const ownNotes = drafts(emitComponentScaffold(own, 'components/container.lua', options));
+  assert.match(ownNotes, /this.watchOpeners\(\);/);
+  assert.match(ownNotes, /this.Close\(\);/);
+});
+
+test('registered component queries match their ported TS methods', () => {
+  for (const [component, method, valueType] of COMPONENT_QUERIES) {
+    const ts = componentMethod(component, method);
+    assert.ok(ts, `${component}.${method} has no TS method`);
+    assert.equal(ts.required, 0, `${component}.${method} takes arguments`);
+    assert.ok(!ts.private, `${component}.${method} is private`);
+    assert.equal(ts.returnType, valueType, `${component}.${method} returns ${ts.returnType}`);
+  }
+  assert.equal(componentClass('container').className, 'Container');
+  assert.equal(componentMethod('Container', 'Close').accepted, 1);
+  assert.equal(componentClass('nosuchcomponent'), undefined);
 });
 
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {

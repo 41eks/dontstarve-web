@@ -1,4 +1,5 @@
 import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
+import { componentMethod } from './ts-components.mjs';
 
 // Receiver + method, never the method name alone. Owners describe observable Lua state,
 // not the internal layout of the engine. tsOwner documents the API. Only explicit templates are usable by the state drafter.
@@ -13,7 +14,36 @@ export function receiverAPI(value, method) {
     return stateAPI(value?.receiver, method);
   }
   const api = stateAPI(value.owner, method);
-  return api?.kind === 'lua-retained' ? api : undefined;
+  if (api) {
+    return api.kind === 'lua-retained' ? api : undefined;
+  }
+  return portedComponentCall(value.owner, method);
+}
+
+/**
+ * A method of the ported TS component class with the Lua name, which accepts the Lua call's arguments. It drafts as a
+ * statement only: whether it changes state is unknown, so a use inside an expression needs a registered query (below).
+ * Arguments with a length unit keep the hole, as the TS method's unit is unknown.
+ */
+function portedComponentCall(owner, method) {
+  const ts = componentMethod(owner, method);
+  if (!ts) {
+    return undefined;
+  }
+  const name = ts.className + '.' + method;
+  return {
+    kind: 'component',
+    owner: name,
+    access: 'call',
+    tsOwner: name + ' (' + ts.path + ')',
+    draft: {
+      template: method + '($args)',
+      minArgs: ts.required,
+      maxArgs: ts.accepted,
+      private: ts.private,
+      unitless: true,
+    },
+  };
 }
 
 function register(receiver, method, kind, owner, access, tsOwner, result, draft, note) {
@@ -524,15 +554,20 @@ for (const method of ['ClearStateGraph', 'RemoveFromScene', 'ReturnToScene', 'St
   );
 }
 
-// Explicitly verified, side-effect-free component queries can appear inside expressions.
-for (const [component, method, valueType] of [
+// Explicitly verified, side-effect-free component queries can appear inside expressions. A test checks each against
+// the ported TS method's parameters and return type.
+export const COMPONENT_QUERIES = Object.freeze([
   ['Propagator', 'GetHeatResistance', 'number'],
   ['Propagator', 'CanSpreadHeat', 'boolean'],
   ['Propagator', 'AcceptsHeat', 'boolean'],
   ['Burnable', 'IsBurning', 'boolean'],
   ['Burnable', 'IsSmoldering', 'boolean'],
   ['Burnable', 'IsControlledBurn', 'boolean'],
-]) {
+  ['Container', 'IsEmpty', 'boolean'],
+  ['Container', 'IsFull', 'boolean'],
+  ['Container', 'IsOpen', 'boolean'],
+]);
+for (const [component, method, valueType] of COMPONENT_QUERIES) {
   register(
     component,
     method,

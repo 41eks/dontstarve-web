@@ -61,7 +61,7 @@ test('nested callbacks capture aliases, shadowed locals and conflicting assignme
   do local anim = {} anim:PlayAnimation("other") end
   if flag then anim = {} end
   anim:PlayAnimation("ambiguous")
-  inst.components.bathingpool:SetRadius(5)
+  inst.components.notported:SetRadius(5)
   inst.Light:SetMystery(1)
   local self = inst.components.example
   self.count = 1
