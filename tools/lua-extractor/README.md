@@ -1340,6 +1340,21 @@ The schema supplies the `chester_eyebone.zip` bank/build and its three builds, t
 
 `--unexecuted` leaves `OnPutInInventory` (its callback is registered but not invoked) and four branch bodies: `SetBuild`'s shadow and snow build branches (their `SetBuild` calls are recorded, but the line hook lists them), `SpawnChester`'s place-and-spawn branch (`FindWalkableOffset` answers nil), and `RebindChester`'s found-Chester branch (no Chester entity exists).
 
+## Monkey barrel
+
+```sh
+pnpm extract:lua --prefab monkeybarrel
+pnpm extract:lua --prefab monkeybarrel --unexecuted
+pnpm extract:lua --prefab monkeybarrel --scaffold fn
+pnpm extract:lua --prefab monkeybarrel --check
+```
+
+`prefabs/monkeybarrel.lua` registers the barrel (and, separately, two `ruinsrespawner` Prefabs that this profile does not record). It has no SG or brain. The profile records the client and seven MasterSim scenarios: the periodic shake with both forced clip choices, a work hit that releases children and reschedules the shake, a hammer finish, the monkey-danger / safe-to-spawn cycle, an acid-rain response followed by a safe-to-spawn while it rains, and an old-save `OnPreLoad`. Two seeds expose the max-children draw and the shake period. The recorder's `childspawner` methods gained `SetSpawnedFn`, appended to an existing line.
+
+The schema supplies the `monkey_barrel.zip` bank/build, the eight-clip bank table (`idle`, `hit`, `move1`, `move2`, `shake`, `spawn`, `break`, `idle_broken`), the `cavedweller` tag, `monkeybarrel.png`, the obstacle capsule (radius 1, mass 0), the monkey child spawner (3-4 children, 30 / 120 s, enabled), the HAMMER workable (4 works), the `monkey_barrel` shared loot table, `HAUNT_SMALL`, the large burnable (FX level 4, 30 s) and propagator, the shake preset (10 ± 3 s, `move1` / `move2` / `idle`), the danger delay (60-120 s) and the acid response delay (3 + 7 s), the listened events (`warnquake`, `monkeydanger`, `safetospawn`, `onignite`) and the `isacidraining` watcher. `clipsNotInBank` is `{}` and `dynamicClips` is `[]`.
+
+`--unexecuted` leaves `ReturnChildren`'s loop and `ongohome` (no monkey child exists), `OnHaunt` (the haunt callback is not invoked by the recorder), `onsafetospawn`'s pending-task cancel, the zero-children and disabled-spawner branches (normal tuning), and `onruinsrespawn` (the sibling respawner Prefabs are out of scope).
+
 ## Reeds
 
 ```sh
