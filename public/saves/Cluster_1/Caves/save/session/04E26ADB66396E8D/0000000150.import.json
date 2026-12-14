@@ -655,6 +655,7 @@
     "grotto_waterfall_small1",
     "grotto_waterfall_small2",
     "pond",
+    "pond_mos",
     "nightmaregrowth",
     "hotspring",
     "stafflight",
@@ -1464,6 +1465,10 @@
     "pond": {
       "source": 4,
       "imported": 4
+    },
+    "pond_mos": {
+      "source": 0,
+      "imported": 0
     },
     "nightmaregrowth": {
       "source": 1,

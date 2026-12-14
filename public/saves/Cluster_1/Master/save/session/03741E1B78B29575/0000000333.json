@@ -829685,6 +829685,873 @@
           }
         }
       ],
+      "pond_mos": [
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101640",
+          "transform": {
+            "position": [
+              -967.17,
+              0.0,
+              760.59
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 4,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 149,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.97856645576622,
+                  "initial_time": 146.78496836493,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 71.095375928235,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.8045752647196,
+                  0,
+                  -1.183437000019
+                ]
+              },
+              {
+                "offset": [
+                  -1.4015054365245,
+                  0,
+                  -1.4637297464766
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101641",
+          "transform": {
+            "position": [
+              -989.13,
+              0.0,
+              688.44
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 4,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 153,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0546608120097,
+                  "initial_time": 158.19912180146,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 80.96707814221,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.7256064123964,
+                  0,
+                  0.64194512584693
+                ]
+              },
+              {
+                "offset": [
+                  -1.4428145721873,
+                  0,
+                  -1.2990998234918
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101642",
+          "transform": {
+            "position": [
+              -1096.8,
+              0.0,
+              928.41
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 142,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.94431254711103,
+                  "initial_time": 141.64688206665,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 79.024047954363,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.3963913009361,
+                  0,
+                  1.3078222943118
+                ]
+              },
+              {
+                "offset": [
+                  1.819140374547,
+                  0,
+                  0.67544836158741
+                ]
+              },
+              {
+                "offset": [
+                  -1.2427575231702,
+                  0,
+                  -1.5894771385444
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101643",
+          "transform": {
+            "position": [
+              -968.37,
+              0.0,
+              748.53
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 146,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.91819667998194,
+                  "initial_time": 137.72950199729,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 79.300766087091,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.6230436482532,
+                  0,
+                  -1.1053762033649
+                ]
+              },
+              {
+                "offset": [
+                  1.4337235755252,
+                  0,
+                  -1.6551889388364
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101644",
+          "transform": {
+            "position": [
+              -893.97,
+              0.0,
+              704.52
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 144,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0466110904577,
+                  "initial_time": 156.99166356865,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 72.030905583997,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  -0.62635836128621,
+                  0,
+                  -2.1963738578075
+                ]
+              },
+              {
+                "offset": [
+                  -1.7786366643018,
+                  0,
+                  -0.63857317738452
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101645",
+          "transform": {
+            "position": [
+              -1251.03,
+              0.0,
+              557.46
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 4,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 146,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.99122337118984,
+                  "initial_time": 148.68350567848,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 76.772592640313,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.4171253230372,
+                  0,
+                  1.355979633635
+                ]
+              },
+              {
+                "offset": [
+                  0.80892888591632,
+                  0,
+                  -2.1520674084745
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101646",
+          "transform": {
+            "position": [
+              -1124.25,
+              0.0,
+              868.17
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 150,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0765992852805,
+                  "initial_time": 161.48989279207,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 77.102719338053,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.4493824931397,
+                  0,
+                  0.82475147503956
+                ]
+              },
+              {
+                "offset": [
+                  2.0860808006488,
+                  0,
+                  -0.0023460577435221
+                ]
+              },
+              {
+                "offset": [
+                  0.55541227961117,
+                  0,
+                  -2.3185561932627
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101647",
+          "transform": {
+            "position": [
+              -1023.18,
+              0.0,
+              954.3
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 4,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 154,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0413643432645,
+                  "initial_time": 156.20465148967,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 81.944706182565,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.0844760024335,
+                  0,
+                  1.4968345967336
+                ]
+              },
+              {
+                "offset": [
+                  -1.5105871190835,
+                  0,
+                  -0.88617379983873
+                ]
+              },
+              {
+                "offset": [
+                  1.0222038510278,
+                  0,
+                  1.6393190245153
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101648",
+          "transform": {
+            "position": [
+              -955.89,
+              0.0,
+              927.33
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 4,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 157,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0219684849312,
+                  "initial_time": 153.29527273967,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 77.404797648756,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.2681990023801,
+                  0,
+                  -1.4169188016475
+                ]
+              },
+              {
+                "offset": [
+                  -0.54046956973773,
+                  0,
+                  -2.2872193569672
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101649",
+          "transform": {
+            "position": [
+              -1000.32,
+              0.0,
+              687.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 147,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0314599473335,
+                  "initial_time": 154.71899210003,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 77.330662320561,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.6327777045571,
+                  0,
+                  1.3187043340311
+                ]
+              },
+              {
+                "offset": [
+                  -1.1521008281057,
+                  0,
+                  -1.6642865204479
+                ]
+              },
+              {
+                "offset": [
+                  1.8696669275019,
+                  0,
+                  0.48283641933676
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101650",
+          "transform": {
+            "position": [
+              -1121.64,
+              0.0,
+              846.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 4,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 162,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.91317134574362,
+                  "initial_time": 136.97570186154,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 81.205935700262,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  0.25304592333113,
+                  0,
+                  -2.1501552109148
+                ]
+              },
+              {
+                "offset": [
+                  1.5272691780922,
+                  0,
+                  1.2874692510574
+                ]
+              },
+              {
+                "offset": [
+                  -0.15583613845144,
+                  0,
+                  2.0071715262001
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101651",
+          "transform": {
+            "position": [
+              -893.37,
+              0.0,
+              440.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 147,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.051092416968,
+                  "initial_time": 157.6638625452,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 71.434511795858,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.9675987331539,
+                  0,
+                  -1.0625177602176
+                ]
+              },
+              {
+                "offset": [
+                  0.92932171958967,
+                  0,
+                  1.7637825503047
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101652",
+          "transform": {
+            "position": [
+              -942.33,
+              0.0,
+              411.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 4,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 156,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.0282777574678,
+                  "initial_time": 154.24166362017,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 67.59783648306,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  1.9111835377746,
+                  0,
+                  -0.93699072561177
+                ]
+              },
+              {
+                "offset": [
+                  1.8263174970092,
+                  0,
+                  0.89231251038908
+                ]
+              },
+              {
+                "offset": [
+                  -1.446205497679,
+                  0,
+                  0.92235399254883
+                ]
+              },
+              {
+                "offset": [
+                  1.4862950303468,
+                  0,
+                  -1.690666632386
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101653",
+          "transform": {
+            "position": [
+              -724.74,
+              0.0,
+              690.84
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 137,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 1.093646885686,
+                  "initial_time": 164.0470328529,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 76.321265735622,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  2.0991965526356,
+                  0,
+                  0.20203176276745
+                ]
+              },
+              {
+                "offset": [
+                  -1.3916572482134,
+                  0,
+                  -1.6594074477739
+                ]
+              },
+              {
+                "offset": [
+                  1.8408794815224,
+                  0,
+                  -1.0938121661755
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pond_mos_id_101654",
+          "transform": {
+            "position": [
+              -1049.67,
+              0.0,
+              604.02
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "queued_spawn": true,
+              "spawning": false,
+              "regening": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 148,
+              "emergencychildreninside": 0
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 0.99988569810518,
+                  "initial_time": 149.98285471578,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0,
+                  "initial_time": 69.288257413262,
+                  "paused": true
+                }
+              }
+            },
+            "plants": [
+              {
+                "offset": [
+                  -1.5380806183552,
+                  0,
+                  0.82106987942043
+                ]
+              },
+              {
+                "offset": [
+                  -0.99962837939539,
+                  0,
+                  1.5296167437486
+                ]
+              },
+              {
+                "offset": [
+                  -0.57593903764724,
+                  0,
+                  -2.0530080572329
+                ]
+              },
+              {
+                "offset": [
+                  2.0918814170408,
+                  0,
+                  -0.74219105787712
+                ]
+              }
+            ]
+          }
+        }
+      ],
       "hotspring": [
         {
           "id": "dst_03741E1B78B29575_hotspring_id_113613",

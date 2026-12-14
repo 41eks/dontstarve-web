@@ -410,6 +410,14 @@ EVERGREEN_SAVE = {
 }
 EVERGREEN_ONLOAD = (exclusive('stump', 'burnt'), tree_growth(), dead_tree_sheds_hail)
 SPAWN_TIMERS = ('ChildSpawner_SpawnPeriod', 'ChildSpawner_RegenPeriod')
+
+
+def spawn_timer(entry, context, name):
+    """A childspawner period timer: a sampled period may exceed the nominal maximum by up to 10%."""
+    partial(entry, context, name)
+    if 'timeleft' not in entry:
+        context.fail(f'{name} missing timeleft', entry)
+    return {**entry, 'paused': entry.get('paused', False)}
 HIVE_CHILDREN = (*SPAWN_FIELDS, 'emergencychildreninside', 'emergencychildrenoutside')
 GEMS = ('greengem', 'redgem', 'bluegem', 'yellowgem', 'orangegem', 'purplegem')
 FLOWER_ANIMS = tuple(f'f{number}' for number in range(1, 11))
@@ -1077,6 +1085,16 @@ ENTITIES = {
     'grotto_waterfall_small2': grotto_glass(),
     # pond.lua saves plants and the unported frog childspawner and worldsettingstimer. A frozen pond has no plants.
     'pond': entity({'plants': pond_plants, 'childspawner': ignored, 'worldsettingstimer': ignored}),
+    # pond_mos restores its mosquito child spawner and the two world settings timers.
+    'pond_mos': entity({
+        'fishable': fishable(10),
+        'childspawner': childspawner(
+            4, fields=(*SPAWN_FIELDS, 'emergencychildreninside'),
+            keep=('queued_spawn', 'spawning', 'regening', 'timetonextspawn', 'timetonextregen',
+                  'emergencychildreninside')),
+        'worldsettingstimer': timers({name: spawn_timer for name in SPAWN_TIMERS}, into='worldsettingstimer'),
+        'plants': pond_plants,
+    }),
     # nightmaregrowth.lua OnSave: the crack's Transform:GetRotation and the assigned story line.
     'nightmaregrowth': entity({'crack_rotation': number(-180, 360, ('nightmareGrowth', 'crackRotation')),
                                'storyprogress': integer(1, 5, ('nightmareGrowth', 'storyprogress'))}),

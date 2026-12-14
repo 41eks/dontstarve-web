@@ -563,6 +563,7 @@
     "grotto_waterfall_small1",
     "grotto_waterfall_small2",
     "pond",
+    "pond_mos",
     "nightmaregrowth",
     "hotspring",
     "stafflight",
@@ -1462,6 +1463,10 @@
     "pond": {
       "source": 27,
       "imported": 27
+    },
+    "pond_mos": {
+      "source": 15,
+      "imported": 15
     },
     "nightmaregrowth": {
       "source": 0,
@@ -82324,6 +82329,186 @@
         -28.98
       ],
       "sourceNode": "Magic meadow:0:Pondopolis"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101643",
+      "prefab": "pond_mos",
+      "sourceIndex": 1,
+      "sourceId": 101643,
+      "sourcePosition": [
+        -336.39,
+        0,
+        -235.53
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101644",
+      "prefab": "pond_mos",
+      "sourceIndex": 2,
+      "sourceId": 101644,
+      "sourcePosition": [
+        -343.71,
+        0,
+        -211.48
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101645",
+      "prefab": "pond_mos",
+      "sourceIndex": 3,
+      "sourceId": 101645,
+      "sourcePosition": [
+        -379.6,
+        0,
+        -291.47
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101646",
+      "prefab": "pond_mos",
+      "sourceIndex": 4,
+      "sourceId": 101646,
+      "sourcePosition": [
+        -336.79,
+        0,
+        -231.51
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101647",
+      "prefab": "pond_mos",
+      "sourceIndex": 5,
+      "sourceId": 101647,
+      "sourcePosition": [
+        -311.99,
+        0,
+        -216.84
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101649",
+      "prefab": "pond_mos",
+      "sourceIndex": 6,
+      "sourceId": 101649,
+      "sourcePosition": [
+        -431.01,
+        0,
+        -167.82
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101650",
+      "prefab": "pond_mos",
+      "sourceIndex": 7,
+      "sourceId": 101650,
+      "sourcePosition": [
+        -388.75,
+        0,
+        -271.39
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101651",
+      "prefab": "pond_mos",
+      "sourceIndex": 8,
+      "sourceId": 101651,
+      "sourcePosition": [
+        -355.06,
+        0,
+        -300.1
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101652",
+      "prefab": "pond_mos",
+      "sourceIndex": 9,
+      "sourceId": 101652,
+      "sourcePosition": [
+        -332.63,
+        0,
+        -291.11
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101653",
+      "prefab": "pond_mos",
+      "sourceIndex": 10,
+      "sourceId": 101653,
+      "sourcePosition": [
+        -347.44,
+        0,
+        -211.16
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101654",
+      "prefab": "pond_mos",
+      "sourceIndex": 11,
+      "sourceId": 101654,
+      "sourcePosition": [
+        -387.88,
+        0,
+        -264.17
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101655",
+      "prefab": "pond_mos",
+      "sourceIndex": 12,
+      "sourceId": 101655,
+      "sourcePosition": [
+        -311.79,
+        0,
+        -128.99
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101656",
+      "prefab": "pond_mos",
+      "sourceIndex": 13,
+      "sourceId": 101656,
+      "sourcePosition": [
+        -328.11,
+        0,
+        -119.22
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101657",
+      "prefab": "pond_mos",
+      "sourceIndex": 14,
+      "sourceId": 101657,
+      "sourcePosition": [
+        -255.58,
+        0,
+        -212.28
+      ],
+      "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pond_mos_id_101648",
+      "prefab": "pond_mos",
+      "sourceIndex": 15,
+      "sourceId": 101648,
+      "sourcePosition": [
+        -363.89,
+        0,
+        -183.34
+      ],
+      "sourceNode": "Squeltch:5:Marsh"
     },
     {
       "id": "dst_03741E1B78B29575_hotspring_id_108412",
