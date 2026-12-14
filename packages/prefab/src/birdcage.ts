@@ -14,11 +14,7 @@ import { Occupiable } from '../../componets/src/occupiable';
 import { Shelf } from '../../componets/src/shelf';
 import { DefaultSleepTest, DefaultWakeTest, Sleeper } from '../../componets/src/sleeper';
 import { Trader, type TradeAcceptance, type TradeItem } from '../../componets/src/trader';
-import {
-  LunarHailBuildup,
-  LUNARHAIL_BUILDUP_DECAY_RATE,
-  LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-} from '../../componets/src/lunarhailbuildup';
+import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { Inspectable } from '../../componets/src/inspectable';
 import { foods } from '../../componets/src/preparedfoods';
@@ -40,12 +36,7 @@ import {
   type OnWorkFinished as OnWorkFinishedFn,
   type WakeUp as WakeUpFn,
 } from './generated/birdcage.schema';
-import {
-  declareLunarHailBuildup,
-  LUNARHAIL_SNOW_SYMBOLS,
-  MakeSnowCovered,
-  MakeSnowCoveredPristine,
-} from './standardcomponents';
+import { MakeSnowCovered, MakeSnowCoveredPristine, SetLunarHailBuildupAmountLarge } from './standardcomponents';
 import { BIRD_SOUNDS, isBirdId } from './birds';
 import { PlaySound, type SoundEventPath } from './sound';
 
@@ -197,19 +188,7 @@ export class BirdcageInstance extends PrefabInstance {
     shelf.SetOnTakeItem(OnLoseShelfItem);
 
     MakeSnowCovered(this);
-    // MakeSnowCovered's MakeLunarHailBuildup; its UpdateLunarHailBuildup is the display's, from the declared symbols.
-    const hail = addComponent(
-      this,
-      'lunarhailbuildup',
-      LunarHailBuildup,
-      scheduler,
-      LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-      LUNARHAIL_BUILDUP_DECAY_RATE,
-    );
-    declareLunarHailBuildup(this, LUNARHAIL_SNOW_SYMBOLS, hail);
-    // SetLunarHailBuildupAmountLarge.
-    hail.SetTotalWorkAmount(CONFIG.lunarHail.totalWork);
-    hail.SetMoonGlassAmount(CONFIG.lunarHail.moonGlass);
+    SetLunarHailBuildupAmountLarge(this);
 
     this.ListenForEvent('onbuilt', OnBuilt);
     this.ListenForEvent('gotosleep', GoToSleep);

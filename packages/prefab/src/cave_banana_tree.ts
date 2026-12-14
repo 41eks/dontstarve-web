@@ -16,6 +16,7 @@ import {
   MakeHauntableWorkAndIgnite,
   MakeNoGrowInWinter,
   MakeObstaclePhysics,
+  RemoveLunarHailBuildup,
 } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
 import type { EntityPersistData } from './saveRecord';
@@ -384,8 +385,8 @@ function stump_onload(inst: CaveBananaStumpInstance, data: EntityPersistData | u
   ) {
     // Lua 200
     stump_burnt(inst);
-    // Not ported (Lua 201): lunarhailbuildup is not ported on the stump, so there is no buildup to remove.
-    // RemoveLunarHailBuildup(inst)
+    // Lua 201
+    RemoveLunarHailBuildup(inst);
   }
 }
 

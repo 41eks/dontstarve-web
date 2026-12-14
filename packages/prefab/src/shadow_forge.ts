@@ -1,10 +1,10 @@
+import type { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { LunarHailBuildup } from '../../componets/src/pandoraschestSignatures';
 import { Prototyper } from '../../componets/src/prototyper';
 import { CreateTechTree } from '../../componets/src/techtree';
 import { Workable } from '../../componets/src/workable';
@@ -52,6 +52,7 @@ export class ShadowForgeInstance extends PrefabInstance {
 function fn(world: ShadowForgeWorld): ShadowForgeInstance {
   // SetBank / SetBuild("shadow_forge"), PlayAnimation("idle") without looping.
   const inst = new ShadowForgeInstance(SHADOW_FORGE_ID, new SpriteState({ name: 'idle', held: true, billboard: true }));
+  inst.BindScheduler(world.scheduler);
   inst.deploySmartRadius = DEPLOY_SMART_RADIUS * WORLD_SCALE;
   // MakeObstaclePhysics(inst, 0.4): the tag here, the body from the definition's physics.
   inst.addTag('blocker');
@@ -80,8 +81,6 @@ function fn(world: ShadowForgeWorld): ShadowForgeInstance {
   addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(HAUNT_TINY);
 
   MakeSnowCovered(inst);
-  // MakeSnowCovered's MakeLunarHailBuildup: a constructor-only signature.
-  addComponent(inst, 'lunarhailbuildup', LunarHailBuildup);
   return inst;
 }
 

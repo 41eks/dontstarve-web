@@ -9,7 +9,13 @@ import { LootDropper } from '../../componets/src/lootdropper';
 import { Growable, type GrowthStage } from '../../componets/src/growable';
 import { SimpleMagicGrower } from '../../componets/src/simplemagicgrower';
 import { BurnableBinding } from './treeFire';
-import { DefaultExtinguishFn, DefaultBurntFn, MakeSmallObstaclePhysics, MakeSnowCovered } from './standardcomponents';
+import {
+  DefaultBurntFn,
+  DefaultExtinguishFn,
+  MakeSmallObstaclePhysics,
+  MakeSnowCovered,
+  SetLunarHailBuildupAmountSmall,
+} from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
 import { SpringGrowthMod } from './simutil';
 import type { PlantPrefabWorld } from './worldContext';
@@ -279,6 +285,7 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
   inst.OnLoad = (_inst, data) => on_load(inst, data, world);
 
   MakeSnowCovered(inst);
+  SetLunarHailBuildupAmountSmall(inst);
   return inst;
 }
 

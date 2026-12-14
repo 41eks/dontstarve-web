@@ -6,11 +6,7 @@ import { AnimState } from '../../componets/src/animstate';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
-import {
-  LunarHailBuildup,
-  LUNARHAIL_BUILDUP_DECAY_RATE,
-  LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-} from '../../componets/src/lunarhailbuildup';
+import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { MoonAltarLinkTarget, type MoonAltarLinkWorld } from '../../componets/src/moonaltarlinktarget';
 import { Prototyper } from '../../componets/src/prototyper';
 import { Repairable } from '../../componets/src/repairable';
@@ -28,13 +24,7 @@ import {
   type PrefabEntityDefinition,
 } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
-import {
-  declareLunarHailBuildup,
-  LUNARHAIL_SNOW_SYMBOLS,
-  MakeObstaclePhysics,
-  MakeSnowCovered,
-  WORLD_SCALE,
-} from './standardcomponents';
+import { MakeObstaclePhysics, MakeSnowCovered, WORLD_SCALE } from './standardcomponents';
 import type { WorldEventEmitter } from './worldContext';
 import type { SoundEmitter } from './soundEmitter';
 import { MoonAltarPiece } from './moon_altar_pieces';
@@ -506,15 +496,6 @@ function fn(world: MoonAltarWorld, art: SpriteResources): MoonAltarInstance {
   link.onlinkbrokenfn = OnLinkBroken;
   link.onfoundotheraltarfn = OnFoundOtherAltar;
   MakeSnowCovered(inst);
-  const hail = addComponent(
-    inst,
-    'lunarhailbuildup',
-    LunarHailBuildup,
-    world.scheduler,
-    LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-    LUNARHAIL_BUILDUP_DECAY_RATE,
-  );
-  declareLunarHailBuildup(inst, LUNARHAIL_SNOW_SYMBOLS, hail);
   addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(CONFIG.haunt);
 
   inst.OnEntitySleep = OnEntitySleep;

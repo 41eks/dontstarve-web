@@ -5,7 +5,6 @@ import { createEffect, watchSignal, type GameTimeScheduler } from '@dontstarve-w
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { AnimState } from '../../componets/src/animstate';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import { LunarHailBuildup } from '../../componets/src/pandoraschestSignatures';
 import { animationLengths, animationTiming } from './animationTimings';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeObstaclePhysics, MakeSnowCovered, MakeSnowCoveredPristine } from './standardcomponents';
@@ -55,9 +54,7 @@ export class MonkeyPillarInstance extends PrefabInstance {
     // Constructor-only dependencies: inspectable's tag is its source constructor's.
     this.addTag('inspectable');
     addComponent(this, 'inspectable', Inspectable);
-    // MakeSnowCovered, then its MakeLunarHailBuildup.
     MakeSnowCovered(this);
-    addComponent(this, 'lunarhailbuildup', LunarHailBuildup);
 
     queue_moveanim_task(this);
     this.ListenForEvent('animover', OnAnimOver);

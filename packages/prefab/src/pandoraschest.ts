@@ -2,12 +2,13 @@ import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Hauntable } from '../../componets/src/hauntable';
-import { LunarHailBuildup, RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingContainer, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
 import { onclose, onopen } from './treasurechest';
 import type { PrefabWorldContext } from './worldContext';
+import { MakeSnowCovered, MakeSnowCoveredPristine, SetLunarHailBuildupAmountSmall } from './standardcomponents';
 
 export const PANDORAS_CHEST_ID = 'pandoraschest' as const;
 export type PandorasChestId = typeof PANDORAS_CHEST_ID;
@@ -27,10 +28,10 @@ export class PandorasChestInstance extends PrefabInstance {
     super(PANDORAS_CHEST_ID, new SpriteState({ name: 'closed', held: true, billboard: true }));
     this.BindWorld(world);
     MakeBuildingPersist(this);
-    // MakeChest AddTag("structure"), AddTag("chest"); MakeSnowCoveredPristine AddTag("SnowCovered").
-    for (const tag of ['structure', 'chest', 'SnowCovered']) {
-      this.addTag(tag);
-    }
+    // MakeChest AddTag("structure"), AddTag("chest"), MakeSnowCoveredPristine.
+    this.addTag('structure');
+    this.addTag('chest');
+    MakeSnowCoveredPristine(this);
     const container = MakeBuildingContainer(this, PANDORAS_CHEST_ID, world);
     container.onopenfn = onopen;
     container.onclosefn = onclose;
@@ -38,16 +39,27 @@ export class PandorasChestInstance extends PrefabInstance {
     if (world.scheduler) {
       addComponent(this, 'hauntable', Hauntable, world.scheduler).SetHauntValue(HAUNT_TINY);
     }
-    // MakeSnowCovered -> MakeLunarHailBuildup; pandora_master_postinit -> MakeRoseTarget_CreateFuel_IncreasedHorror.
-    addComponent(this, 'lunarhailbuildup', LunarHailBuildup);
+    MakeSnowCovered(this);
+    SetLunarHailBuildupAmountSmall(this);
+    // pandora_master_postinit -> MakeRoseTarget_CreateFuel_IncreasedHorror.
     addComponent(this, 'roseinspectable', RoseInspectable);
   }
 }
 
 export function pandorasChestPrefabs(world: PrefabWorldContext) {
+  const fn = () => new PandorasChestInstance(world);
+  const { skins, onSpawned } = buildingPrefab(declaration, 'pandoras_chest', undefined, fn);
   return {
     [PANDORAS_CHEST_ID]: {
-      ...buildingPrefab(declaration, 'pandoras_chest', undefined, () => new PandorasChestInstance(world)),
+      fn,
+      skins,
+      // MakeSnowCoveredPristine's OverrideSymbol("snow", "snow", "snow") is snow.zip.
+      assets: {
+        animationArchive: declaration.archive,
+        buildArchives: [declaration.archive, 'snow.zip'],
+        bank: 'pandoras_chest',
+      },
+      onSpawned,
       minimapIcon: 'pandoraschest.png',
     },
   };

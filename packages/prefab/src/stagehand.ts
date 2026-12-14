@@ -32,7 +32,7 @@ import {
 } from './generated/stagehand.schema';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
-import { declareLunarHailBuildup } from './standardcomponents';
+import { MakeSnowCovered, SetLunarHailBuildupAmountSmall } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
@@ -203,18 +203,8 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work branch is commented out.
 
   const cleanup = (stop: () => void) => inst.onRemove(stop);
-  // MakeSnowCovered's MakeLunarHailBuildup; its UpdateLunarHailBuildup is the display's, from the declared symbols.
-  const hail = addComponent(
-    inst,
-    'lunarhailbuildup',
-    LunarHailBuildup,
-    scheduler,
-    CONFIG.lunarHail.decayPeriod,
-    CONFIG.lunarHail.decayRate,
-  );
-  declareLunarHailBuildup(inst, CONFIG.snow, hail);
-  hail.SetTotalWorkAmount(CONFIG.lunarHail.totalWork);
-  hail.SetMoonGlassAmount(CONFIG.lunarHail.moonGlass);
+  MakeSnowCovered(inst);
+  SetLunarHailBuildupAmountSmall(inst);
 
   const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
   burnable.SetFXLevel(CONFIG.burnable.fxLevel);

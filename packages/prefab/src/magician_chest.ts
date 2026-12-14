@@ -3,11 +3,6 @@ import { ContainerProxy } from '../../componets/src/container_proxy';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
-import {
-  LunarHailBuildup,
-  LUNARHAIL_BUILDUP_DECAY_RATE,
-  LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-} from '../../componets/src/lunarhailbuildup';
 import { Workable } from '../../componets/src/workable';
 import { buildingPlacer, buildingPrefab, SaveBuilding } from './building';
 import { containerId, type ShadowContainerInstance } from './chester';
@@ -18,7 +13,6 @@ import type * as Lua from './generated/magician_chest.schema';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import {
-  declareLunarHailBuildup,
   DefaultBurntStructureFn,
   MakeObstaclePhysics,
   MakeSnowCovered,
@@ -174,25 +168,6 @@ export function magicianChestPrefabs(world: PrefabWorldContext): {
     addComponent(inst, 'hauntable', Hauntable, scheduler).SetHauntValue(CONFIG.hauntValue);
     inst.ListenForEvent('onbuilt', () => OnBuilt(inst));
     MakeSnowCovered(inst);
-    const hail = addComponent(
-      inst,
-      'lunarhailbuildup',
-      LunarHailBuildup,
-      scheduler,
-      LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-      LUNARHAIL_BUILDUP_DECAY_RATE,
-    );
-    declareLunarHailBuildup(
-      inst,
-      {
-        build: CONFIG.snow.build,
-        symbol: CONFIG.snow.symbol,
-        source: CONFIG.snow.source,
-        buildup: CONFIG.snow.bareHail,
-        snowyBuildup: CONFIG.snow.snowyHail,
-      },
-      hail,
-    );
     inst.OnSave = OnSave;
     inst.OnLoad = OnLoad;
     inst.OnLoadPostPass = AttachShadowContainer;

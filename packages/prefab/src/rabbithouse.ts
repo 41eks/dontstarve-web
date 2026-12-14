@@ -14,11 +14,7 @@ import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
-import {
-  LunarHailBuildup,
-  LUNARHAIL_BUILDUP_DECAY_RATE,
-  LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-} from '../../componets/src/lunarhailbuildup';
+import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { Spawner, type SpawnerChild } from '../../componets/src/spawner';
 import { Workable } from '../../componets/src/workable';
 import { buildingPlacer, buildingPrefab, SaveBuilding, type BuildingDeclaration } from './building';
@@ -51,14 +47,13 @@ import {
 } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import {
-  declareLunarHailBuildup,
   DefaultBurntStructureFn,
-  LUNARHAIL_SNOW_SYMBOLS,
   MakeObstaclePhysics,
   MakeSnowCovered,
   MakeSnowCoveredPristine,
   onloadBurnt,
   onsaveBurnt,
+  SetLunarHailBuildupAmountLarge,
 } from './standardcomponents';
 import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
 import { BurnableBinding } from './treeFire';
@@ -427,19 +422,7 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
     addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
     MakeSnowCovered(inst);
-    // MakeSnowCovered's MakeLunarHailBuildup; its UpdateLunarHailBuildup is the display's, from the declared symbols.
-    const hail = addComponent(
-      inst,
-      'lunarhailbuildup',
-      LunarHailBuildup,
-      scheduler,
-      LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-      LUNARHAIL_BUILDUP_DECAY_RATE,
-    );
-    declareLunarHailBuildup(inst, LUNARHAIL_SNOW_SYMBOLS, hail);
-    // SetLunarHailBuildupAmountLarge.
-    hail.SetTotalWorkAmount(CONFIG.lunarHail.totalWork);
-    hail.SetMoonGlassAmount(CONFIG.lunarHail.moonGlass);
+    SetLunarHailBuildupAmountLarge(inst);
 
     // MakeMediumBurnable(inst, nil, nil, true) and MakeLargePropagator. The structure's DefaultBurnFn /
     // DefaultExtinguishFn change nothing; RemoveComponent("burnable") is the binding's.

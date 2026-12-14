@@ -13,7 +13,6 @@ import { WASPHIVE_CONFIG as CONFIG } from './generated/wasphive.schema';
 import type * as Lua from './generated/wasphive.schema';
 import {
   addHiveBurnable,
-  addHiveHail,
   addHiveHealth,
   addHivePropagator,
   configureHiveRelease,
@@ -27,6 +26,7 @@ import { definePrefabIds } from './prefabRegistration';
 import {
   DefaultBurnFn,
   MakeObstaclePhysics,
+  MakeSnowCovered,
   MakeSnowCoveredPristine,
   RemovePhysicsColliders,
 } from './standardcomponents';
@@ -172,7 +172,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   inst.ListenForEvent('death', OnKilled);
 
   addHivePropagator(inst, world, CONFIG.propagator);
-  addHiveHail(inst, world);
+  MakeSnowCovered(inst);
   addComponent(inst, 'inspectable', Inspectable);
   inst.OnEntitySleep = OnEntitySleep;
   inst.OnEntityWake = OnEntityWake;

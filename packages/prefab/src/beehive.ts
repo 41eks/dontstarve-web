@@ -19,7 +19,6 @@ import { BEEHIVE_CONFIG as CONFIG } from './generated/beehive.schema';
 import type * as Lua from './generated/beehive.schema';
 import {
   addHiveBurnable,
-  addHiveHail,
   addHiveHealth,
   addHivePropagator,
   configureHiveRelease,
@@ -35,8 +34,10 @@ import {
   DefaultBurnFn,
   MakeMediumFreezableCharacter,
   MakeObstaclePhysics,
+  MakeSnowCovered,
   MakeSnowCoveredPristine,
   RemovePhysicsColliders,
+  SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { WorldPhase } from '@dontstarve-web/signals';
@@ -277,7 +278,8 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   );
   inst.ListenForEvent('death', OnKilled);
   addHivePropagator(inst, world, CONFIG.propagator);
-  addHiveHail(inst, world, CONFIG.lunarHail);
+  MakeSnowCovered(inst);
+  SetLunarHailBuildupAmountSmall(inst);
 
   const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
   hauntable.SetHauntValue(CONFIG.hauntValue);

@@ -3,22 +3,13 @@ import { ErodeAway } from '../../componets/src/erodeaway';
 import { Health } from '../../componets/src/health';
 import { Burnable } from '../../componets/src/burnable';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
-import {
-  LunarHailBuildup,
-  LUNARHAIL_BUILDUP_DECAY_RATE,
-  LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-} from '../../componets/src/lunarhailbuildup';
+import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { type PrefabInstance } from './prefabInstance';
-import {
-  DefaultBurntFn,
-  DefaultExtinguishFn,
-  declareLunarHailBuildup,
-  LUNARHAIL_SNOW_SYMBOLS,
-} from './standardcomponents';
+import { DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
 import type { SpawnGroundItem } from './groundPrefab';
 import type { FireFxHost } from './treeFire';
 import type { WorldFx } from './world_fx';
@@ -128,26 +119,6 @@ export function addHivePropagator(inst: PrefabInstance, world: HiveWorld, preset
     world.scheduler,
     world.getWatchWorldContent,
   );
-}
-
-export function addHiveHail(
-  inst: PrefabInstance,
-  world: HiveWorld,
-  amounts?: { work: number; moonGlass: number },
-): void {
-  const hail = addComponent(
-    inst,
-    'lunarhailbuildup',
-    LunarHailBuildup,
-    world.scheduler,
-    LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-    LUNARHAIL_BUILDUP_DECAY_RATE,
-  );
-  declareLunarHailBuildup(inst, LUNARHAIL_SNOW_SYMBOLS, hail);
-  if (amounts) {
-    hail.SetTotalWorkAmount(amounts.work);
-    hail.SetMoonGlassAmount(amounts.moonGlass);
-  }
 }
 
 export function findHiveHauntTarget(

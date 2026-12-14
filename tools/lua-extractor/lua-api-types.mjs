@@ -367,13 +367,7 @@ export const MAKE_FUNCTIONS = new Map([
       ts: "the deployable's `placer` declaration (`addComponent(inst, 'deployable', Deployable, ..., { placer })`), or `buildingPlacer(declaration, id)` for a building; its postinit_fn runs on the placer entity (API_STATIC_CONTRACTS)",
     },
   ],
-  [
-    'MakeLunarHailBuildup',
-    {
-      port: 'ported',
-      ts: "`addComponent(inst, 'lunarhailbuildup', LunarHailBuildup)` and `declareLunarHailBuildup(inst, snow, buildup)` where the source's MakeSnowCovered reaches it",
-    },
-  ],
+  ['MakeLunarHailBuildup', SAME],
   [
     'MakeRoseTarget_CreateFuel_IncreasedHorror',
     { port: 'ported', ts: "`addComponent(inst, 'roseinspectable', RoseInspectable)`, as atrium_rubble.ts" },

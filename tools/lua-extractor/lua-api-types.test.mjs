@@ -127,11 +127,14 @@ test('records every standardcomponents.ts Make* export as same, and notes the he
     'local function fn(inst)',
     '    MakeHauntableLaunch(inst)',
     '    MakeHauntableDropFirstItem(inst)',
-    '    MakeLunarHailBuildup(inst)',
+    '    MakeRoseTarget_CreateFuel_IncreasedHorror(inst)',
     'end',
   ].join('\n');
   const output = emitStickHeadScaffold(source, 'prefabs/x.lua', 'fn');
   assert.doesNotMatch(output, /API map: MakeHauntableLaunch /);
   assert.match(output, /\/\/ API map: MakeHauntableDropFirstItem has no TS port; add the smallest source-faithful one/);
-  assert.match(output, /\/\/ API map: MakeLunarHailBuildup is ported as `addComponent\(inst, 'lunarhailbuildup'/);
+  assert.match(
+    output,
+    /\/\/ API map: MakeRoseTarget_CreateFuel_IncreasedHorror is ported as `addComponent\(inst, 'roseinspectable'/,
+  );
 });

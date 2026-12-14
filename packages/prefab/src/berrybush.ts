@@ -10,11 +10,12 @@ import { Pickable } from './components/pickable';
 import { BurnableBinding } from './treeFire';
 import {
   DefaultBurnFn,
-  DefaultExtinguishFn,
   DefaultBurntFn,
+  DefaultExtinguishFn,
   MakeNoGrowInWinter,
   MakeSmallObstaclePhysics,
   MakeSnowCovered,
+  SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
 import { SpringGrowthMod } from './simutil';
@@ -214,6 +215,7 @@ function fn(world: PlantPrefabWorld): BerrybushInstance {
   workable.SetWorkLeft(1);
 
   MakeSnowCovered(inst);
+  SetLunarHailBuildupAmountSmall(inst);
   MakeNoGrowInWinter(inst);
 
   // normal_postinit

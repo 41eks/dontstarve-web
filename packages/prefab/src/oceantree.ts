@@ -1,3 +1,4 @@
+import type { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { type GetWatchWorldContent } from '@dontstarve-web/signals';
@@ -7,7 +8,7 @@ import { Growable } from '../../componets/src/growable';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
-import { LunarHailBuildup, WaterPhysics, Waxable } from '../../componets/src/oceantreeSignatures';
+import { WaterPhysics, Waxable } from '../../componets/src/oceantreeSignatures';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import { SimpleMagicGrower } from '../../componets/src/simplemagicgrower';
 import { Timer } from '../../componets/src/timer';
@@ -15,7 +16,14 @@ import { Workable } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
-import { MakeSnowCovered, MakeWaterObstaclePhysics } from './standardcomponents';
+import {
+  MakeSnowCovered,
+  MakeSnowCoveredPristine,
+  MakeWaterObstaclePhysics,
+  SetLunarHailBuildupAmountLarge,
+  SetLunarHailBuildupAmountMedium,
+  SetLunarHailBuildupAmountSmall,
+} from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { TREE_BURN_TIME } from './treeFire';
 
@@ -115,34 +123,35 @@ function Sway(inst: OceanTreeInstance): void {
 }
 
 /**
- * SetShort / SetNormal / SetTall share this: the stage's bank and build, work, loot, shelter and sway. Their
- * SetLunarHailBuildupAmount* call is skipped (lunarhailbuildup is a signature), and update_ripples_roots's children are
- * not ported.
+ * SetShort / SetNormal / SetTall share this: the stage's bank and build, work, lunar hail amounts, loot, shelter and
+ * sway. update_ripples_roots's children are not ported.
  */
 function SetStageArt(
   inst: OceanTreeInstance,
   name: 'short' | 'normal' | 'tall',
   chops: number,
+  SetLunarHailBuildupAmount: (inst: OceanTreeInstance) => void,
   loot: readonly string[],
 ): void {
   inst.AnimState.SetBank(`oceantree_${name}`);
   inst.AnimState.SetBuild(`oceantree_${name}.zip`);
   inst.components.workable?.SetWorkLeft(chops);
+  SetLunarHailBuildupAmount(inst);
   inst.components.lootdropper.SetLoot(loot);
   inst.addTag('shelter');
   Sway(inst);
 }
 function SetShort(inst: OceanTreeInstance): void {
   inst.drop_oceantreenut_chance = tree_data.oceantreenut_chance_short;
-  SetStageArt(inst, 'short', EVERGREEN_CHOPS_SMALL, tree_data.short_loot);
+  SetStageArt(inst, 'short', EVERGREEN_CHOPS_SMALL, SetLunarHailBuildupAmountSmall, tree_data.short_loot);
 }
 function SetNormal(inst: OceanTreeInstance): void {
   inst.drop_oceantreenut_chance = tree_data.oceantreenut_chance_medium;
-  SetStageArt(inst, 'normal', EVERGREEN_CHOPS_NORMAL, tree_data.normal_loot);
+  SetStageArt(inst, 'normal', EVERGREEN_CHOPS_NORMAL, SetLunarHailBuildupAmountMedium, tree_data.normal_loot);
 }
 function SetTall(inst: OceanTreeInstance): void {
   inst.drop_oceantreenut_chance = tree_data.oceantreenut_chance_tall;
-  SetStageArt(inst, 'tall', EVERGREEN_CHOPS_TALL, tree_data.tall_loot);
+  SetStageArt(inst, 'tall', EVERGREEN_CHOPS_TALL, SetLunarHailBuildupAmountLarge, tree_data.tall_loot);
 }
 
 /** The stage whose Set* fn last chose the bank: growable's, or SetTall's for a no_grow tree that has none. */
@@ -206,10 +215,11 @@ function onloadpostpass(inst: OceanTreeInstance): void {
  * (update_ripples_roots), OnEntitySleep / OnEntityWake, the on_collide and timerdone listeners, workable's chop
  * callbacks, burnable's AddBurnFX and its ignite / extinguish / burnt callbacks, propagator's SetOnFlashPoint,
  * inspectable.getstatus, growable's growfn transitions, sproutfn, override_treegrowthsolution_fn, the DoTaskInTime(0)
- * that gives a tree on land MakeObstaclePhysics(.25), MakeLunarHailBuildup's listener and task, and the SoundEmitter.
+ * that gives a tree on land MakeObstaclePhysics(.25), and the SoundEmitter.
  */
 function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance {
   const inst = new OceanTreeInstance(OCEANTREE_ID, new SpriteState({ name: anims.sway1, billboard: true }));
+  inst.BindScheduler(world.scheduler);
   inst.minimap.SetPriority(-1);
   inst.physicsRadiusOverride = 2.35;
   // Lua: MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75)
@@ -220,9 +230,7 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   inst.addTag('event_trigger');
   inst.addTag('tree');
   inst.setScale(1.1);
-  // MakeSnowCoveredPristine: the snow override, the SnowCovered tag and the hidden layer; MakeSnowCovered finds the tag
-  // already there, so this one call does both.
-  MakeSnowCovered(inst);
+  MakeSnowCoveredPristine(inst);
 
   const stage = 1 + Math.floor(Math.random() * 3);
   inst.AnimState.DeclareAnimationAssets(ANIMATION_ARCHIVES, sprites.archives);
@@ -285,8 +293,8 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   addComponent(inst, 'hauntable', Hauntable, world.scheduler);
   inst.OnSave = onsave;
   inst.OnLoad = onload;
-  // MakeSnowCovered -> MakeLunarHailBuildup, then MakeWaxablePlant.
-  addComponent(inst, 'lunarhailbuildup', LunarHailBuildup);
+  MakeSnowCovered(inst);
+  // MakeWaxablePlant.
   addComponent(inst, 'waxable', Waxable);
   // Neither stump nor burnt: a random frame of the sway.
   inst.sprite.setFrameAt(Math.random());

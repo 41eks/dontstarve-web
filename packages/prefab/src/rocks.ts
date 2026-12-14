@@ -8,6 +8,7 @@ import {
   MakeSnowCovered,
   MakeSnowCoveredPristine,
   RemovePhysicsColliders,
+  SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
@@ -15,7 +16,6 @@ import { ErodeAway } from '../../componets/src/erodeaway';
 import { LootDropper, SetSharedLootTable, type ChanceLootTable } from '../../componets/src/lootdropper';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import { LunarHailBuildup } from '../../componets/src/pandoraschestSignatures';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { addComponent } from './components';
 import type { SpawnGroundItem } from './groundPrefab';
@@ -190,6 +190,7 @@ export class RockInstance extends PrefabInstance {
 
   constructor(prefab: string, world: RockWorld, anim: string, tag?: string, multcolour = 0.5) {
     super(prefab, new SpriteState({ name: anim, billboard: true }));
+    this.BindScheduler(world.scheduler);
     this.sprite.playOnce(anim); // PlayAnimation(anim), never looping.
     MakeSnowCoveredPristine(this);
     this.addTag('boulder');
@@ -214,13 +215,12 @@ export class RockInstance extends PrefabInstance {
     }
     const hauntable = addComponent(this, 'hauntable', Hauntable, world.scheduler);
     hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work code is commented out in source.
-    // Constructor-only dependencies: inspectable's tag is its source constructor's, and nameoverride and
-    // SetLunarHailBuildupAmountSmall configure behavior these classes do not have yet.
+    // Constructor-only dependencies: inspectable's tag is its source constructor's, and nameoverride configures
+    // behavior these classes do not have yet.
     this.addTag('inspectable');
     addComponent(this, 'inspectable', Inspectable);
-    // MakeSnowCovered, then its MakeLunarHailBuildup.
     MakeSnowCovered(this);
-    addComponent(this, 'lunarhailbuildup', LunarHailBuildup);
+    SetLunarHailBuildupAmountSmall(this);
   }
 }
 

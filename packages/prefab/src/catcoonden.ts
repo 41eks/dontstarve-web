@@ -25,6 +25,7 @@ import {
   MakeSmallObstaclePhysics,
   MakeSnowCovered,
   MakeSnowCoveredPristine,
+  SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
 import type { ReadonlyVector3 } from './transform';
@@ -393,7 +394,7 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
   inspectable.getstatus = (den, _viewer) => getstatus(den as CatcoonDenInstance);
 
   MakeSnowCovered(inst);
-  // Not ported (Lua 289): SetLunarHailBuildupAmountSmall(inst) - the lunar hail component's look and save.
+  SetLunarHailBuildupAmountSmall(inst);
 
   inst.OnEntityWake = OnEntityWake;
   inst.OnEntitySleep = OnEntitySleep;

@@ -36,7 +36,17 @@ import {
   type GetWatchWorldContent,
 } from '@dontstarve-web/signals';
 import type { Pickable } from './components/pickable';
-import type { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
+import {
+  LUNARHAIL_BUILDUP_DECAY_RATE,
+  LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
+  LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_LARGE,
+  LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_MEDIUM,
+  LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_SMALL,
+  LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE,
+  LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM,
+  LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_SMALL,
+  LunarHailBuildup,
+} from '../../componets/src/lunarhailbuildup';
 
 /** World units per DST unit. */
 export { WORLD_SCALE } from './tile';
@@ -597,13 +607,66 @@ export function MakeSnowCoveredPristine(inst: PrefabInstance): void {
 }
 
 /**
- * standardcomponents.lua MakeSnowCovered: MakeSnowCoveredPristine unless the prefab already called it. Its Show/Hide by
- * TheWorld.state.issnowcovered, like every later change, is the display's HandleAllSnowSymbols. The caller adds
- * MakeLunarHailBuildup's lunarhailbuildup itself.
+ * standardcomponents.lua MakeSnowCovered: MakeSnowCoveredPristine unless the prefab already called it, then
+ * MakeLunarHailBuildup. Its Show/Hide by TheWorld.state.issnowcovered, like every later change, is the display's
+ * HandleAllSnowSymbols. The world's scheduler must be bound (BindWorld / BindScheduler) first.
  */
 export function MakeSnowCovered(inst: PrefabInstance): void {
   if (!inst.hasTag('SnowCovered')) {
     MakeSnowCoveredPristine(inst);
+  }
+
+  // Lua 848-852: the display shows or hides the snow layer by TheWorld.state.issnowcovered.
+  // `TheWorld.ismastersim and inst.Network`: this game is always the master sim, and every entity is a networked one.
+  MakeLunarHailBuildup(inst);
+}
+
+/**
+ * standardcomponents.lua MakeLunarHailBuildup (integrated into MakeSnowCovered). Its lunarhailbuildupworkablestatechanged
+ * listener and its UpdateLunarHailBuildup task are the display's, which follows the declared symbols and the
+ * component's buildupWorkable.
+ */
+export function MakeLunarHailBuildup(inst: PrefabInstance): void {
+  const lunarhailbuildup = addComponent(
+    inst,
+    'lunarhailbuildup',
+    LunarHailBuildup,
+    worldScheduler(inst),
+    LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
+    LUNARHAIL_BUILDUP_DECAY_RATE,
+  );
+  declareLunarHailBuildup(inst, LUNARHAIL_SNOW_SYMBOLS, lunarhailbuildup);
+}
+
+/**
+ * standardcomponents.lua RemoveLunarHailBuildup. With no workable buildup left, the display's UpdateLunarHailBuildup look
+ * returns to plain snow, and its task and listener end with the component.
+ */
+export function RemoveLunarHailBuildup(inst: PrefabInstance): void {
+  removeComponent(inst, 'lunarhailbuildup');
+}
+
+/** standardcomponents.lua SetLunarHailBuildupAmountSmall. */
+export function SetLunarHailBuildupAmountSmall(inst: PrefabInstance): void {
+  if (inst.components.lunarhailbuildup) {
+    inst.components.lunarhailbuildup.SetTotalWorkAmount(LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_SMALL);
+    inst.components.lunarhailbuildup.SetMoonGlassAmount(LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_SMALL);
+  }
+}
+
+/** standardcomponents.lua SetLunarHailBuildupAmountMedium. */
+export function SetLunarHailBuildupAmountMedium(inst: PrefabInstance): void {
+  if (inst.components.lunarhailbuildup) {
+    inst.components.lunarhailbuildup.SetTotalWorkAmount(LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM);
+    inst.components.lunarhailbuildup.SetMoonGlassAmount(LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_MEDIUM);
+  }
+}
+
+/** standardcomponents.lua SetLunarHailBuildupAmountLarge. */
+export function SetLunarHailBuildupAmountLarge(inst: PrefabInstance): void {
+  if (inst.components.lunarhailbuildup) {
+    inst.components.lunarhailbuildup.SetTotalWorkAmount(LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE);
+    inst.components.lunarhailbuildup.SetMoonGlassAmount(LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_LARGE);
   }
 }
 

@@ -30,11 +30,13 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import {
   DefaultBurnFn,
-  declareLunarHailBuildup,
   DefaultBurntFn,
   DefaultExtinguishFn,
   MakeObstaclePhysics,
+  MakeSnowCovered,
+  RemoveLunarHailBuildup,
   RemovePhysicsColliders,
+  SetLunarHailBuildupAmountLarge,
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import type { ReadonlyVector3 } from './transform';
@@ -134,14 +136,6 @@ const ondug: DugCallback = inst => {
   inst.components.lootdropper.SpawnLootPrefab(CONFIG.stump.loot);
   inst.remove();
 };
-
-/**
- * standardcomponents.lua RemoveLunarHailBuildup. The removal leaves no workable buildup, so the display's
- * UpdateLunarHailBuildup look returns to plain snow, as the source's last workable-state event does.
- */
-function RemoveLunarHailBuildup(inst: LivingTreeInstance): void {
-  removeComponent(inst, 'lunarhailbuildup');
-}
 
 function burnStump(owner: Parameters<BurnableOnBurntFn>[0]): void {
   if (owner instanceof LivingTreeInstance) {
@@ -294,19 +288,8 @@ function fn(world: LivingTreeWorld, position: ReadonlyVector3): ReturnType<Const
   makePropagator(inst, CONFIG.tree.propagator);
   makeHauntable(inst, CONFIG.tree.hauntCooldown);
 
-  // MakeLunarHailBuildup; its UpdateLunarHailBuildup is the display's, from the declared symbols.
-  const { lunarHail } = CONFIG;
-  const buildup = addComponent(
-    inst,
-    'lunarhailbuildup',
-    LunarHailBuildup,
-    world.scheduler,
-    lunarHail.decayPeriod,
-    lunarHail.decayRate,
-  );
-  declareLunarHailBuildup(inst, CONFIG.snow, buildup);
-  buildup.SetTotalWorkAmount(lunarHail.work);
-  buildup.SetMoonGlassAmount(lunarHail.moonGlass);
+  MakeSnowCovered(inst);
+  SetLunarHailBuildupAmountLarge(inst);
 
   // OnHalloweenSetup requires the HALLOWED_NIGHTS world event and the livingtree_halloween prefab.
   inst.OnSave = onsave;

@@ -9,17 +9,7 @@ import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper
 import { Waxable } from '../../componets/src/oceantreeSignatures';
 import { Timer } from '../../componets/src/timer';
 import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
-import {
-  LunarHailBuildup,
-  LUNARHAIL_BUILDUP_DECAY_RATE,
-  LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-  LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_LARGE,
-  LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_MEDIUM,
-  LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_SMALL,
-  LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE,
-  LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM,
-  LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_SMALL,
-} from '../../componets/src/lunarhailbuildup';
+import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { Worker } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
@@ -28,11 +18,14 @@ import type { EntityPersistData } from './saveRecord';
 import { PINECONE_SAPLING_CONFIG } from './generated/pinecone_sapling.schema';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import {
-  declareLunarHailBuildup,
-  LUNARHAIL_SNOW_SYMBOLS,
   MakeObstaclePhysics,
   MakeSnowCovered,
+  MakeSnowCoveredPristine,
+  RemoveLunarHailBuildup,
   RemovePhysicsColliders,
+  SetLunarHailBuildupAmountLarge,
+  SetLunarHailBuildupAmountMedium,
+  SetLunarHailBuildupAmountSmall,
   WORLD_SCALE,
 } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
@@ -148,9 +141,9 @@ export class EvergreenInstance extends PrefabInstance {
       const tint = minimumTint + random() * (1 - minimumTint);
       this.sprite.setColour([tint, tint, tint]);
     }
-    // evergreens.lua MakeSnowCoveredPristine + MakeSnowCovered: the build's own `snow` symbol is replaced from
-    // snow.zip; the display shows it while the world is snow covered.
-    MakeSnowCovered(this);
+    // MakeSnowCoveredPristine: the build's own `snow` symbol is replaced from snow.zip; the display shows it while the
+    // world is snow covered.
+    MakeSnowCoveredPristine(this);
     const workable = addComponent(this, 'workable', Workable);
     workable.SetWorkAction('CHOP');
     workable.SetOnWorkCallback(chop_tree);
@@ -193,39 +186,18 @@ export class EvergreenInstance extends PrefabInstance {
     });
     growable.SetStage(stage);
     growable.StartGrowing();
-    // MakeSnowCovered's MakeLunarHailBuildup comes after SetStage in evergreens.lua, so a new tree keeps the
-    // component's medium amounts until its next Set*; a loaded one gets its stage's from growable's OnLoad.
-    MakeLunarHailBuildup(this);
+    // MakeSnowCovered comes after SetStage in evergreens.lua, so a new tree keeps the lunar hail buildup's medium
+    // amounts until its next Set*; a loaded one gets its stage's from growable's OnLoad.
+    MakeSnowCovered(this);
     addComponent(this, 'waxable', Waxable, { hasWaxFn: true, needsSpray: true });
   }
 }
 
-/** standardcomponents.lua MakeLunarHailBuildup; its UpdateLunarHailBuildup is the display's, from the declared symbols. */
-function MakeLunarHailBuildup(inst: EvergreenInstance): void {
-  const buildup = addComponent(
-    inst,
-    'lunarhailbuildup',
-    LunarHailBuildup,
-    inst.world.scheduler,
-    LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
-    LUNARHAIL_BUILDUP_DECAY_RATE,
-  );
-  declareLunarHailBuildup(inst, LUNARHAIL_SNOW_SYMBOLS, buildup);
-}
-
-/**
- * standardcomponents.lua RemoveLunarHailBuildup. The removal leaves no workable buildup, so the display's
- * UpdateLunarHailBuildup look returns to plain snow.
- */
-function RemoveLunarHailBuildup(inst: EvergreenInstance): void {
-  removeComponent(inst, 'lunarhailbuildup');
-}
-
 /** SetShort / SetNormal / SetTall's SetLunarHailBuildupAmount*; SetOld keeps the previous stage's amounts. */
-const LUNARHAIL_AMOUNTS = [
-  [LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_SMALL, LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_SMALL],
-  [LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM, LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_MEDIUM],
-  [LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE, LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_LARGE],
+const SET_LUNARHAIL_BUILDUP_AMOUNT = [
+  SetLunarHailBuildupAmountSmall,
+  SetLunarHailBuildupAmountMedium,
+  SetLunarHailBuildupAmountLarge,
 ] as const;
 
 const stageOf = (inst: EvergreenInstance) => inst.components.growable.GetStage() - 1;
@@ -252,11 +224,7 @@ function playSound(inst: EvergreenInstance, path: SoundEventPath): void {
 /** Set*: the stage's work, loot and shelter, then its resting clip. */
 function setStage(inst: EvergreenInstance): void {
   inst.components.workable!.SetWorkLeft(EVERGREEN_CHOPS[stageOf(inst)]);
-  const amounts = LUNARHAIL_AMOUNTS[stageOf(inst)];
-  if (amounts) {
-    inst.components.lunarhailbuildup?.SetTotalWorkAmount(amounts[0]);
-    inst.components.lunarhailbuildup?.SetMoonGlassAmount(amounts[1]);
-  }
+  SET_LUNARHAIL_BUILDUP_AMOUNT[stageOf(inst)]?.(inst);
   inst.components.lootdropper.SetLoot(inst.variant.loot[stageOf(inst)]);
   if (stageOf(inst) === 3) {
     inst.removeTag('shelter');

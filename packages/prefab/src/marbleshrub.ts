@@ -15,6 +15,7 @@ import {
   MakeSnowCovered,
   MakeSnowCoveredPristine,
   RemovePhysicsColliders,
+  SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
@@ -145,6 +146,7 @@ export class MarbleShrubInstance extends PrefabInstance {
     workable.SetWorkLeft(STAGES[0].workleft);
     workable.SetOnWorkCallback((_inst, _worker, workleft) => this.onworked(workleft));
     MakeSnowCovered(this);
+    SetLunarHailBuildupAmountSmall(this);
 
     growable.SetStage(growthstage);
     growable.StartGrowing();

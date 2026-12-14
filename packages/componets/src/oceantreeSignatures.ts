@@ -22,4 +22,3 @@ export class Waxable {
   }
 }
 export { WaterPhysics } from './watertreePillarSignatures';
-export { LunarHailBuildup } from './pandoraschestSignatures';
