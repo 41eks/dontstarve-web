@@ -31,7 +31,7 @@ import { LightningGoatStateGraph, type LightningGoatSound } from '../../stategra
 import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { animationLengths } from './animationTimings';
-import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
+import { MakeCharacterPhysics, MakeMediumBurnableCharacter, WORLD_SCALE } from './standardcomponents';
 
 export const LIGHTNINGGOAT_ID = 'lightninggoat' as const;
 
@@ -269,7 +269,7 @@ function CreateBrainWorld(inst: LightningGoatInstance, world: LightningGoatWorld
 
 /**
  * lightninggoat.lua fn(), as far as it is ported. Not ported: combat (RetargetFn, KeepTargetFn, OnAttacked and its
- * electric retaliation and ShareTarget), MakeMediumBurnableCharacter, MakeMediumFreezableCharacter, MakeHauntablePanic,
+ * electric retaliation and ShareTarget), MakeMediumFreezableCharacter, MakeHauntablePanic,
  * spawnedforhunt, the DynamicShadow and bloom. saltlicker is minimal: salt licks are not ported.
  */
 function fn(world: LightningGoatWorld): LightningGoatInstance {
@@ -298,6 +298,12 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
 
   addComponent(inst, 'timer', Timer, scheduler);
   addComponent(inst, 'saltlicker', SaltLicker).SetUp(SALTLICK_LIGHTNINGGOAT_USES);
+
+  // Lua 280: MakeMediumBurnableCharacter(inst, "lightning_goat_body")
+  MakeMediumBurnableCharacter(inst, 'lightning_goat_body', undefined, {
+    scheduler,
+    watchWorldContent: world.getWatchWorldContent,
+  });
 
   inst.ListenForEvent('electrocute', () => OnElectrocute(inst, world));
   inst.ListenForEvent('lightningstrike', () => setcharged(inst, world));

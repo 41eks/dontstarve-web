@@ -14,7 +14,7 @@ import {
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { MandrakeBrain } from '../../brains/src/mandrakebrain';
 import { AnimState } from '../../componets/src/animstate';
-import { Burnable } from '../../componets/src/burnable';
+import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { Freezable } from '../../componets/src/freezable';
@@ -23,7 +23,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { luaFunction } from '../../componets/src/luaTrace';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import type { Propagator } from '../../componets/src/propagator';
 import { MandrakeStateGraph, type MandrakeStateInst } from '../../stategraphs/src/SGMandrake';
 import { addComponent } from './components';
 import {
@@ -42,7 +42,7 @@ import { MANDRAKE_ID } from './mandrake';
 import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeCharacterPhysics, MakeTinyFreezableCharacter } from './standardcomponents';
+import { MakeCharacterPhysics, MakeSmallBurnableCharacter, MakeTinyFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -369,24 +369,11 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   addComponent(inst, 'follower', Follower<PrefabInstance>, (leader, distance) => inst.IsNear(leader, distance));
 
-  // Lua 172: MakeSmallBurnableCharacter(inst, "swap_fire") and its MakeSmallPropagator; the burning character fx is
-  // not ported, so the burnable spawns none.
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
-  burnable.SetFXLevel(CONFIG.burnable.fxLevel);
-  burnable.SetBurnTime(6);
-  burnable.canlight = false;
-  // No offset: with a symbol, Vector3(0, 0, 0.1).
-  burnable.AddBurnFX('character', { x: 0, y: 0, z: 0.1 }, CONFIG.burnable.symbol);
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    'small',
-    range => inst.TheSim.FindEntities(inst.position, range, undefined, PROPAGATOR_CANT_TAGS),
-    dstUnitsToWorld(1),
+  // Lua 172: MakeSmallBurnableCharacter(inst, "swap_fire")
+  const [burnable] = MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, {
     scheduler,
-    world.getWatchWorldContent,
-  ).acceptsheat = false;
+    watchWorldContent: world.getWatchWorldContent,
+  });
   // Not ported (Lua 173): burnable.nocharring; the ported burnable does not char what burns.
   // Lua 174-175.
   burnable.SetBurnTime(CONFIG.burnable.burnTime);

@@ -605,6 +605,11 @@ describe('beefalo health', () => {
       }
       // Only a domesticated pudgy beefalo adds sanityaura, and domestication is not ported.
       expect(s.inst.components.sanityaura).toBeUndefined();
+      expect(s.inst.components.burnable!.burntime).toBe(10);
+      const propagator = s.inst.components.propagator!;
+      expect(propagator.AcceptsHeat()).toBe(false);
+      expect(propagator.flashpoint).toBeGreaterThanOrEqual(45);
+      expect(propagator.flashpoint).toBeLessThanOrEqual(55);
       const status = () => s.inst.components.inspectable!.getstatus!(s.inst);
       expect(status()).toBeUndefined();
       s.inst.components.beard.SetBits(0);

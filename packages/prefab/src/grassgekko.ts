@@ -11,7 +11,7 @@ import {
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { GrassGekkoBrain } from '../../brains/src/grassgekkobrain';
 import { AnimState } from '../../componets/src/animstate';
-import { Burnable } from '../../componets/src/burnable';
+import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { ErodeAway } from '../../componets/src/erodeaway';
@@ -26,7 +26,7 @@ import { LocoMotor } from '../../componets/src/locomotor';
 import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlayerProx } from '../../componets/src/playerprox';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Timer } from '../../componets/src/timer';
 import {
@@ -43,6 +43,7 @@ import type { SoundEmitter } from './soundEmitter';
 import {
   MakeCharacterPhysics,
   MakeHauntablePanicAndIgnite,
+  MakeSmallBurnableCharacter,
   MakeSmallFreezableCharacter,
   WORLD_SCALE,
 } from './standardcomponents';
@@ -330,23 +331,13 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;
 
-  // MakeSmallBurnableCharacter(inst, "grassgecko_body", FX_OFFSET) and its MakeSmallPropagator; the burning
-  // character fx is not ported, so the burnable spawns none.
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
-  burnable.SetFXLevel(CONFIG.burnable.fxLevel);
-  burnable.SetBurnTime(6);
-  burnable.canlight = false;
-  burnable.AddBurnFX('character', { x: 1, y: 0, z: 1 }, CONFIG.burnable.symbol);
-  addComponent(
+  // Lua 159: MakeSmallBurnableCharacter(inst, "grassgecko_body", FX_OFFSET)
+  const [burnable] = MakeSmallBurnableCharacter(
     inst,
-    'propagator',
-    Propagator,
-    CONFIG.propagator,
-    range => inst.TheSim.FindEntities(inst.position, range, undefined, PROPAGATOR_CANT_TAGS),
-    WORLD_SCALE,
-    scheduler,
-    world.getWatchWorldContent,
-  ).acceptsheat = false;
+    CONFIG.burnable.symbol,
+    { x: 1, y: 0, z: 1 },
+    { scheduler, watchWorldContent: world.getWatchWorldContent },
+  );
   MakeSmallFreezableCharacter(inst, { scheduler, fx: world.fx });
   burnable.SetBurnTime(CONFIG.burnable.burnTime);
 

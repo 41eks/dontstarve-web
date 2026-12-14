@@ -717,7 +717,12 @@ it('takes fire damage from its own propagator while burning, at the plant creatu
     const gekko = scene.gekko();
     const { health, propagator, burnable } = gekko.components;
     expect(health.fire_damage_scale).toBe(1.25);
-    burnable!.Ignite();
+    const declareFire = vi.fn();
+    burnable.SetFXSpawner(declareFire);
+    burnable.Ignite();
+    expect(declareFire).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ prefab: 'character_fire', follow: 'grassgecko_body', x: 1, y: 0, z: 1 }),
+    );
     // propagator.lua: heatoutput * dt each half second from 0.5 s, hurting once more than fire_timestart (1 s) has
     // passed since the first, scaled by 1.25.
     scene.update(1.5);
