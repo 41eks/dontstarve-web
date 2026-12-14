@@ -81,7 +81,9 @@ export interface PrefabComponentSchema {
   readonly skeletonDescribed?: boolean;
   readonly archiveStoryLines?: number;
   /** inventory.lua's slots of a structure whose inventory saves itself, as the molehill's. */
+  readonly periodicMax?: number;
   readonly inventorySlots?: number;
+  readonly headEquipment?: boolean;
   /** Container sizes keyed by the prefab state written by OnSave. */
   readonly containerSlots?: number | Readonly<Record<NonNullable<EntityPersistData['ChesterState']>, number>>;
 
@@ -180,6 +182,17 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         cycles_left: integer(grower.cycles_left, `${p}.cycles_left`, 0, Infinity),
       };
     }
+    if (keys.includes('eater') && c.eater !== undefined) {
+      const p = path + '.eater';
+      const eater = object(c.eater, p, ['time_since_eat']);
+      components.eater = { time_since_eat: number(eater.time_since_eat, p + '.time_since_eat', 0, Number.MAX_VALUE) };
+    }
+    if (keys.includes('nightmare') && c.nightmare !== undefined) {
+      if (typeof c.nightmare !== 'boolean') {
+        fail(`${path}.nightmare`, 'expected boolean');
+      }
+      components.nightmare = c.nightmare;
+    }
     if (keys.includes('allowspawn') && c.allowspawn !== undefined) {
       if (typeof c.allowspawn !== 'boolean') {
         fail(`${path}.allowspawn`, 'expected boolean');
@@ -255,7 +268,19 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
       );
     }
     if (keys.includes('inventory') && schema.inventorySlots !== undefined && c.inventory !== undefined) {
-      components.inventory = slotItems(c.inventory, `${path}.inventory`, schema.inventorySlots);
+      const p = path + '.inventory';
+      const inventory = object(c.inventory, p, schema.headEquipment ? ['items', 'equip'] : ['items']);
+      components.inventory = slotItems({ items: inventory.items }, p, schema.inventorySlots);
+      if (inventory.equip !== undefined) {
+        const equip = object(inventory.equip, p + '.equip', ['head']);
+        const head = held(equip.head, p + '.equip.head', prefab =>
+          catalog.items[prefab].equippable === 'head' ? undefined : 'expected head equipment',
+        );
+        if (head.components.stackable) {
+          fail(p + '.equip.head', 'expected one hat');
+        }
+        components.inventory.equip = { head };
+      }
     }
     if (keys.includes('spawner') && c.spawner !== undefined) {
       // spawner.lua OnSave writes one of the occupant's record, a living child's GUID or the spawn delay.
@@ -1080,7 +1105,9 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
     if (keys.includes('periodicspawner') && c.periodicspawner !== undefined) {
       const p = `${path}.periodicspawner`,
         spawner = object(c.periodicspawner, p, ['time']);
-      components.periodicspawner = { time: number(spawner.time, `${p}.time`, 0, BEEFALO_BEHAVIOR.poopMaxSeconds) };
+      components.periodicspawner = {
+        time: number(spawner.time, `${p}.time`, 0, schema.periodicMax ?? BEEFALO_BEHAVIOR.poopMaxSeconds),
+      };
     }
     if (keys.includes('beard') && c.beard !== undefined) {
       components.beard = beard(c.beard, `${path}.beard`);

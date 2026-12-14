@@ -60,6 +60,12 @@ const profile = {
       'RUN_AWAY_DIST',
       'STOP_RUN_AWAY_DIST',
       'SEE_ITEM_DISTANCE',
+      'MIN_FOLLOW_DIST',
+      'TARGET_FOLLOW_DIST',
+      'MAX_FOLLOW_DIST',
+      'TIME_BETWEEN_EATING',
+      'LEASH_MAX_DIST',
+      'LEASH_RETURN_DIST',
       'MAX_CHASE_DIST',
       'MAX_CHASE_TIME',
     ],
@@ -74,7 +80,10 @@ const profile = {
   replayAnimationSeconds: () => clipSeconds(bankClips('anim/kiki_basic.zip', 'kiki'), 'kiki'),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
-    master('master', 42, { steps: [{ save: true }] }),
+    master('master', 42, {
+      tuning: ['MONKEY_FOLLOW_PLAYER_CHANCE', 'MONKEY_FOLLOW_PLAYER_WITH_BANANA_CHANCE'],
+      steps: [{ save: true }],
+    }),
     master('nightmare', 43, { steps: [{ call: ['OnLoad', { nightmare: true }] }, { save: true }] }),
     master('forced', 50, {
       queries: { timer: { TimerExists: true } },
@@ -142,6 +151,8 @@ function config(snapshot) {
     archives: animAssets(client).map(path => path.slice(5)),
     damage: get('combat', 'SetDefaultDamage')[0],
     retarget: get('combat', 'SetRetargetFunction')[0],
+    follow: m.tuning,
+    projectile: args(m, 'components.weapon', 'SetProjectile', { entity: 2 })[0],
     weapons: [2, 3].map(entity => ({
       damage: args(m, 'components.weapon', 'SetDamage', { entity })[0],
       range: args(m, 'components.weapon', 'SetRange', { entity })[0],

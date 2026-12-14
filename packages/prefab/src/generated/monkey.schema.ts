@@ -104,6 +104,12 @@ export const MONKEY_CONFIG = {
       RUN_AWAY_DIST: 7,
       STOP_RUN_AWAY_DIST: 15,
       SEE_ITEM_DISTANCE: 10,
+      MIN_FOLLOW_DIST: 5,
+      TARGET_FOLLOW_DIST: 7,
+      MAX_FOLLOW_DIST: 10,
+      TIME_BETWEEN_EATING: 30,
+      LEASH_MAX_DIST: 20,
+      LEASH_RETURN_DIST: 15,
       MAX_CHASE_DIST: 40,
       MAX_CHASE_TIME: 60,
     },
@@ -145,6 +151,11 @@ export const MONKEY_CONFIG = {
   archives: ['kiki_basic.zip', 'kiki_nightmare_skin.zip'],
   damage: 0,
   retarget: 1,
+  follow: {
+    MONKEY_FOLLOW_PLAYER_CHANCE: 0.15,
+    MONKEY_FOLLOW_PLAYER_WITH_BANANA_CHANCE: 0.6,
+  },
+  projectile: 'monkeyprojectile',
   weapons: [
     {
       damage: 0,

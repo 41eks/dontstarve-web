@@ -44,7 +44,14 @@ export function canPickUp(inst: ItemEntity): boolean {
 }
 
 /** actions.lua PICKUP.fn: validate, notify the doer, then equip or give the original inst. */
-export function performPickupAction(inst: ItemEntity, doer: PickupDoer): boolean {
+export function performPickupAction(
+  inst: ItemEntity,
+  doer:
+    | PickupDoer
+    | (InventoryActor & {
+        components: { inventory: import('../../inventory/src/creatureInventory').CreatureInventory };
+      }),
+): boolean {
   const item = inst.components.inventoryitem,
     inventory = doer.components.inventory;
   if (
@@ -78,6 +85,10 @@ export function performPickupAction(inst: ItemEntity, doer: PickupDoer): boolean
     }
   }
   // GetPosition() in PICKUP.fn snapshots the source before OnPutInInventory moves the inst to (0, 0, 0).
-  inventory.GiveItem(inst, inst.transform.position.clone());
+  if ('GetItems' in inventory) {
+    inventory.GiveItem(inst);
+  } else {
+    inventory.GiveItem(inst, inst.transform.position.clone());
+  }
   return true;
 }

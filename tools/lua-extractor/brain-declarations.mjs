@@ -88,7 +88,7 @@ function describeTree(file, source, root, bindings, functions, names) {
 }
 
 /** Scan the source of recorded brain modules and their literal brain/behaviour dependencies. */
-export function readBrainDeclarations(roots, readSource) {
+export function readBrainDeclarations(roots, readSource, globals = []) {
   const modules = new Map();
   function scan(file) {
     if (modules.has(file)) {
@@ -141,8 +141,8 @@ export function readBrainDeclarations(roots, readSource) {
       scan(dependency);
     }
   }
-  for (const file of roots) {
+  for (const file of [...roots, ...globals]) {
     scan(file);
   }
-  return { roots, modules: [...modules.values()] };
+  return { roots, ...(globals.length ? { globals } : {}), modules: [...modules.values()] };
 }

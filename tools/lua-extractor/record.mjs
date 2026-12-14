@@ -356,7 +356,11 @@ export async function recordPrefab(
     );
     declarations = {
       stategraphs: stategraphDeclarations,
-      brains: readBrainDeclarations([...brainModules], readSource),
+      brains: readBrainDeclarations(
+        [...brainModules],
+        readSource,
+        requires.filter(name => name.startsWith('behaviours/')).map(name => name + '.lua'),
+      ),
     };
     if (!Array.isArray(brainConstants)) {
       // { file: names }: the constants of each named brain file, for a prefab with several brains or shared helpers

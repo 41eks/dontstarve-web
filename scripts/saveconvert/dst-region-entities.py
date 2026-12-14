@@ -546,6 +546,24 @@ def inv_age(value, context):
     context.write('_inv_age', {str(i + 1): age for i, age in enumerate(value)})
 
 
+def monkey_eater(value, context):
+    eater_time_since_eat(value, context)
+    context.write('eater', value)
+
+
+@needs_items
+def monkey_inventory(value, context):
+    state = table(value, context, 'inventory', ('items', 'equip'), ('items',))
+    saved = context.items(state['items'], 'inventory', 15)
+    if state.get('equip'):
+        equip = table(state['equip'], context, 'inventory.equip', ('head',), ('head',))
+        hat = context.item(equip['head'], 'inventory.equip.head')
+        if context.equipslot(hat['prefab']) != 'head' or 'stackable' in hat['components']:
+            context.fail('inventory.equip.head', hat)
+        saved['equip'] = {'head': hat}
+    context.write('inventory', saved)
+
+
 @needs_items
 def den_inventory(value, context):
     """catcoonden.lua inventory: cached items by one-based slot; nothing is equipped."""
@@ -1231,6 +1249,12 @@ ENTITIES = {
                              'charged': flag(('lightninggoat', 'charged')),
                              'chargeleft': integer(1, 3, ('lightninggoat', 'chargeleft'))},
                             defaults={'health': {'health': 350 * 2}}, onload=(together('charged', 'chargeleft'),)),
+    'monkey': entity({'eater': monkey_eater, 'health': health(125, shape='max', positive=True),
+                      'inventory': monkey_inventory, 'nightmare': boolean('nightmare'),
+                      'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
+                      'periodicspawner': periodic_spawner(600),
+                      'timer': timers({'forcenightmare': ordered(9007199254740991)}, into='timer', write_empty=False)},
+                     defaults={'health': {'health': 125}}),
     # grassgekko.lua has no OnSave of its own; its component OnSaves are health (GRASSGEKKO_LIFE), knownlocations (the
     # herd) and, while the tail regrows, the
     # growTail timer (GRASSGEKKO_REGROW_TIME). Its other components save nothing in the wild.

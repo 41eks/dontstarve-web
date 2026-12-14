@@ -340,7 +340,7 @@ export function declareGraphFunctions({ graphs, brains, prefabFile, readSource, 
   for (const module of (brains?.modules ?? []).filter(({ trees }) => trees?.length)) {
     const index = fileIndex(module.file);
     const dependencies = module.dependencies ?? [];
-    const callable = new Set([module.file, ...dependencies]);
+    const callable = new Set([module.file, ...dependencies, ...(brains.globals ?? [])]);
     for (const dependency of dependencies) {
       for (const file of requires(dependency)) {
         callable.add(file);

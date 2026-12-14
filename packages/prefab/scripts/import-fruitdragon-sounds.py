@@ -38,7 +38,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=SOURCE)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--monkey', action='store_true', help="Import only SGmonkey's normal and nightmare events")
     args = parser.parse_args()
+    if args.monkey:
+        EVENTS.clear()
+        EVENTS['dontstarve'] = tuple(
+            f'creatures/monkey{suffix}/{name}' for suffix in ('', '_nightmare')
+            for name in ('eat', 'chest_pound', 'idle', 'taunt', 'throw', 'sleep', 'attack', 'hurt', 'death')
+        )
     streams = sorted({
         (layer['bank'], index)
         for _, event in mappings(args.source) for layer in event['layers'] for index in layer['streams']
@@ -61,7 +68,7 @@ def main():
                     raise SystemExit(f'{target} differs from the decoded source stream')
             else:
                 target.write_bytes(decoded)
-    print(f'{"Checked" if args.check else "Imported"} {len(streams)} fruit dragon WAVs')
+    print(f'{"Checked" if args.check else "Imported"} {len(streams)} creature WAVs')
 
 
 if __name__ == '__main__':

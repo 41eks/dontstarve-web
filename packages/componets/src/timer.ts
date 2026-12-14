@@ -155,6 +155,20 @@ export class Timer {
   GetTimeLeft(name: string): number | undefined {
     return this.timers.get(name)?.timer.remainingSeconds;
   }
+  SetTimeLeft(name: string, time: number) {
+    // Lua 105-113
+    if (!this.TimerExists(name)) {
+      return;
+    }
+    const timer = this.timers.get(name)!.timer;
+    if (timer.snapshot.value.status === 'paused') {
+      timer.restorePaused(Math.max(0, time));
+    } else {
+      this.PauseTimer(name);
+      timer.restorePaused(Math.max(0, time));
+      this.ResumeTimer(name);
+    }
+  }
   GetTimeElapsed(name: string): number | undefined {
     const entry = this.timers.get(name),
       remaining = entry?.timer.remainingSeconds;

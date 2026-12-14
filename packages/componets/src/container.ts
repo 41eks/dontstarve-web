@@ -353,6 +353,18 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   IsOpen(): boolean {
     return this.opencount > 0;
   }
+  thiefproof = false;
+  IsThiefProof() {
+    return this.thiefproof;
+  }
+  DropItem(itemtodrop: TItem) {
+    const slot = this.GetItemSlot(itemtodrop);
+    if (slot === undefined || !this.dropItem) {
+      return false;
+    }
+    this.dropItem(itemtodrop, slot, this.inst.getPosition());
+    return this.GetItemSlot(itemtodrop) === undefined;
+  }
   DropEverything(position: { x: number; y: number; z: number }): void {
     this.slots.forEach((slot, index) => {
       const item = slot.getEntity();

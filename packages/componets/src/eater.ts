@@ -52,9 +52,24 @@ export class Eater {
   private readonly inst: EaterInstance;
   private diet: readonly string[] = [];
   private oneat?: EaterOnEatFn;
-  constructor(inst: EaterInstance) {
+  private lasteattime?: number;
+  private readonly clock?: () => number;
+  constructor(inst: EaterInstance, clock?: () => number) {
+    this.clock = clock;
     this.inst = inst;
     this.SetDiet(['OMNI']);
+  }
+  TimeSinceLastEating() {
+    return this.lasteattime !== undefined && this.clock ? this.clock() - this.lasteattime : undefined;
+  }
+  OnSave() {
+    const time_since_eat = this.TimeSinceLastEating();
+    return time_since_eat === undefined ? undefined : { time_since_eat };
+  }
+  OnLoad(data: { time_since_eat: number }) {
+    if (this.clock && data?.time_since_eat !== undefined) {
+      this.lasteattime = this.clock() - data.time_since_eat;
+    }
   }
   SetDiet(types: readonly string[]): void {
     for (const type of this.diet) {
@@ -97,6 +112,7 @@ export class Eater {
     this.oneat?.(this.inst, food, feeder);
     edible.OnEaten(this.inst);
     edible.HandleEatRemove();
+    this.lasteattime = this.clock?.();
     return true;
   }
   dispose(): void {

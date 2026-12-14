@@ -535,6 +535,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `mask_ancient_handmaidhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `mask_ancient_architecthat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `mask_ancient_masonhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `monkey` | 可生成 | 不能入栏 | `prefabs/monkey.lua:410`，支持梦魇存档 |
 | `monkey_mediumhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `monkey_smallhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `polly_rogershat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |

@@ -1,3 +1,5 @@
+import { monkeyRegistration } from '@dontstarve-web/prefab/monkey';
+import { FindVisualNodeAtPoint, WorldTopology } from '@dontstarve-web/prefab/topology';
 import { hutchRegistration, type HutchWorld } from '@dontstarve-web/prefab/hutch';
 import { chesterRegistration, getShadowContainer } from '@dontstarve-web/prefab/chester';
 import { LIGHTFLIER_FLOWER_ID, lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_flower';
@@ -344,6 +346,72 @@ export function registerStagehand(
     pathfinder,
     getWatchWorldContent: worldState.getWatchWorldContent,
     getLightLevel: position => dstLighting.sampleLightLevel(position),
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+}
+
+export function registerMonkeys(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    topology,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    groundCreep,
+    pathfinder,
+    inventory,
+  }: ScenePrefabInputs<
+    | 'worldState'
+    | 'world'
+    | 'topology'
+    | 'groundItems'
+    | 'mapHalfSize'
+    | 'turfMap'
+    | 'groundCreep'
+    | 'pathfinder'
+    | 'inventory'
+  >,
+) {
+  const nodes = new WorldTopology(topology);
+  registerPrefabFamily(target, monkeyRegistration, {
+    scheduler: worldState.scheduler,
+    groundMap: turfMap,
+    groundCreep,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+
+    physics: world,
+    pathfinder,
+    FindVisualNodeAtPoint: point => FindVisualNodeAtPoint(turfMap, nodes, point),
+    itemSpecs: SAVE_CATALOG.items,
+    restoreItem(record) {
+      const item = inventory.entities.restore(record);
+      inventory.configureItem(item);
+      return item;
+    },
+    dropItem: (item, position) => inventory.DropItem(item, position),
+    spawnItem(state) {
+      const item = inventory.entities.create(state);
+      inventory.configureItem(item);
+      return item;
+    },
+    *getPoopPositions() {
+      for (const item of target.prefabs.instances('poop')) {
+        if (!item.inlimbo) {
+          yield item.getPosition();
+        }
+      }
+    },
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+
     spawnLoot(id, position) {
       const item = SAVE_CATALOG.items[id];
       if (item) {

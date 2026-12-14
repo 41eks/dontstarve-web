@@ -371529,6 +371529,2636 @@
           "components": {}
         }
       ],
+      "monkey": [
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111235",
+          "transform": {
+            "position": [
+              536.94,
+              0.0,
+              658.806
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111235_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 535.589996,
+                  "y": 0.0,
+                  "z": 663.839996
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 268
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111243",
+          "transform": {
+            "position": [
+              729.735,
+              0.0,
+              763.758
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111243_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 812.609985,
+                  "y": 0.0,
+                  "z": 749.429993
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 111
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111251",
+          "transform": {
+            "position": [
+              656.616,
+              0.0,
+              541.95
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111251_2",
+                  "prefab": "spoiled_food",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 628.259995,
+                  "y": 0.0,
+                  "z": 524.400009
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 90
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111258",
+          "transform": {
+            "position": [
+              724.38,
+              0.0,
+              766.398
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 6371.266998954
+            },
+            "health": {
+              "health": 95,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111258_2",
+                  "prefab": "spoiled_food",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111258_3",
+                  "prefab": "slurper_pelt",
+                  "components": {}
+                },
+                "5": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111258_4",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 812.609985,
+                  "y": 0.0,
+                  "z": 749.429993
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 218
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111270",
+          "transform": {
+            "position": [
+              654.9,
+              0.0,
+              536.289
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 6358.7669983021
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111270_2",
+                  "prefab": "spoiled_food",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111270_3",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 628.259995,
+                  "y": 0.0,
+                  "z": 524.400009
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 206
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111280",
+          "transform": {
+            "position": [
+              565.485,
+              0.0,
+              452.424
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111280_2",
+                  "prefab": "spoiled_food",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111280_3",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 560.519989,
+                  "y": 0.0,
+                  "z": 448.259995
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 39
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111290",
+          "transform": {
+            "position": [
+              744.789,
+              0.0,
+              453.012
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 6369.1336655094
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111290_2",
+                  "prefab": "flint",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111290_3",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 725.160004,
+                  "y": 0.0,
+                  "z": 484.289978
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 67
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111300",
+          "transform": {
+            "position": [
+              33.261,
+              0.0,
+              -21.708
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 8583.4337809941
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111300_3",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 3
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -4.199999,
+                  "y": 0.0,
+                  "z": 28.530001
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 252
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111308",
+          "transform": {
+            "position": [
+              -6.078,
+              0.0,
+              8.184
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 8587.0671145169
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111308_3",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 5
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -4.199999,
+                  "y": 0.0,
+                  "z": 28.530001
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 313
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111316",
+          "transform": {
+            "position": [
+              -122.136,
+              0.0,
+              -138.654
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 8619.133782856
+            },
+            "health": {
+              "health": 50,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111316_2",
+                  "prefab": "beardhair",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111316_3",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -114.540001,
+                  "y": 0.0,
+                  "z": -188.399998
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 194
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111326",
+          "transform": {
+            "position": [
+              -678.51,
+              0.0,
+              -407.4
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -664.320007,
+                  "y": 0.0,
+                  "z": -377.910004
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 142
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111331",
+          "transform": {
+            "position": [
+              -655.125,
+              0.0,
+              -344.967
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -664.320007,
+                  "y": 0.0,
+                  "z": -377.910004
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 133
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111336",
+          "transform": {
+            "position": [
+              7.257,
+              0.0,
+              19.851
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 8583.2004476486
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111336_3",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -4.199999,
+                  "y": 0.0,
+                  "z": 28.530001
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 279
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111344",
+          "transform": {
+            "position": [
+              -120.315,
+              0.0,
+              -139.236
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -114.540001,
+                  "y": 0.0,
+                  "z": -188.399998
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 56
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111349",
+          "transform": {
+            "position": [
+              -121.575,
+              0.0,
+              -140.115
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 50,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -137.100002,
+                  "y": 0.0,
+                  "z": -164.640003
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 329
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111354",
+          "transform": {
+            "position": [
+              -119.739,
+              0.0,
+              -146.997
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 8584.6671143918
+            },
+            "health": {
+              "health": 50,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111354_2",
+                  "prefab": "bluegem",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111354_3",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -114.540001,
+                  "y": 0.0,
+                  "z": -188.399998
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 328
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111364",
+          "transform": {
+            "position": [
+              -2.592,
+              0.0,
+              24.195
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 8632.600450225
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111364_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 3
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -4.199999,
+                  "y": 0.0,
+                  "z": 28.530001
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 293
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111372",
+          "transform": {
+            "position": [
+              407.286,
+              0.0,
+              625.722
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 36553.768573092
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111372_3",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 456.929993,
+                  "y": 0.0,
+                  "z": 644.820007
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 332
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111380",
+          "transform": {
+            "position": [
+              540.174,
+              0.0,
+              670.449
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111380_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 535.589996,
+                  "y": 0.0,
+                  "z": 663.839996
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 138
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111388",
+          "transform": {
+            "position": [
+              716.037,
+              0.0,
+              474.282
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 95,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111388_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 5
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 725.160004,
+                  "y": 0.0,
+                  "z": 484.289978
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 145
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111396",
+          "transform": {
+            "position": [
+              565.11,
+              0.0,
+              721.395
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 559.410004,
+                  "y": 0.0,
+                  "z": 728.190033
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 264
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111401",
+          "transform": {
+            "position": [
+              658.752,
+              0.0,
+              550.881
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111401_2",
+                  "prefab": "spoiled_food",
+                  "components": {
+                    "stackable": {
+                      "stack": 6
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 619.61998,
+                  "y": 0.0,
+                  "z": 543.240005
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 99
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111408",
+          "transform": {
+            "position": [
+              277.839,
+              0.0,
+              552.054
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111408_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 260.639992,
+                  "y": 0.0,
+                  "z": 531.330002
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 296
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111416",
+          "transform": {
+            "position": [
+              2219.649,
+              0.0,
+              615.333
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 2192.729919,
+                  "y": 0.0,
+                  "z": 653.849991
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 143
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111421",
+          "transform": {
+            "position": [
+              874.494,
+              0.0,
+              750.489
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111421_2",
+                  "prefab": "flint",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111421_3",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 812.609985,
+                  "y": 0.0,
+                  "z": 749.429993
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 88
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111431",
+          "transform": {
+            "position": [
+              644.835,
+              0.0,
+              680.262
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111431_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 630.960022,
+                  "y": 0.0,
+                  "z": 726.629974
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 365
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111439",
+          "transform": {
+            "position": [
+              675.987,
+              0.0,
+              487.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111439_2",
+                  "prefab": "poop",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111439_3",
+                  "prefab": "spoiled_food",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 725.160004,
+                  "y": 0.0,
+                  "z": 484.289978
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 12
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111449",
+          "transform": {
+            "position": [
+              655.764,
+              0.0,
+              534.825
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111449_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 628.259995,
+                  "y": 0.0,
+                  "z": 524.400009
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 186
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111457",
+          "transform": {
+            "position": [
+              601.212,
+              0.0,
+              448.617
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111457_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 617.939987,
+                  "y": 0.0,
+                  "z": 476.189987
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 149
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111465",
+          "transform": {
+            "position": [
+              597.225,
+              0.0,
+              643.647
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 569.070007,
+                  "y": 0.0,
+                  "z": 567.390015
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 44
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111470",
+          "transform": {
+            "position": [
+              511.404,
+              0.0,
+              478.251
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 6353.3003313503
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111470_3",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 560.519989,
+                  "y": 0.0,
+                  "z": 448.259995
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 253
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111478",
+          "transform": {
+            "position": [
+              423.573,
+              0.0,
+              538.236
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 451.289978,
+                  "y": 0.0,
+                  "z": 567.689987
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 50
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111483",
+          "transform": {
+            "position": [
+              445.89,
+              0.0,
+              560.487
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 451.289978,
+                  "y": 0.0,
+                  "z": 567.689987
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 365
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111488",
+          "transform": {
+            "position": [
+              2238.105,
+              0.0,
+              645.534
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 2192.729919,
+                  "y": 0.0,
+                  "z": 653.849991
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 161
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111493",
+          "transform": {
+            "position": [
+              2209.578,
+              0.0,
+              634.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 2192.729919,
+                  "y": 0.0,
+                  "z": 653.849991
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 226
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111498",
+          "transform": {
+            "position": [
+              355.191,
+              0.0,
+              615.999
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 13480.134036378
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111498_3",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 327.209999,
+                  "y": 0.0,
+                  "z": 582.63002
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 322
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111506",
+          "transform": {
+            "position": [
+              294.441,
+              0.0,
+              519.243
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 13492.134037004
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111506_3",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 340.530006,
+                  "y": 0.0,
+                  "z": 507.570007
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 322
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111514",
+          "transform": {
+            "position": [
+              366.066,
+              0.0,
+              589.557
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 13476.900702876
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111514_3",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 392.30999,
+                  "y": 0.0,
+                  "z": 543.960022
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 158
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111522",
+          "transform": {
+            "position": [
+              560.646,
+              0.0,
+              419.973
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 26528.101383548
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111522_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 5
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 560.519989,
+                  "y": 0.0,
+                  "z": 448.259995
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 312
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111530",
+          "transform": {
+            "position": [
+              351.153,
+              0.0,
+              527.559
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 392.30999,
+                  "y": 0.0,
+                  "z": 543.960022
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 191
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111535",
+          "transform": {
+            "position": [
+              151.629,
+              0.0,
+              306.9
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111535_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 484.740005,
+                  "y": 0.0,
+                  "z": 522.839996
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 19
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111543",
+          "transform": {
+            "position": [
+              697.386,
+              0.0,
+              511.602
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 105,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111543_2",
+                  "prefab": "poop",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111543_3",
+                  "prefab": "nightmarefuel",
+                  "components": {
+                    "stackable": {
+                      "stack": 13
+                    }
+                  }
+                },
+                "5": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111543_4",
+                  "prefab": "flint",
+                  "components": {}
+                },
+                "6": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111543_5",
+                  "prefab": "nitre",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 725.160004,
+                  "y": 0.0,
+                  "z": 484.289978
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 251
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111557",
+          "transform": {
+            "position": [
+              362.508,
+              0.0,
+              540.633
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111557_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 380.19001,
+                  "y": 0.0,
+                  "z": 535.710022
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 185
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111565",
+          "transform": {
+            "position": [
+              359.523,
+              0.0,
+              566.538
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 392.30999,
+                  "y": 0.0,
+                  "z": 543.960022
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 135
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111570",
+          "transform": {
+            "position": [
+              492.816,
+              0.0,
+              471.174
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111570_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 484.740005,
+                  "y": 0.0,
+                  "z": 522.839996
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 50
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111578",
+          "transform": {
+            "position": [
+              -137.76,
+              0.0,
+              -176.163
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111578_2",
+                  "prefab": "spoiled_food",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -114.540001,
+                  "y": 0.0,
+                  "z": -188.399998
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 249
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111585",
+          "transform": {
+            "position": [
+              -139.95,
+              0.0,
+              -170.562
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -137.100002,
+                  "y": 0.0,
+                  "z": -164.640003
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 235
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111590",
+          "transform": {
+            "position": [
+              592.536,
+              0.0,
+              559.41
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111590_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 569.070007,
+                  "y": 0.0,
+                  "z": 567.390015
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 333
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111598",
+          "transform": {
+            "position": [
+              682.722,
+              0.0,
+              524.811
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 619.61998,
+                  "y": 0.0,
+                  "z": 543.240005
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 4
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111603",
+          "transform": {
+            "position": [
+              440.79,
+              0.0,
+              528.432
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111603_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 451.289978,
+                  "y": 0.0,
+                  "z": 567.689987
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 306
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111611",
+          "transform": {
+            "position": [
+              615.363,
+              0.0,
+              471.618
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111611_2",
+                  "prefab": "slurper_pelt",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111611_3",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 617.939987,
+                  "y": 0.0,
+                  "z": 476.189987
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 63
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111621",
+          "transform": {
+            "position": [
+              604.422,
+              0.0,
+              546.447
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111621_2",
+                  "prefab": "slurper_pelt",
+                  "components": {}
+                },
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111621_3",
+                  "prefab": "spoiled_food",
+                  "components": {}
+                },
+                "5": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111621_4",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 619.61998,
+                  "y": 0.0,
+                  "z": 543.240005
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 94
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111633",
+          "transform": {
+            "position": [
+              163.638,
+              0.0,
+              142.722
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111633_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 4
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 484.740005,
+                  "y": 0.0,
+                  "z": 522.839996
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 36
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111641",
+          "transform": {
+            "position": [
+              559.515,
+              0.0,
+              566.235
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {}
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 569.070007,
+                  "y": 0.0,
+                  "z": 567.390015
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 161
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111646",
+          "transform": {
+            "position": [
+              569.622,
+              0.0,
+              719.757
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111646_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 630.960022,
+                  "y": 0.0,
+                  "z": 726.629974
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 245
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111654",
+          "transform": {
+            "position": [
+              352.674,
+              0.0,
+              541.608
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111654_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 392.30999,
+                  "y": 0.0,
+                  "z": 543.960022
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 133
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111662",
+          "transform": {
+            "position": [
+              304.932,
+              0.0,
+              601.17
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111662_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 327.209999,
+                  "y": 0.0,
+                  "z": 582.63002
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 5
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111670",
+          "transform": {
+            "position": [
+              145.461,
+              0.0,
+              107.664
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 8625.9004498756
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111670_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 484.740005,
+                  "y": 0.0,
+                  "z": 522.839996
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 269
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111678",
+          "transform": {
+            "position": [
+              150.345,
+              0.0,
+              305.043
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 36557.401906615
+            },
+            "health": {
+              "health": 65,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "4": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111678_3",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 3
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 560.519989,
+                  "y": 0.0,
+                  "z": 448.259995
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 306
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111686",
+          "transform": {
+            "position": [
+              654.228,
+              0.0,
+              534.906
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 13480.100703043
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111686_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 5
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 628.259995,
+                  "y": 0.0,
+                  "z": 524.400009
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 104
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111694",
+          "transform": {
+            "position": [
+              618.117,
+              0.0,
+              600.141
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111694_2",
+                  "prefab": "poop",
+                  "components": {}
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 619.61998,
+                  "y": 0.0,
+                  "z": 543.240005
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 537
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_monkey_id_111702",
+          "transform": {
+            "position": [
+              425.664,
+              0.0,
+              613.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "eater": {
+              "time_since_eat": 13474.600702756
+            },
+            "health": {
+              "health": 125,
+              "maxhealth": 125
+            },
+            "inventory": {
+              "items": {
+                "3": {
+                  "id": "dst_04E26ADB66396E8D_monkey_id_111702_2",
+                  "prefab": "poop",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                }
+              }
+            },
+            "nightmare": true,
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 456.929993,
+                  "y": 0.0,
+                  "z": 644.820007
+                }
+              ]
+            },
+            "periodicspawner": {
+              "time": 309
+            }
+          }
+        }
+      ],
       "amulet": [
         {
           "id": "dst_04E26ADB66396E8D_amulet_index_000001",

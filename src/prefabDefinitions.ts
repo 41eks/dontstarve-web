@@ -1,3 +1,5 @@
+import { monkeyRegistration } from '@dontstarve-web/prefab/monkey';
+import { MONKEY_CONFIG } from '../packages/prefab/src/generated/monkey.schema';
 import { TRAP_ID } from '../packages/prefab/src/trap';
 import { hutchRegistration, HUTCH_SKINS } from '@dontstarve-web/prefab/hutch';
 import { HUTCH_CONFIG } from '../packages/prefab/src/generated/hutch.schema';
@@ -2267,6 +2269,18 @@ const WORLD_PREFAB_DEFINITIONS = {
     componentParser({ keys: ['health', 'knownlocations', 'lightninggoat'], componentHealth: true }),
   ),
   herds: describePrefabs(herdRegistration.families.herds, componentParser({ keys: ['herd'] })),
+  monkeys: describePrefabs(
+    monkeyRegistration.families.monkeys,
+    componentParser({
+      keys: ['health', 'timer', 'knownlocations', 'inventory', 'eater', 'nightmare', 'periodicspawner'],
+      componentHealth: true,
+      inventorySlots: 15,
+      headEquipment: true,
+      timers: { forcenightmare: Number.MAX_SAFE_INTEGER },
+      periodicMax: MONKEY_CONFIG.spawn.times[0] + MONKEY_CONFIG.spawn.times[1],
+    }),
+    MONKEY_CONFIG.archives.map(build => ({ animation: MONKEY_CONFIG.archives[0], build })),
+  ),
   grassGekkos: describePrefabs(
     grassGekkoRegistration.families.grassGekkos,
     componentParser({

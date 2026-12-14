@@ -2476,6 +2476,10 @@
         "brains/monkeybrain.lua",
         "brains/nightmaremonkeybrain.lua"
       ],
+      "globals": [
+        "behaviours/faceentity.lua",
+        "behaviours/follow.lua"
+      ],
       "modules": [
         {
           "file": "brains/monkeybrain.lua",
@@ -4247,6 +4251,96 @@
               }
             }
           ]
+        },
+        {
+          "file": "behaviours/faceentity.lua",
+          "dependencies": [],
+          "callbacks": [
+            {
+              "name": "FaceEntity:HasLocomotor",
+              "parameters": [],
+              "file": "behaviours/faceentity.lua",
+              "startLine": 12,
+              "startColumn": 0,
+              "endLine": 14,
+              "endColumn": 3
+            },
+            {
+              "name": "FaceEntity:Visit",
+              "parameters": [],
+              "file": "behaviours/faceentity.lua",
+              "startLine": 16,
+              "startColumn": 0,
+              "endLine": 56,
+              "endColumn": 3
+            }
+          ]
+        },
+        {
+          "file": "behaviours/follow.lua",
+          "dependencies": [],
+          "callbacks": [
+            {
+              "name": "Follow:GetTarget",
+              "parameters": [],
+              "file": "behaviours/follow.lua",
+              "startLine": 34,
+              "startColumn": 0,
+              "endLine": 37,
+              "endColumn": 3
+            },
+            {
+              "name": "Follow:EvaluateDistances",
+              "parameters": [],
+              "file": "behaviours/follow.lua",
+              "startLine": 39,
+              "startColumn": 0,
+              "endLine": 49,
+              "endColumn": 3
+            },
+            {
+              "name": "Follow:DBString",
+              "parameters": [],
+              "file": "behaviours/follow.lua",
+              "startLine": 51,
+              "startColumn": 0,
+              "endLine": 57,
+              "endColumn": 3
+            },
+            {
+              "name": "_distsq",
+              "parameters": [
+                "inst",
+                "targ"
+              ],
+              "file": "behaviours/follow.lua",
+              "startLine": 59,
+              "startColumn": 0,
+              "endLine": 67,
+              "endColumn": 3
+            },
+            {
+              "name": "Follow:AreDifferentPlatforms",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "file": "behaviours/follow.lua",
+              "startLine": 69,
+              "startColumn": 0,
+              "endLine": 74,
+              "endColumn": 3
+            },
+            {
+              "name": "Follow:Visit",
+              "parameters": [],
+              "file": "behaviours/follow.lua",
+              "startLine": 76,
+              "startColumn": 0,
+              "endLine": 165,
+              "endColumn": 3
+            }
+          ]
         }
       ]
     },
@@ -4256,6 +4350,12 @@
         "RUN_AWAY_DIST": 7,
         "STOP_RUN_AWAY_DIST": 15,
         "SEE_ITEM_DISTANCE": 10,
+        "MIN_FOLLOW_DIST": 5,
+        "TARGET_FOLLOW_DIST": 7,
+        "MAX_FOLLOW_DIST": 10,
+        "TIME_BETWEEN_EATING": 30,
+        "LEASH_MAX_DIST": 20,
+        "LEASH_RETURN_DIST": 15,
         "MAX_CHASE_DIST": 40,
         "MAX_CHASE_TIME": 60
       },
@@ -4742,6 +4842,318 @@
           ]
         },
         "scaffold": "behaviours/doaction.lua#DoAction:Visit",
+        "signature": "type LuaSignature = (self: unknown) => void;"
+      },
+      {
+        "file": "behaviours/faceentity.lua",
+        "name": "FaceEntity._ctor",
+        "startLine": 1,
+        "startColumn": 34,
+        "endLine": 10,
+        "endColumn": 3,
+        "parameters": [
+          "self",
+          "inst",
+          "getfn",
+          "keepfn",
+          "timeout",
+          "customalert"
+        ],
+        "method": false,
+        "referencedBy": [
+          "constructed by brains/monkeybrain.lua:284 MonkeyBrain:OnStart"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "BehaviourNode._ctor"
+          ]
+        },
+        "scaffold": "behaviours/faceentity.lua#@1:35",
+        "signature": "type LuaSignature = (self: unknown, inst: unknown, getfn: unknown, keepfn: unknown, timeout: unknown, customalert: unknown) => void;"
+      },
+      {
+        "file": "behaviours/faceentity.lua",
+        "name": "FaceEntity:HasLocomotor",
+        "startLine": 12,
+        "startColumn": 0,
+        "endLine": 14,
+        "endColumn": 3,
+        "parameters": [],
+        "method": true,
+        "referencedBy": [
+          "constructed by brains/monkeybrain.lua:284 MonkeyBrain:OnStart"
+        ],
+        "calledBy": [
+          "behaviours/faceentity.lua:16 FaceEntity:Visit"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "behaviours/faceentity.lua#FaceEntity:HasLocomotor",
+        "signature": "type LuaSignature = (self: unknown) => unknown;"
+      },
+      {
+        "file": "behaviours/faceentity.lua",
+        "name": "FaceEntity:Visit",
+        "startLine": 16,
+        "startColumn": 0,
+        "endLine": 56,
+        "endColumn": 3,
+        "parameters": [],
+        "method": true,
+        "referencedBy": [
+          "constructed by brains/monkeybrain.lua:284 MonkeyBrain:OnStart"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [
+            "FaceEntity:HasLocomotor"
+          ],
+          "components": [
+            "locomotor:Stop"
+          ],
+          "entity": [
+            "self.inst:FacePoint"
+          ],
+          "other": [
+            "self.getfn",
+            "GetTime",
+            "self.target:IsValid",
+            "self.keepfn",
+            "self.target.Transform:GetWorldPosition",
+            "self:Sleep"
+          ]
+        },
+        "scaffold": "behaviours/faceentity.lua#FaceEntity:Visit",
+        "signature": "type LuaSignature = (self: unknown) => void;"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "name": "Follow._ctor",
+        "startLine": 1,
+        "startColumn": 30,
+        "endLine": 32,
+        "endColumn": 3,
+        "parameters": [
+          "self",
+          "inst",
+          "target",
+          "min_dist",
+          "target_dist",
+          "max_dist",
+          "canrun",
+          "alwayseval",
+          "inlimbo_invalid"
+        ],
+        "method": false,
+        "referencedBy": [
+          "brain tree 1.12 Follow",
+          "constructed by brains/monkeybrain.lua:284 MonkeyBrain:OnStart"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "BehaviourNode._ctor",
+            "type"
+          ]
+        },
+        "scaffold": "behaviours/follow.lua#@1:31",
+        "signature": "type LuaSignature = (self: unknown, inst: unknown, target: unknown, min_dist: unknown, target_dist: unknown, max_dist: unknown, canrun: unknown, alwayseval: unknown, inlimbo_invalid: unknown) => void;"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "name": "Follow:GetTarget",
+        "startLine": 34,
+        "startColumn": 0,
+        "endLine": 37,
+        "endColumn": 3,
+        "parameters": [],
+        "method": true,
+        "referencedBy": [
+          "brain tree 1.12 Follow",
+          "constructed by brains/monkeybrain.lua:284 MonkeyBrain:OnStart"
+        ],
+        "calledBy": [
+          "behaviours/follow.lua:76 Follow:Visit"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "FunctionOrValue",
+            "target:IsValid"
+          ]
+        },
+        "scaffold": "behaviours/follow.lua#Follow:GetTarget",
+        "signature": "type LuaSignature = (self: unknown) => unknown;"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "name": "Follow:EvaluateDistances",
+        "startLine": 39,
+        "startColumn": 0,
+        "endLine": 49,
+        "endColumn": 3,
+        "parameters": [],
+        "method": true,
+        "referencedBy": [
+          "brain tree 1.12 Follow",
+          "constructed by brains/monkeybrain.lua:284 MonkeyBrain:OnStart"
+        ],
+        "calledBy": [
+          "behaviours/follow.lua:76 Follow:Visit"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "self.min_dist_fn",
+            "self.max_dist_fn",
+            "self.target_dist_fn"
+          ]
+        },
+        "scaffold": "behaviours/follow.lua#Follow:EvaluateDistances",
+        "signature": "type LuaSignature = (self: unknown) => void;"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "name": "Follow:DBString",
+        "startLine": 51,
+        "startColumn": 0,
+        "endLine": 57,
+        "endColumn": 3,
+        "parameters": [],
+        "method": true,
+        "referencedBy": [
+          "brain tree 1.12 Follow",
+          "constructed by brains/monkeybrain.lua:284 MonkeyBrain:OnStart"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "self.currenttarget:IsValid",
+            "math.sqrt",
+            "self.currenttarget:GetDistanceSqToInst",
+            "string.format",
+            "tostring"
+          ]
+        },
+        "scaffold": "behaviours/follow.lua#Follow:DBString",
+        "signature": "type LuaSignature = (self: unknown) => unknown;"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "name": "_distsq",
+        "startLine": 59,
+        "startColumn": 0,
+        "endLine": 67,
+        "endColumn": 3,
+        "parameters": [
+          "inst",
+          "targ"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "behaviours/follow.lua:76 Follow:Visit"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "targ.Transform:GetWorldPosition",
+            "Vector3"
+          ]
+        },
+        "scaffold": "behaviours/follow.lua#_distsq",
+        "signature": "type LuaSignature = (inst: unknown, targ: unknown) => unknown;"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "name": "Follow:AreDifferentPlatforms",
+        "startLine": 69,
+        "startColumn": 0,
+        "endLine": 74,
+        "endColumn": 3,
+        "parameters": [
+          "inst",
+          "target"
+        ],
+        "method": true,
+        "referencedBy": [
+          "brain tree 1.12 Follow",
+          "constructed by brains/monkeybrain.lua:284 MonkeyBrain:OnStart"
+        ],
+        "calledBy": [
+          "behaviours/follow.lua:76 Follow:Visit"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [
+            "inst:GetCurrentPlatform"
+          ],
+          "other": [
+            "target:GetCurrentPlatform"
+          ]
+        },
+        "scaffold": "behaviours/follow.lua#Follow:AreDifferentPlatforms",
+        "signature": "type LuaSignature = (self: unknown, inst: unknown, target: unknown) => unknown;"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "name": "Follow:Visit",
+        "startLine": 76,
+        "startColumn": 0,
+        "endLine": 165,
+        "endColumn": 3,
+        "parameters": [],
+        "method": true,
+        "referencedBy": [
+          "brain tree 1.12 Follow",
+          "constructed by brains/monkeybrain.lua:284 MonkeyBrain:OnStart"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [
+            "Follow:GetTarget",
+            "_distsq",
+            "Follow:EvaluateDistances",
+            "Follow:AreDifferentPlatforms"
+          ],
+          "components": [
+            "locomotor:Stop",
+            "health:IsDead",
+            "locomotor:GoToPoint",
+            "locomotor:RunInDirection",
+            "locomotor:WalkInDirection"
+          ],
+          "entity": [
+            "self.inst:GetAngleToPoint"
+          ],
+          "other": [
+            "self.currenttarget:IsValid",
+            "self.currenttarget:IsInLimbo",
+            "self:Sleep"
+          ]
+        },
+        "scaffold": "behaviours/follow.lua#Follow:Visit",
         "signature": "type LuaSignature = (self: unknown) => void;"
       },
       {
@@ -6146,7 +6558,9 @@
             "Leash",
             "GetFaceTargetFn",
             "KeepFaceTargetFn",
+            "FaceEntity",
             "AnnoyLeader",
+            "Follow",
             "Wander"
           ],
           "components": [
@@ -6161,8 +6575,6 @@
             "WhileNode",
             "SequenceNode",
             "ActionNode",
-            "FaceEntity",
-            "Follow",
             "BT"
           ]
         },
@@ -8996,6 +9408,108 @@
         "text": "if self.status == RUNNING then"
       },
       {
+        "file": "behaviours/faceentity.lua",
+        "kind": "function",
+        "name": "FaceEntity:HasLocomotor",
+        "startLine": 12,
+        "endLine": 14,
+        "text": "function FaceEntity:HasLocomotor()"
+      },
+      {
+        "file": "behaviours/faceentity.lua",
+        "kind": "function",
+        "name": "FaceEntity:Visit",
+        "startLine": 16,
+        "endLine": 56,
+        "text": "function FaceEntity:Visit()"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "Follow._ctor",
+        "startLine": 6,
+        "endLine": 8,
+        "text": "if type(min_dist) == \"function\" then"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "Follow._ctor",
+        "startLine": 13,
+        "endLine": 15,
+        "text": "if type(max_dist) == \"function\" then"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "Follow._ctor",
+        "startLine": 20,
+        "endLine": 22,
+        "text": "if type(target_dist) == \"function\" then"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "function",
+        "name": "Follow:EvaluateDistances",
+        "startLine": 39,
+        "endLine": 49,
+        "text": "function Follow:EvaluateDistances() -- this is run once per follow target"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "function",
+        "name": "Follow:DBString",
+        "startLine": 51,
+        "endLine": 57,
+        "text": "function Follow:DBString()"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "function",
+        "name": "_distsq",
+        "startLine": 59,
+        "endLine": 67,
+        "text": "local function _distsq(inst, targ)"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "function",
+        "name": "Follow:AreDifferentPlatforms",
+        "startLine": 69,
+        "endLine": 74,
+        "text": "function Follow:AreDifferentPlatforms(inst, target)"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "Follow:Visit",
+        "startLine": 85,
+        "endLine": 105,
+        "text": "if self.currenttarget ~= nil then"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "Follow:Visit",
+        "startLine": 108,
+        "endLine": 109,
+        "text": "if wasrunning then"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "Follow:Visit",
+        "startLine": 114,
+        "endLine": 163,
+        "text": "if self.status == RUNNING then"
+      },
+      {
         "file": "behaviours/leash.lua",
         "kind": "function",
         "name": "Leash:Visit",
@@ -10285,6 +10799,10 @@
             "GetLocation": "nil"
           }
         },
+        "tuning": [
+          "MONKEY_FOLLOW_PLAYER_CHANCE",
+          "MONKEY_FOLLOW_PLAYER_WITH_BANANA_CHANCE"
+        ],
         "steps": [
           {
             "save": true
@@ -12266,7 +12784,11 @@
         "nightmarefuel",
         "shadow_despawn",
         "monkeycorpse"
-      ]
+      ],
+      "tuning": {
+        "MONKEY_FOLLOW_PLAYER_CHANCE": 0.15,
+        "MONKEY_FOLLOW_PLAYER_WITH_BANANA_CHANCE": 0.6
+      }
     },
     {
       "scenario": {

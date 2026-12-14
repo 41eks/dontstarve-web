@@ -682,6 +682,7 @@
     "lightninggoatherd",
     "grassgekkoherd",
     "lightninggoat",
+    "monkey",
     "grassgekko",
     "mandrake_active",
     "fruitdragon",
@@ -1572,6 +1573,10 @@
     "lightninggoat": {
       "source": 0,
       "imported": 0
+    },
+    "monkey": {
+      "source": 62,
+      "imported": 62
     },
     "grassgekko": {
       "source": 0,
@@ -92165,6 +92170,750 @@
         -46.72
       ],
       "sourceNode": "MudWorld:4:LightPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111235",
+      "prefab": "monkey",
+      "sourceIndex": 1,
+      "sourceId": 111235,
+      "sourcePosition": [
+        162.98,
+        0,
+        -239.602
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111243",
+      "prefab": "monkey",
+      "sourceIndex": 2,
+      "sourceId": 111243,
+      "sourcePosition": [
+        227.245,
+        0,
+        -274.586
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111251",
+      "prefab": "monkey",
+      "sourceIndex": 3,
+      "sourceId": 111251,
+      "sourcePosition": [
+        202.872,
+        0,
+        -200.65
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111258",
+      "prefab": "monkey",
+      "sourceIndex": 4,
+      "sourceId": 111258,
+      "sourcePosition": [
+        225.46,
+        0,
+        -275.466
+      ],
+      "sourceNode": "Residential:2:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111270",
+      "prefab": "monkey",
+      "sourceIndex": 5,
+      "sourceId": 111270,
+      "sourcePosition": [
+        202.3,
+        0,
+        -198.763
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111280",
+      "prefab": "monkey",
+      "sourceIndex": 6,
+      "sourceId": 111280,
+      "sourcePosition": [
+        172.495,
+        0,
+        -170.808
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111290",
+      "prefab": "monkey",
+      "sourceIndex": 7,
+      "sourceId": 111290,
+      "sourcePosition": [
+        232.263,
+        0,
+        -171.004
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111300",
+      "prefab": "monkey",
+      "sourceIndex": 8,
+      "sourceId": 111300,
+      "sourcePosition": [
+        -4.913,
+        0,
+        -12.764
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111308",
+      "prefab": "monkey",
+      "sourceIndex": 9,
+      "sourceId": 111308,
+      "sourcePosition": [
+        -18.026,
+        0,
+        -22.728
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111316",
+      "prefab": "monkey",
+      "sourceIndex": 10,
+      "sourceId": 111316,
+      "sourcePosition": [
+        -56.712,
+        0,
+        26.218
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111326",
+      "prefab": "monkey",
+      "sourceIndex": 11,
+      "sourceId": 111326,
+      "sourcePosition": [
+        -242.17,
+        0,
+        115.8
+      ],
+      "sourceNode": "CaveJungle:BG_54:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111331",
+      "prefab": "monkey",
+      "sourceIndex": 12,
+      "sourceId": 111331,
+      "sourcePosition": [
+        -234.375,
+        0,
+        94.989
+      ],
+      "sourceNode": "CaveJungle:BG_54:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111336",
+      "prefab": "monkey",
+      "sourceIndex": 13,
+      "sourceId": 111336,
+      "sourcePosition": [
+        -13.581,
+        0,
+        -26.617
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111344",
+      "prefab": "monkey",
+      "sourceIndex": 14,
+      "sourceId": 111344,
+      "sourcePosition": [
+        -56.105,
+        0,
+        26.412
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111349",
+      "prefab": "monkey",
+      "sourceIndex": 15,
+      "sourceId": 111349,
+      "sourcePosition": [
+        -56.525,
+        0,
+        26.705
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111354",
+      "prefab": "monkey",
+      "sourceIndex": 16,
+      "sourceId": 111354,
+      "sourcePosition": [
+        -55.913,
+        0,
+        28.999
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111364",
+      "prefab": "monkey",
+      "sourceIndex": 17,
+      "sourceId": 111364,
+      "sourcePosition": [
+        -16.864,
+        0,
+        -28.065
+      ],
+      "sourceNode": "CaveJungle:6:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111372",
+      "prefab": "monkey",
+      "sourceIndex": 18,
+      "sourceId": 111372,
+      "sourcePosition": [
+        119.762,
+        0,
+        -228.574
+      ],
+      "sourceNode": "Residential2:1:RuinedCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111380",
+      "prefab": "monkey",
+      "sourceIndex": 19,
+      "sourceId": 111380,
+      "sourcePosition": [
+        164.058,
+        0,
+        -243.483
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111388",
+      "prefab": "monkey",
+      "sourceIndex": 20,
+      "sourceId": 111388,
+      "sourcePosition": [
+        222.679,
+        0,
+        -178.094
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111396",
+      "prefab": "monkey",
+      "sourceIndex": 21,
+      "sourceId": 111396,
+      "sourcePosition": [
+        172.37,
+        0,
+        -260.465
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111401",
+      "prefab": "monkey",
+      "sourceIndex": 22,
+      "sourceId": 111401,
+      "sourcePosition": [
+        203.584,
+        0,
+        -203.627
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111408",
+      "prefab": "monkey",
+      "sourceIndex": 23,
+      "sourceId": 111408,
+      "sourcePosition": [
+        76.613,
+        0,
+        -204.018
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111416",
+      "prefab": "monkey",
+      "sourceIndex": 24,
+      "sourceId": 111416,
+      "sourcePosition": [
+        723.883,
+        0,
+        -225.111
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111421",
+      "prefab": "monkey",
+      "sourceIndex": 25,
+      "sourceId": 111421,
+      "sourcePosition": [
+        275.498,
+        0,
+        -270.163
+      ],
+      "sourceNode": "Residential:1:PitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111431",
+      "prefab": "monkey",
+      "sourceIndex": 26,
+      "sourceId": 111431,
+      "sourcePosition": [
+        198.945,
+        0,
+        -246.754
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111439",
+      "prefab": "monkey",
+      "sourceIndex": 27,
+      "sourceId": 111439,
+      "sourcePosition": [
+        209.329,
+        0,
+        -182.46
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111449",
+      "prefab": "monkey",
+      "sourceIndex": 28,
+      "sourceId": 111449,
+      "sourcePosition": [
+        202.588,
+        0,
+        -198.275
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111457",
+      "prefab": "monkey",
+      "sourceIndex": 29,
+      "sourceId": 111457,
+      "sourcePosition": [
+        184.404,
+        0,
+        -169.539
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111465",
+      "prefab": "monkey",
+      "sourceIndex": 30,
+      "sourceId": 111465,
+      "sourcePosition": [
+        183.075,
+        0,
+        -234.549
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111470",
+      "prefab": "monkey",
+      "sourceIndex": 31,
+      "sourceId": 111470,
+      "sourcePosition": [
+        154.468,
+        0,
+        -179.417
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111478",
+      "prefab": "monkey",
+      "sourceIndex": 32,
+      "sourceId": 111478,
+      "sourcePosition": [
+        125.191,
+        0,
+        -199.412
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111483",
+      "prefab": "monkey",
+      "sourceIndex": 33,
+      "sourceId": 111483,
+      "sourcePosition": [
+        132.63,
+        0,
+        -206.829
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111488",
+      "prefab": "monkey",
+      "sourceIndex": 34,
+      "sourceId": 111488,
+      "sourcePosition": [
+        730.035,
+        0,
+        -235.178
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111493",
+      "prefab": "monkey",
+      "sourceIndex": 35,
+      "sourceId": 111493,
+      "sourcePosition": [
+        720.526,
+        0,
+        -231.66
+      ],
+      "sourceNode": "MuddySacred:BG_59:BGWildsRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111498",
+      "prefab": "monkey",
+      "sourceIndex": 36,
+      "sourceId": 111498,
+      "sourcePosition": [
+        102.397,
+        0,
+        -225.333
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111506",
+      "prefab": "monkey",
+      "sourceIndex": 37,
+      "sourceId": 111506,
+      "sourcePosition": [
+        82.147,
+        0,
+        -193.081
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111514",
+      "prefab": "monkey",
+      "sourceIndex": 38,
+      "sourceId": 111514,
+      "sourcePosition": [
+        106.022,
+        0,
+        -216.519
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111522",
+      "prefab": "monkey",
+      "sourceIndex": 39,
+      "sourceId": 111522,
+      "sourcePosition": [
+        170.882,
+        0,
+        -159.991
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111530",
+      "prefab": "monkey",
+      "sourceIndex": 40,
+      "sourceId": 111530,
+      "sourcePosition": [
+        101.051,
+        0,
+        -195.853
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111535",
+      "prefab": "monkey",
+      "sourceIndex": 41,
+      "sourceId": 111535,
+      "sourcePosition": [
+        34.543,
+        0,
+        -122.3
+      ],
+      "sourceNode": "LichenLand:1:LichenMeadow"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111543",
+      "prefab": "monkey",
+      "sourceIndex": 42,
+      "sourceId": 111543,
+      "sourcePosition": [
+        216.462,
+        0,
+        -190.534
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111557",
+      "prefab": "monkey",
+      "sourceIndex": 43,
+      "sourceId": 111557,
+      "sourcePosition": [
+        104.836,
+        0,
+        -200.211
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111565",
+      "prefab": "monkey",
+      "sourceIndex": 44,
+      "sourceId": 111565,
+      "sourcePosition": [
+        103.841,
+        0,
+        -208.846
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111570",
+      "prefab": "monkey",
+      "sourceIndex": 45,
+      "sourceId": 111570,
+      "sourcePosition": [
+        148.272,
+        0,
+        -177.058
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111578",
+      "prefab": "monkey",
+      "sourceIndex": 46,
+      "sourceId": 111578,
+      "sourcePosition": [
+        -61.92,
+        0,
+        38.721
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111585",
+      "prefab": "monkey",
+      "sourceIndex": 47,
+      "sourceId": 111585,
+      "sourcePosition": [
+        -62.65,
+        0,
+        36.854
+      ],
+      "sourceNode": "CaveJungle:5:CaveJungle"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111590",
+      "prefab": "monkey",
+      "sourceIndex": 48,
+      "sourceId": 111590,
+      "sourcePosition": [
+        181.512,
+        0,
+        -206.47
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111598",
+      "prefab": "monkey",
+      "sourceIndex": 49,
+      "sourceId": 111598,
+      "sourcePosition": [
+        211.574,
+        0,
+        -194.937
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111603",
+      "prefab": "monkey",
+      "sourceIndex": 50,
+      "sourceId": 111603,
+      "sourcePosition": [
+        130.93,
+        0,
+        -196.144
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111611",
+      "prefab": "monkey",
+      "sourceIndex": 51,
+      "sourceId": 111611,
+      "sourcePosition": [
+        189.121,
+        0,
+        -177.206
+      ],
+      "sourceNode": "Residential:4:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111621",
+      "prefab": "monkey",
+      "sourceIndex": 52,
+      "sourceId": 111621,
+      "sourcePosition": [
+        185.474,
+        0,
+        -202.149
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111633",
+      "prefab": "monkey",
+      "sourceIndex": 53,
+      "sourceId": 111633,
+      "sourcePosition": [
+        38.546,
+        0,
+        -67.574
+      ],
+      "sourceNode": "LichenLand:2:PitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111641",
+      "prefab": "monkey",
+      "sourceIndex": 54,
+      "sourceId": 111641,
+      "sourcePosition": [
+        170.505,
+        0,
+        -208.745
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111646",
+      "prefab": "monkey",
+      "sourceIndex": 55,
+      "sourceId": 111646,
+      "sourcePosition": [
+        173.874,
+        0,
+        -259.919
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111654",
+      "prefab": "monkey",
+      "sourceIndex": 56,
+      "sourceId": 111654,
+      "sourcePosition": [
+        101.558,
+        0,
+        -200.536
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111662",
+      "prefab": "monkey",
+      "sourceIndex": 57,
+      "sourceId": 111662,
+      "sourcePosition": [
+        85.644,
+        0,
+        -220.39
+      ],
+      "sourceNode": "Residential2:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111670",
+      "prefab": "monkey",
+      "sourceIndex": 58,
+      "sourceId": 111670,
+      "sourcePosition": [
+        32.487,
+        0,
+        -55.888
+      ],
+      "sourceNode": "LichenLand:2:PitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111678",
+      "prefab": "monkey",
+      "sourceIndex": 59,
+      "sourceId": 111678,
+      "sourcePosition": [
+        34.115,
+        0,
+        -121.681
+      ],
+      "sourceNode": "LichenLand:1:LichenMeadow"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111686",
+      "prefab": "monkey",
+      "sourceIndex": 60,
+      "sourceId": 111686,
+      "sourcePosition": [
+        202.076,
+        0,
+        -198.302
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111694",
+      "prefab": "monkey",
+      "sourceIndex": 61,
+      "sourceId": 111694,
+      "sourcePosition": [
+        190.039,
+        0,
+        -220.047
+      ],
+      "sourceNode": "Residential:3:Vacant"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_monkey_id_111702",
+      "prefab": "monkey",
+      "sourceIndex": 62,
+      "sourceId": 111702,
+      "sourcePosition": [
+        125.888,
+        0,
+        -224.5
+      ],
+      "sourceNode": "Residential2:1:RuinedCity"
     },
     {
       "id": "dst_04E26ADB66396E8D_amulet_index_000001",

@@ -229,3 +229,7 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 `hutch.lua:454–463` 通过 `components/amorphous.lua:27–46` 保存非默认形态为 `amorphous.form`，接受 `FUGU` 或 `MUSIC`。普通形态省略该字段。转换器按原版九格验证一基 `container.items`，同时严格校验 `health`、`knownlocations` 和皮肤。读档后重查槽内电池并恢复光效及燃料消耗。最新 Master 源和导入均为 0，Caves 源和导入均为 1。
 
 `trap` 由实体规则导入。保留 `finiteuses.uses`、`trap` 的 `isset`／`sprung`、捕获与饥饿后掉落、灵魂计数、捕获数据及 `timer.timers.foodspoil`。诱饵 GUID 在通用读档后阶段通过导入 ID 重连。旧 `groundVariant` 记录仍能恢复空或满的外观。默认快照的 Master 导入 7／7 个，Caves 导入 3／3 个。
+
+### monkey
+
+洞穴中的 monkey 按世界生物导入。nightmare 标记决定初始形态，health.health 保存生命，eater.time_since_eat 保存距离上次进食的游戏秒数。转换器在 scripts/saveconvert/dst-region-entities.py 中校验字段。

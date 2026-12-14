@@ -589,6 +589,7 @@
     "lightninggoatherd",
     "grassgekkoherd",
     "lightninggoat",
+    "monkey",
     "grassgekko",
     "mandrake_active",
     "fruitdragon",
@@ -1574,6 +1575,10 @@
     "lightninggoat": {
       "source": 4,
       "imported": 4
+    },
+    "monkey": {
+      "source": 0,
+      "imported": 0
     },
     "grassgekko": {
       "source": 85,

@@ -486,3 +486,7 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 
 
+
+### 调试洞穴猴子
+
+`c_spawn("monkey", 1)` 在鼠标位置生成一只普通猴子，第二个参数是数量。`c_give("monkey")` 会被拒绝。用 `c_save()` 导出后重载可恢复位置、生命、梦魇状态及已保存的进食时间。

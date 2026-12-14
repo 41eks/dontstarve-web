@@ -280,3 +280,7 @@
 - `Amorphous:MorphToForm` 先更新组件形态，再运行 prefab 注册的进入函数。非默认存档形态走组件 `OnLoad`／`LoadPostPass`，SG `morph` 在第 40 帧或中断时执行外观切换。
 - `Combat:CalcReflectedDamage` 在近战 `DoAttack` 结算前向 `DamageReflect` 计算。反伤在攻击结算后施加，实体收到 `onreflectdamage` 后执行 prefab 注册的物品耐久回调。
 - `AcidInfusible:SetMultipliers` 通过宿主的外部伤害、受伤和速度 modifier 关联到组件，解除注入时清除。酸雨状态和任务使用世界时钟。
+
+### monkey
+
+`Eater.TimeSinceLastEating()` 通过注入的游戏时钟计算进食间隔。`Timer.SetTimeLeft` 更新已有倒计时。用 CreatureInventory 的 GetNumSlots 和 ConsumeByName 查询容量和消耗物品，容器由 Container.IsThiefProof 和 DropItem 处理防盗检查与取出。

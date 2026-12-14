@@ -60,6 +60,23 @@ export class CreatureInventory {
     this.spawn = spawn;
     this.slots = Array.from({ length: maxslots }, () => new InventorySlot(itemSpecs));
   }
+  /** Lua 589 */
+  GetNumSlots() {
+    return this.slots.length;
+  }
+  /** Lua 1773-1786. Creatures have no active cursor or overflow inventory. */
+  ConsumeByName(item: string, amount = 1) {
+    for (const v of this.GetItems()) {
+      if (v.prefab === item) {
+        while (amount > 0 && !v.isRemoved && v.components.stackable.Consume()) {
+          amount--;
+        }
+        if (amount <= 0) {
+          return;
+        }
+      }
+    }
+  }
   /** inventory.lua ApplyDamage: no creature that wears armor is ported, so nothing absorbs. */
   ApplyDamage(damage: number): number {
     return damage;
@@ -80,7 +97,7 @@ export class CreatureInventory {
       !equippable ||
       item.isRemoved ||
       equippable.IsRestricted() ||
-      item.components.inventoryitem.owner ||
+      (item.components.inventoryitem.owner && item.components.inventoryitem.owner !== this.inst) ||
       item.components.stackable.count !== 1
     ) {
       return false;
@@ -105,6 +122,9 @@ export class CreatureInventory {
     }
     if (olditem === item) {
       return false;
+    }
+    if (item.components.inventoryitem.owner === this.inst) {
+      this.RemoveItem(item);
     }
     if (olditem) {
       this.Unequip(eslot);

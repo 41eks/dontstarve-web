@@ -538,10 +538,13 @@ test(
     const {
       default: { profile },
     } = await import('./monkey-config.mjs');
-    const { recordings } = await recordPrefab(sourceRoot, profile.file, 'monkey', {
+    const { recordings, declarations } = await recordPrefab(sourceRoot, profile.file, 'monkey', {
       ...profile,
       replayAnimationSeconds: profile.replayAnimationSeconds(),
     });
+    for (const file of ['behaviours/faceentity.lua', 'behaviours/follow.lua']) {
+      assert.ok(declarations.functions.some(fn => fn.file === file && fn.name.endsWith(':Visit')));
+    }
     for (const r of recordings.filter(r => ['cancel', 'action'].includes(r.scenario.name))) {
       const ops = r.replay.operations;
       const frame = ops.findIndex(o => o.kind === 'timeline' && o.args[0].frame === 25);
