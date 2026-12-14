@@ -212,9 +212,8 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   const inst = new OceanTreeInstance(OCEANTREE_ID, new SpriteState({ name: anims.sway1, billboard: true }));
   inst.minimap.SetPriority(-1);
   inst.physicsRadiusOverride = 2.35;
-  // MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75): the tag and component here, the body from the definition's physics.
-  inst.addTag('blocker');
-  addComponent(inst, 'waterphysics', WaterPhysics).restitution = 0.75;
+  // Lua: MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75)
+  MakeWaterObstaclePhysics(inst, 0.8, 2, 0.75);
   inst.addTag('ignorewalkableplatforms');
   inst.addTag('shelter');
   inst.addTag('plant');
@@ -319,7 +318,7 @@ export function oceanTreePrefabs(
       },
       // Every stage's sways share one batch per bank; the random tint is per instance.
       assetOptions: { instancedAnimations: [anims.sway1, anims.sway2], staticBillboard: true, colour: [1, 1, 1] },
-      physics: { make: MakeWaterObstaclePhysics, radius: 0.8, height: 2 },
+      physics: { declared: true },
       minimapIcon: 'oceantree_tall.png',
       onSpawned: onloadpostpass,
     },

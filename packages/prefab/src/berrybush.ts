@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { PrefabInstance, POPULATING, type PrefabEntityDefinition } from './prefabInstance';
@@ -146,7 +147,7 @@ function ontransplantfn(inst: BerrybushInstance): void {
  */
 function fn(world: PlantPrefabWorld): BerrybushInstance {
   const inst = new BerrybushInstance(BERRYBUSH_ID, new SpriteState({ name: 'idle', billboard: true }));
-  inst.BindScheduler(world.scheduler);
+  inst.BindWorld(plantWorldServices(world));
   inst.deploySmartRadius = 3;
   // MakeSmallObstaclePhysics(inst, .1) is the prefab's `physics`; it adds the blocker tag.
   inst.addTag('blocker');
@@ -213,7 +214,7 @@ function fn(world: PlantPrefabWorld): BerrybushInstance {
   workable.SetWorkLeft(1);
 
   MakeSnowCovered(inst);
-  MakeNoGrowInWinter(inst, world.getWatchWorldContent);
+  MakeNoGrowInWinter(inst);
 
   // normal_postinit
   workable.SetOnFinishCallback(dig_up_normal);

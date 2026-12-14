@@ -373,7 +373,7 @@ function MakePunchingBag(
     workable.SetOnWorkCallback(on_hammered);
 
     // Lua 244: MakeHauntable(inst)
-    MakeHauntable(inst, scheduler, CONFIG.hauntable.cooldown, CONFIG.hauntable.hauntValue);
+    MakeHauntable(inst);
     // Lua 245-247: MakeMediumBurnable(inst, nil, nil, true), SetOnBurntFn(on_burnt) and MakeMediumPropagator. The
     // structure's DefaultBurnFn / DefaultExtinguishFn change nothing; RemoveComponent("burnable") is the binding's.
     const burn = new BurnableBinding(

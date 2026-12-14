@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { PrefabInstance, POPULATING, type PrefabEntityDefinition } from './prefabInstance';
@@ -78,7 +79,7 @@ function makebarrenfn(inst: SaplingInstance, wasempty: boolean): void {
  */
 function sapling_common(prefab: SaplingPrefabId, world: PlantPrefabWorld): SaplingInstance {
   const inst = new SaplingInstance(prefab, new SpriteState({ name: 'sway', billboard: true }));
-  inst.BindScheduler(world.scheduler);
+  inst.BindWorld(plantWorldServices(world));
   // DEPLOYSPACING_RADIUS[DEPLOYSPACING.MEDIUM] / 2.
   inst.deploySmartRadius = 0.5 * (TILE_SIZE / 4);
   inst.addTag('plant');
@@ -138,7 +139,7 @@ function sapling_common(prefab: SaplingPrefabId, world: PlantPrefabWorld): Sapli
     world,
   );
   inst.onRemove(() => burn.dispose());
-  MakeNoGrowInWinter(inst, world.getWatchWorldContent);
+  MakeNoGrowInWinter(inst);
   return inst;
 }
 

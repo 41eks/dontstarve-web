@@ -98,9 +98,11 @@ it('loads the imported save record with the clip, tags, bank and component value
         buildArchives: ['oceantree_pillar_small_build1.zip'],
         bank: 'oceantree_pillar_small',
       },
-      physics: { radius: 1.5, height: 2 },
+      physics: { declared: true },
       minimapIcon: 'oceantree_pillar_small.png',
     });
+    // Lua: MakeWaterObstaclePhysics(inst, 1.5, 2, 0.75)
+    expect(inst.physics.json.value!.capsule).toEqual({ radius: 1.5, height: 2 });
     expect(overrideBuilds(inst)).toEqual(['oceantree_pillar_small_build2.zip']);
     expect(inst.droppedvines).toBe(true);
     const { workable, lootdropper, burnable } = inst.components;

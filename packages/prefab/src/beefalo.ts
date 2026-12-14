@@ -258,7 +258,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   const inst = new BeefaloInstance(scheduler);
   inst.AddSoundEmitter();
   inst.sounds = sounds;
-  inst.BindScheduler(scheduler);
+  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent });
   for (const tag of CONFIG.tags) {
     if (!UNPORTED_TAGS.includes(tag)) {
       inst.addTag(tag);
@@ -331,10 +331,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   periodicspawner.Start();
 
   // Lua 1218: MakeLargeBurnableCharacter(inst, "beefalo_body")
-  MakeLargeBurnableCharacter(inst, 'beefalo_body', undefined, undefined, {
-    scheduler,
-    watchWorldContent: world.getWatchWorldContent,
-  });
+  MakeLargeBurnableCharacter(inst, 'beefalo_body');
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,

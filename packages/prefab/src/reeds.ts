@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -60,7 +61,7 @@ function fn(world: PlantPrefabWorld): ReedsInstance {
   // SetBank("grass"), SetBuild("reeds"), PlayAnimation("idle", true).
   const inst = new ReedsInstance(REEDS_ID, new SpriteState({ name: clips[CONFIG.initialClip].name, billboard: true }));
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
+  inst.BindWorld(plantWorldServices(world));
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
   }
@@ -105,7 +106,7 @@ function fn(world: PlantPrefabWorld): ReedsInstance {
     world,
   );
   inst.onRemove(() => burn.dispose());
-  MakeNoGrowInWinter(inst, world.getWatchWorldContent);
+  MakeNoGrowInWinter(inst);
   // MakeHauntableIgnite(inst), without SetOnHauntFn.
   addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetCooldown(CONFIG.hauntable.cooldown);
   return inst;

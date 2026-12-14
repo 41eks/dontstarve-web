@@ -113,9 +113,11 @@ it('loads imported save records with the stage bank, sway clip, tags and compone
     expect(sway(inst)).toMatchObject({ name: expect.stringMatching(/^sway[12]_loop$/), loop: true });
     expect(definitions.oceantree).toMatchObject({
       assetOptions: { instancedAnimations: ['sway1_loop', 'sway2_loop'], staticBillboard: true, colour: [1, 1, 1] },
-      physics: { radius: 0.8, height: 2 },
+      physics: { declared: true },
       minimapIcon: 'oceantree_tall.png',
     });
+    // Lua: MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75)
+    expect(inst.physics.json.value!.capsule).toEqual({ radius: 0.8, height: 2 });
     expect(definitions.oceantree).toMatchObject({
       assets: {
         animationArchive: 'oceantree_tall.zip',

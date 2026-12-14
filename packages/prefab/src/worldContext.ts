@@ -77,7 +77,12 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   /** Seconds from `now` (scheduler time) to the next day boundary: the delay of a WatchWorldState("cycles") timer. */
   secondsUntilNextDay?: (now: number) => number;
   /** SpawnPrefab for transient fx.lua prefabs; their display loads the art. */
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn'> & Partial<Pick<import('./world_fx').WorldFx, 'collapse'>>;
+  fx?: Pick<import('./world_fx').WorldFx, 'spawn'> &
+    Partial<Pick<import('./world_fx').WorldFx, 'collapse' | 'shatter'>>;
+  /** SpawnPrefab for a ground item, such as the ash DefaultBurntFn leaves. */
+  spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
+  /** TheWorld.Map:IsOceanAtPoint. */
+  isOcean?(position: ReadonlyVector3): boolean;
   /** TheWorld:HasTag("cave"). */
   readonly isCave?: boolean;
   /** TheWorld.state.isnight. */
@@ -101,6 +106,31 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
 }
 
 /** TheWorld and SpawnPrefab as the pickable plant prefabs' fns reach them. */
+const PLANT_WORLD_SERVICES = new WeakMap<PlantPrefabWorld, Readonly<Partial<PrefabWorldContext>>>();
+
+/**
+ * TheWorld as the plant prefabs' callbacks and Make* helpers reach it: one frozen object per plant world, shared by all
+ * its plants, with the scheduler, fire art, seasons, ash and loot spawning.
+ */
+export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<PrefabWorldContext>> {
+  let services = PLANT_WORLD_SERVICES.get(world);
+  if (!services) {
+    services = Object.freeze({
+      scheduler: world.scheduler,
+      fire: world.fire,
+      getWatchWorldContent: world.getWatchWorldContent,
+      tickingarea: world.tickingarea,
+      physics: world.physics,
+      spawnGroundItem: (...args: Parameters<PlantPrefabWorld['spawnGroundItem']>) => world.spawnGroundItem(...args),
+      isOcean: world.isOcean && ((position: ReadonlyVector3) => world.isOcean!(position)),
+      spawnItem: world.spawnItem && (state => world.spawnItem!(state)),
+      dropItem: world.dropItem && ((entity, position) => world.dropItem!(entity, position)),
+    } satisfies Partial<PrefabWorldContext>);
+    PLANT_WORLD_SERVICES.set(world, services);
+  }
+  return services;
+}
+
 export interface PlantPrefabWorld {
   readonly scheduler: import('./components/gameTimeScheduler').GameTimeScheduler;
   readonly fire: import('./treeFire').FireFxHost;

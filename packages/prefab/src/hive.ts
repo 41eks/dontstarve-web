@@ -31,7 +31,7 @@ export type HiveChildSpawner<Home extends PrefabInstance> = ChildSpawner<Home, H
 export interface HiveWorld {
   scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
-  fx?: Pick<WorldFx, 'shatter'>;
+  fx?: Pick<WorldFx, 'spawn' | 'shatter'>;
   fire?: FireFxHost;
   spawnGroundItem?: SpawnGroundItem;
   isOcean?(position: ReadonlyVector3): boolean;

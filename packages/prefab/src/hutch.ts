@@ -132,7 +132,7 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
     super(HUTCH_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
     this.hutchWorld = hutchWorld;
     this.sprites = sprites;
-    this.BindScheduler(hutchWorld.scheduler);
+    this.BindWorld({ scheduler: hutchWorld.scheduler, getWatchWorldContent: hutchWorld.getWatchWorldContent });
     this.animstate = new AnimState(hutchWorld.scheduler, LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
     this.moon = hutchWorld.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
@@ -599,10 +599,7 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   inst.ListenForEvent('startfollowing', OnStartFollowing);
   addComponent(inst, 'knownlocations', KnownLocations);
   // Lua 422: MakeSmallBurnableCharacter(inst, "hutch_body")
-  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, {
-    scheduler: world.scheduler,
-    watchWorldContent: world.getWatchWorldContent,
-  });
+  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol);
   const container = addComponent(
     inst,
     'container',

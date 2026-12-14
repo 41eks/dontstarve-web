@@ -448,7 +448,7 @@ export function wallItemPrefabs(world: ItemPrefabWorld): Record<string, ItemPref
         if ('burnable' in data) {
           bindBurnableItem(inst, world);
         }
-        MakeHauntableLaunch(inst, world.scheduler, data.haunt);
+        MakeHauntableLaunch(inst);
       };
       return [id, groundItemPrefab(id, world, { configure, ...lightAssets(data) })];
     }),

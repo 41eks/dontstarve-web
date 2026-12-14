@@ -55,8 +55,9 @@ export class MarshPlantInstance extends PrefabInstance {
       },
       world,
     );
+    this.BindScheduler(world.scheduler);
     // Lua 29: MakeHauntableIgnite(inst)
-    MakeHauntableIgnite(this, world.scheduler);
+    MakeHauntableIgnite(this);
     addComponent(this, 'inspectable', Inspectable);
     this.addTag('inspectable');
     this.onRemove(() => {

@@ -94,9 +94,11 @@ it('loads an imported save record with the clip, tags, bank and component values
         buildArchives: ['oceantree_pillar_build1.zip'],
         bank: 'oceantree_pillar',
       },
-      physics: { radius: 4, height: 2 },
+      physics: { declared: true },
       minimapIcon: 'oceantree_pillar.png',
     });
+    // Lua: MakeWaterObstaclePhysics(inst, 4, 2, 0.75)
+    expect(inst.physics.json.value!.capsule).toEqual({ radius: 4, height: 2 });
     expect(overrideBuilds(inst)).toEqual(['oceantree_pillar_build2.zip']);
     const { childspawner } = inst.components;
     expect([childspawner.childname, childspawner.maxchildren, childspawner.childreninside]).toEqual([

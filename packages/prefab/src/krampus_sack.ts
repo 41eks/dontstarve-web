@@ -50,6 +50,6 @@ export function configureKrampusSackEntity(inst: ItemEntity): void {
   addComponent(inst, 'waterproofer', WaterProofer).SetEffectiveness(0);
   const scheduler = inst.worldServices?.scheduler;
   if (scheduler) {
-    MakeHauntableLaunchAndDropFirstItem(inst, scheduler);
+    MakeHauntableLaunchAndDropFirstItem(inst);
   }
 }

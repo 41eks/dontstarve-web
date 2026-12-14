@@ -219,7 +219,7 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
     super(CHESTER_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
     this.chesterWorld = world;
     this.sprites = sprites;
-    this.BindScheduler(world.scheduler);
+    this.BindWorld({ scheduler: world.scheduler, getWatchWorldContent: world.getWatchWorldContent });
     this.animstate = new AnimState(world.scheduler, LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
     this._isfullmoon = world.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
@@ -903,10 +903,7 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.ListenForEvent('startfollowing', OnStartFollowing);
   addComponent(inst, 'knownlocations', KnownLocations);
   // Lua 680: MakeSmallBurnableCharacter(inst, "chester_body")
-  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, {
-    scheduler: world.scheduler,
-    watchWorldContent: world.getWatchWorldContent,
-  });
+  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol);
   SwitchToContainer(inst);
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);

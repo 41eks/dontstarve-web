@@ -32,7 +32,7 @@ it.each([
   ['atrium pillar cylinder', 2.35, true, 2.35],
 ] as const)('stops a walking character at the ground edge of the %s', (_name, radius, cylinder, edge) => {
   const world = new CANNON.World();
-  const obstacle = { physics: new PhysicsState() },
+  const obstacle = { physics: new PhysicsState(), addTag: () => {} },
     character = { physics: new PhysicsState() };
   MakeObstaclePhysics(obstacle, radius);
   if (cylinder) {

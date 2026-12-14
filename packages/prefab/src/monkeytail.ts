@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { PrefabInstance, POPULATING, type PrefabEntityDefinition } from './prefabInstance';
@@ -83,7 +84,7 @@ function ontransplantfn(inst: MonkeytailInstance): void {
 function fn(world: PlantPrefabWorld): MonkeytailInstance {
   const inst = new MonkeytailInstance(MONKEYTAIL_ID, new SpriteState({ name: 'idle', billboard: true }));
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
+  inst.BindWorld(plantWorldServices(world));
   inst.deploySmartRadius = 1.5;
   inst.addTag('plant');
   inst.addTag('silviculture');
@@ -143,7 +144,7 @@ function fn(world: PlantPrefabWorld): MonkeytailInstance {
     world,
   );
   inst.onRemove(() => burn.dispose());
-  MakeNoGrowInWinter(inst, world.getWatchWorldContent);
+  MakeNoGrowInWinter(inst);
   return inst;
 }
 

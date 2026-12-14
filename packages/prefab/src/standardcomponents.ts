@@ -5,6 +5,7 @@ import { Burnable } from '../../componets/src/burnable';
 import { FIRE_ID } from './fire';
 import type { FireFxHost } from './treeFire';
 import { Freezable } from '../../componets/src/freezable';
+import { WaterPhysics } from '../../componets/src/waterphysics';
 import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } from '../../componets/src/floater';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
@@ -43,117 +44,119 @@ export { WORLD_SCALE } from './tile';
 /** Cannon group of the world's ground body. */
 export { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 
-/** standardcomponents.lua MakeHauntable (Lua 1047-1051). */
-export function MakeHauntable(
-  inst: PrefabInstance,
-  scheduler: GameTimeScheduler,
-  cooldown = HAUNT_COOLDOWN_SMALL,
-  haunt_value = HAUNT_TINY,
-): Hauntable {
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.SetCooldown(cooldown);
-  hauntable.SetHauntValue(haunt_value);
-  return hauntable;
+/** TheWorld's game-time scheduler, as the components a Make* helper adds run on it. */
+function worldScheduler(inst: PrefabInstance): GameTimeScheduler {
+  const scheduler = inst.worldServices?.scheduler;
+  if (!scheduler) {
+    throw new Error(`${inst.prefab} has no world scheduler`);
+  }
+  return scheduler;
 }
 
-function makeFailedHaunt(inst: PrefabInstance, scheduler: GameTimeScheduler, cooldown: number): Hauntable {
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.SetCooldown(cooldown);
-  hauntable.SetOnHauntFn(() => false);
-  return hauntable;
+/** `if not inst.components.hauntable then inst:AddComponent("hauntable") end`. */
+function ensureHauntable(inst: PrefabInstance): Hauntable {
+  return inst.components.hauntable ?? addComponent(inst, 'hauntable', Hauntable, worldScheduler(inst));
+}
+
+/** standardcomponents.lua MakeHauntable (Lua 1047-1051). */
+export function MakeHauntable(inst: PrefabInstance, cooldown?: number, haunt_value?: number): void {
+  const hauntable = ensureHauntable(inst);
+  hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_SMALL);
+  hauntable.SetHauntValue(haunt_value ?? HAUNT_TINY);
 }
 
 /** Lua 1107-1122: HAUNTFIX comments out the work attempt, leaving return false. */
 export function MakeHauntableWork(
   inst: PrefabInstance,
-  scheduler: GameTimeScheduler,
-  cooldown = HAUNT_COOLDOWN_SMALL,
-): Hauntable {
-  return makeFailedHaunt(inst, scheduler, cooldown);
-}
-
-/** Lua 1173-1189: HAUNTFIX comments out the ignition attempt, leaving return false. */
-export function MakeHauntableIgnite(
-  inst: PrefabInstance,
-  scheduler: GameTimeScheduler,
-  cooldown = HAUNT_COOLDOWN_MEDIUM,
-): Hauntable {
-  return makeFailedHaunt(inst, scheduler, cooldown);
+  _chance?: number,
+  cooldown?: number,
+  _haunt_value?: number,
+): void {
+  const hauntable = ensureHauntable(inst);
+  hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_SMALL);
+  // Not ported (Lua 1111-1119): the work attempt with chance and haunt_value is commented out (#HAUNTFIX).
+  hauntable.SetOnHauntFn(() => false);
 }
 
 /** Lua 1124-1153: HAUNTFIX comments out both attempts, leaving ret false. */
 export function MakeHauntableWorkAndIgnite(
   inst: PrefabInstance,
-  scheduler: GameTimeScheduler,
-  cooldown = HAUNT_COOLDOWN_MEDIUM,
-): Hauntable {
-  return makeFailedHaunt(inst, scheduler, cooldown);
+  _work_chance?: number,
+  _ignite_chance?: number,
+  cooldown?: number,
+  _work_haunt_value?: number,
+  _ignite_haunt_value?: number,
+): void {
+  const hauntable = ensureHauntable(inst);
+  hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_MEDIUM);
+  // Not ported (Lua 1129-1150): the work and ignition attempts are commented out (#HAUNTFIX).
+  hauntable.SetOnHauntFn(() => false);
+}
+
+/** Lua 1173-1189: HAUNTFIX comments out the ignition attempt, leaving return false. */
+export function MakeHauntableIgnite(
+  inst: PrefabInstance,
+  _chance?: number,
+  cooldown?: number,
+  _haunt_value?: number,
+): void {
+  const hauntable = ensureHauntable(inst);
+  hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_MEDIUM);
+  // Not ported (Lua 1177-1186): the ignition attempt with chance and haunt_value is commented out (#HAUNTFIX).
+  hauntable.SetOnHauntFn(() => false);
 }
 
 const HAUNT_CHANCE_ALWAYS = 1;
 const HAUNT_PANIC_TIME_SMALL = 3;
 const LAUNCH_SPEED_SMALL = 3;
 
-interface PanicHauntOptions {
-  readonly panictime?: number;
-  readonly chance?: number;
-  readonly cooldown?: number;
-  readonly value?: number;
-}
-
 /** standardcomponents.lua MakeHauntablePanic (Lua 1339-1357). */
 export function MakeHauntablePanic(
   inst: PrefabInstance,
-  scheduler: GameTimeScheduler,
-  {
-    panictime = HAUNT_PANIC_TIME_SMALL,
-    chance = HAUNT_CHANCE_ALWAYS,
-    cooldown = HAUNT_COOLDOWN_MEDIUM,
-    value = HAUNT_SMALL,
-  }: PanicHauntOptions = {},
-): Hauntable {
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  panictime?: number,
+  chance?: number,
+  cooldown?: number,
+  haunt_value?: number,
+): void {
+  const hauntable = ensureHauntable(inst);
   hauntable.panicable = true;
-  hauntable.SetCooldown(cooldown);
+  hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_MEDIUM);
   hauntable.SetOnHauntFn(() => {
     // Lua 1344-1346: wake a sleeper before rolling for panic.
     inst.components.sleeper?.WakeUp();
     // Lua 1348-1355: the panic timer is active only on a successful roll.
-    if (Math.random() <= chance) {
-      hauntable.Panic(panictime);
-      hauntable.SetHauntValueForHaunt(value);
+    if (Math.random() <= (chance ?? HAUNT_CHANCE_ALWAYS)) {
+      hauntable.Panic(panictime ?? HAUNT_PANIC_TIME_SMALL);
+      hauntable.SetHauntValueForHaunt(haunt_value ?? HAUNT_SMALL);
       return true;
     }
     return false;
   });
-  return hauntable;
 }
 
 /** Lua 1359-1382: HAUNTFIX leaves the panic branch, including its successful result. */
 export function MakeHauntablePanicAndIgnite(
   inst: PrefabInstance & { random?: () => number },
-  scheduler: GameTimeScheduler,
-  {
-    panictime = HAUNT_PANIC_TIME_SMALL,
-    chance = HAUNT_CHANCE_ALWAYS,
-    cooldown = HAUNT_COOLDOWN_MEDIUM,
-    value = HAUNT_SMALL,
-  }: PanicHauntOptions = {},
-): Hauntable {
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  panictime?: number,
+  panicchance?: number,
+  _ignitechance?: number,
+  cooldown?: number,
+  panic_haunt_value?: number,
+  _ignite_haunt_value?: number,
+): void {
+  const hauntable = ensureHauntable(inst);
   hauntable.panicable = true;
-  hauntable.SetCooldown(cooldown);
+  hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_MEDIUM);
   hauntable.SetOnHauntFn(() => {
     // Lua 1364-1368: this variant rolls without waking the sleeper.
-    if ((inst.random?.() ?? Math.random()) <= chance) {
-      hauntable.Panic(panictime);
-      hauntable.SetHauntValueForHaunt(value);
-      // Lua 1369-1377: the ignition attempt is commented out.
+    if ((inst.random?.() ?? Math.random()) <= (panicchance ?? HAUNT_CHANCE_ALWAYS)) {
+      hauntable.Panic(panictime ?? HAUNT_PANIC_TIME_SMALL);
+      hauntable.SetHauntValueForHaunt(panic_haunt_value ?? HAUNT_SMALL);
+      // Not ported (Lua 1369-1377): the ignition attempt with ignitechance and ignite_haunt_value is commented out.
       return true;
     }
     return false;
   });
-  return hauntable;
 }
 
 type LaunchHauntEntity = PrefabInstance & {
@@ -162,13 +165,6 @@ type LaunchHauntEntity = PrefabInstance & {
     inventoryphysics?: Pick<import('../../componets/src/inventoryphysics').InventoryPhysics, 'Launch'>;
   };
 };
-
-interface LaunchHauntOptions {
-  readonly chance?: number;
-  readonly speed?: number;
-  readonly cooldown?: number;
-  readonly value?: number;
-}
 
 /** physics.lua Launch, using the item's InventoryPhysics flight and landing. */
 function Launch(inst: LaunchHauntEntity, launcher: Haunter, basespeed: number): void {
@@ -198,94 +194,99 @@ function updateHauntedLanding(inst: LaunchHauntEntity): void {
 /** standardcomponents.lua MakeHauntableLaunch (Lua 1053-1069). */
 export function MakeHauntableLaunch(
   inst: LaunchHauntEntity,
-  scheduler: GameTimeScheduler,
-  {
-    chance = HAUNT_CHANCE_ALWAYS,
-    speed = LAUNCH_SPEED_SMALL,
-    cooldown = HAUNT_COOLDOWN_SMALL,
-    value = HAUNT_TINY,
-  }: LaunchHauntOptions = {},
-): Hauntable {
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.SetCooldown(cooldown);
+  chance?: number,
+  speed?: number,
+  cooldown?: number,
+  haunt_value?: number,
+): void {
+  const hauntable = ensureHauntable(inst);
+  hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_SMALL);
   hauntable.SetOnHauntFn((_inst, haunter) => {
     // Lua 1057-1067: launch on a successful roll and let the inventory item settle again.
-    if (Math.random() <= chance) {
-      Launch(inst, haunter, speed);
-      hauntable.SetHauntValueForHaunt(value);
+    if (Math.random() <= (chance ?? HAUNT_CHANCE_ALWAYS)) {
+      Launch(inst, haunter, speed ?? LAUNCH_SPEED_SMALL);
+      hauntable.SetHauntValueForHaunt(haunt_value ?? HAUNT_TINY);
       updateHauntedLanding(inst);
       return true;
     }
     return false;
   });
-  return hauntable;
 }
 
 /** Lua 1191-1217: HAUNTFIX leaves the launch, but comments out the true result with the ignition attempt. */
 export function MakeHauntableLaunchAndIgnite(
   inst: LaunchHauntEntity,
-  scheduler: GameTimeScheduler,
-  {
-    chance = HAUNT_CHANCE_ALWAYS,
-    speed = LAUNCH_SPEED_SMALL,
-    cooldown = HAUNT_COOLDOWN_SMALL,
-    value = HAUNT_TINY,
-  }: LaunchHauntOptions = {},
-): Hauntable {
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
-  hauntable.SetCooldown(cooldown);
+  launchchance?: number,
+  _ignitechance?: number,
+  speed?: number,
+  cooldown?: number,
+  launch_haunt_value?: number,
+  _ignite_haunt_value?: number,
+): void {
+  const hauntable = ensureHauntable(inst);
+  hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_SMALL);
   hauntable.SetOnHauntFn((_inst, haunter) => {
     // Lua 1195-1202: launch and restart the landing check on a successful roll.
-    if (Math.random() <= chance) {
-      Launch(inst, haunter, speed);
-      hauntable.SetHauntValueForHaunt(value);
+    if (Math.random() <= (launchchance ?? HAUNT_CHANCE_ALWAYS)) {
+      Launch(inst, haunter, speed ?? LAUNCH_SPEED_SMALL);
+      hauntable.SetHauntValueForHaunt(launch_haunt_value ?? HAUNT_TINY);
       updateHauntedLanding(inst);
     }
-    // Lua 1204-1215: ignition and return true are commented out.
+    // Not ported (Lua 1204-1215): the ignition attempt and its return true are commented out (#HAUNTFIX).
     return false;
   });
-  return hauntable;
 }
 
-/** The launch shared by the Perish and DropFirstItem variants after HAUNTFIX. */
-function makeHauntableLaunchWithSuccessCooldown(
+/** The launch the Perish and DropFirstItem variants keep after HAUNTFIX: the cooldown is set by a successful roll. */
+function launchWithSuccessCooldown(
   inst: LaunchHauntEntity,
-  scheduler: GameTimeScheduler,
-  {
-    chance = HAUNT_CHANCE_ALWAYS,
-    speed = LAUNCH_SPEED_SMALL,
-    cooldown = HAUNT_COOLDOWN_SMALL,
-    value = HAUNT_TINY,
-  }: LaunchHauntOptions,
-): Hauntable {
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  launchchance: number | undefined,
+  speed: number | undefined,
+  cooldown: number | undefined,
+  launch_haunt_value: number | undefined,
+): void {
+  const hauntable = ensureHauntable(inst);
   hauntable.SetOnHauntFn((_inst, haunter) => {
     // Lua 1314-1322, 1489-1497: set the configured cooldown only after a successful roll.
-    if (Math.random() <= chance) {
-      Launch(inst, haunter, speed);
-      hauntable.SetHauntValueForHaunt(value);
-      hauntable.SetCooldown(cooldown);
+    if (Math.random() <= (launchchance ?? HAUNT_CHANCE_ALWAYS)) {
+      Launch(inst, haunter, speed ?? LAUNCH_SPEED_SMALL);
+      hauntable.SetHauntValueForHaunt(launch_haunt_value ?? HAUNT_TINY);
+      hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_SMALL);
       updateHauntedLanding(inst);
       // Lua 1333, 1522: both variants report success after launching.
       return true;
     }
     return false;
   });
-  return hauntable;
 }
 
 /** Lua 1311-1337: HAUNTFIX comments out the freshness change. */
 export function MakeHauntableLaunchAndPerish(
   inst: LaunchHauntEntity,
-  scheduler: GameTimeScheduler,
-  options: LaunchHauntOptions = {},
-): Hauntable {
-  return makeHauntableLaunchWithSuccessCooldown(inst, scheduler, options);
+  launchchance?: number,
+  _perishchance?: number,
+  speed?: number,
+  _perishpct?: number,
+  cooldown?: number,
+  launch_haunt_value?: number,
+  _perish_haunt_value?: number,
+): void {
+  // Not ported (Lua 1323-1332): the perish attempt is commented out (#HAUNTFIX).
+  launchWithSuccessCooldown(inst, launchchance, speed, cooldown, launch_haunt_value);
 }
 
 /** Lua 1486-1526: HAUNTFIX comments out dropping a held item. */
-export function MakeHauntableLaunchAndDropFirstItem(inst: ItemEntity, scheduler: GameTimeScheduler): Hauntable {
-  return makeHauntableLaunchWithSuccessCooldown(inst, scheduler, {});
+export function MakeHauntableLaunchAndDropFirstItem(
+  inst: LaunchHauntEntity,
+  launchchance?: number,
+  _dropchance?: number,
+  speed?: number,
+  cooldown?: number,
+  launch_haunt_value?: number,
+  _drop_haunt_value?: number,
+): void {
+  // Not ported (Lua 1498-1521): dropping the first item is commented out (#HAUNTFIX).
+  launchWithSuccessCooldown(inst, launchchance, speed, cooldown, launch_haunt_value);
 }
 
 /** An entity with a declared inst.Physics; `PrefabInstance` is one. */
@@ -293,13 +294,39 @@ export interface PhysicsEntity {
   readonly physics: PhysicsState;
 }
 
-interface PropagatorOptions {
-  readonly scheduler?: GameTimeScheduler;
-  readonly watchWorldContent?: GetWatchWorldContent;
-  readonly fixed?: Partial<Pick<Propagator, 'flashpoint' | 'propagaterange' | 'heatoutput'>>;
+/** An entity whose physics helper also tags it, as the obstacle helpers add `blocker`. */
+export interface TaggedPhysicsEntity extends PhysicsEntity {
+  addTag(tag: string): void;
 }
 
-function addPropagator(inst: PrefabInstance, size: PropagatorSize, options: PropagatorOptions): Propagator {
+/** The recorded values a prefab assigns after MakeXPropagator, which replace the preset's random ones. */
+export type PropagatorValues = Partial<Pick<Propagator, 'flashpoint' | 'propagaterange' | 'heatoutput'>>;
+
+/** The clock and seasons a propagator runs on: TheWorld's for the Make* helpers. */
+export interface PropagatorWorld {
+  readonly scheduler?: GameTimeScheduler;
+  readonly getWatchWorldContent?: GetWatchWorldContent;
+}
+
+/** TheWorld's scheduler and seasons, as the inst reaches them. */
+function propagatorWorld(inst: PrefabInstance): PropagatorWorld {
+  return {
+    scheduler: inst.worldServices?.scheduler,
+    getWatchWorldContent: inst.worldServices?.getWatchWorldContent ?? getBoundWatchWorldContent(),
+  };
+}
+
+/**
+ * inst:AddComponent("propagator") with a MakeXPropagator preset, in `world` (TheWorld by default). `fixed` is for a
+ * prefab whose recorded values replace the preset's random ones (treeFire); `world` for one configured outside a world
+ * (the burnable items' table, which runs on the item's own clock and binds seasons when it joins one).
+ */
+export function addPropagator(
+  inst: PrefabInstance,
+  size: PropagatorSize,
+  fixed?: PropagatorValues,
+  world: PropagatorWorld = propagatorWorld(inst),
+): Propagator {
   // propagator.lua OnUpdate queries TheSim in world units and excludes TARGET_CANT_TAGS.
   return addComponent(
     inst,
@@ -308,40 +335,34 @@ function addPropagator(inst: PrefabInstance, size: PropagatorSize, options: Prop
     size,
     radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
     dstUnitsToWorld(1),
-    options.scheduler,
-    options.watchWorldContent,
-    options.fixed,
+    world.scheduler,
+    world.getWatchWorldContent,
+    fixed,
   );
 }
 
-export function MakeSmallPropagator(inst: PrefabInstance, options: PropagatorOptions = {}): Propagator {
+export function MakeSmallPropagator(inst: PrefabInstance): Propagator {
   // Lua 201-210: add the component with the small preset and DefaultIgniteFn handled by Propagator.
-  const propagator = addPropagator(inst, 'small', options);
+  const propagator = addPropagator(inst, 'small');
   // Lua 212: return propagator
   return propagator;
 }
 
-export function MakeMediumPropagator(inst: PrefabInstance, options: PropagatorOptions = {}): Propagator {
+export function MakeMediumPropagator(inst: PrefabInstance): Propagator {
   // Lua 216-225: add the component with the medium preset and DefaultIgniteFn handled by Propagator.
-  const propagator = addPropagator(inst, 'medium', options);
+  const propagator = addPropagator(inst, 'medium');
   // Lua 227: return propagator
   return propagator;
 }
 
-export function MakeLargePropagator(inst: PrefabInstance, options: PropagatorOptions = {}): Propagator {
+export function MakeLargePropagator(inst: PrefabInstance): Propagator {
   // Lua 231-240: add the component with the large preset and DefaultIgniteFn handled by Propagator.
-  const propagator = addPropagator(inst, 'large', options);
+  const propagator = addPropagator(inst, 'large');
   // Lua 242: return propagator
   return propagator;
 }
 
-export const propagatorMakers = {
-  small: MakeSmallPropagator,
-  medium: MakeMediumPropagator,
-  large: MakeLargePropagator,
-} as const;
-
-export type PropagatorSize = keyof typeof propagatorMakers;
+export type PropagatorSize = 'small' | 'medium' | 'large';
 
 /** standardcomponents.lua defaults used by the non-structure burnable prefabs. */
 export function DefaultBurnFn(inst: PrefabInstance): void {
@@ -356,7 +377,8 @@ export function DefaultExtinguishFn(inst: PrefabInstance): void {
   }
 }
 
-interface BurntWorld {
+/** What DefaultBurntFn reaches in TheWorld: SpawnPrefab("ash") and the ocean test. */
+export interface BurntWorld {
   spawnGroundItem: SpawnGroundItem;
   isOcean?(position: ReadonlyVector3): boolean;
 }
@@ -380,29 +402,49 @@ export function DefaultBurntFn(inst: PrefabInstance, world: BurntWorld, beforeRe
 
 type BurnOffset = Parameters<Burnable['AddBurnFX']>[1];
 
-interface BurnableOptions {
-  readonly scheduler?: GameTimeScheduler;
-  readonly world?: BurntWorld;
-  readonly fire?: FireFxHost;
-}
-
 /** Spawn the effects declared by Burnable using the world's shared fire resources. */
 export function bindBurnableFire(inst: PrefabInstance, burnable: Burnable, fire: FireFxHost): void {
   burnable.SetFXSpawner(data => (data.prefab === FIRE_ID ? fire.spawn(inst) : undefined));
   burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
 }
 
-function makeBurnable(
+/**
+ * inst:AddComponent("burnable") on `scheduler`, spawning its fire with the world's fire art. Without a scheduler the
+ * burnable keeps its own clock, as a burnable item outside a world does.
+ */
+function addBurnable(inst: PrefabInstance, scheduler: GameTimeScheduler | undefined): Burnable {
+  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
+  const fire = inst.worldServices?.fire;
+  if (fire) {
+    bindBurnableFire(inst, burnable, fire);
+  }
+  return burnable;
+}
+
+/** standardcomponents.lua DefaultBurntFn as the Make*Burnable callbacks run it, in the inst's world. */
+function DefaultBurntFnInWorld(inst: PrefabInstance): void {
+  const world = inst.worldServices;
+  if (!world?.spawnGroundItem) {
+    throw new Error(`${inst.prefab} needs a world to spawn ash`);
+  }
+  DefaultBurntFn(inst, { spawnGroundItem: world.spawnGroundItem, isOcean: world.isOcean });
+}
+
+/**
+ * Make{Small,Medium,Large}Burnable by FX level, on `scheduler`: the Make* helpers pass TheWorld's, the burnable items'
+ * table the item's own clock.
+ */
+export function makeBurnable(
   inst: PrefabInstance,
-  fxLevel: number,
+  fxLevel: BurnableFXLevel,
   time: number,
   offset: BurnOffset | undefined,
   structure: boolean | undefined,
   sym: string | undefined,
-  options: BurnableOptions | undefined,
+  scheduler: GameTimeScheduler | undefined,
 ): Burnable {
   // Lua 165-168, 177-180, 189-192: add the burnable and declare its generic fire.
-  const burnable = addComponent(inst, 'burnable', Burnable, options?.scheduler);
+  const burnable = addBurnable(inst, scheduler);
   burnable.SetFXLevel(fxLevel);
   burnable.SetBurnTime(time);
   burnable.AddBurnFX(FIRE_ID, offset ?? { x: 0, y: 0, z: 0 }, sym);
@@ -414,15 +456,9 @@ function makeBurnable(
       DefaultBurntStructureFn(inst);
       removeComponent(inst, 'burnable'); // Lua 127-129 of DefaultBurntStructureFn.
     } else {
-      if (!options?.world) {
-        throw new Error(`${inst.prefab} needs a world to spawn ash`);
-      }
-      DefaultBurntFn(inst, options.world);
+      DefaultBurntFnInWorld(inst);
     }
   });
-  if (options?.fire) {
-    bindBurnableFire(inst, burnable, options.fire);
-  }
   return burnable;
 }
 
@@ -432,10 +468,9 @@ export function MakeSmallBurnable(
   offset?: BurnOffset,
   structure?: boolean,
   sym?: string,
-  options?: BurnableOptions,
 ): Burnable {
   // Lua 165-173: use FX level 2 and default to 10 seconds.
-  return makeBurnable(inst, 2, time ?? 10, offset, structure, sym, options);
+  return makeBurnable(inst, 2, time ?? 10, offset, structure, sym, inst.worldServices?.scheduler);
 }
 
 export function MakeMediumBurnable(
@@ -444,10 +479,9 @@ export function MakeMediumBurnable(
   offset?: BurnOffset,
   structure?: boolean,
   sym?: string,
-  options?: BurnableOptions,
 ): Burnable {
   // Lua 177-185: use FX level 3 and default to 20 seconds.
-  return makeBurnable(inst, 3, time ?? 20, offset, structure, sym, options);
+  return makeBurnable(inst, 3, time ?? 20, offset, structure, sym, inst.worldServices?.scheduler);
 }
 
 export function MakeLargeBurnable(
@@ -456,19 +490,13 @@ export function MakeLargeBurnable(
   offset?: BurnOffset,
   structure?: boolean,
   sym?: string,
-  options?: BurnableOptions,
 ): Burnable {
   // Lua 189-197: use FX level 4 and default to 30 seconds.
-  return makeBurnable(inst, 4, time ?? 30, offset, structure, sym, options);
+  return makeBurnable(inst, 4, time ?? 30, offset, structure, sym, inst.worldServices?.scheduler);
 }
 
-export const burnableMakers = {
-  2: MakeSmallBurnable,
-  3: MakeMediumBurnable,
-  4: MakeLargeBurnable,
-} as const;
-
-type BurnableCharacterOptions = Pick<PropagatorOptions, 'scheduler' | 'watchWorldContent'>;
+/** The FX levels of MakeSmallBurnable, MakeMediumBurnable and MakeLargeBurnable. */
+export type BurnableFXLevel = 2 | 3 | 4;
 
 function addCharacterBurnFX(burnable: Burnable, sym?: string, offset?: BurnOffset, scale?: number): void {
   // Lua 250, 263, 276: the default offset depends on whether the fire follows a symbol.
@@ -481,16 +509,15 @@ export function MakeSmallBurnableCharacter(
   inst: PrefabInstance,
   sym?: string,
   offset?: BurnOffset,
-  options: BurnableCharacterOptions = {},
 ): readonly [Burnable, Propagator] {
   // Lua 246-250: add the burnable, configure it and declare the character fire.
-  const burnable = addComponent(inst, 'burnable', Burnable, options.scheduler);
+  const burnable = addBurnable(inst, inst.worldServices?.scheduler);
   burnable.SetFXLevel(1);
   burnable.SetBurnTime(6);
   burnable.canlight = false;
   addCharacterBurnFX(burnable, sym, offset);
   // Lua 252-255: spreading uses the small preset and does not accept heat.
-  const propagator = MakeSmallPropagator(inst, options);
+  const propagator = MakeSmallPropagator(inst);
   propagator.acceptsheat = false;
   return [burnable, propagator];
 }
@@ -500,16 +527,15 @@ export function MakeMediumBurnableCharacter(
   inst: PrefabInstance,
   sym?: string,
   offset?: BurnOffset,
-  options: BurnableCharacterOptions = {},
 ): readonly [Burnable, Propagator] {
   // Lua 259-263: the medium burnable still uses a small propagator.
-  const burnable = addComponent(inst, 'burnable', Burnable, options.scheduler);
+  const burnable = addBurnable(inst, inst.worldServices?.scheduler);
   burnable.SetFXLevel(2);
   burnable.canlight = false;
   burnable.SetBurnTime(8);
   addCharacterBurnFX(burnable, sym, offset);
   // Lua 265-268: local propagator = MakeSmallPropagator(inst)
-  const propagator = MakeSmallPropagator(inst, options);
+  const propagator = MakeSmallPropagator(inst);
   propagator.acceptsheat = false;
   return [burnable, propagator];
 }
@@ -520,25 +546,22 @@ export function MakeLargeBurnableCharacter(
   sym?: string,
   offset?: BurnOffset,
   scale?: number,
-  options: BurnableCharacterOptions = {},
 ): readonly [Burnable, Propagator] {
   // Lua 272-276: the large burnable also forwards the optional fire scale.
-  const burnable = addComponent(inst, 'burnable', Burnable, options.scheduler);
+  const burnable = addBurnable(inst, inst.worldServices?.scheduler);
   burnable.SetFXLevel(3);
   burnable.canlight = false;
   burnable.SetBurnTime(10);
   addCharacterBurnFX(burnable, sym, offset, scale);
   // Lua 278-281: local propagator = MakeLargePropagator(inst)
-  const propagator = MakeLargePropagator(inst, options);
+  const propagator = MakeLargePropagator(inst);
   propagator.acceptsheat = false;
   return [burnable, propagator];
 }
 
-/** standardcomponents.lua MakeNoGrowInWinter: the instance owns the world-state binding. */
-export function MakeNoGrowInWinter(
-  inst: PrefabInstance & { components: { pickable: Pickable } },
-  watch: GetWatchWorldContent | undefined = getBoundWatchWorldContent(),
-): void {
+/** standardcomponents.lua MakeNoGrowInWinter: pickable pauses while TheWorld.state.iswinter. */
+export function MakeNoGrowInWinter(inst: PrefabInstance & { components: { pickable: Pickable } }): void {
+  const watch = inst.worldServices?.getWatchWorldContent ?? getBoundWatchWorldContent();
   const season = watch?.(WorldContentKey.Season, stop => inst.onRemove(stop));
   if (!season) {
     return;
@@ -670,10 +693,11 @@ export function onloadBurnt(inst: PrefabInstance, data: EntityPersistData): void
 }
 
 /**
- * standardcomponents.lua MakeObstaclePhysics(inst, rad, height): declares a static capsule; the entity's
+ * standardcomponents.lua MakeObstaclePhysics(inst, rad, height): the `blocker` tag and a static capsule; the entity's
  * `PhysicsBinding` builds and registers the body. `rad` and `height` are in DST units.
  */
-export function MakeObstaclePhysics(inst: PhysicsEntity, rad: number, height = 2): PhysicsState {
+export function MakeObstaclePhysics(inst: TaggedPhysicsEntity, rad: number, height = 2): PhysicsState {
+  inst.addTag('blocker');
   const phys = inst.physics;
   phys.SetMass(0);
   phys.SetCollisionGroup(COLLISION.OBSTACLES);
@@ -732,41 +756,51 @@ export function PreventCharacterCollisionsWithPlacedObjects(inst: PrefabInstance
 }
 
 /**
- * standardcomponents.lua MakeWaterObstaclePhysics(inst, rad, height, restitution), body only: an obstacle that also
- * collides with other obstacles. As with MakeObstaclePhysics, the prefab's fn adds the `blocker` tag and the
- * waterphysics component (with its restitution) where the source calls the helper.
+ * standardcomponents.lua MakeWaterObstaclePhysics(inst, rad, height, restitution): an obstacle that also collides with
+ * other obstacles, and the waterphysics component with the restitution a boat bounces off it with.
  */
-export function MakeWaterObstaclePhysics(inst: PhysicsEntity, rad: number, height = 2): PhysicsState {
+export function MakeWaterObstaclePhysics(
+  inst: PrefabInstance,
+  rad: number,
+  height: number,
+  restitution: number | undefined,
+): PhysicsState {
+  inst.addTag('blocker');
   const phys = inst.physics;
   phys.SetMass(0);
   phys.SetCollisionGroup(COLLISION.OBSTACLES);
   phys.SetCollisionMask(COLLISION.ITEMS, COLLISION.CHARACTERS, COLLISION.GIANTS, COLLISION.OBSTACLES);
   phys.SetCapsule(rad, height);
+  const waterphysics = addComponent(inst, 'waterphysics', WaterPhysics);
+  // Lua 679: a nil restitution leaves the field nil; the component reads its default then.
+  if (restitution !== undefined) {
+    waterphysics.restitution = restitution;
+  }
   return phys;
 }
 
 /**
- * standardcomponents.lua MakeHeavyObstaclePhysics(inst, rad, height): the same static capsule as an obstacle, plus the
- * `blocker` tag. Friction, damping and restitution only matter once the heavyobstaclephysics component turns it into an item.
+ * standardcomponents.lua MakeHeavyObstaclePhysics(inst, rad, height): the `blocker` tag and an obstacle capsule with
+ * the contact properties the heavyobstaclephysics component keeps when it turns the body into an item.
  */
-export function MakeHeavyObstaclePhysics(
-  inst: PhysicsEntity & { addTag(tag: string): void },
-  rad: number,
-  height = 2,
-): PhysicsState {
+export function MakeHeavyObstaclePhysics(inst: TaggedPhysicsEntity, rad: number, height = 2): PhysicsState {
   inst.addTag('blocker');
-  return MakeObstaclePhysics(inst, rad, height);
+  const phys = inst.physics;
+  phys.SetFriction(0.1);
+  phys.SetDamping(0);
+  phys.SetRestitution(0);
+  phys.SetMass(0);
+  phys.SetCollisionGroup(COLLISION.OBSTACLES);
+  phys.SetCollisionMask(COLLISION.ITEMS, COLLISION.CHARACTERS, COLLISION.GIANTS);
+  phys.SetCapsule(rad, height);
+  return phys;
 }
 
 /**
  * standardcomponents.lua MakeSmallHeavyObstaclePhysics(inst, rad, height): the inventory physics a held piece turns
  * into, then a small obstacle that collides with items and characters, plus the `blocker` tag.
  */
-export function MakeSmallHeavyObstaclePhysics(
-  inst: PhysicsEntity & { addTag(tag: string): void },
-  rad: number,
-  height = 2,
-): PhysicsState {
+export function MakeSmallHeavyObstaclePhysics(inst: TaggedPhysicsEntity, rad: number, height = 2): PhysicsState {
   inst.addTag('blocker');
   const phys = inst.physics;
   phys.SetFriction(0.1);
@@ -780,7 +814,8 @@ export function MakeSmallHeavyObstaclePhysics(
 }
 
 /** standardcomponents.lua MakeSmallObstaclePhysics(inst, rad, height): collides with characters but not giants. */
-export function MakeSmallObstaclePhysics(inst: PhysicsEntity, rad: number, height = 2): PhysicsState {
+export function MakeSmallObstaclePhysics(inst: TaggedPhysicsEntity, rad: number, height = 2): PhysicsState {
+  inst.addTag('blocker');
   const phys = inst.physics;
   phys.SetMass(0);
   phys.SetCollisionGroup(COLLISION.SMALLOBSTACLES);
@@ -857,13 +892,8 @@ export function MakeGhostPhysics(inst: PhysicsEntity, mass: number, rad: number)
   return phys;
 }
 
-/** standardcomponents.lua MakePondPhysics(inst, rad, height). */
-export function MakePondPhysics(
-  inst: PhysicsEntity & { addTag(tag: string): void },
-  rad: number,
-  height = 2,
-): PhysicsState {
-  inst.addTag('blocker');
+/** standardcomponents.lua MakePondPhysics(inst, rad, height): the same tag and body as MakeObstaclePhysics. */
+export function MakePondPhysics(inst: TaggedPhysicsEntity, rad: number, height = 2): PhysicsState {
   return MakeObstaclePhysics(inst, rad, height);
 }
 
@@ -891,10 +921,9 @@ export function RemovePhysicsColliders(inst: PhysicsEntity): void {
 /** standardcomponents.lua shatterfx.character. */
 const SHATTER_FX_CHARACTER = 'shatter';
 
-/** What a freezable character reaches in its world: game time and SpawnPrefab of its shatter fx. */
+/** What a freezable character's world gives it to bind: SpawnPrefab of its shatter fx. */
 export interface FreezableWorld {
-  readonly scheduler: GameTimeScheduler;
-  readonly fx?: Pick<import('./world_fx').WorldFx, 'shatter'>;
+  readonly fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
 }
 
 /** An inst that takes freezable, as the Make*FreezableCharacter callers declare it. */
@@ -912,13 +941,12 @@ function MakeFreezableCharacter(
   inst: FreezableCharacter,
   fxlevel: number,
   resistance: number | undefined,
-  world: FreezableWorld,
   sym?: string,
   offset: ShatterOffset = { x: 0, y: 0, z: 0 },
 ): Freezable {
-  const freezable = addComponent(inst, 'freezable', Freezable, world.scheduler, (fx, level) => {
+  const freezable = addComponent(inst, 'freezable', Freezable, worldScheduler(inst), (fx, level) => {
     const { x, y, z } = inst.position;
-    world.fx?.shatter(new THREE.Vector3(x + fx.x, y + fx.y, z + fx.z), level);
+    inst.worldServices?.fx?.shatter?.(new THREE.Vector3(x + fx.x, y + fx.y, z + fx.z), level);
   });
   freezable.SetShatterFXLevel(fxlevel);
   if (resistance !== undefined) {
@@ -927,41 +955,21 @@ function MakeFreezableCharacter(
   freezable.AddShatterFX(SHATTER_FX_CHARACTER, offset, sym);
   return freezable;
 }
-export const MakeTinyFreezableCharacter = (
-  inst: FreezableCharacter,
-  world: FreezableWorld,
-  sym?: string,
-  offset?: ShatterOffset,
-) => MakeFreezableCharacter(inst, 1, undefined, world, sym, offset);
-export const MakeSmallFreezableCharacter = (
-  inst: FreezableCharacter,
-  world: FreezableWorld,
-  sym?: string,
-  offset?: ShatterOffset,
-) => MakeFreezableCharacter(inst, 2, undefined, world, sym, offset);
-export const MakeMediumFreezableCharacter = (
-  inst: FreezableCharacter,
-  world: FreezableWorld,
-  sym?: string,
-  offset?: ShatterOffset,
-) => MakeFreezableCharacter(inst, 3, 2, world, sym, offset);
-export const MakeLargeFreezableCharacter = (
-  inst: FreezableCharacter,
-  world: FreezableWorld,
-  sym?: string,
-  offset?: ShatterOffset,
-) => MakeFreezableCharacter(inst, 4, 3, world, sym, offset);
-export const MakeHugeFreezableCharacter = (
-  inst: FreezableCharacter,
-  world: FreezableWorld,
-  sym?: string,
-  offset?: ShatterOffset,
-) => MakeFreezableCharacter(inst, 5, 4, world, sym, offset);
+export const MakeTinyFreezableCharacter = (inst: FreezableCharacter, sym?: string, offset?: ShatterOffset) =>
+  MakeFreezableCharacter(inst, 1, undefined, sym, offset);
+export const MakeSmallFreezableCharacter = (inst: FreezableCharacter, sym?: string, offset?: ShatterOffset) =>
+  MakeFreezableCharacter(inst, 2, undefined, sym, offset);
+export const MakeMediumFreezableCharacter = (inst: FreezableCharacter, sym?: string, offset?: ShatterOffset) =>
+  MakeFreezableCharacter(inst, 3, 2, sym, offset);
+export const MakeLargeFreezableCharacter = (inst: FreezableCharacter, sym?: string, offset?: ShatterOffset) =>
+  MakeFreezableCharacter(inst, 4, 3, sym, offset);
+export const MakeHugeFreezableCharacter = (inst: FreezableCharacter, sym?: string, offset?: ShatterOffset) =>
+  MakeFreezableCharacter(inst, 5, 4, sym, offset);
 
 /**
- * standardcomponents.lua MakeForgeRepairable(inst, material, onbroken, onrepaired), for an item with finiteuses (the
- * armor and fueled branches have no ported forge item): running out of uses unequips the item into its owner's
- * inventory and calls onbroken instead of removing it, and forgerepairable takes the material and onrepaired.
+ * standardcomponents.lua MakeForgeRepairable(inst, material, onbroken, onrepaired): breaking (armor, finiteuses or
+ * fueled running out) unequips the item into its owner's inventory and calls onbroken instead of removing it, and
+ * forgerepairable takes the material and onrepaired.
  */
 export function MakeForgeRepairable(
   inst: ItemEntity,
@@ -986,7 +994,16 @@ export function MakeForgeRepairable(
     // The item stays.
     return true;
   };
-  inst.components.finiteuses.setOnFinished(_onbroken);
+  const { armor, finiteuses, fueled } = inst.components;
+  if (armor) {
+    // Lua 1868-1870: the armor stays when its condition runs out.
+    armor.keeponfinished = true;
+    armor.onfinished = () => _onbroken(inst);
+  } else if (finiteuses) {
+    finiteuses.setOnFinished(_onbroken);
+  } else if (fueled) {
+    fueled.SetDepletedFn(_onbroken);
+  }
   const forgerepairable = addComponent(inst, 'forgerepairable', ForgeRepairable<ItemEntity>);
   forgerepairable.SetRepairMaterial(material);
   forgerepairable.SetOnRepaired(onrepaired);

@@ -145,7 +145,7 @@ function fn(
   inst.minimap.SetDrawOverFogOfWar(MOONDIAL_CONFIG.minimap.overFog);
 
   // Lua 188: MakeHauntableWork(inst)
-  MakeHauntableWork(inst, scheduler);
+  MakeHauntableWork(inst);
 
   const workable = addComponent(inst, 'workable', Workable<MoondialInstance>);
   workable.SetWorkAction(MOONDIAL_CONFIG.workable.action);

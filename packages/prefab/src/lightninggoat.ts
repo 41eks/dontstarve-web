@@ -276,7 +276,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   const { scheduler } = world,
     random = world.random ?? Math.random;
   const inst = new LightningGoatInstance(scheduler);
-  inst.BindScheduler(scheduler);
+  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent });
   const soundEmitter = inst.AddSoundEmitter();
   inst.setRotation(0);
   // AnimState:Hide("fx") is the art's hiddenLayers; setcharged shows it.
@@ -300,10 +300,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   addComponent(inst, 'saltlicker', SaltLicker).SetUp(SALTLICK_LIGHTNINGGOAT_USES);
 
   // Lua 280: MakeMediumBurnableCharacter(inst, "lightning_goat_body")
-  MakeMediumBurnableCharacter(inst, 'lightning_goat_body', undefined, {
-    scheduler,
-    watchWorldContent: world.getWatchWorldContent,
-  });
+  MakeMediumBurnableCharacter(inst, 'lightning_goat_body');
 
   inst.ListenForEvent('electrocute', () => OnElectrocute(inst, world));
   inst.ListenForEvent('lightningstrike', () => setcharged(inst, world));

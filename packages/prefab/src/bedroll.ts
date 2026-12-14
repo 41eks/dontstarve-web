@@ -76,7 +76,7 @@ export function bedrollStrawPrefab(world: ItemPrefabWorld): ItemPrefabDefinition
       world.configureItem(inst);
       bindBurnableItem(inst, world, CONFIG.burnable.fxLevel);
       // Lua 80: MakeHauntableLaunchAndIgnite(inst)
-      MakeHauntableLaunchAndIgnite(inst, world.scheduler, CONFIG.haunt);
+      MakeHauntableLaunchAndIgnite(inst);
     },
   };
 }

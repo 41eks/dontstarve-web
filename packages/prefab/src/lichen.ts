@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -47,7 +48,7 @@ function makeemptyfn(inst: LichenInstance): void {
 function fn(world: PlantPrefabWorld): LichenInstance {
   const inst = new LichenInstance(LICHEN_ID, new SpriteState({ name: 'idle', billboard: true }));
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
+  inst.BindWorld(plantWorldServices(world));
   inst.addTag('lichen');
 
   inst.sprite.setFrameAt(Math.random());
@@ -86,7 +87,7 @@ function fn(world: PlantPrefabWorld): LichenInstance {
     world,
   );
   inst.onRemove(() => burn.dispose());
-  MakeNoGrowInWinter(inst, world.getWatchWorldContent);
+  MakeNoGrowInWinter(inst);
   return inst;
 }
 

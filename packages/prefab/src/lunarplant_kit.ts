@@ -48,7 +48,7 @@ export function lunarplantKitPrefab(world: ItemPrefabWorld): ItemPrefabDefinitio
     assets: GROUND_ITEM_DEFINITIONS[CONFIG.prefab],
     onSpawned(inst) {
       world.configureItem(inst);
-      MakeHauntableLaunch(inst, world.scheduler, CONFIG.haunt);
+      MakeHauntableLaunch(inst);
     },
   };
 }

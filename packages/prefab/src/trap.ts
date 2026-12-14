@@ -86,12 +86,7 @@ function fn(world: ItemPrefabWorld): TrapItem & ReturnType<LuaFn> {
   // Lua 83–87.
   inst.ListenForEvent('floater_startfloating', on_float);
   inst.ListenForEvent('floater_stopfloating', on_not_float);
-  MakeHauntableLaunch(inst, world.scheduler, {
-    chance: CONFIG.tuning.HAUNT_CHANCE_ALWAYS,
-    cooldown: CONFIG.tuning.HAUNT_COOLDOWN_SMALL,
-    speed: CONFIG.tuning.LAUNCH_SPEED_SMALL,
-    value: CONFIG.tuning.HAUNT_TINY,
-  });
+  MakeHauntableLaunch(inst);
   inst.SetStateGraph(entity => createTrapStateGraph(entity, world.scheduler));
   return inst;
 }

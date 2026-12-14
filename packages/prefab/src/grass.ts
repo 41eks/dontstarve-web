@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { PrefabInstance, POPULATING, type PrefabEntityDefinition } from './prefabInstance';
@@ -6,7 +7,6 @@ import { Pickable } from './components/pickable';
 import { Workable } from '../../componets/src/workable';
 import { Witherable } from '../../componets/src/witherable';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { getBoundWatchWorldContent } from '@dontstarve-web/signals';
 import { MakeMediumBurnable, MakeNoGrowInWinter, MakeSmallPropagator } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
 import { SpringGrowthMod } from './simutil';
@@ -88,7 +88,7 @@ function ontransplantfn(inst: GrassInstance): void {
 function fn(world: PlantPrefabWorld): GrassInstance {
   const inst = new GrassInstance(GRASS_ID, new SpriteState({ name: 'idle', billboard: true }));
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
+  inst.BindWorld(plantWorldServices(world));
   inst.addTag('plant');
   inst.addTag('renewable');
   inst.addTag('silviculture');
@@ -132,14 +132,10 @@ function fn(world: PlantPrefabWorld): GrassInstance {
   workable.SetWorkLeft(1);
 
   // Lua 275: MakeMediumBurnable(inst)
-  MakeMediumBurnable(inst, undefined, undefined, undefined, undefined, {
-    scheduler: world.scheduler,
-    fire: world.fire,
-    world,
-  });
+  MakeMediumBurnable(inst);
   // Lua 276: MakeSmallPropagator(inst)
-  MakeSmallPropagator(inst, { scheduler: world.scheduler, watchWorldContent: getBoundWatchWorldContent() });
-  MakeNoGrowInWinter(inst, world.getWatchWorldContent);
+  MakeSmallPropagator(inst);
+  MakeNoGrowInWinter(inst);
   return inst;
 }
 

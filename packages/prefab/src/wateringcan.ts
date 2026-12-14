@@ -1,7 +1,6 @@
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Fillable, type FillSource } from '../../componets/src/fillable';
 import { Fuel } from '../../componets/src/fuel';
-import { HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { WateryProtection } from '../../componets/src/wateryprotection';
 import { bindBurnableItem, configureBurnableItemEntity } from './burnableItems';
@@ -26,7 +25,6 @@ const WATERINGCAN_EXTINGUISH_HEAT_PERCENT = -1;
 /** tuning.lua UNARMED_DAMAGE, SMALL_FUEL = seg_time * .5, LAUNCH_SPEED_SMALL. */
 const UNARMED_DAMAGE = 10;
 const SMALL_FUEL = 15;
-const LAUNCH_SPEED_SMALL = 3;
 const SWAP = { archive: 'swap_wateringcan.zip', symbol: 'swap_wateringcan' } as const;
 
 /** wateringcan.lua OnFill: a source's override_fill_uses tops the can up; any other source fills it. */
@@ -150,12 +148,7 @@ export function wateringcanPrefab(world: ItemPrefabWorld): ItemPrefabDefinition 
   return groundItemPrefab(WATERINGCAN_ID, world, {
     configure: inst => {
       bindBurnableItem(inst, world);
-      MakeHauntableLaunch(inst, world.scheduler, {
-        cooldown: HAUNT_COOLDOWN_SMALL,
-        chance: 1,
-        speed: LAUNCH_SPEED_SMALL,
-        value: HAUNT_TINY,
-      });
+      MakeHauntableLaunch(inst);
     },
   });
 }

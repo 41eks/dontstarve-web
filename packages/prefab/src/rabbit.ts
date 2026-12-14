@@ -1,3 +1,4 @@
+import { itemWorldServices } from './groundItems';
 import { Vector3 } from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import {
@@ -355,7 +356,7 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   locomotor.walkspeed *= WORLD_SCALE;
   inst.animstate = new AnimState(scheduler, RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   if (!inst.worldServices?.scheduler) {
-    inst.BindScheduler(scheduler);
+    inst.BindWorld(itemWorldServices(world));
   }
   inst.animstate.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
   inst.DropDeathLoot = DropDeathLoot;
@@ -386,13 +387,8 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   LootSetupFunction(lootdropper);
   addComponent(inst, 'combat', Combat);
   // Lua 417: MakeSmallBurnableCharacter(inst, "chest")
-  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, { scheduler, watchWorldContent: watch });
-  const shatter = world.fx?.shatter;
-  MakeTinyFreezableCharacter(
-    inst,
-    { scheduler, fx: shatter && { shatter: (position, level) => shatter.call(world.fx, position, level) } },
-    CONFIG.freezable.symbol,
-  );
+  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol);
+  MakeTinyFreezableCharacter(inst, CONFIG.freezable.symbol);
   addComponent(inst, 'inspectable', Inspectable);
   if (watch) {
     // sleeper.watchlight's cave light test is not ported; the default sleep test reads the day phase.
@@ -401,7 +397,7 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   inst.task = undefined;
   BecomeRabbit(inst);
   // Lua 430: MakeHauntablePanic(inst)
-  MakeHauntablePanic(inst, scheduler, { panictime: CONFIG.hauntPanicTime, cooldown: CONFIG.hauntable.cooldown });
+  MakeHauntablePanic(inst);
   inst.ListenForEvent('attacked', OnAttacked);
   inst.erosion = new ErodeAway(
     scheduler,

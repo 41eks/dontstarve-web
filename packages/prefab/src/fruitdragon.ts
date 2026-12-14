@@ -53,7 +53,7 @@ export const FRUITDRAGON_ID = CONFIG.prefab;
 export type FruitDragonWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> & {
   getWatchWorldContent: GetWatchWorldContent;
   componentUpdates?: ComponentUpdates;
-  fx?: Pick<import('./world_fx').WorldFx, 'shatter'>;
+  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
   /** Map:IsAboveGroundAtPoint and IsVisualGroundAtPoint: land the creature can stand on. */
   isWalkable(position: Vector3): boolean;
   spawnLoot: LootSpawn;
@@ -622,7 +622,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindScheduler(scheduler);
+  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
   inst.AddSoundEmitter();
   // Not ported (Lua 381, 384): no DynamicShadow is ported.
   // inst.entity:AddDynamicShadow()
@@ -700,7 +700,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   locomotor.runspeed = dstUnitsToWorld(tuning.RUN_SPEED);
   locomotor.walkspeed = dstUnitsToWorld(tuning.WALK_SPEED);
 
-  MakeSmallFreezableCharacter(inst, { scheduler, fx: world.fx });
+  MakeSmallFreezableCharacter(inst);
 
   inst.MakeRipe = force => MakeRipe(inst, force);
   inst.MakeUnripe = force => MakeUnripe(inst, force);
@@ -710,10 +710,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   inst.sg.mem.burn_on_electrocute = true; //it's plant-based. will have the short stun, but won't actually burn though.
 
   // Lua 469: MakeHauntablePanicAndIgnite(inst)
-  MakeHauntablePanicAndIgnite(inst, scheduler, {
-    panictime: CONFIG.hauntPanicTime,
-    cooldown: CONFIG.hauntable.cooldown,
-  });
+  MakeHauntablePanicAndIgnite(inst);
 
   inst._findnewhometask = inst.DoPeriodicTask(3, FindNewHome, 0.1 + inst.random());
 

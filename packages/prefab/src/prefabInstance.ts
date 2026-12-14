@@ -95,6 +95,8 @@ export interface PrefabComponents extends ActionComponents {
   pointofinterest?: import('../../componets/src/statueglommerSignatures').PointOfInterest;
   objectspawner?: import('../../componets/src/objectspawner').ObjectSpawner<object, PrefabInstance>;
   heavyobstaclephysics?: import('../../componets/src/heavyobstaclephysics').HeavyObstaclePhysics;
+  /** waterphysics.lua: the restitution a boat bounces off a water obstacle with. */
+  waterphysics?: import('../../componets/src/waterphysics').WaterPhysics;
   moonaltarlinktarget?: import('../../componets/src/moonaltarlinktarget').MoonAltarLinkTarget;
   submersible?: import('../../componets/src/submersible').Submersible;
   symbolswapdata?: import('../../componets/src/symbolswapdata').SymbolSwapData;
@@ -1558,11 +1560,14 @@ interface PrefabEntityCommon<Instance extends PrefabInstance<SpriteState, object
   targetable?: boolean;
   /** Transient effects which must draw even outside the ticking area. */
   alwaysActive?: boolean;
-  /** Make*Physics(inst, radius, height) in DST units; the body is bound when the world has physics. */
-  physics?: {
-    make(inst: Instance, radius: number, height?: number): unknown;
-    radius: number;
-    height?: number;
+  /**
+   * Make*Physics(inst, radius, height) in DST units, or `{ declared: true }` when fn already called its Make*Physics;
+   * the body is bound when the world has physics.
+   */
+  physics?: (
+    | { make(inst: Instance, radius: number, height?: number): unknown; radius: number; height?: number }
+    | { readonly declared: true }
+  ) & {
     /** Use the moving body’s ground position for the entity's transform. */
     followBody?: boolean;
   };
@@ -1805,7 +1810,9 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
       });
     }
     const iconSource = icon && this.iconSource(prefabId, icon);
-    physics?.make(instance, physics.radius, physics.height);
+    if (physics && 'make' in physics) {
+      physics.make(instance, physics.radius, physics.height);
+    }
     if (minimapIcon) {
       instance.minimap.SetIcon(minimapIcon);
     }

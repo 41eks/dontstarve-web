@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
@@ -140,7 +141,7 @@ function mushcommonfn(
   const data = MUSHROOM_DATA[prefab];
   const inst = new MushroomPlantInstance(prefab, new SpriteState({ name: data.animname, billboard: true }));
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
+  inst.BindWorld(plantWorldServices(world));
   // The cave phase is watched through this mushroom's own tile, which its position places.
   inst.setPosition(position.x, position.y, position.z);
   inst.AnimState.PlayAnimation(data.animname);
@@ -210,7 +211,7 @@ function mushcommonfn(
     world,
   );
   inst.onRemove(() => burn.dispose());
-  MakeNoGrowInWinter(inst, world.getWatchWorldContent);
+  MakeNoGrowInWinter(inst);
 
   // WatchWorldState("iscave"..open_time, OnIsOpenPhase): only changes notify, not the initial phase. Outside the
   // tickingarea the mushroom's tile holds the phase it last saw.

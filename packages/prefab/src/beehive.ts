@@ -214,7 +214,13 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
     BEEHIVE_ID,
     new SpriteState({ name: CONFIG.clips.cocoon_small.name, billboard: true }),
   );
-  inst.BindScheduler(scheduler);
+  inst.BindWorld({
+    scheduler,
+    getWatchWorldContent: world.getWatchWorldContent,
+    fx: world.fx,
+    fire: world.fire,
+    spawnGroundItem: world.spawnGroundItem,
+  });
   inst.AddSoundEmitter();
   inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_small.name, true);
   for (const tag of CONFIG.tags) {
@@ -262,7 +268,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
 
   addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetLoot([...CONFIG.loot]);
   addHiveBurnable(inst, world, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
-  MakeMediumFreezableCharacter(inst, world);
+  MakeMediumFreezableCharacter(inst);
   inst.ListenForEvent('freeze', OnFreeze);
   inst.ListenForEvent('onthaw', OnThaw);
   inst.ListenForEvent('unfreeze', OnUnFreeze);

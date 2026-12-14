@@ -400,7 +400,7 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
   burnable.SetBurnTime(20);
 
   // MakeMediumFreezableCharacter(inst), without the shatter fx and the freeze listeners.
-  MakeMediumFreezableCharacter(inst, world);
+  MakeMediumFreezableCharacter(inst);
 
   addComponent(inst, 'combat', Combat);
 

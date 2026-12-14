@@ -272,7 +272,7 @@ export function bundlePrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
       burnable.SetOnIgniteFn(() => onignite(inst));
       burnable.SetOnExtinguishFn(() => onextinguish(inst));
       // Lua 62: MakeHauntableLaunchAndIgnite(inst)
-      MakeHauntableLaunchAndIgnite(inst, world.scheduler, CONFIG.haunt);
+      MakeHauntableLaunchAndIgnite(inst);
     },
   };
 }
@@ -334,7 +334,7 @@ export function bundlewrapPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
       world.configureItem(inst);
       bindBurnableItem(inst, world, WRAP_CONFIG.burnable.fxLevel);
       // Lua 385: MakeHauntableLaunchAndIgnite(inst)
-      MakeHauntableLaunchAndIgnite(inst, world.scheduler, WRAP_CONFIG.haunt);
+      MakeHauntableLaunchAndIgnite(inst);
     },
   };
 }

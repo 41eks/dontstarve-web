@@ -149,7 +149,7 @@ function fn(world: TentacleWorld): TentacleInstance {
     TENTACLE_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.BindScheduler(world.scheduler);
+  inst.BindWorld({ scheduler: world.scheduler, fx: world.fx });
   inst.AddSoundEmitter();
   // Physics:SetCylinder(0.25, 2) is the prefab's `physics` declaration.
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
@@ -174,7 +174,7 @@ function fn(world: TentacleWorld): TentacleInstance {
   combat.SetRetargetFunction(base + (Math.random() * 2 - 1) * variance, () => retargetfn(inst));
   combat.SetKeepTargetFunction(shouldKeepTarget);
 
-  MakeLargeFreezableCharacter(inst, world);
+  MakeLargeFreezableCharacter(inst);
 
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityaura;
 

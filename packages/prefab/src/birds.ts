@@ -1,3 +1,4 @@
+import { itemWorldServices } from './groundItems';
 import { Vector3 } from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import {
@@ -295,7 +296,7 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   locomotor.runspeed *= WORLD_SCALE;
   inst.animstate = new AnimState(scheduler, BIRD_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   if (!inst.worldServices?.scheduler) {
-    inst.BindScheduler(scheduler);
+    inst.BindWorld(itemWorldServices(world));
   }
   inst.animstate.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
   inst.DropDeathLoot = DropDeathLoot;
@@ -334,13 +335,8 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   // combat.hiteffectsymbol only places hit fx, which the project's combat does not draw.
   addComponent(inst, 'combat', Combat);
   // Lua 370: MakeSmallBurnableCharacter(inst, "crow_body")
-  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, { scheduler, watchWorldContent: watch });
-  const shatter = world.fx?.shatter;
-  MakeTinyFreezableCharacter(
-    inst,
-    { scheduler, fx: shatter && { shatter: (position, level) => shatter.call(world.fx, position, level) } },
-    CONFIG.freezable.symbol,
-  );
+  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol);
+  MakeTinyFreezableCharacter(inst, CONFIG.freezable.symbol);
   inst.SetBrain(bird => new BirdBrain(bird, WORLD_SCALE));
   const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
   hauntable.SetHauntValue(CONFIG.hauntable.value);

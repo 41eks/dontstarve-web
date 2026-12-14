@@ -40,7 +40,6 @@ import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import { MakeHauntableLaunch } from './standardcomponents';
-import { HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
 import { WORLD_SCALE } from './tile';
 
 export const BOAT_ID = CONFIG.prefab;
@@ -472,12 +471,7 @@ export function boatItemPrefabs(world: ItemPrefabWorld): Record<typeof BOAT_ITEM
     [BOAT_ITEM_ID]: groundItemPrefab(BOAT_ITEM_ID, world, {
       configure: inst => {
         bindBurnableItem(inst, world);
-        MakeHauntableLaunch(inst, world.scheduler, {
-          cooldown: HAUNT_COOLDOWN_SMALL,
-          chance: 1,
-          speed: 3,
-          value: HAUNT_TINY,
-        });
+        MakeHauntableLaunch(inst);
       },
     }),
   };

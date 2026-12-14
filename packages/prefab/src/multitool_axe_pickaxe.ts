@@ -89,7 +89,7 @@ export function multitoolAxePickaxePrefab(world: ItemPrefabWorld): ItemPrefabDef
     onSpawned(inst) {
       world.configureItem(inst);
       addComponent(inst, 'shadowlevel', ShadowLevel).SetDefaultLevel(CONFIG.shadowLevel);
-      MakeHauntableLaunch(inst, world.scheduler, CONFIG.haunt);
+      MakeHauntableLaunch(inst);
     },
   };
 }

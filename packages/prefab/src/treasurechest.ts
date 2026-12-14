@@ -1,6 +1,5 @@
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent, removeComponent } from './components';
-import { getBoundWatchWorldContent } from '@dontstarve-web/signals';
 import { SpriteState } from '@dontstarve-web/display';
 import { Workable } from '../../componets/src/workable';
 import definitions from './definitions.json' with { type: 'json' };
@@ -121,8 +120,8 @@ export class TreasureChestInstance extends PrefabInstance {
     addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
     this.ListenForEvent('onbuilt', () => onbuilt(this));
     // Lua 168-169: MakeSmallBurnable(inst, nil, nil, true) and MakeMediumPropagator(inst)
-    const burnable = MakeSmallBurnable(this, undefined, undefined, true, undefined, { fire, scheduler });
-    MakeMediumPropagator(this, { scheduler, watchWorldContent: getBoundWatchWorldContent() });
+    const burnable = MakeSmallBurnable(this, undefined, undefined, true);
+    MakeMediumPropagator(this);
     burnable.SetOnExtinguishFn(() => PlaySound('dontstarve/common/fireOut', this.position));
     // Lua 407: inst.components.burnable:SetOnBurntFn(regular_OnBurnt)
     burnable.SetOnBurntFn(() => regular_OnBurnt(this));

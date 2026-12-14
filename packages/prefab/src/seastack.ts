@@ -94,9 +94,8 @@ function fn(world: SeastackWorld): SeastackInstance {
   inst.AddSoundEmitter();
   inst.minimap.SetIcon('seastack.png');
   inst.physicsRadiusOverride = 2.35;
-  // MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75): the tag and signature component here, the body from the definition.
-  inst.addTag('blocker');
-  addComponent(inst, 'waterphysics', WaterPhysics).restitution = 0.75;
+  // Lua: MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75)
+  MakeWaterObstaclePhysics(inst, 0.8, 2, 0.75);
 
   inst.addTag('ignorewalkableplatforms');
   inst.addTag('seastack');
@@ -155,7 +154,7 @@ export function seastackPrefabs(
         buildArchives: SEASTACK_ARCHIVES,
         bank: SEASTACK_BANK,
       },
-      physics: { make: MakeWaterObstaclePhysics, radius: 0.8, height: 2 },
+      physics: { declared: true },
       minimapIcon: 'seastack.png',
     },
   };

@@ -204,7 +204,8 @@ it('finishes a standard structure burn on the default deadline and removes its b
   const scheduler = new GameTimeScheduler();
   const burntup = vi.fn();
   inst.ListenForEvent('burntup', burntup);
-  const burnable = MakeSmallBurnable(inst, undefined, undefined, true, undefined, { scheduler });
+  inst.BindScheduler(scheduler);
+  const burnable = MakeSmallBurnable(inst, undefined, undefined, true);
   try {
     burnable.Ignite();
     scheduler.advance(9);

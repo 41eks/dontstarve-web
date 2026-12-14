@@ -106,7 +106,7 @@ export function glasscutterPrefab(world: ItemPrefabWorld): ItemPrefabDefinition 
     skins: CONFIG.skins,
     onSpawned(inst) {
       world.configureItem(inst);
-      MakeHauntableLaunch(inst, world.scheduler, CONFIG.haunt);
+      MakeHauntableLaunch(inst);
     },
   };
 }

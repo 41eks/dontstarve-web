@@ -56,7 +56,7 @@ export const GRASSGEKKO_ID = CONFIG.prefab;
 export type GrassGekkoWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> & {
   getWatchWorldContent: GetWatchWorldContent;
   componentUpdates?: ComponentUpdates;
-  fx?: Pick<import('./world_fx').WorldFx, 'shatter'>;
+  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
   /** AllPlayers. */
   getPlayers(): readonly PrefabInstance[];
   /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
@@ -267,7 +267,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindScheduler(scheduler);
+  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
   inst.AddSoundEmitter();
   // DynamicShadow:SetSize is not ported. Transform:SetFourFaced.
   inst.setRotation(0);
@@ -332,13 +332,8 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;
 
   // Lua 159: MakeSmallBurnableCharacter(inst, "grassgecko_body", FX_OFFSET)
-  const [burnable] = MakeSmallBurnableCharacter(
-    inst,
-    CONFIG.burnable.symbol,
-    { x: 1, y: 0, z: 1 },
-    { scheduler, watchWorldContent: world.getWatchWorldContent },
-  );
-  MakeSmallFreezableCharacter(inst, { scheduler, fx: world.fx });
+  const [burnable] = MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, { x: 1, y: 0, z: 1 });
+  MakeSmallFreezableCharacter(inst);
   burnable.SetBurnTime(CONFIG.burnable.burnTime);
 
   inst.SetBrain(entity => new GrassGekkoBrain(entity));
@@ -346,10 +341,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   inst.sg.mem.burn_on_electrocute = true;
 
   // Lua 168: MakeHauntablePanicAndIgnite(inst)
-  MakeHauntablePanicAndIgnite(inst, scheduler, {
-    panictime: CONFIG.hauntPanicTime,
-    cooldown: CONFIG.hauntable.cooldown,
-  });
+  MakeHauntablePanicAndIgnite(inst);
 
   inst.OnLoad = OnLoad;
 

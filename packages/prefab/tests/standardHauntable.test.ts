@@ -39,9 +39,12 @@ it('launches both item variants, applies the source cooldown, and reports succes
     PushEvent: vi.fn(),
     getPosition: () => new Vector3(2, 0, 0),
   };
+  ignite.BindScheduler(scheduler);
+  perish.BindScheduler(scheduler);
   const roll = vi.spyOn(Math, 'random').mockReturnValue(0.5);
   try {
-    const ignitionHaunt = MakeHauntableLaunchAndIgnite(ignite, scheduler, { cooldown: 4, value: HAUNT_INSTANT_REZ });
+    MakeHauntableLaunchAndIgnite(ignite, undefined, undefined, undefined, 4, HAUNT_INSTANT_REZ);
+    const ignitionHaunt = ignite.components.hauntable!;
     ignitionHaunt.DoHaunt(ghost);
     expect(igniteBody.flying).toBe(true);
     expect(burnable.IsBurning()).toBe(false);
@@ -49,11 +52,8 @@ it('launches both item variants, applies the source cooldown, and reports succes
     expect(ignitionHaunt.cooldownState.value).toEqual({ status: 'scheduled', endTime: 4 });
     expect(ghost.PushEvent).not.toHaveBeenCalled();
 
-    const perishHaunt = MakeHauntableLaunchAndPerish(perish, scheduler, {
-      chance: 0.25,
-      cooldown: 7,
-      value: HAUNT_INSTANT_REZ,
-    });
+    MakeHauntableLaunchAndPerish(perish, 0.25, undefined, undefined, undefined, 7, HAUNT_INSTANT_REZ);
+    const perishHaunt = perish.components.hauntable!;
     perishHaunt.DoHaunt(ghost);
     expect(perishBody.flying).toBe(false);
     expect(perishHaunt.cooldownState.value).toEqual({ status: 'scheduled', endTime: 3 });
@@ -85,19 +85,23 @@ it('wakes the sleeper before rolling for panic and keeps the combo panic on its 
   const inst = entityOf(new Group(), 'rabbit');
   const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent);
   sleeper.SetWakeTest(() => false);
+  inst.BindScheduler(scheduler);
   const ghost = { hasTag: () => true, PushEvent: vi.fn() };
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   try {
     sleeper.GoToSleep();
     expect(sleeper.IsAsleep()).toBe(true);
-    const hauntable = MakeHauntablePanic(inst, scheduler, { chance: 0.25 });
+    MakeHauntablePanic(inst, undefined, 0.25);
+    const hauntable = inst.components.hauntable!;
     hauntable.DoHaunt(ghost);
     expect(sleeper.IsAsleep()).toBe(false);
     expect(hauntable.panic).toBe(false);
 
     scheduler.advance(5);
     sleeper.GoToSleep();
-    expect(MakeHauntablePanicAndIgnite(inst, scheduler)).toBe(hauntable);
+    // `if not inst.components.hauntable`: the combo reuses the component.
+    MakeHauntablePanicAndIgnite(inst);
+    expect(inst.components.hauntable).toBe(hauntable);
     hauntable.DoHaunt(ghost);
     expect(sleeper.IsAsleep()).toBe(true);
     expect(hauntable.panicTimer.value).toEqual({ status: 'scheduled', endTime: 8 });

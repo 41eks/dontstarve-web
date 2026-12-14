@@ -197,7 +197,7 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
     uses.setConsumption(action, amount);
   }
   uses.SetModifyUseConsumption(UseModifier);
-  MakeHauntableLaunch(inst, world.scheduler, CONFIG.haunt);
+  MakeHauntableLaunch(inst);
   return inst;
 }
 

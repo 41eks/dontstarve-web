@@ -79,7 +79,7 @@ export function fossilPiecePrefab(world: ItemPrefabWorld): ItemPrefabDefinition 
     SetFossilType(inst, CONFIG.types[Math.floor(Math.random() * CONFIG.types.length)]!);
 
     configureTradableEntity(inst);
-    MakeHauntableLaunch(inst, world.scheduler, CONFIG.haunt);
+    MakeHauntableLaunch(inst);
     const { placer } = CONFIG.deploy;
     addComponent(inst, 'deployable', Deployable, (point, _deployer, map) => ondeploy(inst, point, map), {
       mode: 'DEFAULT',

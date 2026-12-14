@@ -52,7 +52,7 @@ export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
 export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> & {
   getWatchWorldContent: GetWatchWorldContent;
   componentUpdates?: ComponentUpdates;
-  fx?: Pick<import('./world_fx').WorldFx, 'shatter'>;
+  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
   /** AllPlayers. */
   getPlayers(): readonly PrefabInstance[];
   /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
@@ -333,7 +333,7 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindScheduler(scheduler);
+  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
   // Lua 141. DynamicShadow:SetSize (Lua 147) is not ported. MakeCharacterPhysics (Lua 145) is the definition's
   // physics; SetBank / SetBuild (Lua 149-150) are its assets.
   inst.AddSoundEmitter();
@@ -370,17 +370,14 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   addComponent(inst, 'follower', Follower<PrefabInstance>, (leader, distance) => inst.IsNear(leader, distance));
 
   // Lua 172: MakeSmallBurnableCharacter(inst, "swap_fire")
-  const [burnable] = MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, {
-    scheduler,
-    watchWorldContent: world.getWatchWorldContent,
-  });
+  const [burnable] = MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol);
   // Not ported (Lua 173): burnable.nocharring; the ported burnable does not char what burns.
   // Lua 174-175.
   burnable.SetBurnTime(CONFIG.burnable.burnTime);
   health.fire_damage_scale = CONFIG.fireDamageScale;
 
   // Lua 177.
-  MakeTinyFreezableCharacter(inst, { scheduler, fx: world.fx }, CONFIG.freezable.symbol);
+  MakeTinyFreezableCharacter(inst, CONFIG.freezable.symbol);
 
   // Lua 179-182.
   inst.SetStateGraph(entity => MandrakeStateGraph(entity, scheduler));

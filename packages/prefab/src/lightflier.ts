@@ -82,7 +82,7 @@ export interface LightFlierServices {
   /** FindEntity(inst, MAX_WANDER_DIST, nil, { "lightflier_home" }): the live lightflier_flower entities. */
   getHomes(): Iterable<LightFlierFlowerInstance>;
   /** SpawnPrefab("shatter") for MakeSmallFreezableCharacter's shatter fx. */
-  fx?: Pick<import('./world_fx').WorldFx, 'shatter'>;
+  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
 }
 type Leader = FormationLeader<LightFlierPlayer, LightFlier>;
 
@@ -494,7 +494,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   inst.locomotor.walkspeed = inst.locomotor.runspeed = 3.5 * WORLD_SCALE;
   inst.animstate = new AnimState(scheduler, lengths, event => inst.PushEvent(event));
   if (!inst.worldServices?.scheduler) {
-    inst.BindScheduler(scheduler);
+    inst.BindWorld({ scheduler, getWatchWorldContent: services.getWatchWorldContent, fx: services.fx });
   }
   inst.stategraph = new LightFlierStateGraph(stateContext(inst), scheduler);
   inst.SetStateGraph(() => inst.stategraph.sg);
@@ -507,7 +507,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
     },
     () => inst.remove(),
   );
-  MakeSmallFreezableCharacter(inst, { scheduler, fx: services.fx }, 'lightbulb');
+  MakeSmallFreezableCharacter(inst, 'lightbulb');
   const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
   burnable.canlight = false;
   burnable.SetBurnTime((6 * 4) / 3);

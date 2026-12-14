@@ -108,9 +108,8 @@ function OnLoad(inst: OceanTreePillarInstance, data: EntityPersistData): void {
 function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: SpriteResources): OceanTreePillarInstance {
   // SetBank("oceantree_pillar_small"), SetBuild("oceantree_pillar_small_build1"), PlayAnimation("idle", true).
   const inst = new OceanTreePillarInstance(OCEANTREE_PILLAR_ID, new SpriteState({ name: 'idle', billboard: true }));
-  // MakeWaterObstaclePhysics(inst, 1.5, 2, 0.75): the tag and component here, the body from the definition's physics.
-  inst.addTag('blocker');
-  addComponent(inst, 'waterphysics', WaterPhysics).restitution = 0.75;
+  // Lua: MakeWaterObstaclePhysics(inst, 1.5, 2, 0.75)
+  MakeWaterObstaclePhysics(inst, 1.5, 2, 0.75);
   inst.addTag('shadecanopysmall');
   inst.addTag('event_trigger');
   inst.addTag('ignorewalkableplatforms');
@@ -231,7 +230,7 @@ export function oceanTreePillarPrefabs(world: OceanTreePillarWorld): Readonly<{
       fn: (position, sprites) => fn(world, position, sprites),
       assets: ASSETS,
       assetOptions: { opacity: 1 },
-      physics: { make: MakeWaterObstaclePhysics, radius: 1.5, height: 2 },
+      physics: { declared: true },
       minimapIcon: 'oceantree_pillar_small.png',
     },
     [OCEANTREE_PILLAR_RIPPLES_ID]: {

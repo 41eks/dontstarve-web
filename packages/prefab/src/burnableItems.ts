@@ -12,7 +12,7 @@ import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
 import { SpriteState } from '@dontstarve-web/display';
 import type { Burnable } from '../../componets/src/burnable';
 import type { Propagator } from '../../componets/src/propagator';
-import { burnableMakers, DefaultBurntFn, propagatorMakers, type PropagatorSize } from './standardcomponents';
+import { addPropagator, DefaultBurntFn, makeBurnable, type PropagatorSize } from './standardcomponents';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { GROUND_ART_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import { WALLS_CONFIG } from './generated/walls.schema';
@@ -124,20 +124,21 @@ export class BurnableItemController {
     }
     const scheduler = entity.components.perishable.scheduler;
     this.ownsClock = !scheduler;
-    this.burnable = burnableMakers[fxLevel](
+    this.burnable = makeBurnable(
       entity,
+      fxLevel,
       burnTime + Math.random() * burnTimeVariance,
       undefined,
       false,
       undefined,
-      {
-        scheduler,
-      },
-    );
-    this.propagator = propagatorMakers[propagatorSize](entity, {
       scheduler,
-      fixed: flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
-    });
+    );
+    this.propagator = addPropagator(
+      entity,
+      propagatorSize,
+      flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
+      { scheduler },
+    );
     this.burnable.SetOnBurntFn(() => {
       const world = this.world;
       if (!world?.spawnGroundItem) {

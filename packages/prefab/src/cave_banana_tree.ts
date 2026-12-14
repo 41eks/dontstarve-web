@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
 import type { World } from 'cannon-es';
@@ -274,7 +275,7 @@ function tree_fn(world: CaveBananaTreeWorld): CaveBananaTreeInstance {
   const inst = new CaveBananaTreeInstance(CAVE_BANANA_TREE_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
   inst.world = world;
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
+  inst.BindWorld(plantWorldServices(world));
 
   // Lua 131
   inst.addTag('plant');
@@ -333,7 +334,7 @@ function tree_fn(world: CaveBananaTreeWorld): CaveBananaTreeInstance {
   );
   inst.onRemove(() => burn.dispose());
   // Lua 166
-  MakeNoGrowInWinter(inst, world.getWatchWorldContent);
+  MakeNoGrowInWinter(inst);
 
   // Not ported (Lua 171): regrowthmanager is not ported.
   // AddToRegrowthManager(inst)
@@ -518,7 +519,7 @@ function burnt_fn(world: CaveBananaTreeWorld): CaveBananaBurntInstance {
   workable.SetOnFinishCallback(burnt_chopped);
 
   // Lua 305: MakeHauntableWorkAndIgnite(inst)
-  MakeHauntableWorkAndIgnite(inst, world.scheduler);
+  MakeHauntableWorkAndIgnite(inst);
 
   // Lua 307
   inst.OnSave = burnt_onsave;

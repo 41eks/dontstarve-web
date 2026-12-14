@@ -1,5 +1,5 @@
-import type * as THREE from 'three';
 import { getBoundWatchWorldContent } from '@dontstarve-web/signals';
+import type * as THREE from 'three';
 import { prefabInstance, PrefabInstance } from './prefabInstance';
 import { SpriteResources, type ArchiveSpriteSource } from '@dontstarve-web/display';
 import { addComponent, removeComponent } from './components';
@@ -11,7 +11,7 @@ import { CAMPFIREFIRE_ART, CampfireFire } from './campfirefire';
 import { Fire, FIRE_ART, FIRE_ART_OPTIONS, FIRE_ID } from './fire';
 import { NIGHTLIGHT_FLAME, NIGHTLIGHT_FLAME_ART } from './nightlight_flame';
 import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
-import { bindBurnableFire, propagatorMakers, type PropagatorSize } from './standardcomponents';
+import { addPropagator, bindBurnableFire, type PropagatorSize } from './standardcomponents';
 
 /** tuning.lua TREE_BURN_TIME. */
 export const TREE_BURN_TIME = 45;
@@ -135,10 +135,9 @@ export class BurnableBinding {
     this.burnable.SetOnIgniteFn(spec.onIgnite ? () => spec.onIgnite!() : undefined);
     this.burnable.SetOnExtinguishFn(spec.onExtinguish ? () => spec.onExtinguish!() : undefined);
     this.burnable.SetOnBurntFn(() => spec.onBurnt());
-    this.propagator = propagatorMakers[spec.propagator](owner, {
+    this.propagator = addPropagator(owner, spec.propagator, spec.propagatorValues, {
       scheduler: env.scheduler,
-      watchWorldContent: getBoundWatchWorldContent(),
-      fixed: spec.propagatorValues,
+      getWatchWorldContent: getBoundWatchWorldContent(),
     });
   }
 

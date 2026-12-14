@@ -98,9 +98,11 @@ it('loads a saved tinted sea stack with the clip, tags, bank and components seas
     expect(stack.minimap.icon).toBe('seastack_painted.png');
     expect(definitions.seastack).toMatchObject({
       assets: { animationArchive: 'water_rock_01.zip', buildArchives: ['water_rock_01.zip'], bank: 'water_rock01' },
-      physics: { radius: 0.8, height: 2 },
+      physics: { declared: true },
       minimapIcon: 'seastack.png',
     });
+    // Lua: MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75)
+    expect(stack.physics.json.value!.capsule).toEqual({ radius: 0.8, height: 2 });
     expect(Object.keys(stack.components)).toEqual([
       'waterphysics',
       'floater',
