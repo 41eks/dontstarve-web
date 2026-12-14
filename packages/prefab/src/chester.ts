@@ -59,6 +59,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { MakeCharacterPhysics, MakeSmallBurnableCharacter, WORLD_SCALE } from './standardcomponents';
 import type { SoundEmitter } from './soundEmitter';
 import type { HeldEntityRecord } from './saveRecord';
+import { PlayFootstep as PlayFootstepOf, type FootstepWorld } from './worldtiledefs';
 
 export const CHESTER_ID = CONFIG.prefab;
 export const SHADOW_CONTAINER_ID = 'shadow_container';
@@ -143,7 +144,7 @@ type ChesterLeader = PrefabInstance & {
   MorphNormalEyebone?(): void;
 };
 
-export interface ChesterWorld {
+export interface ChesterWorld extends FootstepWorld {
   scheduler: GameTimeScheduler;
   componentUpdates: ComponentUpdates;
   getWatchWorldContent: GetWatchWorldContent;
@@ -163,7 +164,6 @@ export interface ChesterWorld {
     model: import('three').Group;
     containerId?: string;
   }): void;
-  playFootstep?(inst: ChesterInstance): void;
   random?: () => number;
 }
 
@@ -219,7 +219,12 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
     super(CHESTER_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
     this.chesterWorld = world;
     this.sprites = sprites;
-    this.BindWorld({ scheduler: world.scheduler, getWatchWorldContent: world.getWatchWorldContent });
+    this.BindWorld({
+      scheduler: world.scheduler,
+      getWatchWorldContent: world.getWatchWorldContent,
+      groundMap: world.groundMap,
+      groundCreep: world.groundCreep,
+    });
     this.animstate = new AnimState(world.scheduler, LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
     this._isfullmoon = world.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
@@ -831,8 +836,9 @@ export function SpawnChesterTransformFx(
   world.mountFx(display);
 }
 
+/** worldtiledefs.lua PlayFootstep, as SGchester calls it. */
 function PlayFootstep(this: ChesterInstance): void {
-  this.chesterWorld.playFootstep?.(this);
+  PlayFootstepOf(this);
 }
 
 export function CreateBrainWorld(

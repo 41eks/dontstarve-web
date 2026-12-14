@@ -11,12 +11,13 @@ import {
   type StateDefinition,
   type TimelineEvent,
 } from './stategraph';
+import { PlayFootstep, type FootstepInst } from '../../prefab/src/worldtiledefs';
 
 /**
  * stategraphs/SGgrassgekko.lua. Its CommonHandlers and CommonStates come from the shared commonstates.ts. Not ported:
  * CommonHandlers.OnSink / OnFallInVoid with AddSinkAndWashAshoreStates / AddVoidFallStates (no drownable),
- * OnCorpseChomped and AddCorpseStates (no corpsepersistmanager or grassgekkocorpse), the GOHOME action's `gohome`
- * state (the graph declares none, so the handler would fail, and nothing pushes GOHOME to a gekko) and PlayFootstep's tile walk sounds.
+ * OnCorpseChomped and AddCorpseStates (no corpsepersistmanager or grassgekkocorpse) and the GOHOME action's `gohome`
+ * state (the graph declares none, so the handler would fail, and nothing pushes GOHOME to a gekko).
  */
 export type GrassGekkoStateName =
   | 'init'
@@ -48,7 +49,7 @@ export interface GrassGekkoPlayer {
 }
 
 /** The gekko as its stategraph reads and drives it. */
-export interface GrassGekkoStateInst extends CommonStatesInst {
+export interface GrassGekkoStateInst extends CommonStatesInst, FootstepInst {
   readonly sg: GrassGekkoStateGraph & CommonStatesInst['sg'];
   readonly components: CommonStatesInst['components'] & {
     locomotor: {
@@ -100,9 +101,6 @@ const play = (inst: GrassGekkoStateInst, sound: SoundEventPath) => inst.SoundEmi
 
 /** tuning.lua GRASSGEKKO_REGROW_TIME. */
 const GRASSGEKKO_REGROW_TIME = 960;
-
-/** worldtiledefs.lua PlayFootstep: the tile walk sounds are not mapped, so it plays nothing. */
-function PlayFootstep(_inst: GrassGekkoStateInst): void {}
 
 /** function@16, the locomote handler. */
 const onlocomote = luaFunction('function@16', (inst: GrassGekkoStateInst): void => {

@@ -36,8 +36,14 @@ export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTiller
 export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext> {
   worldEvents?: WorldEventEmitter;
   map?: PrefabWorldMap;
-  /** TheWorld.Map of a placed building: IsAboveGroundAtPoint and IsVisualGroundAtPoint. */
-  groundMap?: Pick<import('./turfMap').TurfMap, 'isLandTileAtPoint' | 'isVisualGroundAtPoint'>;
+  /**
+   * TheWorld.Map's tiles: IsAboveGroundAtPoint and IsVisualGroundAtPoint of a placed building, and the GetTile,
+   * GetTileCoordsAtPoint and GetTileCenterPoint of EntityScript:GetCurrentTileType.
+   */
+  groundMap?: Pick<
+    import('./turfMap').TurfMap,
+    'isLandTileAtPoint' | 'isVisualGroundAtPoint' | 'tileCoordsAtPoint' | 'tileIdAtCell' | 'tileCenter'
+  >;
   topology?: import('./topology').TopologySave;
   componentUpdates?: import('../../componets/src/componentUpdates').ComponentUpdates;
   spawnPrefab?: (prefab: string, position: THREE.Vector3) => import('./prefabInstance').PrefabInstance | undefined;
@@ -83,6 +89,8 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
   /** TheWorld.Map:IsOceanAtPoint. */
   isOcean?(position: ReadonlyVector3): boolean;
+  /** TheWorld.GroundCreep. */
+  groundCreep?: Pick<import('../../componets/src/groundcreep').GroundCreep, 'OnCreep'>;
   /** TheWorld:HasTag("cave"). */
   readonly isCave?: boolean;
   /** TheWorld.state.isnight. */

@@ -47,6 +47,8 @@ import { newItemEntityId } from '../../inventory/src/entityId';
 import { registerActionEntity } from './actionEntity';
 import { watchTileActivity } from './tileActivity';
 import { TILE_SIZE, WORLD_SCALE } from './tile';
+import { GetTileInfo, type TileInfo } from './groundTiles';
+import { isLandTile } from './groundTileQuads';
 import { Transform, type ReadonlyVector3 } from './transform';
 import { EntityGrid } from './entityGrid';
 import { RegisterDeploySmartRadius, RegisterGroundTargetBlocker, type MapEntities } from './mapEntities';
@@ -1079,6 +1081,49 @@ export class PrefabInstance<
       return undefined;
     }
     return GetPlatformAtPoint(this.TheSim, this.position.x, this.position.z);
+  }
+
+  /**
+   * EntityScript:GetCurrentTileType: the tile under the entity and its GetTileInfo. Off land, the highest tile id among
+   * the neighbours the entity is within a sixth of a tile of. Undefined without a world map.
+   */
+  GetCurrentTileType(): readonly [tile: number, tileinfo: TileInfo | undefined] | undefined {
+    // Lua 1844
+    const map = this.worldServices?.groundMap;
+    if (map === undefined) {
+      return undefined;
+    }
+    // Lua 1845-1848
+    const { x: ptx, z: ptz } = this.position;
+    const { x: tilecenter_x, z: tilecenter_z } = map.tileCenter({ x: ptx, z: ptz });
+    const [tx, ty] = map.tileCoordsAtPoint({ x: ptx, z: ptz });
+    let actual_tile = map.tileIdAtCell(tx, ty);
+
+    // Lua 1851
+    if (!isLandTile(actual_tile)) {
+      // Lua 1852-1853: TILE_SCALE is a tile's side.
+      const xpercent = (tilecenter_x - ptx) / TILE_SIZE;
+      const ypercent = (tilecenter_z - ptz) / TILE_SIZE;
+
+      // Lua 1855-1858
+      const x_min = xpercent > 0.166 ? -1 : 0;
+      const x_max = xpercent < -0.166 ? 1 : 0;
+      const y_min = ypercent > 0.166 ? -1 : 0;
+      const y_max = ypercent < -0.166 ? 1 : 0;
+
+      // Lua 1863-1872
+      for (let x = x_min; x <= x_max; x++) {
+        for (let y = y_min; y <= y_max; y++) {
+          const tile = map.tileIdAtCell(tx + x, ty + y);
+          if (tile > actual_tile) {
+            actual_tile = tile;
+          }
+        }
+      }
+    }
+
+    // Lua 1875
+    return [actual_tile, GetTileInfo(actual_tile)];
   }
 
   private taskScheduler(): TaskScheduler {

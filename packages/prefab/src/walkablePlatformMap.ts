@@ -10,7 +10,12 @@ export const MAX_WALKABLE_PLATFORM_RADIUS = 4;
 const REGISTERED_WALKABLE_PLATFORM_TAGS = ['walkableplatform'] as const;
 
 /** An entity with a walkableplatform: a boat. */
-export type PlatformEntity = PrefabInstance & { readonly components: { readonly walkableplatform: WalkablePlatform } };
+export type PlatformEntity = PrefabInstance & {
+  readonly components: { readonly walkableplatform: WalkablePlatform };
+  /** The `dontstarve/movement/<run|walk>_<walksound>` footsteps PlayFootstep plays on the platform. */
+  readonly walksound?: string;
+  readonly second_walk_sound?: string;
+};
 
 function platformsNear(sim: EntityQuery, x: number, z: number, radius: number): PlatformEntity[] {
   return sim

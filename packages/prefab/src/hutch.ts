@@ -50,14 +50,13 @@ import {
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, MakeSmallBurnableCharacter, WORLD_SCALE } from './standardcomponents';
+import { PlayFootstep as PlayFootstepOf } from './worldtiledefs';
 
 export const HUTCH_ID = CONFIG.prefab;
 export const HUTCH_SKINS = Object.keys(CONFIG.skins);
 export type HutchForm = keyof typeof CONFIG.forms;
 type Storage = Container<InventoryStack, ItemEntity, ItemSlot>;
-export type HutchWorld = Omit<ChesterWorld, 'getShadowContainer' | 'playFootstep'> & {
-  playFootstep?(inst: HutchInstance): void;
-};
+export type HutchWorld = Omit<ChesterWorld, 'getShadowContainer'> & {};
 type ReflectData = { attacker?: unknown };
 
 declare module '../../componets/src/entityEvents' {
@@ -132,7 +131,12 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
     super(HUTCH_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
     this.hutchWorld = hutchWorld;
     this.sprites = sprites;
-    this.BindWorld({ scheduler: hutchWorld.scheduler, getWatchWorldContent: hutchWorld.getWatchWorldContent });
+    this.BindWorld({
+      scheduler: hutchWorld.scheduler,
+      getWatchWorldContent: hutchWorld.getWatchWorldContent,
+      groundMap: hutchWorld.groundMap,
+      groundCreep: hutchWorld.groundCreep,
+    });
     this.animstate = new AnimState(hutchWorld.scheduler, LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
     this.moon = hutchWorld.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
@@ -548,8 +552,9 @@ function SpawnTransformFx(this: HutchInstance): void {
   SpawnChesterTransformFx(this, this.sprites, this.hutchWorld);
 }
 
+/** worldtiledefs.lua PlayFootstep, as SGchester calls it. */
 function PlayFootstep(this: HutchInstance): void {
-  this.hutchWorld.playFootstep?.(this);
+  PlayFootstepOf(this);
 }
 
 function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstance {

@@ -217,10 +217,19 @@ export function registerBeefalos(
     groundItems,
     mapHalfSize,
     turfMap,
+    groundCreep,
     pathfinder,
     player,
   }: ScenePrefabInputs<
-    'worldState' | 'world' | 'inventory' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player'
+    | 'worldState'
+    | 'world'
+    | 'inventory'
+    | 'groundItems'
+    | 'mapHalfSize'
+    | 'turfMap'
+    | 'groundCreep'
+    | 'pathfinder'
+    | 'player'
   >,
 ) {
   const { prefabs, registry } = target;
@@ -232,6 +241,9 @@ export function registerBeefalos(
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
     clock: worldState.clock,
     getWatchWorldContent: worldState.getWatchWorldContent,
+    // PlayFootstep's TheWorld.Map and TheWorld.GroundCreep.
+    groundMap: turfMap,
+    groundCreep,
     pathfinder,
     isWalkable: groundCreatureWalkable(edge, turfMap),
     constrainPosition(position) {
@@ -352,14 +364,25 @@ export function registerGrassGekkos(
     groundItems,
     mapHalfSize,
     turfMap,
+    groundCreep,
     pathfinder,
     playerInstance,
   }: ScenePrefabInputs<
-    'worldState' | 'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'
+    | 'worldState'
+    | 'world'
+    | 'worldFx'
+    | 'groundItems'
+    | 'mapHalfSize'
+    | 'turfMap'
+    | 'groundCreep'
+    | 'pathfinder'
+    | 'playerInstance'
   >,
 ) {
   registerPrefabFamily(target, grassGekkoRegistration, {
     scheduler: worldState.scheduler,
+    groundMap: turfMap,
+    groundCreep,
     componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     fx: worldFx,
@@ -416,11 +439,16 @@ export function registerFruitDragons(
     groundItems,
     mapHalfSize,
     turfMap,
+    groundCreep,
     pathfinder,
-  }: ScenePrefabInputs<'worldState' | 'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder'>,
+  }: ScenePrefabInputs<
+    'worldState' | 'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'groundCreep' | 'pathfinder'
+  >,
 ) {
   registerPrefabFamily(target, fruitDragonRegistration, {
     scheduler: worldState.scheduler,
+    groundMap: turfMap,
+    groundCreep,
     componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     fx: worldFx,
@@ -513,6 +541,7 @@ export function registerChestCompanions(
     inventory,
     mapHalfSize,
     turfMap,
+    groundCreep,
     pathfinder,
     isCave,
     dstLighting,
@@ -522,6 +551,7 @@ export function registerChestCompanions(
     | 'inventory'
     | 'mapHalfSize'
     | 'turfMap'
+    | 'groundCreep'
     | 'pathfinder'
     | 'isCave'
     | 'dstLighting'
@@ -532,6 +562,8 @@ export function registerChestCompanions(
     scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
+    groundMap: turfMap,
+    groundCreep,
     pathfinder,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     isPassable: point => turfMap.isPassableAtPoint(point),

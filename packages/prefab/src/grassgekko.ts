@@ -49,22 +49,24 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import type { FootstepWorld } from './worldtiledefs';
 
 export const GRASSGEKKO_ID = CONFIG.prefab;
 
 /** TheWorld, AllPlayers and SpawnPrefab as grassgekko.lua and its brain reach them. */
-export type GrassGekkoWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> & {
-  getWatchWorldContent: GetWatchWorldContent;
-  componentUpdates?: ComponentUpdates;
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
-  /** AllPlayers. */
-  getPlayers(): readonly PrefabInstance[];
-  /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
-  isWalkable(position: Vector3): boolean;
-  spawnLoot: LootSpawn;
-  /** SpawnPrefab, for herdmember's herd. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
-};
+export type GrassGekkoWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> &
+  FootstepWorld & {
+    getWatchWorldContent: GetWatchWorldContent;
+    componentUpdates?: ComponentUpdates;
+    fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
+    /** AllPlayers. */
+    getPlayers(): readonly PrefabInstance[];
+    /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
+    isWalkable(position: Vector3): boolean;
+    spawnLoot: LootSpawn;
+    /** SpawnPrefab, for herdmember's herd. */
+    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
+  };
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 /** Asset("ANIM", "anim/grassgecko.zip"), and frozen.zip for the frozen states' swap_frozen symbol. */
@@ -267,7 +269,13 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
+  inst.BindWorld({
+    scheduler,
+    getWatchWorldContent: world.getWatchWorldContent,
+    fx: world.fx,
+    groundMap: world.groundMap,
+    groundCreep: world.groundCreep,
+  });
   inst.AddSoundEmitter();
   // DynamicShadow:SetSize is not ported. Transform:SetFourFaced.
   inst.setRotation(0);

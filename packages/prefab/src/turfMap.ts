@@ -216,6 +216,11 @@ export class TurfMap implements GroundTerrain {
     return { min: Math.floor(-this.size / 2 / TILE_SIZE), max: Math.ceil(this.size / 2 / TILE_SIZE) };
   }
 
+  /** Map:GetTileCoordsAtPoint: the signed grid cell holding a ground position. */
+  tileCoordsAtPoint(world: Vector2): [col: number, row: number] {
+    return [Math.floor(world.x / TILE_SIZE), Math.floor(world.z / TILE_SIZE)];
+  }
+
   /** Tile id of a signed grid cell; INVALID outside the world. */
   tileIdAtCell(col: number, row: number): number {
     return this.tileAt(col, row);

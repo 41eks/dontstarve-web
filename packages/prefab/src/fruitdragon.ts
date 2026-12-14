@@ -40,6 +40,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, MakeHauntablePanicAndIgnite, MakeSmallFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import type { FootstepWorld } from './worldtiledefs';
 
 export const FRUITDRAGON_ID = CONFIG.prefab;
 
@@ -50,14 +51,15 @@ export const FRUITDRAGON_ID = CONFIG.prefab;
  */
 
 /** TheWorld and SpawnPrefab as fruitdragon.lua and its brain reach them. */
-export type FruitDragonWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> & {
-  getWatchWorldContent: GetWatchWorldContent;
-  componentUpdates?: ComponentUpdates;
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
-  /** Map:IsAboveGroundAtPoint and IsVisualGroundAtPoint: land the creature can stand on. */
-  isWalkable(position: Vector3): boolean;
-  spawnLoot: LootSpawn;
-};
+export type FruitDragonWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> &
+  FootstepWorld & {
+    getWatchWorldContent: GetWatchWorldContent;
+    componentUpdates?: ComponentUpdates;
+    fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
+    /** Map:IsAboveGroundAtPoint and IsVisualGroundAtPoint: land the creature can stand on. */
+    isWalkable(position: Vector3): boolean;
+    spawnLoot: LootSpawn;
+  };
 
 const { tuning } = CONFIG;
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -622,7 +624,13 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
+  inst.BindWorld({
+    scheduler,
+    getWatchWorldContent: world.getWatchWorldContent,
+    fx: world.fx,
+    groundMap: world.groundMap,
+    groundCreep: world.groundCreep,
+  });
   inst.AddSoundEmitter();
   // Not ported (Lua 381, 384): no DynamicShadow is ported.
   // inst.entity:AddDynamicShadow()

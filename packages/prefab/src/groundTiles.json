@@ -38,7 +38,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_water_shallow.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marsh",
+    "walksound": "dontstarve/movement/walk_marsh",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "OCEAN_BRINEPOOL_SHORE": {
     "oceanColours": {
@@ -79,7 +83,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_water_coral.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marsh",
+    "walksound": "dontstarve/movement/walk_marsh",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "OCEAN_COASTAL": {
     "oceanColours": {
@@ -120,7 +128,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/ocean_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marsh",
+    "walksound": "dontstarve/movement/walk_marsh",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "OCEAN_WATERLOG": {
     "oceanColours": {
@@ -161,7 +173,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/ocean_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marsh",
+    "walksound": "dontstarve/movement/walk_marsh",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "OCEAN_BRINEPOOL": {
     "oceanColours": {
@@ -202,7 +218,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/ocean_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marsh",
+    "walksound": "dontstarve/movement/walk_marsh",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "OCEAN_SWELL": {
     "oceanColours": {
@@ -243,7 +263,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/ocean_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marsh",
+    "walksound": "dontstarve/movement/walk_marsh",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "OCEAN_ROUGH": {
     "oceanColours": {
@@ -284,7 +308,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/ocean_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marsh",
+    "walksound": "dontstarve/movement/walk_marsh",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "OCEAN_HAZARDOUS": {
     "oceanColours": {
@@ -325,7 +353,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/ocean_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marsh",
+    "walksound": "dontstarve/movement/walk_marsh",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "ROAD": {
     "tileId": 2,
@@ -346,7 +378,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_cobblestone_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "COTL_BRICK": {
     "tileId": 256,
@@ -367,7 +403,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/ground_noise_cotl_brick_mini.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "PEBBLEBEACH": {
     "tileId": 42,
@@ -388,7 +428,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_pebblebeach.tex"
-    }
+    },
+    "runsound": "turnoftides/movement/run_pebblebeach",
+    "walksound": "turnoftides/movement/run_pebblebeach",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "MONKEY_GROUND": {
     "tileId": 257,
@@ -409,7 +453,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_pebblebeach.tex"
-    }
+    },
+    "runsound": "turnoftides/movement/run_pebblebeach",
+    "walksound": "turnoftides/movement/run_pebblebeach",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "SHELLBEACH": {
     "tileId": 44,
@@ -430,7 +478,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_shellbeach_noise.tex"
-    }
+    },
+    "runsound": "turnoftides/movement/run_pebblebeach",
+    "walksound": "turnoftides/movement/run_pebblebeach",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "MARSH": {
     "tileId": 8,
@@ -451,7 +503,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_marsh_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marsh",
+    "walksound": "dontstarve/movement/walk_marsh",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "ROCKY": {
     "tileId": 3,
@@ -472,7 +528,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_rocky_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "SAVANNA": {
     "tileId": 5,
@@ -493,7 +553,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_grass2_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_tallgrass",
+    "walksound": "dontstarve/movement/walk_tallgrass",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "FOREST": {
     "tileId": 7,
@@ -514,7 +578,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_forest_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_woods",
+    "walksound": "dontstarve/movement/walk_woods",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "GRASS": {
     "tileId": 6,
@@ -535,7 +603,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_grass_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_grass",
+    "walksound": "dontstarve/movement/walk_grass",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "DIRT": {
     "tileId": 4,
@@ -556,7 +628,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_dirt_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "DECIDUOUS": {
     "tileId": 30,
@@ -577,7 +653,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_deciduous_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_carpet",
+    "walksound": "dontstarve/movement/walk_carpet",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "DESERT_DIRT": {
     "tileId": 31,
@@ -598,7 +678,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_desert_dirt_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "CAVE": {
     "tileId": 13,
@@ -619,7 +703,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_cave_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "FUNGUS": {
     "tileId": 14,
@@ -640,7 +728,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_fungus_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_moss",
+    "walksound": "dontstarve/movement/walk_moss",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "FUNGUSRED": {
     "tileId": 24,
@@ -661,7 +753,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_fungus_red_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_moss",
+    "walksound": "dontstarve/movement/walk_moss",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "FUNGUSGREEN": {
     "tileId": 25,
@@ -682,7 +778,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_fungus_green_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_moss",
+    "walksound": "dontstarve/movement/walk_moss",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "FUNGUSMOON": {
     "tileId": 46,
@@ -703,7 +803,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/Ground_noise_moon_fungus_mini.tex"
-    }
+    },
+    "runsound": "grotto/movement/grotto_footstep",
+    "walksound": "grotto/movement/grotto_footstep",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "SINKHOLE": {
     "tileId": 15,
@@ -724,7 +828,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_sinkhole_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "UNDERROCK": {
     "tileId": 16,
@@ -745,7 +853,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_rock_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "VENT": {
     "tileId": 260,
@@ -766,7 +878,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/ground_noise_fumarole_mini.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "MUD": {
     "tileId": 17,
@@ -787,7 +903,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_mud_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_mud",
+    "walksound": "dontstarve/movement/walk_mud",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "ARCHIVE": {
     "tileId": 45,
@@ -808,7 +928,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/Ground_noise_archive_mini.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marble",
+    "walksound": "dontstarve/movement/run_marble",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "VAULT": {
     "tileId": 261,
@@ -829,7 +953,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/Ground_noise_vault_clean_mini.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marble",
+    "walksound": "dontstarve/movement/run_marble",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "VAULT_CLEAN": {
     "tileId": 262,
@@ -850,7 +978,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/Ground_noise_vault_clean_mini.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marble",
+    "walksound": "dontstarve/movement/run_marble",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "BRICK_GLOW": {
     "tileId": 19,
@@ -871,7 +1003,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_ruinsbrick_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "BRICK": {
     "tileId": 18,
@@ -892,7 +1028,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_ruinsbrick_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "TILES_GLOW": {
     "tileId": 21,
@@ -913,7 +1053,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_ruinstile_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "TILES": {
     "tileId": 20,
@@ -934,7 +1078,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_ruinstile_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "TRIM_GLOW": {
     "tileId": 23,
@@ -955,7 +1103,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_ruinstile_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "TRIM": {
     "tileId": 22,
@@ -976,7 +1128,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_ruinstrim_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_dirt",
+    "walksound": "dontstarve/movement/walk_dirt",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "METEOR": {
     "tileId": 43,
@@ -997,7 +1153,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_meteor.tex"
-    }
+    },
+    "runsound": "turnoftides/movement/run_meteor",
+    "walksound": "turnoftides/movement/run_meteor",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "MONKEY_DOCK": {
     "tileId": 263,
@@ -1018,7 +1178,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_dock_noise.tex"
-    }
+    },
+    "runsound": "monkeyisland/dock/run_dock",
+    "walksound": "monkeyisland/dock/walk_dock",
+    "snowsound": "monkeyisland/dock/walk_dock",
+    "mudsound": "monkeyisland/dock/walk_dock"
   },
   "OCEAN_ICE": {
     "tileId": 264,
@@ -1039,7 +1203,12 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_oceanice_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_iceslab",
+    "walksound": "dontstarve/movement/walk_iceslab",
+    "snowsound": "dontstarve/movement/run_iceslab",
+    "mudsound": "dontstarve/movement/run_iceslab",
+    "nogroundoverlays": true
   },
   "ROPE_BRIDGE": {
     "tileId": 266,
@@ -1061,7 +1230,12 @@
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_woodfloor_noise.tex"
     },
-    "invisible": true
+    "invisible": true,
+    "runsound": "dontstarve/movement/run_cavesbridge",
+    "walksound": "dontstarve/movement/walk_cavesbridge",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud",
+    "nogroundoverlays": true
   },
   "SCALE": {
     "tileId": 32,
@@ -1082,7 +1256,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_dragonfly_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marble",
+    "walksound": "dontstarve/movement/run_marble",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "WOODFLOOR": {
     "tileId": 10,
@@ -1103,7 +1281,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_woodfloor_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_wood",
+    "walksound": "dontstarve/movement/walk_wood",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "COTL_GOLD": {
     "tileId": 268,
@@ -1124,7 +1306,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/ground_noise_cotl_gold_mini.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marble",
+    "walksound": "dontstarve/movement/walk_marble",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "CHECKER": {
     "tileId": 12,
@@ -1145,7 +1331,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_checker_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marble",
+    "walksound": "dontstarve/movement/walk_marble",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "MOSAIC_GREY": {
     "tileId": 269,
@@ -1166,7 +1356,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_mosaictiles_grey_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marble",
+    "walksound": "dontstarve/movement/walk_marble",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "MOSAIC_RED": {
     "tileId": 270,
@@ -1187,7 +1381,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_mosaictiles_red_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marble",
+    "walksound": "dontstarve/movement/walk_marble",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "MOSAIC_BLUE": {
     "tileId": 271,
@@ -1208,7 +1406,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_mosaictiles_blue_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_marble",
+    "walksound": "dontstarve/movement/walk_marble",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "CARPET2": {
     "tileId": 272,
@@ -1229,7 +1431,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_carpet2_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_carpet",
+    "walksound": "dontstarve/movement/walk_carpet",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "CARPET": {
     "tileId": 11,
@@ -1250,7 +1456,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_carpet_noise.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_carpet",
+    "walksound": "dontstarve/movement/walk_carpet",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "BEARD_RUG": {
     "tileId": 273,
@@ -1271,7 +1481,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/mini_beard_hair.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_carpet",
+    "walksound": "dontstarve/movement/walk_carpet",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "FARMING_SOIL": {
     "tileId": 47,
@@ -1292,7 +1506,11 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/quagmire_soil_mini.tex"
-    }
+    },
+    "runsound": "dontstarve/movement/run_mud",
+    "walksound": "dontstarve/movement/walk_mud",
+    "snowsound": "dontstarve/movement/run_snow",
+    "mudsound": "dontstarve/movement/run_mud"
   },
   "RIFT_MOON": {
     "tileId": 274,
@@ -1313,6 +1531,10 @@
       "atlas": "levels/tiles/map_edge.xml",
       "texture": "levels/tiles/map_edge.tex",
       "noise": "levels/textures/Ground_noise_lunarrift_mini.tex"
-    }
+    },
+    "runsound": "turnoftides/movement/run_meteor",
+    "walksound": "turnoftides/movement/run_meteor",
+    "snowsound": "dontstarve/movement/run_ice",
+    "mudsound": "dontstarve/movement/run_mud"
   }
 }

@@ -163,7 +163,7 @@ listing a node adds no execution coverage. The prefab coverage reported by `--un
 
 For SG callbacks, brain methods, behaviour methods, component methods (`components/`, such as `LocoMotor:OnUpdate`)
 EntityScript methods (`entityscript.lua` and `entityreplica.lua`, such as `EntityScript:AddComponent`) and the global
-helpers of `physics.lua`, `standardcomponents.lua` and `componentutil.lua` (such as `LaunchAt`), use
+helpers of `physics.lua`, `standardcomponents.lua`, `componentutil.lua` and `worldtiledefs.lua` (such as `LaunchAt`), use
 `<relative Lua file>#<Lua name>` or
 `<relative Lua file>#@<line>:<column>`. The source position selector also covers anonymous timeline callbacks and
 shared callbacks listed in the JSON. Lines in the snapshot are one-based and columns are zero-based. Pass the listed

@@ -16,12 +16,13 @@ import {
   type StateDefinition,
   type TimelineEvent,
 } from './stategraph';
+import { PlayFootstep, type FootstepInst } from '../../prefab/src/worldtiledefs';
 
 /**
  * stategraphs/SGfruitdragon.lua. Its CommonHandlers and CommonStates come from the shared commonstates.ts. Not ported:
  * CommonHandlers.OnSink / OnFallInVoid with AddSinkAndWashAshoreStates / AddVoidFallStates (Lua 18-19, 404-405; no
  * drownable), the GOHOME action handler (Lua 8; the graph declares no `gohome` state and nothing pushes GOHOME to a
- * fruit dragon), DynamicShadow:Enable (no DynamicShadow is ported) and PlayFootstep's tile walk sounds.
+ * fruit dragon) and DynamicShadow:Enable (no DynamicShadow is ported).
  */
 export type FruitDragonStateName =
   | 'idle'
@@ -91,7 +92,7 @@ export interface FruitDragonFireTarget {
 }
 
 /** The fruit dragon as its stategraph reads and drives it. */
-export interface FruitDragonStateInst extends CommonStatesInst, FireDamageDoer {
+export interface FruitDragonStateInst extends CommonStatesInst, FireDamageDoer, FootstepInst {
   readonly sg: FruitDragonStateGraph & CommonStatesInst['sg'];
   readonly components: CommonStatesInst['components'] & {
     health: { IsDead(): boolean };
@@ -179,9 +180,6 @@ const ATTACK_FIRE_ONEOF_TAGS = ['_health', 'canlight'];
  */
 const hasOneOfFireTags = (ent: FruitDragonFireTarget) =>
   ATTACK_FIRE_ONEOF_TAGS.some(tag => (tag === '_health' ? ent.components.health !== undefined : ent.hasTag(tag)));
-
-/** worldtiledefs.lua PlayFootstep: the tile walk sounds are not mapped, so it plays nothing. */
-function PlayFootstep(_inst: FruitDragonStateInst): void {}
 
 /** Lua 21-31. */
 const ondoattack = luaFunction('function@21', (inst: FruitDragonStateInst, data: EventData<'doattack'>): void => {

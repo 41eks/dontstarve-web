@@ -11,6 +11,7 @@ import {
   TimeEvent,
   type StateDefinition,
 } from './stategraph';
+import { PlayFootstep } from '../../prefab/src/worldtiledefs';
 
 /** The states wired to the adult beefalo's current components and brain. */
 export type BeefaloStateName =
@@ -281,8 +282,7 @@ const states: State[] = [
     name: 'run',
     tags: ['moving', 'running', 'canrotate'],
     onenter: sg => run_onenter(sg.context),
-    // Frame 5 reads worldtiledefs.lua PlayFootstep, which needs the tile-specific sound resolver.
-    timeline: [Time(1, run_timeline_1)],
+    timeline: [Time(1, run_timeline_1), Time(5, luaFunction('PlayFootstep', PlayFootstep))],
     ontimeout: sg => run_ontimeout(sg.context),
   },
   {

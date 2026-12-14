@@ -13,6 +13,24 @@ import { TILE_SIZE } from './tile';
 import { groundTileVariant } from './groundTileQuads';
 
 export const GROUND_TILE_DEFINITIONS = definitions;
+
+/** worldtiledefs.lua GetTileInfo's fields PlayFootstep reads. */
+export interface TileInfo {
+  readonly runsound?: string;
+  readonly walksound?: string;
+  readonly snowsound?: string;
+  readonly mudsound?: string;
+  readonly nogroundoverlays?: boolean;
+}
+
+const TILE_INFO: ReadonlyMap<number, TileInfo> = new Map(
+  Object.values(definitions).map((definition): [number, TileInfo] => [definition.tileId, definition]),
+);
+
+/** worldtiledefs.lua GetTileInfo: undefined for a tile the ground definitions do not import. */
+export function GetTileInfo(tile: number): TileInfo | undefined {
+  return TILE_INFO.get(tile);
+}
 export type GroundTileName = keyof typeof definitions;
 
 export { groundTileVariant };

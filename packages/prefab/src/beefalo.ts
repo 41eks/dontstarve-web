@@ -44,6 +44,7 @@ import type { EntityPersistData } from './saveRecord';
 import { animationLengths, isTimedArchive } from './animationTimings';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, MakeLargeBurnableCharacter, WORLD_SCALE } from './standardcomponents';
+import type { FootstepWorld } from './worldtiledefs';
 
 export const BEEFALO_ID = CONFIG.prefab;
 
@@ -69,7 +70,7 @@ export const BEEFALO_BEARD_BITS = CONFIG.beard.bits;
 export const BEEFALO_HAIR_GROWTH_DAYS = CONFIG.beard.growthDays;
 export const BEEFALO_PRIZE = CONFIG.beard.prize;
 
-export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldContent'> {
+export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldContent'>, FootstepWorld {
   scheduler: GameTimeScheduler;
   /** StartUpdatingComponent: the stategraph, brain and locomotor run each frame, after the physics step. */
   componentUpdates: ComponentUpdates;
@@ -258,7 +259,12 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   const inst = new BeefaloInstance(scheduler);
   inst.AddSoundEmitter();
   inst.sounds = sounds;
-  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent });
+  inst.BindWorld({
+    scheduler,
+    getWatchWorldContent: world.getWatchWorldContent,
+    groundMap: world.groundMap,
+    groundCreep: world.groundCreep,
+  });
   for (const tag of CONFIG.tags) {
     if (!UNPORTED_TAGS.includes(tag)) {
       inst.addTag(tag);
