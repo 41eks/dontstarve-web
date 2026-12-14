@@ -624,10 +624,11 @@ export const ACTION_FNS = {
       // A cast from the inventory has neither a point nor a target: GetActionPoint() is nil.
       const spellcaster = act.invobject?.components.spellcaster,
         point = act.pos || act.target ? actionPoint(act) : undefined;
-      if (!spellcaster?.canCast(playerDoer(act), act.target, point)) {
+      if (!spellcaster?.CanCast(playerDoer(act), act.target, point)) {
         return false;
       }
-      return spellcaster.castSpell(act.target, point, playerDoer(act));
+      spellcaster.CastSpell(act.target, point, playerDoer(act));
+      return true;
     },
     validfn: act => !act.target?.hasTag('nomagic'),
   },

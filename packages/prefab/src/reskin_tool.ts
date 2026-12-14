@@ -55,9 +55,9 @@ export function configureReskinToolEntity(inst: ItemEntity): void {
     return;
   }
   const spellcaster = addComponent(inst, 'spellcaster', SpellCaster<ItemEntity>);
-  spellcaster.canUseOnTargets = true;
-  spellcaster.canUseOnDead = true;
-  spellcaster.veryQuickCast = true;
+  spellcaster.canuseontargets = true;
+  spellcaster.canuseondead = true;
+  spellcaster.veryquickcast = true;
   spellcaster.SetSpellFn(spellCB);
   spellcaster.SetCanCastFn(can_cast_fn);
 }

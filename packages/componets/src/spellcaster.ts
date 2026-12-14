@@ -2,6 +2,7 @@ import type { LuaFn } from './luaFn';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type * as THREE from 'three';
 import { getDeconstructionRecipe } from './recipes.ts';
+
 export interface SpellCastDoer {
   readonly position: ReadonlyVector3;
   hasTag(tag: string): boolean;
@@ -10,189 +11,416 @@ export interface SpellCastDoer {
     staffsanity?: { doCastingDelta(delta: number): void };
   };
 }
+
+/** The TheWorld.Map queries CanCast makes at a point. */
 export interface SpellCastMap {
   isAboveGroundAtPoint(position: THREE.Vector3, allowWater: boolean): boolean;
   isOceanAtPoint(position: THREE.Vector3): boolean;
   isGroundTargetBlocked(position: THREE.Vector3): boolean;
 }
-/** `position` is BufferedAction:GetActionPoint(): undefined for a cast from the inventory, which has no target either. */
+
+/** `pos` is BufferedAction:GetActionPoint(): nil for a cast from the inventory, which has no target either. */
 export interface SpellCasterComponent {
-  canCast(doer: SpellCastDoer, target: SpellTarget | undefined, position: THREE.Vector3 | undefined): boolean;
-  castSpell(target: SpellTarget | undefined, position: THREE.Vector3 | undefined, doer: SpellCastDoer): boolean;
-  dispose(): void;
+  CanCast(doer: SpellCastDoer, target: SpellTarget | undefined, pos: THREE.Vector3 | undefined): boolean;
+  CastSpell(target: SpellTarget | undefined, pos: THREE.Vector3 | undefined, doer: SpellCastDoer): void;
+  OnRemoveFromEntity(): void;
 }
+
 export interface SpellCasterInst {
-  readonly isRemoved: boolean;
+  AddOrRemoveTag(tag: string, condition: boolean): void;
   addTag(tag: string): void;
   removeTag(tag: string): void;
 }
 
 export interface SpellTarget {
-  readonly isRemoved?: boolean;
+  readonly prefab?: string;
+  /** target:IsInLimbo() */
+  readonly inlimbo?: boolean;
   hasTag(tag: string): boolean;
-  /** inst.entity:IsVisible() */
+  /** target.entity:IsVisible() */
   IsVisible?(): boolean;
-  readonly components?: { readonly health?: { IsDead(): boolean }; readonly locomotor?: object };
-  readonly sg?: { hasStateTag(tag: string): boolean };
+  readonly components?: {
+    readonly health?: { IsDead(): boolean };
+    readonly locomotor?: object;
+    readonly workable?: { CanBeWorked(): boolean; GetWorkAction(): string | undefined };
+  };
+  readonly sg?: { readonly stateName: string; hasStateTag(tag: string): boolean };
 }
 
-/** spellcaster.lua spell(inst, target, pos, doer). */
+/** spellcaster.lua spell(inst, target, pos, doer); its result is not read. */
 export type SpellFn<Inst extends SpellCasterInst = SpellCasterInst> = LuaFn<
-  [inst: Inst, target: object | undefined, position: THREE.Vector3 | undefined, doer: SpellCastDoer],
-  boolean
+  [inst: Inst, target: SpellTarget | undefined, pos: THREE.Vector3 | undefined, doer: SpellCastDoer],
+  unknown
 >;
 /** spellcaster.lua can_cast_fn(doer, target, pos, inst): the doer comes first in the source. */
 export type SpellCanCastFn<Inst extends SpellCasterInst = SpellCasterInst> = LuaFn<
-  [doer: SpellCastDoer, target: object | undefined, position: THREE.Vector3 | undefined, inst: Inst],
+  [doer: SpellCastDoer, target: SpellTarget | undefined, pos: THREE.Vector3 | undefined, inst: Inst],
   boolean
 >;
 
-/** Supported point, target and inventory branches of components/spellcaster.lua. */
+/** What the Lua property setters read: the flags and the inst whose tags they set. */
+type SpellCasterSelf = { readonly inst: SpellCasterInst; readonly spell?: unknown } & Pick<
+  SpellCaster,
+  | 'canusefrominventory'
+  | 'canuseontargets'
+  | 'canonlyuseonrecipes'
+  | 'canonlyuseonlocomotors'
+  | 'canonlyuseonlocomotorspvp'
+  | 'canonlyuseonworkable'
+  | 'canonlyuseoncombat'
+  | 'canuseonpoint'
+  | 'canuseonpoint_water'
+  | 'quickcast'
+  | 'veryquickcast'
+>;
+
+/** Lua 1-47. */
+function oncancast(self: SpellCasterSelf): void {
+  if (self.spell !== undefined) {
+    self.inst.AddOrRemoveTag('castfrominventory', self.canusefrominventory);
+
+    if (self.canuseontargets) {
+      self.inst.AddOrRemoveTag(
+        'castontargets',
+        !(
+          self.canonlyuseonrecipes ||
+          self.canonlyuseonlocomotors ||
+          self.canonlyuseonlocomotorspvp ||
+          self.canonlyuseonworkable ||
+          self.canonlyuseoncombat
+        ),
+      );
+
+      self.inst.AddOrRemoveTag('castonrecipes', self.canonlyuseonrecipes);
+
+      if (self.canonlyuseonlocomotorspvp) {
+        self.inst.addTag('castonlocomotorspvp');
+        self.inst.removeTag('castonlocomotors');
+      } else {
+        self.inst.removeTag('castonlocomotorspvp');
+        self.inst.AddOrRemoveTag('castonlocomotors', self.canonlyuseonlocomotors);
+      }
+
+      self.inst.AddOrRemoveTag('castonworkable', self.canonlyuseonworkable);
+      self.inst.AddOrRemoveTag('castoncombat', self.canonlyuseoncombat);
+    } else {
+      self.inst.removeTag('castontargets');
+      self.inst.removeTag('castonrecipes');
+      self.inst.removeTag('castonlocomotors');
+      self.inst.removeTag('castonlocomotorspvp');
+      self.inst.removeTag('castonworkable');
+      self.inst.removeTag('castoncombat');
+    }
+
+    self.inst.AddOrRemoveTag('castonpoint', self.canuseonpoint);
+    self.inst.AddOrRemoveTag('castonpointwater', self.canuseonpoint_water);
+  } else {
+    self.inst.removeTag('castfrominventory');
+    self.inst.removeTag('castontargets');
+    self.inst.removeTag('castonrecipes');
+    self.inst.removeTag('castonlocomotors');
+    self.inst.removeTag('castonlocomotorspvp');
+    self.inst.removeTag('castonworkable');
+    self.inst.removeTag('castoncombat');
+    self.inst.removeTag('castonpoint');
+  }
+}
+
+/** Lua 49-51. */
+function onquickcast(self: SpellCasterSelf): void {
+  self.inst.AddOrRemoveTag('quickcast', self.quickcast);
+}
+
+/** Lua 53-55. */
+function onveryquickcast(self: SpellCasterSelf): void {
+  self.inst.AddOrRemoveTag('veryquickcast', self.veryquickcast);
+}
+
+/** Lua 57-65. */
+function onspelltype(self: SpellCasterSelf, newtype: string | undefined, oldtype: string | undefined): void {
+  if (oldtype) {
+    self.inst.removeTag(oldtype + '_spellcaster');
+  }
+
+  if (newtype) {
+    self.inst.addTag(newtype + '_spellcaster');
+  }
+}
+
+/** Lua 144-149: ACTIONS.CHOP / DIG / HAMMER / MINE. */
+function IsWorkAction(action: string | undefined): boolean {
+  return action === 'CHOP' || action === 'DIG' || action === 'HAMMER' || action === 'MINE';
+}
+
+/**
+ * Lua 67-103: components/spellcaster.lua `SpellCaster`. Its properties run their Lua setters (Lua 89-103) after each
+ * assignment, as the constructor's first ones do. `map` is TheWorld.Map for the item, read when a point is checked.
+ */
 export class SpellCaster<Inst extends SpellCasterInst = SpellCasterInst> implements SpellCasterComponent {
-  private readonly item: Inst;
-  /** TheWorld.Map, read when a point is checked. */
+  readonly inst: Inst;
+  onspellcast?: LuaFn<
+    [inst: Inst, target: SpellTarget | undefined, pos: THREE.Vector3 | undefined, doer: SpellCastDoer]
+  >;
+  canuseondead: boolean;
+  can_cast_fn?: SpellCanCastFn<Inst>;
   private readonly map: (inst: Inst) => SpellCastMap | undefined;
-  private spell?: SpellFn<Inst>;
-  private onPoint = false;
-  private onWater = false;
-  private fromInventory = false;
-  private onTargets = false;
-  private onRecipes = false;
-  private onLocomotorsPvP = false;
-  private onDead = false;
-  private veryQuick = false;
-  private canCastFn?: SpellCanCastFn<Inst>;
-  private disposed = false;
-  constructor(item: Inst, map: (inst: Inst) => SpellCastMap | undefined = () => undefined) {
-    this.item = item;
+  private readonly props: {
+    spell?: SpellFn<Inst>;
+    canusefrominventory: boolean;
+    canuseontargets: boolean;
+    canonlyuseonrecipes: boolean;
+    canonlyuseonlocomotors: boolean;
+    canonlyuseonlocomotorspvp: boolean;
+    canonlyuseonworkable: boolean;
+    canonlyuseoncombat: boolean;
+    canuseonpoint: boolean;
+    canuseonpoint_water: boolean;
+    quickcast: boolean;
+    veryquickcast: boolean;
+    spelltype?: string;
+  } = {
+    canusefrominventory: false,
+    canuseontargets: false,
+    canonlyuseonrecipes: false,
+    canonlyuseonlocomotors: false,
+    canonlyuseonlocomotorspvp: false,
+    canonlyuseonworkable: false,
+    canonlyuseoncombat: false,
+    canuseonpoint: false,
+    canuseonpoint_water: false,
+    quickcast: false,
+    veryquickcast: false,
+  };
+
+  get spell(): SpellFn<Inst> | undefined {
+    return this.props.spell;
+  }
+  set spell(value: SpellFn<Inst> | undefined) {
+    this.props.spell = value;
+    oncancast(this);
+  }
+  get canusefrominventory(): boolean {
+    return this.props.canusefrominventory;
+  }
+  set canusefrominventory(value: boolean) {
+    this.props.canusefrominventory = value;
+    oncancast(this);
+  }
+  get canuseontargets(): boolean {
+    return this.props.canuseontargets;
+  }
+  set canuseontargets(value: boolean) {
+    this.props.canuseontargets = value;
+    oncancast(this);
+  }
+  get canonlyuseonrecipes(): boolean {
+    return this.props.canonlyuseonrecipes;
+  }
+  set canonlyuseonrecipes(value: boolean) {
+    this.props.canonlyuseonrecipes = value;
+    oncancast(this);
+  }
+  get canonlyuseonlocomotors(): boolean {
+    return this.props.canonlyuseonlocomotors;
+  }
+  set canonlyuseonlocomotors(value: boolean) {
+    this.props.canonlyuseonlocomotors = value;
+    oncancast(this);
+  }
+  get canonlyuseonlocomotorspvp(): boolean {
+    return this.props.canonlyuseonlocomotorspvp;
+  }
+  set canonlyuseonlocomotorspvp(value: boolean) {
+    this.props.canonlyuseonlocomotorspvp = value;
+    oncancast(this);
+  }
+  get canonlyuseonworkable(): boolean {
+    return this.props.canonlyuseonworkable;
+  }
+  set canonlyuseonworkable(value: boolean) {
+    this.props.canonlyuseonworkable = value;
+    oncancast(this);
+  }
+  get canonlyuseoncombat(): boolean {
+    return this.props.canonlyuseoncombat;
+  }
+  set canonlyuseoncombat(value: boolean) {
+    this.props.canonlyuseoncombat = value;
+    oncancast(this);
+  }
+  get canuseonpoint(): boolean {
+    return this.props.canuseonpoint;
+  }
+  set canuseonpoint(value: boolean) {
+    this.props.canuseonpoint = value;
+    oncancast(this);
+  }
+  get canuseonpoint_water(): boolean {
+    return this.props.canuseonpoint_water;
+  }
+  set canuseonpoint_water(value: boolean) {
+    this.props.canuseonpoint_water = value;
+    oncancast(this);
+  }
+  get quickcast(): boolean {
+    return this.props.quickcast;
+  }
+  set quickcast(value: boolean) {
+    this.props.quickcast = value;
+    onquickcast(this);
+  }
+  get veryquickcast(): boolean {
+    return this.props.veryquickcast;
+  }
+  set veryquickcast(value: boolean) {
+    this.props.veryquickcast = value;
+    onveryquickcast(this);
+  }
+  get spelltype(): string | undefined {
+    return this.props.spelltype;
+  }
+  set spelltype(value: string | undefined) {
+    const old = this.props.spelltype;
+    this.props.spelltype = value;
+    onspelltype(this, value, old);
+  }
+
+  constructor(inst: Inst, map: (inst: Inst) => SpellCastMap | undefined = () => undefined) {
     this.map = map;
+    this.inst = inst;
+    this.onspellcast = undefined;
+    this.canusefrominventory = false;
+    this.canuseontargets = false;
+    this.canuseondead = false;
+    this.canonlyuseonrecipes = false;
+    this.canonlyuseonlocomotors = false;
+    this.canonlyuseonlocomotorspvp = false;
+    this.canonlyuseonworkable = false;
+    this.canonlyuseoncombat = false;
+    this.canuseonpoint = false;
+    this.canuseonpoint_water = false;
+    this.spell = undefined;
+    this.quickcast = false;
+    this.veryquickcast = false;
+
+    this.spelltype = undefined;
   }
-  get canUseFromInventory(): boolean {
-    return this.fromInventory;
+
+  /** TheWorld.Map, which a point-cast prefab passes to addComponent. */
+  private Map(): SpellCastMap {
+    const map = this.map(this.inst);
+    if (map === undefined) {
+      throw new Error('A spellcaster that casts on points needs TheWorld.Map');
+    }
+    return map;
   }
-  set canUseFromInventory(value: boolean) {
-    this.fromInventory = value;
-    this.refreshTags();
+
+  /** Lua 105-116. */
+  OnRemoveFromEntity(): void {
+    this.inst.removeTag('castfrominventory');
+    this.inst.removeTag('castontargets');
+    this.inst.removeTag('castonrecipes');
+    this.inst.removeTag('castonlocomotors');
+    this.inst.removeTag('castonlocomotorspvp');
+    this.inst.removeTag('castonworkable');
+    this.inst.removeTag('castoncombat');
+    this.inst.removeTag('castonpoint');
+    this.inst.removeTag('quickcast');
+    this.inst.removeTag('veryquickcast');
   }
-  get canUseOnTargets(): boolean {
-    return this.onTargets;
+
+  /** Lua 118-120. */
+  SetSpellFn(fn: SpellFn<Inst> | undefined): void {
+    this.spell = fn;
   }
-  set canUseOnTargets(value: boolean) {
-    this.onTargets = value;
-    this.refreshTags();
+
+  /** Lua 122-124. */
+  SetOnSpellCastFn(fn: SpellCaster<Inst>['onspellcast']): void {
+    this.onspellcast = fn;
   }
-  get canOnlyUseOnRecipes(): boolean {
-    return this.onRecipes;
-  }
-  set canOnlyUseOnRecipes(value: boolean) {
-    this.onRecipes = value;
-    this.refreshTags();
-  }
-  get canOnlyUseOnLocomotorsPvP(): boolean {
-    return this.onLocomotorsPvP;
-  }
-  set canOnlyUseOnLocomotorsPvP(value: boolean) {
-    this.onLocomotorsPvP = value;
-    this.refreshTags();
-  }
-  get canUseOnDead(): boolean {
-    return this.onDead;
-  }
-  set canUseOnDead(value: boolean) {
-    this.onDead = value;
-  }
-  get veryQuickCast(): boolean {
-    return this.veryQuick;
-  }
-  set veryQuickCast(value: boolean) {
-    this.veryQuick = value;
-    this.refreshTags();
-  }
+
+  /** Lua 126-128. */
   SetCanCastFn(fn: SpellCanCastFn<Inst> | undefined): void {
-    this.canCastFn = fn;
+    this.can_cast_fn = fn;
   }
-  get canUseOnPoint(): boolean {
-    return this.onPoint;
+
+  /** Lua 130-132. */
+  SetSpellType(type: string | undefined): void {
+    this.spelltype = type;
   }
-  set canUseOnPoint(value: boolean) {
-    this.onPoint = value;
-    this.refreshTags();
+
+  /** Lua 134-142. */
+  CastSpell(target: SpellTarget | undefined, pos: THREE.Vector3 | undefined, doer: SpellCastDoer): void {
+    if (this.spell !== undefined) {
+      this.spell(this.inst, target, pos, doer);
+
+      if (this.onspellcast !== undefined) {
+        this.onspellcast(this.inst, target, pos, doer);
+      }
+    }
   }
-  get canUseOnPointWater(): boolean {
-    return this.onWater;
-  }
-  set canUseOnPointWater(value: boolean) {
-    this.onWater = value;
-    this.refreshTags();
-  }
-  SetSpellFn(spell: SpellFn<Inst> | undefined): void {
-    this.spell = spell;
-    this.refreshTags();
-  }
-  canCast(doer: SpellCastDoer, target: SpellTarget | undefined, position: THREE.Vector3 | undefined): boolean {
-    if (
-      this.disposed ||
-      this.item.isRemoved ||
-      !this.spell ||
-      (position && ![position.x, position.y, position.z].every(Number.isFinite))
+
+  /** Lua 151-200; the cast_fail_reason of can_cast_fn (Lua 160-166) is not returned. */
+  CanCast(doer: SpellCastDoer, target: SpellTarget | undefined, pos: THREE.Vector3 | undefined): boolean {
+    if (this.spell === undefined) {
+      return false;
+    } else if (this.spelltype !== undefined && !doer.hasTag(this.spelltype + '_spelluser')) {
+      return false;
+    } else if (target === undefined) {
+      if (pos === undefined) {
+        return this.canusefrominventory;
+      } else {
+        let can_cast = true;
+        if (this.can_cast_fn !== undefined) {
+          can_cast = this.can_cast_fn(doer, undefined, pos, this.inst);
+        }
+
+        if (!can_cast) {
+          return can_cast;
+        }
+
+        if (this.canuseonpoint) {
+          const Map = this.Map();
+          return Map.isAboveGroundAtPoint(pos, this.canuseonpoint_water) && !Map.isGroundTargetBlocked(pos);
+        } else if (this.canuseonpoint_water) {
+          const Map = this.Map();
+          return Map.isOceanAtPoint(pos) && !Map.isGroundTargetBlocked(pos);
+        } else {
+          return false;
+        }
+      }
+    } else if (
+      target.inlimbo === true ||
+      target.IsVisible?.() === false ||
+      (target.components?.health !== undefined && target.components.health.IsDead() && !this.canuseondead) ||
+      (target.sg !== undefined &&
+        (target.sg.stateName === 'death' ||
+          target.sg.hasStateTag('flight') ||
+          target.sg.hasStateTag('invisible') ||
+          target.sg.hasStateTag('nospellcasting')))
     ) {
       return false;
-    }
-    if (target) {
-      const inst = target;
-      // TheNet:GetPVPEnabled() is false: a player casts on another player only with PvP.
+    } else {
+      // Lua 190: AllRecipes[target.prefab] and not its no_deconstruction, as getDeconstructionRecipe reads them.
+      // Lua 193: TheNet:GetPVPEnabled() is false in single player.
+      // Not ported (Lua 196): the canonlyuseoncombat branch; no ported spellcaster sets it, and a spell target is
+      // not the CombatInst the doer's combat:CanTarget(target) reads.
+      //   (self.canonlyuseoncombat and doer.components.combat ~= nil and doer.components.combat:CanTarget(target)) or
       return (
-        this.onTargets &&
-        !inst.isRemoved &&
-        !inst.hasTag('INLIMBO') &&
-        inst.IsVisible?.() !== false &&
-        (this.onDead || !inst.components?.health?.IsDead()) &&
-        !['death', 'flight', 'invisible', 'nospellcasting'].some(tag => inst.sg?.hasStateTag(tag)) &&
-        ((this.onRecipes &&
-          'prefab' in inst &&
-          typeof inst.prefab === 'string' &&
-          !!getDeconstructionRecipe(inst.prefab)) ||
-          (!!inst.components?.locomotor &&
-            this.onLocomotorsPvP &&
-            (Object.is(target, doer) || !(inst.hasTag('player') && doer.hasTag('player')))) ||
-          (this.canCastFn?.(doer, target, position, this.item) ?? false))
+        this.canuseontargets &&
+        ((this.canonlyuseonrecipes &&
+          target.prefab !== undefined &&
+          getDeconstructionRecipe(target.prefab) !== undefined) ||
+          (target.components?.locomotor !== undefined &&
+            ((this.canonlyuseonlocomotors && !this.canonlyuseonlocomotorspvp) ||
+              (this.canonlyuseonlocomotorspvp &&
+                (Object.is(target, doer) || !(target.hasTag('player') && doer.hasTag('player')))))) ||
+          (this.canonlyuseonworkable &&
+            target.components?.workable !== undefined &&
+            target.components.workable.CanBeWorked() &&
+            IsWorkAction(target.components.workable.GetWorkAction())) ||
+          (this.can_cast_fn !== undefined && this.can_cast_fn(doer, target, pos, this.inst)))
       );
-    }
-    if (!position) {
-      return this.fromInventory;
-    }
-    const map = this.map(this.item);
-    return (
-      (this.canCastFn?.(doer, target, position, this.item) ?? true) &&
-      !!map &&
-      (this.onPoint
-        ? map.isAboveGroundAtPoint(position, this.onWater)
-        : this.onWater && map.isOceanAtPoint(position)) &&
-      !map.isGroundTargetBlocked(position)
-    );
-  }
-  castSpell(target: SpellTarget | undefined, position: THREE.Vector3 | undefined, doer: SpellCastDoer): boolean {
-    return this.canCast(doer, target, position) && (this.spell?.(this.item, target, position, doer) ?? false);
-  }
-  dispose(): void {
-    this.disposed = true;
-    this.refreshTags();
-  }
-  private refreshTags(): void {
-    for (const [tag, enabled] of [
-      ['castfrominventory', this.fromInventory],
-      ['castonpoint', this.onPoint],
-      ['castonpointwater', this.onWater],
-      ['castontargets', this.onTargets && !this.onRecipes && !this.onLocomotorsPvP],
-      ['castonrecipes', this.onTargets && this.onRecipes],
-      ['castonlocomotorspvp', this.onTargets && this.onLocomotorsPvP],
-      ['veryquickcast', this.veryQuick],
-    ] as const) {
-      if (!this.disposed && this.spell && enabled) {
-        this.item.addTag(tag);
-      } else {
-        this.item.removeTag(tag);
-      }
     }
   }
 }

@@ -33,7 +33,7 @@ describe('trident water spell', () => {
     expect(entity.hasTag('castonpoint')).toBe(false);
     const land = new THREE.Vector3(-30, 0, 0),
       water = new THREE.Vector3(60, 0, 0);
-    expect(spellcaster.canCast(doer, undefined, land)).toBe(false);
+    expect(spellcaster.CanCast(doer, undefined, land)).toBe(false);
     expect(createBufferedAction('CASTSPELL', { doer, invobject: entity, pos: water }).do()).toBe(true);
     expect(spawnWaterspout).toHaveBeenCalledTimes(4);
     for (const [point] of spawnWaterspout.mock.calls) {
@@ -48,7 +48,7 @@ describe('trident water spell', () => {
     const toolbroke = vi.fn((_data: unknown) => expect(inventory.getEntity(slot)).toBe(entity));
     // The player inst holding the trident hears toolbroke.
     testPlayer({ inventory }).ListenForEvent('toolbroke', (_inst, data) => toolbroke(data));
-    expect(spellcaster.castSpell(undefined, new THREE.Vector3(0, 0, -1), doer)).toBe(true);
+    spellcaster.CastSpell(undefined, new THREE.Vector3(0, 0, -1), doer);
     expect(spawnWaterspout.mock.calls.length).toBeLessThan(4);
     expect(spawnWaterspout.mock.calls.length).toBeGreaterThan(0);
     expect(toolbroke).toHaveBeenCalledWith({ tool: entity });

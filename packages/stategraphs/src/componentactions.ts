@@ -707,7 +707,7 @@ export const COMPONENT_ACTIONS: {
       ) {
         return;
       }
-      if (inst.components.spellcaster?.canCast(doer, undefined, pos)) {
+      if (inst.components.spellcaster?.CanCast(doer, undefined, pos)) {
         actions.push('CASTSPELL');
       }
     },

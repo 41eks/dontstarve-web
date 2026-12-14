@@ -197,7 +197,7 @@ it('cycles building skins while preserving the container root, identity, state a
   // spellCB chooses the skin at the cast and spawns its fx through the scene presenter the held tool is bound to.
   const doer = testPlayer({ model: world.player });
   tool.entity.BindWorld({ ...tool.entity.worldServices, reskinEffects: { prepare: () => fx } });
-  expect(tool.entity.components.spellcaster!.castSpell(findActionEntity(root), root.position, doer)).toBe(true);
+  tool.entity.components.spellcaster!.CastSpell(findActionEntity(root), root.position, doer);
   expect(fx.play).toHaveBeenCalledExactlyOnceWith(new THREE.Vector3(3, 0, 4), 'treasurechest');
   expect(world.scene.children).toEqual([root]);
   expect(lookupPrefabInstance(root)?.entityId).toBe(record.id);
