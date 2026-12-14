@@ -7,7 +7,9 @@
  * The api object answers, each hook getting the drafter so that it can draft the sub-expressions it maps:
  * - `isBooleanCall(call)`: whether a call always returns a boolean.
  * - `isOptionalField(node)`: whether a field is optional in TS, so a draft that reads through it writes `!`.
- * - `draftReference(node, self, drafter)`: the mapped form of a name or field, or undefined.
+ * - `draftReference(node, self, drafter)`: a mapped reference, undefined for syntax fallback, null to omit.
+ * - Optional `isBoolean(node)` and `draftLogical(node, self, drafter)` use inferred types and guarded values.
+ * - Optional `allowExpression(node)` vetoes unsafe subexpressions before syntax fallback.
  * - `draftCall(call, self, drafter)`: the mapped form of a call; undefined for a call it does not map, null for one it
  *   knows to have no draft.
  * - `draftBinary(node, self, drafter)` / `draftUnary(node, self, drafter)`: the mapped form of an operator on mapped
@@ -156,6 +158,9 @@ export function createJsDrafter(api) {
    * one, or `and` / `or` of those.
    */
   function isBoolean(node) {
+    if (api.isBoolean?.(node)) {
+      return true;
+    }
     switch (node.type) {
       case 'BooleanLiteral':
         return true;
@@ -220,6 +225,9 @@ export function createJsDrafter(api) {
 
   /** A name, field or index as JS (see createJsDrafter for `self`). */
   function draftReference(node, self) {
+    if (api.allowExpression && !api.allowExpression(node)) {
+      return undefined;
+    }
     const scope = self !== null && typeof self === 'object' ? self : undefined;
     if (node.type === 'Identifier') {
       if (scope?.names.has(node.name)) {
@@ -237,7 +245,7 @@ export function createJsDrafter(api) {
     }
     const mapped = api.draftReference(node, self, drafter);
     if (mapped !== undefined) {
-      return mapped;
+      return mapped ?? undefined;
     }
     if (node.type === 'MemberExpression') {
       const base = draftReference(node.base, self);
@@ -265,6 +273,9 @@ export function createJsDrafter(api) {
    * which differs when `a` is false.
    */
   function draftExpression(node, self) {
+    if (api.allowExpression && !api.allowExpression(node)) {
+      return undefined;
+    }
     switch (node.type) {
       case 'BinaryExpression': {
         if (node.operator === '..') {
@@ -284,6 +295,10 @@ export function createJsDrafter(api) {
         return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
       }
       case 'LogicalExpression': {
+        const mapped = api.draftLogical?.(node, self, drafter);
+        if (mapped !== undefined) {
+          return mapped ?? undefined;
+        }
         // `cond and value or default`, the Lua ternary, unless `value` is a boolean (then it is `||`).
         if (
           node.operator === 'or' &&

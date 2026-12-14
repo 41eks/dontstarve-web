@@ -7,7 +7,7 @@ import {
   returnsValue,
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
-import { analyzeState } from './state-analysis.mjs';
+import { scaffoldState } from './state-analysis.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import {
   draftPairsLoop,
@@ -16,6 +16,7 @@ import {
   renderDraftCondition,
   renderDraftStatement,
 } from './scaffold-js-draft.mjs';
+import { createStateDrafter } from './state-draft.mjs';
 import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
@@ -60,7 +61,7 @@ export function emitStickHeadScaffold(
   source,
   file,
   selector,
-  { schema = 'stickheads', typeImports, unexecuted = [], stateHints } = {},
+  { schema = 'stickheads', typeImports, unexecuted = [], stateHints, stateDrafts } = {},
 ) {
   const parsed = parseLuaSource(source);
   const nodes = localFunctionNodes(parsed);
@@ -87,7 +88,8 @@ export function emitStickHeadScaffold(
   const signature = `import type { ${exportName} as LuaSignature } from './${schema}.schema';`;
   return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, {
     unexecuted,
-    stateHints: stateHints ? analyzeState(source, file, chunk).hints : undefined,
+    jsDraft: stateDrafts,
+    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts }),
   });
 }
 
@@ -146,7 +148,7 @@ export function sourceFunctionSignature(node, name = 'LuaSignature') {
  * `preamble()` the imports and types they need.
  */
 export function emitSourceScaffold(source, file, selector, unexecuted = [], options = {}) {
-  const { extension, stateHints } = typeof options === 'function' ? { extension: options } : options;
+  const { extension, stateHints, stateDrafts } = typeof options === 'function' ? { extension: options } : options;
   const parsed = parseLuaSource(source);
   const nodes = parsed.filter(node => node.type === 'FunctionDeclaration');
   const chunk = parsed.find(node => node.type === 'Chunk');
@@ -174,7 +176,7 @@ export function emitSourceScaffold(source, file, selector, unexecuted = [], opti
   return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
     unexecuted: unexecuted.filter(region => region.file === file),
     jsDraft: true,
-    stateHints: stateHints ? analyzeState(source, file, chunk).hints : undefined,
+    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts }),
     extension,
   });
 }
@@ -247,6 +249,9 @@ export function scaffoldFunctionBody(
   },
 ) {
   const { body, loc } = node;
+  const drafts = stateHints?.strict
+    ? createStateDrafter(stateHints, node)
+    : { renderDraftCondition, draftPairsLoop, renderDraftStatement };
   if (jsDraft) {
     markNonEntityLocals(source, node);
     markVectorLocals(node);
@@ -258,7 +263,9 @@ export function scaffoldFunctionBody(
   const commented = luaNode => {
     const hints = unitHints(source, luaNode);
     hasUnits ||= hints.length > 0;
-    return [luaComment(source, luaNode), ...hints, ...apiHints(luaNode), ...(stateHints?.(luaNode) ?? [])].join('\n');
+    return [luaComment(source, luaNode), ...hints, ...apiHints(luaNode), ...(stateHints?.hints(luaNode) ?? [])].join(
+      '\n',
+    );
   };
   const hole = (line, type = 'void') => {
     hasTodo = true;
@@ -294,7 +301,7 @@ export function scaffoldFunctionBody(
             const condition = clause.condition;
             const comment = commented(condition);
             const test = jsDraft
-              ? renderDraftCondition(condition, hole, self)
+              ? drafts.renderDraftCondition(condition, hole, self)
               : hole(condition.loc.start.line, 'boolean');
             return `${keyword} (\n${comment}\n${test}\n) {\n${marked(clause)}${render(clause.body)}`;
           });
@@ -304,7 +311,7 @@ export function scaffoldFunctionBody(
         if (written !== undefined) {
           return written;
         }
-        const loop = jsDraft ? draftPairsLoop(statement, todo, hole, self) : undefined;
+        const loop = jsDraft ? drafts.draftPairsLoop(statement, todo, hole, self) : undefined;
         if (loop) {
           return `${commented(loop.iterator)}\n${loop.opening}\n${marked(statement, 'loop')}${loop.unused}\n${render(statement.body)}\n}`;
         }
@@ -314,7 +321,7 @@ export function scaffoldFunctionBody(
         if (initializer) {
           return `${comment}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
         }
-        const draft = jsDraft ? renderDraftStatement(statement, hole, returnType, self) : undefined;
+        const draft = jsDraft ? drafts.renderDraftStatement(statement, hole, returnType, self) : undefined;
         if (draft !== undefined) {
           return `${comment}\n${draft}`;
         }
@@ -330,7 +337,7 @@ export function scaffoldFunctionBody(
     returnsValue(body) && !alwaysReturns(body)
       ? `\n// Lua ${loc.end.line}: fill the fallthrough return.\nreturn ${hole(loc.end.line, returnType)};`
       : '';
-  if (hasUnits) {
+  if (hasUnits || (stateHints?.strict && statements.includes('dstUnitsToWorld('))) {
     header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
   }
   return { header, statements: statements + fallthrough, hasTodo };

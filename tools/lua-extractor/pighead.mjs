@@ -27,6 +27,7 @@ const { values } = parseArgs({
     scaffold: { type: 'string' },
     'state-analysis': { type: 'string' },
     'state-hints': { type: 'boolean' },
+    'state-drafts': { type: 'boolean' },
     unported: { type: 'string', multiple: true },
     unexecuted: { type: 'boolean' },
     prefab: { type: 'string' },
@@ -186,6 +187,9 @@ async function main() {
     values.unexecuted,
     values['sound-emitter'],
   ].filter(Boolean).length;
+  if (values['state-drafts'] && !scaffold) {
+    throw new Error('--state-drafts requires --scaffold');
+  }
   if (values['state-hints'] && !scaffold) {
     throw new Error('--state-hints requires --scaffold');
   }
@@ -232,7 +236,7 @@ async function main() {
     process.stdout.write(JSON.stringify({ file, sites }, null, 2) + '\n');
     return;
   }
-  const stateHints = values['state-hints'];
+  const stateOptions = { stateHints: values['state-hints'], stateDrafts: values['state-drafts'] };
   if (values.prefab !== undefined && values.prefab !== 'pighead' && !Object.hasOwn(PROFILES, values.prefab)) {
     throw new Error(`Unsupported prefab: ${values.prefab}`);
   }
@@ -244,7 +248,7 @@ async function main() {
     const file = values.scaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
     const emit = isComponentScaffold(file) ? emitComponentScaffold : emitPrefabScaffold;
-    await printScaffold(emit(source, file, { stateHints }));
+    await printScaffold(emit(source, file, stateOptions));
     return;
   }
   const replaySources = Object.hasOwn(PROFILES, values.prefab ?? '')
@@ -268,7 +272,7 @@ async function main() {
       : STATE_SELECTOR.test(selector)
         ? emitStateScaffold
         : emitGraphFunctionScaffold;
-    await printScaffold(emit(source, file, selector, replayRegions, { stateHints }));
+    await printScaffold(emit(source, file, selector, replayRegions, stateOptions));
     return;
   }
   // Generation and --check cover every snapshot unless --prefab names one: the profiles share the recorder and
@@ -321,6 +325,7 @@ async function extract(prefab, scaffold) {
     }
     const output = emitStickHeadScaffold(source, file, values.scaffold, {
       stateHints: values['state-hints'],
+      stateDrafts: values['state-drafts'],
       ...(generated ? { schema: prefab, typeImports: profile.typeImports } : {}),
       unexecuted,
     });

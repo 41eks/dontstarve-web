@@ -74,7 +74,7 @@ function draftReference(node) {
 }
 
 /** A `math` function with the same JS Math function, `math.atan(y, x)` as `Math.atan2`. Undefined for another call. */
-function draftMathCall(node, self, drafter) {
+export function draftMathCall(node, self, drafter) {
   const { base } = node;
   if (base.type !== 'MemberExpression' || !isGlobal(base.base, 'math')) {
     return undefined;

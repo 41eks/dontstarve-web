@@ -57,6 +57,8 @@ pnpm extract:lua --state-analysis components/burnable.lua
 pnpm extract:lua --state-analysis components/propagator.lua | jq '.sites[] | select(.kind == "engine-retained")'
 pnpm extract:lua --scaffold components/burnable.lua --state-hints
 pnpm extract:lua --scaffold 'components/propagator.lua#Propagator:OnUpdate' --state-hints
+pnpm extract:lua --scaffold components/propagator.lua --state-drafts
+pnpm extract:lua --scaffold components/burnable.lua --state-drafts
 ```
 
 `--state-analysis` accepts a Lua path relative to the scripts directory. The JSON contains `file` and a source-ordered
@@ -91,6 +93,36 @@ receiver for a returned handle or an arity for a multi-value read. Keep the TS d
 Dynamic keys, arbitrary helper returns, table contents and runtime branch selection can obscure the receiver.
 Treat the results as static porting hints. They do not establish the engine's internal C++ layout or decide which
 fields need signals.
+
+### Narrow JS drafts with state analysis
+
+Use `--state-drafts` with any scaffold selector to include state hints and restrict the JS drafts. The default
+scaffold and `--state-hints` keep their existing draft behavior. The restricted mode has three layers.
+
+1. [The registry](state-api.mjs) records result types, units, multi-value arity and explicit method adapters.
+   `stateField(owner)` defines component reads and optional writes. The initial field mappings cover
+   `Propagator` and `Burnable`. A documented `tsOwner` alone does not authorize a draft.
+2. [The analyzer](state-analysis.mjs) follows aliases, typed reads and calculations. The JSON report includes
+   `valueType` and `unit` when known. A local binding gets `reassigned` if a later assignment targets that
+   binding, even inside a closure. [The drafter](state-draft.mjs) chooses `const` or `let` accordingly. It reads a
+   position triple once, keeps world coordinates in world units and converts known DST lengths at a world boundary.
+   Squaring a DST range produces `dst²`. The full spring-adjusted propagation range maps to the existing memo.
+3. A missing template, incompatible units, an unresolved call or an unsupported multi-return expansion leaves
+   the original Lua and the numbered TODO. A local whose initializer was omitted is unavailable to later drafts
+   in that body. The restricted mode also leaves constructor writes for review, including signal initialization.
+
+For example, in a component method these lines can appear beside separate holes.
+
+```ts
+// JS draft: const position: Vector3 = this.inst.getPosition(); const { x, y, z } = position;
+// JS draft: const prop_range: number = this.propagationRange.value;
+// JS draft: this.currentheat.set((this.currentheat.value + heat));
+// JS draft: this.SetBurning(true);
+```
+
+Drafts are review comments. Check imports, optional fields, callback signatures and the lifetime of borrowed
+vectors before filling a hole. When adding a mapping, verify the owning TS API and cover both the intended use
+and an unsafe case in [state-draft.test.mjs](state-draft.test.mjs).
 
 ## Generate a fill-in scaffold
 

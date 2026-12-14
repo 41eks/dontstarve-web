@@ -1,4 +1,4 @@
-import { analyzeState } from './state-analysis.mjs';
+import { scaffoldState } from './state-analysis.mjs';
 import { parseLua, stringValue } from './lua-eval.mjs';
 import { luaParameterNames, walkLua } from './lua-source.mjs';
 import { draftExpression } from './scaffold-js-draft.mjs';
@@ -145,8 +145,7 @@ void [${names.join(', ')}];
 // Lua ${fn.loc.start.line}: ${luaComment(source, fn)
       .split('\n')[0]
       .replace(/^\/\/ Lua \d+: /, '')}, which its own selector scaffolds
-// JS draft: ${call};
-${hole(fn.loc.start.line, 'void')};
+${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${hole(fn.loc.start.line, 'void')};
 }`;
   };
 
@@ -154,9 +153,10 @@ ${hole(fn.loc.start.line, 'void')};
   const builder = (entry, name, type) => {
     used.add(type);
     const args = entry.arguments.map(arg => draftExpression(arg, null));
-    const draft = args.every(arg => arg !== undefined)
-      ? `// JS draft: CommonHandlers.${name}(${args.join(', ')})\n`
-      : '';
+    const draft =
+      !stateHints?.strict && args.every(arg => arg !== undefined)
+        ? `// JS draft: CommonHandlers.${name}(${args.join(', ')})\n`
+        : '';
     return `// CommonHandlers.${name}: scaffold it with 'stategraphs/commonstates.lua#CommonHandlers.${name}'.\n${draft}${hole(entry.loc.start.line, `${type}<Context, StateName>`)}`;
   };
 
@@ -184,7 +184,7 @@ ${hole(fn.loc.start.line, 'void')};
       if (kind === 'SoundTimeEvent' || kind === 'SoundFrameEvent') {
         const sound = stringValue(fn);
         const draft =
-          seconds !== undefined && sound !== undefined
+          !stateHints?.strict && seconds !== undefined && sound !== undefined
             ? `// JS draft: TimeEvent(${seconds}, sg => sg.context.SoundEmitter!.PlaySound(${JSON.stringify(sound)}))\n`
             : '';
         used.add('TimelineEvent');
@@ -264,10 +264,11 @@ type StateName = ${union};
  * `CommonHandlers.OnNoSleepAnimOver` returns `EventHandler(...)` or `TimeEvent(...)`: that return is written as the TS
  * call with its callback over `sg` scaffolded in place, instead of one hole.
  */
-export function emitGraphFunctionScaffold(source, file, selector, unexecuted = [], { stateHints } = {}) {
+export function emitGraphFunctionScaffold(source, file, selector, unexecuted = [], { stateHints, stateDrafts } = {}) {
   let entries;
   const output = emitSourceScaffold(source, file, selector, unexecuted, {
     stateHints,
+    stateDrafts,
     extension: (todo, hints) => {
       entries = graphEntries(source, {
         todo,
@@ -305,7 +306,7 @@ export function emitGraphFunctionScaffold(source, file, selector, unexecuted = [
 }
 
 /** The scaffold of one State table; `unexecuted` as for emitSourceScaffold. */
-export function emitStateScaffold(source, file, selector, unexecuted = [], { stateHints } = {}) {
+export function emitStateScaffold(source, file, selector, unexecuted = [], { stateHints, stateDrafts } = {}) {
   const [, line, stateName] = STATE_SELECTOR.exec(selector) ?? [];
   const chunk = parseLua(source);
   const tables = stateTables(chunk);
@@ -326,7 +327,7 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
   const todo = 'TODO';
   const entries = graphEntries(source, {
     todo,
-    stateHints: stateHints ? analyzeState(source, file, chunk).hints : undefined,
+    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts }),
     regions: unexecuted.filter(region => region.file === file),
   });
   const { used, hole, head, callback, referenced, timelineEntry, eventEntry } = entries;

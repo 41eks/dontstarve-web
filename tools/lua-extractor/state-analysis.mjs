@@ -1,7 +1,7 @@
 import { basename } from 'node:path';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
-import { isEngineField, stateAPI } from './state-api.mjs';
+import { componentName, derivedRead, isEngineField, receiverAPI, stateField } from './state-api.mjs';
 
 const entity = { receiver: 'EntityScript' };
 const unknown = { kind: 'unknown' };
@@ -13,6 +13,47 @@ function inputs(values) {
   return names.length ? { inputs: names } : {};
 }
 const snapshot = owner => ({ kind: 'snapshot', owner });
+function typeOf(value) {
+  const { valueType, unit } = value ?? {};
+  return { ...(valueType ? { valueType } : {}), ...(unit ? { unit } : {}) };
+}
+const numeric = { valueType: 'number' };
+const boolean = { valueType: 'boolean' };
+function operatorType(op, left, right) {
+  if (['==', '~=', '<', '>', '<=', '>=', 'not'].includes(op)) {
+    return boolean;
+  }
+  if (op === '..') {
+    return { valueType: 'string' };
+  }
+  if (left.valueType !== 'number' || (right && right.valueType !== 'number')) {
+    return {};
+  }
+  const a = left.unit,
+    b = right?.unit;
+  if (!right) {
+    return typeOf(left);
+  }
+  if (!a && !b) {
+    return numeric;
+  }
+  if (op === '*' && a === b && ['dst', 'world'].includes(a)) {
+    return { ...numeric, unit: a + '²' };
+  }
+  if (['+', '-'].includes(op) && a === b) {
+    return typeOf(left);
+  }
+  if (op === '*' && (!a || !b)) {
+    return { ...numeric, unit: a ?? b };
+  }
+  if (op === '/' && !b) {
+    return typeOf(left);
+  }
+  if (op === '/' && a === b) {
+    return numeric;
+  }
+  return numeric;
+}
 const entityNames = new Set(['inst', 'smotherer', 'target', 'doer', 'source', 'owner', 'player', 'attacker', 'fx']);
 
 /** Static use sites, in source order. Keep the node index separate from the serializable report. */
@@ -37,6 +78,8 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
   let collecting = true;
   const sites = [];
   const index = new WeakMap();
+  const facts = new WeakMap();
+  const bindings = new WeakMap();
   function record(node, scope, info) {
     if (collecting) {
       return;
@@ -65,6 +108,9 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     if (binding) {
       if (binding.scope.fn !== scope.fn && binding.site) {
         binding.site.captured = true;
+      }
+      if (!collecting && binding.site) {
+        bindings.set(node, binding.site);
       }
       return binding.value;
     }
@@ -102,7 +148,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
       return base.receiver === 'entities' ? entity : unknown;
     }
     if (base.receiver === 'components') {
-      return component(name === basename(file, '.lua') && className ? className : name);
+      return component(name === basename(file, '.lua') && className ? className : componentName(name));
     }
     // A named DST handle also identifies the receiver on loop variables such as v.AnimState.
     if (base.receiver === 'EntityScript' || base === unknown || base.kind === 'snapshot') {
@@ -117,7 +163,8 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
       return unknown;
     }
     const owner = (base.owner ?? 'EntityScript') + '.' + name;
-    record(node, scope, { kind: 'lua-retained', owner, access, ...(value ? inputs([value]) : {}) });
+    const mapping = stateField(owner);
+    record(node, scope, { kind: 'lua-retained', owner, access, ...typeOf(mapping), ...(value ? inputs([value]) : {}) });
     if (name === 'inst' && base.receiver === 'component') {
       return entity;
     }
@@ -130,7 +177,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
         return { receiver: handles.get(owner) };
       }
     }
-    return snapshot(owner);
+    return { ...snapshot(owner), ...typeOf(mapping) };
   }
 
   function call(node, scope) {
@@ -139,6 +186,18 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     const args = Array.isArray(node.arguments) ? node.arguments : [node.arguments ?? node.argument];
     const values = args.map(arg => expression(arg, scope));
     if (!method) {
+      if (
+        node.base.type === 'MemberExpression' &&
+        node.base.base.name === 'math' &&
+        !scope.bindings.has('math') &&
+        ['min', 'max', 'abs', 'ceil', 'floor', 'sqrt'].includes(node.base.identifier.name)
+      ) {
+        const unit =
+          node.base.identifier.name !== 'sqrt' && values.length && values.every(v => v.unit === values[0].unit)
+            ? values[0].unit
+            : undefined;
+        return { ...temporary, ...numeric, unit, ...inputs(values) };
+      }
       if (node.base.type === 'Identifier' && !scope.bindings.has(node.base.name)) {
         if (['SpawnPrefab', 'CreateEntity'].includes(node.base.name)) {
           return entity;
@@ -152,40 +211,67 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     if (base.receiver === 'TheSim' && method === 'FindEntities') {
       return { receiver: 'entities' };
     }
-    const info = stateAPI(base.receiver, method);
+    const info = receiverAPI(base, method);
     const api =
       (base.receiver === 'component' ? base.owner : (base.receiver ?? luaText(source, node.base.base))) + ':' + method;
 
-    const { result, ...metadata } = info ?? unknown;
-    record(node, scope, { ...metadata, access: info?.access ?? 'call', api, ...inputs(values) });
-    if (info?.access === 'read') {
+    const { result, kind, owner, access, tsOwner } = info ?? unknown;
+    record(node, scope, { kind, owner, tsOwner, ...typeOf(result), access: access ?? 'call', api, ...inputs(values) });
+    if (info?.access === 'read' || result?.valueType) {
       return { ...snapshot(info.owner), ...result };
     }
     return result ?? unknown;
   }
 
   function expression(node, scope) {
+    const value = evaluate(node, scope);
+    if (!collecting && node) {
+      facts.set(node, value);
+    }
+    return value;
+  }
+  function evaluate(node, scope) {
     if (!node) {
       return unknown;
     }
     switch (node.type) {
       case 'Identifier':
         return lookup(node, scope);
+      case 'NumericLiteral':
+        return { ...temporary, ...numeric };
+      case 'BooleanLiteral':
+        return { ...temporary, ...boolean };
+      case 'StringLiteral':
+        return { ...temporary, valueType: 'string' };
       case 'NilLiteral':
         return nil;
       case 'BinaryExpression':
       case 'UnaryExpression': {
         const values = childNodes(node).map(child => expression(child, scope));
-        return { ...temporary, ...inputs(values) };
+        return { ...temporary, ...inputs(values), ...operatorType(node.operator, ...values) };
       }
       case 'LogicalExpression': {
         const left = expression(node.left, scope);
         const right = expression(node.right, scope);
+        const read = derivedRead(node, right.owner);
+        if (read) {
+          return { ...temporary, ...typeOf(right), ...inputs([left, right]), read };
+        }
         // Lua's guarded value: predicate and value or nil.
         if (node.operator === 'and') {
-          return right;
+          // A guard can return false or nil, so its value need not have the RHS type.
+          if (right.receiver || (right.valueType === 'boolean' && left.valueType === 'boolean')) {
+            return right;
+          }
+          return { ...temporary, ...inputs([left, right]) };
         }
-        if (right === nil || (left.receiver && left.receiver === right.receiver && left.owner === right.owner)) {
+        if (left.valueType === 'boolean' && right.valueType === 'boolean') {
+          return { ...temporary, ...boolean, ...inputs([left, right]) };
+        }
+        if (
+          (right === nil && left.receiver) ||
+          (left.receiver && left.receiver === right.receiver && left.owner === right.owner)
+        ) {
           return left;
         }
         return { ...temporary, ...inputs([left, right]) };
@@ -216,8 +302,12 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     node.variables.forEach((variable, i) => {
       let value = values[i] ?? unknown;
       const last = node.init.at(-1);
-      if (i >= values.length && last?.type === 'CallExpression' && i - values.length + 1 < values.at(-1)?.arity) {
-        value = values.at(-1);
+      // A single Lua binding takes the first result. Only the final RHS expands.
+      if (
+        value.arity ||
+        (i >= values.length && last?.type === 'CallExpression' && i - values.length + 1 < values.at(-1)?.arity)
+      ) {
+        value = { ...(i >= values.length ? values.at(-1) : value), valueType: 'number', arity: undefined };
       }
       if (variable.type !== 'Identifier') {
         field(variable, scope, 'write', value);
@@ -230,17 +320,22 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
       }
       const site = record(variable, scope, {
         kind: value.kind ?? 'alias',
+        ...typeOf(value),
         owner: value.owner ?? value.receiver,
         ...(value.inputs ? { inputs: value.inputs } : {}),
         access: local ? 'bind' : 'assign',
       });
+      if (!local && previous.site) {
+        previous.site.reassigned = true;
+        bindings.set(variable, previous.site);
+      }
       if (!local && previous.scope.fn !== scope.fn && previous.site) {
         previous.site.captured = true;
       }
       if (!local && previous.scope !== scope) {
         previous.value = unknown;
       }
-      bind(scope, variable.name, value, site);
+      bind(scope, variable.name, value, local ? site : previous.site);
     });
   }
 
@@ -315,5 +410,20 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     });
     return [...lines];
   }
-  return { file, sites, hints };
+  return {
+    file,
+    sites,
+    hints,
+    site: node => index.get(node),
+    fact: node => facts.get(node),
+    binding: node => bindings.get(node),
+  };
+}
+
+/** The same AST nodes must be used for the scan and the per-hole lookups. */
+export function scaffoldState(source, file, chunk, { stateHints, stateDrafts }) {
+  if (!stateHints && !stateDrafts) {
+    return undefined;
+  }
+  return { ...analyzeState(source, file, chunk), strict: stateDrafts };
 }

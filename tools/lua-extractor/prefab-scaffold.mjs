@@ -1,5 +1,5 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
-import { analyzeState } from './state-analysis.mjs';
+import { scaffoldState } from './state-analysis.mjs';
 import { lineLabel, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -73,10 +73,10 @@ function topLevelFunctions(chunk) {
  * parameters are `unknown`, and every other top-level statement (assets, `prefabs` lists, requires, constants and the
  * final `return Prefab(...)`) is listed as Lua to port by hand.
  */
-export function emitPrefabScaffold(source, file, { stateHints } = {}) {
+export function emitPrefabScaffold(source, file, { stateHints, stateDrafts } = {}) {
   const nodes = parseLuaSource(source);
   const chunk = nodes.find(node => node.type === 'Chunk');
-  const hints = stateHints ? analyzeState(source, file, chunk).hints : undefined;
+  const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
     todo = '_' + todo;

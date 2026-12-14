@@ -4,7 +4,7 @@ import { parseLua } from './lua-eval.mjs';
 
 import { luaParameterNames, luaText, returnsValue } from './lua-source.mjs';
 import { draftComponentConstructor } from './scaffold-js-draft.mjs';
-import { analyzeState } from './state-analysis.mjs';
+import { scaffoldState } from './state-analysis.mjs';
 import { lineLabel, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -62,9 +62,9 @@ function memberName(node, owner) {
  * top-level statement (requires, constants, tables, loops) is listed as Lua to port by hand. The class `return`ed by the
  * file is exported. Parameters are `unknown`; a method that returns a value returns `unknown`.
  */
-export function emitComponentScaffold(source, file, { stateHints } = {}) {
-  const chunk = parseLua(source, { scope: false });
-  const hints = stateHints ? analyzeState(source, file, chunk).hints : undefined;
+export function emitComponentScaffold(source, file, { stateHints, stateDrafts } = {}) {
+  const chunk = parseLua(source, { scope: Boolean(stateDrafts) });
+  const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
     todo = '_' + todo;
@@ -219,6 +219,7 @@ export function emitComponentScaffold(source, file, { stateHints } = {}) {
   // is `outer`: 'this' in an instance member, null (no draft) in a static method or module function.
   const selfIn = (parameters, outer) =>
     parameters.some(parameter => parameter.type === 'Identifier' && parameter.name === 'self') ? 'self' : outer;
+  const header = new Set();
   const body = (fn, { moved, prepared, returnType = 'unknown', self = null } = {}) => {
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
@@ -229,6 +230,9 @@ export function emitComponentScaffold(source, file, { stateHints } = {}) {
       jsDraft: true,
       self,
     });
+    if (stateDrafts) {
+      result.header.forEach(note => header.add(note));
+    }
     hasTodo ||= result.hasTodo;
     return result.statements;
   };
@@ -270,6 +274,7 @@ export function emitComponentScaffold(source, file, { stateHints } = {}) {
       self: ctorSelf,
     } = draftComponentConstructor(source, ctor, {
       plainClass,
+      stateDrafts,
       memberNames: owner.members.map(member => member.name),
     });
     const declarations = [...fields].map(field => `declare ${field}?: unknown;`).join('\n');
@@ -339,6 +344,7 @@ export function emitComponentScaffold(source, file, { stateHints } = {}) {
     : '';
   const sections = [
     `// Scaffold from ${file}.`,
+    ...header,
     ...(hasTodo ? [todoHelper(todo, file)] : []),
     notes,
     ...functions,

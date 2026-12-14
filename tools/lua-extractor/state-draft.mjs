@@ -1,0 +1,289 @@
+import { walkLua } from './lua-source.mjs';
+import { receiverAPI, stateField } from './state-api.mjs';
+import { createJsDrafter, jsName } from './scaffold-js-syntax.mjs';
+import { draftEntityCall, draftMathCall, DST_API } from './scaffold-js-api.mjs';
+import { uniqueIdentifier } from './stickhead-signatures.mjs';
+
+// State drafts are comments only. No fallback to a syntactic call or assignment when
+// the port needs an owner, a timer, a callback adapter or an unresolved unit conversion.
+export function createStateDrafter({ site, fact, binding }, fn) {
+  const used = new Set();
+  const omitted = new Set();
+  walkLua(fn, node => {
+    if (node.type === 'Identifier') {
+      used.add(jsName(node.name));
+    }
+  });
+  const syntax = createJsDrafter({
+    ...DST_API,
+    isBoolean: node => fact(node)?.valueType === 'boolean',
+    draftLogical(node, self, drafter) {
+      const read = fact(node)?.read;
+      if (read) {
+        const base = drafter.draftReference(node.right.base, self);
+        return base ? base + '.' + read : null;
+      }
+    },
+    allowExpression(node) {
+      if (node.type === 'Identifier' && !node.isLocal && node.name !== 'self') {
+        return false;
+      }
+      if (omitted.has(binding(node))) {
+        return false;
+      }
+      if (node.type === 'LogicalExpression') {
+        return (
+          fact(node)?.read || (fact(node.left)?.valueType === 'boolean' && fact(node.right)?.valueType === 'boolean')
+        );
+      }
+      if (node.type === 'UnaryExpression' && node.operator === 'not') {
+        return fact(node.argument)?.valueType === 'boolean';
+      }
+      if (node.type === 'BinaryExpression') {
+        const left = fact(node.left)?.unit,
+          right = fact(node.right)?.unit;
+        if (
+          ['+', '-', '==', '~=', '<', '>', '<=', '>='].includes(node.operator) &&
+          [left, right].includes('world') &&
+          left !== right &&
+          node.left.value !== 0 &&
+          node.right.value !== 0
+        ) {
+          return false;
+        }
+        if (left && right && left !== right) {
+          return false;
+        }
+      }
+      return true;
+    },
+    draftReference(node, self, drafter) {
+      const mapped = DST_API.draftReference(node, self, drafter);
+      if (mapped !== undefined) {
+        return mapped;
+      }
+      if (node.type !== 'MemberExpression') {
+        return null;
+      }
+      const base = drafter.draftReference(node.base, self);
+      if (!base) {
+        return null;
+      }
+      const field = node.identifier.name;
+      const owner = site(node)?.owner;
+      const mapping = stateField(owner);
+      if (mapping?.read && (!mapping.privateRead || base === 'this')) {
+        const suffix = fact(node.base)?.receiver === 'component' && node.base.type === 'MemberExpression' ? '!.' : '.';
+        return base + suffix + mapping.read;
+      }
+      if (field === 'inst' && fact(node)?.receiver === 'EntityScript') {
+        return base + '.inst';
+      }
+      if ((field === 'AnimState' || field === 'components') && fact(node.base)?.receiver === 'EntityScript') {
+        return base + '.' + field;
+      }
+      if (fact(node)?.receiver === 'component') {
+        return base + '.' + field;
+      }
+      return null;
+    },
+    draftCall(node, self) {
+      if (fact(node.arguments.at(-1))?.arity) {
+        return null;
+      }
+      if (node.base.indexer === '.') {
+        const units = node.arguments.map(arg => fact(arg)?.unit);
+        if (units.includes('world') && node.arguments.some((arg, i) => units[i] !== 'world' && arg.value !== 0)) {
+          return null;
+        }
+        if (new Set(units.filter(Boolean)).size > 1) {
+          return null;
+        }
+        return draftMathCall(node, self, syntax) ?? null;
+      }
+      return mappedCall(node, self, false) ?? null;
+    },
+  });
+
+  function mappedCall(node, self, statement, tuple = false) {
+    if (node.type !== 'CallExpression' || node.base.indexer !== ':') {
+      return undefined;
+    }
+    let receiver = node.base.base;
+    const value = fact(receiver);
+    const api = receiverAPI(value, node.base.identifier.name);
+    if (omitted.has(binding(receiver))) {
+      return undefined;
+    }
+    if (!api?.draft || (!statement && api.access !== 'read' && api.result?.valueType !== 'boolean')) {
+      return undefined;
+    }
+    const { target, adapter, template, arity, unit } = api.draft;
+    if (target === 'entity') {
+      if (receiver.type !== 'MemberExpression' || fact(receiver.base)?.receiver !== 'EntityScript') {
+        return undefined;
+      }
+      receiver = receiver.base;
+    }
+    const base = syntax.draftReference(receiver, self);
+    if (!base || base === 'TheWorld') {
+      return undefined;
+    }
+    const args = node.arguments;
+    if (args.length && fact(args.at(-1))?.arity) {
+      if (
+        api.owner === 'Transform.position' &&
+        api.access === 'write' &&
+        args.length === 1 &&
+        fact(args[0]).unit === 'world'
+      ) {
+        const vector = mappedCall(args[0], self, false, true);
+        if (vector) {
+          return base + '.copyPosition(' + vector + ')';
+        }
+      }
+      return undefined;
+    }
+    if (adapter === 'entity') {
+      const call = target === 'entity' ? { ...node, base: { ...node.base, base: receiver } } : node;
+      return draftEntityCall(call, self, syntax);
+    }
+    if (arity !== undefined && args.length !== arity) {
+      return undefined;
+    }
+    const parts = args.map(arg => {
+      const value = syntax.draftExpression(arg, self);
+      if (value === undefined) {
+        return undefined;
+      }
+      const { unit: units, valueType, arity } = fact(arg) ?? {};
+      if (unit && valueType && valueType !== 'number' && !arity) {
+        return undefined;
+      }
+      if (unit !== 'world') {
+        return unit && units && unit !== units ? undefined : value;
+      }
+      if (units === 'world' || value === '0') {
+        return value;
+      }
+      if (units === 'dst' || arg.type === 'NumericLiteral') {
+        return 'dstUnitsToWorld(' + value + ')';
+      }
+      return undefined;
+    });
+    if (parts.some(part => part === undefined)) {
+      return undefined;
+    }
+    const call = base + '.' + template.replace('$args', () => parts.join(', '));
+    // A single-result Lua context takes only the first coordinate.
+    return !tuple && api.result?.arity === 3 ? call + '.x' : call;
+  }
+
+  function localDraft(node, self) {
+    const vars = node.variables;
+    const [init] = node.init;
+    if (node.init.length !== 1) {
+      return undefined;
+    }
+    const names = vars.map(v => jsName(v.name));
+    if (new Set(names).size !== vars.length || names.includes('self')) {
+      return undefined;
+    }
+    const mutable = vars.some(v => site(v)?.reassigned);
+    const keyword = mutable ? 'let' : 'const';
+    if (vars.length === 1) {
+      const value = syntax.draftExpression(init, self);
+      if (value === undefined) {
+        return undefined;
+      }
+      const type = !mutable && site(vars[0])?.valueType;
+      return keyword + ' ' + names[0] + (type ? ': ' + type : '') + ' = ' + value;
+    }
+    const result = fact(init);
+    if (result?.arity !== 3 || vars.length > 3) {
+      return undefined;
+    }
+    const vector = mappedCall(init, self, false, true);
+    if (!vector) {
+      return undefined;
+    }
+    const temp = uniqueIdentifier(result.unit === 'world' ? 'position' : 'scale', used);
+    const fields = names.map((name, i) => (name === 'xyz'[i] ? name : 'xyz'[i] + ': ' + name));
+    return `const ${temp}: ${result.valueType} = ${vector}; ${keyword} { ${fields.join(', ')} } = ${temp}`;
+  }
+
+  function assignment(node, self) {
+    if (node.variables.length !== 1 || node.init.length !== 1) {
+      return undefined;
+    }
+    const [target] = node.variables;
+    const [rhs] = node.init;
+    const value = syntax.draftExpression(rhs, self);
+    if (value === undefined) {
+      return undefined;
+    }
+    if (target.type === 'Identifier' && site(target)?.access === 'assign' && target.name !== 'self') {
+      const name = syntax.draftReference(target, self);
+      return name && name + ' = ' + value;
+    }
+    const field = stateField(site(target)?.owner);
+    if (!field?.write) {
+      return undefined;
+    }
+    const base = syntax.draftReference(target.base, self);
+    if (!base) {
+      return undefined;
+    }
+    if (field.privateWrite && base !== 'this') {
+      return undefined;
+    }
+    const source = fact(rhs);
+    if (source?.unit && field.unit && source.unit !== field.unit) {
+      return undefined;
+    }
+    if (rhs.type === 'NilLiteral' && !field.valueType.includes('undefined')) {
+      return undefined;
+    }
+    if (
+      source?.valueType &&
+      source.valueType !== field.valueType &&
+      !field.valueType.split(' | ').includes(source.valueType)
+    ) {
+      return undefined;
+    }
+    return base + '.' + field.write.replace('$value', () => value);
+  }
+
+  function renderDraftStatement(node, hole, returnType, self) {
+    let draft;
+    switch (node.type) {
+      case 'LocalStatement':
+        draft = localDraft(node, self);
+        break;
+      case 'ReturnStatement':
+        if (fact(node.arguments.at(-1))?.arity) {
+          return undefined;
+        }
+        return syntax.renderDraftStatement(node, hole, returnType, self);
+      case 'AssignmentStatement':
+        draft = assignment(node, self);
+        break;
+      case 'CallStatement':
+        draft = mappedCall(node.expression, self, true);
+        break;
+      default:
+        return syntax.renderDraftStatement(node, hole, returnType, self);
+    }
+    if (!draft) {
+      for (const target of node.variables ?? []) {
+        const declaration = node.type === 'LocalStatement' ? site(target) : binding(target);
+        if (declaration) {
+          omitted.add(declaration);
+        }
+      }
+      return undefined;
+    }
+    return `// JS draft: ${draft};\n${hole(node.loc.start.line)};`;
+  }
+  return { ...syntax, renderDraftStatement };
+}

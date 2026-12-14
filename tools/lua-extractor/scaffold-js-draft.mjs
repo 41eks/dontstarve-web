@@ -16,7 +16,7 @@ export const { draftExpression, renderDraftCondition, draftPairsLoop, renderDraf
  * Keep constructor assignments in Lua source order. Class declarations only provide their TypeScript types. `self` is
  * how drafts in the class write the constructor's `self`: 'this', or null when the constructor reassigns it.
  */
-export function draftComponentConstructor(source, ctor, { plainClass, memberNames }) {
+export function draftComponentConstructor(source, ctor, { plainClass, memberNames, stateDrafts }) {
   const fields = new Set();
   const statements = new Map();
   let selfIsThis = ctor.parameters[0]?.name === 'self';
@@ -26,6 +26,10 @@ export function draftComponentConstructor(source, ctor, { plainClass, memberName
     }
   });
   const self = selfIsThis ? 'this' : null;
+  // State drafts handle all assignments through the field registry, including literal initializers.
+  if (stateDrafts) {
+    return { fields, statements, self };
+  }
   const useFields = plainClass && selfIsThis;
   const occupied = new Set(['constructor', '__proto__', ...memberNames]);
 
