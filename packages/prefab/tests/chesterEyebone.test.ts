@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, assert, expect, it, vi } from 'vitest';
 import { CHESTER_EYEBONE_ID, ChesterEyeboneInstance } from '../src/chester_eyebone';
 import { WORLD_SCALE } from '../src/tile';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
@@ -110,6 +110,7 @@ it('morphs through the three eyebone states and opens or closes the eye from the
     expect(inst.EyeboneState).toBe('NORMAL');
     expect(inst.components.inventoryitem.image.get()?.icon).toBe('chester_eyebone_closed.tex');
     // OnLoad without a respawn timer opens the eye and loops the idle clip.
+    assert.isDefined(inst.OnLoad);
     inst.OnLoad(inst, {});
     expect(inst.isOpenEye).toBe(true);
     expect(inst.components.inventoryitem.image.get()?.icon).toBe('chester_eyebone.tex');
