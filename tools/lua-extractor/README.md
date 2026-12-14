@@ -129,6 +129,9 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    methods included. Whether such a method changes state is unknown, so it drafts only as a statement; inside an
    expression a method needs an entry in `COMPONENT_QUERIES`, whose return type a test checks against the TS method.
    An argument with a length unit keeps the hole, since the TS method's unit is unknown.
+   `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())` has no receiver to reference, so the
+   restricted mode uses the default scaffold's spawn-at draft for that exact statement:
+   `x.worldServices?.spawnPrefab?.(id, x.getPosition())`, or `fx?.spawn` for a world FX prefab.
 2. [The analyzer](state-analysis.mjs) follows aliases, typed reads and calculations. The JSON report includes
    `valueType` and `unit` when known. A local binding gets `reassigned` if a later assignment targets that
    binding, even inside a closure. [The drafter](state-draft.mjs) chooses `const` or `let` accordingly. It reads a

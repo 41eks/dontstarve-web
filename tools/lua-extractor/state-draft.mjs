@@ -1,7 +1,7 @@
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, jsName } from './scaffold-js-syntax.mjs';
-import { draftEntityCall, draftMathCall, DST_API } from './scaffold-js-api.mjs';
+import { draftEntityCall, draftMathCall, draftSpawnAt, DST_API } from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
@@ -326,7 +326,9 @@ export function createStateDrafter({ site, fact, binding }, fn) {
         draft = assignment(node, self);
         break;
       case 'CallStatement':
-        draft = mappedCall(node.expression, self, true);
+        // SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition()) has no receiver mappedCall can
+        // reference; the spawn-at adapter matches the whole statement and spawns through x's world services.
+        draft = mappedCall(node.expression, self, true) ?? draftSpawnAt(node.expression, self, syntax);
         break;
       default:
         return syntax.renderDraftStatement(node, hole, returnType, self);

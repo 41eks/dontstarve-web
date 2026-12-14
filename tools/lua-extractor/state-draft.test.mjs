@@ -249,6 +249,21 @@ test('registered component queries match their ported TS methods', () => {
   assert.equal(componentClass('nosuchcomponent'), undefined);
 });
 
+test('spawning a prefab at an entity drafts through its world services, and other placements keep the hole', () => {
+  const source = `local function OnGoingHome(inst)
+  SpawnPrefab("frogsplash").Transform:SetPosition(inst.Transform:GetWorldPosition())
+  SpawnPrefab("frogsplash").Transform:SetPosition(1, 0, 2)
+  local id = mystery()
+  SpawnPrefab(id).Transform:SetPosition(inst.Transform:GetWorldPosition())
+  SpawnPrefab("frogsplash").Transform:SetPosition(TheWorld.Map:GetTileCenterPoint(1, 2))
+end`;
+  const file = 'prefabs/frog.lua';
+  const notes = drafts(emitPrefabScaffold(source, file, options));
+  assert.equal(notes.trim(), '// JS draft: inst.worldServices?.spawnPrefab?.("frogsplash", inst.getPosition());');
+  // The default scaffold already drafted it; the state draft now agrees.
+  assert.match(drafts(emitPrefabScaffold(source, file)), /inst.worldServices\?.spawnPrefab\?.\("frogsplash"/);
+});
+
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
   const source = 'local function fn(inst) local flag = inst:HasTag("hot") inst:Unknown() end';
   for (const text of [
