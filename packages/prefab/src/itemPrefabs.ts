@@ -63,6 +63,7 @@ import { torchPrefabs } from './torch';
 import { WALL_ITEM_IDS, wallItemPrefabs } from './walls';
 import { KRAMPUS_SACK_ID } from './krampus_sack';
 import { BOAT_ITEM_ID, boatItemPrefabs } from './boat';
+import { PLANTABLE_IDS, plantablePrefabs } from './plantables';
 
 /**
  * The item prefabs: every inventory item and piece of ground art, each from its own module where it has one, else drawn
@@ -102,7 +103,9 @@ export function itemPrefabs(
       WATERINGCAN_ID,
       ...WALL_ITEM_IDS,
       BOAT_ITEM_ID,
+      ...PLANTABLE_IDS,
     ]),
+    plantablePrefabs(world),
     boatItemPrefabs(world),
     {
       [WATERINGCAN_ID]: wateringcanPrefab(world),

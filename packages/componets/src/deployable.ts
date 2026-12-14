@@ -75,6 +75,8 @@ export interface DeployPlacerArt {
 
 export interface Deployer {
   readonly position: ReadonlyVector3;
+  /** deployer.SoundEmitter, which plantables.lua ondeploy plays the planting sound on when the deployer has one. */
+  readonly SoundEmitter?: { PlaySound(path: string): void };
   PushEvent(name: string, data: unknown): void;
 }
 
