@@ -395,7 +395,6 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("moon_altar_crown")` 在玩家脚点生成一块未激活天体贡品，无额外参数。`c_give("moon_altar_crown")` 与其他祭坛部件一样把贡品放进物品栏的一格（原版 `cangoincontainer = false` 不让它进物品栏，本项目沿用部件可入栏的处理），从物品栏装备后背起。贡品与 `moon_altar_glass`／`_seed`／`_idol` 共用 `moonAltarPiecePrefab`（`makepiece`）。它由共享的 `PrefabEntityManager` 生成；`pnpm extract:lua --prefab moon_altar_crown` 生成的配置提供 ID，测试用它核对标签、符号、移速与碰撞。贡品以 `moon_altar_pieces.zip` 播放单帧 `anim`，build 为 `swap_altar_crownpiece`。地上的贡品是小型重物障碍（`MakeSmallHeavyObstaclePhysics`，半径 0.1）：被拿起时转为物品碰撞，落地 0.5 秒后变回障碍，身边有角色时等他们离开再恢复体积。贡品带 `heavy` 标签，只能用右键 `PICKUP` 拿起，拿起即装备到身体槽：`inventory:IsHeavyLifting()` 为真，玩家用 `swap_altar_crownpiece` 覆盖 `swap_body`，移速乘 `walkspeedmult` 0.15，`SGwilson` 进入 `heavylifting_start`（`heavy_pickup_pst`），待机、行走、说话和迁移改用 `player_encumbered.zip` 的 `heavy_*` 动画，不能做表情、不会滑倒；动作选取压入优先级 10 的 `HeavyLiftingActionFilter`，只保留 `encumbered_valid` 的动作（如 `DROP`、`REPAIR`、`WALKTO`、`LOOKAT`、`MIGRATE`、`JUMPIN`），也没有攻击目标。`DROP` 走 `heavylifting_drop`，第 10 帧放下；卸下后进入 `heavylifting_stop`。装备手持物会把贡品扔到地上，背起贡品时手持物收回物品栏；在物品栏界面卸下贡品会把它丢在地上。受击、滑倒和死亡强制放下。`c_save()` 保存 ID、地面位置、物品栏格或身体槽，以及 `submersible.force_no_repositioning`。未移植：`moon_altar_cosmic`（贡品的 `_socket_product` 因此留空，月亮裂隙拒绝它）、沉入海底与打捞、骑乘时的分支和大力士的 `heavy_walk_fast`。
 
-`c_spawn("chester")` 在玩家脚点生成一只普通切斯特，参数为 prefab ID。只有世界形态，`c_give("chester")` 会被拒绝。切斯特使用原版四向 bank，以 `idle_loop` 反复进入 idle；容器开合、睡醒、受击以及满月变形由状态图推进。满月时在九个槽位各放同种变形材料，蓝宝石变为雪地切斯特，噩梦燃料变为暗影切斯特。暗影形态通过世界的 `shadow_container` 存放物品。四种原版皮肤用各形态对应的符号，`c_save()` 保存 ID、位置、皮肤、生命、形态和容器内容。调试生成的切斯特可通过 follower 组件接上领队。默认地表存档含一只切斯特，洞穴含零只，两侧各有一份暗影储物空间。见 [Chester 原版录制和移植核对](../../tools/lua-extractor/chester-port.md)。
 
 `c_spawn("magician_chest")` 在玩家前方生成魔术师箱子。只有世界建筑形态，`c_give("magician_chest")` 会被拒绝。打开任意魔术师箱子或暗影切斯特都可使用当前分片的同一组 12 格。箱子被敲击时关闭，敲毁时掉落配方材料并播放木制坍塌特效。烧毁后不能再打开。`c_save()` 保留箱子的位置、皮肤、烧毁状态和月雹积层，储物内容随 `shadow_container` 保存。原版配方需要 `shadowmagic` 标签。见 [Lua 录制和移植核对](../../tools/lua-extractor/magician-chest-port.md)。
 
@@ -420,7 +419,6 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("canary")` 在玩家前方生成金丝雀，`c_give("canary", count)` 向物品栏放入金丝雀（每只占一格），均无其他参数。金丝雀由 `birds.ts` 的 `BirdInstance` 按 `generated/canary.schema.ts` 组装：`crow.zip` 的 bank `crow`、build `canary_build`，两向（`SetTwoFaced`：按旋转与镜头朝向取左右，左侧镜像），`SGbird`（`glide`／`idle`／`switch`／`peck`／`hop`／`caw`／`flyaway`／`hit`／`fall`／`stunned`／`trapped`／`distress`／`death`、睡眠与冰冻状态）驱动动画。生成或读档后从 `glide` 开始，在地面高度第一帧就播 `land` 落地并接循环 `idle`；`idle` 超时按随机数换向、啄食、跳动、鸣叫或飞走。`birdbrain` 每 0.25 秒检查：夜晚、受火伤害（未在燃烧）、5 码内有 `player`／`monster`／`scarytoprey`，或收到 `threatnear`／`gohome`／作祟恐慌时推 `flyaway`；`flyaway` 起飞后 2 秒移除。受击播 `hit` 后飞走，并推 `gohome` 给 30 码内最多 6 只其他鸟；死亡按随机掉落（`feather_canary` 权重 0.1、`smallmeat` 权重 1，抽一次），2 秒后消散。拾取时回到 `idle`，被丢下进入 `stunned`（6±2 秒，可拾取）后飞走。持有或在鸟笼里时按 2400 秒饿死。`c_save()` 保存 ID、位置或槽位、`health` 与 `perishable`；默认 `Cluster_1` 的地表与洞穴都没有金丝雀。未接入：`birdspawner`（自然生成、从高空 `delay_glide` 落下）、`periodicspawner` 的掉种子（`SpawnPrefabChooser` 需要玩家年龄与幸运值，起飞时只掷骰不生成）、`halloweenmoonmutable` 与月亮变异、洞穴 `toadstoolspawner` 的毒气（`gaslevel`、`birdpoisoned`）、`sleeper.watchlight`、`DynamicShadow`、陷阱的 `settrapsymbols`、触电与尸体状态。`crow`、`robin`、`robin_winter` 仍只有物品形态。
 
-`c_spawn("trap")` 在玩家脚点生成一个未布置的陷阱。`c_give("trap", count)` 每格放一个，初始耐久为 8。丢下后监测 `canbetrapped`，可用支持 `bait` 的物品布置诱饵，夹合后选择检查陷阱。世界和持有记录均可用 `c_save()` 往返，保存耐久、皮肤和适用的 `trap`／`timer` 组件字段。皮肤为 `trap_basket` 和 `trap_metal`。
 
 `c_spawn("rabbithouse")` 在玩家前方生成兔屋（`rabbithouse.lua` 的 `fn`），无额外参数；`c_give("rabbithouse")` 被拒绝。兔屋用 `anim/rabbit_house.zip` 的 bank `rabbithouse`／build `rabbit_house`，按 Lua 循环 `idle`，`snow.zip` 的积雪符号（`snow` 图层随世界积雪显示），半径 1 的障碍碰撞，小地图 `rabbit_house.png`。标签 `blocker`、`cavedweller`、`structure`、`SnowCovered`、`inspectable`、`canlight`、`HAMMER_workable`。锤子受击播 `hit` 后回到循环 `idle`，4 次后按配方掉落、播 `wood` 的 `collapse_big` 并移除；建造（`onbuilt`）播 `place` 后回到 `idle`；可燃（medium 燃烧、large 传播），烧毁后循环 `burnt`。积雪的月雹堆积按 large 数量（4 次工作、3 个月光玻璃）。`spawner` 按 Lua 配置 `bunnyman`、480 秒并取消首次生成，但 `bunnyman` 未移植，兔屋始终是空的。皮肤 `rabbithouse_carrat`、`rabbithouse_hallowed`、`rabbithouse_yule` 整体换 build；`rabbithouse_yule` 另生成不入档的子实体 `rabbithouse_yule_glow_fx`（bank `rabbithouse_glowfx` 在该皮肤的 archive 里，build `rabbit_house`，循环 `idle`，`SetLightOverride(0.7)`，`glow` 符号取自皮肤 build，画在兔屋前方），受击时同样播 `hit` 后回到 `idle`，烧毁时移除。`c_save()` 保存 ID、位置、`building.burnt` 和皮肤；默认 `Cluster_1/Caves.json` 含 52 个。未接入：兔人（`spawner` 的子实体、`onvacate`、洞穴白天结束与酸雨时放出兔人、点燃／锤毁时放出兔人、`getstatus` 的 `FULL`）、`WorldSettings_Spawner_SpawnDelay` 的外部计时（`worldsettingstimer` 只有签名）、`OnPreLoad` 的旧存档迁移、建造音效 `rabbit_hutch_craft`。
 
@@ -449,9 +447,6 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 prefab、装备回调和动作状态图只调用 `PlaySound()`；它们不预加载音效，也不等待音频准备。
 `DisposeSounds()` 用于页面内显式结束游戏时停止全部声音并释放音频上下文；`pagehide` 不调用该清理。
 
-锤子与两种鹤嘴锄在共享 `pickaxe_loop` 第 7 帧分别调用
-`PlaySound('dontstarve/wilson/hit')` 和 `PlaySound('dontstarve/wilson/use_pick_rock')`。
-每次挥击只触发一次；命中前取消动作不会播放声音。这里只提供动作声音及受击反馈。
 
 当前实现手持、施法动作、临时施法照明和矮星局部照明；尚未接入魔杖耐久、
 理智消耗、矮星加热／引燃、独立施法特效和 Bloom 后处理。热的矮星挂有 `cooker`，可在上面烹饪生食。
@@ -489,7 +484,5 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 ## 梦魇灯和裂缝
 
-`nightmarelight`（`nightmarelight.ts`）、`fissure` 与 `fissure_lower`（`nightmarefissure.ts`）跟随梦魇阶段切换动画、光照和声音。梦魇灯的理智光环为 0／-10／-15／-10（平静／警告／狂暴／黎明）；裂缝只在非平静阶段挡路。三者都可以 `c_spawn("nightmarelight")`、`c_spawn("fissure")`、`c_spawn("fissure_lower")`，不能 `c_give`。梦魇灯有 1～2 个影怪名额：狂暴和黎明阶段开始放怪（每 30 秒左右一只，在灯外 1.5 码处），停止补充；平静阶段停止放怪，把在外面的影怪都杀掉（不掉落），再每 5 秒左右补回一个名额。放出的都是 `crawlingnightmare`：`SetRareChild`（35% 改放 `nightmarebeak` 或 `ruinsnightmare`）未移植。`c_save()` 保存 `childspawner` 的名额、在外面的影怪 ID 和放怪计时，读档后灯重新认领这些影怪；裂缝另存 `workable`（绝望石工作量）。裂缝的放怪、暗影奴仆战斗（绝望石堆、临时裂缝）和 `fissure_grottowar` 未移植，所以裂缝不会刷怪，也不能挖。
 
-`c_spawn("crawlingnightmare")`、`c_spawn("nightmarebeak")` 在玩家脚点生成影怪（`nightmarecreature.ts`，按 `generated/crawlingnightmare.schema.ts` 组装），无额外参数，不能 `c_give`。外观、数值和声音与爬行恐惧、尖嘴暗影相同，共用 `SGshadowcreature`，但一直可见、对所有非鬼魂玩家都有敌意（不要求理智崩溃），没有理智奖励，理智光环固定为 `-SANITYAURA_LARGE`。`nightmarecreaturebrain` 追打目标；目标带 `shadowdominance` 时改为骚扰；没有目标时在 `home`（放出它的梦魇灯）附近游荡。被打时叫来 30 码内 1 只影怪。进入黎明阶段后，在黎明内随机时刻死亡，不掉落。死亡时按 `nightmare_creature` 表掉噩梦燃料（1 个必掉，1 个 50%）。它们会入档：`c_save()` 保存 ID、位置、`health` 和 `knownlocations.home`。未移植：`ruinsnightmare`（远古梦魇）。
 
