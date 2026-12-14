@@ -125745,11 +125745,6 @@
     ],
     "skipped": [
       {
-        "path": "inventory.items.9",
-        "prefab": "chester_eyebone",
-        "reason": "unknown item"
-      },
-      {
         "path": "inventory.equip.hands",
         "prefab": "voidcloth_scythe",
         "reason": "not equippable in hands"
@@ -125762,6 +125757,14 @@
         "components": [
           "machine",
           "fueled"
+        ]
+      },
+      {
+        "path": "inventory.items.9",
+        "prefab": "chester_eyebone",
+        "components": [
+          "leader",
+          "EyeboneState"
         ]
       },
       {

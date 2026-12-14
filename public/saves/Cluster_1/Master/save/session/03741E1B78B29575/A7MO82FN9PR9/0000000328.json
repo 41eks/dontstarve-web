@@ -92,6 +92,11 @@
             }
           }
         },
+        "9": {
+          "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_8",
+          "prefab": "chester_eyebone",
+          "components": {}
+        },
         "10": {
           "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_9",
           "prefab": "opalstaff",

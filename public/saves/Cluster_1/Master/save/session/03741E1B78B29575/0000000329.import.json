@@ -125884,13 +125884,7 @@
       0,
       157.887
     ],
-    "skipped": [
-      {
-        "path": "inventory.activeitem",
-        "prefab": "chester_eyebone",
-        "reason": "unknown item"
-      }
-    ],
+    "skipped": [],
     "droppedComponents": [
       {
         "path": "inventory.items.2",
@@ -125942,6 +125936,14 @@
         "prefab": "voidclothhat",
         "components": [
           "armor"
+        ]
+      },
+      {
+        "path": "inventory.activeitem",
+        "prefab": "chester_eyebone",
+        "components": [
+          "leader",
+          "EyeboneState"
         ]
       }
     ]

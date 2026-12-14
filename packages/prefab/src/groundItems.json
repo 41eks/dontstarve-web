@@ -2350,6 +2350,27 @@
         "rocks"
       ]
     },
+    "chester_eyebone": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/chester_eyebone.lua",
+      "name": "眼骨",
+      "icon": "chester_eyebone.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "chester_eyebone.zip",
+      "buildArchives": [
+        "chester_eyebone_build.zip"
+      ],
+      "bank": "eyebone",
+      "animation": "idle_loop",
+      "loop": true,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "chester_eyebone_horn": "dynamic/chester_horn.zip",
+        "chester_eyebone_lamb": "dynamic/chester_lamb.zip",
+        "chester_eyebone_mystical": "dynamic/chester_mystical.zip",
+        "chester_eyebone_walrus": "dynamic/chester_walrus.zip"
+      },
+      "sinks": true
+    },
     "ice": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/inv_rocks_ice.lua",
       "name": "冰",
@@ -10478,32 +10499,6 @@
         }
       }
     },
-    "chester_eyebone": {
-      "source": "databundles/scripts_unpacked/scripts/prefabs/chester_eyebone.lua",
-      "name": "眼骨",
-      "icon": "chester_eyebone.tex",
-      "atlas": "images/inventoryimages.xml",
-      "animationArchive": "chester_eyebone.zip",
-      "buildArchives": [
-        "chester_eyebone_build.zip"
-      ],
-      "bank": "eyebone",
-      "animation": "idle_loop",
-      "loop": true,
-      "symbolOverrides": {},
-      "skinArchives": {
-        "chester_eyebone_horn": "dynamic/chester_horn.zip",
-        "chester_eyebone_lamb": "dynamic/chester_lamb.zip",
-        "chester_eyebone_mystical": "dynamic/chester_mystical.zip",
-        "chester_eyebone_walrus": "dynamic/chester_walrus.zip"
-      },
-      "sinks": true,
-      "tags": [
-        "chester_eyebone",
-        "irreplaceable",
-        "nonpotatable"
-      ]
-    },
     "hutch_fishbowl": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/hutch_fishbowl.lua",
       "name": "星空",
@@ -12437,6 +12432,30 @@
       "itemId": "bundle",
       "name": "包装纸",
       "icon": "bundle_vintage_small.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "chester_eyebone_horn": {
+      "itemId": "chester_eyebone",
+      "name": "扭曲眼骨",
+      "icon": "chester_eyebone_horn.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "chester_eyebone_lamb": {
+      "itemId": "chester_eyebone",
+      "name": "羊毛眼骨",
+      "icon": "chester_eyebone_lamb.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "chester_eyebone_mystical": {
+      "itemId": "chester_eyebone",
+      "name": "水晶眼骨",
+      "icon": "chester_eyebone_mystical.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "chester_eyebone_walrus": {
+      "itemId": "chester_eyebone",
+      "name": "一角海象眼骨",
+      "icon": "chester_eyebone_walrus.tex",
       "atlas": "images/inventoryimages1.xml"
     },
     "decor_phonograph_cawnival": {

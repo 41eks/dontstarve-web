@@ -157,6 +157,9 @@ def main():
 
     # Shared constructors use arguments or select an idle pose after SetPristine.
     add('rocks', 'rocks', 'rocks', 'f1', 'inv_rocks')
+    # chester_eyebone.lua: the eyebone item; SetBuild switches its state builds at runtime.
+    add('chester_eyebone', 'eyebone', 'chester_eyebone_build', 'idle_loop', 'chester_eyebone',
+        animation_archive='chester_eyebone.zip', loop=True)
     add('ice', 'ice', 'ice', 'f1', 'inv_rocks_ice')
     # moon_altar_pieces.lua makepiece uses a common bank and one body-swap build per piece.
     altar_pieces = read('moon_altar_pieces')
@@ -329,6 +332,8 @@ def main():
     # lightcrab.lua Asset("ANIM", "anim/lightcrab.zip"): the lightcrab bank and build, mirrored for its extractor
     # profile's clip table until the prefab is ported.
     assets.add('anim/lightcrab.zip')
+    # chester_eyebone.lua SetBuild switches to the snow and shadow builds; the static scan sees only the base one.
+    assets.update(['anim/chester_eyebone_snow_build.zip', 'anim/chester_eyebone_shadow_build.zip'])
 
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.
     add('mole', 'mole', 'mole_build', 'idle_under', 'mole', animation_archive='mole_basic.zip', loop=True)

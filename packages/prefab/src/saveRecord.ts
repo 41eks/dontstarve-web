@@ -159,6 +159,9 @@ export interface EntityPersistData {
   /** pond.lua's inst.nitreformations: offset x/y/z and the crystal's animation 1..3. */
   nitreformations?: [number, number, number, number][];
   finiteuses?: { uses: number };
+  /** chester_eyebone.lua OnSave: the eyebone state and the remaining Chester respawn. */
+  EyeboneState?: 'NORMAL' | 'SNOW' | 'SHADOW';
+  respawntimeremaining?: number;
   moonbase?: import('./moonbase').MoonbaseSaveState;
   lightningrod?: import('./lightning_rod').LightningRodSaveState;
   lightninggoat?: import('./lightninggoat').LightningGoatSaveState;

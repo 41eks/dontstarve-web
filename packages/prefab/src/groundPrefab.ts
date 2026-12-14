@@ -61,6 +61,8 @@ export interface ItemPrefabWorld
    */
   newItem(prefab: string): ItemEntity;
   newItem<Entity extends ItemEntity>(prefab: string, factory: ItemEntityFactory<Entity>): Entity;
+  /** The first entity of a prefab in this world, as TheSim:FindFirstEntityWithTag finds one. */
+  findPrefab?: (prefab: string) => import('./prefabInstance').PrefabInstance | undefined;
   /** SpawnPrefab of an item from its runtime stack. */
   spawnItem(state: InventoryStack): ItemEntity;
   /** SpawnSaveRecord of an item a holder saved, as a container's or inventory's OnLoad makes its contents. */
