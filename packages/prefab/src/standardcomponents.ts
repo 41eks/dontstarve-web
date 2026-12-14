@@ -16,6 +16,7 @@ import {
   HAUNT_COOLDOWN_SMALL,
   HAUNT_SMALL,
   HAUNT_TINY,
+  type HauntableOnHauntFn,
 } from '../../componets/src/hauntable';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { EquipmentInventory } from '../../inventory/src/creatureInventory';
@@ -265,6 +266,82 @@ export function MakeHauntableLaunchAndPerish(
 ): void {
   // Not ported (Lua 1323-1332): the perish attempt is commented out (#HAUNTFIX).
   launchWithSuccessCooldown(inst, launchchance, speed, cooldown, launch_haunt_value);
+}
+
+/** standardcomponents.lua MakeHauntableDropFirstItem (Lua 1455-1484): HAUNTFIX leaves only the cooldown. */
+export function MakeHauntableDropFirstItem(
+  inst: PrefabInstance,
+  _chance?: number,
+  cooldown?: number,
+  _haunt_value?: number,
+): void {
+  // Lua 1456
+  const hauntable = ensureHauntable(inst);
+  // Lua 1457
+  hauntable.SetOnHauntFn(() => {
+    // Lua 1458
+    hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_SMALL);
+    // Not ported (Lua 1459-1481): dropping the first inventory or container item is commented out (#HAUNTFIX).
+    // Lua 1482
+    return false;
+  });
+}
+
+/**
+ * standardcomponents.lua AddHauntableCustomReaction (Lua 1528-1552): runs `fn` after the hauntable's current onhaunt
+ * (secondrxn) or before it, each part gated on the other's result unless ignoreinitialresult, and keeps the first
+ * part's result when ignoresecondaryresult.
+ */
+export function AddHauntableCustomReaction(
+  inst: PrefabInstance,
+  fn: HauntableOnHauntFn,
+  secondrxn?: boolean,
+  ignoreinitialresult?: boolean,
+  ignoresecondaryresult?: boolean,
+): void {
+  // Lua 1529
+  const hauntable = ensureHauntable(inst);
+  // Lua 1530
+  const onhaunt = hauntable.onhaunt;
+  // Lua 1531
+  hauntable.SetOnHauntFn((inst, haunter) => {
+    // Lua 1532
+    let result = false;
+    // Lua 1533
+    if (secondrxn) {
+      // Custom reaction to come after any existing reactions (i.e. additional effects that are conditional on existing reactions)
+      // Lua 1534-1536
+      if (onhaunt) {
+        result = onhaunt(inst, haunter);
+      }
+      // Lua 1537
+      if (!onhaunt || result || ignoreinitialresult) {
+        // Can use ignore flags if we don't care about the return value of a given part
+        // Lua 1538-1540
+        const prevresult = result;
+        result = fn(inst, haunter);
+        if (ignoresecondaryresult) {
+          result = prevresult;
+        }
+      }
+    } else {
+      // Custom reaction to come before any existing reactions (i.e. conditions required for existing reaction to trigger)
+      // Lua 1543
+      result = fn(inst, haunter);
+      // Lua 1544
+      if ((result || ignoreinitialresult) && onhaunt) {
+        // Can use ignore flags if we don't care about the return value of a given part
+        // Lua 1545-1547
+        const prevresult = result;
+        result = onhaunt(inst, haunter);
+        if (ignoresecondaryresult) {
+          result = prevresult;
+        }
+      }
+    }
+    // Lua 1550
+    return result;
+  });
 }
 
 /** Lua 1486-1526: HAUNTFIX comments out dropping a held item. */

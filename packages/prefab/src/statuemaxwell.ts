@@ -3,7 +3,8 @@ import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
-import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import { MakeRoseTarget_CreateFuel } from '../../componets/src/componentutil';
 import { Workable, type Worker } from '../../componets/src/workable';
 import { addComponent } from './components';
 import {
@@ -162,8 +163,7 @@ function fn(world: StatueMaxwellWorld, sprites: SpriteResources): StatueMaxwellI
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   hauntable.SetOnHauntFn(() => false);
 
-  // MakeRoseTarget_CreateFuel: roseinspectable waits for Winona's roseglasses.
-  addComponent(inst, 'roseinspectable', RoseInspectable);
+  MakeRoseTarget_CreateFuel(inst);
   return inst;
 }
 

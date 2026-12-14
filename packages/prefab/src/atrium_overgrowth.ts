@@ -1,7 +1,8 @@
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import { Inspectable } from '../../componets/src/inspectable';
-import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
 import { SanityAura, SANITYAURA_SUPERHUGE } from '../../componets/src/sanityaura';
 import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -49,9 +50,7 @@ function rune_onload(inst: AtriumOvergrowthInstance, data: EntityPersistData): v
 
 /**
  * atrium_overgrowth.lua fn("atrium_overgrowth"), for loading, drawing and saving. Not ported: inspectable's getstatus
- * (rune_getstatus) and descriptionfn (rune_getdescription), so nothing calls rune_AdvanceStory; roseinspectable is a
- * constructor-only signature, so MakeRoseTarget_CreateFuel_IncreasedHorror's SetOnResidueActivated and
- * SetForcedInduceCooldownOnActivate are skipped; the SoundEmitter. The deprecated
+ * (rune_getstatus) and descriptionfn (rune_getdescription), so nothing calls rune_AdvanceStory; the SoundEmitter. The deprecated
  * atrium_idol is not ported.
  */
 function fn(): AtriumOvergrowthInstance {
@@ -66,8 +65,7 @@ function fn(): AtriumOvergrowthInstance {
 
   addComponent(inst, 'sanityaura', SanityAura).aura = -SANITYAURA_SUPERHUGE;
   addComponent(inst, 'inspectable', Inspectable);
-  // MakeRoseTarget_CreateFuel_IncreasedHorror.
-  addComponent(inst, 'roseinspectable', RoseInspectable);
+  MakeRoseTarget_CreateFuel_IncreasedHorror(inst);
 
   inst.OnSave = rune_onsave;
   inst.OnLoad = rune_onload;

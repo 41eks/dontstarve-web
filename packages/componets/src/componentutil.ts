@@ -2,6 +2,9 @@ import type * as THREE from 'three';
 import type { LootLaunch } from './inventoryphysics';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import { Launch2 } from '../../prefab/src/physics';
+import { addComponent } from '../../prefab/src/components';
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { RoseInspectable } from './pandoraschestSignatures';
 
 // componentutil.lua's file locals for PushAwayItemsOnBoatPlace.
 const ITEM_LAUNCHSPEED = 2;
@@ -249,4 +252,27 @@ export function GetCreatureImpactSound(inst: CreatureImpactInst, weaponmod = 'du
     (tgttype === undefined && (inst.GetIsWet?.() ?? inst.hasTag('wet')) && 'wet_') ||
     'med_';
   return BASE_HIT_SOUND + (tgttype ?? 'flesh_') + size + weaponmod;
+}
+
+/**
+ * componentutil.lua MakeRoseTarget_CreateFuel (Lua 597-601): a target Winona's roseglasses can find residue on, which
+ * turns into nightmare fuel.
+ */
+export function MakeRoseTarget_CreateFuel(inst: PrefabInstance): void {
+  // Lua 598
+  addComponent(inst, 'roseinspectable', RoseInspectable);
+  // Not ported (Lua 599-600): roseinspectable is a constructor-only signature, as Winona's roseglasses that activate
+  // residue are not ported.
+  //   roseinspectable:SetOnResidueActivated(OnResidueActivated_Fuel)
+  //   roseinspectable:SetForcedInduceCooldownOnActivate(true)
+}
+
+/** componentutil.lua MakeRoseTarget_CreateFuel_IncreasedHorror (Lua 602-606): its residue more often makes horror fuel. */
+export function MakeRoseTarget_CreateFuel_IncreasedHorror(inst: PrefabInstance): void {
+  // Lua 603
+  addComponent(inst, 'roseinspectable', RoseInspectable);
+  // Not ported (Lua 604-605): roseinspectable is a constructor-only signature, as Winona's roseglasses that activate
+  // residue are not ported.
+  //   roseinspectable:SetOnResidueActivated(OnResidueActivated_Fuel_IncreasedHorror)
+  //   roseinspectable:SetForcedInduceCooldownOnActivate(true)
 }

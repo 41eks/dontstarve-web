@@ -40,7 +40,11 @@ export class Hauntable {
     return this.panicking.value;
   }
   /** hauntable.lua DefaultOnHauntFn; SetOnHauntFn(nil) leaves DoHaunt only pushing `haunted`. */
-  private onhaunt?: HauntableOnHauntFn = () => true;
+  private onhauntfn?: HauntableOnHauntFn = () => true;
+  /** self.onhaunt, as AddHauntableCustomReaction reads it to wrap. */
+  get onhaunt(): HauntableOnHauntFn | undefined {
+    return this.onhauntfn;
+  }
   private hauntvalue: number | undefined;
   private noWipeValue = false; // Lua 17: self.no_wipe_value = false
   /** self.cooldown: replaces both defaults of DoHaunt. */
@@ -68,7 +72,7 @@ export class Hauntable {
     return this.hauntedValue;
   }
   SetOnHauntFn(fn: HauntableOnHauntFn | undefined): void {
-    this.onhaunt = fn;
+    this.onhauntfn = fn;
   }
   SetCooldown(seconds: number): void {
     this.cooldownSeconds = seconds;
@@ -90,8 +94,8 @@ export class Hauntable {
     if (this.disposed) {
       return;
     }
-    if (this.onhaunt) {
-      const success = this.onhaunt(this.inst, doer);
+    if (this.onhauntfn) {
+      const success = this.onhauntfn(this.inst, doer);
       if (success) {
         if (this.hauntvalue === HAUNT_INSTANT_REZ && doer.hasTag('playerghost')) {
           doer.PushEvent('respawnfromghost', { source: this.inst });

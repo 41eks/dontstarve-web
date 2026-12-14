@@ -2,7 +2,7 @@ import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Hauntable } from '../../componets/src/hauntable';
-import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingContainer, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
@@ -41,8 +41,7 @@ export class PandorasChestInstance extends PrefabInstance {
     }
     MakeSnowCovered(this);
     SetLunarHailBuildupAmountSmall(this);
-    // pandora_master_postinit -> MakeRoseTarget_CreateFuel_IncreasedHorror.
-    addComponent(this, 'roseinspectable', RoseInspectable);
+    MakeRoseTarget_CreateFuel_IncreasedHorror(this);
   }
 }
 

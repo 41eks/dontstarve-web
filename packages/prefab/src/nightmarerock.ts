@@ -1,4 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
+import { MakeRoseTarget_CreateFuel } from '../../componets/src/componentutil';
 import { Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { SpriteState } from '@dontstarve-web/display';
@@ -219,8 +220,7 @@ function onremove(inst: NightmareRockInstance): void {
 }
 
 /**
- * commonfn(tags). MakeRoseTarget_CreateFuel is not ported: roseinspectable waits for Winona's roseglasses.
- * MakeObstaclePhysics and updatephysics come from the prefab's `physics`. */
+ * commonfn(tags). MakeObstaclePhysics and updatephysics come from the prefab's `physics`. */
 function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRockInstance {
   const inst = new NightmareRockInstance(id, new SpriteState({ name: 'idle_inactive', billboard: true }));
   inst.AddSoundEmitter();
@@ -240,6 +240,9 @@ function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRock
   inst.OnActiveStateChanged = OnActiveStateChanged;
   inst.OnConcealStateChanged = OnConcealStateChanged;
   inst.ConcealForMinigame = ConcealForMinigame;
+
+  MakeRoseTarget_CreateFuel(inst);
+
   return inst;
 }
 

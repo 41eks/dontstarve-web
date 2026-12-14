@@ -4,7 +4,8 @@ import { SpriteState } from '@dontstarve-web/display';
 import type { GetWatchWorldContent, WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
 import { watchNightmarePhase } from './nightmarePhase';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
@@ -98,8 +99,7 @@ function fn(world: AtriumStatueWorld): AtriumStatueInstance {
   inst._suffix = '';
   inst._nightmarephase = watchNightmarePhase(inst, world.getWatchWorldContent, OnNightmarePhaseChanged);
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
-  // MakeRoseTarget_CreateFuel_IncreasedHorror.
-  addComponent(inst, 'roseinspectable', RoseInspectable);
+  MakeRoseTarget_CreateFuel_IncreasedHorror(inst);
   return inst;
 }
 

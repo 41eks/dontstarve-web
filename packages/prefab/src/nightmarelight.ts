@@ -5,7 +5,8 @@ import { FindValidPositionByFan } from '../../behaviours/src/simutil';
 import { ChildSpawner } from '../../componets/src/childspawner';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/inspectable';
-import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { addComponent } from './components';
 import { fade_to, type FadingLight, type FadingLightSettings } from './fadingLight';
@@ -243,8 +244,7 @@ function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLigh
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
   inst.OnEntityWake = OnEntityWake;
   inst.OnEntitySleep = OnEntitySleep;
-  // MakeRoseTarget_CreateFuel_IncreasedHorror.
-  addComponent(inst, 'roseinspectable', RoseInspectable);
+  MakeRoseTarget_CreateFuel_IncreasedHorror(inst);
   return inst;
 }
 

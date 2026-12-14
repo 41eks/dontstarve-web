@@ -2,7 +2,8 @@ import { SpriteState } from '@dontstarve-web/display';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
+import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
 import { addComponent } from './components';
 import {
   ATRIUM_RUBBLE_CONFIG as CONFIG,
@@ -86,9 +87,7 @@ const OnLoad: OnLoadSignature = (inst, data) => {
 
 /**
  * atrium_rubble.lua fn. The project runs the master simulation, so the client-only `return inst` before SetPristine's
- * master branch does not apply. Not ported: roseinspectable's SetOnResidueActivated
- * (OnResidueActivated_Fuel_IncreasedHorror) and SetForcedInduceCooldownOnActivate, as RoseInspectable is a constructor
- * signature; Network and the scrapbook UI.
+ * master branch does not apply. Not ported: Network and the scrapbook UI.
  */
 function fn(world: AtriumRubbleWorld): AtriumRubbleInstance {
   const { scheduler } = world;
@@ -122,8 +121,7 @@ function fn(world: AtriumRubbleWorld): AtriumRubbleInstance {
 
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;
-  // MakeRoseTarget_CreateFuel_IncreasedHorror.
-  addComponent(inst, 'roseinspectable', RoseInspectable);
+  MakeRoseTarget_CreateFuel_IncreasedHorror(inst);
 
   return inst;
 }

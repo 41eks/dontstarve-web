@@ -18,7 +18,7 @@ import { DamageReflect } from '../../componets/src/damagereflect';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Follower } from '../../componets/src/follower';
 import type { Freezable } from '../../componets/src/freezable';
-import { Hauntable, HAUNT_COOLDOWN_SMALL } from '../../componets/src/hauntable';
+import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
@@ -49,7 +49,13 @@ import {
 } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeCharacterPhysics, MakeSmallBurnableCharacter, WORLD_SCALE } from './standardcomponents';
+import {
+  AddHauntableCustomReaction,
+  MakeCharacterPhysics,
+  MakeHauntableDropFirstItem,
+  MakeSmallBurnableCharacter,
+  WORLD_SCALE,
+} from './standardcomponents';
 import { PlayFootstep as PlayFootstepOf } from './worldtiledefs';
 
 export const HUTCH_ID = CONFIG.prefab;
@@ -630,9 +636,9 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   acidinfusible.SetMultipliers(CONFIG.tuning.ACID_INFUSION_MULT.STRONGER);
   acidinfusible.SetFXLevel(1);
   acidinfusible.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites, world.scheduler));
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
-  hauntable.SetCooldown(HAUNT_COOLDOWN_SMALL);
-  hauntable.SetOnHauntFn(host => host instanceof HutchInstance && OnHaunt(host));
+  // Lua 443-444
+  MakeHauntableDropFirstItem(inst);
+  AddHauntableCustomReaction(inst, host => host instanceof HutchInstance && OnHaunt(host), false, false, true);
 
   inst.SpawnMoveFx = SpawnMoveFx;
   inst.SpawnTransformFx = SpawnTransformFx;

@@ -280,7 +280,7 @@ export function apiHints(node) {
       notes.add(`// API map: ${call.base.name} is ported as ${make.ts}.`);
     } else if (make?.port === 'missing') {
       notes.add(
-        `// API map: ${call.base.name} has no TS port; add the smallest source-faithful one to standardcomponents.ts with Lua's parameters and mark it same in MAKE_FUNCTIONS (lua-api-types.mjs).`,
+        `// API map: ${call.base.name} has no TS port; add the smallest source-faithful one to standardcomponents.ts (componentutil.lua's to packages/componets/src/componentutil.ts) with Lua's parameters and mark it same in MAKE_FUNCTIONS (lua-api-types.mjs).`,
       );
     }
     const name = call.base.type === 'MemberExpression' ? call.base.identifier.name : undefined;
@@ -357,6 +357,7 @@ export const MAKE_FUNCTIONS = new Map([
   ['MakeHauntableLaunchAndPerish', SAME],
   ['MakeHauntablePanic', SAME],
   ['MakeHauntablePanicAndIgnite', SAME],
+  ['MakeHauntableDropFirstItem', SAME],
   ['MakeHauntableLaunchAndDropFirstItem', SAME],
   ['MakeInventoryFloatable', SAME],
   ['MakeForgeRepairable', SAME],
@@ -368,10 +369,8 @@ export const MAKE_FUNCTIONS = new Map([
     },
   ],
   ['MakeLunarHailBuildup', SAME],
-  [
-    'MakeRoseTarget_CreateFuel_IncreasedHorror',
-    { port: 'ported', ts: "`addComponent(inst, 'roseinspectable', RoseInspectable)`, as atrium_rubble.ts" },
-  ],
+  ['MakeRoseTarget_CreateFuel', SAME],
+  ['MakeRoseTarget_CreateFuel_IncreasedHorror', SAME],
   [
     'MakeSmallPerishableCreature',
     {
@@ -409,7 +408,6 @@ export const MAKE_FUNCTIONS = new Map([
   ['MakeHauntablePlayAnim', MISSING],
   ['MakeHauntableGoToState', MISSING],
   ['MakeHauntableGoToStateWithChanceFunction', MISSING],
-  ['MakeHauntableDropFirstItem', MISSING],
   ['MakeDeployableFertilizerPristine', MISSING],
   ['MakeDeployableFertilizer', MISSING],
   ['MakeWaxablePlant', MISSING],
@@ -418,7 +416,6 @@ export const MAKE_FUNCTIONS = new Map([
   ['MakeFumaroleToolPristine', MISSING],
   ['MakeFumaroleTool', MISSING],
   ['MakeDeployableKitItem', MISSING],
-  ['MakeRoseTarget_CreateFuel', MISSING],
   ['MakeComponentAnInventoryItemSource', MISSING],
   ['MakeItemSocketable_Client', MISSING],
   ['MakeItemSocketable_Server', MISSING],

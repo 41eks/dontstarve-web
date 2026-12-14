@@ -27,7 +27,7 @@ import { ErodeAway } from '../../componets/src/erodeaway';
 import { Follower } from '../../componets/src/follower';
 import type { Freezable } from '../../componets/src/freezable';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { Hauntable, HAUNT_COOLDOWN_SMALL } from '../../componets/src/hauntable';
+import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
@@ -56,7 +56,13 @@ import {
   type EntityTask,
 } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
-import { MakeCharacterPhysics, MakeSmallBurnableCharacter, WORLD_SCALE } from './standardcomponents';
+import {
+  AddHauntableCustomReaction,
+  MakeCharacterPhysics,
+  MakeHauntableDropFirstItem,
+  MakeSmallBurnableCharacter,
+  WORLD_SCALE,
+} from './standardcomponents';
 import type { SoundEmitter } from './soundEmitter';
 import type { HeldEntityRecord } from './saveRecord';
 import { PlayFootstep as PlayFootstepOf, type FootstepWorld } from './worldtiledefs';
@@ -919,9 +925,9 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   sleeper.sleeptestfn = (host, phase) => host instanceof ChesterInstance && ShouldSleep(host, phase);
   sleeper.waketestfn = (host, phase) => host instanceof ChesterInstance && ShouldWakeUp(host, phase);
 
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
-  hauntable.SetCooldown(HAUNT_COOLDOWN_SMALL);
-  hauntable.SetOnHauntFn(host => host instanceof ChesterInstance && OnHaunt(host));
+  // Lua 691-692
+  MakeHauntableDropFirstItem(inst);
+  AddHauntableCustomReaction(inst, host => host instanceof ChesterInstance && OnHaunt(host), false, false, true);
   inst.SpawnSwirl = SpawnSwirl;
   inst.SpawnTransitionLight = SpawnTransitionLight;
   inst.SpawnTransformFx = SpawnTransformFx;

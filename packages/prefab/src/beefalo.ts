@@ -43,7 +43,14 @@ import {
 import type { EntityPersistData } from './saveRecord';
 import { animationLengths, isTimedArchive } from './animationTimings';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeCharacterPhysics, MakeLargeBurnableCharacter, WORLD_SCALE } from './standardcomponents';
+import type { Hauntable } from '../../componets/src/hauntable';
+import {
+  AddHauntableCustomReaction,
+  MakeCharacterPhysics,
+  MakeHauntablePanic,
+  MakeLargeBurnableCharacter,
+  WORLD_SCALE,
+} from './standardcomponents';
 import type { FootstepWorld } from './worldtiledefs';
 
 export const BEEFALO_ID = CONFIG.prefab;
@@ -112,6 +119,7 @@ type BeefaloComponents = PrefabComponents & {
   beard: Beard;
   sleeper: Sleeper;
   health: Health;
+  hauntable: Hauntable;
 };
 
 export const BEEFALO_HEALTH = CONFIG.health.max;
@@ -349,6 +357,10 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random);
   sleeper.SetResistance(CONFIG.sleepResistance);
 
+  // Lua 1286-1287
+  MakeHauntablePanic(inst);
+  AddHauntableCustomReaction(inst, () => CustomOnHaunt(inst), true, false, true);
+
   inst.randomSource = random;
   inst.SetStateGraph(host => CreateBeefaloStateGraph(host, scheduler));
   inst.sg.goToState(CONFIG.initialState);
@@ -361,6 +373,12 @@ function fn(world: BeefaloWorld): BeefaloInstance {
     inst.animstate.dispose();
   });
   return inst;
+}
+
+/** beefalo.lua CustomOnHaunt: a haunted beefalo tries to drop manure. */
+function CustomOnHaunt(inst: BeefaloInstance): boolean {
+  inst.components.periodicspawner.TrySpawn();
+  return true;
 }
 
 /** Each frame after the physics step: the beefalo follows its body, then its stategraph, brain and locomotor run. */

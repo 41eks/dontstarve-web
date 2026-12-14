@@ -115,10 +115,14 @@ test('types a MakePlacer postinit_fn as the placer entity, unless the profile sa
   );
 });
 
-test('records every standardcomponents.ts Make* export as same, and notes the helpers ported another way or not at all', () => {
-  const file = new URL('../../packages/prefab/src/standardcomponents.ts', import.meta.url);
+test('records every standardcomponents.ts and componentutil.ts Make* export as same, and notes the helpers ported another way or not at all', () => {
+  const files = ['../../packages/prefab/src/standardcomponents.ts', '../../packages/componets/src/componentutil.ts'];
   const exported = new Set(
-    [...readFileSync(file, 'utf8').matchAll(/^export (?:function|const) (Make\w+)/gm)].map(([, name]) => name),
+    files.flatMap(file =>
+      [...readFileSync(new URL(file, import.meta.url), 'utf8').matchAll(/^export (?:function|const) (Make\w+)/gm)].map(
+        ([, name]) => name,
+      ),
+    ),
   );
   const same = [...MAKE_FUNCTIONS].filter(([, make]) => make.port === 'same').map(([name]) => name);
   assert.deepEqual([...exported].sort(), same.sort());
@@ -126,15 +130,12 @@ test('records every standardcomponents.ts Make* export as same, and notes the he
   const source = [
     'local function fn(inst)',
     '    MakeHauntableLaunch(inst)',
-    '    MakeHauntableDropFirstItem(inst)',
-    '    MakeRoseTarget_CreateFuel_IncreasedHorror(inst)',
+    '    MakeSmallBurnableCorpse(inst)',
+    '    MakeDragonflyBait(inst)',
     'end',
   ].join('\n');
   const output = emitStickHeadScaffold(source, 'prefabs/x.lua', 'fn');
   assert.doesNotMatch(output, /API map: MakeHauntableLaunch /);
-  assert.match(output, /\/\/ API map: MakeHauntableDropFirstItem has no TS port; add the smallest source-faithful one/);
-  assert.match(
-    output,
-    /\/\/ API map: MakeRoseTarget_CreateFuel_IncreasedHorror is ported as `addComponent\(inst, 'roseinspectable'/,
-  );
+  assert.match(output, /\/\/ API map: MakeSmallBurnableCorpse has no TS port; add the smallest source-faithful one/);
+  assert.match(output, /\/\/ API map: MakeDragonflyBait is ported as nothing: DST keeps it as an empty function/);
 });
