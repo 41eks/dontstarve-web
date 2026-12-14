@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { emitStateScaffold } from './state-scaffold.mjs';
+import { emitGraphFunctionScaffold, emitStateScaffold } from './state-scaffold.mjs';
 
 const source = [
   'local function PlayFootstep(inst) end',
@@ -62,23 +62,76 @@ test('writes timeline times and event names, holing only what the scaffold canno
     output,
     /TimeEvent\(\(3 \* FRAMES\), sg => \{\nvoid \[sg\];\n\/\/ Lua 15: inst\.SoundEmitter:PlaySound\("walk"\)\n\/\/ JS draft: sg\.context\.SoundEmitter\.PlaySound\("walk"\);/,
   );
-  // A callback passed by name keeps its time; FrameEvent(n) is n * FRAMES.
+  // A callback passed by name becomes an arrow that calls it with the entity; FrameEvent(n) is n * FRAMES.
   assert.match(
     output,
-    /\/\/ PlayFootstep: scaffold it with its own selector[^\n]*\nTimeEvent\(5 \* FRAMES, TODO<TimelineEvent<Context, StateName>\['fn'\]>\(16\)\),/,
+    /TimeEvent\(5 \* FRAMES, sg => \{\nvoid \[sg\];\n\/\/ Lua 16: PlayFootstep, which its own selector scaffolds\n\/\/ JS draft: PlayFootstep\(sg\.context\);\nTODO<void>\(16\);\n\}\),/,
   );
   assert.match(
     output,
-    /\/\/ JS draft: TimeEvent\(7 \* FRAMES, sg => sg\.context\.SoundEmitter\.PlaySound\("step"\)\),\nTODO<TimelineEvent<Context, StateName>>\(17\),/,
+    /\/\/ JS draft: TimeEvent\(7 \* FRAMES, sg => sg\.context\.SoundEmitter\.PlaySound\("step"\)\)\nTODO<TimelineEvent<Context, StateName>>\(17\),/,
   );
   assert.match(
     output,
     /EventHandler\("animover", \(sg, data\) => \{\nvoid \[sg, data\];\n\/\/ Lua 23: inst\.sg:GoToState\("moving"\)\n\/\/ JS draft: sg\.goToState\("moving"\);/,
   );
+  // A CommonHandlers entry names the selector of its builder and drafts the call.
   assert.match(
     output,
-    /\/\/ Lua 25: CommonHandlers\.OnNoSleepAnimOver\("idle"\),?\nTODO<StateEvent<Context, StateName>>\(25\),/,
+    /\/\/ Lua 25: CommonHandlers\.OnNoSleepAnimOver\("idle"\),?\n\/\/ CommonHandlers\.OnNoSleepAnimOver: scaffold it with 'stategraphs\/commonstates\.lua#CommonHandlers\.OnNoSleepAnimOver'\.\n\/\/ JS draft: CommonHandlers\.OnNoSleepAnimOver\("idle"\)\nTODO<StateEvent<Context, StateName>>\(25\),/,
   );
+});
+
+const commonstates = [
+  'local function onfreeze(inst) end',
+  'CommonHandlers = {}',
+  'CommonHandlers.OnFreeze = function()',
+  '    return EventHandler("freeze", onfreeze)',
+  'end',
+  'CommonHandlers.OnNoSleepAnimOver = function(nextstate)',
+  '    return EventHandler("animover", function(inst)',
+  '        if inst.sg.mem.sleeping then',
+  '            inst.sg:GoToState("sleep")',
+  '        else',
+  '            nextstate(inst)',
+  '        end',
+  '    end)',
+  'end',
+  'CommonHandlers.OnNoSleepTimeEvent = function(t, fn)',
+  '    return TimeEvent(t, function(inst) fn(inst) end)',
+  'end',
+].join('\n');
+
+test('writes a CommonHandlers builder that returns an EventHandler or TimeEvent as the TS call', () => {
+  const animover = emitGraphFunctionScaffold(
+    commonstates,
+    'stategraphs/commonstates.lua',
+    'CommonHandlers.OnNoSleepAnimOver',
+  );
+  assert.match(animover, /import \{ EventHandler \} from '\.\/stategraph';/);
+  assert.match(
+    animover,
+    /\/\/ Lua 7-13: return EventHandler\("animover", function\(inst\)\nreturn EventHandler\("animover", sg => \{\nvoid \[sg\];/,
+  );
+  assert.match(animover, /\/\/ JS draft: sg\.mem\.sleeping\nTODO<boolean>\(8\)/);
+  assert.match(animover, /\/\/ JS draft: sg\.goToState\("sleep"\);\nTODO<void>\(9\);/);
+  // The builder's own parameter stays a closure.
+  assert.match(animover, /\/\/ JS draft: nextstate\(sg\.context\);\nTODO<void>\(11\);\n\}\n\}\);/);
+
+  const freeze = emitGraphFunctionScaffold(commonstates, 'stategraphs/commonstates.lua', 'CommonHandlers.OnFreeze');
+  assert.match(
+    freeze,
+    /return EventHandler\("freeze", \(sg, data\) => \{\nvoid \[sg, data\];\n\/\/ Lua 4: onfreeze, which its own selector scaffolds\n\/\/ JS draft: onfreeze\(sg\.context, data\);\nTODO<void>\(4\);\n\}\);/,
+  );
+
+  // A time that is a parameter stays a TODO.
+  const time = emitGraphFunctionScaffold(
+    commonstates,
+    'stategraphs/commonstates.lua',
+    'CommonHandlers.OnNoSleepTimeEvent',
+  );
+  assert.match(time, /import \{ TimeEvent \} from '\.\/stategraph';/);
+  assert.match(time, /return TimeEvent\(TODO<number>\(16\), sg => \{/);
 });
 
 test('keeps the last of a repeated key and notes fields StateDefinition does not have', () => {

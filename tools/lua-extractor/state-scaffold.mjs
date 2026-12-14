@@ -1,6 +1,7 @@
 import { stringValue } from './lua-eval.mjs';
 import { luaParameterNames, walkLua } from './lua-source.mjs';
-import { luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
+import { draftExpression } from './scaffold-js-draft.mjs';
+import { emitSourceScaffold, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { UNIT_IMPORT } from './unit-hints.mjs';
 import luaparse from 'luaparse';
 
@@ -38,7 +39,7 @@ function stateTables(source) {
 }
 
 function isGlobal(node, name) {
-  return node.type === 'Identifier' && node.name === name && !node.isLocal;
+  return node?.type === 'Identifier' && node.name === name && !node.isLocal;
 }
 
 /** A timeline time made of numbers, FRAMES and + - * / only, so the draft compiles beside the FRAMES import. */
@@ -61,47 +62,39 @@ function timeDraft(node) {
   return undefined;
 }
 
-/** The scaffold of one State table; `unexecuted` as for emitSourceScaffold. */
-export function emitStateScaffold(source, file, selector, unexecuted = []) {
-  const [, line, stateName] = STATE_SELECTOR.exec(selector) ?? [];
-  const tables = stateTables(source);
-  const matches = tables.filter(({ call, name }) => (line ? call.loc.start.line === Number(line) : name === stateName));
-  if (matches.length !== 1) {
-    const named = tables
-      .filter(({ name }) => name !== undefined)
-      .map(({ name }) => name)
-      .join(', ');
-    throw new Error(
-      matches.length
-        ? `Ambiguous ${file}#${selector}: use ${matches.map(({ call }) => `State:@${call.loc.start.line}`).join(', ')}`
-        : `No State table ${file}#${selector}. States written as tables: ${named || 'none'}. CommonStates.Add* states ` +
-          'have no table here: scaffold their commonstates.lua functions.',
-    );
-  }
-  const [{ call, table, name }] = matches;
-  const regions = unexecuted.filter(region => region.file === file);
-  const todo = 'TODO';
+/** `CommonHandlers.X(...)`: a commonstates.lua builder the entry calls, or undefined. */
+function commonHandler(node) {
+  return node.type === 'CallExpression' &&
+    node.base.type === 'MemberExpression' &&
+    node.base.indexer === '.' &&
+    isGlobal(node.base.base, 'CommonHandlers')
+    ? node.base.identifier.name
+    : undefined;
+}
+
+/** A callback passed by reference (`PlayFootstep`, `fns.onenter`), which its own selector scaffolds. */
+function isReference(node) {
+  return (
+    (node?.type === 'Identifier' || (node?.type === 'MemberExpression' && node.indexer === '.')) &&
+    draftExpression(node, null) !== undefined
+  );
+}
+
+/**
+ * The stategraph entries a scaffold writes as TS: TimeEvent / FrameEvent, EventHandler and the callbacks they hold,
+ * with each callback over `sg` and its body scaffolded in place. `used` collects the stategraph.ts names the output
+ * imports; holes are typed over the scaffold's `Context` and `StateName`.
+ */
+function graphEntries(source, { todo, regions }) {
+  const used = new Set();
   const header = new Set();
-  const used = new Set(['State']);
   let hasTodo = false;
-  const hole = (holeLine, type) => {
+  const hole = (line, type) => {
     hasTodo = true;
-    return `${todo}<${type}>(${holeLine})`;
+    return `${todo}<${type}>(${line})`;
   };
-  // Names the state's GoToState calls use: the graph's StateName union starts from them.
-  const stateNames = new Set(name === undefined ? [] : [name]);
-  walkLua(table, node => {
-    if (
-      node.type === 'CallExpression' &&
-      node.base.type === 'MemberExpression' &&
-      node.base.identifier.name === 'GoToState'
-    ) {
-      const target = node.arguments[0] && stringValue(node.arguments[0]);
-      if (target !== undefined) {
-        stateNames.add(target);
-      }
-    }
-  });
+  /** An entry's Lua source; an entry spanning lines keeps its first one, as its callback's statements follow. */
+  const head = node => luaComment(source, node).split('\n')[0];
 
   /** A Lua callback as a TS arrow: `sg` first, then the Lua parameters after the entity under their Lua names. */
   const callback = (fn, extra = []) => {
@@ -139,72 +132,218 @@ export function emitStateScaffold(source, file, selector, unexecuted = []) {
     return `${parameters} => {\n${[...notes, ...extraNote, unused, body.statements].filter(Boolean).join('\n')}\n}`;
   };
 
-  /** A field value this scaffold cannot write: its Lua source and a typed hole. */
-  const field = (key, value, type, note = '') =>
-    `// Lua ${luaRange(value)}: ${key} = …${note}\n${key}: ${hole(value.loc.start.line, type)},`;
+  /**
+   * A callback the Lua passes by reference, as an arrow over `sg` that calls it with the entity: the Lua function
+   * takes `inst`, the TS callback the graph. The call stays a TODO until that function is ported (its own selector).
+   */
+  const referenced = (fn, extra = []) => {
+    const names = ['sg', ...extra];
+    const parameters = names.length === 1 ? 'sg' : `(${names.join(', ')})`;
+    const call = `${draftExpression(fn, null)}(${['sg.context', ...extra].join(', ')})`;
+    return `${parameters} => {
+void [${names.join(', ')}];
+// Lua ${fn.loc.start.line}: ${luaComment(source, fn)
+      .split('\n')[0]
+      .replace(/^\/\/ Lua \d+: /, '')}, which its own selector scaffolds
+// JS draft: ${call};
+${hole(fn.loc.start.line, 'void')};
+}`;
+  };
 
-  /** An entry's Lua source; an entry spanning lines keeps its first one, as its callback's statements follow. */
-  const head = node => luaComment(source, node).split('\n')[0];
+  /** A `CommonHandlers.X(...)` entry: the call drafted, the builder's selector named, and a typed hole. */
+  const builder = (entry, name, type) => {
+    used.add(type);
+    const args = entry.arguments.map(arg => draftExpression(arg, null));
+    const draft = args.every(arg => arg !== undefined)
+      ? `// JS draft: CommonHandlers.${name}(${args.join(', ')})\n`
+      : '';
+    return `// CommonHandlers.${name}: scaffold it with 'stategraphs/commonstates.lua#CommonHandlers.${name}'.\n${draft}${hole(entry.loc.start.line, `${type}<Context, StateName>`)}`;
+  };
 
+  /** A timeline entry's TS, without its trailing comma. */
   const timelineEntry = entry => {
     const comment = head(entry);
+    const handler = commonHandler(entry);
+    if (handler !== undefined) {
+      return `${comment}\n${builder(entry, handler, 'TimelineEvent')}`;
+    }
     if (entry.type === 'CallExpression' && entry.base.type === 'Identifier' && !entry.base.isLocal) {
       const [time, fn] = entry.arguments;
       const kind = entry.base.name;
       const frames = kind === 'FrameEvent' || kind === 'SoundFrameEvent';
-      const at = time && timeDraft(time);
-      const seconds = at === undefined ? undefined : frames ? `${at} * FRAMES` : at;
-      if ((kind === 'TimeEvent' || kind === 'FrameEvent') && (fn?.type === 'FunctionDeclaration' || isName(fn))) {
+      const drafted = time && timeDraft(time);
+      const seconds = drafted === undefined ? undefined : frames ? `${drafted} * FRAMES` : drafted;
+      if ((kind === 'TimeEvent' || kind === 'FrameEvent') && (fn?.type === 'FunctionDeclaration' || isReference(fn))) {
         used.add('TimeEvent');
         if (seconds?.includes('FRAMES')) {
           used.add('FRAMES');
         }
         const at = seconds ?? hole(time.loc.start.line, 'number');
-        if (isName(fn)) {
-          used.add('TimelineEvent');
-          return `${comment}\n${named(fn)}TimeEvent(${at}, ${hole(fn.loc.start.line, "TimelineEvent<Context, StateName>['fn']")}),`;
-        }
-        return `${comment}\nTimeEvent(${at}, ${callback(fn)}),`;
+        return `${comment}\nTimeEvent(${at}, ${fn.type === 'FunctionDeclaration' ? callback(fn) : referenced(fn)})`;
       }
       if (kind === 'SoundTimeEvent' || kind === 'SoundFrameEvent') {
         const sound = stringValue(fn);
         const draft =
           seconds !== undefined && sound !== undefined
-            ? `// JS draft: TimeEvent(${seconds}, sg => sg.context.SoundEmitter.PlaySound(${JSON.stringify(sound)})),\n`
+            ? `// JS draft: TimeEvent(${seconds}, sg => sg.context.SoundEmitter.PlaySound(${JSON.stringify(sound)}))\n`
             : '';
         used.add('TimelineEvent');
-        return `${comment}\n${draft}${hole(entry.loc.start.line, 'TimelineEvent<Context, StateName>')},`;
+        return `${comment}\n${draft}${hole(entry.loc.start.line, 'TimelineEvent<Context, StateName>')}`;
       }
     }
     used.add('TimelineEvent');
-    return `${comment}\n${hole(entry.loc.start.line, 'TimelineEvent<Context, StateName>')},`;
+    return `${comment}\n${hole(entry.loc.start.line, 'TimelineEvent<Context, StateName>')}`;
   };
 
+  /** An events entry's TS, without its trailing comma. */
   const eventEntry = entry => {
     const comment = head(entry);
-    if (isEventHandler(entry)) {
+    const handler = commonHandler(entry);
+    if (handler !== undefined) {
+      return `${comment}\n${builder(entry, handler, 'StateEvent')}`;
+    }
+    if (entry.type === 'CallExpression' && isGlobal(entry.base, 'EventHandler')) {
       const [event, fn] = entry.arguments;
-      const eventName = stringValue(event);
-      if (eventName !== undefined && fn?.type === 'FunctionDeclaration') {
+      const eventName = event && stringValue(event);
+      if (eventName !== undefined && (fn?.type === 'FunctionDeclaration' || isReference(fn))) {
         used.add('EventHandler');
-        return `${comment}\nEventHandler(${JSON.stringify(eventName)}, ${callback(fn, ['data'])}),`;
-      }
-      if (eventName !== undefined && isName(fn)) {
-        used.add('EventHandler');
-        used.add('StateEvent');
-        return `${comment}\n${named(fn)}EventHandler(${JSON.stringify(eventName)}, ${hole(fn.loc.start.line, "StateEvent<Context, StateName>['fn']")}),`;
+        const arrow = fn.type === 'FunctionDeclaration' ? callback(fn, ['data']) : referenced(fn, ['data']);
+        return `${comment}\nEventHandler(${JSON.stringify(eventName)}, ${arrow})`;
       }
     }
     used.add('StateEvent');
-    return `${comment}\n${hole(entry.loc.start.line, 'StateEvent<Context, StateName>')},`;
+    return `${comment}\n${hole(entry.loc.start.line, 'StateEvent<Context, StateName>')}`;
   };
+
+  /** Whether an entry is one timelineEntry / eventEntry writes as a call rather than one hole. */
+  const isEntry = node =>
+    node?.type === 'CallExpression' &&
+    (['TimeEvent', 'FrameEvent', 'EventHandler'].some(kind => isGlobal(node.base, kind)) ||
+      commonHandler(node) !== undefined);
+
+  /** The imports and placeholder types the entries need. */
+  const preamble = ({ stateNames } = {}) => {
+    const typeImports = ['StateDefinition', 'StateEvent', 'TimelineEvent'].filter(type => used.has(type));
+    const valueImports = ['EventHandler', 'FRAMES', 'State', 'TimeEvent'].filter(value => used.has(value));
+    const imports = [...valueImports, ...typeImports.map(type => `type ${type}`)].join(', ');
+    const union = stateNames?.size ? [...stateNames].map(state => JSON.stringify(state)).join(' | ') : 'string';
+    // The placeholders only matter where a hole is typed over them.
+    const typed = typeImports.length > 0 || used.has('State');
+    return `${[...header].join('\n')}
+import { ${imports} } from './stategraph';
+${
+  typed
+    ? `
+/** The entity the graph drives (\`sg.context\`): replace with the graph's context type. */
+type Context = unknown;
+/** ${stateNames ? 'This state and the states it goes to' : 'The graph’s states'}: replace with the graph's state name union. */
+type StateName = ${union};
+`
+    : ''
+}`;
+  };
+
+  return {
+    used,
+    hole,
+    head,
+    callback,
+    referenced,
+    timelineEntry,
+    eventEntry,
+    isEntry,
+    preamble,
+    get hasTodo() {
+      return hasTodo;
+    },
+  };
+}
+
+/**
+ * A function scaffold for an SG file (emitSourceScaffold), where a builder such as commonstates.lua's
+ * `CommonHandlers.OnNoSleepAnimOver` returns `EventHandler(...)` or `TimeEvent(...)`: that return is written as the TS
+ * call with its callback over `sg` scaffolded in place, instead of one hole.
+ */
+export function emitGraphFunctionScaffold(source, file, selector, unexecuted = []) {
+  let entries;
+  const output = emitSourceScaffold(source, file, selector, unexecuted, todo => {
+    entries = graphEntries(source, { todo, regions: unexecuted.filter(region => region.file === file) });
+    return {
+      renderReturn(statement) {
+        const [value] = statement.arguments;
+        if (statement.arguments.length !== 1 || !entries.isEntry(value)) {
+          return undefined;
+        }
+        const kind = value.base.type === 'Identifier' ? value.base.name : undefined;
+        const code =
+          commonHandler(value) === undefined && kind === 'EventHandler'
+            ? entries.eventEntry(value)
+            : commonHandler(value) === undefined
+              ? entries.timelineEntry(value)
+              : undefined;
+        if (code === undefined) {
+          return undefined;
+        }
+        // The entry's head comment, then `return <call>;`.
+        const [comment, ...rest] = code.split('\n');
+        return `${comment.replace(/^(\/\/ Lua [\d-]+: )/, '$1return ')}\nreturn ${rest.join('\n')};`;
+      },
+      get hasTodo() {
+        return entries.hasTodo;
+      },
+      preamble: () => (entries.used.size ? entries.preamble() : ''),
+    };
+  });
+  return output;
+}
+
+/** The scaffold of one State table; `unexecuted` as for emitSourceScaffold. */
+export function emitStateScaffold(source, file, selector, unexecuted = []) {
+  const [, line, stateName] = STATE_SELECTOR.exec(selector) ?? [];
+  const tables = stateTables(source);
+  const matches = tables.filter(({ call, name }) => (line ? call.loc.start.line === Number(line) : name === stateName));
+  if (matches.length !== 1) {
+    const named = tables
+      .filter(({ name }) => name !== undefined)
+      .map(({ name }) => name)
+      .join(', ');
+    throw new Error(
+      matches.length
+        ? `Ambiguous ${file}#${selector}: use ${matches.map(({ call }) => `State:@${call.loc.start.line}`).join(', ')}`
+        : `No State table ${file}#${selector}. States written as tables: ${named || 'none'}. CommonStates.Add* states ` +
+          'have no table here: scaffold their commonstates.lua functions.',
+    );
+  }
+  const [{ call, table, name }] = matches;
+  const todo = 'TODO';
+  const entries = graphEntries(source, { todo, regions: unexecuted.filter(region => region.file === file) });
+  const { used, hole, head, callback, referenced, timelineEntry, eventEntry } = entries;
+  used.add('State');
+  // Names the state's GoToState calls use: the graph's StateName union starts from them.
+  const stateNames = new Set(name === undefined ? [] : [name]);
+  walkLua(table, node => {
+    if (
+      node.type === 'CallExpression' &&
+      node.base.type === 'MemberExpression' &&
+      node.base.identifier.name === 'GoToState'
+    ) {
+      const target = node.arguments[0] && stringValue(node.arguments[0]);
+      if (target !== undefined) {
+        stateNames.add(target);
+      }
+    }
+  });
+
+  /** A field value this scaffold cannot write: its Lua source and a typed hole. */
+  const field = (key, value, type, note = '') =>
+    `// Lua ${luaRange(value)}: ${key} = …${note}\n${key}: ${hole(value.loc.start.line, type)},`;
 
   const list = (key, value, entry, type) => {
     if (value.type !== 'TableConstructorExpression' || !value.fields.every(item => item.type === 'TableValue')) {
       used.add(type);
       return field(key, value, `readonly ${type}<Context, StateName>[]`);
     }
-    return `${key}: [\n${value.fields.map(item => entry(item.value)).join('\n')}\n],`;
+    return `${key}: [\n${value.fields.map(item => `${entry(item.value)},`).join('\n')}\n],`;
   };
 
   const fields = table.fields.map((item, index) => {
@@ -233,18 +372,16 @@ export function emitStateScaffold(source, file, selector, unexecuted = []) {
         : field(key, value, 'readonly string[]');
     }
     if (CALLBACK_FIELDS.has(key)) {
-      const extra = CALLBACK_FIELDS.get(key);
+      const extra = CALLBACK_FIELDS.get(key) ? [CALLBACK_FIELDS.get(key)] : [];
       if (value.type === 'FunctionDeclaration') {
-        return `${head(item)}\n${key}: ${callback(value, extra ? [extra] : [])},`;
+        return `${head(item)}\n${key}: ${callback(value, extra)},`;
       }
-      // `onenter = onenterfrozen`: a function defined elsewhere, which its own selector scaffolds.
+      // `onenter = onenterfrozen`: an arrow that calls the function, which its own selector scaffolds.
+      if (isReference(value)) {
+        return `${head(item)}\n${key}: ${referenced(value, extra)},`;
+      }
       used.add('StateDefinition');
-      return field(
-        key,
-        value,
-        `NonNullable<StateDefinition<Context, StateName>['${key}']>`,
-        ' (scaffold the function it names with its own selector)',
-      );
+      return field(key, value, `NonNullable<StateDefinition<Context, StateName>['${key}']>`);
     }
     if (key === TIMELINE_FIELD) {
       return list(key, value, timelineEntry, 'TimelineEvent');
@@ -255,41 +392,17 @@ export function emitStateScaffold(source, file, selector, unexecuted = []) {
     return `// Lua ${luaRange(item)}: ${key} has no StateDefinition field.\n${commentOut(luaComment(source, item))}`;
   });
 
-  const typeImports = ['StateDefinition', 'StateEvent', 'TimelineEvent'].filter(type => used.has(type));
-  const valueImports = ['EventHandler', 'FRAMES', 'State', 'TimeEvent'].filter(value => used.has(value));
-  const imports = [...valueImports, ...typeImports.map(type => `type ${type}`)].join(', ');
   const label = name ?? `@${call.loc.start.line}`;
   const exportName =
     name !== undefined && /^[A-Za-z_]\w*$/.test(name) ? `${name}_state` : `state_L${call.loc.start.line}`;
-  const union = stateNames.size ? [...stateNames].map(state => JSON.stringify(state)).join(' | ') : 'string';
   return `// Scaffold from ${file}:${call.loc.start.line} (State ${label}).
 // The callbacks take the graph as \`sg\`: the Lua entity parameter is \`sg.context\` and its \`.sg\` is \`sg\`.
-${[...header].join('\n')}
-import { ${imports} } from './stategraph';
-
-/** The entity the graph drives (\`sg.context\`): replace with the graph's context type. */
-type Context = unknown;
-/** This state and the states it goes to: replace with the graph's state name union. */
-type StateName = ${union};
-
-${hasTodo ? todoHelper(todo, file) : ''}
+${entries.preamble({ stateNames })}
+${entries.hasTodo ? todoHelper(todo, file) : ''}
 export const ${exportName} = State<Context, StateName>({
 ${fields.join('\n')}
 });
 `;
-}
-
-/** A callback passed by name (`TimeEvent(2*FRAMES, PlayFootstep)`), which its own selector scaffolds. */
-function isName(node) {
-  return node?.type === 'Identifier';
-}
-
-function named(fn) {
-  return `// ${fn.name}: scaffold it with its own selector; the callback takes \`sg\`, not the entity.\n`;
-}
-
-function isEventHandler(node) {
-  return node.type === 'CallExpression' && isGlobal(node.base, 'EventHandler');
 }
 
 function luaRange({ loc: { start, end } }) {

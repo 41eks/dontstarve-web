@@ -232,15 +232,38 @@ pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
   => { … })`; a time made of anything but numbers and `FRAMES` is a `TODO<number>`. `events` entries:
   `EventHandler("name", function …)` becomes `EventHandler('name', (sg, data) => { … })`.
 - A callback passed by name (`TimeEvent(2*FRAMES, PlayFootstep)`, `onenter = onenterfrozen`) keeps the time or event
-  name and leaves the function as a typed TODO: scaffold that function with its own selector. Any other entry
-  (`SoundFrameEvent`, with a draft, and `CommonHandlers.*`) is one typed TODO under its Lua source.
+  name and becomes an arrow over `sg` whose TODO drafts the call with the entity (`PlayFootstep(sg.context)`): the Lua
+  function takes `inst`. Scaffold that function with its own selector.
+- A `CommonHandlers.X(...)` entry is a typed TODO with the call drafted and the selector of its builder
+  (`stategraphs/commonstates.lua#CommonHandlers.X`, below). Any other entry (`SoundFrameEvent`, with a draft) is one
+  typed TODO under its Lua source.
 - A key the Lua table sets twice keeps its last value, as Lua does; the earlier one stays as a note. Fields with no
   `StateDefinition` counterpart (`server_states`) stay as notes.
 - `Context` and `StateName` (this state and the states it goes to by name) are placeholders for the graph's own types.
 - States a `CommonStates.Add*` builder adds have no table in the SG file: scaffold the commonstates.lua function.
 
-Every State table of every SG file (3610) scaffolds and type-checks under `strict`, `noUnusedLocals` and
-`noUnusedParameters` beside `packages/stategraphs/src/stategraph.ts`.
+### CommonHandlers and other entry builders
+
+A function scaffold of an SG file (any selector but `State:`) writes a `return EventHandler(...)`, `return
+TimeEvent(...)` or `return FrameEvent(...)` as the TS call, with its callback written as in the State scaffold, instead
+of one hole. That covers commonstates.lua's `CommonHandlers` builders and the SG files' own (`ShadowChess.Events`):
+
+```sh
+pnpm extract:lua --scaffold 'stategraphs/commonstates.lua#CommonHandlers.OnNoSleepAnimOver'
+pnpm extract:lua --scaffold 'stategraphs/commonstates.lua#CommonHandlers.OnFreeze'
+```
+
+`CommonHandlers.OnNoSleepAnimOver(nextstate)` gives `return EventHandler('animover', sg => { … })`, whose body drafts
+`sg.mem.sleeping`, `sg.goToState("sleep")` and `nextstate(sg.context)`: the builder's parameters stay closures.
+`CommonHandlers.OnFreeze()` returns `EventHandler("freeze", onfreeze)`, so its arrow drafts `onfreeze(sg.context,
+data)`. A time that is not numbers and `FRAMES` (`OnNoSleepTimeEvent`'s `t`) is a `TODO<number>`. A builder that
+returns anything else (`CommonHandlers.OnNoSleepFrameEvent` returns another builder's call) keeps the usual return
+hole. The TS builders live in the `CommonHandlers` object of `packages/stategraphs/src/commonstates.ts`, generic over
+the graph's context, state names and spec; the scaffold's `Context` and `StateName` stand in for them.
+
+Every State table of every SG file (3610) and every function of every SG file (17607, 46 of them such builders)
+scaffolds and type-checks under `strict`, `noUnusedLocals` and `noUnusedParameters` beside
+`packages/stategraphs/src/stategraph.ts`.
 
 ### Functions the graph and brain use
 

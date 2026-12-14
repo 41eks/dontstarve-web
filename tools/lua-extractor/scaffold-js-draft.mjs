@@ -168,7 +168,7 @@ function draftStateGraphCall(node, self) {
  * idioms: `a and b or c` drafts `(a ? b : c)`, which differs when `b` is nil or false, and `a or b` drafts `(a ?? b)`,
  * which differs when `a` is false.
  */
-function draftExpression(node, self) {
+export function draftExpression(node, self) {
   switch (node.type) {
     case 'BinaryExpression': {
       if (node.operator === '..') {
