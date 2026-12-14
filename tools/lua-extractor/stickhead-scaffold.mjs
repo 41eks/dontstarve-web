@@ -8,7 +8,13 @@ import {
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 import { apiHints } from './lua-api-types.mjs';
-import { draftPairsLoop, renderDraftCondition, renderDraftStatement } from './scaffold-js-draft.mjs';
+import {
+  draftPairsLoop,
+  markNonEntityLocals,
+  markVectorLocals,
+  renderDraftCondition,
+  renderDraftStatement,
+} from './scaffold-js-draft.mjs';
 import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
@@ -130,9 +136,11 @@ export function sourceFunctionSignature(node, name = 'LuaSignature') {
 /**
  * A scaffold for an SG, brain, behaviour or component function identified by name or source position. `unexecuted`
  * lists the regions of the file no replay ran (a snapshot's `declarations.unexecuted`); those inside the function are
- * marked as in the prefab scaffold.
+ * marked as in the prefab scaffold. `extension(todo)` may return hooks a file kind adds (state-scaffold.mjs for SG
+ * files): `renderReturn(statement)` writes a return statement or returns undefined, `hasTodo` reports its holes and
+ * `preamble()` the imports and types they need.
  */
-export function emitSourceScaffold(source, file, selector, unexecuted = []) {
+export function emitSourceScaffold(source, file, selector, unexecuted = [], extension) {
   const parsed = parseLuaSource(source);
   const nodes = parsed.filter(node => node.type === 'FunctionDeclaration');
   const names = luaFunctionNames(
@@ -162,26 +170,39 @@ export function emitSourceScaffold(source, file, selector, unexecuted = []) {
   return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
     unexecuted: unexecuted.filter(region => region.file === file),
     jsDraft: true,
+    extension,
   });
 }
 
-function emitFunctionScaffold(source, file, node, exportName, parameterNames, signature, { unexecuted, jsDraft }) {
+function emitFunctionScaffold(
+  source,
+  file,
+  node,
+  exportName,
+  parameterNames,
+  signature,
+  { unexecuted, jsDraft, extension },
+) {
   const { parameters, loc } = node;
   const occupiedNames = new Set([exportName, ...parameterNames]);
   let todo = 'TODO';
   while (occupiedNames.has(todo)) {
     todo = '_' + todo;
   }
+  const hooks = extension?.(todo);
   const { header, statements, hasTodo } = scaffoldFunctionBody(source, node, {
     todo,
     returnType: 'ReturnType<LuaSignature>',
     unexecuted,
     jsDraft,
+    renderReturn: hooks?.renderReturn,
   });
-  const helper = hasTodo ? todoHelper(todo, file) : '';
+  const helper = hasTodo || hooks?.hasTodo ? todoHelper(todo, file) : '';
+  const preamble = hooks?.preamble() ?? '';
   const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
   const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
   return `// Scaffold from ${file}:${loc.start.line}.${header.length ? '\n' + header.join('\n') : ''}
+${preamble}
 ${signature}
 
 ${helper}
@@ -202,13 +223,18 @@ export function todoHelper(todo, file) {
  * `header` notes the `unexecuted` regions. `moved` maps statements ported elsewhere to the note that replaces them.
  * `prepared` maps whole-component constructor statements to their translation or draft note. With `jsDraft`, `self`
  * is how the drafts write the Lua `self` (see scaffold-js-draft.mjs): 'this' in a class body, null where it has none.
+ * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(
   source,
   node,
-  { todo, returnType, unexecuted = [], moved = new Map(), prepared, jsDraft = false, self = 'self' },
+  { todo, returnType, unexecuted = [], moved = new Map(), prepared, jsDraft = false, self = 'self', renderReturn },
 ) {
   const { body, loc } = node;
+  if (jsDraft) {
+    markNonEntityLocals(source, node);
+    markVectorLocals(node);
+  }
   let hasTodo = false;
   let hasUnits = false;
   // The Lua source of a hole, followed by the DST lengths it writes (see unit-hints.mjs) and the lua-api-map form of
@@ -257,6 +283,10 @@ export function scaffoldFunctionBody(
             return `${keyword} (\n${comment}\n${test}\n) {\n${marked(clause)}${render(clause.body)}`;
           });
           return `${branches.join('\n')}\n}`;
+        }
+        const written = statement.type === 'ReturnStatement' ? renderReturn?.(statement) : undefined;
+        if (written !== undefined) {
+          return written;
         }
         const loop = jsDraft ? draftPairsLoop(statement, todo, hole, self) : undefined;
         if (loop) {

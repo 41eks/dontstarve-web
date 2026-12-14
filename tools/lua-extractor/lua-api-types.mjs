@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
+
 /**
  * The Lua → TS API map (packages/prefab/docs/lua-api-map.md) as the extractor reads it: the arguments the engine passes
  * to a callback registered through a shared entity API, and the TS form the map gives each registration.
@@ -28,8 +32,11 @@ export const API_STATIC_CONTRACTS = new Map([['MakePlacer', { parameters: ['Pref
 /**
  * The EntityScript methods whose TS form in lua-api-map.md is the same call under the TS name (`inst:AddTag(tag)` →
  * `inst.addTag(tag)`). `tags` marks the methods that take their tags as one array: Lua's varargs and its table form
- * both become `(['a', 'b'])`. The Lua aliases `HasAllTags` and `HasAnyTag` have no TS alias. JS drafts use this table
- * for an entity receiver; any other method keeps its Lua name.
+ * both become `(['a', 'b'])`. The Lua aliases `HasAllTags` and `HasAnyTag` have no TS alias. `task` marks the
+ * entityscript.lua tasks, which call `fn(inst, ...)` with the arguments from `extraFrom` on: the TS task takes
+ * `fn(inst)` only, so the draft moves those arguments into a closure, and drops a nil `initialdelay` (the argument at
+ * that index), which defaults to the period in both. JS drafts use this table for an entity receiver; any other method
+ * keeps its Lua name.
  */
 export const ENTITY_METHODS = new Map([
   ['AddTag', { name: 'addTag' }],
@@ -44,10 +51,29 @@ export const ENTITY_METHODS = new Map([
   ['ListenForEvent', { name: 'ListenForEvent' }],
   ['PushEvent', { name: 'PushEvent' }],
   ['RemoveEventCallback', { name: 'RemoveEventCallback' }],
-  ['DoTaskInTime', { name: 'DoTaskInTime' }],
-  ['DoPeriodicTask', { name: 'DoPeriodicTask' }],
+  ['DoTaskInTime', { name: 'DoTaskInTime', task: { extraFrom: 2 } }],
+  ['DoPeriodicTask', { name: 'DoPeriodicTask', task: { extraFrom: 3, initialdelay: 2 } }],
   ['PushEventInTime', { name: 'PushEventInTime' }],
+  ['IsValid', { name: 'isValid' }],
   ['CancelAllPendingTasks', { name: 'CancelAllPendingTasks' }],
+]);
+
+/**
+ * Registrations whose callback the source calls with values other than entities: the method, the index of its callback
+ * argument and the indices of the callback's parameters that receive such a value (`WatchWorldState("isday", fn)` calls
+ * `fn(inst, value)`). JS drafts treat any other name as a possible entity (see scaffold-js-draft.mjs isEntityReceiver);
+ * these parameters keep their Lua method names. Only a method one component owns belongs here, matched by its name
+ * alone: `SetOnHit` is combat's `onhitfn(inst, attacker, damage)` and complexprojectile's `(inst, attacker, target)`.
+ * `ListenForEvent`'s `data` is not one either: `onputininventory` passes the owner itself.
+ */
+export const CALLBACK_VALUE_PARAMETERS = new Map([
+  // entityscript.lua WatchWorldState: fn(inst, value).
+  ['WatchWorldState', { argument: 1, values: [1] }],
+  // equippable.lua onequiptomodelfn(inst, owner, from_ground); inventoryitem.lua onpickupfn(inst, pickupguy, src_pos).
+  ['SetOnEquipToModel', { argument: 0, values: [2] }],
+  ['SetOnPickupFn', { argument: 0, values: [2] }],
+  // workable.lua onwork(inst, worker, workleft, numworks).
+  ['SetOnWorkCallback', { argument: 0, values: [2, 3] }],
 ]);
 
 /**
@@ -270,4 +296,43 @@ export function apiHints(node) {
     }
   }
   return [...notes];
+}
+
+/**
+ * The prefabs world_fx.ts plays (the keys of its FX_PREFABS), which a draft spawns through the world's fx instead of
+ * spawnPrefab. Read from the TS source, so a newly ported effect needs no entry here.
+ */
+export const WORLD_FX_PREFABS = worldFxPrefabs();
+
+function worldFxPrefabs() {
+  const file = fileURLToPath(new URL('../../packages/prefab/src/world_fx.ts', import.meta.url));
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest);
+  const names = new Set();
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) {
+      continue;
+    }
+    for (const declaration of statement.declarationList.declarations) {
+      let value = declaration.initializer;
+      while (value && (ts.isSatisfiesExpression(value) || ts.isAsExpression(value))) {
+        value = value.expression;
+      }
+      if (
+        ts.isIdentifier(declaration.name) &&
+        declaration.name.text === 'FX_PREFABS' &&
+        value &&
+        ts.isObjectLiteralExpression(value)
+      ) {
+        for (const property of value.properties) {
+          if (property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))) {
+            names.add(property.name.text);
+          }
+        }
+      }
+    }
+  }
+  if (!names.size) {
+    throw new Error(`No FX_PREFABS in ${file}`);
+  }
+  return names;
 }

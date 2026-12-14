@@ -119,7 +119,7 @@ export function emitPrefabScaffold(source, file) {
       parameters[i].type === 'VarargLiteral' ? `...${name}: unknown[]` : `${name}: unknown`,
     );
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
-    const result = scaffoldFunctionBody(source, fn, { todo, returnType: 'unknown', moved });
+    const result = scaffoldFunctionBody(source, fn, { todo, returnType: 'unknown', moved, jsDraft: true });
     hasTodo ||= result.hasTodo;
     result.header.forEach(line => header.add(line));
     const docs = [`Lua ${lineLabel(statement)}: \`${lua}\`.`];

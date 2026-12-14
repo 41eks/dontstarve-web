@@ -50,6 +50,7 @@ import { RECORD_ID, RECORD_ITEM_SPECS } from '@dontstarve-web/prefab/records';
 import { PHONOGRAPH_ID, configurePhonographEntity } from '@dontstarve-web/prefab/phonograph';
 import { BOOK_ITEM_SPECS } from '@dontstarve-web/prefab/books';
 import { BURNABLE_ITEM_DEFINITIONS, configureBurnableItemEntity } from '@dontstarve-web/prefab/burnableItems';
+import { configureGunpowderEntity, GUNPOWDER_ID } from '../packages/prefab/src/gunpowder';
 import { TORCH_FUEL } from '@dontstarve-web/prefab/torch';
 import { LIGHT_STAFF_USES, isLightStaff } from '@dontstarve-web/prefab/staff';
 import { configureTradableEntity, hasTradableGoldValue } from '@dontstarve-web/prefab/tradable';
@@ -212,11 +213,13 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                                     ? configureBedrollStrawEntity
                                                     : itemId === LUNARPLANT_KIT_CONFIG.prefab
                                                       ? configureLunarplantKitEntity
-                                                      : handEquipment
-                                                        ? configureEquipmentEntity
-                                                        : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                          ? configureBurnableItemEntity
-                                                          : undefined,
+                                                      : itemId === GUNPOWDER_ID
+                                                        ? configureGunpowderEntity
+                                                        : handEquipment
+                                                          ? configureEquipmentEntity
+                                                          : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                            ? configureBurnableItemEntity
+                                                            : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(itemId === TRAP_ID ? { maxUses: TRAP_CONFIG.maxUses } : {}),

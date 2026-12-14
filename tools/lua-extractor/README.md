@@ -77,8 +77,10 @@ The scaffold imports the generated signature from `./stickheads.schema`. When us
 - Precedence: profile `registrations`, then `localContracts`, then `staticContracts`, then the shared table. A listener with a `source` argument calls `fn(source, data)`, so the table leaves it to the profile, as `support-pillar-config.mjs` does for `startquake` on `TheWorld.net`.
 - JS drafts: `ENTITY_METHODS` lists the EntityScript methods whose map form is the same call under the TS name
   (`AddTag` → `addTag`, `Remove` → `remove`, `ListenForEvent` / `PushEvent` / `DoTaskInTime` unchanged), and which
-  take their tags as one array. `AddComponent`, `TheWorld` events and `animover` need a choice, so they have no draft
-  form; their holes keep the Lua name or an `// API map:` line.
+  take their tags as one array. `DoTaskInTime` and `DoPeriodicTask` move the Lua arguments after `fn` (and after
+  `initialdelay`) into a closure, as the TS tasks call `fn(inst)` only, and leave out a nil `initialdelay`.
+  `AddComponent`, `TheWorld` events and `animover` need a choice, so they have no draft form; their holes keep the Lua
+  name or an `// API map:` line.
 - Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
 
 ### Comment out unported functions
@@ -132,7 +134,7 @@ A `prefabs/` file without `#<selector>` prints one TS module for the whole file.
 - A function declared inside another (a factory's `fn`, `master_postinit` or `onburnt`) leaves a note where it was, also inside an `if`. It closes over the enclosing function's locals, such as a factory's `name` or `data`: pass them as parameters, or keep a closure where the Lua relies on one. A function inside a loop body stays part of the loop's single hole as well.
 - Module-level functions written as `function f`, `f = function`, `local f = function` and table members (`fns.M = function`, `function fns:M`, which some prefabs use to stay under Lua's upvalue limit) become module functions too; a table member is named `fns_M`, and `:` adds its `self` parameter. A function guarded as `cond and function ... end or nil` names the guard in its doc comment.
 - Every other top-level statement (requires, `assets` and `prefabs` lists, constants, tables, loops and the final `return Prefab(...)`) is listed at the top as Lua to port by hand.
-- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with `// Units:` hints. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with the JS drafts and `// Units:` hints. Parameters are `unknown`, and a function that returns a value returns `unknown`.
 
 The output type-checks, under `strict`, `noUnusedLocals` and `noUnusedParameters`, for every file under `prefabs/`.
 
@@ -172,7 +174,11 @@ becomes `return undefined`, and `== nil` / `~= nil` become `=== undefined` / `!=
 the value being compared.
 Simple references, equality comparisons and calls get a `// JS draft` showing the syntax and arguments, including
 `undefined` for a `nil` argument. Calls of the EntityScript methods in `ENTITY_METHODS` on an entity receiver (a name such as
-`inst` or `target` other than `self` and `TheWorld`, or an `.inst` field) use the TS form of the map:
+`inst` or `target` other than `self` and `TheWorld`, or an `.inst` field) use the TS form of the map. A name known to
+hold no entity is not a receiver: a local every assigned value of which is `TheWorld`, a literal, a table, a function,
+arithmetic or a Vector3, and a parameter that a registration in `CALLBACK_VALUE_PARAMETERS` passes a value
+(`WatchWorldState`'s `value`, `SetOnWorkCallback`'s `workleft`); `local ground = TheWorld` keeps
+`ground.HasTag("cave")`. Entity forms:
 `inst:AddTag("x")` drafts `inst.addTag("x")`, `inst:Remove()` drafts `inst.remove()`, and `HasTags` / `HasOneOfTags`
 and their aliases take the tags as one array. Calls of the StateGraphInstance methods in `SG_METHODS` on an `.sg`
 field use the TS `StateGraphInstance` names: `inst.sg:GoToState("idle")` drafts `inst.sg.goToState("idle")`,
@@ -188,6 +194,17 @@ Drafts also cover these forms:
 | `local x = value` | `let x = value;` |
 | `"edible_"..foodtype` | `` `edible_${foodtype}` `` |
 | `assert(cond, msg)` (`msg` defaults to `'assertion failed!'`) | `if (!cond) { throw new Error(msg); }` |
+| `inst:DoPeriodicTask(t, healowner, nil, owner)` | `inst.DoPeriodicTask(t, inst => healowner(inst, owner))` |
+| `owner:DoTaskInTime(0, onhit, inst)` | `owner.DoTaskInTime(0, entity => onhit(entity, inst))` (the parameter avoids the names passed on) |
+| `inst:DoTaskInTime(0, inst.ListenForEvent, "ping", onping)`, `inst:DoTaskInTime(0, inst.Remove)` | `inst.DoTaskInTime(0, inst => inst.ListenForEvent("ping", onping))`, `inst.DoTaskInTime(0, inst => inst.remove())` (an EntityScript method by reference is a method of the task's inst) |
+| `inst.components.explosive:OnBurnt()`, `inst.SoundEmitter:KillSound("hiss")` | `inst.components.explosive!.OnBurnt()`, `inst.SoundEmitter!.KillSound("hiss")` (the TS fields are optional; compared with nil they keep the plain form) |
+| `SpawnPrefab("explode_small").Transform:SetPosition(inst.Transform:GetWorldPosition())` | `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition())` for a prefab in `world_fx.ts` `FX_PREFABS`, otherwise `inst.worldServices?.spawnPrefab?.(id, inst.getPosition())` |
+| `Vector3(x, y, z)`, `Vector3(inst.Transform:GetWorldPosition())`, `inst:GetPosition()` | `new Vector3(x, y, z)`, `inst.getPosition()`, `inst.getPosition()` |
+| `pos - pos0`, `pos0 + d`, `diff * s`, `v / s`, `-v`, `a == b` between Vector3 values | `pos.clone().sub(pos0)`, `pos0.clone().add(d)`, `diff.clone().multiplyScalar(s)`, `v.clone().divideScalar(s)`, `v.clone().negate()`, `a.equals(b)` (a local is a vector when every value assigned to it is; a new vector is not copied again) |
+| `v:LengthSq()`, `v:Length()`, `v:Dot(w)`, `v:DistSq(w)`, `v:Dist(w)`, `v:Cross(w)`, `v:GetNormalized()` | `v.lengthSq()`, `v.length()`, `v.dot(w)`, `v.distanceToSquared(w)`, `v.distanceTo(w)`, `v.clone().cross(w)`, `v.clone().normalize()` (`Normalize`, `Get` and `GetNormalizedAndLength` get no draft) |
+| `inst.Transform:SetPosition(v:Get())`, `SetPosition(other.Transform:GetWorldPosition())`, `SetPosition(x, y, z)` | `inst.copyPosition(v)`, `inst.copyPosition(other.getPosition())`, `inst.setPosition(x, y, z)` |
+| `math.sqrt(x)`, `math.atan(y, x)`, `math.pi`, `math.huge` | `Math.sqrt(x)` (also `abs`, `floor`, `ceil`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, one-argument `log`, `pow`), `Math.atan2(y, x)`, `Math.PI`, `Infinity`; `math.random` keeps its Lua form |
+| `inst:IsValid()` | `inst.isValid()` |
 | `cond and value or default` | `(cond ? value : default)` |
 | `value or default` | `(value ?? default)` |
 | `and` / `or` between booleans (comparisons, `not`) | `&&` / `\|\|` |
@@ -232,15 +249,38 @@ pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
   => { … })`; a time made of anything but numbers and `FRAMES` is a `TODO<number>`. `events` entries:
   `EventHandler("name", function …)` becomes `EventHandler('name', (sg, data) => { … })`.
 - A callback passed by name (`TimeEvent(2*FRAMES, PlayFootstep)`, `onenter = onenterfrozen`) keeps the time or event
-  name and leaves the function as a typed TODO: scaffold that function with its own selector. Any other entry
-  (`SoundFrameEvent`, with a draft, and `CommonHandlers.*`) is one typed TODO under its Lua source.
+  name and becomes an arrow over `sg` whose TODO drafts the call with the entity (`PlayFootstep(sg.context)`): the Lua
+  function takes `inst`. Scaffold that function with its own selector.
+- A `CommonHandlers.X(...)` entry is a typed TODO with the call drafted and the selector of its builder
+  (`stategraphs/commonstates.lua#CommonHandlers.X`, below). Any other entry (`SoundFrameEvent`, with a draft) is one
+  typed TODO under its Lua source.
 - A key the Lua table sets twice keeps its last value, as Lua does; the earlier one stays as a note. Fields with no
   `StateDefinition` counterpart (`server_states`) stay as notes.
 - `Context` and `StateName` (this state and the states it goes to by name) are placeholders for the graph's own types.
 - States a `CommonStates.Add*` builder adds have no table in the SG file: scaffold the commonstates.lua function.
 
-Every State table of every SG file (3610) scaffolds and type-checks under `strict`, `noUnusedLocals` and
-`noUnusedParameters` beside `packages/stategraphs/src/stategraph.ts`.
+### CommonHandlers and other entry builders
+
+A function scaffold of an SG file (any selector but `State:`) writes a `return EventHandler(...)`, `return
+TimeEvent(...)` or `return FrameEvent(...)` as the TS call, with its callback written as in the State scaffold, instead
+of one hole. That covers commonstates.lua's `CommonHandlers` builders and the SG files' own (`ShadowChess.Events`):
+
+```sh
+pnpm extract:lua --scaffold 'stategraphs/commonstates.lua#CommonHandlers.OnNoSleepAnimOver'
+pnpm extract:lua --scaffold 'stategraphs/commonstates.lua#CommonHandlers.OnFreeze'
+```
+
+`CommonHandlers.OnNoSleepAnimOver(nextstate)` gives `return EventHandler('animover', sg => { … })`, whose body drafts
+`sg.mem.sleeping`, `sg.goToState("sleep")` and `nextstate(sg.context)`: the builder's parameters stay closures.
+`CommonHandlers.OnFreeze()` returns `EventHandler("freeze", onfreeze)`, so its arrow drafts `onfreeze(sg.context,
+data)`. A time that is not numbers and `FRAMES` (`OnNoSleepTimeEvent`'s `t`) is a `TODO<number>`. A builder that
+returns anything else (`CommonHandlers.OnNoSleepFrameEvent` returns another builder's call) keeps the usual return
+hole. The TS builders live in the `CommonHandlers` object of `packages/stategraphs/src/commonstates.ts`, generic over
+the graph's context, state names and spec; the scaffold's `Context` and `StateName` stand in for them.
+
+Every State table of every SG file (3610) and every function of every SG file (17607, 46 of them such builders)
+scaffolds and type-checks under `strict`, `noUnusedLocals` and `noUnusedParameters` beside
+`packages/stategraphs/src/stategraph.ts`.
 
 ### Functions the graph and brain use
 

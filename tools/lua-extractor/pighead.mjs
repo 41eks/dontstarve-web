@@ -12,7 +12,7 @@ import { commentOutFunctions } from './comment-out.mjs';
 import { emitComponentScaffold, isComponentScaffold } from './component-scaffold.mjs';
 import { emitPrefabScaffold, isPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
-import { emitStateScaffold, STATE_SELECTOR } from './state-scaffold.mjs';
+import { emitGraphFunctionScaffold, emitStateScaffold, STATE_SELECTOR } from './state-scaffold.mjs';
 import { emitStickHeadSignatures } from './stickhead-signatures.mjs';
 
 const { values } = parseArgs({
@@ -244,8 +244,12 @@ async function main() {
       replayRegions = (await checkedSnapshot(values.prefab, prefabFile, prefabSource)).declarations?.unexecuted ?? [];
     }
     // `State:<name>` in an SG file: the State table, with each callback scaffolded in place.
-    const emit =
-      file.startsWith('stategraphs/') && STATE_SELECTOR.test(selector) ? emitStateScaffold : emitSourceScaffold;
+    // Any other function of an SG file writes a returned EventHandler / TimeEvent (a CommonHandlers builder) as TS.
+    const emit = !file.startsWith('stategraphs/')
+      ? emitSourceScaffold
+      : STATE_SELECTOR.test(selector)
+        ? emitStateScaffold
+        : emitGraphFunctionScaffold;
     await printScaffold(emit(source, file, selector, replayRegions));
     return;
   }

@@ -111,6 +111,156 @@ test('drafts stategraph calls on an sg field under their StateGraphInstance name
   assert.match(output, /\/\/ JS draft: inst.brain.GoToState\("idle"\);\nTODO<void>\(6\);/);
 });
 
+test('drafts entity tasks with the Lua extra arguments in a closure', () => {
+  const source = [
+    'local function onequip(inst, owner)',
+    '    inst.task = inst:DoPeriodicTask(TUNING.PERIOD, healowner, nil, owner)',
+    '    inst:DoPeriodicTask(1, tick, 0.5)',
+    '    inst:DoPeriodicTask(1, tick, nil)',
+    '    owner:DoTaskInTime(0, onhit, inst, 2)',
+    '    inst:DoTaskInTime(0, inst.Remove)',
+    '    inst:DoTaskInTime(0, inst.ListenForEvent, "ping", onping)',
+    '    inst:DoTaskInTime(0, fns.Toggle, true)',
+    'end',
+    'inst.components.equippable:SetOnEquip(onequip)',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'prefabs/example.lua', 'onequip');
+
+  // A nil initialdelay is left out: both default it to the period.
+  assert.match(
+    output,
+    /\/\/ JS draft: inst\.task = inst\.DoPeriodicTask\(TUNING\.PERIOD, inst => healowner\(inst, owner\)\);/,
+  );
+  assert.match(output, /\/\/ JS draft: inst\.DoPeriodicTask\(1, tick, 0\.5\);/);
+  assert.match(output, /\/\/ JS draft: inst\.DoPeriodicTask\(1, tick\);/);
+  // The closure's parameter does not shadow an argument it passes on.
+  assert.match(output, /\/\/ JS draft: owner\.DoTaskInTime\(0, entity => onhit\(entity, inst, 2\)\);/);
+  // An EntityScript method by reference is a method call on the task's inst; a table's function is not.
+  assert.match(output, /\/\/ JS draft: inst\.DoTaskInTime\(0, inst => inst\.remove\(\)\);/);
+  assert.match(output, /\/\/ JS draft: inst\.DoTaskInTime\(0, inst => inst\.ListenForEvent\("ping", onping\)\);/);
+  assert.match(output, /\/\/ JS draft: inst\.DoTaskInTime\(0, inst => fns\.Toggle\(inst, true\)\);/);
+});
+
+test('drafts optional entity fields with ! and SpawnPrefab at an entity through its world services', () => {
+  const source = [
+    'local function OnExplodeFn(inst, owner)',
+    '    inst.SoundEmitter:KillSound("hiss")',
+    '    SpawnPrefab("explode_small").Transform:SetPosition(inst.Transform:GetWorldPosition())',
+    '    SpawnPrefab("ash").Transform:SetPosition(owner.Transform:GetWorldPosition())',
+    '    SpawnPrefab("ash").Transform:SetPosition(0, 0, 0)',
+    '    inst.components.explosive:OnBurnt()',
+    '    inst.components.explosive.explosivedamage = TUNING.GUNPOWDER_DAMAGE',
+    '    if inst.components.explosive ~= nil then',
+    '        return',
+    '    end',
+    'end',
+    'inst.components.inventoryitem:SetOnPutInInventoryFn(OnExplodeFn)',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'prefabs/example.lua', 'OnExplodeFn');
+
+  assert.match(output, /\/\/ JS draft: inst\.SoundEmitter!\.KillSound\("hiss"\);/);
+  // A world_fx.ts effect spawns through fx, any other prefab through spawnPrefab.
+  assert.match(output, /\/\/ JS draft: inst\.worldServices\?\.fx\?\.spawn\("explode_small", inst\.getPosition\(\)\);/);
+  assert.match(output, /\/\/ JS draft: owner\.worldServices\?\.spawnPrefab\?\.\("ash", owner\.getPosition\(\)\);/);
+  assert.doesNotMatch(output, /JS draft: .*SetPosition\(0, 0, 0\)/);
+  assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.OnBurnt\(\);/);
+  assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.explosivedamage = TUNING\.GUNPOWDER_DAMAGE;/);
+  // Compared with nil, the field keeps its plain form.
+  assert.match(output, /\/\/ JS draft: \(inst\.components\.explosive !== undefined\)/);
+});
+
+test('drafts Vector3 locals as three.js vectors, math functions as Math and Transform:SetPosition', () => {
+  const source = [
+    'local function PlayThunderSound(lighting, scale)',
+    '    if not lighting:IsValid() then',
+    '        return',
+    '    end',
+    '    local pos = Vector3(lighting.Transform:GetWorldPosition())',
+    '    local other = SpawnPrefab("wilson")',
+    '    local pos0 = other:GetPosition()',
+    '    local diff = pos - pos0',
+    '    local distsq = diff:LengthSq()',
+    '    local normpos = pos',
+    '    if distsq > 100 then',
+    '        local normdiff = diff * (10 / math.sqrt(distsq))',
+    '        normpos = pos0 + normdiff',
+    '    end',
+    '    local flipped = -normpos',
+    '    local unit = flipped:GetNormalized()',
+    '    local angle = math.atan(unit.z, unit.x) + math.pi',
+    '    local same = pos == pos0',
+    '    local mixed = scale * 2',
+    '    local twice = Vector3(1, 0, 2) * scale',
+    '    local speed = Vector3(lighting.Physics:GetVelocity()):Length()',
+    '    unit:Normalize()',
+    '    lighting.Transform:SetPosition(normpos:Get())',
+    '    lighting.Transform:SetPosition(other.Transform:GetWorldPosition())',
+    '    lighting.Transform:SetPosition(1, 0, 2)',
+    '    local x = lighting.Transform:GetWorldPosition()',
+    '    local r = math.random(3)',
+    'end',
+    'inst:DoTaskInTime(0, PlayThunderSound)',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'prefabs/example.lua', 'PlayThunderSound');
+  const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
+
+  draft('lighting.isValid()');
+  draft('let pos = lighting.getPosition();');
+  draft('let pos0 = other.getPosition();');
+  draft('let diff = pos.clone().sub(pos0);');
+  draft('let distsq = diff.lengthSq();');
+  // normpos is a vector in both of its assignments.
+  draft('let normdiff = diff.clone().multiplyScalar((10 / Math.sqrt(distsq)));');
+  draft('normpos = pos0.clone().add(normdiff);');
+  draft('let flipped = normpos.clone().negate();');
+  draft('let unit = flipped.clone().normalize();');
+  draft('let angle = (Math.atan2(unit.z, unit.x) + Math.PI);');
+  draft('let same = pos.equals(pos0);');
+  draft('let mixed = (scale * 2);');
+  // A new vector needs no copy.
+  draft('let twice = new Vector3(1, 0, 2).multiplyScalar(scale);');
+  draft('lighting.copyPosition(normpos);');
+  draft('lighting.copyPosition(other.getPosition());');
+  draft('lighting.setPosition(1, 0, 2);');
+  draft('let r = math.random(3);');
+  // Normalize changes the vector in place, and GetWorldPosition returns three values: no draft.
+  assert.doesNotMatch(output, /JS draft: unit\./);
+  assert.doesNotMatch(output, /JS draft: let x =/);
+  assert.doesNotMatch(output, /JS draft: let speed =/);
+});
+
+test('keeps Lua method names on names known to hold no entity', () => {
+  const source = [
+    'local function onworked(inst, worker, workleft)',
+    '    local ground = TheWorld',
+    '    local count = 0',
+    '    local target = worker',
+    '    ground:HasTag("cave")',
+    '    workleft:Remove()',
+    '    count:IsValid()',
+    '    target:PushEvent("worked")',
+    '    worker:Remove()',
+    'end',
+    'local function onisday(inst, isday)',
+    '    isday:Remove()',
+    'end',
+    'inst.components.workable:SetOnWorkCallback(onworked)',
+    'inst:WatchWorldState("isday", onisday)',
+  ].join('\n');
+  const worked = emitSourceScaffold(source, 'prefabs/example.lua', 'onworked');
+  const draft = (output, text) => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
+
+  // A local holding TheWorld or a number, and workable's workleft, are no entities.
+  draft(worked, 'ground.HasTag("cave");');
+  draft(worked, 'workleft.Remove();');
+  draft(worked, 'count.IsValid();');
+  // Any other name is drafted as an entity.
+  draft(worked, 'target.PushEvent("worked");');
+  draft(worked, 'worker.remove();');
+  // WatchWorldState calls fn(inst, value).
+  draft(emitSourceScaffold(source, 'prefabs/example.lua', 'onisday'), 'isday.Remove();');
+});
+
 test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {
   const source = [
     'local function OnHit(self, inst)',
