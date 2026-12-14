@@ -12,7 +12,8 @@ import { PrefabInstance } from './prefabInstance';
 import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
 import { SpriteState } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import type { Propagator } from '../../componets/src/propagator';
+import { propagatorMakers, type PropagatorSize } from './standardcomponents';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { GROUND_ART_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import { WALLS_CONFIG } from './generated/walls.schema';
@@ -36,7 +37,7 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
       burnTimeVariance?: number;
       tags: readonly string[];
       fxLevel?: 2 | 3 | 4;
-      propagatorSize?: 'small' | 'medium' | 'large';
+      propagatorSize?: PropagatorSize;
       igniteSound?: SoundEventPath;
       /** propagator.flashpoint = low + math.random() * span, set after MakeSmallPropagator. */
       flashpoint?: { readonly low: number; readonly span: number };
@@ -127,18 +128,10 @@ export class BurnableItemController {
     this.ownsClock = !scheduler;
     this.burnable = addComponent(entity, 'burnable', Burnable, scheduler);
     this.burnable.SetBurnTime(burnTime + Math.random() * burnTimeVariance);
-    // propagator.lua OnUpdate: TheSim:FindEntities(x, y, z, prop_range, nil, TARGET_CANT_TAGS).
-    this.propagator = addComponent(
-      entity,
-      'propagator',
-      Propagator,
-      propagatorSize,
-      radius => entity.TheSim.FindEntities(entity.position, radius, undefined, PROPAGATOR_CANT_TAGS),
-      TILE_SIZE / 4,
+    this.propagator = propagatorMakers[propagatorSize](entity, {
       scheduler,
-      undefined,
-      flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
-    );
+      fixed: flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
+    });
     this.burnable.SetOnIgniteFn(() => {
       entity.persists = false;
     }); // DefaultBurnFn

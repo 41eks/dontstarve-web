@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { addComponent, removeComponent } from './components';
 import { Freezable } from '../../componets/src/freezable';
 import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } from '../../componets/src/floater';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import { Hauntable, HAUNT_COOLDOWN_SMALL, HAUNT_TINY } from '../../componets/src/hauntable';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { EquipmentInventory } from '../../inventory/src/creatureInventory';
@@ -80,6 +82,56 @@ export function MakeHauntableLaunch(
 export interface PhysicsEntity {
   readonly physics: PhysicsState;
 }
+
+interface PropagatorOptions {
+  readonly scheduler?: GameTimeScheduler;
+  readonly watchWorldContent?: GetWatchWorldContent;
+  readonly fixed?: Partial<Pick<Propagator, 'flashpoint' | 'propagaterange' | 'heatoutput'>>;
+}
+
+function addPropagator(inst: PrefabInstance, size: PropagatorSize, options: PropagatorOptions): Propagator {
+  // propagator.lua OnUpdate queries TheSim in world units and excludes TARGET_CANT_TAGS.
+  return addComponent(
+    inst,
+    'propagator',
+    Propagator,
+    size,
+    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
+    dstUnitsToWorld(1),
+    options.scheduler,
+    options.watchWorldContent,
+    options.fixed,
+  );
+}
+
+export function MakeSmallPropagator(inst: PrefabInstance, options: PropagatorOptions = {}): Propagator {
+  // Lua 201-210: add the component with the small preset and DefaultIgniteFn handled by Propagator.
+  const propagator = addPropagator(inst, 'small', options);
+  // Lua 212: return propagator
+  return propagator;
+}
+
+export function MakeMediumPropagator(inst: PrefabInstance, options: PropagatorOptions = {}): Propagator {
+  // Lua 216-225: add the component with the medium preset and DefaultIgniteFn handled by Propagator.
+  const propagator = addPropagator(inst, 'medium', options);
+  // Lua 227: return propagator
+  return propagator;
+}
+
+export function MakeLargePropagator(inst: PrefabInstance, options: PropagatorOptions = {}): Propagator {
+  // Lua 231-240: add the component with the large preset and DefaultIgniteFn handled by Propagator.
+  const propagator = addPropagator(inst, 'large', options);
+  // Lua 242: return propagator
+  return propagator;
+}
+
+export const propagatorMakers = {
+  small: MakeSmallPropagator,
+  medium: MakeMediumPropagator,
+  large: MakeLargePropagator,
+} as const;
+
+export type PropagatorSize = keyof typeof propagatorMakers;
 
 /** standardcomponents.lua defaults used by the non-structure burnable prefabs. */
 export function DefaultBurnFn(inst: PrefabInstance): void {
