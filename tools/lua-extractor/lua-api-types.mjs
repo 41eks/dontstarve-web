@@ -35,18 +35,19 @@ export const API_STATIC_CONTRACTS = new Map([['MakePlacer', { parameters: ['Pref
  * both become `(['a', 'b'])`. The Lua aliases `HasAllTags` and `HasAnyTag` have no TS alias. `task` marks the
  * entityscript.lua tasks, which call `fn(inst, ...)` with the arguments from `extraFrom` on: the TS task takes
  * `fn(inst)` only, so the draft moves those arguments into a closure, and drops a nil `initialdelay` (the argument at
- * that index), which defaults to the period in both. JS drafts use this table for an entity receiver; any other method
- * keeps its Lua name.
+ * that index), which defaults to the period in both. `returnsBoolean` marks the methods that return a boolean, so
+ * that `a:HasTag("x") or b` drafts `||` rather than `??`. JS drafts use this table for an entity receiver; any other
+ * method keeps its Lua name.
  */
 export const ENTITY_METHODS = new Map([
   ['AddTag', { name: 'addTag' }],
   ['RemoveTag', { name: 'removeTag' }],
-  ['HasTag', { name: 'hasTag' }],
+  ['HasTag', { name: 'hasTag', returnsBoolean: true }],
   ['AddOrRemoveTag', { name: 'AddOrRemoveTag' }],
-  ['HasTags', { name: 'HasTags', tags: true }],
-  ['HasAllTags', { name: 'HasTags', tags: true }],
-  ['HasOneOfTags', { name: 'HasOneOfTags', tags: true }],
-  ['HasAnyTag', { name: 'HasOneOfTags', tags: true }],
+  ['HasTags', { name: 'HasTags', tags: true, returnsBoolean: true }],
+  ['HasAllTags', { name: 'HasTags', tags: true, returnsBoolean: true }],
+  ['HasOneOfTags', { name: 'HasOneOfTags', tags: true, returnsBoolean: true }],
+  ['HasAnyTag', { name: 'HasOneOfTags', tags: true, returnsBoolean: true }],
   ['Remove', { name: 'remove' }],
   ['ListenForEvent', { name: 'ListenForEvent' }],
   ['PushEvent', { name: 'PushEvent' }],
@@ -54,7 +55,7 @@ export const ENTITY_METHODS = new Map([
   ['DoTaskInTime', { name: 'DoTaskInTime', task: { extraFrom: 2 } }],
   ['DoPeriodicTask', { name: 'DoPeriodicTask', task: { extraFrom: 3, initialdelay: 2 } }],
   ['PushEventInTime', { name: 'PushEventInTime' }],
-  ['IsValid', { name: 'isValid' }],
+  ['IsValid', { name: 'isValid', returnsBoolean: true }],
   ['CancelAllPendingTasks', { name: 'CancelAllPendingTasks' }],
 ]);
 
@@ -81,14 +82,15 @@ export const CALLBACK_VALUE_PARAMETERS = new Map([
  * stategraph.ts): the same call under the camelCase name (`inst.sg:GoToState(s)` → `inst.sg.goToState(s)`).
  * `property` marks a method whose TS form is a getter: `inst.sg:GetTimeInState()` → `inst.sg.elapsedTime`. JS drafts use
  * this table for a receiver that is an `.sg` field; any other StateGraphInstance method keeps its Lua name.
+ * `returnsBoolean` marks the methods that return a boolean, as in ENTITY_METHODS.
  */
 export const SG_METHODS = new Map([
   ['GoToState', { name: 'goToState' }],
-  ['HasState', { name: 'hasState' }],
+  ['HasState', { name: 'hasState', returnsBoolean: true }],
   ['AddStateTag', { name: 'addStateTag' }],
   ['RemoveStateTag', { name: 'removeStateTag' }],
-  ['HasStateTag', { name: 'hasStateTag' }],
-  ['HasAnyStateTag', { name: 'hasAnyStateTag' }],
+  ['HasStateTag', { name: 'hasStateTag', returnsBoolean: true }],
+  ['HasAnyStateTag', { name: 'hasAnyStateTag', returnsBoolean: true }],
   ['SetTimeout', { name: 'setTimeout' }],
   ['PushEvent', { name: 'pushEvent' }],
   ['IsListeningForEvent', { name: 'isListeningForEvent' }],

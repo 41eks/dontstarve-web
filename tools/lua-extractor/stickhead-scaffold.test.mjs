@@ -261,6 +261,42 @@ test('keeps Lua method names on names known to hold no entity', () => {
   draft(emitSourceScaffold(source, 'prefabs/example.lua', 'onisday'), 'isday.Remove();');
 });
 
+test('drafts or between boolean methods as ||, Lua indices with a note, and names per function scope', () => {
+  const source = [
+    'local function update(inst, t, inst2, entity, taskInst)',
+    '    local either = inst:HasTag("a") or inst:HasTag("b")',
+    '    local valid = inst:IsValid() or inst.sg:HasStateTag("busy")',
+    '    local mutating = inst.sg and inst.sg:HasStateTag("busy") or nil',
+    '    local first = t[1]',
+    '    local keyed = t[k]',
+    '    local pos = Vector3(1, 0, 0)',
+    '    local moved = pos + pos',
+    '    inst:DoTaskInTime(0, onhit, inst, entity, taskInst)',
+    '    inst:DoTaskInTime(0, function(inst2, pos)',
+    '        local shifted = pos + pos',
+    '    end)',
+    '    local function count()',
+    '        local pos = 1',
+    '        return pos + pos',
+    '    end',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'prefabs/example.lua', 'update');
+  const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
+
+  // `false ?? true` is false: between booleans `or` is `||`.
+  draft('let either = (inst.hasTag("a") || inst.hasTag("b"));');
+  draft('let valid = (inst.isValid() || inst.sg.hasStateTag("busy"));');
+  // `a and b or nil` with a boolean b is nil unless both hold, as `(a && b) || undefined` is.
+  draft('let mutating = ((inst.sg && inst.sg.hasStateTag("busy")) || undefined);');
+  draft('let first = t[1 /* Lua 1-based */];');
+  draft('let keyed = t[k];');
+  // The outer vector local stays one though an inner function's own `pos` is a number.
+  draft('let moved = pos.clone().add(pos);');
+  // A closure parameter that shadows none of the names passed on, even when all three usual ones are.
+  draft('inst.DoTaskInTime(0, _taskInst => onhit(_taskInst, inst, entity, taskInst));');
+});
+
 test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {
   const source = [
     'local function OnHit(self, inst)',

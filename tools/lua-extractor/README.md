@@ -116,7 +116,7 @@ A `components/` file without `#<selector>` prints one TS module for the whole co
   function `local function onvalue(self, value)`, keeps `self`; a static method has no `self`, so a draft that uses
   it is left out.
 - In a class without a base or property setters, simple constructor assignments to `self` fields become JavaScript
-  assignments in Lua source order. Assigning `nil` deletes the field. Empty tables and entity calls such as
+  assignments in Lua source order. Assigning `nil` sets the field to `undefined`. Empty tables and entity calls such as
   `AddTag` and `ListenForEvent` get JS drafts beside their TODOs so the port can choose the collection and wire the entity.
   Entity calls are drafted in their lua-api-map form (see [Shared API types](#shared-api-types)).
 
@@ -207,7 +207,9 @@ Drafts also cover these forms:
 | `inst:IsValid()` | `inst.isValid()` |
 | `cond and value or default` | `(cond ? value : default)` |
 | `value or default` | `(value ?? default)` |
-| `and` / `or` between booleans (comparisons, `not`) | `&&` / `\|\|` |
+| `a or b` after a value that is only a boolean or nil (`x:HasTag(t)`, `x:IsValid()`, `sg:HasStateTag(t)`, `c and x:HasTag(t)`) | `(a \|\| b)` |
+| `t[1]` | `t[1 /* Lua 1-based */]`: a TS array needs `index - 1`, a table keyed by numbers keeps it |
+| `and` / `or` between booleans (comparisons, `not`, methods marked `returnsBoolean`) | `&&` / `\|\|` |
 | `<`, `>`, `<=`, `>=`, `not x`, `-x` | the same operators, `!x` |
 
 The value forms assume the Lua idioms: `(cond ? value : default)` differs when `value` is nil or false (a boolean

@@ -82,7 +82,7 @@ test('translates plain constructor fields in place and drafts collection and ent
     /\/\/ JS draft: inst.addTag\("bearded"\);\nTODO<void>\(3\);\n\/\/ Lua 4: self.bits = 0\nthis.bits = 0;/,
   );
   assert.match(output, /\/\/ JS draft: this.callbacks = \{\};\nTODO<void>\(5\);/);
-  assert.match(output, /\/\/ Lua 6: self.prize = nil\ndelete this.prize;/);
+  assert.match(output, /\/\/ Lua 6: self.prize = nil\nthis.prize = undefined;/);
   assert.match(
     output,
     /\/\/ Lua 7: self.attackrange = 5\n\/\/ Units: [^\n]+\n\/\/ JS draft: this.attackrange = 5;\nTODO<void>\(7\);/,

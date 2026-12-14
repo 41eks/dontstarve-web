@@ -1,5 +1,5 @@
 import { CALLBACK_VALUE_PARAMETERS, ENTITY_METHODS, SG_METHODS, WORLD_FX_PREFABS } from './lua-api-types.mjs';
-import { parseLua, stringValue } from './lua-eval.mjs';
+import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { unitHints } from './unit-hints.mjs';
@@ -27,11 +27,14 @@ function templateText(value) {
     .replaceAll('\\"', '"')
     .replaceAll('`', '\\`')
     .replaceAll('${', '\\${')
-    .replaceAll(' ', '\\u2028')
-    .replaceAll(' ', '\\u2029');
+    .replaceAll('\u2028', '\\u2028')
+    .replaceAll('\u2029', '\\u2029');
 }
 
-/** Whether a Lua expression is always a boolean: a comparison, `not`, a boolean literal, or `and` / `or` of those. */
+/**
+ * Whether a Lua expression is always a boolean: a comparison, `not`, a boolean literal, a call of a method that returns
+ * one, or `and` / `or` of those.
+ */
 function isBoolean(node) {
   switch (node.type) {
     case 'BooleanLiteral':
@@ -42,9 +45,32 @@ function isBoolean(node) {
       return EQUALITY_OPERATORS.has(node.operator) || ['<', '>', '<=', '>='].includes(node.operator);
     case 'LogicalExpression':
       return isBoolean(node.left) && isBoolean(node.right);
+    case 'CallExpression': {
+      // A method lua-api-types.mjs marks returnsBoolean (HasTag, IsValid, HasStateTag), by its name.
+      const { base } = node;
+      const name = base.type === 'MemberExpression' && base.indexer === ':' ? base.identifier.name : undefined;
+      return (
+        name !== undefined &&
+        (ENTITY_METHODS.get(name)?.returnsBoolean === true || SG_METHODS.get(name)?.returnsBoolean === true)
+      );
+    }
     default:
       return false;
   }
+}
+
+/**
+ * Whether a Lua expression is only ever a boolean or nil: a boolean, nil, `a and b` with such a `b` (`a` stops it only
+ * when nil or false), or `a or b` of two such values.
+ */
+function isBooleanOrNil(node) {
+  if (isBoolean(node) || node.type === 'NilLiteral') {
+    return true;
+  }
+  if (node.type !== 'LogicalExpression') {
+    return false;
+  }
+  return node.operator === 'and' ? isBooleanOrNil(node.right) : isBooleanOrNil(node.left) && isBooleanOrNil(node.right);
 }
 
 /** Lua `a .. b .. c` as one template literal: string and number operands inline, the rest as `${...}`. */
@@ -110,7 +136,10 @@ function draftReference(node, self) {
     const base = draftReference(node.base, self);
     const index = draftExpression(node.index, self);
     if (base !== undefined && index !== undefined) {
-      return `${base}[${index}]`;
+      // A Lua sequence counts from 1: a TS array needs index - 1, a table keyed by numbers keeps it.
+      const sequence =
+        node.index.type === 'NumericLiteral' && Number.isInteger(node.index.value) && node.index.value > 0;
+      return `${base}[${index}${sequence ? ' /* Lua 1-based */' : ''}]`;
     }
   }
   return undefined;
@@ -289,42 +318,74 @@ function isNewVector(node) {
 }
 
 /**
- * Marks the vector locals of a function (see VECTOR_NAMES): a name is one when every value assigned to it is a vector,
- * found again until no name is added, as `diff = pos - pos0` needs `pos` and `pos0` first.
+ * Infers which names of a function hold a kind of value, scope by scope: each function (`fn` and every function inside
+ * it) collects only its own assignments and marks only its own name nodes. A nested function inherits the names of the
+ * function around it, except those it declares or assigns itself. `seed(fn)` gives the parameters a registration
+ * fixes; `holds(value, names)` says whether an assigned value is of the kind; `mark` receives each name node.
  */
-export function markVectorLocals(fn) {
+function markScopedNames(fn, { seed = () => [], holds, keep = () => true }, mark, inherited = new Set()) {
   const assigned = new Map();
-  walkLua(fn, node => {
+  const parameters = new Set(
+    (fn.parameters ?? []).filter(parameter => parameter.type === 'Identifier').map(parameter => parameter.name),
+  );
+  const nested = [];
+  const nameNodes = [];
+  const visit = node => {
+    if (node !== fn && node.type === 'FunctionDeclaration') {
+      nested.push(node);
+      if (node.identifier?.type === 'Identifier') {
+        nameNodes.push(node.identifier);
+      }
+      return;
+    }
+    if (node.type === 'Identifier') {
+      nameNodes.push(node);
+    }
     if (node.type === 'LocalStatement' || node.type === 'AssignmentStatement') {
       node.variables.forEach((variable, index) => {
-        if (variable.type !== 'Identifier') {
-          return;
+        if (variable.type === 'Identifier') {
+          const values = assigned.get(variable.name) ?? [];
+          values.push(node.init[index] ?? null);
+          assigned.set(variable.name, values);
         }
-        const values = assigned.get(variable.name) ?? [];
-        values.push(node.init[index] ?? null);
-        assigned.set(variable.name, values);
       });
     }
-  });
-  const names = new Set();
+    for (const child of childNodes(node)) {
+      visit(child);
+    }
+  };
+  visit(fn);
+  const shadowed = name => parameters.has(name) || assigned.has(name);
+  const names = new Set([...inherited].filter(name => !shadowed(name)));
+  for (const name of seed(fn)) {
+    names.add(name);
+  }
   let added = true;
   while (added) {
     added = false;
     for (const [name, values] of assigned) {
-      if (!names.has(name) && values.every(value => value !== null && isVector(value, names))) {
+      if (!names.has(name) && keep(name) && values.every(value => value !== null && holds(value, names))) {
         names.add(name);
         added = true;
       }
     }
   }
-  if (!names.size) {
-    return;
-  }
-  walkLua(fn, node => {
-    if (node.type === 'Identifier' && names.has(node.name)) {
-      VECTOR_NAMES.add(node);
+  for (const node of nameNodes) {
+    if (names.has(node.name)) {
+      mark(node);
     }
-  });
+  }
+  for (const inner of nested) {
+    markScopedNames(inner, { seed, holds, keep }, mark, names);
+  }
+}
+
+/**
+ * Marks the vector locals of a function (see VECTOR_NAMES): a name is one when every value assigned to it is a vector,
+ * found again until no name is added, as `diff = pos - pos0` needs `pos` and `pos0` first.
+ */
+export function markVectorLocals(fn) {
+  markScopedNames(fn, { holds: isVector }, node => VECTOR_NAMES.add(node));
 }
 
 /**
@@ -477,8 +538,9 @@ function isEntityReceiver(node) {
 
 /** Name nodes markNonEntityLocals found to hold something other than an entity. */
 const NON_ENTITY_NAMES = new WeakSet();
-/** Per source: the non-entity parameter indices of each function a registration passes (CALLBACK_VALUE_PARAMETERS). */
-const CALLBACK_PARAMETERS = new Map();
+/** The source last scaffolded and its callbackParameters: one source at a time, so a batch run keeps none of the rest. */
+let callbackSource;
+let callbackFound;
 
 /** The key a function node has in every parse of its source. */
 const functionKey = fn => `${fn.loc.start.line}:${fn.loc.start.column}`;
@@ -489,12 +551,12 @@ const functionKey = fn => `${fn.loc.start.line}:${fn.loc.start.column}`;
  * the indices of the parameters that receive something other than an entity.
  */
 function callbackParameters(source) {
-  let found = CALLBACK_PARAMETERS.get(source);
-  if (found) {
-    return found;
+  if (callbackSource === source) {
+    return callbackFound;
   }
-  found = new Map();
-  CALLBACK_PARAMETERS.set(source, found);
+  const found = new Map();
+  callbackSource = source;
+  callbackFound = found;
   let chunk;
   try {
     chunk = parseLua(source);
@@ -571,53 +633,13 @@ function isNonEntityValue(node, names) {
  */
 export function markNonEntityLocals(source, fn) {
   const registered = callbackParameters(source);
-  const names = new Set();
-  const assigned = new Map();
-  walkLua(fn, node => {
-    if (node.type === 'FunctionDeclaration') {
-      // A parameter holds its value in its own function only, so its name nodes are marked there.
-      const indices = registered.get(functionKey(node));
-      const parameters = new Set(
-        node.parameters
-          .filter((parameter, index) => indices?.has(index) && parameter.type === 'Identifier')
-          .map(parameter => parameter.name),
-      );
-      if (parameters.size) {
-        walkLua(node, inner => {
-          if (inner.type === 'Identifier' && parameters.has(inner.name)) {
-            NON_ENTITY_NAMES.add(inner);
-          }
-        });
-      }
-    } else if (node.type === 'LocalStatement' || node.type === 'AssignmentStatement') {
-      node.variables.forEach((variable, index) => {
-        if (variable.type === 'Identifier') {
-          const values = assigned.get(variable.name) ?? [];
-          values.push(node.init[index] ?? null);
-          assigned.set(variable.name, values);
-        }
-      });
-    }
-  });
-  let added = true;
-  while (added) {
-    added = false;
-    for (const [name, values] of assigned) {
-      if (
-        !names.has(name) &&
-        name !== 'inst' &&
-        values.every(value => value !== null && isNonEntityValue(value, names))
-      ) {
-        names.add(name);
-        added = true;
-      }
-    }
-  }
-  walkLua(fn, node => {
-    if (node.type === 'Identifier' && names.has(node.name)) {
-      NON_ENTITY_NAMES.add(node);
-    }
-  });
+  const seed = node =>
+    (node.parameters ?? [])
+      .filter((parameter, index) => registered.get(functionKey(node))?.has(index) && parameter.type === 'Identifier')
+      .map(parameter => parameter.name);
+  markScopedNames(fn, { seed, holds: isNonEntityValue, keep: name => name !== 'inst' }, node =>
+    NON_ENTITY_NAMES.add(node),
+  );
 }
 
 /** The TS form lua-api-map.md gives an EntityScript method call on an entity, or undefined for any other call. */
@@ -669,9 +691,9 @@ function draftTaskArguments({ extraFrom, initialdelay }, drafted, entityMethod) 
   const extra = drafted.slice(extraFrom);
   if ((extra.length > 0 || entityMethod !== undefined) && fixed.length === extraFrom) {
     // The closure's parameter must not shadow a name an argument passes on.
-    const parameter = ['inst', 'entity', 'taskInst'].find(
-      name => !extra.some(arg => new RegExp(`\\b${name}\\b`).test(arg)),
-    );
+    const passed = new Set(extra.flatMap(arg => arg.match(/[A-Za-z_$][\w$]*/g) ?? []));
+    const parameter =
+      ['inst', 'entity', 'taskInst'].find(name => !passed.has(name)) ?? uniqueIdentifier('taskInst', passed);
     fixed[1] =
       entityMethod === undefined
         ? `${parameter} => ${fixed[1]}(${[parameter, ...extra].join(', ')})`
@@ -736,8 +758,9 @@ export function draftExpression(node, self) {
       }
       const left = draftExpression(node.left, self);
       const right = draftExpression(node.right, self);
-      // `value or default` keeps `value` unless it is nil; between booleans `or` is `||`.
-      const operator = node.operator === 'and' ? '&&' : isBoolean(node.left) ? '||' : '??';
+      // `value or default` keeps `value` unless it is nil; after a value that is only ever a boolean or nil, `or` is
+      // `||`, whose false and undefined are Lua's false and nil.
+      const operator = node.operator === 'and' ? '&&' : isBooleanOrNil(node.left) ? '||' : '??';
       return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
     }
     case 'UnaryExpression': {
@@ -954,7 +977,8 @@ export function draftComponentConstructor(source, ctor, { plainClass, memberName
       statements.set(statement, { draft: `// JS draft: this.${name} = {};\n` });
     } else if (value.type === 'NilLiteral') {
       fields.add(name);
-      statements.set(statement, { code: `delete this.${name};` });
+      // An own field set to undefined keeps the instance's shape; `x ~= nil` reads it as Lua does.
+      statements.set(statement, { code: `this.${name} = undefined;` });
     } else if (value.type === 'BooleanLiteral' || value.type === 'NumericLiteral' || value.type === 'StringLiteral') {
       const literal = draftExpression(value, 'this');
       if (literal !== undefined && unitHints(source, statement).length === 0) {
