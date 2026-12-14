@@ -18,7 +18,7 @@ import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { createArchiveEntity, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { SpringGrowthMod } from './simutil';
-import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
+import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeInventoryPhysics } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import { BurnableBinding } from './treeFire';
 import type { PlantPrefabWorld } from './worldContext';
@@ -132,17 +132,6 @@ function underwaterleafsfn(owner: BullkelpPlantInstance, sprites: SpriteResource
   );
 }
 
-function makeInventoryPhysics(inst: BullkelpPlantInstance): void {
-  const { mass, friction, damping, restitution, group, mask, radius } = CONFIG.physics;
-  inst.physics.SetMass(mass);
-  inst.physics.SetFriction(friction);
-  inst.physics.SetDamping(damping);
-  inst.physics.SetRestitution(restitution);
-  inst.physics.SetCollisionGroup(group);
-  inst.physics.SetCollisionMask(...mask);
-  inst.physics.SetSphere(radius);
-}
-
 function fn(world: BullkelpWorld, sprites: SpriteResources): ReturnType<Fn> {
   const inst = new BullkelpPlantInstance(
     CONFIG.prefab,
@@ -243,7 +232,12 @@ export function bullkelpPlantPrefabs(
       fn: (_position, sprites) => fn(world, sprites),
       assets: ASSETS,
       assetOptions: { instancedAnimations: 'all', staticBillboard: true, colour: [1, 1, 1] },
-      physics: { make: makeInventoryPhysics, radius: CONFIG.physics.radius, followBody: true },
+      // Lua 74: MakeInventoryPhysics(inst, nil, 0.7)
+      physics: {
+        make: (inst, radius) => MakeInventoryPhysics(inst, undefined, radius),
+        radius: CONFIG.physics.radius,
+        followBody: true,
+      },
       minimapIcon: CONFIG.minimapIcon,
     },
   };

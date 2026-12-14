@@ -199,7 +199,7 @@ export function groundArtArchive(itemId: string, variantName?: string): ArchiveS
 
 /**
  * The inst of an inventory item (or of ground art alone) as its prefab's fn makes it: the inventory metadata's
- * components, MakeInventoryPhysics, its ground art's clip, tags, symbols, layer and scale on its own sprite, and the
+ * components, inventory flight and landing, the ground art's clip, tags, symbols, layer and scale, and the
  * module's own fn. Its display draws the art; a held inst is in limbo and is not drawn.
  */
 export function groundItemPrefab(
@@ -377,8 +377,8 @@ export function recordedFloatingArt({
 }
 
 /**
- * MakeInventoryPhysics and TheWorld's services every item's callbacks read. A thrown inst lands where its flight ends,
- * and its placement and tile follow it there; off the passable ground it sinks.
+ * InventoryPhysics and TheWorld's services for ground items. A thrown inst lands where its flight ends,
+ * and its placement and tile follow it there. Off the passable ground it sinks.
  */
 export function bindItemWorld(
   inst: ItemEntity,
