@@ -3,6 +3,8 @@ import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, jsName } from './scaffold-js-syntax.mjs';
 import { draftEntityCall, draftMathCall, draftSpawnAt, DST_API } from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
+import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
+import { lengthArguments } from './unit-hints.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
 // the port needs an owner, a timer, a callback adapter or an unresolved unit conversion.
@@ -146,6 +148,39 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       }
     }
     return syntax.draftReference(receiver, self);
+  }
+
+  /**
+   * A call statement of a Lua public function its TS module exports under the same name with Lua's parameters
+   * (`same` in PUBLIC_FUNCTIONS), such as MakeCharacterPhysics(inst, 1, .3). Its length arguments (unit-hints.mjs)
+   * become world units; a callback argument, or a DST length anywhere else, keeps the hole, since the TS signature
+   * decides those.
+   */
+  function publicFunctionCall(node, self) {
+    if (
+      node.type !== 'CallExpression' ||
+      node.base.type !== 'Identifier' ||
+      node.base.isLocal ||
+      PUBLIC_FUNCTIONS.get(node.base.name)?.port !== 'same'
+    ) {
+      return undefined;
+    }
+    const lengths = lengthArguments(node.base.name);
+    const args = node.arguments.map((arg, index) => {
+      const value = syntax.draftExpression(arg, self);
+      const { unit, arity, valueType } = fact(arg) ?? {};
+      if (value === undefined || arity || valueType === 'function') {
+        return undefined;
+      }
+      if (!lengths.includes(index)) {
+        return ['dst', 'dst²', 'world', 'world²'].includes(unit) ? undefined : value;
+      }
+      if (unit === 'world' || value === '0') {
+        return value;
+      }
+      return unit === 'dst' || arg.type === 'NumericLiteral' ? 'dstUnitsToWorld(' + value + ')' : undefined;
+    });
+    return args.every(arg => arg !== undefined) ? node.base.name + '(' + args.join(', ') + ')' : undefined;
   }
 
   function mappedCall(node, self, statement, tuple = false) {
@@ -337,7 +372,10 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       case 'CallStatement':
         // SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition()) has no receiver mappedCall can
         // reference; the spawn-at adapter matches the whole statement and spawns through x's world services.
-        draft = mappedCall(node.expression, self, true) ?? draftSpawnAt(node.expression, self, syntax);
+        draft =
+          mappedCall(node.expression, self, true) ??
+          draftSpawnAt(node.expression, self, syntax) ??
+          publicFunctionCall(node.expression, self);
         break;
       default:
         return syntax.renderDraftStatement(node, hole, returnType, self);

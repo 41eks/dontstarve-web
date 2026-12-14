@@ -132,6 +132,10 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())` has no receiver to reference, so the
    restricted mode uses the default scaffold's spawn-at draft for that exact statement:
    `x.worldServices?.spawnPrefab?.(id, x.getPosition())`, or `fx?.spawn` for a world FX prefab.
+   A call statement of a public function marked `same` in `PUBLIC_FUNCTIONS` drafts as the same call, such as
+   `MakeCharacterPhysics(inst, 1, dstUnitsToWorld(0.3))`: its length arguments (unit-hints.mjs) become world units.
+   A function argument (a local function or a function expression) or a DST length at another position keeps the
+   hole, since the TS signature decides those. `CreateEntity()` drafts as prefabInstance.ts `CreateEntity()`.
 2. [The analyzer](state-analysis.mjs) follows aliases, typed reads and calculations. The JSON report includes
    `valueType` and `unit` when known. A local binding gets `reassigned` if a later assignment targets that
    binding, even inside a closure. [The drafter](state-draft.mjs) chooses `const` or `let` accordingly. It reads a
@@ -198,6 +202,7 @@ The scaffold imports the generated signature from `./stickheads.schema`. When us
   name or an `// API map:` line.
 - Scaffolds: a hole that makes such a registration gets an `// API map:` line with the callback's arguments and the map's TS form, such as the Cycle memo and effect for `isnight` or `watchNightmarePhase` for `nightmarephase`. A state the table does not know says so; add it to the table and the map together.
 - `PUBLIC_FUNCTIONS` (from `PUBLIC_FUNCTION_TABLE`) records every global function of `standardcomponents.lua`, `prefabutil.lua`, `componentutil.lua`, `physics.lua`, `worldtiledefs.lua` and `worldsettingsutil.lua`, with the TS module where each file's same-name ports go (`standardcomponents.ts`, `componentutil.ts`, `physics.ts`, `worldtiledefs.ts`, `worldsettingsutil.ts`): `same` when that module, or the one `sameIn` names, exports it with Lua's parameters (a test keeps this in step with the exports both ways), `ported` with the TS form the project uses instead, or `missing`. A hole that calls a `ported` or `missing` function by its global name gets an `// API map:` line saying how to write it, or which module a port adds it to; a port that adds it marks it `same`.
+- `HANDLE_NOTES` gives an `// API map:` line to engine handle calls that have no TS statement of their own: `entity:AddTransform` and `entity:AddAnimState`, and the `Transform:Set*Faced` facings, which an instance subclass writes in its `setRotation` override.
 
 ### Comment out unported functions
 

@@ -283,6 +283,27 @@ end`;
   assert.doesNotMatch(notes, /named|debug name|"fx"/);
 });
 
+test('a same-name public function drafts with its lengths in world units, and notes say where handle calls go', () => {
+  const source = `local function onhaunt(inst) return true end
+local function fn()
+  local inst = CreateEntity()
+  inst.entity:AddTransform()
+  inst.Transform:SetFourFaced()
+  MakeCharacterPhysics(inst, 1, .3)
+  MakeHauntableLaunch(inst)
+  AddHauntableCustomReaction(inst, onhaunt)
+  return inst
+end`;
+  const output = emitPrefabScaffold(source, 'prefabs/frog.lua', options);
+  const notes = drafts(output);
+  assert.match(notes, /MakeCharacterPhysics\(inst, 1, dstUnitsToWorld\(0?\.3\)\);/);
+  assert.match(notes, /MakeHauntableLaunch\(inst\);/);
+  // A callback argument keeps the hole: the TS signature decides its parameters.
+  assert.doesNotMatch(notes, /AddHauntableCustomReaction/);
+  assert.match(output, /API map: entity:AddTransform has no TS call/);
+  assert.match(output, /API map: Transform:SetFourFaced .*setFacingRotation\(degrees, 4\)/);
+});
+
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
   const source = 'local function fn(inst) local flag = inst:HasTag("hot") inst:Unknown() end';
   for (const text of [

@@ -17,6 +17,8 @@ const entity = { receiver: 'EntityScript' };
 const unknown = { kind: 'unknown' };
 const nil = { kind: 'temporary' };
 const temporary = { kind: 'temporary' };
+/** A function value: a local function, or a function expression. */
+const luaFunction = { kind: 'temporary', valueType: 'function' };
 const component = owner => ({ receiver: 'component', owner });
 function inputs(values) {
   const names = [...new Set(values.flatMap(value => value.inputs ?? (value.owner ? [value.owner] : [])))];
@@ -386,7 +388,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
         return call(node, scope);
       case 'FunctionDeclaration':
         visitFunction(node, scope);
-        return temporary;
+        return luaFunction;
       case 'TableKeyString':
         return expression(node.value, scope);
       default:
@@ -449,7 +451,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
           break;
         case 'FunctionDeclaration':
           if (node.isLocal) {
-            bind(scope, node.identifier.name, temporary);
+            bind(scope, node.identifier.name, luaFunction);
           }
           visitFunction(node, scope);
           break;
