@@ -222,7 +222,7 @@ export function todoHelper(todo, file) {
  * scaffolds can include JS syntax drafts and preserve the boolean structure of conditions around the TODOs.
  * `header` notes the `unexecuted` regions. `moved` maps statements ported elsewhere to the note that replaces them.
  * `prepared` maps whole-component constructor statements to their translation or draft note. With `jsDraft`, `self`
- * is how the drafts write the Lua `self` (see scaffold-js-draft.mjs): 'this' in a class body, null where it has none.
+ * is how the drafts write the Lua `self` (see scaffold-js-syntax.mjs createJsDrafter): 'this' in a class body, null where it has none.
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(

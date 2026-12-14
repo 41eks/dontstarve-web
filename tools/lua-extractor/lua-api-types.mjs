@@ -62,7 +62,7 @@ export const ENTITY_METHODS = new Map([
 /**
  * Registrations whose callback the source calls with values other than entities: the method, the index of its callback
  * argument and the indices of the callback's parameters that receive such a value (`WatchWorldState("isday", fn)` calls
- * `fn(inst, value)`). JS drafts treat any other name as a possible entity (see scaffold-js-draft.mjs isEntityReceiver);
+ * `fn(inst, value)`). JS drafts treat any other name as a possible entity (see scaffold-js-api.mjs isEntityReceiver);
  * these parameters keep their Lua method names. Only a method one component owns belongs here, matched by its name
  * alone: `SetOnHit` is combat's `onhitfn(inst, attacker, damage)` and complexprojectile's `(inst, attacker, target)`.
  * `ListenForEvent`'s `data` is not one either: `onputininventory` passes the owner itself.

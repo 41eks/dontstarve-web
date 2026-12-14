@@ -190,6 +190,14 @@ field use the TS `StateGraphInstance` names: `inst.sg:GoToState("idle")` drafts 
 names. Use the
 original Lua and the project API to fill each TODO, including the receiver, implicit `self`, and any unit conversions.
 
+The drafts come in two parts. `scaffold-js-syntax.mjs` translates Lua syntax alone: operators, literals,
+concatenation, `and` / `or`, names, fields and indices, conditions, `pairs` loops and statements. `scaffold-js-api.mjs`
+maps the APIs: EntityScript and StateGraphInstance methods, `math`, `assert`, Vector3 and `Transform` positions,
+`SpawnPrefab` at an entity, optional component fields, and which names hold entities or vectors. The syntax drafter
+reaches the APIs only through the hooks of the `api` object it is created with (`DST_API`), and `scaffold-js-draft.mjs`
+joins the two for the scaffolds. A new Lua or DST call form goes in `scaffold-js-api.mjs`; a new piece of Lua syntax
+goes in `scaffold-js-syntax.mjs`.
+
 Drafts also cover these forms:
 
 | Lua | JS draft |
