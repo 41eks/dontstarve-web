@@ -1,6 +1,6 @@
 # Lua → TS API map
 
-查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。`WatchWorldState`、`ListenForEvent`、实体任务和 `MakePlacer` 的 `postinit_fn` 的回调参数与写法另有提取器副本 `tools/lua-extractor/lua-api-types.mjs`，scaffold 的签名和 `// API map:` 注释由它生成；实体方法的改名（`AddTag` → `addTag`、`Remove` → `remove`、标签数组等）在它的 `ENTITY_METHODS`，scaffold 的 `// JS draft:` 按它写；改这几行时同步改它，并重新生成 schema（见 [lua-extractor](../../../tools/lua-extractor/README.md#shared-api-types)）。
+查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。`WatchWorldState`、`ListenForEvent`、实体任务和 `MakePlacer` 的 `postinit_fn` 的回调参数与写法另有提取器副本 `tools/lua-extractor/lua-api-types.mjs`，scaffold 的签名和 `// API map:` 注释由它生成；实体方法的改名（`AddTag` → `addTag`、`Remove` → `remove`、标签数组等）在它的 `ENTITY_METHODS`，状态图方法的改名（`GoToState` → `goToState`、`GetTimeInState()` → `elapsedTime` 等）在它的 `SG_METHODS`，scaffold 的 `// JS draft:` 按它们写；改这几行时同步改它，并重新生成 schema（见 [lua-extractor](../../../tools/lua-extractor/README.md#shared-api-types)）。
 
 `sprite` 指 `inst.sprite`（`SpriteState`）。它只声明，由 display 绘制。
 
@@ -183,6 +183,7 @@
 | `inst.sg.mem`（`burn_on_electrocute`、`noelectrocute`、`nocorpse`） | `sg.mem`（`StateGraphMem`），换状态不清空 | `grassgekko.ts` | 只声明已用到的字段 |
 | SG／brain 中有名或匿名的 Lua 函数 | 模块顶层 `luaFunction('<Lua 名>', fn)`（`componets/src/luaTrace.ts`），匿名函数用快照的 `function@<行号>`；回调调用它，不内联 | `SGgrassgekko.ts`、`grassgekkobrain.ts`、`braincommon.ts` | 只有测试装了 `traceLuaCalls` 才记录；记录的参数个数取形参个数，与 Lua 录制一致 |
 | stategraph 的全局 `EventHandler`；`GoToState` 推的 `"newstate"` | `sg.listenForEvent(name, fn)`；`sg.onNewState(fn)` | `SGwilson.ts` | `listenForEvent` 决定 `isListeningForEvent`，即 `inst:PushEvent` 会不会转发；`newstate` 不是 sg 事件，`listenForEvent('newstate')` 会抛错 |
+| `inst.sg:GoToState(s)`、`HasState`、`AddStateTag`、`RemoveStateTag`、`HasStateTag`、`HasAnyStateTag`、`SetTimeout`、`PushEvent`、`IsListeningForEvent`、`StartAction`、`InNewState`、`GetTimeInState()` | `inst.sg.goToState(s)`、`hasState`、`addStateTag`、`removeStateTag`、`hasStateTag`、`hasAnyStateTag`、`setTimeout`、`pushEvent`、`isListeningForEvent`、`startAction`、`InNewState`、getter `inst.sg.elapsedTime` | `SGtentacle.ts`、`SGwilson.ts` | `packages/stategraphs/src/stategraph.ts` 的 `StateGraphInstance`；提取器副本是 `SG_METHODS`。其余方法（如 `ClearBufferedEvents`）没有 TS 形式 |
 | `sg.mem.x`（跨状态保留）与 `sg.statemem.x`（GoToState 时清空） | `sg.mem`、`sg.statemem`，类型来自 `StateGraphSpec` 的 `mem` | `SGtentacle.ts` | `mem` 在图的整个生命周期内保留；`statemem` 每次进入状态重置 |
 | `inst:DoTaskInTime(t, fn)` | `inst.DoTaskInTime(t, fn)`（`fn(inst)`） | `monkeypillar.ts` | 返回 `EntityTask`（`Cancel()`、`NextTime()`），Remove 自动取消，`onRemove` 里不再手写取消；Lua 的额外参数写进闭包。不要再为实体计时 `new ComponentTimer` 或调 `scheduler.schedule` |
 | `inst:DoPeriodicTask(t, fn, initialdelay)` | `inst.DoPeriodicTask(t, fn, initialdelay)` | `nightmarerock.ts` | 同上；回调里 `Cancel()` 自己即停止 |

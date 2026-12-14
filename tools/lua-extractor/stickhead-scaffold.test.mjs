@@ -50,7 +50,7 @@ test('scaffolds boolean control flow and drafts calls while leaving unresolved L
   );
   assert.match(
     output,
-    /\/\/ Lua 3: inst.sg:GoToState\("idle_hiding"\)\n\/\/ JS draft: inst.sg.GoToState\("idle_hiding"\);\nTODO<void>\(3\);/,
+    /\/\/ Lua 3: inst.sg:GoToState\("idle_hiding"\)\n\/\/ JS draft: inst.sg.goToState\("idle_hiding"\);\nTODO<void>\(3\);/,
   );
   assert.match(output, /\/\/ Lua 4: return true\nreturn true;/);
   assert.match(output, /\/\/ Lua 6: inst:Configure\(\{\}\)\nTODO<void>\(6\);/);
@@ -89,6 +89,26 @@ test('scaffolds nil comparisons and returns while drafting equality between unre
     output,
     /\/\/ Lua 11: return inst.target == nil\n\/\/ JS draft: return \(inst.target === undefined\);\nreturn TODO<unknown>\(11\) === undefined;/,
   );
+});
+
+test('drafts stategraph calls on an sg field under their StateGraphInstance names', () => {
+  const source = [
+    'local function onupdate(inst)',
+    '    if inst.sg:HasStateTag("busy") and inst.sg:GetTimeInState() > 1 then',
+    '        inst.sg:AddStateTag("idle")',
+    '    end',
+    '    inst.sg:ClearBufferedEvents()',
+    '    inst.brain:GoToState("idle")',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'stategraphs/SGexample.lua', 'onupdate');
+
+  assert.match(output, /\/\/ JS draft: inst.sg.hasStateTag\("busy"\)\nTODO<boolean>\(2\)/);
+  assert.match(output, /\/\/ JS draft: \(inst.sg.elapsedTime > 1\)\nTODO<boolean>\(2\)/);
+  assert.match(output, /\/\/ JS draft: inst.sg.addStateTag\("idle"\);\nTODO<void>\(3\);/);
+  // Methods without a TS form, and other receivers, keep the Lua name.
+  assert.match(output, /\/\/ JS draft: inst.sg.ClearBufferedEvents\(\);\nTODO<void>\(5\);/);
+  assert.match(output, /\/\/ JS draft: inst.brain.GoToState\("idle"\);\nTODO<void>\(6\);/);
 });
 
 test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {

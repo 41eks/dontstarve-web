@@ -1,4 +1,4 @@
-import { ENTITY_METHODS } from './lua-api-types.mjs';
+import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
@@ -133,6 +133,21 @@ function draftEntityCall(node, self) {
   return `${receiver}.${method.name}(${asArray ? `[${drafted.join(', ')}]` : drafted.join(', ')})`;
 }
 
+/** The TS form of a StateGraphInstance method call on an `.sg` field (`inst.sg:GoToState(s)`), or undefined. */
+function draftStateGraphCall(node, self) {
+  const { base } = node;
+  const method = base.type === 'MemberExpression' && base.indexer === ':' && SG_METHODS.get(base.identifier.name);
+  if (!method || base.base.type !== 'MemberExpression' || base.base.identifier.name !== 'sg') {
+    return undefined;
+  }
+  const receiver = draftReference(base.base, self);
+  const drafted = node.arguments.map(arg => draftExpression(arg, self));
+  if (receiver === undefined || drafted.some(arg => arg === undefined) || (method.property && drafted.length > 0)) {
+    return undefined;
+  }
+  return method.property ? `${receiver}.${method.name}` : `${receiver}.${method.name}(${drafted.join(', ')})`;
+}
+
 /**
  * These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
  * Lua truthiness differs from JS (0 and "" are true, only nil and false are false), and the value forms assume the
@@ -180,7 +195,7 @@ function draftExpression(node, self) {
       return node.operator === 'not' ? `!${argument}` : argument.startsWith('-') ? `-(${argument})` : `-${argument}`;
     }
     case 'CallExpression': {
-      const entityCall = draftEntityCall(node, self);
+      const entityCall = draftEntityCall(node, self) ?? draftStateGraphCall(node, self);
       if (entityCall !== undefined) {
         return entityCall;
       }

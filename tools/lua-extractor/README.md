@@ -174,7 +174,11 @@ Simple references, equality comparisons and calls get a `// JS draft` showing th
 `undefined` for a `nil` argument. Calls of the EntityScript methods in `ENTITY_METHODS` on an entity receiver (a name such as
 `inst` or `target` other than `self` and `TheWorld`, or an `.inst` field) use the TS form of the map:
 `inst:AddTag("x")` drafts `inst.addTag("x")`, `inst:Remove()` drafts `inst.remove()`, and `HasTags` / `HasOneOfTags`
-and their aliases take the tags as one array. Other methods, such as `inst.entity:AddTag`, keep their Lua names. Use the
+and their aliases take the tags as one array. Calls of the StateGraphInstance methods in `SG_METHODS` on an `.sg`
+field use the TS `StateGraphInstance` names: `inst.sg:GoToState("idle")` drafts `inst.sg.goToState("idle")`,
+`inst.sg:HasStateTag("busy")` drafts `inst.sg.hasStateTag("busy")`, and `inst.sg:GetTimeInState()` drafts the getter
+`inst.sg.elapsedTime`. Other methods, such as `inst.entity:AddTag` or `inst.sg:ClearBufferedEvents`, keep their Lua
+names. Use the
 original Lua and the project API to fill each TODO, including the receiver, implicit `self`, and any unit conversions.
 
 Drafts also cover these forms:

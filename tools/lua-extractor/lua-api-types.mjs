@@ -50,6 +50,27 @@ export const ENTITY_METHODS = new Map([
   ['CancelAllPendingTasks', { name: 'CancelAllPendingTasks' }],
 ]);
 
+/**
+ * stategraph.lua StateGraphInstance methods and their TS form on `StateGraphInstance` (packages/stategraphs/src/
+ * stategraph.ts): the same call under the camelCase name (`inst.sg:GoToState(s)` → `inst.sg.goToState(s)`).
+ * `property` marks a method whose TS form is a getter: `inst.sg:GetTimeInState()` → `inst.sg.elapsedTime`. JS drafts use
+ * this table for a receiver that is an `.sg` field; any other StateGraphInstance method keeps its Lua name.
+ */
+export const SG_METHODS = new Map([
+  ['GoToState', { name: 'goToState' }],
+  ['HasState', { name: 'hasState' }],
+  ['AddStateTag', { name: 'addStateTag' }],
+  ['RemoveStateTag', { name: 'removeStateTag' }],
+  ['HasStateTag', { name: 'hasStateTag' }],
+  ['HasAnyStateTag', { name: 'hasAnyStateTag' }],
+  ['SetTimeout', { name: 'setTimeout' }],
+  ['PushEvent', { name: 'pushEvent' }],
+  ['IsListeningForEvent', { name: 'isListeningForEvent' }],
+  ['StartAction', { name: 'startAction' }],
+  ['InNewState', { name: 'InNewState' }],
+  ['GetTimeInState', { name: 'elapsedTime', property: true }],
+]);
+
 const CYCLE_PORT =
   'a createMemo on the world Cycle signal (WorldContentKey.Cycle) and a createEffect that calls fn only when the value changes, stopped in inst.onRemove (fireflies.ts WatchIsNight)';
 const NIGHTMARE_PORT =
