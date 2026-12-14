@@ -103,6 +103,10 @@ ASSETS = {
     # frog.lua normalfn: commonfn("frog") sets the frog bank and the frog build, both in frog.zip (lunarfrog's froglunar
     # archives are another prefab).
     'frog': ['frog.zip'],
+    # nitre_formation.lua: the crystal bank and build in one archive, spawned by pond_cave.
+    'nitre_formation': ['pond_nitrecrystal.zip'],
+    # marsh_plant.lua: the marsh_plant and pond_algae art, the latter spawned by pond_cave.
+    'marsh_plant': ['marsh_plant.zip', 'pond_plant_cave.zip'],
 }
 # skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
 SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
@@ -115,11 +119,8 @@ def main():
     parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'glommer', 'wormlight_plant',
-<<<<<<< HEAD
-                                                'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark'])
-=======
-                                                'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'frog'])
->>>>>>> main
+                                                'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog',
+                                                'nitre_formation', 'marsh_plant'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

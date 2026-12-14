@@ -1297,6 +1297,24 @@ Recorder additions: `fishable` (`AddFish`, `SetRespawnTime`, `Freeze`, `Unfreeze
 
 `--unexecuted` lists 17 functions and 4 branch/loop bodies. For `pond_mos`: `SpawnPlants`' early return (87-88), the `MOSQUITO_POND_CHILDREN.max == 0` branch (315-316), the disabled-spawner branch (323-324), `ReturnChildren`'s loop (279-283), `OnSave` / `OnLoad` / `OnPreLoadMosquito` (not called by a scenario) and `SlipperyRate` (passed as a callback, not called by the recorder's stand-in). The rest belong to the other two prefabs and are not applicable here: `pondfrog` (340-372), the cave pond's `PlayBubble` and acid helpers (374-505), `SpawnNitreFormations` / `DespawnNitreFormations`, and `OnPreLoadFrog` / `OnPreLoadCave`.
 
+### Cave pond (`pond_cave`)
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab nitre_formation
+python3 packages/prefab/scripts/import-rocks.py --prefab marsh_plant
+pnpm extract:lua --prefab pond_cave
+pnpm extract:lua --prefab pond_cave --unexecuted
+pnpm extract:lua --prefab pond_cave --scaffold pondcave
+pnpm extract:lua --prefab pond_cave --scaffold OnAcidLevelDelta_Cave
+pnpm extract:lua --prefab pond_cave --check
+```
+
+`pond_cave` shares `commonfn("_cave")` with the other two ponds, then saves a nitre-formation layout, mines nitre through a `workable` and follows the acid rain level. It sets no SG or brain. The profile loads `prefabs/marsh_plant.lua` (the `pond_algae` plant) and `prefabs/nitre_formation.lua` as `prefabFiles`, and runs the acid grow, bubble, drain, rain-immunity and mined branches in two MasterSim seeds; an acid-level event without data and both sub-threshold bubble branches are included.
+
+The schema supplies the `marsh_tile.zip` bank/build and `splash.zip`, looping `idle_cave`, the 12-clip bank table, the four tags, `pond_cave.png`, OnGround / background / sort order 3, deploy radius 2, `no_wet_prefix`, `pondtype _cave`, `scrapbook_anim`, `scrapbook_specialinfo` `PONDCAVE`, `pondeel` and its respawn time, `HAUNT_TINY`, the pond capsule, the `MINE` workable (3 works, savestate), and the acid branch: the work-start percentage, the `idle_cave` / `idle_nitre` / `splash_cave` / `bubble_cave` clips, the 3–4 nitre crystals at radius 0.25–1.5 with `idle1`–`idle3`, the `pond_algae` plant and the `acidleveldelta` / `gainrainimmunity` listeners. `clipsNotInBank` lists `idle_nitre` (the bank spells it `Idle_Nitre`) and `idle1` from the nitre bank; `dynamicClips` holds the computed `"idle"..pondtype` and `"idle"..v[4]` plays.
+
+`--unexecuted` leaves the `SpawnNitreFormations` early return, `OnLoad`'s pending-task body, and the functions the cave pond never calls (`DespawnPlants`, `SlipperyRate`, `OnSnowLevel`, `OnPreLoadMosquito`, `ReturnChildren`, `OnIsDay`, `OnInit`, `pondmos`, `pondfrog`, `OnPreLoadFrog`). The cave pond never watches the snow level, so the shared freeze branch is not applicable here. `import-rocks.py` gained the `nitre_formation` and `marsh_plant` asset rows, and its committed merge markers were resolved.
+
 ## Tentacle
 
 ```sh
