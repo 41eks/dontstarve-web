@@ -3305,6 +3305,14 @@ function updateGain({ position, gain, volume }: { position?: ReadonlyVector3; ga
   gain.gain.value = SOUND_VOLUME * volume * (position ? inverseSquareAttenuation(position, listener) : 1);
 }
 
+/**
+ * TheFocalPoint.Transform:GetWorldPosition(): where the listener hears from, which UpdateSoundListener keeps at the
+ * player. A read-only view; it changes as the listener moves.
+ */
+export function GetSoundListenerPosition(): ReadonlyVector3 {
+  return listener;
+}
+
 /** Low-level listener update; the scene sound scheduler subscribes to player position. */
 export function UpdateSoundListener(position: ReadonlyVector3): void {
   listener.copy(position);

@@ -2,6 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { SpriteState } from '@dontstarve-web/display';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { LIGHTNING_ID, lightningPrefab } from './lightning';
 import { PlaySound, type SoundEventPath } from './sound';
 import { PrefabEntityManager, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 
@@ -100,14 +101,6 @@ const FX_PREFABS = {
   splash: { archive: 'splash.zip', bank: 'splash', anim: 'splash', finalOffset: 1 },
   // fx.lua lightning_rod_fx: bank/build lightning_rod_fx, clip idle.
   lightning_rod_fx: { archive: 'lightning_rod_fx.zip', bank: 'lightning_rod_fx', anim: 'idle' },
-  // lightning.lua: bank/build lightning, clip anim, Transform:SetScale(2, 2, 2), thunder_close.
-  lightning: {
-    archive: 'lightning.zip',
-    bank: 'lightning',
-    anim: 'anim',
-    sound: 'dontstarve/rain/thunder_close',
-    scale: 2,
-  },
   // fx.lua halloween_moonpuff: bank fx_moon_tea, build moon_tea_fx, clip puff, FinalOffset3, fireAddFuel (bloom is not rendered).
   halloween_moonpuff: {
     archive: 'moon_tea_fx.zip',
@@ -214,7 +207,8 @@ const FX_PREFABS = {
   slow_steam_fx4: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam4', finalOffset: 1 },
   slow_steam_fx5: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam5', finalOffset: 1 },
 } as const satisfies Record<string, FxDefinition>;
-export type WorldFxPrefab = keyof typeof FX_PREFABS;
+/** lightning.lua has a module of its own (lightning.ts). */
+export type WorldFxPrefab = keyof typeof FX_PREFABS | typeof LIGHTNING_ID;
 
 /** structure_collapse_fx.lua: its sounds come from the material the spawner then sets. */
 const COLLAPSE = { archive: 'structure_collapse_fx.zip', bank: 'collapse', finalOffset: 3, tags: ['NOCLICK'] };
@@ -228,7 +222,7 @@ export type CollapseMaterial = 'wood' | 'metal' | 'stone' | 'rock' | 'straw' | '
 const FRAMES = 1 / 30;
 
 export function isWorldFx(prefab: string): prefab is WorldFxPrefab {
-  return Object.hasOwn(FX_PREFABS, prefab);
+  return Object.hasOwn(FX_PREFABS, prefab) || prefab === LIGHTNING_ID;
 }
 
 /** What these prefabs share with the rest of the scene. */
@@ -309,6 +303,7 @@ export function worldFxPrefabs(
       define(prefab, definition, world),
     ]),
   ) as Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>;
+  prefabs[LIGHTNING_ID] = lightningPrefab(world);
   return prefabs;
 }
 
