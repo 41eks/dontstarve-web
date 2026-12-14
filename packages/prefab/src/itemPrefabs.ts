@@ -34,6 +34,7 @@ import { declareHeatRockSprite, HEATROCK_ID } from './heatrock';
 import { lanternPrefabs } from './lantern';
 import { lightbulbPrefabs } from './lightbulb';
 import { wormlightLesserPrefabs } from './wormlight_lesser';
+import { CHESTER_EYEBONE_ID, chesterEyebonePrefabs } from './chester_eyebone';
 import { moonstormSparkPrefabs } from './moonstorm_spark';
 import { lightflierPrefabs } from './lightflier';
 import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
@@ -136,6 +137,7 @@ export function itemPrefabs(
     birdPrefabs(world),
     lightbulbPrefabs(world),
     wormlightLesserPrefabs(world),
+    chesterEyebonePrefabs(world),
     moonstormSparkPrefabs(world),
     lanternPrefabs(world),
     phonographPrefabs(world),
@@ -172,6 +174,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'smallmeat',
       'pondfish',
       HEATROCK_ID,
+      CHESTER_EYEBONE_ID,
       NIGHTMARE_TIMEPIECE_ID,
       BERNIE_ITEM_ID,
       FARM_PLOW_ITEM_ID,

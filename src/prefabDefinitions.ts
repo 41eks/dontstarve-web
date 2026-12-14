@@ -2,6 +2,7 @@ import { TRAP_ID } from '../packages/prefab/src/trap';
 import { hutchRegistration, HUTCH_SKINS } from '@dontstarve-web/prefab/hutch';
 import { HUTCH_CONFIG } from '../packages/prefab/src/generated/hutch.schema';
 import { chesterRegistration, CHESTER_ID, CHESTER_SKINS, SHADOW_CONTAINER_ID } from '@dontstarve-web/prefab/chester';
+import { CHESTER_EYEBONE_ID } from '@dontstarve-web/prefab/chester_eyebone';
 import { CHESTER_CONFIG } from '../packages/prefab/src/generated/chester.schema';
 import { statueMarbleRegistration, STATUE_MARBLE_CONFIG } from '@dontstarve-web/prefab/statue_marble';
 import { statueMaxwellRegistration, STATUEMAXWELL_CONFIG } from '@dontstarve-web/prefab/statuemaxwell';
@@ -282,7 +283,7 @@ import { componentParser, PLANT_NORMAL_COMPONENTS, type PrefabComponentParser } 
 import { fail } from './save/validation';
 import { CHILD_REGEN_TIMER, CHILD_SPAWN_TIMER } from '../packages/componets/src/childspawner';
 import { BEEHIVE_CONFIG } from '../packages/prefab/src/generated/beehive.schema';
-import { array, field, integer, number, object, string } from './save/validation';
+import { array, choice, field, integer, number, object, string } from './save/validation';
 import type { EntityPersistData } from '@dontstarve-web/prefab/saveRecord';
 import { TORCH_ID } from '@dontstarve-web/prefab/torch';
 import { LANTERN_ID } from '@dontstarve-web/prefab/lantern';
@@ -1687,6 +1688,19 @@ function itemRecord(extra: readonly (keyof EntityPersistData)[] = []): PrefabCom
   return (value, path, context) => context.item(value, path, context.prefab, extra);
 }
 
+/** chester_eyebone.lua OnSave: the eyebone state and the remaining Chester respawn. */
+const eyebone: PrefabComponentParser = (value, path, context) => {
+  const components = context.item(value, path, context.prefab, ['EyeboneState', 'respawntimeremaining']);
+  const state = field(value, 'EyeboneState');
+  if (state !== undefined) {
+    components.EyeboneState = choice(state, `${path}.EyeboneState`, ['NORMAL', 'SNOW', 'SHADOW'] as const);
+  }
+  const remaining = field(value, 'respawntimeremaining');
+  if (remaining !== undefined) {
+    components.respawntimeremaining = number(remaining, `${path}.respawntimeremaining`, 0);
+  }
+  return components;
+};
 // trap.lua saves the caught prefab(s), a reference to the bait entity and the remaining foodspoil timer.
 const trapTimer = componentParser({ keys: ['timer'], timers: { foodspoil: Infinity } });
 const trap: PrefabComponentParser = (value, path, context) => {
@@ -2783,6 +2797,7 @@ export const PREFAB_DEFINITIONS = {
     perPrefab(ITEM_PREFAB_IDS, itemRecord(), {
       [OAR_ID]: oar,
       [TRAP_ID]: trap,
+      [CHESTER_EYEBONE_ID]: eyebone,
       [TORCH_ID]: itemRecord(['torch']),
       [LANTERN_ID]: itemRecord(['machine']),
       [PHONOGRAPH_ID]: itemRecord(['phonograph']),

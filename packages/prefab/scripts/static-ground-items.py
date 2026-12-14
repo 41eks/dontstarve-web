@@ -50,8 +50,6 @@ def read_static_items(add, items, read):
     art('beef_bell', 'cowbell', 'cowbell', 'idle1', 'beef_bell', tags=['bell', 'donotautopick'])
     art('blowdart_pipe', 'blow_dart', 'blow_dart', 'dart_pipe', 'blowdart',
         tags=['blowdart', 'sharp', 'weapon', 'projectile'])
-    art('chester_eyebone', 'eyebone', 'chester_eyebone_build', 'idle_loop', 'chester_eyebone',
-        archive='chester_eyebone.zip', tags=['chester_eyebone', 'irreplaceable', 'nonpotatable'], loop=True)
     art('hutch_fishbowl', 'fishbowl', 'hutch_fishbowl', 'idle_loop', 'hutch_fishbowl',
         tags=['hutch_fishbowl', 'irreplaceable', 'nonpotatable'], loop=True)
     for number in range(1, 4):

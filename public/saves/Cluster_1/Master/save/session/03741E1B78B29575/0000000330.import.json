@@ -125995,11 +125995,6 @@
         "path": "inventory.items.13",
         "prefab": "pumpkin_bomb",
         "reason": "unknown item"
-      },
-      {
-        "path": "inventory.equip.body.container.11",
-        "prefab": "chester_eyebone",
-        "reason": "unknown item"
       }
     ],
     "droppedComponents": [
@@ -126039,6 +126034,14 @@
         "prefab": "green_cap",
         "components": [
           "perishable"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.11",
+        "prefab": "chester_eyebone",
+        "components": [
+          "respawntimeremaining",
+          "EyeboneState"
         ]
       },
       {

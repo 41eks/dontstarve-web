@@ -157,6 +157,9 @@ def main():
 
     # Shared constructors use arguments or select an idle pose after SetPristine.
     add('rocks', 'rocks', 'rocks', 'f1', 'inv_rocks')
+    # chester_eyebone.lua: the eyebone item; SetBuild switches its state builds at runtime.
+    add('chester_eyebone', 'eyebone', 'chester_eyebone_build', 'idle_loop', 'chester_eyebone',
+        animation_archive='chester_eyebone.zip', loop=True)
     add('ice', 'ice', 'ice', 'f1', 'inv_rocks_ice')
     # moon_altar_pieces.lua makepiece uses a common bank and one body-swap build per piece.
     altar_pieces = read('moon_altar_pieces')

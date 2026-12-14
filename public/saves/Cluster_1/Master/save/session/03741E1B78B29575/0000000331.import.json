@@ -126949,11 +126949,6 @@
         "path": "inventory.equip.body.container.1",
         "prefab": "pumpkin_bomb",
         "reason": "unknown item"
-      },
-      {
-        "path": "inventory.equip.body.container.11",
-        "prefab": "chester_eyebone",
-        "reason": "unknown item"
       }
     ],
     "droppedComponents": [
@@ -127014,6 +127009,14 @@
         "prefab": "ice",
         "components": [
           "anim"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.11",
+        "prefab": "chester_eyebone",
+        "components": [
+          "leader",
+          "EyeboneState"
         ]
       },
       {
