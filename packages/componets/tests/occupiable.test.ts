@@ -7,7 +7,7 @@ import { Occupiable } from '../src/occupiable';
 import { Shelf } from '../src/shelf';
 import { Trader } from '../src/trader';
 import { PERISH_CAGE_MULT, PERISH_FAST } from '../src/perishable';
-import { BIRD_PERISH_TIME, configureBirdEntity, generateBirdLoot } from '../../prefab/src/birds';
+import { BIRD_PERISH_TIME, configureBirdEntity } from '../../prefab/src/birds';
 import { BirdcageInstance, birdcageAcceptsItem, digestedFoodProduct } from '../../prefab/src/birdcage';
 import { GameTimeScheduler } from '../src/gameTimeScheduler';
 import type { WorldContext } from '../../prefab/src/worldContext';
@@ -30,6 +30,12 @@ const tags = () => {
   const set = new Set<string>();
   return { set, addTag: (tag: string) => set.add(tag), removeTag: (tag: string) => set.delete(tag) };
 };
+/** A bird the player caught first: MakeSmallPerishableCreature's OnPutInInventory started it perishing. */
+function createCaughtBird(prefab = 'canary') {
+  const bird = createBird(prefab);
+  bird.components.perishable.StartPerishing();
+  return bird;
+}
 const settle = (bird: ReturnType<typeof createBird>, seconds: number) => {
   bird.perishWorld.advance(seconds);
   bird.components.perishable.flush();
@@ -119,7 +125,7 @@ describe('caged birds', () => {
     } as unknown as WorldContext;
     const instance = new BirdcageInstance(world);
     const { components } = instance;
-    const bird = createBird();
+    const bird = createCaughtBird();
     components.occupiable!.Occupy(bird);
     bird.components.perishable.SetPercent(0.0001);
     settle(bird, 30);
@@ -228,13 +234,13 @@ describe('caged birds', () => {
     const cage = tags();
     const occupiable = new Occupiable<ItemEntity>(cage);
     occupiable.occupanttype = 'bird';
-    const caged = createBird();
+    const caged = createCaughtBird();
     expect(occupiable.Occupy(caged)).toBe(true);
     settle(caged, 600);
     // perishable.lua Update: an occupant with no owner uses its cage's PERISH_CAGE_MULT.
     expect(caged.components.perishable.GetPercent()).toBeCloseTo(1 - (600 * PERISH_CAGE_MULT) / BIRD_PERISH_TIME, 5);
 
-    const carried = createBird();
+    const carried = createCaughtBird();
     carried.components.inventoryitem.owner = createEmptyEntity('wilson').instance;
     settle(carried, 600);
     expect(carried.components.perishable.GetPercent()).toBeCloseTo(1 - 600 / BIRD_PERISH_TIME, 5);
@@ -249,7 +255,7 @@ describe('caged birds', () => {
     occupiable.onoccupied = () => order.push('occupied');
     occupiable.onemptied = () => order.push('emptied');
     occupiable.onperishfn = (_cage, bird) => order.push(`perished:${occupiable.GetOccupant() === bird}`);
-    const bird = createBird();
+    const bird = createCaughtBird();
     expect(occupiable.CanOccupy(bird)).toBe(true);
     occupiable.Occupy(bird);
     expect([...cage.set]).toEqual(['occupied']);
@@ -281,8 +287,13 @@ describe('caged birds', () => {
   });
 
   it('a starved carried bird is replaced by its loot', () => {
-    const bird = createBird('canary');
+    const bird = createCaughtBird('canary');
+    const loot = testItem({ itemId: 'smallmeat', count: 1 });
+    const spawnItem = vi.fn(() => loot);
+    bird.BindWorld({ spawnItem });
     const replace = vi.fn(() => true),
+      remove = vi.fn(() => true),
+      GiveItem = vi.fn(() => true),
       murdered = vi.fn();
     // Carried by the player: its owner is the player and its slot the player's.
     const holder = createEmptyEntity('wilson').instance;
@@ -290,8 +301,9 @@ describe('caged birds', () => {
     bird.components.inventoryitem.SetOwner(holder, {
       address: { containerId: 'player:inventory', slotKey: '0' },
       changed() {},
-      remove: () => false,
+      remove,
       replace,
+      GiveItem,
     });
     bird.components.perishable.SetPercent(0.0001);
     const random = vi.spyOn(Math, 'random');
@@ -301,13 +313,23 @@ describe('caged birds', () => {
     } finally {
       random.mockRestore();
     }
-    expect(replace).toHaveBeenCalledWith('smallmeat');
-    expect(murdered).toHaveBeenCalledWith(expect.objectContaining({ victim: bird, negligent: true }));
+    // standardcomponents.lua onperish: the loot is spawned, the bird removed, then the loot given to the holder.
+    expect(spawnItem).toHaveBeenCalledWith({ itemId: 'smallmeat', count: 1 });
+    // A held inst is removed by the slot holding it.
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(GiveItem).toHaveBeenCalledWith(loot);
+    expect(replace).not.toHaveBeenCalled();
+    // Only a creature with health is murdered, and a bird without its world form has none.
+    expect(murdered).not.toHaveBeenCalled();
     // Canary feathers are a tenth as likely as meat; other birds weigh them equally.
-    expect(generateBirdLoot('canary', () => 0.08)).toBe('feather_canary');
-    expect(generateBirdLoot('canary', () => 0.2)).toBe('smallmeat');
-    expect(generateBirdLoot('crow', () => 0.49)).toBe('feather_crow');
-    expect(generateBirdLoot('crow', () => 0.51)).toBe('smallmeat');
+    expect(bird.components.lootdropper?.GetRandomLootTable()).toEqual([
+      { prefab: 'feather_canary', weight: 0.1 },
+      { prefab: 'smallmeat', weight: 1 },
+    ]);
+    expect(createBird('crow').components.lootdropper?.GetRandomLootTable()).toEqual([
+      { prefab: 'feather_crow', weight: 1 },
+      { prefab: 'smallmeat', weight: 1 },
+    ]);
   });
 });
 

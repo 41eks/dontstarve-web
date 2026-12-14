@@ -371,21 +371,10 @@ export const MAKE_FUNCTIONS = new Map([
   ['MakeLunarHailBuildup', SAME],
   ['MakeRoseTarget_CreateFuel', SAME],
   ['MakeRoseTarget_CreateFuel_IncreasedHorror', SAME],
-  [
-    'MakeSmallPerishableCreature',
-    {
-      port: 'ported',
-      ts: "the item's perishable with the starve time and an onperish that drops its loot, stopped on the ground (birds.ts configureBirdEntity)",
-    },
-  ],
-  [
-    'MakeFeedableSmallLivestock',
-    { port: 'ported', ts: "MakeSmallPerishableCreature's port plus the item's eater (birds.ts configureBirdEntity)" },
-  ],
-  [
-    'MakeFeedableSmallLivestockPristine',
-    { port: 'ported', ts: "the fn's tags, written before the master components (birds.ts)" },
-  ],
+  ['MakeSmallPerishableCreature', SAME],
+  ['MakeSmallPerishableCreaturePristine', SAME],
+  ['MakeFeedableSmallLivestock', SAME],
+  ['MakeFeedableSmallLivestockPristine', SAME],
   ['MakeDragonflyBait', { port: 'ported', ts: 'nothing: DST keeps it as an empty function for mods' }],
   ['MakeSmallBurnableCorpse', MISSING],
   ['MakeMediumBurnableCorpse', MISSING],
@@ -398,7 +387,6 @@ export const MAKE_FUNCTIONS = new Map([
   ['MakeCollidesWithElectricField', MISSING],
   ['MakeGolfBallPhysics', MISSING],
   ['MakeGolfObstaclePhysics', MISSING],
-  ['MakeSmallPerishableCreaturePristine', MISSING],
   ['MakeSmallPerishableCreatureAlwaysPerishing', MISSING],
   ['MakeHauntableLaunchAndSmash', MISSING],
   ['MakeHauntableFreeze', MISSING],

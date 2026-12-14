@@ -122,6 +122,19 @@ export function groundLootSpawner(world: {
     );
 }
 
+/**
+ * A lootdropper's SpawnPrefab for an item inst its prefab configures before the inst reaches a world: the ground item of
+ * the world it is in when it drops loot, nothing outside one.
+ */
+export function instLootSpawner(inst: {
+  readonly worldServices?: { readonly spawnGroundItem?: SpawnGroundItem };
+}): import('../../componets/src/lootdropper').LootSpawn {
+  return (prefab, point, skinId) => {
+    const spawnGroundItem = inst.worldServices?.spawnGroundItem;
+    return spawnGroundItem ? groundLootSpawner({ spawnGroundItem })(prefab, point, skinId) : undefined;
+  };
+}
+
 export type SpawnGroundItem = (
   definition: GroundItemDefinition,
   position: ReadonlyVector3,

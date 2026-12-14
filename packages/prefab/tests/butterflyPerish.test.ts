@@ -179,20 +179,18 @@ it('starves an entire stack into independently rolled loot after removing the bu
     expect((await executeDebugCommand('c_give("butterfly",3)', inventory)).ok).toBe(true);
     const entity = inventory.getEntity(inventorySlotAddress(0))!;
     const events: string[] = [];
-    // The player inst holding the stack is told about the murder.
+    // The player inst holding the stack would be told about a murder, but the butterfly has no health.
     testPlayer({ inventory }).ListenForEvent('murdered', () => events.push('murdered'));
     entity.ListenForEvent('onremove', () => events.push('removed'));
-    vi.spyOn(Math, 'random')
-      .mockReturnValueOnce(0)
-      .mockReturnValueOnce(0.5)
-      .mockReturnValueOnce(0.5)
-      .mockReturnValue(0.5);
+    // lootdropper:GenerateLoot rolls chancerandomloot, then picks: butter for the first butterfly, wings after.
+    vi.spyOn(Math, 'random').mockReturnValueOnce(0.5).mockReturnValueOnce(0).mockReturnValue(0.5);
     world.advance(BUTTERFLY_PERISH_TIME);
     expect(entity.isRemoved).toBe(true);
     expect(inventory.count('butterfly')).toBe(0);
     expect(inventory.count('butter')).toBe(1);
     expect(inventory.count('butterflywings')).toBe(2);
-    expect(events).toEqual(['murdered', 'removed']);
+    // Only a creature with health is murdered, and the butterfly's health is not ported.
+    expect(events).toEqual(['removed']);
     expect(entity.components.perishable.updateTimer.value).toEqual({ status: 'stopped' });
     let saved = '';
     const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);

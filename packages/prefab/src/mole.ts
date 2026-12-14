@@ -29,10 +29,13 @@ import { MoleStateGraph, type MoleStateInst } from '../../stategraphs/src/SGmole
 import type { MolehillInstance } from './molehill';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
-import { PlaySound, type SoundEventPath } from './sound';
+import type { SoundEventPath } from './sound';
 import { WORLD_SCALE, MakeCharacterPhysics, CHARACTER_COLLISION_MASK } from './standardcomponents';
 import { animationLengths } from './animationTimings';
 import { COLLISION } from '../../componets/src/physicsState';
+import { MakeFeedableSmallLivestock } from './standardcomponents';
+import { LootDropper } from '../../componets/src/lootdropper';
+import { instLootSpawner } from './groundPrefab';
 
 export const MOLE_ID = 'mole' as const;
 export const MOLE_PERISH_TIME = 960;
@@ -484,14 +487,12 @@ function onpickup(inst: Mole): void {
   inst.animstate?.stop();
   StopStunnedSounds(inst);
   StopSounds(inst);
-  inst.components.perishable.StartPerishing();
 }
 
 function ondrop(inst: Mole): void {
   inst.physics.Teleport();
   inst.physics.SetActive(true);
   inst.dropPending = true;
-  inst.components.perishable.StopPerishing();
   StopSounds(inst);
   // Back in the scene: the stategraph resumes and a new brain starts with it.
   if (inst.stategraph) {
@@ -594,23 +595,13 @@ export function configureMoleEntity(entity: ItemEntity): void {
   entity.components.inventoryitem.canbepickedupalive = true;
   const eater = addComponent(entity, 'eater', Eater);
   eater.SetDiet(['ELEMENTAL']);
-  eater.SetOnEatFn(() => entity.components.perishable.SetPercent(1));
-  const perishable = entity.components.perishable;
-  if (perishable.perishtime.value === undefined) {
-    perishable.SetPerishTime(MOLE_PERISH_TIME);
-  }
-  perishable.localMultiplier = () => (entity.components.inventoryitem.owner ? 1 : 0);
-  perishable.perishfn = () => {
-    const owner = entity.components.inventoryitem.owner;
-    if (owner) {
-      owner.PushEvent('murdered', { victim: entity, stackmult: 1, negligent: true });
-      PlaySound(`${SOUND_PREFIX}death`);
-      entity.components.inventoryitem.slot?.replace('smallmeat');
-    }
-  };
-  if (!entity.components.inventoryitem.owner) {
-    perishable.StopPerishing();
-  }
+  // Lua 231-233
+  const lootdropper = addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity));
+  lootdropper.SetLoot(['smallmeat']);
+  lootdropper.trappable = false;
+  // Lua 276: onpickup and ondrop are the world form's 'onputininventory' / 'ondropped' listeners, which
+  // inventoryitem.lua pushes right after these callbacks.
+  MakeFeedableSmallLivestock(entity, MOLE_PERISH_TIME);
 }
 /** mole.lua: the mole's stategraph drives its sprite, and its brain and locomotion run while it is awake in the world. */
 export function molePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {

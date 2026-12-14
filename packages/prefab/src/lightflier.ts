@@ -40,6 +40,9 @@ import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, dropStackIndividually, type ItemPrefabDefinition } from './groundItems';
 import type { LightFlierFlowerInstance } from './lightflier_flower';
 import { WORLD_SCALE, MakeGhostPhysics, MakeSmallFreezableCharacter } from './standardcomponents';
+import { MakeFeedableSmallLivestock } from './standardcomponents';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
+import { instLootSpawner } from './groundPrefab';
 
 export const LIGHTFLIER_ID = 'lightflier';
 export const LIGHTFLIER_PERISH_TIME = 2 * 480;
@@ -679,13 +682,11 @@ function OnPutInInventory(inst: LightFlier): void {
   inst.animstate?.stop();
   inst.components.sleeper?.StopTesting();
   EnableBuzz(inst, false);
-  inst.components.perishable.StartPerishing();
 }
 
 function OnDropped(inst: LightFlier): void {
   inst.physics.Teleport();
   inst.physics.SetActive(true);
-  inst.components.perishable.StopPerishing();
   inst.components.workable?.SetWorkLeft(1);
   inst.components.knownlocations.RememberLocation('home', inst.getPosition());
   inst.components.formationfollower.StartUpdating();
@@ -741,6 +742,9 @@ function LightFlierSave(inst: LightFlier): NonNullable<InventoryStack['lightflie
   };
 }
 
+// Lua 13-16
+SetSharedLootTable('lightflier', [['lightbulb', 1]]);
+
 /** The inventory item's side of lightflier.lua: tags, the NET workable, the VEGGIE eater and perishing while held. */
 export function configureLightFlierEntity(entity: ItemEntity): void {
   for (const tag of LIGHTFLIER_TAGS) {
@@ -761,24 +765,13 @@ export function configureLightFlierEntity(entity: ItemEntity): void {
   }
   const eater = addComponent(entity, 'eater', Eater);
   eater.SetDiet(['VEGGIE']);
-  eater.SetOnEatFn(() => entity.components.perishable.SetPercent(1));
-  const perishable = entity.components.perishable;
-  if (perishable.perishtime.value === undefined) {
-    perishable.SetPerishTime(LIGHTFLIER_PERISH_TIME);
+  // Lua 497-498
+  if (!entity.components.lootdropper) {
+    addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity)).SetChanceLootTable('lightflier');
   }
-  perishable.localMultiplier = () => (entity.components.inventoryitem.owner ? 1 : 0);
-  perishable.perishfn = () => {
-    const owner = entity.components.inventoryitem.owner;
-    if (!owner) {
-      return;
-    }
-    owner.PushEvent('murdered', { victim: entity, stackmult: entity.components.stackable.count, negligent: true });
-    // Guaranteed one lightbulb per insect, so replacement retains exactly the original stack size.
-    entity.components.inventoryitem.slot?.replace('lightbulb');
-  };
-  if (!entity.components.inventoryitem.owner) {
-    perishable.StopPerishing();
-  }
+  // Lua 526: OnPutInInventory and OnDropped are the world form's 'onputininventory' / 'ondropped' listeners, which
+  // inventoryitem.lua pushes right after these callbacks.
+  MakeFeedableSmallLivestock(entity, LIGHTFLIER_PERISH_TIME);
 }
 
 /**

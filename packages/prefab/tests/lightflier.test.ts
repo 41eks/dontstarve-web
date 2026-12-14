@@ -285,6 +285,14 @@ it('feeds captured livestock and replaces an entire starving stack with the same
     inventory.add('lightflier', 3);
     const stack = inventory.exportState().slots.find(slot => slot.item?.itemId === 'lightflier')!;
     const bug = inventory.getEntity(stack.address)!;
+    // onperish SpawnPrefab's the loot into the world the bugs are in.
+    bug.BindWorld({
+      spawnItem: state => {
+        const item = inventory.entities.create(state);
+        inventory.configureItem(item);
+        return item;
+      },
+    });
     bug.components.perishable.SetPercent(0.2);
     const food = inventory.entities.create({ itemId: 'carrot', count: 1 });
     inventory.configureItem(food);

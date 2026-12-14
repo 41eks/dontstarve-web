@@ -38,6 +38,9 @@ import {
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
 import { animationLengths } from './animationTimings';
+import { MakeFeedableSmallLivestock } from './standardcomponents';
+import { LootDropper } from '../../componets/src/lootdropper';
+import { instLootSpawner } from './groundPrefab';
 
 export const BUTTERFLY_ID = 'butterfly';
 export const MOONBUTTERFLY_ID = 'moonbutterfly';
@@ -97,46 +100,16 @@ export function configureButterflyEntity(entity: ItemEntity): void {
       );
     }
   }
-  if (entity.prefab === BUTTERFLY_ID) {
-    entity.addTag('small_livestock');
-    entity.addTag('show_spoilage');
-    const perishable = entity.components.perishable;
-    perishable.localMultiplier = () => (entity.components.inventoryitem.owner ? 1 : 0);
-    perishable.perishfn = () => {
-      const owner = entity.components.inventoryitem.owner,
-        slot = entity.components.inventoryitem.slot;
-      if (!owner) {
-        return;
-      }
-      const count = entity.components.stackable.count;
-      const position = entity.components.inventoryitem.GetHeldPosition()?.clone();
-      const loot = new Map<string, number>();
-      for (let i = 0; i < count; i++) {
-        for (const prefab of BUTTERFLY_DEFINITIONS.butterfly.generateLoot(Math.random)) {
-          loot.set(prefab, (loot.get(prefab) ?? 0) + 1);
-        }
-      }
-      owner.PushEvent('murdered', { victim: entity, stackmult: count, negligent: true });
-      if (entity.remove()) {
-        for (const [itemId, amount] of loot) {
-          const item = entity.worldServices?.spawnItem?.({ itemId, count: amount });
-          if (!item) {
-            continue;
-          }
-          if (position) {
-            item.setPosition(position.x, position.y, position.z);
-          }
-          slot?.GiveItem?.(item);
-        }
-      }
-    };
-    entity.component('butterflyperishing', () => {
-      const stops = [
-        entity.ListenForEvent('onputininventory', () => perishable.StartPerishing()),
-        entity.ListenForEvent('ondropped', () => perishable.StopPerishing()),
-      ];
-      return { dispose: () => stops.forEach(stop => stop()) };
-    });
+  if (entity.prefab === BUTTERFLY_ID && !entity.components.lootdropper) {
+    // Lua 158-161
+    const lootdropper = addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity));
+    lootdropper.AddRandomLoot('butter', 0.1);
+    lootdropper.AddRandomLoot('butterflywings', 5);
+    lootdropper.numrandomloot = 1;
+    // Lua 189: OnPickedUp and OnDropped are the world form's 'onputininventory' / 'ondropped' listeners, which
+    // inventoryitem.lua pushes right after these callbacks. Not ported: the butterfly's health, so a starved butterfly
+    // is not reported as murdered.
+    MakeFeedableSmallLivestock(entity, BUTTERFLY_PERISH_TIME);
   }
   if (!entity.components.workable) {
     const workable = addComponent(entity, 'workable', Workable);

@@ -38,6 +38,8 @@ import { groundLootSpawner } from './groundPrefab';
 import { spawnWorldItem } from './worldContext';
 import { MakeSmallBurnableCharacter, MakeTinyFreezableCharacter, WORLD_SCALE } from './standardcomponents';
 import type { SoundEventPath } from './sound';
+import { MakeFeedableSmallLivestock } from './standardcomponents';
+import { instLootSpawner } from './groundPrefab';
 
 export const BIRD_IDS = ['crow', 'robin', 'robin_winter', 'canary'] as const;
 export type BirdId = (typeof BIRD_IDS)[number];
@@ -58,28 +60,6 @@ export const BIRD_SOUNDS: Readonly<Record<BirdId, { readonly chirp: SoundEventPa
     canary: { chirp: 'dontstarve/birds/chirp_canary', death: 'dontstarve/birds/death_canary' },
   };
 
-/** birds.lua lootdropper: AddRandomLoot(feather, canary and .1 or 1), AddRandomLoot(smallmeat, 1), numrandomloot = 1. */
-export function generateBirdLoot(bird: BirdId, random: () => number = Math.random): string {
-  const featherWeight = bird === 'canary' ? 0.1 : 1;
-  return random() * (featherWeight + 1) < featherWeight ? `feather_${bird}` : 'smallmeat';
-}
-
-/** MakeSmallPerishableCreature's onperish: a starved bird in a holder is replaced by its loot. */
-function onperish(entity: ItemEntity): void {
-  const owner = entity.components.inventoryitem.owner;
-  if (!owner) {
-    return;
-  }
-  // health is present, so the holder is told about the (negligent) murder first.
-  owner.PushEvent('murdered', { victim: entity, stackmult: 1, negligent: true });
-  if (!isBirdId(entity.prefab)) {
-    throw new Error(`${entity.prefab} is not a bird`);
-  }
-  const [loot] =
-    entity instanceof BirdInstance ? entity.components.lootdropper.GenerateLoot() : [generateBirdLoot(entity.prefab)];
-  entity.components.inventoryitem.slot?.replace(loot);
-}
-
 /**
  * birds.lua makebird + MakeFeedableSmallLivestock for the carried bird: tags, occupier, and a
  * perishable that stops while the bird is on the ground (StopPerishing in OnDropped). The canary's world form
@@ -93,21 +73,29 @@ export function configureBirdEntity(entity: ItemEntity): void {
     return;
   }
   const item = entity.components.inventoryitem;
-  if (entity instanceof BirdInstance) {
-    // MakeFeedableSmallLivestock's put / drop functions call OnPutInInventory / OnDropped.
-    item.SetOnPutInInventoryFn(() => OnPutInInventory(entity));
-    item.SetOnDroppedFn(() => OnDropped(entity));
-  } else {
+  if (!(entity instanceof BirdInstance)) {
     // SGbird's stunned state allows pickup; the stunned ground pose is the other birds' only ground form.
     item.canbepickedup = true;
     item.canbepickedupalive = true;
   }
+  if (!entity.components.lootdropper) {
+    // Lua 319-327: the carried bird without a world form is the bird prefab's inst here.
+    const lootdropper = addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity));
+    lootdropper.AddRandomLoot(`feather_${entity.prefab}`, entity.prefab === 'canary' ? 0.1 : 1);
+    lootdropper.AddRandomLoot('smallmeat', 1);
+    lootdropper.numrandomloot = 1;
+  }
   const occupier = addComponent(entity, 'occupier', Occupier<OccupiableInst>);
-  const perishable = entity.components.perishable;
-  perishable.perishfn = () => onperish(entity);
-  // In a holder or a cage the bird starves; MakeSmallPerishableCreature stops it on the ground.
-  perishable.localMultiplier = () => (item.owner || occupier.GetOwner() ? 1 : 0);
-  perishable.occupierCage = () => occupier.GetOwner() !== undefined;
+  // Lua 399: the canary's world form passes OnPutInInventory and OnDropped. Not ported: health on the birds without a
+  // world form, so a starved one is not reported as murdered.
+  MakeFeedableSmallLivestock(
+    entity,
+    BIRD_PERISH_TIME,
+    entity instanceof BirdInstance ? () => OnPutInInventory(entity) : undefined,
+    entity instanceof BirdInstance ? () => OnDropped(entity) : undefined,
+  );
+  // perishable.lua Update: with no owner, a caged bird perishes at the cage rate.
+  entity.components.perishable.occupierCage = () => occupier.GetOwner() !== undefined;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

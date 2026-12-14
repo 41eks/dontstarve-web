@@ -194,8 +194,8 @@ it('round-trips a spawned canary and a held one through c_save, stunning the dro
       throw new Error('Expected a held canary from c_give');
     }
     // MakeSmallPerishableCreature: the ground canary does not starve, the held one does.
-    expect(canary.components.perishable.localMultiplier?.()).toBe(0);
-    expect(held.components.perishable.localMultiplier?.()).toBe(1);
+    expect(canary.components.perishable.IsPerishing()).toBe(false);
+    expect(held.components.perishable.IsPerishing()).toBe(true);
     held.components.perishable.SetPercent(0.75);
 
     let json = '';
@@ -237,7 +237,7 @@ it('round-trips a spawned canary and a held one through c_save, stunning the dro
     restored.inventory.DropItem(restoredHeld, position);
     expect(restoredHeld.sg.stateName).toBe('stunned');
     expect(restoredHeld.components.inventoryitem.canbepickedup).toBe(true);
-    expect(restoredHeld.components.perishable.localMultiplier?.()).toBe(0);
+    expect(restoredHeld.components.perishable.IsPerishing()).toBe(false);
     expect(restoredHeld.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.stunned_loop.name, loop: true });
   } finally {
     restored.dispose();

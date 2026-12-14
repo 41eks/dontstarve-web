@@ -46,6 +46,7 @@ import {
   MakeTinyFreezableCharacter,
   WORLD_SCALE,
 } from './standardcomponents';
+import { MakeFeedableSmallLivestock } from './standardcomponents';
 
 const CONFIG = RABBIT_CONFIG;
 export const RABBIT_ID = CONFIG.prefab;
@@ -475,36 +476,12 @@ export function configureRabbitEntity(entity: ItemEntity): void {
   item.canbepickedupalive = CONFIG.inventoryitem.canbepickedupalive;
   item.grabbableoverridetag = CONFIG.inventoryitem.grabbableoverridetag;
   item.SetSinks(CONFIG.inventoryitem.sinks);
-  // MakeFeedableSmallLivestock: oneat refreshes the perish time; MakeSmallPerishableCreature perishes only while held.
-  eater.SetOnEatFn(() => entity.components.perishable.SetPercent(1));
-  const perishable = entity.components.perishable;
-  if (perishable.perishtime.value === undefined) {
-    perishable.SetPerishTime(RABBIT_PERISH_TIME);
-  }
-  perishable.localMultiplier = () => (entity.components.inventoryitem.owner ? 1 : 0);
-  perishable.perishfn = () => {
-    const owner = entity.components.inventoryitem.owner;
-    if (!owner) {
-      return;
-    }
-    // onperish: the held rabbit is murdered and replaced by its loot.
-    owner.PushEvent('murdered', { victim: entity, stackmult: 1, negligent: true });
-    const [loot] =
-      entity instanceof RabbitInstance && entity.components.lootdropper
-        ? entity.components.lootdropper.GenerateLoot()
-        : CONFIG.loot;
-    entity.components.inventoryitem.slot?.replace(loot);
-  };
-  item.SetOnPutInInventoryFn(() => perishable.StartPerishing());
-  item.SetOnDroppedFn(inst => {
-    perishable.StopPerishing();
+  // Lua 438: OnDropped is the world form's; the rabbit's lootdropper comes from fn.
+  MakeFeedableSmallLivestock(entity, RABBIT_PERISH_TIME, undefined, inst => {
     if (inst instanceof RabbitInstance) {
       OnDropped(inst);
     }
   });
-  if (!item.owner) {
-    perishable.StopPerishing();
-  }
 }
 
 /** rabbit.lua: the stategraph drives the sprite; the brain and locomotion run while it is awake in the world. */

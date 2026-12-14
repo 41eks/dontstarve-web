@@ -19,6 +19,8 @@ import {
   type HauntableOnHauntFn,
 } from '../../componets/src/hauntable';
 import type { ItemEntity } from '@dontstarve-web/inventory';
+import type { ItemHolder } from '../../componets/src/inventoryitem';
+import { Eater } from '../../componets/src/eater';
 import type { EquipmentInventory } from '../../inventory/src/creatureInventory';
 import { ForgeRepairable, type ForgeRepairableOnRepairedFn } from '../../componets/src/forgerepairable';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
@@ -1158,4 +1160,152 @@ export function MakeInventoryFloatable(
     floater.SetSwapData(swap_data);
   }
   return floater;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// standardcomponents.lua's small perishable creatures (Lua 921-1033). The creature is an inventory item inst, whose
+// perishable the item's spec has already timed (InventoryItemSpec.perishTime) when its prefab configures it.
+
+/** The callback MakeSmallPerishableCreature runs after it starts perishing in an inventory. */
+export type SmallCreatureOnInventory = (inst: ItemEntity, owner: ItemHolder) => void;
+/** The callback MakeSmallPerishableCreature runs after it stops perishing on a drop. */
+export type SmallCreatureOnDropped = (inst: ItemEntity) => void;
+
+/** standardcomponents.lua oneat (Lua 921-925): eating restores the creature's freshness. */
+function oneat(inst: ItemEntity): void {
+  // Lua 922
+  if (inst.components.perishable !== undefined) {
+    // Lua 923
+    inst.components.perishable.SetPercent(1);
+  }
+}
+
+/**
+ * standardcomponents.lua onperish (Lua 927-966): a creature that starves while held is murdered by its holder and
+ * replaced by its loot, one stack per loot prefab; on the ground it is simply removed.
+ */
+function onperish(inst: ItemEntity): void {
+  // Lua 930
+  const owner = inst.components.inventoryitem.owner;
+  // Lua 931
+  if (owner) {
+    // Lua 932
+    let loots: ItemEntity[] | undefined;
+    // Lua 933: the holder's inventory or container, as the held slot reaches it.
+    const container = inst.components.inventoryitem.slot;
+    // Lua 934
+    if (container && inst.components.lootdropper !== undefined) {
+      // Lua 935
+      const stacksize = inst.components.stackable.count;
+      // Lua 936
+      if (inst.components.health !== undefined) {
+        // Lua 937
+        owner.PushEvent('murdered', { victim: inst, stackmult: stacksize, negligent: true }); // NOTES(JBK): This is a special case event already adding onto it.
+      }
+      // Lua 939-940
+      loots = [];
+      const loots_stackable = new Map<string, number>();
+      // Lua 941-955: each loot prefab's spawned stack grows past its maximum size (SetIgnoreMaxSize).
+      for (let i = 1; i <= stacksize; i++) {
+        for (const v of inst.components.lootdropper.GenerateLoot()) {
+          loots_stackable.set(v, (loots_stackable.get(v) ?? 0) + 1);
+        }
+      }
+      for (const [itemId, count] of loots_stackable) {
+        const loot = inst.worldServices?.spawnItem?.({ itemId, count });
+        if (loot !== undefined) {
+          loots.push(loot);
+        }
+      }
+    }
+
+    // Lua 958
+    inst.remove();
+
+    // Lua 960
+    if (loots !== undefined && container) {
+      // Lua 961-963
+      for (const v of loots) {
+        container.GiveItem?.(v);
+      }
+    }
+  }
+}
+
+/** standardcomponents.lua MakeSmallPerishableCreaturePristine (Lua 968-970). */
+export function MakeSmallPerishableCreaturePristine(inst: { addTag(tag: string): void }): void {
+  inst.addTag('show_spoilage');
+}
+
+/**
+ * standardcomponents.lua MakeSmallPerishableCreature (Lua 972-994): the creature perishes only while it is in an
+ * inventory, and starves into its loot there.
+ */
+export function MakeSmallPerishableCreature(
+  inst: ItemEntity,
+  starvetime: number,
+  oninventory?: SmallCreatureOnInventory,
+  ondropped?: SmallCreatureOnDropped,
+): void {
+  // Lua 973
+  MakeSmallPerishableCreaturePristine(inst);
+
+  //We want to see the warnings for duplicating perishable
+  // Lua 976: the item inst always has its perishable.
+  const perishable = inst.components.perishable;
+  // Lua 977: a perish time the item's spec or its saved record already set is kept; the prefab configures an inst
+  // again when it is reconfigured.
+  if (perishable.perishtime.value === undefined) {
+    perishable.SetPerishTime(starvetime);
+  }
+  // Lua 978: fn builds the creature out of any inventory; a held inst being configured keeps perishing.
+  if (!inst.components.inventoryitem.owner) {
+    perishable.StopPerishing();
+  }
+  // Lua 979
+  perishable.perishfn = () => onperish(inst);
+
+  // Lua 981-986
+  inst.components.inventoryitem.SetOnPutInInventoryFn((inst, owner) => {
+    inst.components.perishable.StartPerishing();
+    if (oninventory !== undefined) {
+      oninventory(inst, owner);
+    }
+  });
+
+  // Lua 988-993
+  inst.components.inventoryitem.SetOnDroppedFn(inst => {
+    inst.components.perishable.StopPerishing();
+    if (ondropped !== undefined) {
+      ondropped(inst);
+    }
+  });
+}
+
+// Not ported (Lua 996-1016): MakeSmallPerishableCreatureAlwaysPerishing; its only caller is hats.lua's rabbit hat,
+// which is not ported.
+
+/** standardcomponents.lua MakeFeedableSmallLivestockPristine (Lua 1018-1021). */
+export function MakeFeedableSmallLivestockPristine(inst: { addTag(tag: string): void }): void {
+  MakeSmallPerishableCreaturePristine(inst);
+  inst.addTag('small_livestock');
+}
+
+/** standardcomponents.lua MakeFeedableSmallLivestock (Lua 1023-1033): eating refreshes it, on top of perishing held. */
+export function MakeFeedableSmallLivestock(
+  inst: ItemEntity,
+  starvetime: number,
+  oninventory?: SmallCreatureOnInventory,
+  ondropped?: SmallCreatureOnDropped,
+): void {
+  // Lua 1024
+  MakeFeedableSmallLivestockPristine(inst);
+
+  //This is acceptable.  Some eaters are added already to specify diets.
+  // Lua 1027-1030
+  const eater = inst.components.eater ?? addComponent(inst, 'eater', Eater);
+  eater.SetOnEatFn(() => oneat(inst));
+
+  // Lua 1032
+  MakeSmallPerishableCreature(inst, starvetime, oninventory, ondropped);
 }
