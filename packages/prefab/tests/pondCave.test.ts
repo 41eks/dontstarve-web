@@ -1,4 +1,4 @@
-import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
+import { PrefabDisplayGroup, SpriteState } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -18,7 +18,6 @@ import { createWorldState } from '../../../src/worldState';
 import { testMap } from '../../../tests/fixtures/tileMapFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 function setup(playerPosition = new THREE.Vector3()) {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
@@ -35,7 +34,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     scheduler,
   });
   const plants: PrefabInstance[] = [];
-  const spawnGroundItem = vi.fn(() => undefined);
+  const spawnGroundItem = vi.fn((_definition: { itemId: string }) => undefined);
   const definitions = pondPrefabs({
     scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
