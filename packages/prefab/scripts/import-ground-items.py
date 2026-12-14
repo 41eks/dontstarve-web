@@ -329,6 +329,8 @@ def main():
     # lightcrab.lua Asset("ANIM", "anim/lightcrab.zip"): the lightcrab bank and build, mirrored for its extractor
     # profile's clip table until the prefab is ported.
     assets.add('anim/lightcrab.zip')
+    # chester_eyebone.lua SetBuild switches to the snow and shadow builds; the static scan sees only the base one.
+    assets.update(['anim/chester_eyebone_snow_build.zip', 'anim/chester_eyebone_shadow_build.zip'])
 
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.
     add('mole', 'mole', 'mole_build', 'idle_under', 'mole', animation_archive='mole_basic.zip', loop=True)

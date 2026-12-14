@@ -1304,6 +1304,21 @@ Both `--unexecuted` lists are empty at function and branch-body granularity. The
 
 The TS port needs the original `SetOnHit` delivery after damage and death, the hive-owned proximity/haunt checks, childspawner normal and emergency releases, its external timers and preload transition, and the existing scene/save/loot/FX interfaces. `wasphive.lua:131` writes the otherwise unused `childspawner.childspawner` field, so the normal `childname` stays empty and release uses the explicit override. `beehive.lua:55–75` uses explicit true for all three freeze-path plays. The exact engine completion timing of the hit-to-idle queue belongs to animation, whose frame counts are in the schema.
 
+## Chester eyebone
+
+```sh
+pnpm extract:lua --prefab chester_eyebone
+pnpm extract:lua --prefab chester_eyebone --unexecuted
+pnpm extract:lua --prefab chester_eyebone --scaffold fn
+pnpm extract:lua --prefab chester_eyebone --check
+```
+
+`prefabs/chester_eyebone.lua` registers one item Prefab, the eyebone that leads Chester. It has no SG or brain. The profile records the client, a MasterSim constructor, a skinned MasterSim (`skins: true`, `skinNames: true`), and three MasterSim scenarios that call the morphs and `RefreshEye`, drive `OnLoad` in normal / shadow-with-respawn / snow states, and run the 1 s `FixChester` then the 0 s `RespawnChester` with an inventory owner. The recorder now answers `TheSim:FindFirstEntityWithTag` (nil), appended to an existing line.
+
+The schema supplies the `chester_eyebone.zip` bank/build and its three builds, the `dead` / `idle_loop` clips, the three tags, `chester_eyebone.png` at priority 7, `scrapbook_anim` / `scrapbook_specialinfo`, the item sphere (radius 0.5, mass 1, friction 0.1, restitution 0.5), `inventoryitem` sinks and closed-eye image, the haunt cooldown (3), `CHESTER_RESPAWN_TIME`, the `FindWalkableOffset` spawn arguments (30, 12, require walkable), the open/closed eye images of the three states, and the four skin initializers with their Chester skin links. `clipsNotInBank` is `{}` and `dynamicClips` is `[]`.
+
+`--unexecuted` leaves `OnPutInInventory` (its callback is registered but not invoked) and four branch bodies: `SetBuild`'s shadow and snow build branches (their `SetBuild` calls are recorded, but the line hook lists them), `SpawnChester`'s place-and-spawn branch (`FindWalkableOffset` answers nil), and `RebindChester`'s found-Chester branch (no Chester entity exists).
+
 ## Reeds
 
 ```sh
