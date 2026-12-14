@@ -1236,6 +1236,25 @@ but not implemented in TS yet: `AddToRegrowthManager`'s `onremove` / `despawnedf
 `regrowthmanager` world component), `halloweenmoonmutable`'s mutation, the burn callbacks, and the picked product
 spawning through `pickable`.
 
+## Pond (`pond_mos`)
+
+```sh
+pnpm extract:lua --prefab pond_mos
+pnpm extract:lua --prefab pond_mos --unexecuted
+pnpm extract:lua --prefab pond_mos --scaffold pondmos
+pnpm extract:lua --prefab pond_mos --scaffold commonfn
+pnpm extract:lua --prefab pond_mos --scaffold OnInit
+pnpm extract:lua --prefab pond_mos --check
+```
+
+`prefabs/pond.lua` returns three Prefabs that share `commonfn(pondtype)`; this profile records `pond_mos` (`pondmos`), the mosquito pond. The `pondfish` item and the `mosquito` child are separate prefabs. No SG or brain is set, so the profile has no `declarations` or `replay`. The scenarios run the time-0 `OnInit` task in night, day, winter and frozen/thawed states, so the `isday` / `snowlevel` watchers and the plant, freeze and thaw branches run; two seeds expose `math.random(TUNING.MOSQUITO_POND_CHILDREN.min, max)` and the `SpawnPlants` offsets. `marsh_plant` spawns are stubbed.
+
+The schema supplies the `marsh_tile.zip` bank/build (and the prefab's `splash.zip`), the looping `idle_mos` clip, the 12-clip bank table, the four tags, the `pond_mos.png` minimap icon, the OnGround / background / sort-order 3 art placement, deploy radius 2, `no_wet_prefix`, `pondtype` `_mos`, `scrapbook_anim`, `inspectable.nameoverride` `pond`, the `pondfish` respawn time, `HAUNT_TINY`, the pond capsule (radius 1.95, height 2, mass 0 and the obstacle collision group/mask), the mosquito child spawner (3–4 children, 75 / 150 s periods, enabled) with its two world settings timers, `planttype` `marsh_plant`, `dayspawn` false and the 2–4 marsh plants. `clipsNotInBank` holds `idle_nitre` (the cave pond's acid branch) and `dynamicClips` the `"idle"..pondtype` plays.
+
+Recorder additions: `fishable` (`AddFish`, `SetRespawnTime`, `Freeze`, `Unfreeze`) and `slipperyfeettarget` (`SetSlipperyRate`), appended to the existing `watersource` line so no runtime line numbers shift.
+
+`--unexecuted` lists 17 functions and 4 branch/loop bodies. For `pond_mos`: `SpawnPlants`' early return (87-88), the `MOSQUITO_POND_CHILDREN.max == 0` branch (315-316), the disabled-spawner branch (323-324), `ReturnChildren`'s loop (279-283), `OnSave` / `OnLoad` / `OnPreLoadMosquito` (not called by a scenario) and `SlipperyRate` (passed as a callback, not called by the recorder's stand-in). The rest belong to the other two prefabs and are not applicable here: `pondfrog` (340-372), the cave pond's `PlayBubble` and acid helpers (374-505), `SpawnNitreFormations` / `DespawnNitreFormations`, and `OnPreLoadFrog` / `OnPreLoadCave`.
+
 ## Tentacle
 
 ```sh
