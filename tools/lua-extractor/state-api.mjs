@@ -628,8 +628,53 @@ plain('Burnable.flammability', 'number');
 plain('Burnable.burntime', 'number | undefined', 'seconds');
 plain('Burnable.smoldertimeremaining', 'number | undefined', 'seconds');
 
+// inst.prefab is PrefabInstance.prefab, set once by the factory.
+field('EntityScript.prefab', 'string', undefined, 'prefab');
+plain('Stewer.product', 'string | undefined');
+
 export function stateField(owner) {
   return fields.get(owner);
+}
+
+// Lua modules a scaffold reaches through `local name = require("name")`, with the TS export each function maps to.
+// A function's `record` names the table it returns, or nil when `optional`; only the record's listed fields draft,
+// with their TS value types. Register each function once, with the module that exports it.
+const records = new Map();
+const modules = new Map();
+function record(name, fieldTypes) {
+  records.set(name, Object.freeze(fieldTypes));
+}
+function moduleFunction(module, name, path, result) {
+  if (!modules.has(module)) {
+    modules.set(module, new Map());
+  }
+  modules.get(module).set(name, Object.freeze({ tsName: name, path, ...result }));
+}
+record('PreparedFoodRecipe', {
+  cooktime: 'number',
+  stacksize: 'number | undefined',
+  perishtime: 'number | undefined',
+  foodtype: 'string | undefined',
+  overridebuild: 'string | undefined',
+  overridesymbolname: 'string | undefined',
+  potlevel: 'string | undefined',
+});
+moduleFunction('cooking', 'GetRecipe', 'packages/componets/src/cooking.ts', {
+  record: 'PreparedFoodRecipe',
+  optional: true,
+});
+
+/** The module `require(name)` loads, when a function of it is registered. */
+export function luaModule(name) {
+  return modules.has(name) ? name : undefined;
+}
+/** A registered function of a required module: its TS export (`tsName` in `path`) and returned record. */
+export function luaModuleFunction(module, name) {
+  return modules.get(module)?.get(name);
+}
+/** The TS value type of a registered record field, such as `number | undefined` for an optional one. */
+export function recordField(record, field) {
+  return records.get(record)?.[field];
 }
 
 // The port already owns this derived value. Match the complete guarded expression,

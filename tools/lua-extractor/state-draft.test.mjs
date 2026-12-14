@@ -164,6 +164,39 @@ end`;
   assert.match(notes, /inst.setScale\(/);
 });
 
+test('a required module function calls its TS export, and a guarded record field reads through ?. and ??', () => {
+  const source = `local cooking = require("cooking")
+local Stewer = Class(function(self, inst)
+  self.inst = inst
+end)
+function Stewer:Harvest(other)
+  local recipe = cooking.GetRecipe(self.inst.prefab, self.product)
+  local stacksize = recipe and recipe.stacksize or 1
+  if stacksize > 1 then
+    print(stacksize)
+  end
+  local perish = recipe and recipe.cookpot_perishtime or 0
+  local wrong = recipe and other.stacksize or 1
+  local named = recipe and recipe.foodtype or 1
+  local result = cooking.CalculateRecipe(self.inst.prefab, {})
+end
+function Stewer:Shadowed(require)
+  local cooking = require("cooking")
+  local recipe = cooking.GetRecipe(self.inst.prefab, self.product)
+end
+return Stewer`;
+  const file = 'components/stewer.lua';
+  const call = analyzeState(source, file).sites.find(site => site.api === 'cooking.GetRecipe');
+  assert.equal(call.kind, 'module');
+  assert.equal(call.tsOwner, 'GetRecipe (packages/componets/src/cooking.ts)');
+  const notes = drafts(emitComponentScaffold(source, file, options));
+  assert.equal(notes.match(/const recipe = GetRecipe\(this.inst.prefab, this.product\);/g).length, 1);
+  assert.match(notes, /const stacksize: number = \(recipe\?.stacksize \?\? 1\);/);
+  assert.match(notes, /\(stacksize > 1\)/);
+  // An unregistered field or function, another table's field and a default of another type keep their holes.
+  assert.doesNotMatch(notes, /perish|wrong|named|CalculateRecipe|result/);
+});
+
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
   const source = 'local function fn(inst) local flag = inst:HasTag("hot") inst:Unknown() end';
   for (const text of [

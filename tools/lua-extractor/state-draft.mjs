@@ -18,6 +18,11 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     ...DST_API,
     isBoolean: node => fact(node)?.valueType === 'boolean',
     draftLogical(node, self, drafter) {
+      if (fact(node)?.nilDefault) {
+        const value = drafter.draftReference(node.left.right, self);
+        const fallback = drafter.draftExpression(node.right, self);
+        return value !== undefined && fallback !== undefined ? '(' + value + ' ?? ' + fallback + ')' : null;
+      }
       const read = fact(node)?.read;
       if (read) {
         const base = drafter.draftReference(node.right.base, self);
@@ -33,7 +38,9 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       }
       if (node.type === 'LogicalExpression') {
         return (
-          fact(node)?.read || (fact(node.left)?.valueType === 'boolean' && fact(node.right)?.valueType === 'boolean')
+          fact(node)?.read ||
+          fact(node)?.nilDefault ||
+          (fact(node.left)?.valueType === 'boolean' && fact(node.right)?.valueType === 'boolean')
         );
       }
       if (node.type === 'UnaryExpression' && node.operator === 'not') {
@@ -73,6 +80,10 @@ export function createStateDrafter({ site, fact, binding }, fn) {
         return null;
       }
       const field = node.identifier.name;
+      // A registered field of a module function's record; a record that may be nil reads it through `?.`.
+      if (fact(node)?.recordField) {
+        return base + (fact(node).optionalBase ? '?.' : '.') + field;
+      }
       const owner = site(node)?.owner;
       const mapping = stateField(owner);
       if (mapping?.read && (!mapping.privateRead || base === 'this')) {
@@ -103,6 +114,12 @@ export function createStateDrafter({ site, fact, binding }, fn) {
         }
         if (new Set(units.filter(Boolean)).size > 1) {
           return null;
+        }
+        // A registered function of a required Lua module calls its TS export by name; the port imports it.
+        const fn = fact(node.base)?.receiver === 'module-function' ? fact(node.base).fn : undefined;
+        if (fn) {
+          const args = node.arguments.map(arg => syntax.draftExpression(arg, self));
+          return args.every(arg => arg !== undefined) ? fn.tsName + '(' + args.join(', ') + ')' : null;
         }
         return draftMathCall(node, self, syntax) ?? null;
       }

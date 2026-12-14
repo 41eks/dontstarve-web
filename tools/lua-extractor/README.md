@@ -80,6 +80,7 @@ loop represented by one TODO can have several hints. The default scaffold stays 
 | `network` | Replication setup, `TheNet` queries and operations on recognized netvars and net events. |
 | `stategraph` | State changes, state tags, timeouts and event dispatch on a state graph. |
 | `query` | Entity queries such as sleep, proximity, squared distance, radius and platform. |
+| `module` | A call to a registered function of a `require`d Lua module, such as `cooking.GetRecipe`; `tsOwner` names its TS export and file. |
 | `unknown` | An unresolved method call or local value. Review these against the Lua source. |
 
 For example, `local x, y, z = self.inst.Transform:GetWorldPosition()` has one engine read and three snapshots of
@@ -112,8 +113,13 @@ Use `--state-drafts` with any scaffold selector to include state hints and restr
 scaffold and `--state-hints` keep their existing draft behavior. The restricted mode has three layers.
 
 1. [The registry](state-api.mjs) records result types, units, multi-value arity and explicit method adapters.
-   `stateField(owner)` defines component reads and optional writes. The initial field mappings cover
-   `Propagator` and `Burnable`. A documented `tsOwner` alone does not authorize a draft.
+   `stateField(owner)` defines component reads and optional writes. The field mappings cover `Propagator`,
+   `Burnable`, `Stewer.product` and the read-only `EntityScript.prefab`. A documented `tsOwner` alone does not
+   authorize a draft. `luaModuleFunction(module, name)` maps a function of a module bound by
+   `local name = require("name")` to its TS export, and `recordField(record, field)` gives the TS type of each
+   listed field of the table it returns. `cooking.GetRecipe` drafts as `GetRecipe(...)`; the port adds the import.
+   Lua's `recipe and recipe.stacksize or 1` drafts as `(recipe?.stacksize ?? 1)` when the field is listed and not
+   boolean, since `??` would keep a false that Lua's `or` replaces, and the default has the field's type.
 2. [The analyzer](state-analysis.mjs) follows aliases, typed reads and calculations. The JSON report includes
    `valueType` and `unit` when known. A local binding gets `reassigned` if a later assignment targets that
    binding, even inside a closure. [The drafter](state-draft.mjs) chooses `const` or `let` accordingly. It reads a
