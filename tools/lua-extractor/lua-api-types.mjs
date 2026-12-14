@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
+
 /**
  * The Lua → TS API map (packages/prefab/docs/lua-api-map.md) as the extractor reads it: the arguments the engine passes
  * to a callback registered through a shared entity API, and the TS form the map gives each registration.
@@ -273,4 +277,43 @@ export function apiHints(node) {
     }
   }
   return [...notes];
+}
+
+/**
+ * The prefabs world_fx.ts plays (the keys of its FX_PREFABS), which a draft spawns through the world's fx instead of
+ * spawnPrefab. Read from the TS source, so a newly ported effect needs no entry here.
+ */
+export const WORLD_FX_PREFABS = worldFxPrefabs();
+
+function worldFxPrefabs() {
+  const file = fileURLToPath(new URL('../../packages/prefab/src/world_fx.ts', import.meta.url));
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest);
+  const names = new Set();
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) {
+      continue;
+    }
+    for (const declaration of statement.declarationList.declarations) {
+      let value = declaration.initializer;
+      while (value && (ts.isSatisfiesExpression(value) || ts.isAsExpression(value))) {
+        value = value.expression;
+      }
+      if (
+        ts.isIdentifier(declaration.name) &&
+        declaration.name.text === 'FX_PREFABS' &&
+        value &&
+        ts.isObjectLiteralExpression(value)
+      ) {
+        for (const property of value.properties) {
+          if (property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))) {
+            names.add(property.name.text);
+          }
+        }
+      }
+    }
+  }
+  if (!names.size) {
+    throw new Error(`No FX_PREFABS in ${file}`);
+  }
+  return names;
 }

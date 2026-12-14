@@ -193,6 +193,8 @@ Drafts also cover these forms:
 | `inst:DoPeriodicTask(t, healowner, nil, owner)` | `inst.DoPeriodicTask(t, inst => healowner(inst, owner))` |
 | `owner:DoTaskInTime(0, onhit, inst)` | `owner.DoTaskInTime(0, entity => onhit(entity, inst))` (the parameter avoids the names passed on) |
 | `inst:DoTaskInTime(0, inst.ListenForEvent, "ping", onping)`, `inst:DoTaskInTime(0, inst.Remove)` | `inst.DoTaskInTime(0, inst => inst.ListenForEvent("ping", onping))`, `inst.DoTaskInTime(0, inst => inst.remove())` (an EntityScript method by reference is a method of the task's inst) |
+| `inst.components.explosive:OnBurnt()`, `inst.SoundEmitter:KillSound("hiss")` | `inst.components.explosive!.OnBurnt()`, `inst.SoundEmitter!.KillSound("hiss")` (the TS fields are optional; compared with nil they keep the plain form) |
+| `SpawnPrefab("explode_small").Transform:SetPosition(inst.Transform:GetWorldPosition())` | `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition())` for a prefab in `world_fx.ts` `FX_PREFABS`, otherwise `inst.worldServices?.spawnPrefab?.(id, inst.getPosition())` |
 | `cond and value or default` | `(cond ? value : default)` |
 | `value or default` | `(value ?? default)` |
 | `and` / `or` between booleans (comparisons, `not`) | `&&` / `\|\|` |

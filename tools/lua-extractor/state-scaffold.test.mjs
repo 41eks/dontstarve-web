@@ -50,7 +50,7 @@ test('scaffolds a State table as one TS State with its callbacks taking the grap
   );
   // The entity parameter is sg.context and its .sg is the graph.
   assert.match(output, /onenter: \(sg, data\) => \{\nvoid \[sg, data\];/);
-  assert.match(output, /\/\/ JS draft: sg\.context\.components\.locomotor\.WalkForward\(\);\nTODO<void>\(8\);/);
+  assert.match(output, /\/\/ JS draft: sg\.context\.components\.locomotor!\.WalkForward\(\);\nTODO<void>\(8\);/);
   assert.match(output, /\/\/ JS draft: sg\.hasStateTag\("busy"\)\nTODO<boolean>\(9\)/);
   assert.match(output, /\/\/ JS draft: sg\.goToState\("idle"\);\nTODO<void>\(10\);/);
 });
@@ -60,7 +60,7 @@ test('writes timeline times and event names, holing only what the scaffold canno
 
   assert.match(
     output,
-    /TimeEvent\(\(3 \* FRAMES\), sg => \{\nvoid \[sg\];\n\/\/ Lua 15: inst\.SoundEmitter:PlaySound\("walk"\)\n\/\/ JS draft: sg\.context\.SoundEmitter\.PlaySound\("walk"\);/,
+    /TimeEvent\(\(3 \* FRAMES\), sg => \{\nvoid \[sg\];\n\/\/ Lua 15: inst\.SoundEmitter:PlaySound\("walk"\)\n\/\/ JS draft: sg\.context\.SoundEmitter!\.PlaySound\("walk"\);/,
   );
   // A callback passed by name becomes an arrow that calls it with the entity; FrameEvent(n) is n * FRAMES.
   assert.match(
@@ -69,7 +69,7 @@ test('writes timeline times and event names, holing only what the scaffold canno
   );
   assert.match(
     output,
-    /\/\/ JS draft: TimeEvent\(7 \* FRAMES, sg => sg\.context\.SoundEmitter\.PlaySound\("step"\)\)\nTODO<TimelineEvent<Context, StateName>>\(17\),/,
+    /\/\/ JS draft: TimeEvent\(7 \* FRAMES, sg => sg\.context\.SoundEmitter!\.PlaySound\("step"\)\)\nTODO<TimelineEvent<Context, StateName>>\(17\),/,
   );
   assert.match(
     output,

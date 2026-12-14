@@ -1,4 +1,4 @@
-import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
+import { ENTITY_METHODS, SG_METHODS, WORLD_FX_PREFABS } from './lua-api-types.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
@@ -100,7 +100,7 @@ function draftReference(node, self) {
   if (node.type === 'MemberExpression') {
     const base = draftReference(node.base, self);
     if (base !== undefined) {
-      return `${base}.${node.identifier.name}`;
+      return `${base}${isOptionalField(node.base) ? '!' : ''}.${node.identifier.name}`;
     }
   }
   if (node.type === 'IndexExpression') {
@@ -111,6 +111,65 @@ function draftReference(node, self) {
     }
   }
   return undefined;
+}
+
+/**
+ * `x.components.name` and `x.SoundEmitter`: fields the TS entity declares optional (a component exists once added, the
+ * emitter once AddSoundEmitter made it). Lua errors on a nil one used further, as TS does after `!`, so a draft that
+ * reads a field or calls a method through one writes `!`; the field compared with nil keeps its plain form.
+ */
+function isOptionalField(node) {
+  return (
+    node.type === 'MemberExpression' &&
+    node.indexer === '.' &&
+    (node.identifier.name === 'SoundEmitter' ||
+      (node.base.type === 'MemberExpression' &&
+        node.base.indexer === '.' &&
+        node.base.identifier.name === 'components'))
+  );
+}
+
+/**
+ * `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())`, spawning a prefab at an entity, through the
+ * entity's world services: `x.worldServices?.fx?.spawn(id, x.getPosition())` for a prefab world_fx.ts plays
+ * (WORLD_FX_PREFABS), `x.worldServices?.spawnPrefab?.(id, x.getPosition())` for any other. Undefined for another call.
+ */
+function draftSpawnAt(node, self) {
+  const { base, arguments: args } = node;
+  const transform = base.type === 'MemberExpression' && base.indexer === ':' && base.identifier.name === 'SetPosition';
+  const spawn = transform && base.base.type === 'MemberExpression' && base.base.identifier.name === 'Transform';
+  const call = spawn ? base.base.base : undefined;
+  if (
+    call?.type !== 'CallExpression' ||
+    call.base.type !== 'Identifier' ||
+    call.base.name !== 'SpawnPrefab' ||
+    call.base.isLocal ||
+    call.arguments.length !== 1 ||
+    args.length !== 1
+  ) {
+    return undefined;
+  }
+  const [position] = args;
+  const at =
+    position.type === 'CallExpression' &&
+    position.arguments.length === 0 &&
+    position.base.type === 'MemberExpression' &&
+    position.base.indexer === ':' &&
+    position.base.identifier.name === 'GetWorldPosition' &&
+    position.base.base.type === 'MemberExpression' &&
+    position.base.base.identifier.name === 'Transform'
+      ? position.base.base.base
+      : undefined;
+  const entity = at && isEntityReceiver(at) ? draftReference(at, self) : undefined;
+  const [prefab] = call.arguments;
+  const id = draftExpression(prefab, self);
+  if (entity === undefined || id === undefined) {
+    return undefined;
+  }
+  const fx = prefab.type === 'StringLiteral' && WORLD_FX_PREFABS.has(stringValue(prefab));
+  return fx
+    ? `${entity}.worldServices?.fx?.spawn(${id}, ${entity}.getPosition())`
+    : `${entity}.worldServices?.spawnPrefab?.(${id}, ${entity}.getPosition())`;
 }
 
 /** A receiver drafted as an entity: a name such as `inst` or `target` (not `self` or `TheWorld`), or an `.inst` field. */
@@ -246,7 +305,7 @@ export function draftExpression(node, self) {
       return node.operator === 'not' ? `!${argument}` : argument.startsWith('-') ? `-(${argument})` : `-${argument}`;
     }
     case 'CallExpression': {
-      const entityCall = draftEntityCall(node, self) ?? draftStateGraphCall(node, self);
+      const entityCall = draftEntityCall(node, self) ?? draftStateGraphCall(node, self) ?? draftSpawnAt(node, self);
       if (entityCall !== undefined) {
         return entityCall;
       }

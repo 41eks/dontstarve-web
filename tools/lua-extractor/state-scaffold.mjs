@@ -185,7 +185,7 @@ ${hole(fn.loc.start.line, 'void')};
         const sound = stringValue(fn);
         const draft =
           seconds !== undefined && sound !== undefined
-            ? `// JS draft: TimeEvent(${seconds}, sg => sg.context.SoundEmitter.PlaySound(${JSON.stringify(sound)}))\n`
+            ? `// JS draft: TimeEvent(${seconds}, sg => sg.context.SoundEmitter!.PlaySound(${JSON.stringify(sound)}))\n`
             : '';
         used.add('TimelineEvent');
         return `${comment}\n${draft}${hole(entry.loc.start.line, 'TimelineEvent<Context, StateName>')}`;

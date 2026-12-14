@@ -140,6 +140,33 @@ test('drafts entity tasks with the Lua extra arguments in a closure', () => {
   assert.match(output, /\/\/ JS draft: inst\.DoTaskInTime\(0, inst => fns\.Toggle\(inst, true\)\);/);
 });
 
+test('drafts optional entity fields with ! and SpawnPrefab at an entity through its world services', () => {
+  const source = [
+    'local function OnExplodeFn(inst, owner)',
+    '    inst.SoundEmitter:KillSound("hiss")',
+    '    SpawnPrefab("explode_small").Transform:SetPosition(inst.Transform:GetWorldPosition())',
+    '    SpawnPrefab("ash").Transform:SetPosition(owner.Transform:GetWorldPosition())',
+    '    SpawnPrefab("ash").Transform:SetPosition(0, 0, 0)',
+    '    inst.components.explosive:OnBurnt()',
+    '    inst.components.explosive.explosivedamage = TUNING.GUNPOWDER_DAMAGE',
+    '    if inst.components.explosive ~= nil then',
+    '        return',
+    '    end',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'prefabs/example.lua', 'OnExplodeFn');
+
+  assert.match(output, /\/\/ JS draft: inst\.SoundEmitter!\.KillSound\("hiss"\);/);
+  // A world_fx.ts effect spawns through fx, any other prefab through spawnPrefab.
+  assert.match(output, /\/\/ JS draft: inst\.worldServices\?\.fx\?\.spawn\("explode_small", inst\.getPosition\(\)\);/);
+  assert.match(output, /\/\/ JS draft: owner\.worldServices\?\.spawnPrefab\?\.\("ash", owner\.getPosition\(\)\);/);
+  assert.doesNotMatch(output, /JS draft: .*SetPosition\(0, 0, 0\)/);
+  assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.OnBurnt\(\);/);
+  assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.explosivedamage = TUNING\.GUNPOWDER_DAMAGE;/);
+  // Compared with nil, the field keeps its plain form.
+  assert.match(output, /\/\/ JS draft: \(inst\.components\.explosive !== undefined\)/);
+});
+
 test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {
   const source = [
     'local function OnHit(self, inst)',
