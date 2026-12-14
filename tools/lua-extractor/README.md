@@ -48,6 +48,50 @@ The AST scan emits a TypeScript signature for every `local function`, including 
 `--check` compares the snapshot, generated TypeScript, and the two catalog rows. Unsupported runtime configuration mappings and conflicting callback contracts report an error before writing generated files.
 
 
+## Inspect retained state
+
+Set `DST_LUA_ROOT` as above. These commands read the Lua AST without running a scenario or modifying a snapshot.
+
+```sh
+pnpm extract:lua --state-analysis components/burnable.lua
+pnpm extract:lua --state-analysis components/propagator.lua | jq '.sites[] | select(.kind == "engine-retained")'
+pnpm extract:lua --scaffold components/burnable.lua --state-hints
+pnpm extract:lua --scaffold 'components/propagator.lua#Propagator:OnUpdate' --state-hints
+```
+
+`--state-analysis` accepts a Lua path relative to the scripts directory. The JSON contains `file` and a source-ordered
+`sites` array. Each site has a one-based `line` and `column`, enclosing function (`within`), original `expression`,
+`kind` and `access`. A single line can contain several reads, bindings and writes. Filter by `access == "write"`
+to find mutations. The optional `--state-hints` flag adds comments to scaffold bodies before the JS drafts. A whole
+loop represented by one TODO can have several hints. The default scaffold stays unchanged.
+
+| Kind | Meaning |
+| --- | --- |
+| `engine-retained` | An API reads or changes state maintained by the engine, such as position, animation, light, a follower or tags. |
+| `lua-retained` | A field on a Lua component or entity, such as `Burnable.burning`. Persistence across saves is a separate decision. |
+| `alias` | A local reference to a recognized receiver, such as `local anim = inst.AnimState`. |
+| `snapshot` | A local bound to a getter result or field read. This describes provenance and does not imply a deep copy. |
+| `temporary` | A literal or local calculation. `captured` flags locals used by a nested function. |
+| `event`, `task`, `lifecycle` | Operations such as pushing an event, scheduling or cancelling a task, and removing an entity. |
+| `unknown` | An unresolved method call or local value. Review these against the Lua source. |
+
+For example, `local x, y, z = self.inst.Transform:GetWorldPosition()` has one engine read and three snapshots of
+`Transform.position`. `inputs` lists known sources of a calculation, assignment or call. `api` identifies a method
+by receiver and name. `owner` identifies the logical state or operation. `tsOwner`, when present, points to the
+project API to consult for the port. Its arguments may require conversion.
+
+[The registry](state-api.mjs) exports `stateAPI(receiver, method)` and `stateAPIs()`. Register each receiver and
+method pair once. Use `retained` for field reads and writes, and `register` for other operations. Supply a result
+receiver for a returned handle or an arity for a multi-value read. Keep the TS destination consistent with the
+[prefab API map](../../packages/prefab/docs/lua-api-map.md). Add a representative case in
+[state-analysis.test.mjs](state-analysis.test.mjs).
+
+[The analyzer](state-analysis.mjs) uses DST conventions such as an `inst` parameter and named handles like
+`v.AnimState`. It follows local aliases, nested scopes and unambiguous component handle assignments within a file.
+Dynamic keys, arbitrary helper returns, table contents and runtime branch selection can obscure the receiver.
+Treat the results as static porting hints. They do not establish the engine's internal C++ layout or decide which
+fields need signals.
+
 ## Generate a fill-in scaffold
 
 ```sh

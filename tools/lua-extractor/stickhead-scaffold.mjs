@@ -7,6 +7,7 @@ import {
   returnsValue,
 } from './lua-source.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
+import { analyzeState } from './state-analysis.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import {
   draftPairsLoop,
@@ -59,11 +60,12 @@ export function emitStickHeadScaffold(
   source,
   file,
   selector,
-  { schema = 'stickheads', typeImports, unexecuted = [] } = {},
+  { schema = 'stickheads', typeImports, unexecuted = [], stateHints } = {},
 ) {
   const parsed = parseLuaSource(source);
   const nodes = localFunctionNodes(parsed);
-  const topLevel = new Set(parsed.find(node => node.type === 'Chunk').body);
+  const chunk = parsed.find(node => node.type === 'Chunk');
+  const topLevel = new Set(chunk.body);
   const names = prefabFunctionNames(
     nodes.map(node => ({
       name: node.identifier.name,
@@ -83,7 +85,10 @@ export function emitStickHeadScaffold(
 
   const { exportName, parameterNames } = names[index];
   const signature = `import type { ${exportName} as LuaSignature } from './${schema}.schema';`;
-  return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, { unexecuted });
+  return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, {
+    unexecuted,
+    stateHints: stateHints ? analyzeState(source, file, chunk).hints : undefined,
+  });
 }
 
 /**
@@ -136,17 +141,16 @@ export function sourceFunctionSignature(node, name = 'LuaSignature') {
 /**
  * A scaffold for an SG, brain, behaviour or component function identified by name or source position. `unexecuted`
  * lists the regions of the file no replay ran (a snapshot's `declarations.unexecuted`); those inside the function are
- * marked as in the prefab scaffold. `extension(todo)` may return hooks a file kind adds (state-scaffold.mjs for SG
+ * marked as in the prefab scaffold. `extension(todo, hints)` may return hooks a file kind adds (state-scaffold.mjs for SG
  * files): `renderReturn(statement)` writes a return statement or returns undefined, `hasTodo` reports its holes and
  * `preamble()` the imports and types they need.
  */
-export function emitSourceScaffold(source, file, selector, unexecuted = [], extension) {
+export function emitSourceScaffold(source, file, selector, unexecuted = [], options = {}) {
+  const { extension, stateHints } = typeof options === 'function' ? { extension: options } : options;
   const parsed = parseLuaSource(source);
   const nodes = parsed.filter(node => node.type === 'FunctionDeclaration');
-  const names = luaFunctionNames(
-    source,
-    parsed.find(node => node.type === 'Chunk'),
-  );
+  const chunk = parsed.find(node => node.type === 'Chunk');
+  const names = luaFunctionNames(source, chunk);
   const location = /^@(\d+)(?::(\d+))?$/.exec(selector);
   const matches = nodes.filter(node => {
     if (!location) {
@@ -170,6 +174,7 @@ export function emitSourceScaffold(source, file, selector, unexecuted = [], exte
   return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
     unexecuted: unexecuted.filter(region => region.file === file),
     jsDraft: true,
+    stateHints: stateHints ? analyzeState(source, file, chunk).hints : undefined,
     extension,
   });
 }
@@ -181,7 +186,7 @@ function emitFunctionScaffold(
   exportName,
   parameterNames,
   signature,
-  { unexecuted, jsDraft, extension },
+  { unexecuted, jsDraft, extension, stateHints },
 ) {
   const { parameters, loc } = node;
   const occupiedNames = new Set([exportName, ...parameterNames]);
@@ -189,12 +194,13 @@ function emitFunctionScaffold(
   while (occupiedNames.has(todo)) {
     todo = '_' + todo;
   }
-  const hooks = extension?.(todo);
+  const hooks = extension?.(todo, stateHints);
   const { header, statements, hasTodo } = scaffoldFunctionBody(source, node, {
     todo,
     returnType: 'ReturnType<LuaSignature>',
     unexecuted,
     jsDraft,
+    stateHints,
     renderReturn: hooks?.renderReturn,
   });
   const helper = hasTodo || hooks?.hasTodo ? todoHelper(todo, file) : '';
@@ -228,7 +234,17 @@ export function todoHelper(todo, file) {
 export function scaffoldFunctionBody(
   source,
   node,
-  { todo, returnType, unexecuted = [], moved = new Map(), prepared, jsDraft = false, self = 'self', renderReturn },
+  {
+    todo,
+    returnType,
+    unexecuted = [],
+    moved = new Map(),
+    prepared,
+    jsDraft = false,
+    self = 'self',
+    renderReturn,
+    stateHints,
+  },
 ) {
   const { body, loc } = node;
   if (jsDraft) {
@@ -242,7 +258,7 @@ export function scaffoldFunctionBody(
   const commented = luaNode => {
     const hints = unitHints(source, luaNode);
     hasUnits ||= hints.length > 0;
-    return [luaComment(source, luaNode), ...hints, ...apiHints(luaNode)].join('\n');
+    return [luaComment(source, luaNode), ...hints, ...apiHints(luaNode), ...(stateHints?.(luaNode) ?? [])].join('\n');
   };
   const hole = (line, type = 'void') => {
     hasTodo = true;

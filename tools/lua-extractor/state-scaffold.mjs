@@ -1,9 +1,9 @@
-import { stringValue } from './lua-eval.mjs';
+import { analyzeState } from './state-analysis.mjs';
+import { parseLua, stringValue } from './lua-eval.mjs';
 import { luaParameterNames, walkLua } from './lua-source.mjs';
 import { draftExpression } from './scaffold-js-draft.mjs';
 import { emitSourceScaffold, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { UNIT_IMPORT } from './unit-hints.mjs';
-import luaparse from 'luaparse';
 
 /**
  * `State:<name>` or `State:@<line>`: the stategraph.lua `State{ ... }` table of an SG file, as one TS `State({ ... })`
@@ -23,8 +23,7 @@ const TIMELINE_FIELD = 'timeline';
 const EVENTS_FIELD = 'events';
 
 /** Every `State{ ... }` (or `State({ ... })`) table of a Lua source, in source order. */
-function stateTables(source) {
-  const chunk = luaparse.parse(source, { luaVersion: '5.1', locations: true, ranges: true, scope: true });
+function stateTables(chunk) {
   const tables = [];
   walkLua(chunk, node => {
     const isState =
@@ -85,7 +84,7 @@ function isReference(node) {
  * with each callback over `sg` and its body scaffolded in place. `used` collects the stategraph.ts names the output
  * imports; holes are typed over the scaffold's `Context` and `StateName`.
  */
-function graphEntries(source, { todo, regions }) {
+function graphEntries(source, { todo, regions, stateHints }) {
   const used = new Set();
   const header = new Set();
   let hasTodo = false;
@@ -114,6 +113,7 @@ function graphEntries(source, { todo, regions }) {
       unexecuted: regions,
       jsDraft: true,
       self: scope,
+      stateHints,
     });
     hasTodo ||= body.hasTodo;
     const notes = body.header.filter(note => {
@@ -264,43 +264,51 @@ type StateName = ${union};
  * `CommonHandlers.OnNoSleepAnimOver` returns `EventHandler(...)` or `TimeEvent(...)`: that return is written as the TS
  * call with its callback over `sg` scaffolded in place, instead of one hole.
  */
-export function emitGraphFunctionScaffold(source, file, selector, unexecuted = []) {
+export function emitGraphFunctionScaffold(source, file, selector, unexecuted = [], { stateHints } = {}) {
   let entries;
-  const output = emitSourceScaffold(source, file, selector, unexecuted, todo => {
-    entries = graphEntries(source, { todo, regions: unexecuted.filter(region => region.file === file) });
-    return {
-      renderReturn(statement) {
-        const [value] = statement.arguments;
-        if (statement.arguments.length !== 1 || !entries.isEntry(value)) {
-          return undefined;
-        }
-        const kind = value.base.type === 'Identifier' ? value.base.name : undefined;
-        const code =
-          commonHandler(value) === undefined && kind === 'EventHandler'
-            ? entries.eventEntry(value)
-            : commonHandler(value) === undefined
-              ? entries.timelineEntry(value)
-              : undefined;
-        if (code === undefined) {
-          return undefined;
-        }
-        // The entry's head comment, then `return <call>;`.
-        const [comment, ...rest] = code.split('\n');
-        return `${comment.replace(/^(\/\/ Lua [\d-]+: )/, '$1return ')}\nreturn ${rest.join('\n')};`;
-      },
-      get hasTodo() {
-        return entries.hasTodo;
-      },
-      preamble: () => (entries.used.size ? entries.preamble() : ''),
-    };
+  const output = emitSourceScaffold(source, file, selector, unexecuted, {
+    stateHints,
+    extension: (todo, hints) => {
+      entries = graphEntries(source, {
+        todo,
+        stateHints: hints,
+        regions: unexecuted.filter(region => region.file === file),
+      });
+      return {
+        renderReturn(statement) {
+          const [value] = statement.arguments;
+          if (statement.arguments.length !== 1 || !entries.isEntry(value)) {
+            return undefined;
+          }
+          const kind = value.base.type === 'Identifier' ? value.base.name : undefined;
+          const code =
+            commonHandler(value) === undefined && kind === 'EventHandler'
+              ? entries.eventEntry(value)
+              : commonHandler(value) === undefined
+                ? entries.timelineEntry(value)
+                : undefined;
+          if (code === undefined) {
+            return undefined;
+          }
+          // The entry's head comment, then `return <call>;`.
+          const [comment, ...rest] = code.split('\n');
+          return `${comment.replace(/^(\/\/ Lua [\d-]+: )/, '$1return ')}\nreturn ${rest.join('\n')};`;
+        },
+        get hasTodo() {
+          return entries.hasTodo;
+        },
+        preamble: () => (entries.used.size ? entries.preamble() : ''),
+      };
+    },
   });
   return output;
 }
 
 /** The scaffold of one State table; `unexecuted` as for emitSourceScaffold. */
-export function emitStateScaffold(source, file, selector, unexecuted = []) {
+export function emitStateScaffold(source, file, selector, unexecuted = [], { stateHints } = {}) {
   const [, line, stateName] = STATE_SELECTOR.exec(selector) ?? [];
-  const tables = stateTables(source);
+  const chunk = parseLua(source);
+  const tables = stateTables(chunk);
   const matches = tables.filter(({ call, name }) => (line ? call.loc.start.line === Number(line) : name === stateName));
   if (matches.length !== 1) {
     const named = tables
@@ -316,7 +324,11 @@ export function emitStateScaffold(source, file, selector, unexecuted = []) {
   }
   const [{ call, table, name }] = matches;
   const todo = 'TODO';
-  const entries = graphEntries(source, { todo, regions: unexecuted.filter(region => region.file === file) });
+  const entries = graphEntries(source, {
+    todo,
+    stateHints: stateHints ? analyzeState(source, file, chunk).hints : undefined,
+    regions: unexecuted.filter(region => region.file === file),
+  });
   const { used, hole, head, callback, referenced, timelineEntry, eventEntry } = entries;
   used.add('State');
   // Names the state's GoToState calls use: the graph's StateName union starts from them.

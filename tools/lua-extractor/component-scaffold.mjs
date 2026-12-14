@@ -1,9 +1,10 @@
 import { basename } from 'node:path';
 
-import luaparse from 'luaparse';
+import { parseLua } from './lua-eval.mjs';
 
 import { luaParameterNames, luaText, returnsValue } from './lua-source.mjs';
 import { draftComponentConstructor } from './scaffold-js-draft.mjs';
+import { analyzeState } from './state-analysis.mjs';
 import { lineLabel, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -61,8 +62,9 @@ function memberName(node, owner) {
  * top-level statement (requires, constants, tables, loops) is listed as Lua to port by hand. The class `return`ed by the
  * file is exported. Parameters are `unknown`; a method that returns a value returns `unknown`.
  */
-export function emitComponentScaffold(source, file) {
-  const chunk = luaparse.parse(source, { luaVersion: '5.1', locations: true, ranges: true });
+export function emitComponentScaffold(source, file, { stateHints } = {}) {
+  const chunk = parseLua(source, { scope: false });
+  const hints = stateHints ? analyzeState(source, file, chunk).hints : undefined;
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
     todo = '_' + todo;
@@ -218,7 +220,15 @@ export function emitComponentScaffold(source, file) {
   const selfIn = (parameters, outer) =>
     parameters.some(parameter => parameter.type === 'Identifier' && parameter.name === 'self') ? 'self' : outer;
   const body = (fn, { moved, prepared, returnType = 'unknown', self = null } = {}) => {
-    const result = scaffoldFunctionBody(source, fn, { todo, returnType, moved, prepared, jsDraft: true, self });
+    const result = scaffoldFunctionBody(source, fn, {
+      stateHints: hints,
+      todo,
+      returnType,
+      moved,
+      prepared,
+      jsDraft: true,
+      self,
+    });
     hasTodo ||= result.hasTodo;
     return result.statements;
   };

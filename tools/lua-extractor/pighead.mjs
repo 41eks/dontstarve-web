@@ -5,6 +5,7 @@ import { isDeepStrictEqual, parseArgs } from 'node:util';
 
 import { format } from 'prettier';
 
+import { analyzeState } from './state-analysis.mjs';
 import { recordPrefab } from './record.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
@@ -24,6 +25,8 @@ const { values } = parseArgs({
     declarations: { type: 'boolean' },
     replay: { type: 'boolean' },
     scaffold: { type: 'string' },
+    'state-analysis': { type: 'string' },
+    'state-hints': { type: 'boolean' },
     unported: { type: 'string', multiple: true },
     unexecuted: { type: 'boolean' },
     prefab: { type: 'string' },
@@ -179,15 +182,19 @@ async function main() {
     values.declarations,
     values.replay,
     scaffold,
+    values['state-analysis'] !== undefined,
     values.unexecuted,
     values['sound-emitter'],
   ].filter(Boolean).length;
+  if (values['state-hints'] && !scaffold) {
+    throw new Error('--state-hints requires --scaffold');
+  }
   if (values.unported && !scaffold) {
     throw new Error('--unported names functions of a --scaffold');
   }
   if (printed + (values.check ? 1 : 0) > 1) {
     throw new Error(
-      'Use only one of --check, --callback-source, --declarations, --replay, --scaffold, --unexecuted and --sound-emitter',
+      'Use only one of --check, --callback-source, --declarations, --replay, --scaffold, --state-analysis, --unexecuted and --sound-emitter',
     );
   }
   if (values['sound-emitter']) {
@@ -215,6 +222,17 @@ async function main() {
   if (values['sound-root'] !== undefined || values['sound-source'] !== undefined) {
     throw new Error('--sound-root and --sound-source require --sound-emitter');
   }
+  if (values['state-analysis'] !== undefined) {
+    const file = values['state-analysis'];
+    if (!/^(?:[\w-]+\/)*[\w-]+\.lua$/.test(file)) {
+      throw new Error('Expected --state-analysis <relative file>.lua');
+    }
+    const source = await readFile(resolve(values['source-root'], file), 'utf8');
+    const { sites } = analyzeState(source, file);
+    process.stdout.write(JSON.stringify({ file, sites }, null, 2) + '\n');
+    return;
+  }
+  const stateHints = values['state-hints'];
   if (values.prefab !== undefined && values.prefab !== 'pighead' && !Object.hasOwn(PROFILES, values.prefab)) {
     throw new Error(`Unsupported prefab: ${values.prefab}`);
   }
@@ -226,7 +244,7 @@ async function main() {
     const file = values.scaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
     const emit = isComponentScaffold(file) ? emitComponentScaffold : emitPrefabScaffold;
-    await printScaffold(emit(source, file));
+    await printScaffold(emit(source, file, { stateHints }));
     return;
   }
   const replaySources = Object.hasOwn(PROFILES, values.prefab ?? '')
@@ -250,7 +268,7 @@ async function main() {
       : STATE_SELECTOR.test(selector)
         ? emitStateScaffold
         : emitGraphFunctionScaffold;
-    await printScaffold(emit(source, file, selector, replayRegions));
+    await printScaffold(emit(source, file, selector, replayRegions, { stateHints }));
     return;
   }
   // Generation and --check cover every snapshot unless --prefab names one: the profiles share the recorder and
@@ -302,6 +320,7 @@ async function extract(prefab, scaffold) {
       return;
     }
     const output = emitStickHeadScaffold(source, file, values.scaffold, {
+      stateHints: values['state-hints'],
       ...(generated ? { schema: prefab, typeImports: profile.typeImports } : {}),
       unexecuted,
     });

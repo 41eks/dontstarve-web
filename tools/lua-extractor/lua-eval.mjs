@@ -17,8 +17,21 @@ export const UNKNOWN = Object.freeze({ kind: 'unknown' });
 const MAX_ATOMS = 64;
 const MAX_DEPTH = 12;
 
-export function parseLua(source) {
-  return luaparse.parse(source, { luaVersion: '5.1', locations: true, ranges: true, scope: true });
+export function parseLua(source, { scope = true } = {}) {
+  const options = { luaVersion: '5.1', locations: true, ranges: true, scope };
+  // luaparse 5.1 stops a block at break before consuming the optional semicolon
+  // (retrofitforestmap_anr.lua). Blank only the rejected token and preserve all ranges.
+  for (;;) {
+    try {
+      return luaparse.parse(source, options);
+    } catch (error) {
+      const i = error.index;
+      if (source[i] !== ';' || !/\bbreak\s*$/.test(source.slice(0, i))) {
+        throw error;
+      }
+      source = source.slice(0, i) + ' ' + source.slice(i + 1);
+    }
+  }
 }
 
 export function childNodes(node) {
