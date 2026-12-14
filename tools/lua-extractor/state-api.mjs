@@ -566,6 +566,8 @@ export const COMPONENT_QUERIES = Object.freeze([
   ['Container', 'IsEmpty', 'boolean'],
   ['Container', 'IsFull', 'boolean'],
   ['Container', 'IsOpen', 'boolean'],
+  ['Stewer', 'IsCooking', 'boolean'],
+  ['Stewer', 'IsDone', 'boolean'],
 ]);
 for (const [component, method, valueType] of COMPONENT_QUERIES) {
   register(
