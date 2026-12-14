@@ -1132,6 +1132,97 @@ const catcoonden: PrefabComponentParser = (value, path, context) => {
   return result;
 };
 /**
+ * pond_mos: the mosquito child spawner, the two world settings timers and the marsh plant offsets. The saved
+ * spawner flags and delays keep the reloaded spawner where the save left it.
+ */
+const pondMos: PrefabComponentParser = (value, path) => {
+  const { fishable, childspawner, worldsettingstimer, plants } = object(value, path, [
+    'fishable',
+    'childspawner',
+    'worldsettingstimer',
+    'plants',
+  ]);
+  const result: ReturnType<PrefabComponentParser> = {};
+  if (fishable !== undefined) {
+    const p = `${path}.fishable`,
+      fish = object(fishable, p, ['fish']);
+    result.fishable = { fish: integer(fish.fish, `${p}.fish`, 0, 9) };
+  }
+  if (plants !== undefined) {
+    result.plants = array(plants, `${path}.plants`, 16).map((plant, index) => {
+      const p = `${path}.plants[${index}]`,
+        offset = array(object(plant, p, ['offset']).offset, `${p}.offset`, 3);
+      const [x, y, z] = offset.map((axis, i) => number(axis, `${p}.offset[${i}]`, -16, 16));
+      return { offset: [x, y, z] };
+    });
+  }
+  if (childspawner !== undefined) {
+    const p = `${path}.childspawner`;
+    const states = ['spawning', 'regening', 'queued_spawn'] as const;
+    const delays = ['timetonextspawn', 'timetonextregen'] as const;
+    const child = object(childspawner, p, [
+      'childreninside',
+      'childrenoutside',
+      'emergencychildreninside',
+      ...states,
+      ...delays,
+    ]);
+    const children = array(child.childrenoutside, `${p}.childrenoutside`, 0);
+    const state: NonNullable<typeof result.childspawner> = {
+      childreninside: integer(child.childreninside, `${p}.childreninside`, 0, 4),
+      childrenoutside: children.map((id, index) => string(id, `${p}.childrenoutside[${index}]`)),
+      ...(child.emergencychildreninside === undefined
+        ? {}
+        : { emergencychildreninside: integer(child.emergencychildreninside, `${p}.emergencychildreninside`, 0, 0) }),
+    };
+    for (const key of states) {
+      const flag = child[key];
+      if (flag !== undefined) {
+        if (typeof flag !== 'boolean') {
+          fail(`${p}.${key}`, 'expected boolean');
+        }
+        state[key] = flag;
+      }
+    }
+    for (const key of delays) {
+      if (child[key] !== undefined) {
+        state[key] = integer(child[key], `${p}.${key}`, 0);
+      }
+    }
+    result.childspawner = state;
+  }
+  if (worldsettingstimer !== undefined) {
+    const p = `${path}.worldsettingstimer`;
+    const timer = object(worldsettingstimer, p, ['timers']);
+    const names = [CHILD_SPAWN_TIMER, CHILD_REGEN_TIMER] as const;
+    const entries = object(timer.timers, `${p}.timers`, names);
+    const timers: NonNullable<typeof result.worldsettingstimer>['timers'] = {};
+    for (const name of names) {
+      if (entries[name] === undefined) {
+        continue;
+      }
+      const field = `${p}.timers.${name}`;
+      const entry = object(entries[name], field, ['timeleft', 'paused', 'initial_time', 'blocklongupdate']);
+      if (
+        typeof entry.paused !== 'boolean' ||
+        (entry.blocklongupdate !== undefined && typeof entry.blocklongupdate !== 'boolean')
+      ) {
+        fail(field, 'expected boolean timer flags');
+      }
+      timers[name] = {
+        timeleft: number(entry.timeleft, `${field}.timeleft`, 0),
+        paused: entry.paused,
+        ...(entry.initial_time === undefined
+          ? {}
+          : { initial_time: number(entry.initial_time, `${field}.initial_time`, 0) }),
+        ...(entry.blocklongupdate === undefined ? {} : { blocklongupdate: entry.blocklongupdate }),
+      };
+    }
+    result.worldsettingstimer = { timers };
+  }
+  return result;
+};
+/**
  * spiderden.lua has no OnSave: health:OnSave is kept as the record's `{ current, maximum }`, and growable,
  * childspawner and upgradeable save their own records. The spiders outside are not ported, so none is kept outside.
  * shaveable saves its prize count.
@@ -2601,9 +2692,15 @@ const WORLD_PREFAB_DEFINITIONS = {
     saplingRegistration.families.saplings,
     componentParser({ keys: ['pickable', 'witherable'], regrowTime: SAPLING_REGROW_TIME }),
   ),
-  ponds: describePrefabs(pondRegistration.families.ponds, componentParser({ keys: ['fishable', 'plants'] }), [
-    'marsh_tile.zip',
-  ]),
+  ponds: describePrefabs(
+    pondRegistration.families.ponds,
+    {
+      pond: componentParser({ keys: ['fishable', 'plants'] }),
+      // pond_mos keeps its mosquito spawner and the two world settings timers.
+      pond_mos: pondMos,
+    },
+    ['marsh_tile.zip'],
+  ),
   marshPlants: describePrefabs(marshPlantRegistration.families.marshPlants, empty, ['marsh_plant.zip']),
   lavaPonds: describePrefabs(lavaPondRegistration.families.lavaPonds, componentParser({ keys: ['lavaPond'] }), [
     'lava_tile.zip',

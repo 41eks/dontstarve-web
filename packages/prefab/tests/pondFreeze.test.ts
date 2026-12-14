@@ -30,14 +30,17 @@ it('freezes above snowlevel 0.02, thaws below it, applies to later ponds and sto
   const world = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} }),
     scene = new THREE.Scene();
   const snow = { set: (snowlevel: number) => world.weather.OnLoad({ ...world.weather.OnSave(), snowlevel }) };
+  const scheduler = new GameTimeScheduler();
   const ponds = prefabManager(
     new PrefabDisplayGroup(scene),
     '/dst/data/anim',
-    { scheduler: new GameTimeScheduler(), getWatchWorldContent: world.getWatchWorldContent },
+    { scheduler, getWatchWorldContent: world.getWatchWorldContent },
     pondPrefabs,
   );
   try {
     const first = ponds.spawn(POND_ID, new THREE.Vector3());
+    // pond.lua's inst:DoTaskInTime(0, OnInit) runs on the next scheduler pass.
+    scheduler.advance(0);
     expect(first.frozen).toBe(false);
     expect(first.sprite.sprite.value.clip).toMatchObject({ name: 'idle', loop: true });
     expect(first.hasTag('slipperyfeettarget')).toBe(false);
@@ -51,6 +54,7 @@ it('freezes above snowlevel 0.02, thaws below it, applies to later ponds and sto
     expect(first.sprite.sprite.value.clip).toMatchObject({ name: 'frozen', loop: false });
     expect(first.hasTag('fishable')).toBe(false);
     const later = ponds.spawn(POND_ID, new THREE.Vector3(5, 0, 0));
+    scheduler.advance(0);
     expect(later.frozen).toBe(true);
     expect([first, later].map(pond => pond.hasTag('slipperyfeettarget'))).toEqual([true, true]);
     snow.set(0);
@@ -79,14 +83,16 @@ it('sleeps with its tile, keeps freezing while asleep and is drawn at its spawn 
     const memo = createMemo(() => awake.get());
     return Object.assign(memo, { dispose() {} });
   }) as never;
+  const scheduler = new GameTimeScheduler();
   const ponds = prefabManager(
     new PrefabDisplayGroup(scene),
     '/dst/data/anim',
-    { scheduler: new GameTimeScheduler(), tickingarea, getWatchWorldContent: world.getWatchWorldContent },
+    { scheduler, tickingarea, getWatchWorldContent: world.getWatchWorldContent },
     pondPrefabs,
   );
   try {
     const pond = ponds.spawn(POND_ID, new THREE.Vector3(12, 3, -4));
+    scheduler.advance(0);
     const model = scene.children.find(child => prefabInstance(child) === pond)!;
     expect(model.position.toArray()).toEqual([12, 0, -4]);
     await prefabDisplay(model)!.artLoaded();
@@ -117,14 +123,16 @@ it('declares its obstacle physics and map icon, and frozen ice stops blocking ch
   const world = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} }),
     physics = new CANNON.World();
   const snow = { set: (snowlevel: number) => world.weather.OnLoad({ ...world.weather.OnSave(), snowlevel }) };
+  const scheduler = new GameTimeScheduler();
   const ponds = prefabManager(
     new PrefabDisplayGroup(new THREE.Scene()),
     '/dst/data/anim',
-    { scheduler: new GameTimeScheduler(), physics, getWatchWorldContent: world.getWatchWorldContent },
+    { scheduler, physics, getWatchWorldContent: world.getWatchWorldContent },
     pondPrefabs,
   );
   try {
     const pond = ponds.spawn(POND_ID, new THREE.Vector3(30, 0, 6));
+    scheduler.advance(0);
     expect(pond.hasTag('blocker')).toBe(true);
     expect(pond.getPhysicsRadius()).toBeCloseTo(1.95 * 3);
     expect(pond.minimap.icon).toBe('pond.png');
@@ -136,6 +144,7 @@ it('declares its obstacle physics and map icon, and frozen ice stops blocking ch
     expect(pond.physicsBody!.collisionResponse).toBe(false);
     // Spawned into a frozen world: declaring the collider must not undo the ice.
     const later = ponds.spawn(POND_ID, new THREE.Vector3(60, 0, 6));
+    scheduler.advance(0);
     expect(later.physics.json.value).toMatchObject({
       group: COLLISION.LAND_OCEAN_LIMITS,
       mask: COLLISION.WORLD | COLLISION.ITEMS,

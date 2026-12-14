@@ -2,6 +2,8 @@
 
 2026-12-13 补充 `trap`（陷阱）。`prefabs/trap.lua:92` 以 `Prefab("trap", fn, assets)` 注册，带 inventoryitem 和 `SGtrap`。项目支持 `c_spawn("trap")`（未布置）和 `c_give("trap", count)`（每格一个）。丢下布置、放诱饵和检查分别接入 `ondropped`、`BAIT`、`CHECKTRAP`。存档保留皮肤、耐久、诱饵引用、捕获物和饥饿倒计时。
 
+2026-12-14 补充 `pond_mos`（蚊子池）。`prefabs/pond.lua` 用 `Prefab("pond_mos", pondmos, assets, prefabs_mos)` 注册（同文件还有 `pond`、`pond_cave`）。`fn` 没有 `inventoryitem`，原版可 `c_spawn("pond_mos")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("pond_mos")` 拒绝。`fn` 使用 `anim/marsh_tile.zip` 的同名 bank／build，循环 `idle_mos`，平放在背景层（`SetOrientation(OnGround)`、`SetLayer(LAYER_BACKGROUND)`、`SetSortOrder(3)`），`MakePondPhysics(inst, 1.95)` 给出障碍碰撞，小地图 `pond_mos.png`；MasterSim 加 `inspectable`（nameoverride `pond`）、`fishable`（`pondfish`）、`hauntable`（`HAUNT_TINY`）、`watersource` 和蚊子 `childspawner`（`math.random(3, 4)` 只、75／150 秒、两个 `worldsettingstimer`），`OnInit` 按昼夜启停出怪，雪层高于 0.02 时冻结、融雪后恢复。存档字段：`childspawner`、`worldsettingstimer` 与 `plants`（池边植物偏移，子实体本身不入档）；`fishable` 只在钓走鱼后保存。`Cluster_65` 最新地表快照 `0000000333` 有 15 条，全部导入；洞穴没有。未移植：蚊子子实体、`splash.zip` 的播放，以及同文件 `pond` 的青蛙出怪器。
+
 2026-12-13 补充 `carrot_planted`（种下的胡萝卜）。`prefabs/carrot.lua` 以 `Prefab("carrot_planted", fn, assets)` 注册（同文件没有其他 Prefab；可食用的 `carrot` 物品在 `veggies.lua`）。`fn` 没有 `inventoryitem`，原版可 `c_spawn("carrot_planted")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("carrot_planted")` 拒绝。`fn` 使用 `anim/carrot.zip` 的同名 bank／build，`planted` 播一次，`SetRayTestOnBB(true)`；MasterSim 加 `inspectable`、`pickable`（`SetUp("carrot", 10)`、`picksound`、`remove_when_picked`、`quickpick`）、`MakeSmallBurnable`、`MakeSmallPropagator`、`hauntable`（`HAUNT_TINY`）。存档字段：该 prefab 没有自己的 `OnSave`，只有 `pickable`（项目省略默认的 `caninteractwith`）。`Cluster_65` 最新地表快照 `0000000333` 有 45 株、洞穴快照 `0000000154` 有 91 株，全部导入。未移植：`AddToRegrowthManager`（regrowthmanager 世界组件）和 `halloweenmoonmutable` 的万圣节变形。
 
 2026-12-13 补充 `mandrake`（曼德拉草）和 `mandrake_active`（活曼德拉草）。`prefabs/mandrake_inactive.lua` 以 `Prefab("mandrake", rawfn, assets, prefabs)` 注册，`commonfn` 添加 `inventoryitem`、`stackable`（`STACK_SIZE_SMALLITEM`）、`edible`、`tradable` 和 `cookable`，原版可 `c_spawn("mandrake")`、`c_give("mandrake", count)`；项目两者都支持，`c_save()` 保留位置、ID 和堆叠数（`cookable` 的产物 `cookedmandrake` 未移植，所以没有 `cookable` 组件）。`prefabs/mandrake_active.lua` 以 `Prefab("mandrake_active", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("mandrake_active")`、不能放入物品栏；项目接入 `c_spawn`（玩家脚点，无额外参数）、`c_save()` 与读档，`c_give("mandrake_active")` 拒绝，存档字段只有 `health`。同文件的 `cookedmandrake` 与 `mandrake_planted` 未移植。
@@ -679,7 +681,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `bathbomb` | 可生成 | 可 `c_give` | `prefabs/bathbomb.lua`：`bathbomb`、`fuel`（`MED_FUEL`）、可燃、堆叠 20、无 perishable；`BATHBOMB` 动作经 `bathbomb` 与 `bathbombable` 标签匹配，库存图标 `bathbomb.tex`（`inventoryimages1.xml`） |
 | `lava_pond` | 可生成 | 不能入栏 | `prefabs/lava_pond.lua`：有 heater，无 inventoryitem；项目已接入供热接口、外观、障碍和布局存档 |
 | `lava_pond_rock`、`lava_pond_rock2`～`lava_pond_rock7` | 可生成 | 不能入栏 | `prefabs/lava_pond.lua:makerock` 的 7 个实际 ID；无 inventoryitem，独立生成时可持久化，池的子焦岩不独立持久化 |
-| `pond_mos` | 可生成 | 不能入栏 | `prefabs/pond.lua` |
+| `pond_mos` | 可生成 | 不能入栏 | `prefabs/pond.lua`：蚊子池，3～4 只蚊子出怪、冻结／融雪；`c_save()` 保留出怪器、世界设置计时器和植物偏移 |
 | `pond_cave` | 可生成 | 不能入栏 | `prefabs/pond.lua` |
 | `rock1` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |
 | `rock2` | 可生成 | 不能入栏 | `prefabs/rocks.lua` |

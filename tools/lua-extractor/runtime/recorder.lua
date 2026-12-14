@@ -188,7 +188,7 @@ local component_methods = {
     -- hotspring.lua.
     heater = { "SetThermics" },
     bathbombable = { "SetOnBathBombedFn" },
-    watersource = {},
+    watersource = {}, fishable = { "AddFish", "SetRespawnTime", "Freeze", "Unfreeze" }, slipperyfeettarget = { "SetSlipperyRate" },
     bathingpool = { "SetRadius", "SetOnStartBeingOccupiedBy", "SetOnStopBeingOccupiedBy" },
     -- trap_starfish.lua.
     mine = { "SetRadius", "SetAlignment", "SetReusable" },
