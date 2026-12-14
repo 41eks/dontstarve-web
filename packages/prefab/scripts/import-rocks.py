@@ -82,6 +82,7 @@ ASSETS = {
     # rook and bishop sculptures are not ported.
     'sculptures': ['sculpture_knight.zip'],
     # grassgekko.lua: one archive holds the grassgecko bank and build; grassgecko_disease.zip is a PKGREF kept for mods.
+    'pigman': ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip', 'ds_pig_boat_jump.zip', 'pig_build.zip', 'pigspotted_build.zip', 'pigman_yotb.zip', 'werepig_build.zip', 'werepig_basic.zip', 'werepig_actions.zip', 'pig_token.zip', 'ds_pig_parasite_death.zip', 'merm_actions.zip'],
     'grassgekko': ['grassgecko.zip'],
     # tentacle.lua: one archive holds the tentacle bank and build.
     'tentacle': ['tentacle.zip'],
@@ -123,7 +124,7 @@ def main():
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'glommer', 'wormlight_plant',
                                                 'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'monkey',
-                                                'nitre_formation', 'marsh_plant', 'monkeybarrel'])
+                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'pigman'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

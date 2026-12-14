@@ -56,7 +56,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
     end
     -- A profile can stub a source module the prefab file requires at its top level but whose data the recording does not
     -- need (tentacle_pillar.lua's map/object_layout). The stub source is loaded in the sandbox env and cached as required.
-    if scenario.players then env.AllPlayers = recorder.players() end -- scenario.players: AllPlayers (recorder.players).
+    if scenario.stringTable then local data = assert(read_source("strings.lua"):match("STRINGS%." .. scenario.stringTable .. "%s*=%s*(%b{})")) env.STRINGS = { [scenario.stringTable] = assert(load("return " .. data, "@strings.lua", "t", {}))() } end;     if scenario.players then env.AllPlayers = recorder.players() end -- scenario.players: AllPlayers (recorder.players).
     for name, source in pairs(extra_stubs or {}) do
         loaded[name] = assert(load(source, "@stub:" .. name, "t", env))()
     end
@@ -253,7 +253,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     if step.observeArgument then
                         recorder.recordReturn(entity, "inst", step.call[1], callback, call_args[step.observeArgument])
                     end
-                elseif step.component then
+                elseif step.registeredCallback then recorder.runItemCallback(entity, step.registeredCallback) elseif step.component then
                     local component = entity.components[step.component[1]]
                     local method = component[step.component[2]]; if step.capture then recorder.recordReturn(entity, "components." .. step.component[1], step.component[2], method, method(component, table.unpack(step.component, 3))) else method(component, table.unpack(step.component, 3)) end
                 elseif step.watch then

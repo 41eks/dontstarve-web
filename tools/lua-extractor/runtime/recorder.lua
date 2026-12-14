@@ -297,7 +297,7 @@ local function create_entity()
     local methods = recorded_methods(entity, "inst", {
         "SetDeploySmartRadius", "SetStateGraph", "ListenForEvent", "RemoveEventCallback", "Remove", "SetMaterial", "SetPrefabNameOverride",
         "AddPlatformFollower", "SetClientSideInventoryImageOverride",
-    }) for _, name in ipairs(scenario.instanceMethods or {}) do methods[name] = function(_, ...) record(entity, "inst", "call", name, ...) end end -- instanceMethods: a profile's further recorded inst methods (player_common.lua AddInherentAction).
+    }) for name, value in pairs(scenario.instanceQueries or {}) do methods[name] = function(_, ...) record(entity, "inst", "call", name, ...) return value end end for _, name in ipairs(scenario.instanceMethods or {}) do methods[name] = function(_, ...) record(entity, "inst", "call", name, ...) end end -- instanceMethods: a profile's further recorded inst methods (player_common.lua AddInherentAction).
     methods.SetPhysicsRadiusOverride = physics_radius_override(entity, fields); methods.SetPrefabName = function(_, name) record(entity, "inst", "call", "SetPrefabName", name) fields.prefab = name end; methods.GetPhysicsRadius = function(self, default) return fields.physicsradiusoverride or (self.Physics ~= nil and self.Physics:GetRadius()) or default end -- EntityScript.
     methods.WatchWorldState = function(_, name, callback)
         record(entity, "inst", "call", "WatchWorldState", name, callback)
@@ -381,10 +381,10 @@ local function create_entity()
                     callbacks[setter] = callback
                 end
             end
-        elseif name == "weapon" or name == "equippable" or name == "inventoryitem" then
+        elseif name == "werebeast" or name == "weapon" or name == "equippable" or name == "inventoryitem" then
             local callbacks = item_callbacks[entity] or {}
             item_callbacks[entity] = callbacks
-            local setters = name == "equippable" and { "SetOnEquip", "SetOnUnequip" } or name == "weapon" and { "SetOnAttack" } or { "SetOnDroppedFn" }
+            local setters = name == "werebeast" and { "SetOnWereFn", "SetOnNormalFn" } or name == "equippable" and { "SetOnEquip", "SetOnUnequip" } or name == "weapon" and { "SetOnAttack" } or { "SetOnDroppedFn" }
             for _, setter in ipairs(setters) do
                 component_calls[setter] = function(_, callback)
                     record(entity, target, "call", setter, callback)

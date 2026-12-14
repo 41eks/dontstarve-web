@@ -201,7 +201,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
         FacePoint = recorder.replaySink(inst, "inst", "FacePoint"), DropDeathLoot = recorder.replaySink(inst, "inst", "DropDeathLoot"),
     })
     if inst.AnimState then
-        local play = inst.AnimState.PlayAnimation
+        local play = inst.AnimState.PlayAnimation; for clip in pairs(animation_seconds or {}) do if inst.AnimState:IsCurrentAnimation(clip) then current_clip = clip break end end
         recorder.extend(inst.AnimState, nil, {
             PlayAnimation = function(self, clip, ...)
                 current_clip = clip

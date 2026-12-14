@@ -556,3 +556,26 @@ test(
     }
   },
 );
+
+test(
+  'pigman idle reuses the constructor clip and a werebeast callback changes graphs',
+  { skip: !sourceRoot },
+  async () => {
+    const {
+      default: { profile, config },
+    } = await import('./pigman-config.mjs');
+    const snapshot = await recordPrefab(sourceRoot, profile.file, 'pigman', {
+      ...profile,
+      replayAnimationSeconds: profile.replayAnimationSeconds(),
+    });
+    const data = config(snapshot);
+    assert.equal(data.builds.length, 2);
+    const [, normal, , were] = snapshot.recordings;
+    assert.ok(normal.replay.operations.some(o => o.kind === 'setTimeout' && o.name === 'idle'));
+    assert.equal(
+      normal.replay.operations.some(o => o.name === 'PlayAnimation'),
+      false,
+    );
+    assert.ok(were.replay.operations.some(o => o.name === 'PlayAnimation' && o.args[0] === 'were_idle_loop'));
+  },
+);
