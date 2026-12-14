@@ -9,7 +9,7 @@ import { BASE_COOK_TIME } from '../src/cooking';
 import { performCookAction } from '../../stategraphs/src/cook';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
 
-function createPot(dropProduct?: (prefab: string, count?: number) => void, startTime = 0) {
+function createPot(dropProduct: (prefab: string, count?: number) => void = () => {}, startTime = 0) {
   const specs = Object.fromEntries(
     ['twigs', 'red_cap', 'monstermeat', 'log'].map(id => [
       id,
@@ -134,12 +134,7 @@ it('harvests a saved finished recipe once, uses its output count and reopens the
     chef_id: 'chef',
     ingredient_prefabs: ['royal_jelly', 'berries', 'berries', 'berries'],
   });
-  const saved = pot.stewer.OnSave();
-  receiver.giveItem.mockReturnValueOnce(false);
-  expect(pot.stewer.Harvest(receiver)).toBe(false);
-  expect(pot.stewer.OnSave()).toEqual(saved);
   expect(pot.container.canbeopened).toBe(false);
-  expect(harvested).not.toHaveBeenCalled();
   expect(pot.stewer.Harvest(receiver)).toBe(true);
   expect(receiver.giveItem).toHaveBeenLastCalledWith('jellybean', 3, { x: 1, y: 0, z: 2 });
   expect(harvested).toHaveBeenCalledOnce();
@@ -161,12 +156,16 @@ it('harvests a saved finished recipe once, uses its output count and reopens the
   expect(pot.stewer.OnSave()).toEqual(cooking);
   pot.stewer.OnRemoveFromEntity();
 
-  // Greenstaff calls Harvest without a receiver before removing the pot.
+  // Greenstaff calls Harvest without a receiver before removing the pot, and a receiver without an inventory refuses
+  // the product: either way it is launched from the pot.
   const drop = vi.fn(),
     dismantled = createPot(drop);
   dismantled.stewer.OnLoad({ product: 'jellybean', done: true });
   expect(dismantled.stewer.Harvest()).toBe(true);
   expect(drop).toHaveBeenCalledExactlyOnceWith('jellybean', 3);
+  dismantled.stewer.OnLoad({ product: 'kabobs', done: true });
+  expect(dismantled.stewer.Harvest({ giveItem: () => false })).toBe(true);
+  expect(drop).toHaveBeenLastCalledWith('kabobs', 1);
   expect(dismantled.stewer.Harvest()).toBe(false);
   dismantled.stewer.OnRemoveFromEntity();
   dismantled.inventory.dispose();
