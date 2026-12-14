@@ -168,6 +168,27 @@ describe('lightninggoat', () => {
     }
   });
 
+  it('uses a small propagator during the medium character burn and stops at its game-time deadline', () => {
+    const s = setup();
+    try {
+      const { burnable, propagator } = s.inst.components;
+      expect(burnable!.canlight).toBe(false);
+      expect(propagator!.AcceptsHeat()).toBe(false);
+      expect(propagator!.flashpoint).toBeGreaterThanOrEqual(5);
+      expect(propagator!.flashpoint).toBeLessThanOrEqual(10);
+      burnable!.Ignite();
+      s.scheduler.advance(7.5);
+      expect(propagator!.spreading.value).toBe(true);
+      expect(burnable!.IsBurning()).toBe(true);
+      s.scheduler.advance(0.5);
+      expect(propagator!.spreading.value).toBe(false);
+      expect(burnable!.IsBurning()).toBe(false);
+      expect(s.inst.persists).toBe(true);
+    } finally {
+      s.dispose();
+    }
+  });
+
   it('is charged by a lightning strike it draws, and discharges after three day boundaries', () => {
     const s = setup();
     try {

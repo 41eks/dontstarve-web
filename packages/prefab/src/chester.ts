@@ -18,7 +18,7 @@ import {
   type ItemEntity,
 } from '@dontstarve-web/inventory';
 import { AnimState } from '../../componets/src/animstate';
-import { Burnable } from '../../componets/src/burnable';
+import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Container } from '../../componets/src/container';
 import { ContainerProxy } from '../../componets/src/container_proxy';
@@ -32,7 +32,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import type { Propagator } from '../../componets/src/propagator';
 import {
   DefaultSleepTest,
   DefaultWakeTest,
@@ -56,7 +56,7 @@ import {
   type EntityTask,
 } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
-import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
+import { MakeCharacterPhysics, MakeSmallBurnableCharacter, WORLD_SCALE } from './standardcomponents';
 import type { SoundEmitter } from './soundEmitter';
 import type { HeldEntityRecord } from './saveRecord';
 
@@ -902,22 +902,11 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.ListenForEvent('stopfollowing', OnStopFollowing);
   inst.ListenForEvent('startfollowing', OnStartFollowing);
   addComponent(inst, 'knownlocations', KnownLocations);
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
-  burnable.SetFXLevel(CONFIG.burnable.fxLevel);
-  burnable.SetBurnTime(CONFIG.burnable.time);
-  burnable.canlight = false;
-  burnable.AddBurnFX('character', { x: 0, y: 0, z: 0.1 }, CONFIG.burnable.symbol);
-  const propagator = addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    CONFIG.propagator,
-    range => inst.TheSim.FindEntities(inst.getPosition(), range, undefined, PROPAGATOR_CANT_TAGS),
-    WORLD_SCALE,
-    world.scheduler,
-    world.getWatchWorldContent,
-  );
-  propagator.acceptsheat = false;
+  // Lua 680: MakeSmallBurnableCharacter(inst, "chester_body")
+  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, {
+    scheduler: world.scheduler,
+    watchWorldContent: world.getWatchWorldContent,
+  });
   SwitchToContainer(inst);
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);

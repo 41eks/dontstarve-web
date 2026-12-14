@@ -468,6 +468,72 @@ export const burnableMakers = {
   4: MakeLargeBurnable,
 } as const;
 
+type BurnableCharacterOptions = Pick<PropagatorOptions, 'scheduler' | 'watchWorldContent'>;
+
+function addCharacterBurnFX(burnable: Burnable, sym?: string, offset?: BurnOffset, scale?: number): void {
+  // Lua 250, 263, 276: the default offset depends on whether the fire follows a symbol.
+  const position = offset ?? (sym === undefined ? { x: 0, y: 0.1, z: 0 } : { x: 0, y: 0, z: 0.1 });
+  burnable.AddBurnFX('character_fire', position, sym, undefined, scale);
+}
+
+/** standardcomponents.lua MakeSmallBurnableCharacter (Lua 245-256). */
+export function MakeSmallBurnableCharacter(
+  inst: PrefabInstance,
+  sym?: string,
+  offset?: BurnOffset,
+  options: BurnableCharacterOptions = {},
+): readonly [Burnable, Propagator] {
+  // Lua 246-250: add the burnable, configure it and declare the character fire.
+  const burnable = addComponent(inst, 'burnable', Burnable, options.scheduler);
+  burnable.SetFXLevel(1);
+  burnable.SetBurnTime(6);
+  burnable.canlight = false;
+  addCharacterBurnFX(burnable, sym, offset);
+  // Lua 252-255: spreading uses the small preset and does not accept heat.
+  const propagator = MakeSmallPropagator(inst, options);
+  propagator.acceptsheat = false;
+  return [burnable, propagator];
+}
+
+/** standardcomponents.lua MakeMediumBurnableCharacter (Lua 258-269). */
+export function MakeMediumBurnableCharacter(
+  inst: PrefabInstance,
+  sym?: string,
+  offset?: BurnOffset,
+  options: BurnableCharacterOptions = {},
+): readonly [Burnable, Propagator] {
+  // Lua 259-263: the medium burnable still uses a small propagator.
+  const burnable = addComponent(inst, 'burnable', Burnable, options.scheduler);
+  burnable.SetFXLevel(2);
+  burnable.canlight = false;
+  burnable.SetBurnTime(8);
+  addCharacterBurnFX(burnable, sym, offset);
+  // Lua 265-268: local propagator = MakeSmallPropagator(inst)
+  const propagator = MakeSmallPropagator(inst, options);
+  propagator.acceptsheat = false;
+  return [burnable, propagator];
+}
+
+/** standardcomponents.lua MakeLargeBurnableCharacter (Lua 271-282). */
+export function MakeLargeBurnableCharacter(
+  inst: PrefabInstance,
+  sym?: string,
+  offset?: BurnOffset,
+  scale?: number,
+  options: BurnableCharacterOptions = {},
+): readonly [Burnable, Propagator] {
+  // Lua 272-276: the large burnable also forwards the optional fire scale.
+  const burnable = addComponent(inst, 'burnable', Burnable, options.scheduler);
+  burnable.SetFXLevel(3);
+  burnable.canlight = false;
+  burnable.SetBurnTime(10);
+  addCharacterBurnFX(burnable, sym, offset, scale);
+  // Lua 278-281: local propagator = MakeLargePropagator(inst)
+  const propagator = MakeLargePropagator(inst, options);
+  propagator.acceptsheat = false;
+  return [burnable, propagator];
+}
+
 /** standardcomponents.lua MakeNoGrowInWinter: the instance owns the world-state binding. */
 export function MakeNoGrowInWinter(
   inst: PrefabInstance & { components: { pickable: Pickable } },

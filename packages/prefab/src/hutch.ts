@@ -12,7 +12,6 @@ import {
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { Amorphous, type AmorphousForm } from '../../componets/src/amorphous';
 import { AnimState } from '../../componets/src/animstate';
-import { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Container } from '../../componets/src/container';
 import { DamageReflect } from '../../componets/src/damagereflect';
@@ -25,7 +24,6 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { luaFunction } from '../../componets/src/luaTrace';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import { SanityAura } from '../../componets/src/sanityaura';
 import {
   DefaultSleepTest,
@@ -51,7 +49,7 @@ import {
 } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
+import { MakeCharacterPhysics, MakeSmallBurnableCharacter, WORLD_SCALE } from './standardcomponents';
 
 export const HUTCH_ID = CONFIG.prefab;
 export const HUTCH_SKINS = Object.keys(CONFIG.skins);
@@ -600,21 +598,11 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   inst.ListenForEvent('stopfollowing', OnStopFollowing);
   inst.ListenForEvent('startfollowing', OnStartFollowing);
   addComponent(inst, 'knownlocations', KnownLocations);
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
-  burnable.SetFXLevel(CONFIG.burnable.fxLevel);
-  burnable.SetBurnTime(CONFIG.burnable.time);
-  burnable.canlight = false;
-  burnable.AddBurnFX('character', { x: 0, y: 0, z: 0.1 }, CONFIG.burnable.symbol);
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    CONFIG.propagator,
-    range => inst.TheSim.FindEntities(inst.getPosition(), range, undefined, PROPAGATOR_CANT_TAGS),
-    WORLD_SCALE,
-    world.scheduler,
-    world.getWatchWorldContent,
-  ).acceptsheat = false;
+  // Lua 422: MakeSmallBurnableCharacter(inst, "hutch_body")
+  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, {
+    scheduler: world.scheduler,
+    watchWorldContent: world.getWatchWorldContent,
+  });
   const container = addComponent(
     inst,
     'container',

@@ -12,7 +12,7 @@ import { addComponent } from './components';
 import { Occupier, type OccupiableInst } from '../../componets/src/occupiable';
 import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
 import { AnimState } from '../../componets/src/animstate';
-import { Burnable } from '../../componets/src/burnable';
+import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Cookable } from '../../componets/src/cookable';
 import { Eater } from '../../componets/src/eater';
@@ -22,7 +22,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor, type LocoMotorInst } from '../../componets/src/locomotor';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import type { Propagator } from '../../componets/src/propagator';
 import { DefaultSleepTest, Sleeper } from '../../componets/src/sleeper';
 import { Freezable } from '../../componets/src/freezable';
 import { COLLISION } from '../../componets/src/physicsState';
@@ -35,7 +35,7 @@ import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { groundLootSpawner } from './groundPrefab';
 import { spawnWorldItem } from './worldContext';
-import { MakeTinyFreezableCharacter, WORLD_SCALE } from './standardcomponents';
+import { MakeSmallBurnableCharacter, MakeTinyFreezableCharacter, WORLD_SCALE } from './standardcomponents';
 import type { SoundEventPath } from './sound';
 
 export const BIRD_IDS = ['crow', 'robin', 'robin_winter', 'canary'] as const;
@@ -333,22 +333,8 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   inst.flyawaydistance = CONFIG.flyawaydistance;
   // combat.hiteffectsymbol only places hit fx, which the project's combat does not draw.
   addComponent(inst, 'combat', Combat);
-  // MakeSmallBurnableCharacter(inst, "crow_body") and MakeSmallPropagator.
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
-  burnable.SetFXLevel(CONFIG.burnable.fxLevel);
-  burnable.SetBurnTime(CONFIG.burnable.burnTime);
-  burnable.canlight = false;
-  burnable.AddBurnFX('character', { x: 0, y: 0, z: 0.1 }, CONFIG.burnable.symbol);
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    CONFIG.propagator,
-    range => inst.TheSim.FindEntities(inst.position, range, undefined, PROPAGATOR_CANT_TAGS),
-    WORLD_SCALE,
-    scheduler,
-    watch,
-  ).acceptsheat = false;
+  // Lua 370: MakeSmallBurnableCharacter(inst, "crow_body")
+  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, { scheduler, watchWorldContent: watch });
   const shatter = world.fx?.shatter;
   MakeTinyFreezableCharacter(
     inst,

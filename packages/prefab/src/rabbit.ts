@@ -13,7 +13,7 @@ import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { addComponent } from './components';
 import type { EntityTask } from './prefabInstance';
 import { AnimState } from '../../componets/src/animstate';
-import { Burnable } from '../../componets/src/burnable';
+import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Cookable } from '../../componets/src/cookable';
 import { Eater } from '../../componets/src/eater';
@@ -24,7 +24,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor, type LocoMotorInst, type LocoMotorPathfinder } from '../../componets/src/locomotor';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import type { Propagator } from '../../componets/src/propagator';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Timer } from '../../componets/src/timer';
@@ -41,6 +41,7 @@ import { spawnWorldItem } from './worldContext';
 import {
   MakeCharacterPhysics,
   MakeHauntablePanic,
+  MakeSmallBurnableCharacter,
   MakeTinyFreezableCharacter,
   WORLD_SCALE,
 } from './standardcomponents';
@@ -384,22 +385,8 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   lootdropper.SetLootSetupFn(LootSetupFunction);
   LootSetupFunction(lootdropper);
   addComponent(inst, 'combat', Combat);
-  // MakeSmallBurnableCharacter(inst, "chest") and MakeSmallPropagator.
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
-  burnable.SetFXLevel(CONFIG.burnable.fxLevel);
-  burnable.SetBurnTime(CONFIG.burnable.burnTime);
-  burnable.canlight = false;
-  burnable.AddBurnFX('character', { x: 0, y: 0, z: 0.1 }, CONFIG.burnable.symbol);
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    CONFIG.propagator,
-    range => inst.TheSim.FindEntities(inst.position, range, undefined, PROPAGATOR_CANT_TAGS),
-    WORLD_SCALE,
-    scheduler,
-    watch,
-  ).acceptsheat = false;
+  // Lua 417: MakeSmallBurnableCharacter(inst, "chest")
+  MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, undefined, { scheduler, watchWorldContent: watch });
   const shatter = world.fx?.shatter;
   MakeTinyFreezableCharacter(
     inst,

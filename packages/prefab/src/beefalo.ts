@@ -43,7 +43,7 @@ import {
 import type { EntityPersistData } from './saveRecord';
 import { animationLengths, isTimedArchive } from './animationTimings';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
+import { MakeCharacterPhysics, MakeLargeBurnableCharacter, WORLD_SCALE } from './standardcomponents';
 
 export const BEEFALO_ID = CONFIG.prefab;
 
@@ -329,6 +329,12 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   periodicspawner.SetDensityInRange(BEEFALO_BEHAVIOR.poopDensityRadius, CONFIG.periodicspawner.density[1]);
   periodicspawner.SetMinimumSpacing(BEEFALO_BEHAVIOR.poopSpacing);
   periodicspawner.Start();
+
+  // Lua 1218: MakeLargeBurnableCharacter(inst, "beefalo_body")
+  MakeLargeBurnableCharacter(inst, 'beefalo_body', undefined, undefined, {
+    scheduler,
+    watchWorldContent: world.getWatchWorldContent,
+  });
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
