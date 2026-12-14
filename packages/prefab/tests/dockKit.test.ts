@@ -156,7 +156,7 @@ it('walks to the shore through DEPLOY, reaches over the water, consumes one kit 
   const inventory = createInventoryStore([{ slot_index: 0, id: 'dock_kit', num: 2 }]);
   const map = createDeployMap({ turf, ents }),
     actor = deployActor(world, inventory, map);
-  const placer = new DeployPlacer(world, map, () => inventory.GetActiveItem());
+  const placer = new DeployPlacer(world, map, () => inventory.GetActiveItem(), { track() {} });
   vi.spyOn(PointerRaycaster.prototype, 'groundPoint').mockReturnValue(centre(0, 0));
   vi.spyOn(PointerRaycaster.prototype, 'pickMouseTarget').mockReturnValue(undefined as never);
   try {

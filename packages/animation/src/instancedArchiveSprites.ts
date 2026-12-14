@@ -26,6 +26,8 @@ export interface InstancedSprite {
   hide(): void;
   setOpacity(value: number): void;
   setColour(value: readonly [number, number, number]): void;
+  /** AnimState:SetAddColour's rgb, independent for each entity in a shared batch. */
+  setAddColour(value: readonly number[]): void;
   /** AnimState:SetErosionParams's amount, independent for each entity in a shared batch. */
   setErosion(value: number): void;
   /** AnimState:SetFloatParams and SetOceanBlendParams, independent for each entity in a shared batch. */
@@ -54,6 +56,7 @@ interface Entry extends InstancedSprite {
   foot: THREE.Object3D;
   visual: THREE.Group;
   colour: THREE.Color;
+  addColour: THREE.Color;
   opacity: number;
   erosion: number;
   ocean: SpriteOceanShading;
@@ -188,6 +191,7 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       foot,
       visual,
       colour: new THREE.Color().setRGB(...colour),
+      addColour: new THREE.Color(0, 0, 0),
       opacity,
       erosion: 0,
       ocean: NO_OCEAN_SHADING,
@@ -216,6 +220,13 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       setColour: value => {
         if (entry.colour.r !== value[0] || entry.colour.g !== value[1] || entry.colour.b !== value[2]) {
           entry.colour.setRGB(...value);
+          entry.styleVersion++;
+        }
+      },
+      setAddColour: value => {
+        const add = entry.addColour;
+        if (add.r !== value[0] || add.g !== value[1] || add.b !== value[2]) {
+          add.setRGB(value[0], value[1], value[2]);
           entry.styleVersion++;
         }
       },

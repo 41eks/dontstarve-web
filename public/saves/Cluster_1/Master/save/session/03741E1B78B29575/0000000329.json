@@ -762676,6 +762676,548 @@
           "components": {}
         }
       ],
+      "carrot_planted": [
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106729",
+          "transform": {
+            "position": [
+              -496.74,
+              0.0,
+              -654.66
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106730",
+          "transform": {
+            "position": [
+              -1304.31,
+              0.0,
+              -439.92
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106731",
+          "transform": {
+            "position": [
+              -1267.98,
+              0.0,
+              -147.72
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106732",
+          "transform": {
+            "position": [
+              -306.195,
+              0.0,
+              260.658
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106733",
+          "transform": {
+            "position": [
+              -1107.51,
+              0.0,
+              -304.92
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106735",
+          "transform": {
+            "position": [
+              -29.49,
+              0.0,
+              -977.58
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106736",
+          "transform": {
+            "position": [
+              907.38,
+              0.0,
+              -1085.1
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106737",
+          "transform": {
+            "position": [
+              14.019,
+              0.0,
+              -573.036
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106738",
+          "transform": {
+            "position": [
+              -62.13,
+              0.0,
+              -99.153
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106739",
+          "transform": {
+            "position": [
+              -1606.314,
+              0.0,
+              -396.828
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106740",
+          "transform": {
+            "position": [
+              -4.89,
+              0.0,
+              -966.93
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106741",
+          "transform": {
+            "position": [
+              -416.79,
+              0.0,
+              -472.59
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106742",
+          "transform": {
+            "position": [
+              -101.82,
+              0.0,
+              67.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106743",
+          "transform": {
+            "position": [
+              -1548.405,
+              0.0,
+              -414.231
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106745",
+          "transform": {
+            "position": [
+              1050.48,
+              0.0,
+              -835.68
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106746",
+          "transform": {
+            "position": [
+              8.91,
+              0.0,
+              567.72
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106747",
+          "transform": {
+            "position": [
+              -68.112,
+              0.0,
+              -31.839
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106748",
+          "transform": {
+            "position": [
+              -480.777,
+              0.0,
+              401.268
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106749",
+          "transform": {
+            "position": [
+              255.45,
+              0.0,
+              751.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106750",
+          "transform": {
+            "position": [
+              -3.888,
+              0.0,
+              -42.168
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106752",
+          "transform": {
+            "position": [
+              -125.46,
+              0.0,
+              91.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106753",
+          "transform": {
+            "position": [
+              173.28,
+              0.0,
+              809.55
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106754",
+          "transform": {
+            "position": [
+              159.18,
+              0.0,
+              868.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106755",
+          "transform": {
+            "position": [
+              -101.88,
+              0.0,
+              438.06
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106756",
+          "transform": {
+            "position": [
+              -90.24,
+              0.0,
+              435.96
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106757",
+          "transform": {
+            "position": [
+              783.57,
+              0.0,
+              -1048.11
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106758",
+          "transform": {
+            "position": [
+              -64.05,
+              0.0,
+              -161.52
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106759",
+          "transform": {
+            "position": [
+              -184.95,
+              0.0,
+              -615.66
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106760",
+          "transform": {
+            "position": [
+              -556.29,
+              0.0,
+              -591.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106761",
+          "transform": {
+            "position": [
+              -1160.85,
+              0.0,
+              -676.95
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106762",
+          "transform": {
+            "position": [
+              -2032.47,
+              0.0,
+              -126.87
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106763",
+          "transform": {
+            "position": [
+              -1434.6,
+              0.0,
+              -209.82
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106764",
+          "transform": {
+            "position": [
+              -1314.81,
+              0.0,
+              -425.67
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106765",
+          "transform": {
+            "position": [
+              -124.89,
+              0.0,
+              990.9
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106766",
+          "transform": {
+            "position": [
+              -88.89,
+              0.0,
+              86.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106767",
+          "transform": {
+            "position": [
+              54.03,
+              0.0,
+              -1001.85
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106768",
+          "transform": {
+            "position": [
+              786.99,
+              0.0,
+              -1088.82
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106769",
+          "transform": {
+            "position": [
+              -677.232,
+              0.0,
+              -207.798
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106770",
+          "transform": {
+            "position": [
+              -1672.887,
+              0.0,
+              -401.919
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106772",
+          "transform": {
+            "position": [
+              920.52,
+              0.0,
+              -917.7
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106773",
+          "transform": {
+            "position": [
+              964.95,
+              0.0,
+              -1072.5
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106774",
+          "transform": {
+            "position": [
+              -245.97,
+              0.0,
+              -512.82
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106775",
+          "transform": {
+            "position": [
+              -176.28,
+              0.0,
+              -544.65
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_106776",
+          "transform": {
+            "position": [
+              -378.546,
+              0.0,
+              316.227
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_03741E1B78B29575_carrot_planted_id_145956",
+          "transform": {
+            "position": [
+              -79.008,
+              0.0,
+              -17.967
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
       "evergreen": [
         {
           "id": "dst_03741E1B78B29575_evergreen_id_118753",

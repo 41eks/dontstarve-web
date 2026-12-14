@@ -255,7 +255,7 @@ it('previews against the camera, swaps banks as it rotates, places on click and 
     getCameraHeading: () => heading.value,
     spawnPrefab: (id, point, skin) => registry.SpawnPrefab(id, point, skin),
   });
-  const placer = new DeployPlacer(world, map, () => inventory.GetActiveItem());
+  const placer = new DeployPlacer(world, map, () => inventory.GetActiveItem(), prefabs);
   const player = deployActor(world, inventory, map);
   vi.spyOn(PointerRaycaster.prototype, 'isOverGround', 'get').mockReturnValue(true);
   vi.spyOn(PointerRaycaster.prototype, 'groundPoint').mockReturnValue(new THREE.Vector3(7.2, 0, -4.1));

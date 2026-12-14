@@ -520,6 +520,7 @@
     "oasis_cactus",
     "lichen",
     "reeds",
+    "carrot_planted",
     "wormlight_plant",
     "cave_banana_tree",
     "cave_banana_stump",
@@ -1295,6 +1296,10 @@
     "reeds": {
       "source": 56,
       "imported": 56
+    },
+    "carrot_planted": {
+      "source": 45,
+      "imported": 45
     },
     "wormlight_plant": {
       "source": 0,
@@ -44735,6 +44740,546 @@
         -220.1
       ],
       "sourceNode": "Squeltch:BG_99:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_145956",
+      "prefab": "carrot_planted",
+      "sourceIndex": 1,
+      "sourceId": 145956,
+      "sourcePosition": [
+        -40.336,
+        0,
+        23.989
+      ],
+      "sourceNode": "Beeeees!:BG_59:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106729",
+      "prefab": "carrot_planted",
+      "sourceIndex": 2,
+      "sourceId": 106729,
+      "sourcePosition": [
+        -179.58,
+        0,
+        236.22
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106730",
+      "prefab": "carrot_planted",
+      "sourceIndex": 3,
+      "sourceId": 106730,
+      "sourcePosition": [
+        -448.77,
+        0,
+        164.64
+      ],
+      "sourceNode": "Speak to the king:BG_78:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106731",
+      "prefab": "carrot_planted",
+      "sourceIndex": 4,
+      "sourceId": 106731,
+      "sourcePosition": [
+        -436.66,
+        0,
+        67.24
+      ],
+      "sourceNode": "Speak to the king:BG_79:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106732",
+      "prefab": "carrot_planted",
+      "sourceIndex": 5,
+      "sourceId": 106732,
+      "sourcePosition": [
+        -116.065,
+        0,
+        -68.886
+      ],
+      "sourceNode": "Make a pick:BG_54:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106733",
+      "prefab": "carrot_planted",
+      "sourceIndex": 6,
+      "sourceId": 106733,
+      "sourcePosition": [
+        -383.17,
+        0,
+        119.64
+      ],
+      "sourceNode": "Speak to the king:BG_84:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106735",
+      "prefab": "carrot_planted",
+      "sourceIndex": 7,
+      "sourceId": 106735,
+      "sourcePosition": [
+        -23.83,
+        0,
+        343.86
+      ],
+      "sourceNode": "Forest hunters:6:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106736",
+      "prefab": "carrot_planted",
+      "sourceIndex": 8,
+      "sourceId": 106736,
+      "sourcePosition": [
+        288.46,
+        0,
+        379.7
+      ],
+      "sourceNode": "The hunters:8:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106737",
+      "prefab": "carrot_planted",
+      "sourceIndex": 9,
+      "sourceId": 106737,
+      "sourcePosition": [
+        -9.327,
+        0,
+        209.012
+      ],
+      "sourceNode": "Forest hunters:3:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106738",
+      "prefab": "carrot_planted",
+      "sourceIndex": 10,
+      "sourceId": 106738,
+      "sourcePosition": [
+        -34.71,
+        0,
+        51.051
+      ],
+      "sourceNode": "Beeeees!:BG_59:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106739",
+      "prefab": "carrot_planted",
+      "sourceIndex": 11,
+      "sourceId": 106739,
+      "sourcePosition": [
+        -549.438,
+        0,
+        150.276
+      ],
+      "sourceNode": "Speak to the king:BG_82:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106740",
+      "prefab": "carrot_planted",
+      "sourceIndex": 12,
+      "sourceId": 106740,
+      "sourcePosition": [
+        -15.63,
+        0,
+        340.31
+      ],
+      "sourceNode": "Forest hunters:6:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106741",
+      "prefab": "carrot_planted",
+      "sourceIndex": 13,
+      "sourceId": 106741,
+      "sourcePosition": [
+        -152.93,
+        0,
+        175.53
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106742",
+      "prefab": "carrot_planted",
+      "sourceIndex": 14,
+      "sourceId": 106742,
+      "sourcePosition": [
+        -47.94,
+        0,
+        -4.57
+      ],
+      "sourceNode": "Magic meadow:3:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106743",
+      "prefab": "carrot_planted",
+      "sourceIndex": 15,
+      "sourceId": 106743,
+      "sourcePosition": [
+        -530.135,
+        0,
+        156.077
+      ],
+      "sourceNode": "Speak to the king:BG_82:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106745",
+      "prefab": "carrot_planted",
+      "sourceIndex": 16,
+      "sourceId": 106745,
+      "sourcePosition": [
+        336.16,
+        0,
+        296.56
+      ],
+      "sourceNode": "The hunters:7:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106746",
+      "prefab": "carrot_planted",
+      "sourceIndex": 17,
+      "sourceId": 106746,
+      "sourcePosition": [
+        -11.03,
+        0,
+        -171.24
+      ],
+      "sourceNode": "Make a pick:BG_49:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106747",
+      "prefab": "carrot_planted",
+      "sourceIndex": 18,
+      "sourceId": 106747,
+      "sourcePosition": [
+        -36.704,
+        0,
+        28.613
+      ],
+      "sourceNode": "Beeeees!:BG_59:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106748",
+      "prefab": "carrot_planted",
+      "sourceIndex": 19,
+      "sourceId": 106748,
+      "sourcePosition": [
+        -174.259,
+        0,
+        -115.756
+      ],
+      "sourceNode": "Make a pick:BG_51:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106749",
+      "prefab": "carrot_planted",
+      "sourceIndex": 20,
+      "sourceId": 106749,
+      "sourcePosition": [
+        71.15,
+        0,
+        -232.57
+      ],
+      "sourceNode": "Killer bees!:BG_61:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106750",
+      "prefab": "carrot_planted",
+      "sourceIndex": 21,
+      "sourceId": 106750,
+      "sourcePosition": [
+        -15.296,
+        0,
+        32.056
+      ],
+      "sourceNode": "Beeeees!:BG_59:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106752",
+      "prefab": "carrot_planted",
+      "sourceIndex": 22,
+      "sourceId": 106752,
+      "sourcePosition": [
+        -55.82,
+        0,
+        -12.44
+      ],
+      "sourceNode": "Magic meadow:3:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106753",
+      "prefab": "carrot_planted",
+      "sourceIndex": 23,
+      "sourceId": 106753,
+      "sourcePosition": [
+        43.76,
+        0,
+        -251.85
+      ],
+      "sourceNode": "Killer bees!:BG_61:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106754",
+      "prefab": "carrot_planted",
+      "sourceIndex": 24,
+      "sourceId": 106754,
+      "sourcePosition": [
+        39.06,
+        0,
+        -271.57
+      ],
+      "sourceNode": "Killer bees!:BG_61:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106755",
+      "prefab": "carrot_planted",
+      "sourceIndex": 25,
+      "sourceId": 106755,
+      "sourcePosition": [
+        -47.96,
+        0,
+        -128.02
+      ],
+      "sourceNode": "Make a pick:BG_47:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106756",
+      "prefab": "carrot_planted",
+      "sourceIndex": 26,
+      "sourceId": 106756,
+      "sourcePosition": [
+        -44.08,
+        0,
+        -127.32
+      ],
+      "sourceNode": "Make a pick:BG_47:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106757",
+      "prefab": "carrot_planted",
+      "sourceIndex": 27,
+      "sourceId": 106757,
+      "sourcePosition": [
+        247.19,
+        0,
+        367.37
+      ],
+      "sourceNode": "The hunters:8:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106758",
+      "prefab": "carrot_planted",
+      "sourceIndex": 28,
+      "sourceId": 106758,
+      "sourcePosition": [
+        -35.35,
+        0,
+        71.84
+      ],
+      "sourceNode": "Beeeees!:BG_58:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106759",
+      "prefab": "carrot_planted",
+      "sourceIndex": 29,
+      "sourceId": 106759,
+      "sourcePosition": [
+        -75.65,
+        0,
+        223.22
+      ],
+      "sourceNode": "Beeeees!:BG_57:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106760",
+      "prefab": "carrot_planted",
+      "sourceIndex": 30,
+      "sourceId": 106760,
+      "sourcePosition": [
+        -199.43,
+        0,
+        215
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106761",
+      "prefab": "carrot_planted",
+      "sourceIndex": 31,
+      "sourceId": 106761,
+      "sourcePosition": [
+        -400.95,
+        0,
+        243.65
+      ],
+      "sourceNode": "Speak to the king:BG_74:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106762",
+      "prefab": "carrot_planted",
+      "sourceIndex": 32,
+      "sourceId": 106762,
+      "sourcePosition": [
+        -691.49,
+        0,
+        60.29
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106763",
+      "prefab": "carrot_planted",
+      "sourceIndex": 33,
+      "sourceId": 106763,
+      "sourcePosition": [
+        -492.2,
+        0,
+        87.94
+      ],
+      "sourceNode": "Speak to the king:BG_76:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106764",
+      "prefab": "carrot_planted",
+      "sourceIndex": 34,
+      "sourceId": 106764,
+      "sourcePosition": [
+        -452.27,
+        0,
+        159.89
+      ],
+      "sourceNode": "Speak to the king:BG_78:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106765",
+      "prefab": "carrot_planted",
+      "sourceIndex": 35,
+      "sourceId": 106765,
+      "sourcePosition": [
+        -55.63,
+        0,
+        -312.3
+      ],
+      "sourceNode": "Make a pick:BG_53:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106766",
+      "prefab": "carrot_planted",
+      "sourceIndex": 36,
+      "sourceId": 106766,
+      "sourcePosition": [
+        -43.63,
+        0,
+        -10.82
+      ],
+      "sourceNode": "Magic meadow:3:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106767",
+      "prefab": "carrot_planted",
+      "sourceIndex": 37,
+      "sourceId": 106767,
+      "sourcePosition": [
+        4.01,
+        0,
+        351.95
+      ],
+      "sourceNode": "Forest hunters:6:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106768",
+      "prefab": "carrot_planted",
+      "sourceIndex": 38,
+      "sourceId": 106768,
+      "sourcePosition": [
+        248.33,
+        0,
+        380.94
+      ],
+      "sourceNode": "The hunters:8:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106769",
+      "prefab": "carrot_planted",
+      "sourceIndex": 39,
+      "sourceId": 106769,
+      "sourcePosition": [
+        -239.744,
+        0,
+        87.266
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106770",
+      "prefab": "carrot_planted",
+      "sourceIndex": 40,
+      "sourceId": 106770,
+      "sourcePosition": [
+        -571.629,
+        0,
+        151.973
+      ],
+      "sourceNode": "Speak to the king:BG_73:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106772",
+      "prefab": "carrot_planted",
+      "sourceIndex": 41,
+      "sourceId": 106772,
+      "sourcePosition": [
+        292.84,
+        0,
+        323.9
+      ],
+      "sourceNode": "The hunters:7:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106773",
+      "prefab": "carrot_planted",
+      "sourceIndex": 42,
+      "sourceId": 106773,
+      "sourcePosition": [
+        307.65,
+        0,
+        375.5
+      ],
+      "sourceNode": "The hunters:8:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106774",
+      "prefab": "carrot_planted",
+      "sourceIndex": 43,
+      "sourceId": 106774,
+      "sourcePosition": [
+        -95.99,
+        0,
+        188.94
+      ],
+      "sourceNode": "Beeeees!:BG_57:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106775",
+      "prefab": "carrot_planted",
+      "sourceIndex": 44,
+      "sourceId": 106775,
+      "sourcePosition": [
+        -72.76,
+        0,
+        199.55
+      ],
+      "sourceNode": "Beeeees!:BG_57:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_carrot_planted_id_106776",
+      "prefab": "carrot_planted",
+      "sourceIndex": 45,
+      "sourceId": 106776,
+      "sourcePosition": [
+        -140.182,
+        0,
+        -87.409
+      ],
+      "sourceNode": "Make a pick:BG_55:BGGrass"
     },
     {
       "id": "dst_03741E1B78B29575_evergreen_id_153651",

@@ -135,6 +135,7 @@ it('draws a part table entity as one instance per slot and uploads only the fram
         spatial: { version: 0 },
         styleVersion: 0,
         colour: new THREE.Color(1, 1, 1),
+        addColour: new THREE.Color(0, 0, 0),
         opacity: 1,
         erosion: 0,
         ocean: NO_OCEAN_SHADING,
@@ -212,5 +213,6 @@ it('patches the basic material shader at every anchor it replaces', () => {
   expect(shader.fragmentShader).not.toContain('#include <map_fragment>');
   expect(shader.fragmentShader).toContain('texture2D(partMap3, vMapUv)');
   expect(shader.fragmentShader).toContain('diffuseColor.a *= vSpriteOpacity');
+  expect(shader.fragmentShader).toContain('diffuseColor.rgb += vSpriteAddColour * diffuseColor.a');
   expect(shader.uniforms.partTable.value).toBe(table.texture);
 });

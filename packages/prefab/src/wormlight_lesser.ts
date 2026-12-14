@@ -30,7 +30,7 @@ export function configureWormlightLesserEntity(entity: ItemEntity): void {
     entity.addTag(tag);
   }
   if (!entity.components.edible) {
-    const edible = addComponent(entity, 'edible', Edible, () => entity.components.perishable.stage.value);
+    const edible = addComponent(entity, 'edible', Edible);
     edible.foodtype = CONFIG.edible.foodtype;
     edible.healthvalue = CONFIG.edible.health;
     edible.hungervalue = CONFIG.edible.hunger;

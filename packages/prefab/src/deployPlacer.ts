@@ -1,25 +1,24 @@
-import type * as THREE from 'three';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { PrefabDisplayGroup, SpriteResources } from '@dontstarve-web/display';
 import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
+import { Placer, type PlacerWorld } from '../../componets/src/placer';
 import { declarePlacer } from './buildCursor';
 import { PLACER_ARCHIVE_OPTIONS } from './buildingPlacer';
+import { addComponent } from './components';
 import type { DeployPlacerMap } from './deployMap';
 import { FARM_PLOW_ITEM_ID, FARM_PLOW_PLACER_ART } from './farm_plow';
+import { gridplacerEntity, OnCanBuild, OnCannotBuild } from './gridplacer';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import { createArchiveEntity } from './prefabInstance';
+import { createArchiveEntity, type PrefabEntityManager, type PrefabInstance } from './prefabInstance';
 import { isWallId, wallPlacer } from './walls';
-import { FENCE_ITEM_ID, fencePlacer } from './fence';
+import { FENCE_ITEM_ID, fencePlacer, placerupdate } from './fence';
 import type { WorldContext } from './worldContext';
 
-interface Placer {
-  readonly instance: ReturnType<typeof createArchiveEntity>['instance'];
-  readonly display: ReturnType<typeof createArchiveEntity>['display'];
-  /** placer:LinkEntity: follows the placer's visibility. */
-  readonly linked?: Pick<Placer, 'instance' | 'display'>;
-  /** The hidden/shown state its sprite json was last told. */
-  visible: boolean;
-  place(point: THREE.Vector3, valid: boolean, rotation?: number): void;
+type PlacerEntity = ReturnType<typeof createArchiveEntity<PrefabInstance>>;
+
+interface DeployPlacerEntity extends PlacerEntity {
+  /** tile_outline: the placer's entity:SetParent child, which it links. */
+  readonly outline?: PlacerEntity;
 }
 
 /** playercontroller.lua deployplacer: follows the pointer while the active item is deployable. */
@@ -30,19 +29,34 @@ export class DeployPlacer {
   private readonly stopUpdate: () => void;
   private readonly displays: PrefabDisplayGroup;
   private readonly map: DeployPlacerMap;
+  private readonly ents: Pick<PrefabEntityManager<string, PrefabInstance>, 'track'>;
   private readonly getActiveItem: () => ItemEntity | null;
+  /** TheInput's mouse point, TheCamera's heading and TheWorld.Map, which the placer component reads. */
+  private readonly placerWorld: PlacerWorld;
   private item?: ItemEntity;
   private skinId?: string;
-  private placer?: Placer;
+  private placer?: DeployPlacerEntity;
   private disposed = false;
 
-  constructor(world: WorldContext, map: DeployPlacerMap, getActiveItem: () => ItemEntity | null) {
+  constructor(
+    world: WorldContext,
+    map: DeployPlacerMap,
+    getActiveItem: () => ItemEntity | null,
+    /** The world's Ents: a placer is an entity there, so its onupdatetransform can query TheSim. */
+    ents: Pick<PrefabEntityManager<string, PrefabInstance>, 'track'>,
+  ) {
     const { scene } = world;
     this.displays = new PrefabDisplayGroup(scene);
     this.map = map;
+    this.ents = ents;
     this.getActiveItem = getActiveItem;
     this.ownsPointer = !world.mouseActions?.pointer;
     this.pointer = world.mouseActions?.pointer ?? new PointerRaycaster(world);
+    this.placerWorld = {
+      TheInput: { GetWorldPosition: () => this.pointer.groundPoint() },
+      TheCamera: { GetHeading: () => map.GetCameraHeading?.() ?? 0 },
+      Map: { GetTileCenterPoint: pt => map.tileCenter(pt) },
+    };
     this.stopUpdate = world.registerFrameTask?.(dt => this.update(dt)) ?? (() => {});
   }
 
@@ -57,162 +71,136 @@ export class DeployPlacer {
       this.skinId = item?.skinId;
       this.release();
       // inventoryitem_replica.lua GetDeployPlacerName.
-      if (item?.components.deployable?.usegridplacer) {
-        this.createGridPlacer();
-      } else if (item?.prefab === FARM_PLOW_ITEM_ID) {
-        this.createPlowPlacer();
-      } else if (item?.components.deployable?.mode === 'WALL') {
-        this.createWallPlacer(item);
-      } else if (item) {
-        this.createPlantPlacer(item);
+      const placer = item ? this.createPlacer(item) : undefined;
+      if (item && placer) {
+        this.ents.track(placer.instance);
+        this.displays.mount(placer.display);
+        if (placer.outline) {
+          this.ents.track(placer.outline.instance);
+          this.displays.mount(placer.outline.display);
+        }
+        this.startPlacement(placer, item);
       }
+      this.placer = placer;
     }
     const placer = this.placer;
     if (!placer || !item) {
       return;
     }
     this.displays.update(dt);
-    const point = this.pointer.groundPoint();
-    if (!!point !== placer.visible) {
-      placer.instance.sprite.setVisible((placer.visible = !!point));
-      placer.linked?.instance.sprite.setVisible(!!point);
-    }
-    if (point) {
-      const deployable = item.components.deployable!;
-      const placement = deployable.GetPlacement(point, this.map);
-      placer.place(placement.point, deployable.CanDeploy(placement.point, this.map), placement.rotation);
+    placer.instance.components.placer?.OnUpdate(dt);
+    if (placer.outline) {
+      // tile_outline is the placer's entity:SetParent child: it stands where the placer does.
+      placer.outline.instance.copyPosition(placer.instance.position);
     }
   }
 
-  private createGridPlacer(): void {
-    const { instance, display } = createArchiveEntity(
+  private createPlacer(item: ItemEntity): DeployPlacerEntity | undefined {
+    if (item.components.deployable?.usegridplacer) {
+      return this.createGridPlacer();
+    }
+    if (item.prefab === FARM_PLOW_ITEM_ID) {
+      return this.createPlowPlacer();
+    }
+    if (item.components.deployable?.mode === 'WALL') {
+      return this.createWallPlacer(item);
+    }
+    return this.createPlantPlacer(item);
+  }
+
+  /**
+   * playercontroller.lua: SetBuilder(self.inst, nil, placer_item), the item's testfn and placer:OnUpdate(0) so that its
+   * position is accurate on the first frame.
+   */
+  private startPlacement(entity: DeployPlacerEntity, item: ItemEntity): void {
+    const placer = entity.instance.components.placer!;
+    placer.SetBuilder(undefined, undefined, item);
+    placer.testfn = pt => [
+      !item.isRemoved && (item.components.deployable?.CanDeploy(pt, this.map) ?? false),
+      // The pointer off the ground blocks the placer, as the HUD under the mouse does.
+      this.pointer.groundPoint() === undefined,
+    ];
+    placer.OnUpdate(0);
+  }
+
+  /** gridplacer.lua fn: snap_to_tile, shown and tinted by its own oncanbuild / oncannotbuild. */
+  private createGridPlacer(): DeployPlacerEntity {
+    const entity = gridplacerEntity(
       'gridplacer',
-      this.resources.archive(
-        { animationArchive: 'gridplacer.zip', buildArchives: ['gridplacer.zip'], bank: 'gridplacer' },
-        { colour: [1, 1, 1], instancedAnimations: 'all' },
-      ),
-      { name: 'anim', billboard: false },
+      this.resources,
+      { colour: [1, 1, 1], instancedAnimations: 'all' },
       'TurfGridPlacer',
     );
+    const { instance } = entity;
     this.tagPlacer(instance);
-    // gridplacer.lua: SetLayer(LAYER_BACKGROUND), SetOrientation(ANIM_ORIENTATION.OnGround).
-    instance.sprite.setGround(0);
-    instance.sprite.setVisible(false);
     instance.sprite.setMeshOrder(-0.5);
-    let tinted: boolean | undefined;
-    this.placer = {
-      instance,
-      display,
-      visible: false,
-      place: (point, valid) => {
-        const centre = this.map.tileCenter(point);
-        instance.setPosition(centre.x, 0.05, centre.z);
-        if (valid !== tinted) {
-          instance.sprite.setColour((tinted = valid) ? [1, 1, 1] : [0.75, 0.25, 0.25]);
-        }
-      },
-    };
-    this.displays.mount(display);
+    const placer = addComponent(instance, 'placer', Placer<PrefabInstance>, this.placerWorld);
+    // Not ported: hide_inv_icon = false; the inventory icon events are not ported.
+    placer.snap_to_tile = true;
+    placer.oncanbuild = OnCanBuild;
+    placer.oncannotbuild = OnCannotBuild;
+    return entity;
   }
 
   /** farm_plow.lua placer_fn: snap_to_tile, with the tile_outline linked. */
-  private createPlowPlacer(): void {
+  private createPlowPlacer(): DeployPlacerEntity {
     const { animation, ...art } = FARM_PLOW_PLACER_ART;
     // Placers own private translucent material copies, tinted only for themselves, drawn by the shared batches.
-    const appearance = PLACER_ARCHIVE_OPTIONS;
-    const entity = createArchiveEntity(
-      'FarmPlowPlacer',
-      this.resources.archive(art, appearance),
+    const entity = createArchiveEntity<PrefabInstance>(
+      'farm_plow_item_placer',
+      this.resources.archive(art, PLACER_ARCHIVE_OPTIONS),
       { name: animation, billboard: true },
       'FarmPlowPlacer',
     );
-    const outline = createArchiveEntity(
-      'FarmPlowTileOutline',
-      this.resources.archive(
-        { animationArchive: 'gridplacer.zip', buildArchives: ['gridplacer.zip'], bank: 'gridplacer' },
-        appearance,
-      ),
-      { name: 'anim', billboard: false },
-      'FarmPlowTileOutline',
-    );
-    // tile_outline (gridplacer.lua): SetLayer(LAYER_BACKGROUND), SetOrientation(ANIM_ORIENTATION.OnGround).
-    outline.instance.sprite.setGround(0);
-    for (const { instance } of [entity, outline]) {
-      this.tagPlacer(instance);
-      instance.sprite.setVisible(false);
-    }
-    let tinted: boolean | undefined;
-    this.placer = {
-      instance: entity.instance,
-      display: entity.display,
-      linked: outline,
-      visible: false,
-      place: (point, valid) => {
-        const centre = this.map.tileCenter(point);
-        entity.instance.setPosition(centre.x, 0, centre.z);
-        outline.instance.setPosition(centre.x, 0.05, centre.z);
-        if (valid === tinted) {
-          return;
-        }
-        tinted = valid;
-        for (const { instance } of [entity, outline]) {
-          instance.sprite.setColour(valid ? [1, 1, 1] : [0.75, 0.25, 0.25]);
-        }
-      },
-    };
-    this.displays.mount(entity.display);
-    this.displays.mount(outline.display);
+    declarePlacer(entity.instance);
+    this.tagPlacer(entity.instance);
+    const placer = addComponent(entity.instance, 'placer', Placer<PrefabInstance>, this.placerWorld);
+    placer.snap_to_tile = true;
+    // inst.outline = SpawnPrefab("tile_outline"); inst.outline.entity:SetParent(inst.entity)
+    const outline = gridplacerEntity('tile_outline', this.resources, PLACER_ARCHIVE_OPTIONS, 'FarmPlowTileOutline');
+    this.tagPlacer(outline.instance);
+    placer.LinkEntity(outline.instance);
+    return { ...entity, outline };
   }
 
-  /** The wall-grid preview uses the same snapped point and rotation as DEPLOY. */
-  private createWallPlacer(item: ItemEntity): void {
+  /** MakePlacer(..., metersnap): the wall grid; the fence also turns against the camera and fixes up its facing. */
+  private createWallPlacer(item: ItemEntity): DeployPlacerEntity | undefined {
     const fence = item.prefab === FENCE_ITEM_ID ? fencePlacer(this.map.GetCameraHeading?.() ?? 0) : undefined;
     const spec = fence ?? (isWallId(item.prefab) ? wallPlacer(item.prefab) : undefined);
     if (!spec) {
-      return;
+      return undefined;
     }
     const art = spec.art(this.resources, item.skinId);
-    const { instance, display } = createArchiveEntity(
+    const entity = createArchiveEntity<PrefabInstance>(
       `${item.prefab}_placer`,
       this.resources.archive(art.archive, PLACER_ARCHIVE_OPTIONS),
       { name: spec.animation, billboard: true },
       `${spec.name}Placer`,
       placer => art.initialize?.(placer),
     );
-    declarePlacer(instance);
-    instance.addTag('FX');
-    let tinted: boolean | undefined;
-    let lastRotation: number | undefined;
-    this.placer = {
-      instance,
-      display,
-      visible: false,
-      place: (point, valid, rotation) => {
-        instance.copyPosition(point);
-        if (rotation !== undefined && rotation !== lastRotation) {
-          lastRotation = rotation;
-          fence?.setRotation(instance, rotation);
-        }
-        if (valid !== tinted) {
-          instance.sprite.setColour((tinted = valid) ? [1, 1, 1] : [0.75, 0.25, 0.25]);
-        }
-      },
-    };
-    this.displays.mount(display);
+    declarePlacer(entity.instance);
+    this.tagPlacer(entity.instance);
+    const placer = addComponent(entity.instance, 'placer', Placer<PrefabInstance>, this.placerWorld);
+    placer.snap_to_meters = true;
+    if (fence) {
+      // fence.lua MakeWallPlacer: fixedcameraoffset 0 and onupdatetransform = placerupdate.
+      placer.fixedcameraoffset = 0;
+      placer.onupdatetransform = placerupdate;
+    }
+    return entity;
   }
 
-  private createPlantPlacer(item: ItemEntity): void {
+  /** MakePlacer(name, bank, build, anim[, onground]) in the item's skin, drawn by the shared batches. */
+  private createPlantPlacer(item: ItemEntity): DeployPlacerEntity | undefined {
     const definition = item.components.deployable?.placer;
     if (!definition) {
-      return;
+      return undefined;
     }
     const skins = GROUND_ITEM_DEFINITIONS[item.prefab].skinArchives;
     if (item.skinId !== undefined && !skins[item.skinId]) {
       throw new Error(`Unsupported ${item.prefab} skin: ${item.skinId}`);
     }
-    // MakePlacer(name, bank, build, anim) in the item's skin, drawn by the shared batches. The placer's display loads its
-    // art; it is hidden until the pointer is over the ground.
-    const entity = createArchiveEntity(
+    const entity = createArchiveEntity<PrefabInstance>(
       `${item.prefab}_placer`,
       this.resources.archive(
         {
@@ -233,6 +221,7 @@ export class DeployPlacer {
       },
     );
     const { instance } = entity;
+    declarePlacer(instance);
     this.tagPlacer(instance);
     if (definition.ground) {
       // MakePlacer(..., onground): SetOrientation(ANIM_ORIENTATION.OnGround), on the layer its postinit_fn sets.
@@ -240,34 +229,19 @@ export class DeployPlacer {
       instance.sprite.setMeshOrder(definition.ground.meshOrder);
       instance.sprite.setDepthOffset(definition.ground.depthOffset);
     }
-    instance.sprite.setVisible(false);
-    let tinted: boolean | undefined;
-    this.placer = {
-      instance,
-      display: entity.display,
-      visible: false,
-      place: (point, valid) => {
-        instance.copyPosition(point);
-        if (valid !== tinted) {
-          instance.sprite.setColour((tinted = valid) ? [1, 1, 1] : [0.75, 0.25, 0.25]);
-        }
-      },
-    };
-    this.displays.mount(entity.display);
+    // MakePlacer: inst:AddComponent("placer"); a plant placer neither snaps nor turns.
+    addComponent(instance, 'placer', Placer<PrefabInstance>, this.placerWorld);
+    return entity;
   }
 
-  private tagPlacer(instance: Placer['instance']): void {
-    // prefabutil.lua MakePlacer and gridplacer.lua tag their placer "placer".
-    for (const tag of ['FX', 'NOCLICK', 'placer']) {
-      instance.addTag(tag);
-    }
-    instance.persists = false;
-    instance.sprite.setLightOverride(1);
+  /** FX keeps the tracked placer out of the deploy point tests its own testfn runs (map.lua DEPLOY_IGNORE_TAGS). */
+  private tagPlacer(instance: PrefabInstance): void {
+    instance.addTag('FX');
   }
 
   private release(): void {
     const placer = this.placer;
-    for (const entity of placer ? [placer, ...(placer.linked ? [placer.linked] : [])] : []) {
+    for (const entity of placer ? [placer, ...(placer.outline ? [placer.outline] : [])] : []) {
       entity.instance.remove();
       entity.display.dispose();
     }

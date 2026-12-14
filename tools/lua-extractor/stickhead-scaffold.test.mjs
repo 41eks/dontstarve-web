@@ -91,6 +91,55 @@ test('scaffolds nil comparisons and returns while drafting equality between unre
   );
 });
 
+test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {
+  const source = [
+    'local function OnHit(self, inst)',
+    '    if inst:HasTags("a", "b") or inst:HasAnyTag({ "c" }) then',
+    '        inst:AddTag("NOCLICK")',
+    '    end',
+    '    inst.entity:AddTag("FX")',
+    '    self.inst:Remove()',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'components/example.lua', 'OnHit');
+
+  assert.match(output, /\/\/ JS draft: inst.HasTags\(\["a", "b"\]\)\nTODO<boolean>\(2\)/);
+  assert.match(output, /\/\/ JS draft: inst.HasOneOfTags\(\["c"\]\)\nTODO<boolean>\(2\)/);
+  assert.match(output, /\/\/ JS draft: inst.addTag\("NOCLICK"\);\nTODO<void>\(3\);/);
+  assert.match(output, /\/\/ JS draft: inst.entity.AddTag\("FX"\);\nTODO<void>\(5\);/);
+  assert.match(output, /\/\/ JS draft: self.inst.remove\(\);\nTODO<void>\(6\);/);
+});
+
+test('drafts concatenation, assert, locals and the and/or value idioms', () => {
+  const source = [
+    'local function onfoodtype(self, new, eater)',
+    '    assert(self.foodtype ~= self.secondaryfoodtype, "types must differ")',
+    '    self.inst:AddTag("edible_"..new.."_`${x}`")',
+    '    local value = self.getfn ~= nil and self.getfn(self.inst) or self.value',
+    '    local ignore = not self.degrades or value < 0 or eater ~= nil and eater.ignores',
+    '    local name = self.name or "food"',
+    '    return -value',
+    'end',
+  ].join('\n');
+  const output = emitSourceScaffold(source, 'components/example.lua', 'onfoodtype');
+
+  assert.match(
+    output,
+    /\/\/ JS draft: if \(!\(self\.foodtype !== self\.secondaryfoodtype\)\) \{ throw new Error\("types must differ"\); \}\nTODO<void>\(2\);/,
+  );
+  assert.match(output, /\/\/ JS draft: self\.inst\.addTag\(`edible_\$\{_new\}_\\`\\\$\{x\}\\``\);/);
+  assert.match(
+    output,
+    /\/\/ JS draft: let value = \(\(self\.getfn !== undefined\) \? self\.getfn\(self\.inst\) : self\.value\);\nTODO<void>\(4\);/,
+  );
+  assert.match(
+    output,
+    /\/\/ JS draft: let ignore = \(\(!self\.degrades \|\| \(value < 0\)\) \|\| \(\(eater !== undefined\) && eater\.ignores\)\);/,
+  );
+  assert.match(output, /\/\/ JS draft: let name = \(self\.name \?\? "food"\);/);
+  assert.match(output, /\/\/ JS draft: return -value;/);
+});
+
 test('scaffolds pairs loops with a choice of entry iterator and drafts indexed updates', () => {
   const file = 'components/crittertraits.lua';
   const source = [

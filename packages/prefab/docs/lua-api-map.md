@@ -1,6 +1,6 @@
 # Lua → TS API map
 
-查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。`WatchWorldState`、`ListenForEvent`、实体任务和 `MakePlacer` 的 `postinit_fn` 的回调参数与写法另有提取器副本 `tools/lua-extractor/lua-api-types.mjs`，scaffold 的签名和 `// API map:` 注释由它生成；改这几行时同步改它，并重新生成 schema（见 [lua-extractor](../../../tools/lua-extractor/README.md#shared-api-types)）。
+查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。`WatchWorldState`、`ListenForEvent`、实体任务和 `MakePlacer` 的 `postinit_fn` 的回调参数与写法另有提取器副本 `tools/lua-extractor/lua-api-types.mjs`，scaffold 的签名和 `// API map:` 注释由它生成；实体方法的改名（`AddTag` → `addTag`、`Remove` → `remove`、标签数组等）在它的 `ENTITY_METHODS`，scaffold 的 `// JS draft:` 按它写；改这几行时同步改它，并重新生成 schema（见 [lua-extractor](../../../tools/lua-extractor/README.md#shared-api-types)）。
 
 `sprite` 指 `inst.sprite`（`SpriteState`）。它只声明，由 display 绘制。
 
@@ -39,7 +39,7 @@
 | `Builder:MakeRecipeAtPoint` / `ACTIONS.BUILD.fn` | `Builder.MakeRecipeAtPoint` 入队带配方、落点、旋转和皮肤的 `BUILD`；命中帧调用 `Builder.DoBuild` | `builder.ts`、`actionfns.ts` | 库存的预付配方在成功生成后结算 |
 | `Builder:CanLearn` 的 `builder_tag` 判定 | 配方保留 `builderTag`，制作请求和放置命中都检查持有者标签 | `builder.ts`、`src/main.ts` | `magician_chest` 需要 `shadowmagic`。技能与其他配方解锁条件由各自的移植覆盖 |
 | `DEPLOYMODE.DEFAULT`（`deployable` 不设 `mode`） | `addComponent(inst, 'deployable', Deployable, ondeploy, { mode: 'DEFAULT', spacing, placer })`；`CanDeploy` 走 `DeployMap.canDeployAtPoint`（可通行 + `IsDeployPointClear`） | `trap_starfish.ts` | 不计船平台半径；背包右键与 `PLANT` 一样把物品拿到光标上 |
-| `DEPLOYMODE.WALL` / `placer.snap_to_meters` | `Deployable.GetPlacement` 和 `createDeployMap` 共用墙格吸附；`CanDeployWallAtPoint` 在选取和命中时校验 | `walls.ts`、`fence.ts` | 栅栏把朝向带入 `DEPLOY`，生成时按当前邻墙修正 |
+| `DEPLOYMODE.WALL` / `placer.snap_to_meters` | 预览由 placer 组件的 `snap_to_meters` 吸附；`DEPLOY` 用 `Deployable.GetPlacement` 和 `createDeployMap` 的同一墙格吸附；`CanDeployWallAtPoint` 在选取和命中时校验 | `walls.ts`、`fence.ts`、`deployPlacer.ts` | 栅栏把朝向带入 `DEPLOY`，生成时按当前邻墙修正；预览的 `fixedcameraoffset` 与 `onupdatetransform = placerupdate` 见 placer 行 |
 
 ## 动画
 
@@ -80,6 +80,7 @@
 | `HideSymbol`、`ShowSymbol` | `sprite.setSymbolHidden(symbol, hidden)` | `monkeypillar.ts` | |
 | `Hide(layer)`、`Show(layer)` | `sprite.hideLayer`、`sprite.showLayer` | `display/src/spriteState.ts` | |
 | `SetMultColour` | `sprite.setColour(rgba)` | `walls.ts` | |
+| `SetAddColour` | `inst.AnimState.SetAddColour` 写 sprite json 的 `tint.add` | `freezable.ts`、`componets/src/placer.ts` | 只有加色时实例化的 clip 留在共享批次，由批次的逐实例 `spriteTint` 加上；其他绘制路径用私有材质 |
 | 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |
 | `repairable.testvalidrepairfn` / `onrepaired` | `Repairable` 的同名字段 | `walls.ts` | 组件在建立时读取 `health` 与 `workable`，加在两者之后 |
 | `repairable.checkmaterialfn`、重物 `SCENE.repairable` 与 `ACTIONS.REPAIR` | `Repairable.checkmaterialfn` 在材质匹配后校验部件，成功消耗后把部件交给 `onrepaired`。右键取身体槽的重物，沿用 `SGwilson` 的 `dolongaction` | `moon_altar.ts`、`moon_fissure.ts`、`sculptures.ts` | 校验回调保留 `WRONGPIECE` 原因，现有动作提交接口返回布尔值。骑乘与 forgerepairable 分支未移植 |
@@ -164,6 +165,7 @@
 | `locomotor:SetAllowPlatformHopping`、`EnableHopDelay`、`hop_distance_fn`，`embarker` | 玩家：`ConfigurePlayerLocomotor(inst, locomotor, map)`；`addComponent(inst, 'embarker', Embarker, WORLD_SCALE, componentUpdates)` | `player_common.ts`、`locomotor.ts` | 跳船扫描在场景的 `Locomotor.update` 里、岸边挡住之前进行。hop delay 的 tick 按 `FRAMES` 计；船不移动，所以只有两条船之间的跳跃免延迟 |
 | `boatring`／`boatringdata`／`boatphysics`／`hullhealth` | `componets/src/boatring.ts`、`boatphysics.ts`、`hullhealth.ts` | `boat.ts` | 只有存档字段与查询；转向、移动、碰撞和漏水未移植 |
 | `MakePlacer(name, bank, build, anim, onground)` 加 `postinit_fn` 设的图层，作为物品 `deployable` 的放置预览 | `Deployable` 的 `placer: { bank, build, animationArchive, animation, ground: { meshOrder, depthOffset } }`（`CUSTOM` 模式也可给 `placer`） | `boat.ts`（`boat_item_placer`） | `ground` 让预览平放；不给时按公告板绘制 |
+| `inst:AddComponent("placer")` 及 `snap_to_tile`／`snap_to_meters`／`fixedcameraoffset`／`onupdatetransform`／`oncanbuild`／`oncannotbuild`／`LinkEntity`／`testfn`／`can_build` | `addComponent(inst, 'placer', Placer<PrefabInstance>, placerWorld)`（`componets/src/placer.ts`），同名字段；`placerWorld` 注入 `TheInput.GetWorldPosition`（指针的地面点）、`TheCamera.GetHeading` 和 `Map.GetTileCenterPoint` | `buildingPlacer.ts`、`deployPlacer.ts`、`gridplacer.ts`、`fence.ts`（`placerupdate`）、`furniture_chairs.ts` | 建筑的 `MakePlacer(..., fixedcameraoffset, facing)` 写在 `BuildingPlacerSpec` 的 `fixedcameraoffset`／`facing`；`facing` 让预览成为 `FacedPlacerInstance`，`SetRotation` 同时按 4／6／8 向写 `setFacingRotation`。拥有者每帧调 `OnUpdate`（`StartWallUpdatingComponent`），按 `playercontroller.lua` 设 `SetBuilder` 和 `testfn`；指针不在地面时 `testfn` 报 `mouse_blocked`、位置不动。可建／不可建照 Lua 用 `SetAddColour`，共享批次按实例加色，预览留在批次里。手柄、轴对齐、船沿、`snaptogrid`、`snap_to_half_tile`、`GetDeployAction`、部署辅助圈和物品栏图标事件未移植 |
 | `Map:CanDeployBoatAtPointInWater`、`IsDeployPointClear2`、`IsSurroundedByWater` | `DeployMap.canDeployBoatAtPointInWater`（`deployMap.ts`）、`IsDeployPointClear2`（`mapEntities.ts`） | `boat.ts`（`boat_item`） | 参数按 DST 单位传；没有鼠标悬停实体参数 |
 | `entity:SetParent` 的子实体在父实体下有局部偏移（`Transform:SetPosition(x, 0, z)`） | 子实例 `setPosition` 写局部坐标；`attachFx` 不改它的根节点位置 | `boat.ts`（`walkingplank`） | |
 | `inventoryitem:SetOnDroppedFn(fn)`、`SetOnPutInInventoryFn(fn)` | 同名方法 | `fireflies.ts` | `ondropfn` 在 `OnDropped` 推 `ondropped` 之前调用，与 Lua 相同；只推事件不会调用它们 |
@@ -248,7 +250,6 @@
 
 | Lua | 现状 |
 | --- | --- |
-| `SetAddColour` | 没有对应声明 |
 | 整个实体的 `SetBloomEffectHandle` | 没有渲染路径，只有按符号的 `SetSymbolBloom` 近似 |
 | `SetLayer(LAYER_BELOW_GROUND)` 的 `BOAT_TRAIL` 排序 | 没有对应声明；`UNDERWATER`、`BOAT_LIP` 见上表 |
 

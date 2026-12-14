@@ -30,7 +30,7 @@ it('passes callbacks the inst first and the rest of the Lua arguments in source 
   eater.SetOnEatFn(oneat);
   const food: EaterFood = {
     prefab: 'berries',
-    components: { edible: new Edible(undefined) },
+    components: { edible: new Edible({ ...tagged(), isRemoved: false, components: {}, remove: vi.fn() }) },
     hasTag: tag => tag === 'edible_VEGGIE',
   };
   const feeder = {};

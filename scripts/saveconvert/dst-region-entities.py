@@ -1004,6 +1004,8 @@ ENTITIES = {
     'oasis_cactus': pickable_only(),
     'lichen': pickable_only(),
     'reeds': pickable_only(),
+    # carrot.lua: the planted carrot has no OnSave of its own; only pickable state is saved.
+    'carrot_planted': pickable_only(),
     # wormlight_plant.lua: the Light is rebuilt from fn; only pickable state is saved.
     'wormlight_plant': pickable_only(),
     # cave_banana_tree.lua: the tree saves pickable and, while burning, burnt and no_banana (tree_onsave); the stump

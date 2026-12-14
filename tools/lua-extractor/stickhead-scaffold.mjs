@@ -200,12 +200,13 @@ export function todoHelper(todo, file) {
  * The TS statements of a Lua function body with its Lua source and TODOs for unresolved code. Source function
  * scaffolds can include JS syntax drafts and preserve the boolean structure of conditions around the TODOs.
  * `header` notes the `unexecuted` regions. `moved` maps statements ported elsewhere to the note that replaces them.
- * `prepared` maps whole-component constructor statements to their translation or draft note.
+ * `prepared` maps whole-component constructor statements to their translation or draft note. With `jsDraft`, `self`
+ * is how the drafts write the Lua `self` (see scaffold-js-draft.mjs): 'this' in a class body, null where it has none.
  */
 export function scaffoldFunctionBody(
   source,
   node,
-  { todo, returnType, unexecuted = [], moved = new Map(), prepared, jsDraft = false },
+  { todo, returnType, unexecuted = [], moved = new Map(), prepared, jsDraft = false, self = 'self' },
 ) {
   const { body, loc } = node;
   let hasTodo = false;
@@ -225,9 +226,11 @@ export function scaffoldFunctionBody(
   const inside = unexecuted.filter(
     region => region.startLine >= loc.start.line && region.endLine <= loc.end.line && region.kind !== 'function',
   );
-  const self = unexecuted.find(region => region.kind === 'function' && region.startLine === loc.start.line);
+  const unreached = unexecuted.find(region => region.kind === 'function' && region.startLine === loc.start.line);
   const header = [
-    ...(self ? [`// No recorded scenario runs this function: every line below comes from the Lua source alone.`] : []),
+    ...(unreached
+      ? [`// No recorded scenario runs this function: every line below comes from the Lua source alone.`]
+      : []),
     ...inside.map(regionNote),
   ];
   const marked = (node, regionKind = 'branch') => {
@@ -248,12 +251,14 @@ export function scaffoldFunctionBody(
             const keyword = index === 0 ? 'if' : '} else if';
             const condition = clause.condition;
             const comment = commented(condition);
-            const test = jsDraft ? renderDraftCondition(condition, hole) : hole(condition.loc.start.line, 'boolean');
+            const test = jsDraft
+              ? renderDraftCondition(condition, hole, self)
+              : hole(condition.loc.start.line, 'boolean');
             return `${keyword} (\n${comment}\n${test}\n) {\n${marked(clause)}${render(clause.body)}`;
           });
           return `${branches.join('\n')}\n}`;
         }
-        const loop = jsDraft ? draftPairsLoop(statement, todo, hole) : undefined;
+        const loop = jsDraft ? draftPairsLoop(statement, todo, hole, self) : undefined;
         if (loop) {
           return `${commented(loop.iterator)}\n${loop.opening}\n${marked(statement, 'loop')}${loop.unused}\n${render(statement.body)}\n}`;
         }
@@ -263,7 +268,7 @@ export function scaffoldFunctionBody(
         if (initializer) {
           return `${comment}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
         }
-        const draft = jsDraft ? renderDraftStatement(statement, hole, returnType) : undefined;
+        const draft = jsDraft ? renderDraftStatement(statement, hole, returnType, self) : undefined;
         if (draft !== undefined) {
           return `${comment}\n${draft}`;
         }

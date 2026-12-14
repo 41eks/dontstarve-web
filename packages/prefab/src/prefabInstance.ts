@@ -113,6 +113,8 @@ export interface PrefabComponents extends ActionComponents {
   stackable?: import('../../inventory/src/entity').StackableComponent;
   /** What slipperyfeet's TheSim:FindEntities reads from each surface it finds, such as a frozen pond. */
   slipperyfeettarget?: import('../../componets/src/slipperyfeettarget').SlipperyFeetTarget;
+  /** placer.lua on a placer entity, which follows the mouse while its player builds or deploys. */
+  placer?: import('../../componets/src/placer').Placer<PrefabInstance>;
 }
 
 /**

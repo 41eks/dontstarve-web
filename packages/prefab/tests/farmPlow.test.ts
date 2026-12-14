@@ -189,7 +189,7 @@ it('picks DEPLOY_TILEARRIVE for the held item, arrives anywhere on the tile and 
   const inventory = createInventoryStore([]);
   const map = createDeployMap({ turf, ents: farm.prefabs, farm: farm.map }),
     actor = deployActor(world, inventory, map);
-  const placer = new DeployPlacer(world, map, () => inventory.GetActiveItem());
+  const placer = new DeployPlacer(world, map, () => inventory.GetActiveItem(), farm.prefabs);
   const click = new THREE.Vector3(10, 0, 2);
   vi.stubGlobal(
     'fetch',

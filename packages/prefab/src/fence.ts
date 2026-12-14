@@ -110,6 +110,14 @@ function FixUpFenceOrientation(inst: PrefabInstance, point: ReadonlyVector3, rot
   return fixUpFenceRotation(rotation, neighbours);
 }
 
+/**
+ * fence.lua placerupdate, the placer's onupdatetransform: FixUpFenceOrientation(inst, nil) from the rotation the placer
+ * turned it to (fixedcameraoffset - heading), whose SetOrientation picks the facing and bank.
+ */
+export function placerupdate(inst: PrefabInstance): void {
+  SetOrientation(inst, FixUpFenceOrientation(inst, inst.position, inst.rotation));
+}
+
 export class FenceInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
     health: Health;

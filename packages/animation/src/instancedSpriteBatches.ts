@@ -29,6 +29,8 @@ export interface BatchedSprite {
     readonly spatial?: { readonly version: number };
     readonly styleVersion: number;
     readonly colour: THREE.Color;
+    /** AnimState:SetAddColour's rgb. */
+    readonly addColour: THREE.Color;
     readonly opacity: number;
     readonly erosion: number;
     readonly ocean: SpriteOceanShading;
@@ -58,6 +60,9 @@ interface InstanceState {
   r: number;
   g: number;
   b: number;
+  addR: number;
+  addG: number;
+  addB: number;
   opacity: number;
   light: number;
   erosion: number;
@@ -76,7 +81,8 @@ type BatchAttributes = {
   partFrame?: THREE.InstancedBufferAttribute;
   /** The placement's scale in xyz, and 1 in w for a billboard turned to the pass's camera rotation. */
   spriteScale: THREE.InstancedBufferAttribute;
-  spriteOpacity: THREE.InstancedBufferAttribute;
+  /** AnimState:SetAddColour's rgb in xyz, the opacity in w: one attribute keeps the composed page's program within 15. */
+  spriteTint: THREE.InstancedBufferAttribute;
   spriteLightOverride: THREE.InstancedBufferAttribute;
   spriteErosion: THREE.InstancedBufferAttribute;
   /** FLOAT_PARAMS in xyz, the ocean blend in w. */
@@ -301,7 +307,7 @@ export class InstancedSpriteBatches {
       geometry.setAttribute('spriteRect', instancedAttribute(capacity, 4));
     }
     geometry.setAttribute('spriteScale', instancedAttribute(capacity, 4));
-    geometry.setAttribute('spriteOpacity', instancedAttribute(capacity, 1));
+    geometry.setAttribute('spriteTint', instancedAttribute(capacity, 4));
     geometry.setAttribute('spriteLightOverride', instancedAttribute(capacity, 1));
     geometry.setAttribute('spriteErosion', instancedAttribute(capacity, 1));
     geometry.setAttribute('spriteOcean', instancedAttribute(capacity, 4));
@@ -346,7 +352,7 @@ export class InstancedSpriteBatches {
     const partFrame = batch.geometry.getAttribute('partFrame');
     const rect = batch.geometry.getAttribute('spriteRect');
     const scale = batch.geometry.getAttribute('spriteScale');
-    const opacity = batch.geometry.getAttribute('spriteOpacity');
+    const tint = batch.geometry.getAttribute('spriteTint');
     const lightOverride = batch.geometry.getAttribute('spriteLightOverride');
     const erosion = batch.geometry.getAttribute('spriteErosion');
     const ocean = batch.geometry.getAttribute('spriteOcean');
@@ -367,6 +373,9 @@ export class InstancedSpriteBatches {
           r: NaN,
           g: NaN,
           b: NaN,
+          addR: NaN,
+          addG: NaN,
+          addB: NaN,
           opacity: NaN,
           light: NaN,
           erosion: NaN,
@@ -425,9 +434,19 @@ export class InstancedSpriteBatches {
           values[2] = previous.b = entry.colour.b;
           writeSlots(writer, batch.colour.instanceColor!, first, slots, values);
         }
-        if (replaced || previous.opacity !== entry.opacity) {
-          values[0] = previous.opacity = entry.opacity;
-          writeSlots(writer, opacity, first, slots, values);
+        const add = entry.addColour;
+        if (
+          replaced ||
+          previous.addR !== add.r ||
+          previous.addG !== add.g ||
+          previous.addB !== add.b ||
+          previous.opacity !== entry.opacity
+        ) {
+          values[0] = previous.addR = add.r;
+          values[1] = previous.addG = add.g;
+          values[2] = previous.addB = add.b;
+          values[3] = previous.opacity = entry.opacity;
+          writeSlots(writer, tint, first, slots, values);
         }
         if (replaced || previous.erosion !== entry.erosion) {
           values[0] = previous.erosion = entry.erosion;

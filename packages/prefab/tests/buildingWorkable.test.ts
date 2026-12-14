@@ -147,7 +147,7 @@ it('burns a chest through shared components, drops its live contents and restore
     const item = inventory.getEntity({ containerId: 'world:treasurechest:burning-chest', slotKey: '0' })!;
     const before = item.snapshot(),
       burnable = inst.components.burnable!;
-    const dispose = vi.spyOn(burnable, 'dispose');
+    const dispose = vi.spyOn(burnable, 'OnRemoveFromEntity');
     expect(burnable.inst).toBe(inst);
     burnable.Ignite();
     expect(inst.sprite.fx.value.size).toBe(1);

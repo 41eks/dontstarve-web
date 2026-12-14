@@ -613,6 +613,7 @@
     "oasis_cactus",
     "lichen",
     "reeds",
+    "carrot_planted",
     "wormlight_plant",
     "cave_banana_tree",
     "cave_banana_stump",
@@ -1293,6 +1294,10 @@
     "reeds": {
       "source": 0,
       "imported": 0
+    },
+    "carrot_planted": {
+      "source": 91,
+      "imported": 91
     },
     "wormlight_plant": {
       "source": 74,
@@ -46535,6 +46540,1098 @@
         -305.92
       ],
       "sourceNode": "AtriumMaze:8:AtriumMazeEntrance"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113536",
+      "prefab": "carrot_planted",
+      "sourceIndex": 1,
+      "sourceId": 113536,
+      "sourcePosition": [
+        -202.44,
+        0,
+        -97.57
+      ],
+      "sourceNode": "MudWorld:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113537",
+      "prefab": "carrot_planted",
+      "sourceIndex": 2,
+      "sourceId": 113537,
+      "sourcePosition": [
+        -202.44,
+        0,
+        -98.57
+      ],
+      "sourceNode": "MudWorld:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113538",
+      "prefab": "carrot_planted",
+      "sourceIndex": 3,
+      "sourceId": 113538,
+      "sourcePosition": [
+        -206.5,
+        0,
+        -98.57
+      ],
+      "sourceNode": "MudWorld:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113539",
+      "prefab": "carrot_planted",
+      "sourceIndex": 4,
+      "sourceId": 113539,
+      "sourcePosition": [
+        -205.5,
+        0,
+        -98.57
+      ],
+      "sourceNode": "MudWorld:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113540",
+      "prefab": "carrot_planted",
+      "sourceIndex": 5,
+      "sourceId": 113540,
+      "sourcePosition": [
+        -205.5,
+        0,
+        -97.57
+      ],
+      "sourceNode": "MudWorld:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113541",
+      "prefab": "carrot_planted",
+      "sourceIndex": 6,
+      "sourceId": 113541,
+      "sourcePosition": [
+        264.81,
+        0,
+        198.12
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113542",
+      "prefab": "carrot_planted",
+      "sourceIndex": 7,
+      "sourceId": 113542,
+      "sourcePosition": [
+        265.81,
+        0,
+        198.12
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113543",
+      "prefab": "carrot_planted",
+      "sourceIndex": 8,
+      "sourceId": 113543,
+      "sourcePosition": [
+        262.12,
+        0,
+        200.93
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113544",
+      "prefab": "carrot_planted",
+      "sourceIndex": 9,
+      "sourceId": 113544,
+      "sourcePosition": [
+        262.12,
+        0,
+        201.93
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113545",
+      "prefab": "carrot_planted",
+      "sourceIndex": 10,
+      "sourceId": 113545,
+      "sourcePosition": [
+        297.94,
+        0,
+        193.63
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113546",
+      "prefab": "carrot_planted",
+      "sourceIndex": 11,
+      "sourceId": 113546,
+      "sourcePosition": [
+        254.55,
+        0,
+        181.78
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113547",
+      "prefab": "carrot_planted",
+      "sourceIndex": 12,
+      "sourceId": 113547,
+      "sourcePosition": [
+        -470.13,
+        0,
+        -124.82
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113548",
+      "prefab": "carrot_planted",
+      "sourceIndex": 13,
+      "sourceId": 113548,
+      "sourcePosition": [
+        -470.13,
+        0,
+        -125.82
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113549",
+      "prefab": "carrot_planted",
+      "sourceIndex": 14,
+      "sourceId": 113549,
+      "sourcePosition": [
+        -70.5,
+        0,
+        -162.44
+      ],
+      "sourceNode": "MudCave:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113550",
+      "prefab": "carrot_planted",
+      "sourceIndex": 15,
+      "sourceId": 113550,
+      "sourcePosition": [
+        -406.82,
+        0,
+        -345.5
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113551",
+      "prefab": "carrot_planted",
+      "sourceIndex": 16,
+      "sourceId": 113551,
+      "sourcePosition": [
+        -406.75,
+        0,
+        -337.25
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113552",
+      "prefab": "carrot_planted",
+      "sourceIndex": 17,
+      "sourceId": 113552,
+      "sourcePosition": [
+        -406.63,
+        0,
+        -338.88
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113553",
+      "prefab": "carrot_planted",
+      "sourceIndex": 18,
+      "sourceId": 113553,
+      "sourcePosition": [
+        -405.38,
+        0,
+        -338.75
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113554",
+      "prefab": "carrot_planted",
+      "sourceIndex": 19,
+      "sourceId": 113554,
+      "sourcePosition": [
+        -405.25,
+        0,
+        -337.44
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113555",
+      "prefab": "carrot_planted",
+      "sourceIndex": 20,
+      "sourceId": 113555,
+      "sourcePosition": [
+        -406.75,
+        0,
+        -347
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113556",
+      "prefab": "carrot_planted",
+      "sourceIndex": 21,
+      "sourceId": 113556,
+      "sourcePosition": [
+        -405.38,
+        0,
+        -345.57
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113557",
+      "prefab": "carrot_planted",
+      "sourceIndex": 22,
+      "sourceId": 113557,
+      "sourcePosition": [
+        -389.07,
+        0,
+        -353.32
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113558",
+      "prefab": "carrot_planted",
+      "sourceIndex": 23,
+      "sourceId": 113558,
+      "sourcePosition": [
+        -390.38,
+        0,
+        -354.63
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113559",
+      "prefab": "carrot_planted",
+      "sourceIndex": 24,
+      "sourceId": 113559,
+      "sourcePosition": [
+        -389.13,
+        0,
+        -354.63
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113560",
+      "prefab": "carrot_planted",
+      "sourceIndex": 25,
+      "sourceId": 113560,
+      "sourcePosition": [
+        -390.63,
+        0,
+        -337.32
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113561",
+      "prefab": "carrot_planted",
+      "sourceIndex": 26,
+      "sourceId": 113561,
+      "sourcePosition": [
+        -389.19,
+        0,
+        -337.32
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113562",
+      "prefab": "carrot_planted",
+      "sourceIndex": 27,
+      "sourceId": 113562,
+      "sourcePosition": [
+        -201.44,
+        0,
+        -98.57
+      ],
+      "sourceNode": "MudWorld:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113563",
+      "prefab": "carrot_planted",
+      "sourceIndex": 28,
+      "sourceId": 113563,
+      "sourcePosition": [
+        -201.44,
+        0,
+        -97.57
+      ],
+      "sourceNode": "MudWorld:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113564",
+      "prefab": "carrot_planted",
+      "sourceIndex": 29,
+      "sourceId": 113564,
+      "sourcePosition": [
+        -206.5,
+        0,
+        -97.57
+      ],
+      "sourceNode": "MudWorld:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113565",
+      "prefab": "carrot_planted",
+      "sourceIndex": 30,
+      "sourceId": 113565,
+      "sourcePosition": [
+        -413.62,
+        0,
+        -305.23
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113566",
+      "prefab": "carrot_planted",
+      "sourceIndex": 31,
+      "sourceId": 113566,
+      "sourcePosition": [
+        158.46,
+        0,
+        150.62
+      ],
+      "sourceNode": "RabbitTown:3:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113567",
+      "prefab": "carrot_planted",
+      "sourceIndex": 32,
+      "sourceId": 113567,
+      "sourcePosition": [
+        -238.07,
+        0,
+        -510.61
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113568",
+      "prefab": "carrot_planted",
+      "sourceIndex": 33,
+      "sourceId": 113568,
+      "sourcePosition": [
+        263.12,
+        0,
+        200.93
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113569",
+      "prefab": "carrot_planted",
+      "sourceIndex": 34,
+      "sourceId": 113569,
+      "sourcePosition": [
+        263.12,
+        0,
+        201.93
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113570",
+      "prefab": "carrot_planted",
+      "sourceIndex": 35,
+      "sourceId": 113570,
+      "sourcePosition": [
+        -497.14,
+        0,
+        -142.76
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113571",
+      "prefab": "carrot_planted",
+      "sourceIndex": 36,
+      "sourceId": 113571,
+      "sourcePosition": [
+        -497.57,
+        0,
+        -126.97
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113572",
+      "prefab": "carrot_planted",
+      "sourceIndex": 37,
+      "sourceId": 113572,
+      "sourcePosition": [
+        -494.33,
+        0,
+        -150.96
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113573",
+      "prefab": "carrot_planted",
+      "sourceIndex": 38,
+      "sourceId": 113573,
+      "sourcePosition": [
+        -466.67,
+        0,
+        -154.38
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113574",
+      "prefab": "carrot_planted",
+      "sourceIndex": 39,
+      "sourceId": 113574,
+      "sourcePosition": [
+        -441.16,
+        0,
+        -365.17
+      ],
+      "sourceNode": "RabbitCity:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113575",
+      "prefab": "carrot_planted",
+      "sourceIndex": 40,
+      "sourceId": 113575,
+      "sourcePosition": [
+        -437.73,
+        0,
+        -354.92
+      ],
+      "sourceNode": "RabbitCity:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113576",
+      "prefab": "carrot_planted",
+      "sourceIndex": 41,
+      "sourceId": 113576,
+      "sourcePosition": [
+        -418.56,
+        0,
+        -349.89
+      ],
+      "sourceNode": "RabbitCity:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113577",
+      "prefab": "carrot_planted",
+      "sourceIndex": 42,
+      "sourceId": 113577,
+      "sourcePosition": [
+        -457.81,
+        0,
+        -370.9
+      ],
+      "sourceNode": "RabbitCity:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113578",
+      "prefab": "carrot_planted",
+      "sourceIndex": 43,
+      "sourceId": 113578,
+      "sourcePosition": [
+        -474.4,
+        0,
+        -381.03
+      ],
+      "sourceNode": "RabbitCity:1:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113579",
+      "prefab": "carrot_planted",
+      "sourceIndex": 44,
+      "sourceId": 113579,
+      "sourcePosition": [
+        -498.71,
+        0,
+        -394.37
+      ],
+      "sourceNode": "RabbitCity:1:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113580",
+      "prefab": "carrot_planted",
+      "sourceIndex": 45,
+      "sourceId": 113580,
+      "sourcePosition": [
+        -481.71,
+        0,
+        -390.84
+      ],
+      "sourceNode": "RabbitCity:1:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113581",
+      "prefab": "carrot_planted",
+      "sourceIndex": 46,
+      "sourceId": 113581,
+      "sourcePosition": [
+        -413.69,
+        0,
+        -290.45
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113582",
+      "prefab": "carrot_planted",
+      "sourceIndex": 47,
+      "sourceId": 113582,
+      "sourcePosition": [
+        -401.69,
+        0,
+        -305.64
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113583",
+      "prefab": "carrot_planted",
+      "sourceIndex": 48,
+      "sourceId": 113583,
+      "sourcePosition": [
+        -410.93,
+        0,
+        -293.62
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113584",
+      "prefab": "carrot_planted",
+      "sourceIndex": 49,
+      "sourceId": 113584,
+      "sourcePosition": [
+        -405.59,
+        0,
+        -293.14
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113585",
+      "prefab": "carrot_planted",
+      "sourceIndex": 50,
+      "sourceId": 113585,
+      "sourcePosition": [
+        -411,
+        0,
+        -298.54
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113586",
+      "prefab": "carrot_planted",
+      "sourceIndex": 51,
+      "sourceId": 113586,
+      "sourcePosition": [
+        -406.52,
+        0,
+        -297.39
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113587",
+      "prefab": "carrot_planted",
+      "sourceIndex": 52,
+      "sourceId": 113587,
+      "sourcePosition": [
+        -377.7,
+        0,
+        -317.22
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113588",
+      "prefab": "carrot_planted",
+      "sourceIndex": 53,
+      "sourceId": 113588,
+      "sourcePosition": [
+        293.78,
+        0,
+        210.7
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113589",
+      "prefab": "carrot_planted",
+      "sourceIndex": 54,
+      "sourceId": 113589,
+      "sourcePosition": [
+        246.78,
+        0,
+        210.3
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113590",
+      "prefab": "carrot_planted",
+      "sourceIndex": 55,
+      "sourceId": 113590,
+      "sourcePosition": [
+        250.79,
+        0,
+        217.33
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113591",
+      "prefab": "carrot_planted",
+      "sourceIndex": 56,
+      "sourceId": 113591,
+      "sourcePosition": [
+        269.9,
+        0,
+        177.35
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113592",
+      "prefab": "carrot_planted",
+      "sourceIndex": 57,
+      "sourceId": 113592,
+      "sourcePosition": [
+        157.81,
+        0,
+        125.41
+      ],
+      "sourceNode": "RabbitTown:3:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113593",
+      "prefab": "carrot_planted",
+      "sourceIndex": 58,
+      "sourceId": 113593,
+      "sourcePosition": [
+        182.91,
+        0,
+        138.95
+      ],
+      "sourceNode": "RabbitTown:3:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113594",
+      "prefab": "carrot_planted",
+      "sourceIndex": 59,
+      "sourceId": 113594,
+      "sourcePosition": [
+        165.24,
+        0,
+        145.22
+      ],
+      "sourceNode": "RabbitTown:3:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113595",
+      "prefab": "carrot_planted",
+      "sourceIndex": 60,
+      "sourceId": 113595,
+      "sourcePosition": [
+        174.97,
+        0,
+        134.7
+      ],
+      "sourceNode": "RabbitTown:3:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113596",
+      "prefab": "carrot_planted",
+      "sourceIndex": 61,
+      "sourceId": 113596,
+      "sourcePosition": [
+        174.78,
+        0,
+        142.65
+      ],
+      "sourceNode": "RabbitTown:3:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113597",
+      "prefab": "carrot_planted",
+      "sourceIndex": 62,
+      "sourceId": 113597,
+      "sourcePosition": [
+        166.29,
+        0,
+        141.58
+      ],
+      "sourceNode": "RabbitTown:3:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113598",
+      "prefab": "carrot_planted",
+      "sourceIndex": 63,
+      "sourceId": 113598,
+      "sourcePosition": [
+        -270.88,
+        0,
+        -497.58
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113599",
+      "prefab": "carrot_planted",
+      "sourceIndex": 64,
+      "sourceId": 113599,
+      "sourcePosition": [
+        -273.85,
+        0,
+        -486.19
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113600",
+      "prefab": "carrot_planted",
+      "sourceIndex": 65,
+      "sourceId": 113600,
+      "sourcePosition": [
+        -229.57,
+        0,
+        -506.06
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113601",
+      "prefab": "carrot_planted",
+      "sourceIndex": 66,
+      "sourceId": 113601,
+      "sourcePosition": [
+        -250.18,
+        0,
+        -506.54
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113602",
+      "prefab": "carrot_planted",
+      "sourceIndex": 67,
+      "sourceId": 113602,
+      "sourcePosition": [
+        -226.73,
+        0,
+        -501.62
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113603",
+      "prefab": "carrot_planted",
+      "sourceIndex": 68,
+      "sourceId": 113603,
+      "sourcePosition": [
+        -233.68,
+        0,
+        -502.82
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113604",
+      "prefab": "carrot_planted",
+      "sourceIndex": 69,
+      "sourceId": 113604,
+      "sourcePosition": [
+        -262.77,
+        0,
+        -494.37
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113605",
+      "prefab": "carrot_planted",
+      "sourceIndex": 70,
+      "sourceId": 113605,
+      "sourcePosition": [
+        -253.87,
+        0,
+        -509.36
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113606",
+      "prefab": "carrot_planted",
+      "sourceIndex": 71,
+      "sourceId": 113606,
+      "sourcePosition": [
+        -471.13,
+        0,
+        -125.82
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113607",
+      "prefab": "carrot_planted",
+      "sourceIndex": 72,
+      "sourceId": 113607,
+      "sourcePosition": [
+        -471.13,
+        0,
+        -124.82
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113608",
+      "prefab": "carrot_planted",
+      "sourceIndex": 73,
+      "sourceId": 113608,
+      "sourcePosition": [
+        -472.94,
+        0,
+        -122.13
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113609",
+      "prefab": "carrot_planted",
+      "sourceIndex": 74,
+      "sourceId": 113609,
+      "sourcePosition": [
+        -473.94,
+        0,
+        -122.13
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113610",
+      "prefab": "carrot_planted",
+      "sourceIndex": 75,
+      "sourceId": 113610,
+      "sourcePosition": [
+        -472.94,
+        0,
+        -123.13
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113611",
+      "prefab": "carrot_planted",
+      "sourceIndex": 76,
+      "sourceId": 113611,
+      "sourcePosition": [
+        -473.94,
+        0,
+        -123.13
+      ],
+      "sourceNode": "CaveExitTask2:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113612",
+      "prefab": "carrot_planted",
+      "sourceIndex": 77,
+      "sourceId": 113612,
+      "sourcePosition": [
+        -73.57,
+        0,
+        -162.44
+      ],
+      "sourceNode": "MudCave:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113613",
+      "prefab": "carrot_planted",
+      "sourceIndex": 78,
+      "sourceId": 113613,
+      "sourcePosition": [
+        -73.57,
+        0,
+        -161.44
+      ],
+      "sourceNode": "MudCave:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113614",
+      "prefab": "carrot_planted",
+      "sourceIndex": 79,
+      "sourceId": 113614,
+      "sourcePosition": [
+        -74.57,
+        0,
+        -161.44
+      ],
+      "sourceNode": "MudCave:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113615",
+      "prefab": "carrot_planted",
+      "sourceIndex": 80,
+      "sourceId": 113615,
+      "sourcePosition": [
+        -74.57,
+        0,
+        -162.44
+      ],
+      "sourceNode": "MudCave:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113616",
+      "prefab": "carrot_planted",
+      "sourceIndex": 81,
+      "sourceId": 113616,
+      "sourcePosition": [
+        -69.5,
+        0,
+        -162.44
+      ],
+      "sourceNode": "MudCave:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113617",
+      "prefab": "carrot_planted",
+      "sourceIndex": 82,
+      "sourceId": 113617,
+      "sourcePosition": [
+        -69.5,
+        0,
+        -161.44
+      ],
+      "sourceNode": "MudCave:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113618",
+      "prefab": "carrot_planted",
+      "sourceIndex": 83,
+      "sourceId": 113618,
+      "sourcePosition": [
+        -70.5,
+        0,
+        -161.44
+      ],
+      "sourceNode": "MudCave:0:MudWithRabbit"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113619",
+      "prefab": "carrot_planted",
+      "sourceIndex": 84,
+      "sourceId": 113619,
+      "sourcePosition": [
+        -398.82,
+        0,
+        -337.19
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113620",
+      "prefab": "carrot_planted",
+      "sourceIndex": 85,
+      "sourceId": 113620,
+      "sourcePosition": [
+        -398.82,
+        0,
+        -338.5
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113621",
+      "prefab": "carrot_planted",
+      "sourceIndex": 86,
+      "sourceId": 113621,
+      "sourcePosition": [
+        -397.5,
+        0,
+        -338.44
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113622",
+      "prefab": "carrot_planted",
+      "sourceIndex": 87,
+      "sourceId": 113622,
+      "sourcePosition": [
+        -398.5,
+        0,
+        -345.44
+      ],
+      "sourceNode": "RabbitCity:5:RabbitCity"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113623",
+      "prefab": "carrot_planted",
+      "sourceIndex": 88,
+      "sourceId": 113623,
+      "sourcePosition": [
+        265.81,
+        0,
+        199.12
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113624",
+      "prefab": "carrot_planted",
+      "sourceIndex": 89,
+      "sourceId": 113624,
+      "sourcePosition": [
+        264.81,
+        0,
+        199.12
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113625",
+      "prefab": "carrot_planted",
+      "sourceIndex": 90,
+      "sourceId": 113625,
+      "sourcePosition": [
+        -397.73,
+        0,
+        -297.12
+      ],
+      "sourceNode": "RabbitCity:4:RabbitArea"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrot_planted_id_113626",
+      "prefab": "carrot_planted",
+      "sourceIndex": 91,
+      "sourceId": 113626,
+      "sourcePosition": [
+        -262.14,
+        0,
+        -482.58
+      ],
+      "sourceNode": "CaveExitTask1:0:RabbitArea"
     },
     {
       "id": "dst_04E26ADB66396E8D_wormlight_plant_id_114754",

@@ -540,6 +540,10 @@ function constructArchiveSprite(
           clip => clip.name === animation.name && skin!.animationBanks!.has(clip.bankHash),
         )
       : [];
+  const batched = () =>
+    !!instances &&
+    (options.instancedAnimations === 'all' || (loop && options.instancedAnimations!.includes(animation.name)));
+  // An added colour alone leaves a batched clip in its batch, whose instance takes it.
   const dressed = () =>
     skinLayers().length > 0 ||
     animState !== undefined ||
@@ -547,7 +551,7 @@ function constructArchiveSprite(
     runtimeOverrides.size > 0 ||
     runtimeHiddenLayers.size > 0 ||
     buildOverrides.size > 0 ||
-    !dresser.plain;
+    !(batched() ? dresser.batchable : dresser.plain);
   let resolvedFrame: readonly ResolvedSprite[] | undefined;
   const ownAppearance = (): SpriteAppearance => ({
     animation,
@@ -676,10 +680,7 @@ function constructArchiveSprite(
       visual.scale.x = scaleX;
       matrixGate?.markDirty();
     }
-    const instanced =
-      !!instances &&
-      !ownFrame &&
-      (options.instancedAnimations === 'all' || (loop && options.instancedAnimations!.includes(animation.name)));
+    const instanced = !ownFrame && batched();
     if (drawnInstanced !== instanced) {
       drawnInstanced = instanced;
       drawnInstancedListener?.(instanced);
@@ -687,7 +688,7 @@ function constructArchiveSprite(
     if (instances) {
       renderer.setInstanced(instanced);
     }
-    if (instanced) {
+    if (instances && instanced) {
       sharedAppearance ||= appearanceKey();
       instances.show(
         `${cache.idOf(animation)}:${sharedAppearance}`,
@@ -840,6 +841,7 @@ function constructArchiveSprite(
     },
     setTint(tint) {
       dresser.setTint(tint);
+      instances?.setAddColour(dresser.add);
       redraw();
     },
     setComposites(frames) {
