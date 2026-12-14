@@ -192,6 +192,7 @@ Drafts also cover these forms:
 | `assert(cond, msg)` (`msg` defaults to `'assertion failed!'`) | `if (!cond) { throw new Error(msg); }` |
 | `inst:DoPeriodicTask(t, healowner, nil, owner)` | `inst.DoPeriodicTask(t, inst => healowner(inst, owner))` |
 | `owner:DoTaskInTime(0, onhit, inst)` | `owner.DoTaskInTime(0, entity => onhit(entity, inst))` (the parameter avoids the names passed on) |
+| `inst:DoTaskInTime(0, inst.ListenForEvent, "ping", onping)`, `inst:DoTaskInTime(0, inst.Remove)` | `inst.DoTaskInTime(0, inst => inst.ListenForEvent("ping", onping))`, `inst.DoTaskInTime(0, inst => inst.remove())` (an EntityScript method by reference is a method of the task's inst) |
 | `cond and value or default` | `(cond ? value : default)` |
 | `value or default` | `(value ?? default)` |
 | `and` / `or` between booleans (comparisons, `not`) | `&&` / `\|\|` |

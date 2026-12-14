@@ -143,7 +143,15 @@ function draftEntityCall(node, self) {
     return undefined;
   }
   if (method.task) {
-    return `${receiver}.${method.name}(${draftTaskArguments(method.task, drafted).join(', ')})`;
+    const fn = args[1];
+    // `inst:DoTaskInTime(0, inst.Remove)`: an EntityScript method by reference is called as a method of the task's inst.
+    const entityMethod =
+      fn?.type === 'MemberExpression' &&
+      fn.indexer === '.' &&
+      (ENTITY_METHODS.has(fn.identifier.name) || draftReference(fn.base, self) === receiver)
+        ? (ENTITY_METHODS.get(fn.identifier.name)?.name ?? fn.identifier.name)
+        : undefined;
+    return `${receiver}.${method.name}(${draftTaskArguments(method.task, drafted, entityMethod).join(', ')})`;
   }
   // A single tags argument that is not a literal may already hold a table: pass it through.
   const asArray = method.tags && (tagTable || args.length !== 1 || first.type === 'StringLiteral');
@@ -152,18 +160,23 @@ function draftEntityCall(node, self) {
 
 /**
  * `inst:DoTaskInTime(t, fn, a, b)` → `inst.DoTaskInTime(t, inst => fn(inst, a, b))`: entityscript.lua calls the task's
- * `fn(inst, ...)` with the arguments after the fixed ones, which the TS task takes in a closure. A nil `initialdelay`
- * is left out (both default it to the period).
+ * `fn(inst, ...)` with the arguments after the fixed ones, which the TS task takes in a closure. `entityMethod` names
+ * an EntityScript method passed by reference (`inst.ListenForEvent`, `inst.Remove`): Lua's `fn(inst, ...)` is then
+ * `inst:Method(...)`, so the closure calls it as a method, which also keeps its `this`. A nil `initialdelay` is left
+ * out (both default it to the period).
  */
-function draftTaskArguments({ extraFrom, initialdelay }, drafted) {
+function draftTaskArguments({ extraFrom, initialdelay }, drafted, entityMethod) {
   const fixed = drafted.slice(0, extraFrom);
   const extra = drafted.slice(extraFrom);
-  if (extra.length > 0 && fixed.length === extraFrom) {
+  if ((extra.length > 0 || entityMethod !== undefined) && fixed.length === extraFrom) {
     // The closure's parameter must not shadow a name an argument passes on.
     const parameter = ['inst', 'entity', 'taskInst'].find(
       name => !extra.some(arg => new RegExp(`\\b${name}\\b`).test(arg)),
     );
-    fixed[1] = `${parameter} => ${fixed[1]}(${[parameter, ...extra].join(', ')})`;
+    fixed[1] =
+      entityMethod === undefined
+        ? `${parameter} => ${fixed[1]}(${[parameter, ...extra].join(', ')})`
+        : `${parameter} => ${parameter}.${entityMethod}(${extra.join(', ')})`;
   }
   if (initialdelay !== undefined && fixed.length === initialdelay + 1 && fixed[initialdelay] === 'undefined') {
     fixed.pop();

@@ -119,6 +119,8 @@ test('drafts entity tasks with the Lua extra arguments in a closure', () => {
     '    inst:DoPeriodicTask(1, tick, nil)',
     '    owner:DoTaskInTime(0, onhit, inst, 2)',
     '    inst:DoTaskInTime(0, inst.Remove)',
+    '    inst:DoTaskInTime(0, inst.ListenForEvent, "ping", onping)',
+    '    inst:DoTaskInTime(0, fns.Toggle, true)',
     'end',
   ].join('\n');
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'onequip');
@@ -132,7 +134,10 @@ test('drafts entity tasks with the Lua extra arguments in a closure', () => {
   assert.match(output, /\/\/ JS draft: inst\.DoPeriodicTask\(1, tick\);/);
   // The closure's parameter does not shadow an argument it passes on.
   assert.match(output, /\/\/ JS draft: owner\.DoTaskInTime\(0, entity => onhit\(entity, inst, 2\)\);/);
-  assert.match(output, /\/\/ JS draft: inst\.DoTaskInTime\(0, inst\.Remove\);/);
+  // An EntityScript method by reference is a method call on the task's inst; a table's function is not.
+  assert.match(output, /\/\/ JS draft: inst\.DoTaskInTime\(0, inst => inst\.remove\(\)\);/);
+  assert.match(output, /\/\/ JS draft: inst\.DoTaskInTime\(0, inst => inst\.ListenForEvent\("ping", onping\)\);/);
+  assert.match(output, /\/\/ JS draft: inst\.DoTaskInTime\(0, inst => fns\.Toggle\(inst, true\)\);/);
 });
 
 test('drafts entity calls in their lua-api-map form and leaves other receivers in Lua names', () => {
