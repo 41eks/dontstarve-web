@@ -182,3 +182,179 @@ test('single selectors, profile functions and State callbacks use state drafts o
     assert.doesNotMatch(drafts(text), /Unknown/);
   }
 });
+
+test('sound calls are presentation, named playback is a boolean read and creation is lifecycle', () => {
+  const source = `local function ondeploy(inst, pt, deployer)
+    inst.entity:AddSoundEmitter()
+    if deployer.SoundEmitter ~= nil then
+      deployer.SoundEmitter:PlaySound("dontstarve/common/plant")
+    end
+    local sound = inst.SoundEmitter
+    local playing = sound:PlayingSound("loop")
+    sound:SetParameter("loop", "speed", 1)
+    sound:KillSound("loop")
+    sound:PlaySound("extra", nil, 1, sideEffect())
+    inst.components.example:PlaySound("unknown")
+  end`;
+  const file = 'prefabs/example.lua';
+  const { sites } = analyzeState(source, file);
+  assert.deepEqual(
+    sites.filter(s => s.api).map(s => s.kind),
+    ['lifecycle', ...Array(5).fill('presentation'), 'unknown'],
+  );
+  const notes = drafts(emitPrefabScaffold(source, file, options));
+  assert.match(notes, /inst.AddSoundEmitter\(\)/);
+  assert.match(notes, /deployer.SoundEmitter!.PlaySound\("dontstarve\/common\/plant"\)/);
+  assert.match(notes, /const playing: boolean = sound.PlayingSound\("loop"\)/);
+  assert.match(notes, /sound.SetParameter\("loop", "speed", 1\)/);
+  assert.match(notes, /sound.KillSound\("loop"\)/);
+  assert.doesNotMatch(notes, /extra|unknown/);
+});
+
+test('only known network handles get local port notes, even across callbacks', () => {
+  const source = `local function fn(inst)
+    inst.entity:AddNetwork()
+    inst.entity:SetPristine()
+    inst.entity:SetCanSleep(false)
+    inst.flag = net_bool(inst.GUID, "flag")
+    local event = net_event(inst.GUID, "pulse")
+    event:push()
+    local dedicated = TheNet:IsDedicated()
+  end
+  local function update(inst, other)
+    local flag = inst.flag
+    flag:set(true)
+    flag:set_local(false)
+    return flag:value()
+  end
+  local function shadow(inst, TheNet, net_bool)
+    TheNet:IsDedicated()
+    local flag = net_bool()
+    flag:set(1)
+    inst.components.test:value()
+  end`;
+  const file = 'prefabs/example.lua';
+  const calls = analyzeState(source, file).sites.filter(s => s.api);
+  assert.deepEqual(
+    calls.map(s => s.kind),
+    ['network', 'network', 'lifecycle', ...Array(5).fill('network'), 'unknown', 'unknown', 'unknown'],
+  );
+  const output = emitPrefabScaffold(source, file, options);
+  assert.match(output, /skip replication in single-player/);
+  assert.match(output, /local write without dirty notification/);
+  assert.match(drafts(output), /const dedicated: boolean = false/);
+  assert.doesNotMatch(drafts(output), /flag|Network|Pristine|SetCanSleep|TheNet/);
+});
+
+test('component helpers resolve netvars against the declared Class spelling', () => {
+  const source = `local function dirty(inst)
+    local self = inst.components.aoecharging
+    return self.enabled:value()
+  end
+  local AOECharging = Class(function(self, inst)
+    self.enabled = net_bool(inst.GUID, "enabled")
+  end)
+  local function update(self) self.enabled:set(true) end`;
+  const sites = analyzeState(source, 'components/aoecharging.lua').sites;
+  assert.deepEqual(
+    sites.filter(s => s.api).map(s => s.api),
+    ['netvar:value', 'netvar:set'],
+  );
+});
+
+test('sg uses the shared method names and the callback receiver, with no queued substitute for HandleEvent', () => {
+  const source = `local function update(inst)
+    local graph = inst.sg
+    local elapsed = graph:GetTimeInState()
+    local allowed = graph:HasAnyStateTag("idle", "busy")
+    if inst.sg:HasStateTag("busy") then
+      graph:GoToState("idle")
+    end
+    graph:HandleEvent("attack")
+    inst.components.sg:GoToState("unknown")
+  end`;
+  const output = emitPrefabScaffold(source, 'prefabs/example.lua', options);
+  assert.match(output, /State: stategraph call StateGraphInstance.HandleEvent/);
+  const notes = drafts(output);
+  assert.match(notes, /const elapsed: number = graph.elapsedTime;/);
+  assert.match(notes, /const allowed: boolean = graph.hasAnyStateTag\("idle", "busy"\)/);
+  assert.match(notes, /inst.sg!.hasStateTag\("busy"\)/);
+  assert.match(notes, /graph.goToState\("idle"\)/);
+  assert.doesNotMatch(notes, /attack|unknown/);
+  const state = 'local idle = State{name="idle", onenter=function(inst) inst.sg:GoToState("walk") end}';
+  assert.match(
+    drafts(emitStateScaffold(state, 'stategraphs/SGexample.lua', 'State:idle', [], options)),
+    /sg.goToState\("walk"\)/,
+  );
+});
+
+test('entity queries preserve world units and leave factories and subscriptions for the owner', () => {
+  const source = `local function fn(inst, target, radius)
+    local sleeping = inst:IsAsleep()
+    local hidden = inst:IsInLimbo()
+    local near = inst:IsNear(target, 3)
+    local size = target:GetPhysicsRadius(2)
+    local alsoNear = inst:IsNear(target, size)
+    local distance = inst:GetDistanceSqToInst(target)
+    local point = target:GetPosition()
+    local dsq = inst:GetDistanceSqToPoint(point)
+    local triplet = inst:GetDistanceSqToPoint(target.Transform:GetWorldPosition())
+    local wrong = distance < 4
+    local unknown = inst:IsNear(target, radius)
+    local coords = inst:GetDistanceSqToPoint(1, 0, 2)
+    local name = inst:GetSkinName()
+    inst:SetStateGraph("SGtest")
+    inst:WatchWorldState("isday", OnDay)
+    inst:ClearStateGraph()
+  end`;
+  const file = 'prefabs/example.lua';
+  const output = emitPrefabScaffold(source, file, options);
+  const notes = drafts(output);
+  assert.match(notes, /const sleeping: boolean = inst.IsAsleep\(\)/);
+  assert.match(notes, /const hidden: boolean = inst.inlimbo/);
+  assert.match(notes, /inst.IsNear\(target, dstUnitsToWorld\(3\)\)/);
+  assert.match(notes, /target.getPhysicsRadius\(dstUnitsToWorld\(2\)\)/);
+  assert.match(notes, /inst.IsNear\(target, size\)/);
+  assert.match(notes, /inst.GetDistanceSqToPoint\(point\)/);
+  assert.match(notes, /inst.GetDistanceSqToPoint\(target.getPosition\(\)\)/);
+  assert.match(notes, /const name: string \| undefined = inst.skinId/);
+  assert.match(notes, /inst.ClearStateGraph\(\)/);
+  assert.match(output, /State: lifecycle call EntityScript.WatchWorldState/);
+  assert.doesNotMatch(notes, /SetStateGraph|WatchWorldState|coords|unknown|wrong/);
+  assert.equal(analyzeState(source, file).sites.find(s => s.expression === 'distance').unit, 'world²');
+});
+
+test('engine handles separate declarations from adapters and move the transform before teleporting', () => {
+  const source = `local function fn(inst, target)
+    local hadMap = inst.MiniMapEntity ~= nil
+    local hadPhysics = inst.Physics ~= nil
+    inst.entity:AddMiniMapEntity()
+    inst.MiniMapEntity:SetIcon("plant.png")
+    inst.entity:AddDynamicShadow()
+    inst.DynamicShadow:SetSize(2, 1)
+    inst.Transform:SetSixFaced()
+    inst.AnimState:SetLayer(LAYER_BACKGROUND)
+    inst.AnimState:SetSymbolLightOverride("glow", 1)
+    local frames = inst.AnimState:GetCurrentAnimationNumFrames()
+    inst.entity:AddPhysics()
+    inst.Physics:SetCollisionMask(COLLISION.WORLD, COLLISION.CHARACTERS)
+    inst.Physics:SetCapsule(1, 2)
+    inst.Physics:Teleport(3, 0, 4)
+    inst.Physics:Teleport(target.Transform:GetWorldPosition())
+    inst.Physics:SetCollisionCallback(OnHit)
+    inst.components.Physics:Teleport(3, 0, 4)
+  end`;
+  const file = 'prefabs/example.lua';
+  const output = emitPrefabScaffold(source, file, options);
+  const notes = drafts(output);
+  assert.match(notes, /inst.minimap.SetIcon\("plant.png"\)/);
+  assert.match(notes, /inst.AnimState.SetSymbolLightOverride\("glow", 1\)/);
+  assert.match(notes, /inst.physics.SetCollisionMask\(COLLISION.WORLD, COLLISION.CHARACTERS\)/);
+  assert.match(notes, /inst.physics.SetCapsule\(1, 2\)/);
+  assert.match(notes, /inst.setPosition\(dstUnitsToWorld\(3\), 0, dstUnitsToWorld\(4\)\); inst.physics.Teleport\(\)/);
+  assert.match(notes, /inst.copyPosition\(target.getPosition\(\)\); inst.physics.Teleport\(\)/);
+  assert.doesNotMatch(notes, /hadMap|hadPhysics|SetLayer|SetSize|SetSixFaced|frames|OnHit|components.Physics/);
+  assert.match(output, /State: engine-retained write DynamicShadow.size/);
+  assert.match(output, /State: engine-retained write Transform.facing/);
+  assert.equal(analyzeState(source, file).sites.find(s => s.expression === 'frames').unit, 'frames');
+});

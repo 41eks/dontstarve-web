@@ -1,4 +1,4 @@
-import { ENTITY_METHODS } from './lua-api-types.mjs';
+import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
 
 // Receiver + method, never the method name alone. Owners describe observable Lua state,
 // not the internal layout of the engine. tsOwner documents the API. Only explicit templates are usable by the state drafter.
@@ -16,7 +16,7 @@ export function receiverAPI(value, method) {
   return api?.kind === 'lua-retained' ? api : undefined;
 }
 
-function register(receiver, method, kind, owner, access, tsOwner, result, draft) {
+function register(receiver, method, kind, owner, access, tsOwner, result, draft, note) {
   if (kind === 'lua-retained') {
     componentNames.set(receiver.toLowerCase(), receiver);
   }
@@ -31,6 +31,7 @@ function register(receiver, method, kind, owner, access, tsOwner, result, draft)
       owner,
       access,
       tsOwner,
+      note,
       result: result && Object.freeze(result),
       draft: draft && Object.freeze(draft),
     }),
@@ -124,6 +125,292 @@ retained('Light', 'GetCalculatedRadius', 'calculatedRadius', 'read', undefined, 
 retained('Light', 'IsEnabled', 'enabled', 'read', undefined, { valueType: 'boolean' });
 retained('Follower', 'FollowSymbol', 'attachment', 'write', 'SpriteState.attachFx');
 
+// Rendering context decides the facing, layer and ordering adapters. A known
+// state change need not have a direct equivalent on InstanceAnimState.
+for (const method of ['SetNoFaced', 'SetTwoFaced', 'SetFourFaced', 'SetSixFaced', 'SetEightFaced']) {
+  retained('Transform', method, 'facing', 'write', 'SpriteState.setFacing / setFacingRotation');
+}
+for (const [method, field, tsOwner] of [
+  ['SetLayer', 'layer', 'SpriteState.setLayer'],
+  ['SetSortOrder', 'sortOrder', 'SpriteState.setMeshOrder'],
+  ['SetOrientation', 'orientation', 'SpriteState.setGround'],
+  ['SetBloomEffectHandle', 'bloom'],
+  ['ClearBloomEffectHandle', 'bloom'],
+  ['ClearSymbolBloom', 'symbolBloom'],
+  ['SetSymbolMultColour', 'symbolColour'],
+  ['SetRayTestOnBB', 'rayTest'],
+  ['OverrideMultColour', 'multColour'],
+  ['SetTime', 'time'],
+  ['OverrideItemSkinSymbol', 'symbolOverrides', 'InstanceAnimState.OverrideItemSkinSymbol'],
+  ['AddOverrideBuild', 'overrideBuilds', 'InstanceAnimState.AddOverrideBuild'],
+  ['ClearOverrideBuild', 'overrideBuilds', 'InstanceAnimState.ClearOverrideBuild'],
+]) {
+  retained('AnimState', method, field, 'write', tsOwner);
+}
+for (const [method, field, arity] of [
+  ['SetSymbolLightOverride', 'symbolLightOverrides', 2],
+  ['SetSymbolBloom', 'symbolBloom', 1],
+  ['SetOceanBlendParams', 'oceanBlend', 1],
+  ['SetFloatParams', 'floatParams', 3],
+]) {
+  retained('AnimState', method, field, 'write', 'InstanceAnimState.' + method, undefined, {
+    template: method + '($args)',
+    arity,
+  });
+}
+retained(
+  'AnimState',
+  'AnimDone',
+  'animation',
+  'read',
+  'InstanceAnimState.AnimDone',
+  { valueType: 'boolean' },
+  { template: 'AnimDone()', arity: 0 },
+);
+retained('AnimState', 'GetCurrentAnimationNumFrames', 'numFrames', 'read', undefined, {
+  valueType: 'number',
+  unit: 'frames',
+});
+retained(
+  'AnimState',
+  'GetSkinBuild',
+  'skinBuild',
+  'read',
+  'ItemEntity.GetSkinBuild',
+  { valueType: 'string | undefined' },
+  { template: 'GetSkinBuild?.()', target: 'entity', arity: 0 },
+);
+retained('DynamicShadow', 'SetSize', 'size', 'write');
+retained('DynamicShadow', 'Enable', 'enabled', 'write');
+for (const name of ['Icon', 'Priority', 'Enabled', 'CanUseCache', 'DrawOverFogOfWar']) {
+  const method = 'Set' + name;
+  retained(
+    'MiniMapEntity',
+    method,
+    name[0].toLowerCase() + name.slice(1),
+    'write',
+    'MiniMapState.' + method,
+    undefined,
+    { template: method + '($args)', arity: 1 },
+  );
+}
+
+// physicsState.ts keeps shape dimensions in DST units. Positions and motor speeds
+// use world units. The collider is notified only after its entity has moved.
+for (const [method, field, minArgs, maxArgs = minArgs, unit] of [
+  ['SetMass', 'mass', 1],
+  ['SetFriction', 'friction', 1],
+  ['SetRestitution', 'restitution', 1],
+  ['SetDamping', 'damping', 1],
+  ['SetCapsule', 'shape', 1, 2, 'dst'],
+  ['SetSphere', 'shape', 1, 1, 'dst'],
+  ['SetCylinder', 'shape', 2, 2, 'dst'],
+  ['SetCollisionGroup', 'group', 1],
+  ['SetCollisionMask', 'mask', 0, Infinity],
+  ['ClearCollisionMask', 'mask', 0],
+  ['CollidesWith', 'mask', 1],
+  ['ClearCollidesWith', 'mask', 1],
+  ['SetActive', 'active', 1],
+  ['SetDontRemoveOnSleep', 'dontRemoveOnSleep', 1],
+  ['SetMotorVel', 'motor', 1, 3, 'world'],
+  ['Stop', 'motor', 0],
+]) {
+  retained('Physics', method, field, 'write', 'PhysicsState.' + method, undefined, {
+    template: method + '($args)',
+    minArgs,
+    maxArgs,
+    unit,
+  });
+}
+for (const [method, field, valueType, unit] of [
+  ['IsActive', 'active', 'boolean'],
+  ['GetMass', 'mass', 'number'],
+  ['GetRadius', 'shape', 'number | undefined', 'dst'],
+  ['GetMotorSpeed', 'motor', 'number', 'world'],
+]) {
+  retained(
+    'Physics',
+    method,
+    field,
+    'read',
+    'PhysicsState.' + method,
+    { valueType, unit },
+    { template: method + '()', arity: 0 },
+  );
+}
+retained('Physics', 'SetVel', 'velocity', 'write');
+retained('Physics', 'GetVelocity', 'velocity', 'read');
+retained('Physics', 'SetCollides', 'collides', 'write');
+retained('Physics', 'SetCollisionCallback', 'callback', 'write', 'PhysicsState.SetCollisionCallback');
+register(
+  'Physics',
+  'Teleport',
+  'engine-retained',
+  'Transform.position',
+  'write',
+  'PrefabInstance.setPosition + PhysicsState.Teleport',
+  undefined,
+  { target: 'entity', template: 'setPosition($args)', arity: 3, unit: 'world', after: 'physics.Teleport()' },
+);
+
+// Only constants shared with components/physicsState.ts have a TS spelling.
+const collisionGroups = new Set([
+  'GROUND',
+  'BOAT_LIMITS',
+  'LAND_OCEAN_LIMITS',
+  'LIMITS',
+  'WORLD',
+  'ITEMS',
+  'OBSTACLES',
+  'CHARACTERS',
+  'FLYERS',
+  'SANITY',
+  'SMALLOBSTACLES',
+  'GIANTS',
+]);
+export function collisionGroup(name) {
+  return collisionGroups.has(name) ? 'COLLISION.' + name : undefined;
+}
+
+// Sound slots are presentation operations, even though they are names on an engine handle.
+// The fourth PlaySound argument is client prediction. Never drop an unevaluated argument.
+for (const [method, minArgs, maxArgs = minArgs] of [
+  ['PlaySound', 1, 3],
+  ['PlaySoundWithParams', 1, 3],
+  ['KillSound', 1],
+  ['KillAllSounds', 0],
+  ['PlayingSound', 1],
+  ['SetParameter', 3],
+  ['SetVolume', 2],
+  ['OverrideVolumeMultiplier', 1],
+]) {
+  const read = method === 'PlayingSound';
+  register(
+    'SoundEmitter',
+    method,
+    'presentation',
+    'SoundEmitter.' + method,
+    read ? 'read' : 'call',
+    'SoundEmitter.' + method,
+    read ? { valueType: 'boolean' } : undefined,
+    { template: method + '($args)', minArgs, maxArgs },
+  );
+}
+
+// netvars.lua lists the constructors. A bare :set() or :value() is not evidence of replication.
+const netvars = new Set([
+  'net_bool',
+  'net_tinybyte',
+  'net_smallbyte',
+  'net_byte',
+  'net_shortint',
+  'net_ushortint',
+  'net_int',
+  'net_uint',
+  'net_float',
+  'net_hash',
+  'net_string',
+  'net_entity',
+  'net_bytearray',
+  'net_smallbytearray',
+  'net_ushortarray',
+]);
+export function networkReceiver(name) {
+  return name === 'net_event' ? 'net_event' : netvars.has(name) ? 'netvar' : undefined;
+}
+function network(receiver, method, access, note, result, draft) {
+  register(receiver, method, 'network', receiver + '.' + method, access, undefined, result, draft, note);
+}
+const skipNetwork = 'skip replication in single-player';
+network('entity', 'AddNetwork', 'call', skipNetwork, { receiver: 'Network' });
+for (const method of ['SetPristine', 'FlushLocalDirtyNetVars']) {
+  network('entity', method, 'call', skipNetwork);
+}
+for (const method of ['SetClassifiedTarget', 'AddUserFlag', 'RemoveUserFlag']) {
+  network('Network', method, 'call', skipNetwork);
+}
+for (const method of [
+  'IsDedicated',
+  'GetIsClient',
+  'GetIsMasterSimulation',
+  'GetPVPEnabled',
+  'GetServerIsClientHosted',
+  'IsServerPaused',
+  'IsOnlineMode',
+]) {
+  const dedicated = method === 'IsDedicated';
+  network(
+    'TheNet',
+    method,
+    'read',
+    dedicated ? 'false in single-player' : 'check local game rules',
+    { valueType: 'boolean' },
+    dedicated ? { literal: 'false', arity: 0 } : undefined,
+  );
+}
+for (const method of [
+  'GetServerGameMode',
+  'GetClientTable',
+  'GetClientTableForUser',
+  'GetUserID',
+  'GetSessionIdentifier',
+  'GetServerMaxPlayers',
+]) {
+  network('TheNet', method, 'read', 'check local game rules');
+}
+network('netvar', 'value', 'read', 'read the local owner');
+network('netvar', 'set', 'write', 'write through the local owner and preserve dirty handlers');
+network('netvar', 'set_local', 'write', 'local write without dirty notification');
+network('net_event', 'push', 'call', 'preserve the local event');
+register(
+  'entity',
+  'SetCanSleep',
+  'lifecycle',
+  'Entity.sleep',
+  'call',
+  undefined,
+  undefined,
+  undefined,
+  'check tile activity and alwaysActive',
+);
+
+// Use the shared StateGraphInstance names, including its elapsedTime getter.
+// Only predicates and the time getter are safe in expression position.
+for (const [method, mapping] of SG_METHODS) {
+  const predicate = mapping.returnsBoolean || method === 'IsListeningForEvent' || method === 'InNewState';
+  const result = predicate
+    ? { valueType: 'boolean' }
+    : method === 'GetTimeInState'
+      ? { valueType: 'number', unit: 'seconds' }
+      : undefined;
+  const property = mapping.property;
+  register(
+    'sg',
+    method,
+    'stategraph',
+    'StateGraphInstance.' + method,
+    result ? 'read' : 'call',
+    'StateGraphInstance.' + mapping.name,
+    result,
+    {
+      template: mapping.name + (property ? '' : '($args)'),
+      arity: property || method === 'InNewState' ? 0 : undefined,
+    },
+  );
+}
+// Lua HandleEvent dispatches immediately. pushEvent queues the event instead.
+register(
+  'sg',
+  'HandleEvent',
+  'stategraph',
+  'StateGraphInstance.HandleEvent',
+  'call',
+  undefined,
+  undefined,
+  undefined,
+  'immediate dispatch requires a handler',
+);
+
 // entityscript.lua forwards tag operations to self.entity. Other methods can produce
 // events, handles or lifecycle changes without being retained engine properties.
 for (const [access, names] of [
@@ -165,6 +452,78 @@ register('Task', 'Cancel', 'task', 'Task.Cancel', 'call');
 register('EntityScript', 'AddComponent', 'lifecycle', 'EntityScript.components', 'call', 'addComponent');
 register('EntityScript', 'RemoveComponent', 'lifecycle', 'EntityScript.components', 'call', 'removeComponent');
 
+// EntityScript spatial queries operate on existing vectors and world-unit distances in TS.
+for (const [method, result, draft] of [
+  ['IsAsleep', { valueType: 'boolean' }, { template: 'IsAsleep()', arity: 0 }],
+  ['IsInLimbo', { valueType: 'boolean' }, { template: 'inlimbo', arity: 0 }],
+  ['IsNear', { valueType: 'boolean' }, { template: 'IsNear($args)', arity: 2, worldArg: 1 }],
+  [
+    'GetDistanceSqToInst',
+    { valueType: 'number', unit: 'world²' },
+    { template: 'GetDistanceSqToInst($args)', arity: 1 },
+  ],
+  [
+    'GetDistanceSqToPoint',
+    { valueType: 'number', unit: 'world²' },
+    { template: 'GetDistanceSqToPoint($args)', arity: 1, vectorArg: 0 },
+  ],
+  [
+    'GetPhysicsRadius',
+    { valueType: 'number', unit: 'world' },
+    { template: 'getPhysicsRadius($args)', maxArgs: 1, worldArg: 0 },
+  ],
+  ['GetCurrentPlatform', { valueType: 'PlatformEntity | undefined' }, { template: 'GetCurrentPlatform()', arity: 0 }],
+]) {
+  register(
+    'EntityScript',
+    method,
+    'query',
+    'EntityScript.' + method,
+    'read',
+    'PrefabInstance.' + draft.template.split('(')[0],
+    result,
+    draft,
+  );
+}
+for (const [method, tsOwner, template] of [
+  ['GetSkinName', 'PrefabInstance.skinId', 'skinId'],
+  ['GetSkinBuild', 'ItemEntity.GetSkinBuild', 'GetSkinBuild?.()'],
+]) {
+  register(
+    'EntityScript',
+    method,
+    'presentation',
+    'EntityScript.' + method,
+    'read',
+    tsOwner,
+    { valueType: 'string | undefined' },
+    { template, arity: 0 },
+  );
+}
+for (const [method, tsOwner, note] of [
+  ['SetStateGraph', 'PrefabInstance.SetStateGraph', 'supply a graph factory'],
+  ['SetBrain', 'PrefabInstance.SetBrain', 'supply a brain factory'],
+  ['StartUpdatingComponent', 'ComponentUpdates.register', 'retain the unregister function'],
+  ['StopUpdatingComponent', 'ComponentUpdates.register', 'call the saved unregister function'],
+  ['WatchWorldState', 'world.getWatchWorldContent', 'bind the world signal and register cleanup'],
+  ['StopWatchingWorldState', 'world.getWatchWorldContent', 'stop the matching subscription'],
+]) {
+  register('EntityScript', method, 'lifecycle', 'EntityScript.' + method, 'call', tsOwner, undefined, undefined, note);
+}
+for (const method of ['ClearStateGraph', 'RemoveFromScene', 'ReturnToScene', 'StopBrain', 'RestartBrain']) {
+  const maxArgs = method.endsWith('Brain') ? 1 : 0;
+  register(
+    'EntityScript',
+    method,
+    'lifecycle',
+    'EntityScript.' + method,
+    'call',
+    'PrefabInstance.' + method,
+    undefined,
+    { template: method + '($args)', maxArgs },
+  );
+}
+
 // Explicitly verified, side-effect-free component queries can appear inside expressions.
 for (const [component, method, valueType] of [
   ['Propagator', 'GetHeatResistance', 'number'],
@@ -195,12 +554,33 @@ export function stateAPIs() {
   return methods.entries();
 }
 
-const ENGINE_FIELDS = new Set(['Transform', 'AnimState', 'Light', 'Follower', 'entity']);
+const ENGINE_FIELDS = new Set([
+  'Transform',
+  'AnimState',
+  'Light',
+  'Follower',
+  'SoundEmitter',
+  'MiniMapEntity',
+  'DynamicShadow',
+  'Physics',
+  'entity',
+]);
 export function isEngineField(name) {
   return ENGINE_FIELDS.has(name);
 }
 for (const name of ENGINE_FIELDS) {
-  if (name !== 'entity') {
+  if (name === 'SoundEmitter') {
+    register(
+      'entity',
+      'AddSoundEmitter',
+      'lifecycle',
+      name,
+      'call',
+      'PrefabInstance.AddSoundEmitter',
+      { receiver: name },
+      { target: 'entity', template: 'AddSoundEmitter()', arity: 0 },
+    );
+  } else if (name !== 'entity') {
     register('entity', 'Add' + name, 'lifecycle', name, 'call', undefined, { receiver: name });
   }
 }

@@ -59,6 +59,7 @@ pnpm extract:lua --scaffold components/burnable.lua --state-hints
 pnpm extract:lua --scaffold 'components/propagator.lua#Propagator:OnUpdate' --state-hints
 pnpm extract:lua --scaffold components/propagator.lua --state-drafts
 pnpm extract:lua --scaffold components/burnable.lua --state-drafts
+pnpm extract:lua --scaffold prefabs/plantables.lua --state-drafts
 ```
 
 `--state-analysis` accepts a Lua path relative to the scripts directory. The JSON contains `file` and a source-ordered
@@ -75,12 +76,23 @@ loop represented by one TODO can have several hints. The default scaffold stays 
 | `snapshot` | A local bound to a getter result or field read. This describes provenance and does not imply a deep copy. |
 | `temporary` | A literal or local calculation. `captured` flags locals used by a nested function. |
 | `event`, `task`, `lifecycle` | Operations such as pushing an event, scheduling or cancelling a task, and removing an entity. |
+| `presentation` | Sound playback, sound parameters and skin queries. `PlayingSound` is a boolean read. |
+| `network` | Replication setup, `TheNet` queries and operations on recognized netvars and net events. |
+| `stategraph` | State changes, state tags, timeouts and event dispatch on a state graph. |
+| `query` | Entity queries such as sleep, proximity, squared distance, radius and platform. |
 | `unknown` | An unresolved method call or local value. Review these against the Lua source. |
 
 For example, `local x, y, z = self.inst.Transform:GetWorldPosition()` has one engine read and three snapshots of
 `Transform.position`. `inputs` lists known sources of a calculation, assignment or call. `api` identifies a method
 by receiver and name. `owner` identifies the logical state or operation. `tsOwner`, when present, points to the
-project API to consult for the port. Its arguments may require conversion.
+project API to consult for the port. Its arguments may require conversion. Optional `note` text also appears in
+`// State:` comments. Count sites with an `api` to include methods classified as reads and writes.
+
+In single-player, skip replication setup such as `SetPristine` and `AddNetwork`. A zero-argument
+`TheNet:IsDedicated()` becomes `false`. Keep `SetCanSleep` as a lifecycle decision because it affects tile activity.
+The analyzer recognizes netvars from constructors and unambiguous field assignments in the same file. Check the
+local state owner before replacing `value`, `set` or `set_local`. Preserve dirty handlers for replicated updates
+and the lack of a notification for a local write.
 
 [The registry](state-api.mjs) exports `stateAPI(receiver, method)` and `stateAPIs()`. Register each receiver and
 method pair once. Use `retained` for field reads and writes, and `register` for other operations. Supply a result
@@ -119,6 +131,15 @@ For example, in a component method these lines can appear beside separate holes.
 // JS draft: this.currentheat.set((this.currentheat.value + heat));
 // JS draft: this.SetBurning(true);
 ```
+
+In `plantables.lua`, the sound call drafts as `deployer.SoundEmitter!.PlaySound("dontstarve/common/plant")`.
+Adding the emitter is a lifecycle operation. State graph drafts reuse `SG_METHODS`. Lua `HandleEvent` dispatches
+immediately, so it has no template for the queued TS `pushEvent`. Facing, shadow and layer settings without
+a matching setter also keep their hints and TODOs.
+
+Physics shapes use DST units. Positions and motor speeds use world units. `Physics:Teleport` moves the entity
+before notifying its collider. Only collision constants from [PhysicsState](../../packages/componets/src/physicsState.ts)
+are mapped. A physics presence check stays in Lua because reading the TS getter creates a collider.
 
 Drafts are review comments. Check imports, optional fields, callback signatures and the lifetime of borrowed
 vectors before filling a hole. When adding a mapping, verify the owning TS API and cover both the intended use

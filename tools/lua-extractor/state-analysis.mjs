@@ -1,7 +1,7 @@
 import { basename } from 'node:path';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
-import { componentName, derivedRead, isEngineField, receiverAPI, stateField } from './state-api.mjs';
+import { componentName, derivedRead, isEngineField, networkReceiver, receiverAPI, stateField } from './state-api.mjs';
 
 const entity = { receiver: 'EntityScript' };
 const unknown = { kind: 'unknown' };
@@ -54,12 +54,23 @@ function operatorType(op, left, right) {
   }
   return numeric;
 }
-const entityNames = new Set(['inst', 'smotherer', 'target', 'doer', 'source', 'owner', 'player', 'attacker', 'fx']);
+const entityNames = new Set([
+  'inst',
+  'deployer',
+  'smotherer',
+  'target',
+  'doer',
+  'source',
+  'owner',
+  'player',
+  'attacker',
+  'fx',
+]);
 
 /** Static use sites, in source order. Keep the node index separate from the serializable report. */
 export function analyzeState(source, file, chunk = parseLua(source)) {
   const names = luaFunctionNames(source, chunk);
-  const className = file.startsWith('components/')
+  let className = file.startsWith('components/')
     ? basename(file, '.lua').replace(/(^|_)(\w)/g, (_, prefix, letter) => letter.toUpperCase())
     : undefined;
   const constructors = new Map();
@@ -68,7 +79,12 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     if (call?.type === 'CallExpression' && call.base.name === 'Class') {
       const ctor = call.arguments.find(arg => arg.type === 'FunctionDeclaration');
       if (ctor) {
-        constructors.set(ctor, statement.variables?.[0]?.name ?? className);
+        const declared = statement.variables?.[0]?.name;
+        // Keep helper parameters and inst.components.<id> on the same owner as AOECharging etc.
+        if (declared && className && declared.replaceAll('_', '').toLowerCase() === className.toLowerCase()) {
+          className = declared;
+        }
+        constructors.set(ctor, declared ?? className);
       }
     }
   }
@@ -117,8 +133,8 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     if (node.name === 'TheWorld') {
       return entity;
     }
-    if (node.name === 'TheSim') {
-      return { receiver: 'TheSim' };
+    if (node.name === 'TheSim' || node.name === 'TheNet') {
+      return { receiver: node.name };
     }
     return unknown;
   }
@@ -152,7 +168,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     }
     // A named DST handle also identifies the receiver on loop variables such as v.AnimState.
     if (base.receiver === 'EntityScript' || base === unknown || base.kind === 'snapshot') {
-      if (isEngineField(name)) {
+      if (isEngineField(name) || name === 'Network' || name === 'sg') {
         return { receiver: name };
       }
       if (name === 'components') {
@@ -168,14 +184,18 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     if (name === 'inst' && base.receiver === 'component') {
       return entity;
     }
-    if (base.receiver === 'component') {
-      if (collecting && access === 'write' && value !== nil) {
-        const receiver = value?.receiver;
-        handles.set(owner, !handles.has(owner) || handles.get(owner) === receiver ? receiver : undefined);
-      }
-      if (!collecting && handles.get(owner)) {
-        return { receiver: handles.get(owner) };
-      }
+    if (collecting && access === 'write' && value !== nil) {
+      const receiver = value?.receiver;
+      handles.set(owner, !handles.has(owner) || handles.get(owner) === receiver ? receiver : undefined);
+    }
+    const receiver = handles.get(owner);
+    // Restrict shared EntityScript field inference to confirmed network constructors.
+    if (
+      !collecting &&
+      receiver &&
+      (base.receiver === 'component' || receiver === 'netvar' || receiver === 'net_event')
+    ) {
+      return { receiver };
     }
     return { ...snapshot(owner), ...typeOf(mapping) };
   }
@@ -199,6 +219,10 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
         return { ...temporary, ...numeric, unit, ...inputs(values) };
       }
       if (node.base.type === 'Identifier' && !scope.bindings.has(node.base.name)) {
+        const receiver = networkReceiver(node.base.name);
+        if (receiver) {
+          return { receiver };
+        }
         if (['SpawnPrefab', 'CreateEntity'].includes(node.base.name)) {
           return entity;
         }
@@ -215,8 +239,17 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     const api =
       (base.receiver === 'component' ? base.owner : (base.receiver ?? luaText(source, node.base.base))) + ':' + method;
 
-    const { result, kind, owner, access, tsOwner } = info ?? unknown;
-    record(node, scope, { kind, owner, tsOwner, ...typeOf(result), access: access ?? 'call', api, ...inputs(values) });
+    const { result, kind, owner, access, tsOwner, note } = info ?? unknown;
+    record(node, scope, {
+      kind,
+      owner,
+      tsOwner,
+      ...(note ? { note } : {}),
+      ...typeOf(result),
+      access: access ?? 'call',
+      api,
+      ...inputs(values),
+    });
     if (info?.access === 'read' || result?.valueType) {
       return { ...snapshot(info.owner), ...result };
     }
@@ -405,8 +438,9 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
       const name = local ? site.expression : (owner ?? api);
       const details = local && owner ? ' ← ' + owner : site.inputs ? ' ← ' + site.inputs.join(', ') : '';
       const ts = tsOwner ? ' → ' + tsOwner : '';
+      const note = site.note ? ' (' + site.note + ')' : '';
       const capture = site.captured ? ' (captured)' : '';
-      lines.add(`// State: ${kind} ${access} ${name}${details}${ts}${capture}`.replace(/\s+/g, ' '));
+      lines.add(`// State: ${kind} ${access} ${name}${details}${ts}${capture}${note}`.replace(/\s+/g, ' '));
     });
     return [...lines];
   }

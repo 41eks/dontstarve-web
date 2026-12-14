@@ -1,5 +1,5 @@
 import { walkLua } from './lua-source.mjs';
-import { receiverAPI, stateField } from './state-api.mjs';
+import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, jsName } from './scaffold-js-syntax.mjs';
 import { draftEntityCall, draftMathCall, DST_API } from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
@@ -44,7 +44,7 @@ export function createStateDrafter({ site, fact, binding }, fn) {
           right = fact(node.right)?.unit;
         if (
           ['+', '-', '==', '~=', '<', '>', '<=', '>='].includes(node.operator) &&
-          [left, right].includes('world') &&
+          [left, right].some(unit => unit === 'world' || unit === 'world²') &&
           left !== right &&
           node.left.value !== 0 &&
           node.right.value !== 0
@@ -65,6 +65,9 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       if (node.type !== 'MemberExpression') {
         return null;
       }
+      if (node.base.type === 'Identifier' && node.base.name === 'COLLISION' && !node.base.isLocal) {
+        return collisionGroup(node.identifier.name) ?? null;
+      }
       const base = drafter.draftReference(node.base, self);
       if (!base) {
         return null;
@@ -79,8 +82,10 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       if (field === 'inst' && fact(node)?.receiver === 'EntityScript') {
         return base + '.inst';
       }
-      if ((field === 'AnimState' || field === 'components') && fact(node.base)?.receiver === 'EntityScript') {
-        return base + '.' + field;
+      if (fact(node.base)?.receiver === 'EntityScript') {
+        if (['AnimState', 'SoundEmitter', 'sg', 'components'].includes(field)) {
+          return base + '.' + field;
+        }
       }
       if (fact(node)?.receiver === 'component') {
         return base + '.' + field;
@@ -88,10 +93,10 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       return null;
     },
     draftCall(node, self) {
-      if (fact(node.arguments.at(-1))?.arity) {
-        return null;
-      }
       if (node.base.indexer === '.') {
+        if (fact(node.arguments.at(-1))?.arity) {
+          return null;
+        }
         const units = node.arguments.map(arg => fact(arg)?.unit);
         if (units.includes('world') && node.arguments.some((arg, i) => units[i] !== 'world' && arg.value !== 0)) {
           return null;
@@ -104,6 +109,18 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       return mappedCall(node, self, false) ?? null;
     },
   });
+
+  // Presence checks cannot use the lazy physics getter or the always-present minimap.
+  function callReceiver(receiver, self) {
+    if (receiver.type === 'MemberExpression' && fact(receiver.base)?.receiver === 'EntityScript') {
+      const field = receiver.identifier.name;
+      if (field === 'Physics' || field === 'MiniMapEntity') {
+        const base = syntax.draftReference(receiver.base, self);
+        return base && base + (field === 'Physics' ? '.physics' : '.minimap');
+      }
+    }
+    return syntax.draftReference(receiver, self);
+  }
 
   function mappedCall(node, self, statement, tuple = false) {
     if (node.type !== 'CallExpression' || node.base.indexer !== ':') {
@@ -118,50 +135,60 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     if (!api?.draft || (!statement && api.access !== 'read' && api.result?.valueType !== 'boolean')) {
       return undefined;
     }
-    const { target, adapter, template, arity, unit } = api.draft;
+    const { target, adapter, template, arity, unit, minArgs, maxArgs, literal } = api.draft;
+    const args = node.arguments;
+    if (literal !== undefined) {
+      return args.length === arity ? literal : undefined;
+    }
     if (target === 'entity') {
       if (receiver.type !== 'MemberExpression' || fact(receiver.base)?.receiver !== 'EntityScript') {
         return undefined;
       }
       receiver = receiver.base;
     }
-    const base = syntax.draftReference(receiver, self);
+    const base = callReceiver(receiver, self);
     if (!base || base === 'TheWorld') {
       return undefined;
     }
-    const args = node.arguments;
+    const finish = call => (api.draft.after ? call + '; ' + base + '.' + api.draft.after : call);
     if (args.length && fact(args.at(-1))?.arity) {
-      if (
-        api.owner === 'Transform.position' &&
-        api.access === 'write' &&
-        args.length === 1 &&
-        fact(args[0]).unit === 'world'
-      ) {
+      if (args.length === 1 && fact(args[0]).arity === 3 && fact(args[0]).unit === 'world') {
         const vector = mappedCall(args[0], self, false, true);
-        if (vector) {
-          return base + '.copyPosition(' + vector + ')';
+        if (vector && api.owner === 'Transform.position' && api.access === 'write') {
+          return finish(base + '.copyPosition(' + vector + ')');
+        }
+        if (vector && api.draft.vectorArg === 0 && arity === 1) {
+          return base + '.' + template.replace('$args', () => vector);
         }
       }
+      return undefined;
+    }
+    if (
+      (arity !== undefined && args.length !== arity) ||
+      (minArgs !== undefined && args.length < minArgs) ||
+      (maxArgs !== undefined && args.length > maxArgs)
+    ) {
       return undefined;
     }
     if (adapter === 'entity') {
       const call = target === 'entity' ? { ...node, base: { ...node.base, base: receiver } } : node;
       return draftEntityCall(call, self, syntax);
     }
-    if (arity !== undefined && args.length !== arity) {
-      return undefined;
-    }
-    const parts = args.map(arg => {
+    const parts = args.map((arg, index) => {
       const value = syntax.draftExpression(arg, self);
       if (value === undefined) {
         return undefined;
       }
       const { unit: units, valueType, arity } = fact(arg) ?? {};
-      if (unit && valueType && valueType !== 'number' && !arity) {
+      if (api.draft.vectorArg === index && (valueType !== 'Vector3' || units !== 'world')) {
         return undefined;
       }
-      if (unit !== 'world') {
-        return unit && units && unit !== units ? undefined : value;
+      const expected = api.draft.worldArg === index ? 'world' : unit;
+      if (expected && valueType && valueType !== 'number' && !arity) {
+        return undefined;
+      }
+      if (expected !== 'world') {
+        return expected && units && expected !== units ? undefined : value;
       }
       if (units === 'world' || value === '0') {
         return value;
@@ -174,9 +201,13 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     if (parts.some(part => part === undefined)) {
       return undefined;
     }
-    const call = base + '.' + template.replace('$args', () => parts.join(', '));
+    const suffix =
+      receiver.type === 'MemberExpression' && ['SoundEmitter', 'sg'].includes(receiver.identifier.name) && base !== 'sg'
+        ? '!.'
+        : '.';
+    const call = base + suffix + template.replace('$args', () => parts.join(', '));
     // A single-result Lua context takes only the first coordinate.
-    return !tuple && api.result?.arity === 3 ? call + '.x' : call;
+    return finish(!tuple && api.result?.arity === 3 ? call + '.x' : call);
   }
 
   function localDraft(node, self) {
