@@ -5,14 +5,7 @@ import { parseLua } from './lua-eval.mjs';
 import { luaParameterNames, luaText, returnsValue } from './lua-source.mjs';
 import { draftComponentConstructor } from './scaffold-js-draft.mjs';
 import { scaffoldState } from './state-analysis.mjs';
-import {
-  lineLabel,
-  luaComment,
-  parameterList,
-  parameterScope,
-  scaffoldFunctionBody,
-  todoHelper,
-} from './stickhead-scaffold.mjs';
+import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
 /** Component sources `--scaffold <file>` turns into one class scaffold. */
@@ -209,15 +202,14 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   const localNames = new Map(localFunctions.map((fn, index) => [fn.identifier.name, functionNames[index].exportName]));
 
   // Parameter names safe in TS, the TS parameter list, and the call arguments that forward them.
-  const signature = (parameters, options) => {
+  const signature = (parameters, body, options) => {
     const names = prefabFunctionNames(
       [{ name: 'fn', parameters: luaParameterNames({ parameters }), startLine: 0, startColumn: 0 }],
       [],
     )[0].parameterNames;
     return {
       names,
-      scope: parameterScope(parameters, names),
-      ...parameterList(parameters, names, options),
+      ...parameterList(parameters, names, body, options),
       forward: names.map((name, i) => (parameters[i].type === 'VarargLiteral' ? `...${name}` : name)),
     };
   };
@@ -247,7 +239,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   const lua = node => `/** Lua ${lineLabel(node)}. */`;
 
   const functions = localFunctions.map((fn, index) => {
-    const { typeParameters, list, names, scope } = signature(fn.parameters);
+    const { typeParameters, list, names, scope } = signature(fn.parameters, fn.body);
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     return `${lua(fn)}\nfunction ${functionNames[index].exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn, { self: selfIn(fn.parameters, null), scope })}\n}`;
   });
@@ -274,7 +266,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     for (const note of owner.notes) {
       docs.push(`Lua ${lineLabel(note)}: \`${luaText(source, note).split('\n')[0].trim()}\` (port by hand).`);
     }
-    const ctorParameters = signature(ctor.parameters.slice(1), { generic: false });
+    const ctorParameters = signature(ctor.parameters.slice(1), ctor.body, { generic: false });
     const {
       fields,
       statements,
@@ -298,7 +290,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       }
       const { fn, name, isStatic, closure } = entry;
       const parameters = isStatic ? fn.parameters : fn.parameters.slice(entry.explicitSelf ? 1 : 0);
-      const { typeParameters, list, names, scope } = signature(parameters);
+      const { typeParameters, list, names, scope } = signature(parameters, fn.body);
       const returns = returnsValue(fn.body) ? 'unknown' : 'void';
       const prefix = entry.private ? 'private ' : isStatic ? 'static ' : '';
       const note = entry.private ? " A constructor local function: it closes over the constructor's locals." : '';
@@ -322,7 +314,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
         const parameters = aliased.isStatic
           ? aliased.fn.parameters
           : aliased.fn.parameters.slice(aliased.explicitSelf ? 1 : 0);
-        const { typeParameters, list, forward } = signature(parameters);
+        const { typeParameters, list, forward } = signature(parameters, aliased.fn.body);
         const call = `${aliased.isStatic ? owner.name : 'this'}.${target}(${forward.join(', ')})`;
         const returns = returnsValue(aliased.fn.body) ? 'unknown' : 'void';
         return `${comment}\n${aliased.isStatic ? 'static ' : ''}${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;
@@ -332,7 +324,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
         return `${comment}\n${name}(...args: unknown[]): unknown {\nvoid args;\nreturn ${hole(statement)};\n}`;
       }
       // A local function stored as a method takes the component as its first argument.
-      const { typeParameters, list, forward } = signature(local.parameters.slice(1));
+      const { typeParameters, list, forward } = signature(local.parameters.slice(1), local.body);
       const returns = returnsValue(local.body) ? 'unknown' : 'void';
       const call = `${localNames.get(target)}(${['this', ...forward].join(', ')})`;
       return `${comment}\n${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;

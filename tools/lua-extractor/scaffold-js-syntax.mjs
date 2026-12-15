@@ -409,17 +409,30 @@ export function createJsDrafter(api) {
       return { code, named, open: !named, note: whole || named ? '' : draftNote(node, self) };
     };
     const [left, right] = [operand(expression.left), operand(expression.right)];
-    // Two type parameters have no overlap for TS.
-    const first = left.named && right.named ? `(${left.code} as unknown)` : left.code;
+    // TS finds no overlap between two type parameters, or between a constrained name and a literal of another type.
+    const apart = (node, other) =>
+      other.type !== 'NilLiteral' && hole.kind(node) !== (other.type === 'StringLiteral' ? 'string' : undefined);
+    const cast =
+      (left.named && right.named) ||
+      (left.named && !right.open && hole.kind(expression.left) && apart(expression.left, expression.right)) ||
+      (right.named && !left.open && hole.kind(expression.right) && apart(expression.right, expression.left));
+    const first = cast ? `(${left.code} as unknown)` : left.code;
     const note = left.open || right.open ? whole || `${left.note}${right.note}` : '';
     return { note, code: `${first} ${operator} ${right.code}` };
   }
 
-  /** `self` is how the drafts write the Lua `self`, as for draftReference. */
+  /**
+   * `self` is how the drafts write the Lua `self`, as for draftReference. `hole.test(node)` writes a condition that needs
+   * no hole, and `hole.assuming(condition, truth, write)` writes what runs only when `condition` is `truth`.
+   */
   function renderDraftCondition(condition, hole, self, group = false) {
     if (condition.type === 'LogicalExpression') {
       const op = condition.operator === 'and' ? '&&' : '||';
-      const expression = `${renderDraftCondition(condition.left, hole, self, true)} ${op}\n${renderDraftCondition(condition.right, hole, self, true)}`;
+      const left = renderDraftCondition(condition.left, hole, self, true);
+      const right = hole.assuming(condition.left, op === '&&', () =>
+        renderDraftCondition(condition.right, hole, self, true),
+      );
+      const expression = `${left} ${op}\n${right}`;
       return group ? `(\n${expression}\n)` : expression;
     }
     if (condition.type === 'UnaryExpression' && condition.operator === 'not') {
@@ -431,6 +444,10 @@ export function createJsDrafter(api) {
     if (condition.type === 'NilLiteral') {
       return 'false';
     }
+    const known = hole.test(condition);
+    if (known !== undefined) {
+      return known;
+    }
     const comparison = renderComparison(condition, hole, self);
     return comparison
       ? `${comparison.note}${comparison.code}`
@@ -441,14 +458,14 @@ export function createJsDrafter(api) {
    * A `for ... in`: any iterator becomes a `for … of` whose iterable is the hole. `pairs` and `ipairs` over a table get a
    * draft; an `ipairs` whose index the body does not use iterates the values alone.
    */
-  function draftGenericLoop(statement, names, hole, self) {
+  function draftGenericLoop(statement, names, hole, self, elements) {
     const { variables, iterators } = statement;
     const line = iterators[0].loc.start.line;
     const header = iterators.length === 1 ? iterators[0] : headerNode(iterators);
     const list = iteratedTable(statement, 'ipairs');
     if (list && variables.length === 2 && !bodyNames(statement).read.has(variables[0].name)) {
       const note = draftNote(list, self, `for (let ${names[1]} of `, ') {');
-      const opening = `${note}for (let ${names[1]} of ${hole(line, 'Iterable<unknown>')}) {`;
+      const opening = `${note}for (let ${names[1]} of ${hole(line, `Iterable<${elements[1] ?? 'unknown'}>`)}) {`;
       return { header, opening, unused: `void [${names[1]}];`, closing: '}' };
     }
     const bindings = names.join(', ');
@@ -459,7 +476,9 @@ export function createJsDrafter(api) {
         ? `// ${names[0]} counts from 1, as in Lua.\n` +
           draftNote(list, self, `for (let [${bindings}] of Array.from(`, ', (value, index) => [index + 1, value])) {')
         : '';
-    const types = variables.map((_, index) => (list && index === 0 ? 'number' : 'unknown')).join(', ');
+    const types = variables
+      .map((_, index) => (list && index === 0 ? 'number' : (elements[index] ?? 'unknown')))
+      .join(', ');
     const opening = `${note}for (let [${bindings}] of ${hole(line, `Iterable<[${types}]>`)}) {`;
     return { header, opening, unused: `void [${bindings}];`, closing: '}' };
   }
@@ -521,15 +540,15 @@ export function createJsDrafter(api) {
 
   /**
    * A loop or `do` block as JS around its body, which the scaffold renders statement by statement: the Lua `header` to
-   * quote above it, `opening`, the `unused` mark of its variables and `closing`. `variables` are their TS names. `condition(node)` writes a `while` /
+   * quote above it, `opening`, the `unused` mark of its variables and `closing`. `variables` are their TS names and `elements` the types known for them. `condition(node)` writes a `while` /
    * `until` condition with its Lua comment. Undefined for any other statement.
    */
-  function draftLoop(statement, todo, hole, self, condition) {
+  function draftLoop(statement, todo, hole, self, condition, elements) {
     const used = new Set([todo, 'eval', 'arguments']);
     switch (statement.type) {
       case 'ForGenericStatement': {
         const names = statement.variables.map(variable => uniqueIdentifier(variable.name, used));
-        return { ...draftGenericLoop(statement, names, hole, self), variables: names };
+        return { ...draftGenericLoop(statement, names, hole, self, elements), variables: names };
       }
       case 'ForNumericStatement': {
         const name = uniqueIdentifier(statement.variable.name, used);
@@ -565,6 +584,10 @@ export function createJsDrafter(api) {
       const [value] = statement.arguments;
       if (value.type === 'BooleanLiteral' || value.type === 'NilLiteral') {
         return `return ${draftExpression(value, self)};`;
+      }
+      const query = hole.query(value);
+      if (query !== undefined) {
+        return `return ${query};`;
       }
       const note = draftNote(value, self, 'return ', ';');
       const comparison = renderComparison(value, hole, self);

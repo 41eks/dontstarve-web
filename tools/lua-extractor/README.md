@@ -415,7 +415,14 @@ An operand of `==` or `~=` that is a parameter or loop variable is in scope, so 
 ordered comparison keeps its hole, because the type of the name is still unknown.
 
 Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
-constrain it or replace it with the real type when porting. `self`, rest parameters and constructor parameters, which
+constrain it or replace it with the real type when porting. [scaffold-types.mjs](scaffold-types.mjs)
+constrains it already when the uses settle a type. A name that EntityScript methods with a simple TS signature are
+called on becomes `AttackerTypeUnknown extends { hasTag(tag: string): boolean }`, one passed as a tag becomes `string`,
+and `| undefined` is added when the body also tests it for nil. Loop variables get the same type in their `Iterable`.
+The boolean queries (`HasTag`, `HasTags`, `HasOneOfTags`, `IsValid`) on such a name are code when their arguments are
+literals or typed names: `attacker.hasTag(v)`, with `attacker!` where no earlier test proves it non-nil. Calls that
+change the entity, such as `AddTag`, only add to the constraint and keep their TODO, since the port decides who owns
+that state. `self`, rest parameters and constructor parameters, which
 cannot have one, stay `unknown`.
 
 The value forms assume the Lua idioms: `(cond ? value : default)` differs when `value` is nil or false (a boolean

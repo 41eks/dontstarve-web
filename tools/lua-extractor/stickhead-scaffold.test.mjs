@@ -205,7 +205,7 @@ test('drafts Vector3 locals as three.js vectors, math functions as Math and Tran
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'PlayThunderSound');
   const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
 
-  draft('lighting.isValid()');
+  assert.match(output, /!\(\nlighting\.isValid\(\)\n\)/);
   draft('let pos = lighting.getPosition();');
   draft('let pos0 = other.getPosition();');
   draft('let diff = pos.clone().sub(pos0);');
@@ -310,8 +310,8 @@ test('drafts entity calls in their lua-api-map form and leaves other receivers i
   ].join('\n');
   const output = emitSourceScaffold(source, 'components/example.lua', 'OnHit');
 
-  assert.match(output, /\/\/ JS draft: inst.HasTags\(\["a", "b"\]\)\nTODO<boolean>\(2\)/);
-  assert.match(output, /\/\/ JS draft: inst.HasOneOfTags\(\["c"\]\)\nTODO<boolean>\(2\)/);
+  assert.match(output, /\ninst.HasTags\(\["a", "b"\]\) \|\|\n/);
+  assert.match(output, /\ninst.HasOneOfTags\(\["c"\]\)\n/);
   assert.match(output, /\/\/ JS draft: inst.addTag\("NOCLICK"\);\nTODO<void>\(3\);/);
   assert.match(output, /\/\/ JS draft: inst.entity.AddTag\("FX"\);\nTODO<void>\(5\);/);
   assert.match(output, /\/\/ JS draft: self.inst.remove\(\);\nTODO<void>\(6\);/);
@@ -404,14 +404,8 @@ test('scaffolds the body of every loop kind statement by statement', () => {
 
   // The index is unused: the values alone. The body keeps its own `if`.
   const values = body('for i, v in ipairs(self.tags) do\nif item:HasTag(v) then\nreturn true\nend\nend');
-  assert.match(
-    values,
-    /\/\/ JS draft: for \(let v of self.tags\) \{\nfor \(let v of TODO<Iterable<unknown>>\(2\)\) \{/,
-  );
-  assert.match(
-    values,
-    /\/\/ JS draft: item.hasTag\(v\)\nTODO<boolean>\(3\)\n\) \{\n\/\/ Lua 4: return true\nreturn true;/,
-  );
+  assert.match(values, /\/\/ JS draft: for \(let v of self.tags\) \{\nfor \(let v of TODO<Iterable<string>>\(2\)\) \{/);
+  assert.match(values, /\/\/ Lua 3: item:HasTag\(v\)\nitem.hasTag\(v\)\n\) \{\n\/\/ Lua 4: return true\nreturn true;/);
   // The index is used: it counts from 1.
   assert.match(
     body('for i, v in ipairs(self.tags) do self.order[v] = i end'),
@@ -611,4 +605,40 @@ end`;
   assert.match(output, /Lua 7: attacker == nil\nattacker === undefined\n/);
   assert.match(output, /return repair_item === undefined;/);
   assert.match(output, /return TODO<unknown>\(9\) === undefined;/);
+});
+
+test('constrains parameters and loop variables by their entity calls and writes the queries as code', () => {
+  const source = `local function f(inst, target, tag, other, count)
+  if target ~= nil and target:HasTag("player") and target:IsValid() then return target:HasTag(tag) end
+  if target:HasTag("x") then return false end
+  if not other then return false end
+  if other:HasOneOfTags({"a", tag}) or other:HasTag("a"..tag) then inst:AddTag("busy") end
+  for k, v in pairs(self.list) do
+    if v:HasTag(k) and v.components.health ~= nil then count:Remove() end
+  end
+  if target == nil then target = find(); if target ~= nil and target:IsValid() then return true end end
+end`;
+  const output = emitSourceScaffold(source, 'components/example.lua', 'f');
+  assert.deepEqual(ts.transpileModule(output, { reportDiagnostics: true }).diagnostics, []);
+  assert.match(output, /InstTypeUnknown extends \{ addTag\(tag: string\): void \}, /);
+  assert.match(
+    output,
+    /TargetTypeUnknown extends \{ hasTag\(tag: string\): boolean; isValid\(\): boolean \} \| undefined, TagTypeUnknown extends string, /,
+  );
+  // Remove alone does not make an entity.
+  assert.match(output, /, CountTypeUnknown>/);
+  assert.match(output, /\ntarget !== undefined &&\ntarget\.hasTag\("player"\)\n\) &&\ntarget\.isValid\(\)\n/);
+  assert.match(output, /return target\.hasTag\(tag\);/);
+  // Not proven non-nil here, as in Lua, where the call would fail.
+  assert.match(output, /\ntarget!\.hasTag\("x"\)\n/);
+  // A condition on an entity, and its value after the return.
+  assert.match(output, /!\(\nother\n\)/);
+  assert.match(output, /\nother\.HasOneOfTags\(\["a", tag\]\) \|\|\n/);
+  // A computed argument and a call that changes the entity keep their holes.
+  assert.match(output, /JS draft: other\.hasTag\(`a\$\{tag\}`\)\nTODO<boolean>\(5\)/);
+  assert.match(output, /JS draft: inst\.addTag\("busy"\);\nTODO<void>\(5\);/);
+  assert.match(output, /Iterable<\[string, \{ hasTag\(tag: string\): boolean \}\]>/);
+  assert.match(output, /\nv\.hasTag\(k\) &&\n/);
+  // Assigned inside a hole after TS narrowed it to undefined.
+  assert.match(output, /TODO<unknown>\(9\) !== undefined &&\n[^\n]*\nTODO<boolean>\(9\)/);
 });

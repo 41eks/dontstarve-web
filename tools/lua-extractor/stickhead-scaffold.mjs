@@ -8,6 +8,7 @@ import {
 } from './lua-source.mjs';
 import { prefabFunctionNames, uniqueIdentifier } from './stickhead-signatures.mjs';
 import { scaffoldState } from './state-analysis.mjs';
+import { inferBinding, provenBy, queryCall } from './scaffold-types.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import {
   draftLoop,
@@ -28,6 +29,17 @@ function alwaysReturns(statements) {
     last?.type === 'IfStatement' &&
     last.clauses.at(-1).type === 'ElseClause' &&
     last.clauses.every(clause => alwaysReturns(clause.body))
+  );
+}
+
+/** Whether a block ends by leaving the code after its `if`, as TS sees it. */
+function alwaysLeaves(statements) {
+  const last = statements.at(-1);
+  return (
+    ['ReturnStatement', 'BreakStatement'].includes(last?.type) ||
+    (last?.type === 'IfStatement' &&
+      last.clauses.at(-1).type === 'ElseClause' &&
+      last.clauses.every(clause => alwaysLeaves(clause.body)))
   );
 }
 
@@ -90,6 +102,7 @@ export function emitStickHeadScaffold(
     unexecuted,
     jsDraft: stateDrafts,
     stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
+    scope: parameterScope(nodes[index].parameters, parameterNames),
   });
 }
 
@@ -119,10 +132,12 @@ export function parseSourceScaffold(value, sources = []) {
 
 /**
  * The TS parameters of a Lua function. Only their types are unknown, so with `generic` each has a type parameter of its
- * own (`attacker: AttackerTypeUnknown`) that the port constrains or replaces in one place. A constructor cannot declare
- * any, and `self` is the component, so those stay `unknown`.
+ * own (`attacker: AttackerTypeUnknown`) that the port constrains or replaces in one place. Its uses in `body` constrain
+ * it already when they settle a type (see scaffold-types.mjs). A constructor cannot declare any, and `self` is the
+ * component, so those stay `unknown`. `scope` maps the Lua names the body starts with to their bindings.
  */
-export function parameterList(parameters, names, { generic = true } = {}) {
+export function parameterList(parameters, names, body, { generic = true } = {}) {
+  const scope = parameterScope(parameters, names, generic ? body : undefined);
   const used = new Set(names);
   const types = [];
   const list = names.map((name, i) => {
@@ -140,15 +155,21 @@ export function parameterList(parameters, names, { generic = true } = {}) {
       ),
       used,
     );
-    types.push(type);
+    const constraint = scope.get(parameters[i].name)?.type;
+    types.push(constraint ? `${type} extends ${constraint}` : type);
     return `${name}: ${type}`;
   });
-  return { typeParameters: types.length ? `<${types.join(', ')}>` : '', list };
+  return { typeParameters: types.length ? `<${types.join(', ')}>` : '', list, scope };
 }
 
-/** The names a function's body starts with: Lua parameter → TS name. */
-export function parameterScope(parameters, names) {
-  return new Map(names.flatMap((name, i) => (parameters[i].type === 'Identifier' ? [[parameters[i].name, name]] : [])));
+/** The names a function's body starts with: Lua parameter → binding, typed by its uses when `body` is given. */
+function parameterScope(parameters, names, body) {
+  return new Map(
+    names.flatMap((name, i) => {
+      const { type, name: lua } = parameters[i];
+      return type === 'Identifier' ? [[lua, body && name !== 'self' ? inferBinding(lua, name, body) : { name }]] : [];
+    }),
+  );
 }
 
 /**
@@ -163,8 +184,9 @@ export function sourceFunctionSignature(node, name = 'LuaSignature', { generic =
     [{ name, parameters: luaParameterNames({ parameters }), startLine: loc.start.line, startColumn: loc.start.column }],
     [['LuaSignature']],
   );
-  const { typeParameters, list } = parameterList(parameters, parameterNames, { generic });
+  const { typeParameters, list, scope } = parameterList(parameters, parameterNames, node.body, { generic });
   return {
+    scope,
     parameters,
     exportName,
     parameterNames,
@@ -205,12 +227,15 @@ export function emitSourceScaffold(source, file, selector, unexecuted = [], opti
   const [node] = matches;
   const { loc } = node;
   const name = location ? `callback_L${loc.start.line}C${loc.start.column + 1}` : selector.replace(/[^\w]/g, '_');
-  const { parameters, exportName, parameterNames, signature } = sourceFunctionSignature(node, name, { generic: true });
+  const { parameters, exportName, parameterNames, signature, scope } = sourceFunctionSignature(node, name, {
+    generic: true,
+  });
   return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
     unexecuted: unexecuted.filter(region => region.file === file),
     jsDraft: true,
     stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
     extension,
+    scope,
   });
 }
 
@@ -221,7 +246,7 @@ function emitFunctionScaffold(
   exportName,
   parameterNames,
   signature,
-  { unexecuted, jsDraft, extension, stateHints },
+  { unexecuted, jsDraft, extension, stateHints, scope },
 ) {
   const { parameters, loc } = node;
   const occupiedNames = new Set([exportName, ...parameterNames]);
@@ -237,7 +262,7 @@ function emitFunctionScaffold(
     jsDraft,
     stateHints,
     renderReturn: hooks?.renderReturn,
-    scope: parameterScope(parameters, parameterNames),
+    scope,
   });
   const helper = hasTodo || hooks?.hasTodo ? todoHelper(todo, file) : '';
   const preamble = hooks?.preamble() ?? '';
@@ -265,7 +290,8 @@ export function todoHelper(todo, file) {
  * `header` notes the `unexecuted` regions. `moved` maps statements ported elsewhere to the note that replaces them.
  * `prepared` maps whole-component constructor statements to their translation or draft note. With `jsDraft`, `self`
  * is how the drafts write the Lua `self` (see scaffold-js-syntax.mjs createJsDrafter): 'this' in a class body, null where it has none.
- * `scope` maps the Lua names the body starts with to TS names, which need no hole (see `hole`).
+ * `scope` maps the Lua names the body starts with to their bindings (`{ name }` and what scaffold-types.mjs infers),
+ * which need no hole (see `hole`).
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(
@@ -306,12 +332,27 @@ export function scaffoldFunctionBody(
   // The Lua names the code at this point can use: parameters and loop variables. A Lua `local` is declared by its hole
   // only, so from there on it hides a name instead of adding one.
   let names = scope;
+  // The bindings TS has narrowed to a value here.
+  let proven = new Set();
   const inBlock = (bindings, write) => {
-    const outer = names;
-    names = new Map([...outer, ...bindings]);
+    const outer = { names, proven };
+    names = new Map([...names, ...bindings]);
+    proven = new Set(proven);
     const text = write();
-    names = outer;
+    ({ names, proven } = outer);
     return text;
+  };
+  const bindingOf = node => (node.type === 'Identifier' ? names.get(node.name) : undefined);
+  const read = binding => (binding.optional && !proven.has(binding) ? `${binding.name}!` : binding.name);
+  const prove = (condition, truth) => {
+    const absent = provenBy(condition, truth, bindingOf, false);
+    provenBy(condition, truth, bindingOf).forEach(binding => proven.add(binding));
+    // Lua uses a name it knows to be nil only after assigning it, in a hole TS cannot see: the name needs a hole too.
+    for (const [lua, binding] of names) {
+      if (absent.includes(binding)) {
+        names.delete(lua);
+      }
+    }
   };
   const hide = statement => {
     const declared =
@@ -324,13 +365,29 @@ export function scaffoldFunctionBody(
   };
   /** A numbered hole, or the name in scope when `node` is one. */
   const hole = (line, type = 'void', node = undefined) => {
-    const known = node?.type === 'Identifier' ? names.get(node.name) : undefined;
-    if (known !== undefined) {
-      return known;
+    const known = node && bindingOf(node);
+    if (known) {
+      return known.name;
     }
     hasTodo = true;
     return `${todo}<${type}>(${line})`;
   };
+  hole.kind = node => bindingOf(node)?.kind;
+  hole.query = node => queryCall(node, bindingOf, read);
+  hole.test = node => {
+    const binding = bindingOf(node);
+    // Lua's "" is true, so a string is tested for nil.
+    return binding?.kind === 'entity'
+      ? binding.name
+      : binding?.kind === 'string'
+        ? `${binding.name} !== undefined`
+        : hole.query(node);
+  };
+  hole.assuming = (condition, truth, write) =>
+    inBlock([], () => {
+      prove(condition, truth);
+      return write();
+    });
 
   const inside = unexecuted.filter(
     region => region.startLine >= loc.start.line && region.endLine <= loc.end.line && region.kind !== 'function',
@@ -346,21 +403,34 @@ export function scaffoldFunctionBody(
     const region = inside.find(({ kind, startLine }) => kind === regionKind && startLine === node.loc.start.line);
     return region ? `${regionNote(region)}\n` : '';
   };
-  const render = (statements, bindings = [], after = () => '') =>
+  const render = (statements, bindings = [], after = () => '', condition = undefined) =>
     inBlock(bindings, () => {
+      if (condition) {
+        prove(condition, true);
+      }
       const lines = statements.map(statement => {
         const text = renderStatement(statement);
+        proveAfter(statement);
         hide(statement);
         return text;
       });
       return [...lines, after()].filter(Boolean).join('\n');
     });
+  // After `if x == nil then return end`, x has a value.
+  const proveAfter = statement => {
+    for (const { condition, body: branch } of statement.type === 'IfStatement' ? statement.clauses : []) {
+      if (!condition || !alwaysLeaves(branch)) {
+        return;
+      }
+      prove(condition, false);
+    }
+  };
   const renderStatement = statement => {
     if (moved.has(statement)) {
       return `// Lua ${lineLabel(statement)}: ${moved.get(statement)}`;
     }
     if (statement.type === 'IfStatement') {
-      const branches = statement.clauses.map((clause, index) => {
+      const branch = (clause, index) => {
         if (clause.type === 'ElseClause') {
           return `} else {\n${marked(clause)}${render(clause.body)}`;
         }
@@ -370,14 +440,31 @@ export function scaffoldFunctionBody(
         const test = jsDraft
           ? drafts.renderDraftCondition(condition, hole, self)
           : hole(condition.loc.start.line, 'boolean');
-        return `${keyword} (\n${comment}\n${test}\n) {\n${marked(clause)}${render(clause.body)}`;
-      });
+        return `${keyword} (\n${comment}\n${test}\n) {\n${marked(clause)}${render(clause.body, [], undefined, condition)}`;
+      };
+      // Each branch runs only when the conditions before it are false.
+      const branches = inBlock([], () =>
+        statement.clauses.map((clause, index) => {
+          const text = branch(clause, index);
+          if (clause.condition) {
+            prove(clause.condition, false);
+          }
+          return text;
+        }),
+      );
       return `${branches.join('\n')}\n}`;
     }
     const written = statement.type === 'ReturnStatement' ? renderReturn?.(statement) : undefined;
     if (written !== undefined) {
       return written;
     }
+    const luaNames = statement.variables ?? (statement.variable ? [statement.variable] : []);
+    const isLoop = statement.type === 'ForGenericStatement';
+    // The counter of an `ipairs` is a number, whatever it is passed to.
+    const counts = isLoop && statement.iterators[0].base?.name === 'ipairs';
+    const elements = luaNames.map(({ name }, index) =>
+      isLoop && !(counts && index === 0) ? inferBinding(name, name, statement.body) : {},
+    );
     const loop = jsDraft
       ? drafts.draftLoop(
           statement,
@@ -385,15 +472,16 @@ export function scaffoldFunctionBody(
           hole,
           self,
           condition => `${commented(condition)}\n${drafts.renderDraftCondition(condition, hole, self)}`,
+          elements.map(({ type }) => type),
         )
       : undefined;
     if (loop) {
-      const luaNames = statement.variables ?? (statement.variable ? [statement.variable] : []);
       // An `until` is written after the body it ends, whose locals it sees.
       const body = render(
         statement.body,
-        luaNames.map(({ name }, index) => [name, loop.variables[index]]),
+        luaNames.map(({ name }, index) => [name, { ...elements[index], name: loop.variables[index] }]),
         typeof loop.closing === 'function' ? loop.closing : undefined,
+        statement.type === 'WhileStatement' ? statement.condition : undefined,
       );
       return [
         ...(loop.header ? [commented(loop.header)] : []),

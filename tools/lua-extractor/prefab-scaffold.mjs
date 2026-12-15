@@ -1,13 +1,6 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
 import { scaffoldState } from './state-analysis.mjs';
-import {
-  lineLabel,
-  luaComment,
-  parameterList,
-  parameterScope,
-  scaffoldFunctionBody,
-  todoHelper,
-} from './stickhead-scaffold.mjs';
+import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
 /** Prefab sources `--scaffold <file>` turns into one module scaffold without a recorded profile. */
@@ -124,14 +117,14 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const texts = functions.map(({ fn, lua, method, nested, guard, statement }, index) => {
     const { exportName, parameterNames } = names[index];
     const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
-    const { typeParameters, list } = parameterList(parameters, parameterNames);
+    const { typeParameters, list, scope } = parameterList(parameters, parameterNames, fn.body);
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
       todo,
       returnType: 'unknown',
       moved,
-      scope: parameterScope(parameters, parameterNames),
+      scope,
       jsDraft: true,
     });
     hasTodo ||= result.hasTodo;
