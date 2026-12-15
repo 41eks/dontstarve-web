@@ -2,11 +2,20 @@ import { removeComponent } from '../../prefab/src/components';
 import type { LuaFn } from './luaFn';
 import type { Vector3 } from 'three';
 import type { WorkInst } from './workable';
+import type { DerivedTags } from './derivedTags';
 import { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import type { Propagator } from './propagator';
 import type { FireFX } from './firefx';
-import { peekWorldContent, WorldContentKey, batch, createMemo, createSignal, readonlySignal } from '../../signals/src';
+import {
+  peekWorldContent,
+  WorldContentKey,
+  createMemo,
+  createSignal,
+  readonlySignal,
+  type Memo,
+  type ReadonlySignal,
+} from '../../signals/src';
 
 const SMOLDER_TICK_TIME = 2;
 // tuning.lua: MIN_SMOLDER_TIME = .5*seg_time, MAX_SMOLDER_TIME = seg_time.
@@ -96,49 +105,9 @@ export interface BurnSmoke {
   Remove(): void;
 }
 
-/** `inst:AddOrRemoveTag(tag, condition)`. */
-function AddOrRemoveTag(inst: BurnableInst, tag: string, condition: boolean): void {
-  if (condition) {
-    inst.addTag(tag);
-  } else {
-    inst.removeTag(tag);
-  }
-}
-
-/** Lua 6-10. The `canlight` property setter. */
-function oncanlight(self: Burnable): void {
-  // Lua 7: local can_light_state = not self.burning and self.canlight
-  const can_light_state = !self.IsBurning() && self.canlight;
-  // Lua 8: self.inst:AddOrRemoveTag("canlight", can_light_state)
-  AddOrRemoveTag(self.inst, 'canlight', can_light_state);
-  // Lua 9: self.inst:AddOrRemoveTag("nolight", not can_light_state)
-  AddOrRemoveTag(self.inst, 'nolight', !can_light_state);
-}
-
-/** Lua 12-15. The `burning` property setter. */
-function onburning(self: Burnable, burning: boolean): void {
-  // Lua 13: self.inst:AddOrRemoveTag("fire", burning)
-  AddOrRemoveTag(self.inst, 'fire', burning);
-  // Lua 14: oncanlight(self)
-  oncanlight(self);
-}
-
-/** Lua 17-19. The `smoldering` property setter. */
-function onsmoldering(self: Burnable, smoldering: boolean): void {
-  // Lua 18: self.inst:AddOrRemoveTag("smolder", smoldering)
-  AddOrRemoveTag(self.inst, 'smolder', smoldering);
-}
-
-/** Lua 21-23. The `ignorefuel` property setter. */
-function onignorefuel(self: Burnable, ignorefuel: boolean): void {
-  // Lua 22: self.inst:AddOrRemoveTag("burnableignorefuel", ignorefuel)
-  AddOrRemoveTag(self.inst, 'burnableignorefuel', ignorefuel);
-}
-
-/** Lua 25-27. */
-function onstokeablefire(self: Burnable, stokeablefire: boolean): void {
-  AddOrRemoveTag(self.inst, 'stokeablefire', stokeablefire);
-}
+/** The tags of a burnable that nothing set alight, which most are. */
+const CANLIGHT_TAGS: readonly string[] = Object.freeze(['canlight']);
+const NOLIGHT_TAGS: readonly string[] = Object.freeze(['nolight']);
 /** Lua 212-249. One smolder tick, every SMOLDER_TICK_TIME seconds while smoldering. */
 function SmolderUpdate(inst: BurnableInst, self: Burnable): void {
   // Lua 213-222: the heat of every propagator within 12 units (TheSim:FindEntities(x, y, z, 12)).
@@ -241,14 +210,13 @@ function OnKilled(inst: BurnableInst) {
 /**
  * Lua 29-68: components/burnable.lua `Burnable`.
  *
- * Property setters (Lua 61-68): `burning` → `onburning`, `canlight` → `oncanlight`, `smoldering` → `onsmoldering` and
- * `ignorefuel` → `onignorefuel` run after each assignment, including the constructor's first one.
+ * The property setters (Lua 6-27, 61-68) only add and remove tags, so `derivedTags` gives the tags from the fields.
+ * OnRemoveFromEntity's RemoveTag of them is addComponent's registration ending.
  *
- * `burning` and `smoldering` are private signals behind read-only views, so displays and `phase` follow them; Lua's
- * assignments go through `SetBurning` / `SetSmoldering`, which run the setters. `self.task` is the burn timer and
+ * `burning` and `smoldering` are private signals behind read-only views, so displays and `phase` follow them. `self.task` is the burn timer and
  * `self.smolder_task` the smolder tick, both on the game-time scheduler (packages/componets/AGENTS.md).
  */
-export class Burnable {
+export class Burnable implements DerivedTags {
   readonly inst: BurnableInst;
   private controlled_burn?: ControlledBurn;
   private stopDeath?: () => void;
@@ -260,12 +228,7 @@ export class Burnable {
   nocharring = false;
   fastextinguish = false;
   fxprefab?: string;
-  get stokeablefire() {
-    return this.inst.hasTag('stokeablefire');
-  }
-  set stokeablefire(value: boolean) {
-    onstokeablefire(this, value);
-  }
+  private readonly stokeablefireState = createSignal(false);
   flammability: number;
   private readonly fxdata: BurnFXData[];
   private fxlevel: number;
@@ -283,8 +246,8 @@ export class Burnable {
   onignite?: BurnableOnIgniteFn;
   onextinguish?: BurnableOnExtinguishFn;
   onburnt?: BurnableOnBurntFn;
-  private canlightValue = false;
-  private ignorefuelValue = false;
+  private readonly canlightState = createSignal(true);
+  private readonly ignorefuelState = createSignal(false);
   lightningimmune: boolean;
   private smoke?: BurnSmoke;
   /** SpawnPrefab for this inst's burn fx; the owning prefab supplies it with its AddBurnFX entries. */
@@ -299,6 +262,8 @@ export class Burnable {
   private readonly smolder_task: ComponentTimer;
   private readonly removedState = createSignal(false);
   private readonly phaseMemo;
+  private readonly derivedTagsMemo: Memo<readonly string[]>;
+  readonly derivedTags: ReadonlySignal<readonly string[]>;
   /** Read-only view of the burn timer: scheduled while burning with a burn time, expired once it burnt out. */
   readonly timer;
   readonly phase;
@@ -324,6 +289,26 @@ export class Burnable {
       return this.burningState.get() ? 'burning' : this.smolderingState.get() ? 'smoldering' : burnt ? 'burnt' : 'idle';
     });
     this.phase = readonlySignal(this.phaseMemo);
+    this.derivedTagsMemo = createMemo(() => {
+      const burning = this.burningState.get();
+      const smoldering = this.smolderingState.get();
+      const ignorefuel = this.ignorefuelState.get();
+      const stokeablefire = this.stokeablefireState.get();
+      // Lua 7: local can_light_state = not self.burning and self.canlight
+      const canlight = this.canlightState.get() && !burning;
+      const light = canlight ? CANLIGHT_TAGS : NOLIGHT_TAGS;
+      if (!burning && !smoldering && !ignorefuel && !stokeablefire) {
+        return light;
+      }
+      return Object.freeze([
+        ...(burning ? ['fire'] : []),
+        ...light,
+        ...(smoldering ? ['smolder'] : []),
+        ...(ignorefuel ? ['burnableignorefuel'] : []),
+        ...(stokeablefire ? ['stokeablefire'] : []),
+      ]);
+    });
+    this.derivedTags = readonlySignal(this.derivedTagsMemo);
     // Lua 30: self.inst = inst
     this.inst = inst;
     // Lua 32: self.flammability = 1
@@ -335,53 +320,35 @@ export class Burnable {
     // Lua 36: self.fxchildren = {}
     this.fxchildren = [];
     // Lua 37: self.fxoffset = nil
-    // Lua 38: self.burning = false
-    this.SetBurning(false);
+    // Lua 38, 42, 43 and 50: burning, smoldering, stokeablefire and canlight are the signals above.
     // Lua 39: self.burntime = nil
     // Lua 40: self.extinguishimmediately = true
     this.extinguishimmediately = true;
     // Lua 41: self.smoldertimeremaining = nil
-    // Lua 42: self.smoldering = false
-    this.SetSmoldering(false);
-    // Lua 43: self.stokeablefire = false
-    this.stokeablefire = false;
     // Lua 45-49: callbacks start nil.
-    // Lua 50: self.canlight = true
-    this.canlight = true;
     // Lua 52: self.lightningimmune = false
     this.lightningimmune = false;
     // Lua 58-59: self.task and self.smolder_task are the timers above, stopped.
   }
 
-  /** Lua `self.burning = value`, through its property setter. */
-  private SetBurning(burning: boolean): void {
-    batch(() => {
-      this.burningState.set(burning);
-      onburning(this, burning);
-    });
-  }
-
-  /** Lua `self.smoldering = value`, through its property setter. */
-  private SetSmoldering(smoldering: boolean): void {
-    this.smolderingState.set(smoldering);
-    onsmoldering(this, smoldering);
-  }
-
   get canlight(): boolean {
-    return this.canlightValue;
+    return this.canlightState.value;
   }
   set canlight(value: boolean) {
-    this.canlightValue = value;
-    oncanlight(this);
+    this.canlightState.set(value);
   }
 
   /** Set true so igniting and extinguishing leave a fueled component alone. */
   get ignorefuel(): boolean {
-    return this.ignorefuelValue;
+    return this.ignorefuelState.value;
   }
   set ignorefuel(value: boolean) {
-    this.ignorefuelValue = value;
-    onignorefuel(this, value);
+    this.ignorefuelState.set(value);
+  }
+
+  /** Whether a controlled burner can stoke the fire: it burns uncontrolled on an inst without health. */
+  get stokeablefire(): boolean {
+    return this.stokeablefireState.value;
   }
 
   /** A world entity's Fueled; an inventory item's fueled settles its own consumption. */
@@ -608,7 +575,7 @@ export class Burnable {
       !this.removedState.value
     ) {
       // Lua 253: self.smoldering = true
-      this.SetSmoldering(true);
+      this.smolderingState.set(true);
       // Lua 254-256
       this.onsmoldering?.(this.inst);
       // Lua 258-277: self.smoke = SpawnPrefab("smoke_plant"), following the only burn fx's symbol (with fxoffset) when
@@ -644,7 +611,7 @@ export class Burnable {
   /** Lua 346-350. */
   StokeControlledBurn(): void {
     this.controlled_burn = undefined;
-    this.stokeablefire = false;
+    this.stokeablefireState.set(false);
     this.SetFXLevel(this.fxlevel, 1);
   }
 
@@ -663,15 +630,15 @@ export class Burnable {
           duration_creature: skills?.IsActivated('willow_controlled_burn_2') ? 3 : undefined,
           damage: skills?.IsActivated('willow_controlled_burn_3') ? 1.5 : undefined,
         };
-        this.stokeablefire = !this.inst.components.health;
+        this.stokeablefireState.set(!this.inst.components.health);
       } else {
         this.controlled_burn = undefined;
-        this.stokeablefire = false;
+        this.stokeablefireState.set(false);
       }
       // Lua 369: self:StopSmoldering()
       this.StopSmoldering();
       // Lua 371: self.burning = true
-      this.SetBurning(true);
+      this.burningState.set(true);
       // Lua 372: self.inst:ListenForEvent("death", OnKilled)
       this.stopDeath = this.inst.ListenForEvent?.('death', () => OnKilled(this.inst));
       // Lua 373: self:SpawnFX(immediate)
@@ -773,7 +740,7 @@ export class Burnable {
         this.smoke = undefined;
       }
       // Lua 437: self.smoldering = false
-      this.SetSmoldering(false);
+      this.smolderingState.set(false);
       // Lua 438-441: self.smolder_task:Cancel(); self.smolder_task = nil
       this.smolder_task.stop();
       // Lua 442: self.smoldertimeremaining = nil
@@ -833,9 +800,9 @@ export class Burnable {
       }
       // Lua 481-482
       this.controlled_burn = undefined;
-      this.stokeablefire = false;
+      this.stokeablefireState.set(false);
       // Lua 484: self.burning = false
-      this.SetBurning(false);
+      this.burningState.set(false);
       // Lua 485: self:KillFX()
       this.KillFX();
       if (
@@ -960,12 +927,7 @@ export class Burnable {
     this.Extinguish();
     // Lua 597-600: self.task:Cancel(); self.task = nil
     this.task.stop();
-    // Lua 601: self.inst:RemoveTag("canlight")
-    this.inst.removeTag('canlight');
-    // Lua 602: self.inst:RemoveTag("nolight")
-    this.inst.removeTag('nolight');
-    // Lua 603: self.inst:RemoveTag("burnableignorefuel")
-    this.inst.removeTag('burnableignorefuel');
+    // Lua 601-603: the derived tags leave with the component.
     this.release();
   }
 
@@ -991,7 +953,7 @@ export class Burnable {
     }
   }
 
-  /** Stops the timers and releases the spawners, the phase memo and an owned scheduler. */
+  /** Stops the timers and releases the spawners, the memos and an owned scheduler. */
   private release(): void {
     if (this.removedState.value) {
       return;
@@ -1005,6 +967,7 @@ export class Burnable {
     this.spawnfx = undefined;
     this.spawnsmoke = undefined;
     this.phaseMemo.dispose();
+    this.derivedTagsMemo.dispose();
     if (this.ownsScheduler) {
       this.scheduler.dispose();
     }

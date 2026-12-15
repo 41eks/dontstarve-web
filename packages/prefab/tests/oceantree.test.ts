@@ -92,8 +92,8 @@ it('loads imported save records with the stage bank, sway clip, tags and compone
     awake.set(false);
     const inst = spawn(tall);
     expect(inst.status.value).toBe('asleep');
-    // MakeWaterObstaclePhysics, fn's AddTag in order, MakeSnowCoveredPristine, then the burnable and inspectable
-    // constructors; workable's SetWorkAction(CHOP) tag is derived from its state.
+    // MakeWaterObstaclePhysics, fn's AddTag in order, MakeSnowCoveredPristine, then the inspectable constructor;
+    // burnable's tag and workable's SetWorkAction(CHOP) tag are derived from their state.
     expect(inst.listTags()).toEqual([
       'blocker',
       'ignorewalkableplatforms',
@@ -102,8 +102,8 @@ it('loads imported save records with the stage bank, sway clip, tags and compone
       'event_trigger',
       'tree',
       'SnowCovered',
-      'canlight',
       'inspectable',
+      'canlight',
       'CHOP_workable',
     ]);
     expect(inst.sprite.sprite.value.source).toMatchObject({

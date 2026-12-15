@@ -81,15 +81,15 @@ it('loads the imported save record with the clip, tags, bank and component value
   const { prefabs, spawn, records, definitions, requested, dispose } = setup();
   try {
     const inst = spawn(pillars[0]!);
-    // MakeWaterObstaclePhysics's blocker, fn's AddTag in order, then the inspectable and burnable constructors' tags.
+    // MakeWaterObstaclePhysics's blocker, fn's AddTag in order, then the inspectable constructor's and the derived tags.
     expect(inst.listTags()).toEqual([
       'blocker',
       'shadecanopysmall',
       'event_trigger',
       'ignorewalkableplatforms',
       'inspectable',
-      'canlight',
       'CHOP_workable',
+      'canlight',
     ]);
     expect(inst.sprite.sprite.value).toMatchObject({ clip: { name: 'idle', loop: true }, queue: [], billboard: true });
     expect(definitions.oceantree_pillar).toMatchObject({

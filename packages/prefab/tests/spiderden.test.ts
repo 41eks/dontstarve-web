@@ -110,7 +110,7 @@ it('loads a saved stage 3 den with the clip, tags, bank and components spiderden
   const { spiderden, definitions, requested, registry, dispose } = setup();
   try {
     const den = spiderden(importedRecord('dst_03741E1B78B29575_spiderden_id_113175', [4, 0, -8]));
-    // MakeObstaclePhysics's blocker, fn's AddTags, burnable / freezable / inspectable, then AddSleepingBag's tent.
+    // MakeObstaclePhysics's blocker, fn's AddTags, freezable / inspectable, AddSleepingBag's tent, then burnable's derived tag.
     expect(den.listTags()).toEqual([
       'blocker',
       'cavedweller',
@@ -123,12 +123,12 @@ it('loads a saved stage 3 den with the clip, tags, bank and components spiderden
       'hive',
       'NPC_workable',
       '_health',
-      'canlight',
       'freezable',
       '_combat',
       'inspectable',
       'bearded',
       'tent',
+      'canlight',
     ]);
     // growable:SetStage(3) → SetLarge → SetStage plays grow_medium_to_large once and pushes cocoon_large's loop;
     // the one-shot settles before the display exists, so the declared clip is the idle loop.

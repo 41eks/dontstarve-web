@@ -21,6 +21,7 @@ import type { PlaceableBuildingInteractionChange } from '../../../src/placeableB
 import type { WorldContext } from '../src/worldContext';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { prefabInstance } from '../src/prefabInstance';
+import { addComponent } from '../src/components';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
 
@@ -41,7 +42,7 @@ it('spreads source heat to nearby combustible structures through smoldering befo
   const source = registerActionEntity(prefabInstance(first)!),
     target = registerActionEntity(prefabInstance(second)!);
   for (const inst of [source, target]) {
-    inst.components.burnable = new Burnable(inst);
+    addComponent(inst, 'burnable', Burnable);
     inst.components.propagator = new Propagator(inst, 'small', () => [source, target]);
   }
   source.components.burnable!.Ignite();
@@ -82,8 +83,7 @@ it('walks to the foot, cancels on unequip and commits LIGHT once at frame 13 wit
   model.position.set(20, 0, 0);
   scene.add(model);
   const target = registerActionEntity(prefabInstance(model)!);
-  const burnable = new Burnable(registerActionEntity(prefabInstance(model)!));
-  target.components.burnable = burnable;
+  const burnable = addComponent(target, 'burnable', Burnable);
   const torch = testItem({ itemId: 'torch', count: 1, remainingFuel: 30 });
   torch.configure({ maxFuel: TORCH_FUEL, configureEntity: configureTorchEntity });
   const equipment = { itemId: 'torch', EQUIPSLOTS: 'HANDS' as const, entity: torch };

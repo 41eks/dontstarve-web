@@ -43,15 +43,28 @@ interface HeldDebuff<Ent> {
   stop: () => void;
 }
 
-/** Lua 9-22: components/debuffable.lua `Debuffable`; its enable setter keeps the debuffable tag. */
+/**
+ * Lua 1-7. The `enable` property setter. A setter and not a derived tag: the prefabs add "debuffable" in their pristine
+ * state as well, and a disabled debuffable loses that tag too.
+ */
+function onenable(self: { readonly inst: DebuffableInst }, enable: boolean): void {
+  // Lua 2-6
+  if (enable) {
+    self.inst.addTag('debuffable');
+  } else {
+    self.inst.removeTag('debuffable');
+  }
+}
+
+/** Lua 9-22: components/debuffable.lua `Debuffable`. */
 export class Debuffable<
   Inst extends DebuffableInst = DebuffableInst,
   Record = unknown,
   Ent extends DebuffEntity<Record> = DebuffEntity<Record>,
 > {
-  private readonly inst: Inst;
+  readonly inst: Inst;
   private readonly spawner: DebuffSpawner<Ent, Record>;
-  private enableValue = true;
+  private enableValue!: boolean;
   followsymbol = '';
   readonly followoffset = new Vector3(0, 0, 0);
   private readonly debuffs = new Map<string, HeldDebuff<Ent>>();
@@ -64,17 +77,12 @@ export class Debuffable<
     this.enable = true;
   }
 
-  /** Lua 1-7, onenable. */
   get enable(): boolean {
     return this.enableValue;
   }
   set enable(enable: boolean) {
     this.enableValue = enable;
-    if (enable) {
-      this.inst.addTag('debuffable');
-    } else {
-      this.inst.removeTag('debuffable');
-    }
+    onenable(this, enable);
   }
 
   /** Lua 24-26. */

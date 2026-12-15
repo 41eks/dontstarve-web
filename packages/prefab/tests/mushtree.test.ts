@@ -155,8 +155,8 @@ it('chops a moon mushtree into a diggable stump, drops catalogued loot, and keep
       'plant',
       'shelter',
       'tree',
-      'canlight',
       'CHOP_workable',
+      'canlight',
     ]);
     expect(tree.minimap.icon).toBe('mushtree_moon.png');
     await prefabDisplay(tree.transform.model)!.artLoaded();

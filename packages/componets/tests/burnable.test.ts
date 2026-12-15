@@ -4,7 +4,7 @@ import { it, expect, vi, afterEach } from 'vitest';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { prefabInstance } from '../../prefab/src/prefabInstance';
-import { addComponent } from '../../prefab/src/components';
+import { addComponent, removeComponent } from '../../prefab/src/components';
 import { bindWorldContent, createSignal } from '../../signals/src';
 import { GameTimeScheduler } from '../src/gameTimeScheduler';
 import { Burnable } from '../src/burnable';
@@ -112,4 +112,29 @@ it('removes hail after the prefab callback even when onburnt is called directly 
   expect(inst.components.lunarhailbuildup).toBeUndefined();
   inst.remove();
   scheduler.dispose();
+});
+
+it('derives its tags from the fire, canlight and ignorefuel, and takes them along on removal', () => {
+  const { inst, burn, scheduler } = setup();
+  const tags = () =>
+    ['fire', 'canlight', 'nolight', 'smolder', 'burnableignorefuel', 'stokeablefire'].filter(tag => inst.hasTag(tag));
+  try {
+    expect(tags()).toEqual(['canlight']);
+    burn.canlight = false;
+    burn.ignorefuel = true;
+    expect(tags()).toEqual(['nolight', 'burnableignorefuel']);
+    burn.canlight = true;
+    burn.ignorefuel = false;
+    burn.StartWildfire();
+    expect(tags()).toEqual(['canlight', 'smolder']);
+    burn.Ignite();
+    expect(tags()).toEqual(['fire', 'nolight']);
+    burn.Extinguish();
+    expect(tags()).toEqual(['canlight']);
+    burn.Ignite();
+    removeComponent(inst, 'burnable');
+    expect(tags()).toEqual([]);
+  } finally {
+    scheduler.dispose();
+  }
 });

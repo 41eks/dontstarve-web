@@ -71,18 +71,18 @@ it('loads a saved mast with the clips, tags, bank and component values mast.lua 
   try {
     const saved = importedRecord('dst_mast_malbatross_116506', [4, 0, -8]);
     const inst = spawn(saved);
-    // fn_pre's MakeObstaclePhysics and AddTag, then the burnable (canlight, ignorefuel), inspectable, workable, upgradeable
-    // and mast tags; onload's SailFurled turned sailraised (SetReveseDeploy) into saillowered.
+    // fn_pre's MakeObstaclePhysics and AddTag, then the inspectable, upgradeable and mast tags, and those burnable (canlight,
+    // ignorefuel) and workable derive; onload's SailFurled turned sailraised (SetReveseDeploy) into saillowered.
     expect(inst.listTags()).toEqual([
       'blocker',
       'structure',
       'mast',
       'rotatableobject',
-      'canlight',
-      'burnableignorefuel',
       'inspectable',
       'mast_upgradeable',
       'saillowered',
+      'canlight',
+      'burnableignorefuel',
       'HAMMER_workable',
     ]);
     // onload: is_sail_raised == not inverted, so the inverted mast's SailFurled plays knot_tie, then loops open_loop.

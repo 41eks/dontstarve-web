@@ -97,7 +97,7 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
   const { beehive, wasphive, definitions, requested, registry, dispose } = setup();
   try {
     const bees = beehive(importedRecord('dst_03741E1B78B29575_beehive_id_105614', [4, 0, -8], 104, 200, 5, 8));
-    // MakeObstaclePhysics's blocker, fn's AddTag, MakeSnowCoveredPristine, then the component constructors' tags.
+    // MakeObstaclePhysics's blocker, fn's AddTag, MakeSnowCoveredPristine, then the component constructors' tags; burnable's are derived.
     expect(bees.listTags()).toEqual([
       'blocker',
       'structure',
@@ -107,10 +107,10 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
       'beehive',
       'SnowCovered',
       '_health',
-      'canlight',
       'freezable',
       '_combat',
       'inspectable',
+      'canlight',
     ]);
     // PlayAnimation("cocoon_small", true), with MakeSnowCovered's snow symbol and hidden layer.
     expect(clip(bees)).toMatchObject({ name: 'cocoon_small', loop: true });
@@ -161,9 +161,9 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
       'WORM_DANGER',
       'SnowCovered',
       '_health',
-      'canlight',
       '_combat',
       'inspectable',
+      'canlight',
     ]);
     expect(clip(wasps)).toMatchObject({ name: 'cocoon_small', loop: true });
     expect(definitions.wasphive).toMatchObject({
