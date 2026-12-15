@@ -591,6 +591,7 @@
     "lightninggoatherd",
     "grassgekkoherd",
     "lightninggoat",
+    "pigman",
     "monkey",
     "grassgekko",
     "mandrake_active",
@@ -1581,6 +1582,10 @@
     "lightninggoat": {
       "source": 4,
       "imported": 4
+    },
+    "pigman": {
+      "source": 14,
+      "imported": 14
     },
     "monkey": {
       "source": 0,
@@ -95177,6 +95182,174 @@
         -163.408
       ],
       "sourceNode": "Lightning Bluff:BG_107:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112638",
+      "prefab": "pigman",
+      "sourceIndex": 1,
+      "sourceId": 112638,
+      "sourcePosition": [
+        -381.301,
+        0,
+        190.522
+      ],
+      "sourceNode": "Speak to the king:7:PigKingdom"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112639",
+      "prefab": "pigman",
+      "sourceIndex": 2,
+      "sourceId": 112639,
+      "sourcePosition": [
+        -370.314,
+        0,
+        210.645
+      ],
+      "sourceNode": "Speak to the king:BG_75:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112640",
+      "prefab": "pigman",
+      "sourceIndex": 3,
+      "sourceId": 112640,
+      "sourcePosition": [
+        -380.823,
+        0,
+        173.601
+      ],
+      "sourceNode": "Speak to the king:7:PigKingdom"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112641",
+      "prefab": "pigman",
+      "sourceIndex": 4,
+      "sourceId": 112641,
+      "sourcePosition": [
+        -84.652,
+        0,
+        355.346
+      ],
+      "sourceNode": "Forest hunters:BG_87:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112642",
+      "prefab": "pigman",
+      "sourceIndex": 5,
+      "sourceId": 112642,
+      "sourcePosition": [
+        -613.018,
+        0,
+        43.939
+      ],
+      "sourceNode": "Speak to the king:BG_72:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112643",
+      "prefab": "pigman",
+      "sourceIndex": 6,
+      "sourceId": 112643,
+      "sourcePosition": [
+        -423.462,
+        0,
+        218.521
+      ],
+      "sourceNode": "Speak to the king:BG_74:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112644",
+      "prefab": "pigman",
+      "sourceIndex": 7,
+      "sourceId": 112644,
+      "sourcePosition": [
+        -598.12,
+        0,
+        34.194
+      ],
+      "sourceNode": "Speak to the king:BG_72:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112646",
+      "prefab": "pigman",
+      "sourceIndex": 8,
+      "sourceId": 112646,
+      "sourcePosition": [
+        -658.774,
+        0,
+        135.585
+      ],
+      "sourceNode": "Speak to the king:BG_81:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112647",
+      "prefab": "pigman",
+      "sourceIndex": 9,
+      "sourceId": 112647,
+      "sourcePosition": [
+        -666.455,
+        0,
+        126.577
+      ],
+      "sourceNode": "Speak to the king:BG_81:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112649",
+      "prefab": "pigman",
+      "sourceIndex": 10,
+      "sourceId": 112649,
+      "sourcePosition": [
+        -665.006,
+        0,
+        192.9
+      ],
+      "sourceNode": "Speak to the king:BG_81:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112650",
+      "prefab": "pigman",
+      "sourceIndex": 11,
+      "sourceId": 112650,
+      "sourcePosition": [
+        -511.083,
+        0,
+        208.178
+      ],
+      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112651",
+      "prefab": "pigman",
+      "sourceIndex": 12,
+      "sourceId": 112651,
+      "sourcePosition": [
+        -429.724,
+        0,
+        223.137
+      ],
+      "sourceNode": "Speak to the king:BG_74:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112652",
+      "prefab": "pigman",
+      "sourceIndex": 13,
+      "sourceId": 112652,
+      "sourcePosition": [
+        -622.307,
+        0,
+        72.422
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pigman_id_112655",
+      "prefab": "pigman",
+      "sourceIndex": 14,
+      "sourceId": 112655,
+      "sourcePosition": [
+        -431.834,
+        0,
+        75.669
+      ],
+      "sourceNode": "Speak to the king:BG_79:BGDeciduous"
     },
     {
       "id": "dst_03741E1B78B29575_grassgekko_id_111985",

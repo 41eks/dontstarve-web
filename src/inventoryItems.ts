@@ -1,3 +1,4 @@
+import { PIGMAN_CONFIG } from '../packages/prefab/src/generated/pigman.schema';
 import { TRAP_CONFIG, TRAP_ID } from '../packages/prefab/src/trap';
 import { ONEMANBAND_ID, ONEMANBAND_FUEL, configureOneManBandEntity } from '../packages/prefab/src/onemanband';
 import { configureRuinsRelicItem, isRelicItem } from '@dontstarve-web/prefab/ruinsrelic';
@@ -150,6 +151,13 @@ function withTradable(
 }
 
 export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> = {
+  [PIGMAN_CONFIG.token]: {
+    name: GROUND_ART_DEFINITIONS[PIGMAN_CONFIG.token].name,
+    icon: `${PIGMAN_CONFIG.token}.tex`,
+    atlas: GROUND_ART_DEFINITIONS[PIGMAN_CONFIG.token].atlas,
+    maxStack: PIGMAN_CONFIG.tuning.STACK_SIZE_SMALLITEM,
+    configureEntity: withTradable(PIGMAN_CONFIG.token, undefined),
+  },
   ...Object.fromEntries(
     Object.entries(INVENTORY_ITEM_DISPLAY_SPECS).map(([itemId, display]): [string, InventoryItemSpec] => {
       const handEquipment = getHandEquipmentDefinition(itemId)?.definition;

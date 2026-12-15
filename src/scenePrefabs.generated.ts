@@ -67,6 +67,7 @@ import {
   registerChestCompanions,
   registerLightningGoats,
   registerStagehand,
+  registerPigmen,
   registerMonkeys,
   registerGrassGekkos,
   registerMandrakes,
@@ -227,6 +228,7 @@ export function registerScenePrefabs(
   registerChestCompanions(target, services);
   registerLightningGoats(target, services);
   registerStagehand(target, services);
+  registerPigmen(target, services);
   registerMonkeys(target, services);
   registerGrassGekkos(target, services);
   registerMandrakes(target, services);

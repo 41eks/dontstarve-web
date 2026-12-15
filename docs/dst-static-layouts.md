@@ -234,3 +234,7 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 ### monkey
 
 洞穴中的 monkey 按世界生物导入。nightmare 标记决定初始形态，health.health 保存生命，eater.time_since_eat 保存距离上次进食的游戏秒数。转换器在 scripts/saveconvert/dst-region-entities.py 中校验字段。
+
+### pigman
+
+地表猪人保留 build、named.name、_pigtokeninitialized、_frankeninitialized、franken、health、knownlocations、eater、inventory 和可选的 werebeast.time。普通外观仅接受 pig_build 和 pigspotted_build。旧档未给 maxhealth，导入时普通记录取 250，带变身时间或生命超过 250 的取 525，franken 记录取 600。旧档较高的生命值本身不会触发变身。金腰带作为 inventory.items 中的 pig_token 导入。空物品栏再次导出时按 CreatureInventory 的规则省略。

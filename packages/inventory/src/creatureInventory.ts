@@ -333,6 +333,7 @@ export class CreatureInventory {
     });
     slot.setEntity(item);
     item.PushEvent('onputininventory', this.inst);
+    this.inst.PushEvent('itemget', { item, slot: index + 1 });
   }
   /** inventory.lua RemoveItem with wholestack: the item leaves its slot and stays valid. */
   RemoveItem(item: ItemEntity): void {
@@ -341,6 +342,7 @@ export class CreatureInventory {
       return;
     }
     slot.setEntity(null);
+    this.inst.PushEvent('itemlose', { prev_item: item, slot: this.slots.indexOf(slot) + 1 });
     item.components.inventoryitem.owner = null;
   }
   /** inventory.lua DropItem; an item already removed from its slot, as a failed shelf take leaves it, still drops. */

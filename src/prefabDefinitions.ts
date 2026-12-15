@@ -1,3 +1,5 @@
+import { pigmanRegistration } from '@dontstarve-web/prefab/pigman';
+import { PIGMAN_CONFIG } from '../packages/prefab/src/generated/pigman.schema';
 import { monkeyRegistration } from '@dontstarve-web/prefab/monkey';
 import { MONKEY_CONFIG } from '../packages/prefab/src/generated/monkey.schema';
 import { TRAP_ID } from '../packages/prefab/src/trap';
@@ -2270,6 +2272,31 @@ const WORLD_PREFAB_DEFINITIONS = {
     componentParser({ keys: ['health', 'knownlocations', 'lightninggoat'], componentHealth: true }),
   ),
   herds: describePrefabs(herdRegistration.families.herds, componentParser({ keys: ['herd'] })),
+  pigmen: describePrefabs(
+    pigmanRegistration.families.pigmen,
+    componentParser({
+      keys: [
+        'build',
+        'health',
+        'inventory',
+        'named',
+        'knownlocations',
+        'eater',
+        '_pigtokeninitialized',
+        'werebeast',
+        '_frankeninitialized',
+        'franken',
+      ],
+      builds: PIGMAN_CONFIG.builds,
+      componentHealth: true,
+      inventorySlots: 15,
+      headEquipment: true,
+    }),
+    [...PIGMAN_CONFIG.buildArchives, PIGMAN_CONFIG.wereArchive].map(build => ({
+      animation: PIGMAN_CONFIG.animations[0],
+      build,
+    })),
+  ),
   monkeys: describePrefabs(
     monkeyRegistration.families.monkeys,
     componentParser({

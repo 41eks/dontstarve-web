@@ -546,13 +546,36 @@ def inv_age(value, context):
     context.write('_inv_age', {str(i + 1): age for i, age in enumerate(value)})
 
 
-def monkey_eater(value, context):
+def pig_health_limit(context):
+    # Legacy records have no saved maxhealth. Keep the franken and werepig limits distinct.
+    if context.data.get('franken'):
+        return 600
+    if context.data.get('werebeast') or in_range(context.data['health']['health'], 251, 525):
+        return 525
+    return 250
+
+
+def werebeast(value, context):
+    state = table(value, context, 'werebeast', ('time',), ('time',))
+    if not in_range(state['time'], 0, 480):
+        context.fail('werebeast.time', state)
+    context.write('werebeast', state)
+
+
+def pig_name(value, context):
+    state = table(value, context, 'named', ('name',), ('name',))
+    if not isinstance(state['name'], str) or not state['name']:
+        context.fail('named.name', state)
+    context.write('named', state)
+
+
+def creature_eater(value, context):
     eater_time_since_eat(value, context)
     context.write('eater', value)
 
 
 @needs_items
-def monkey_inventory(value, context):
+def creature_inventory(value, context):
     state = table(value, context, 'inventory', ('items', 'equip'), ('items',))
     saved = context.items(state['items'], 'inventory', 15)
     if state.get('equip'):
@@ -1257,8 +1280,15 @@ ENTITIES = {
                              'charged': flag(('lightninggoat', 'charged')),
                              'chargeleft': integer(1, 3, ('lightninggoat', 'chargeleft'))},
                             defaults={'health': {'health': 350 * 2}}, onload=(together('charged', 'chargeleft'),)),
-    'monkey': entity({'eater': monkey_eater, 'health': health(125, shape='max', positive=True),
-                      'inventory': monkey_inventory, 'nightmare': boolean('nightmare'),
+    # pigman.lua:551-564. Older saves retain transformed health even without a werebeast timer.
+    'pigman': entity({'build': choice(('pig_build', 'pigspotted_build'), 'build'),
+                      'named': pig_name, '_pigtokeninitialized': boolean('_pigtokeninitialized'),
+                      '_frankeninitialized': boolean('_frankeninitialized'), 'franken': boolean('franken'),
+                      'health': health(pig_health_limit, shape='max', positive=True), 'werebeast': werebeast,
+                      'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
+                      'eater': creature_eater, 'inventory': creature_inventory}),
+    'monkey': entity({'eater': creature_eater, 'health': health(125, shape='max', positive=True),
+                      'inventory': creature_inventory, 'nightmare': boolean('nightmare'),
                       'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
                       'periodicspawner': periodic_spawner(600),
                       'timer': timers({'forcenightmare': ordered(9007199254740991)}, into='timer', write_empty=False)},

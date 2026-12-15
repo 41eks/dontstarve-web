@@ -4,6 +4,83 @@ import { TILE_SIZE } from './tile';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  'dontstarve/pig/attack': {
+    bank: 'pig',
+    streams: [7],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3435579538345337,
+  },
+  'dontstarve/pig/eat': {
+    pitchOctaves: 0.1041666642,
+    bank: 'pig',
+    streams: [18],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3845917880535126,
+  },
+  'dontstarve/pig/grunt': {
+    bank: 'pig',
+    streams: [15, 16, 17, 18, 19, 20],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
+  },
+  'dontstarve/pig/oink': {
+    bank: 'pig',
+    streams: [6, 7, 8],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.37975195050239563,
+  },
+  'dontstarve/pig/sleep': {
+    bank: 'pig',
+    streams: [9, 10, 11, 12],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.10000000149011612,
+  },
+  'dontstarve/beefalo/chew': {
+    bank: 'beefalo',
+    streams: [49, 50, 51, 52, 53, 54],
+    loop: false,
+    volume: 0.19952623546123505,
+  },
+  'dontstarve/creatures/werepig/attack': {
+    bank: 'pig',
+    streams: [21, 22, 23, 24],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'dontstarve/creatures/werepig/howl': {
+    bank: 'pig',
+    streams: [30, 31, 32, 33],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
+  },
+  'dontstarve/creatures/werepig/sleep': {
+    bank: 'pig',
+    streams: [9, 10, 11, 12],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.25118863582611084,
+  },
+  'dontstarve/creatures/werepig/transformToPig': {
+    bank: 'pig',
+    streams: [48],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
+  },
+  'dontstarve/creatures/werepig/transformToWere': {
+    bank: 'pig',
+    streams: [49],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
+  },
   'dontstarve/creatures/monkey/eat': {
     bank: 'monkey',
     streams: [21, 22, 23, 24, 25, 26, 27, 28],

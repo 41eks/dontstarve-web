@@ -599,7 +599,8 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `minotaurchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `terrariumchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `beefalo` | 可生成 | 不能入栏 | `prefabs/beefalo.lua`：移植野生成年牦牛；驯养（含 PUDGY 的理智光环）、骑乘、战斗、死亡未移植 |
-| `pigman` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
+| `pigman` | 可生成 | 不能入栏 | `prefabs/pigman.lua:859`，支持世界存档与随机外观恢复 |
+| `pig_token` | 可生成 | 可入栏 | `prefabs/pig_token.lua`，猪人的腰带，最多堆叠 40 |
 | `pigguard` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
 | `moonpig` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
 | `hound` | 可生成 | 不能入栏 | `prefabs/hound.lua` |

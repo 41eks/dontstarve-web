@@ -843373,6 +843373,600 @@
           }
         }
       ],
+      "pigman": [
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113076",
+          "transform": {
+            "position": [
+              -1109.982,
+              0.0,
+              -502.584
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pigspotted_build",
+            "named": {
+              "name": "阿维图斯"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1087.140015,
+                  "y": 0.0,
+                  "z": -535.949982
+                }
+              ]
+            },
+            "eater": {
+              "time_since_eat": 10999.533907004
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113077",
+          "transform": {
+            "position": [
+              -1122.981,
+              0.0,
+              -525.189
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pigspotted_build",
+            "named": {
+              "name": "图安奇"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1099.410004,
+                  "y": 0.0,
+                  "z": -524.789978
+                }
+              ]
+            },
+            "eater": {
+              "time_since_eat": 11017.500574607
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113078",
+          "transform": {
+            "position": [
+              -1070.544,
+              0.0,
+              -420.252
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pig_build",
+            "named": {
+              "name": "阿维图斯"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1122.449982,
+                  "y": 0.0,
+                  "z": -414.11998
+                }
+              ]
+            },
+            "eater": {
+              "time_since_eat": 1114.5333914608
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113079",
+          "transform": {
+            "position": [
+              -211.956,
+              0.0,
+              -1012.038
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pig_build",
+            "named": {
+              "name": "雨果"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -151.320007,
+                  "y": 0.0,
+                  "z": -977.699982
+                }
+              ]
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113080",
+          "transform": {
+            "position": [
+              -1797.054,
+              0.0,
+              -77.817
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pig_build",
+            "named": {
+              "name": "安那塔西斯"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1791.060059,
+                  "y": 0.0,
+                  "z": -77.52
+                }
+              ]
+            },
+            "eater": {
+              "time_since_eat": 75140.170585537
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113081",
+          "transform": {
+            "position": [
+              -1247.757,
+              0.0,
+              -581.577
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pig_build",
+            "named": {
+              "name": "安提米乌斯"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1241.76004,
+                  "y": 0.0,
+                  "z": -581.429993
+                }
+              ]
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113082",
+          "transform": {
+            "position": [
+              -1752.36,
+              0.0,
+              -48.582
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pig_build",
+            "named": {
+              "name": "格拉哈姆"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1747.380066,
+                  "y": 0.0,
+                  "z": -51.930004
+                }
+              ]
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113085",
+          "transform": {
+            "position": [
+              -1156.71,
+              0.0,
+              -464.523
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pigspotted_build",
+            "named": {
+              "name": "格利西里乌斯"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "franken": true,
+            "health": {
+              "health": 600,
+              "maxhealth": 600
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1160.01004,
+                  "y": 0.0,
+                  "z": -459.509995
+                }
+              ]
+            },
+            "eater": {
+              "time_since_eat": 75113.203917464
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113086",
+          "transform": {
+            "position": [
+              -1934.322,
+              0.0,
+              -352.755
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pigspotted_build",
+            "named": {
+              "name": "瓦勒里安"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113087",
+          "transform": {
+            "position": [
+              -1957.365,
+              0.0,
+              -325.731
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pigspotted_build",
+            "named": {
+              "name": "霍斯蒂利安"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113088",
+          "transform": {
+            "position": [
+              -1142.838,
+              0.0,
+              -462.786
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pig_build",
+            "named": {
+              "name": "安东尼厄斯"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "franken": true,
+            "health": {
+              "health": 600,
+              "maxhealth": 600
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1148.699982,
+                  "y": 0.0,
+                  "z": -464.070007
+                }
+              ]
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113089",
+          "transform": {
+            "position": [
+              -1953.018,
+              0.0,
+              -524.7
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pigspotted_build",
+            "named": {
+              "name": "索缇"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "franken": true,
+            "health": {
+              "health": 600,
+              "maxhealth": 600
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1947.060059,
+                  "y": 0.0,
+                  "z": -523.980011
+                }
+              ]
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113090",
+          "transform": {
+            "position": [
+              -1491.249,
+              0.0,
+              -570.534
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pig_build",
+            "named": {
+              "name": "普罗布斯"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1495.590088,
+                  "y": 0.0,
+                  "z": -531.029984
+                }
+              ]
+            },
+            "eater": {
+              "time_since_eat": 1348.7334036753
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113091",
+          "transform": {
+            "position": [
+              -1247.172,
+              0.0,
+              -615.411
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pig_build",
+            "named": {
+              "name": "科里"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1253.01004,
+                  "y": 0.0,
+                  "z": -616.800018
+                }
+              ]
+            },
+            "eater": {
+              "time_since_eat": 36104.535216333
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113092",
+          "transform": {
+            "position": [
+              -1824.921,
+              0.0,
+              -163.266
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pigspotted_build",
+            "named": {
+              "name": "奥利弗"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1818.929993,
+                  "y": 0.0,
+                  "z": -163.589996
+                }
+              ]
+            },
+            "eater": {
+              "time_since_eat": 75137.070585376
+            },
+            "inventory": {
+              "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_pigman_id_113092_0",
+                  "prefab": "pig_token",
+                  "components": {}
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pigman_id_113083",
+          "transform": {
+            "position": [
+              -1253.502,
+              0.0,
+              -173.007
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "build": "pigspotted_build",
+            "named": {
+              "name": "克丽丝"
+            },
+            "_pigtokeninitialized": true,
+            "_frankeninitialized": true,
+            "health": {
+              "health": 250,
+              "maxhealth": 250
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1254.030029,
+                  "y": 0.0,
+                  "z": -135.180004
+                }
+              ]
+            },
+            "eater": {
+              "time_since_eat": 31425.468305634
+            },
+            "inventory": {
+              "items": {}
+            }
+          }
+        }
+      ],
       "grassgekko": [
         {
           "id": "dst_03741E1B78B29575_grassgekko_id_113306",

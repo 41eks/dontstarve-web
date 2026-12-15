@@ -1,3 +1,4 @@
+import { TimeEvent } from './stategraph';
 import {
   CalcEntityElectrocuteDuration,
   CanEntityBeElectrocuted,
@@ -1169,7 +1170,89 @@ function AddInitState<Inst extends object, Name extends string, Spec extends Sta
   );
 }
 
+interface IdleHost {
+  AnimState: {
+    PlayAnimation(clip: string, loop: boolean): void;
+    PushAnimation(clip: string, loop: boolean): void;
+    IsCurrentAnimation(clip: string): boolean;
+    AnimDone(): boolean;
+    GetCurrentAnimationLength(): number;
+  };
+  components: { locomotor: { StopMoving(): void } };
+}
+// commonstates.lua AddIdle, static anim_override and no custom timeline.
+function AddIdle<I extends IdleHost, N extends string>(
+  states: StateDefinition<I, N>[],
+  funny: N,
+  clip: string,
+  random: () => number,
+) {
+  const next = () => (random() < 0.1 ? funny : ('idle' as N));
+  states.push({
+    name: 'idle' as N,
+    tags: ['idle', 'canrotate'],
+    onenter(sg, pushanim) {
+      const inst = sg.context;
+      inst.components.locomotor.StopMoving();
+      if (pushanim) {
+        if (typeof pushanim === 'string') {
+          inst.AnimState.PlayAnimation(pushanim, false);
+        }
+        inst.AnimState.PushAnimation(clip, true);
+      } else {
+        if (!inst.AnimState.IsCurrentAnimation(clip)) {
+          inst.AnimState.PlayAnimation(clip, true);
+        }
+        sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+      }
+    },
+    ontimeout: sg => (sg as CommonStatesSG).goToState(next()),
+    events: [
+      {
+        name: 'animover',
+        fn: sg => {
+          if (sg.context.AnimState.AnimDone()) {
+            (sg as CommonStatesSG).goToState(next());
+          }
+        },
+      },
+    ],
+  });
+}
+// Lua 487-521
+const performbufferedaction = luaFunction('performbufferedaction', (inst: { PerformBufferedAction(): unknown }) => {
+  inst.PerformBufferedAction();
+});
+function AddSimpleActionState<I extends IdleHost & { PerformBufferedAction(): unknown }, N extends string>(
+  states: StateDefinition<I, N>[],
+  name: N,
+  anim: string,
+  time: number,
+  tags: string[],
+) {
+  states.push({
+    name,
+    tags,
+    onenter({ context: inst }) {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation(anim, false);
+    },
+    timeline: [TimeEvent<I, N>(time, sg => performbufferedaction(sg.context))],
+    events: [
+      {
+        name: 'animover',
+        fn: sg => {
+          if (sg.context.AnimState.AnimDone()) {
+            (sg as CommonStatesSG).goToState('idle');
+          }
+        },
+      },
+    ],
+  });
+}
 export const CommonStates = {
+  AddIdle,
+  AddSimpleActionState,
   AddWalkStates,
   AddRunStates,
   AddHitState,

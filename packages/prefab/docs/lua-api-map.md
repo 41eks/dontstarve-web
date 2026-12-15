@@ -287,3 +287,10 @@
 ### monkey
 
 `Eater.TimeSinceLastEating()` 通过注入的游戏时钟计算进食间隔。`Timer.SetTimeLeft` 更新已有倒计时。用 CreatureInventory 的 GetNumSlots 和 ConsumeByName 查询容量和消耗物品，容器由 Container.IsThiefProof 和 DropItem 处理防盗检查与取出。
+
+### pigman
+
+- `components.named` 由 Named 持有随机名字并保存和加载。possiblenames 来自快照中的 STRINGS.PIGNAMES。
+- `components.werebeast` 由 WereBeast 在游戏时钟上调度变身、复原和进食触发计数。两种形态通过 SetBrain 和 SetStateGraph 切换。保存的 time 取剩余整秒。
+- CreatureInventory 在 PutInSlot 和 RemoveItem 后分别向宿主发送 itemget 和 itemlose。腰带由猪人的回调用 AnimState.OverrideSymbol / ClearOverrideSymbol 声明。
+- CommonStates.AddIdle 查询已有 clip 的时长并维护超时。AddSimpleActionState 在 timeline 指定时间调用 performbufferedaction，animover 以 AnimDone 为条件。

@@ -222,9 +222,15 @@ export interface EntityPersistData {
   hotspring?: import('./hotspring').HotspringSaveState;
   /** lava_pond.lua OnSave. */
   lavaPond?: import('./lava_pond').LavaPondSaveState;
-  /** nightmaregrowth.lua OnSave's crack_rotation. */
+  build?: string;
+  named?: { name: string };
+  _pigtokeninitialized?: boolean;
+  _frankeninitialized?: boolean;
+  franken?: boolean;
+  werebeast?: { time: number };
   nightmare?: boolean;
   eater?: { time_since_eat: number };
+  /** nightmaregrowth.lua OnSave's crack_rotation. */
   nightmareGrowth?: import('./nightmaregrowth').NightmareGrowthSaveState;
   spawner?: import('./molehill').SpawnerSave;
   caveinBoulder?: import('./cavein_boulder').CaveinBoulderSave;

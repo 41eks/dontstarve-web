@@ -1,3 +1,4 @@
+import { pigmanRegistration } from '@dontstarve-web/prefab/pigman';
 import { monkeyRegistration } from '@dontstarve-web/prefab/monkey';
 import { FindVisualNodeAtPoint, WorldTopology } from '@dontstarve-web/prefab/topology';
 import { hutchRegistration, type HutchWorld } from '@dontstarve-web/prefab/hutch';
@@ -346,6 +347,65 @@ export function registerStagehand(
     pathfinder,
     getWatchWorldContent: worldState.getWatchWorldContent,
     getLightLevel: position => dstLighting.sampleLightLevel(position),
+    spawnLoot(id, position) {
+      const item = SAVE_CATALOG.items[id];
+      if (item) {
+        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
+      }
+      return undefined;
+    },
+  });
+}
+
+export function registerPigmen(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    dstLighting,
+    world,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    groundCreep,
+    pathfinder,
+    inventory,
+  }: ScenePrefabInputs<
+    | 'worldState'
+    | 'dstLighting'
+    | 'world'
+    | 'groundItems'
+    | 'mapHalfSize'
+    | 'turfMap'
+    | 'groundCreep'
+    | 'pathfinder'
+    | 'inventory'
+  >,
+) {
+  registerPrefabFamily(target, pigmanRegistration, {
+    isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
+    worldClock: worldState.clock,
+    scheduler: worldState.scheduler,
+    groundMap: turfMap,
+    groundCreep,
+    componentUpdates: worldState.componentUpdates,
+    getWatchWorldContent: worldState.getWatchWorldContent,
+
+    physics: world,
+    pathfinder,
+    itemSpecs: SAVE_CATALOG.items,
+    restoreItem(record) {
+      const item = inventory.entities.restore(record);
+      inventory.configureItem(item);
+      return item;
+    },
+    dropItem: (item, position) => inventory.DropItem(item, position),
+    spawnItem(state) {
+      const item = inventory.entities.create(state);
+      inventory.configureItem(item);
+      return item;
+    },
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+
     spawnLoot(id, position) {
       const item = SAVE_CATALOG.items[id];
       if (item) {

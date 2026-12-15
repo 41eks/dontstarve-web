@@ -54,6 +54,7 @@ export interface PrefabComponentSchema {
    * `health` is health.lua's own OnSave (`{ health, maxhealth, penalty? }`, written by the Health component), not a
    * structure's `{ current, maximum }` record.
    */
+  readonly builds?: readonly string[];
   readonly componentHealth?: true;
   /** MakeXBurnable(inst, nil, nil, true): a structure whose onsave can write `building.burnt`. */
   readonly burntStructure?: true;
@@ -181,6 +182,30 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         }),
         cycles_left: integer(grower.cycles_left, `${p}.cycles_left`, 0, Infinity),
       };
+    }
+    if (keys.includes('werebeast') && c.werebeast !== undefined) {
+      const saved = object(c.werebeast, path + '.werebeast', ['time']);
+      components.werebeast = { time: number(saved.time, path + '.werebeast.time', 0, Number.MAX_SAFE_INTEGER) };
+    }
+    if (schema.builds && c.build !== undefined) {
+      const build = string(c.build, path + '.build');
+      if (!schema.builds.includes(build)) {
+        fail(path + '.build', 'unsupported build');
+      }
+      components.build = build;
+    }
+    for (const key of ['_pigtokeninitialized', '_frankeninitialized', 'franken'] as const) {
+      const value = c[key];
+      if (keys.includes(key) && value !== undefined) {
+        if (typeof value !== 'boolean') {
+          fail(path + '.' + key, 'expected boolean');
+        }
+        components[key] = value;
+      }
+    }
+    if (keys.includes('named') && c.named !== undefined) {
+      const named = object(c.named, path + '.named', ['name']);
+      components.named = { name: string(named.name, path + '.named.name') };
     }
     if (keys.includes('eater') && c.eater !== undefined) {
       const p = path + '.eater';

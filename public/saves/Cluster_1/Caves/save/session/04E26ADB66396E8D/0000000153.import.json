@@ -683,6 +683,7 @@
     "lightninggoatherd",
     "grassgekkoherd",
     "lightninggoat",
+    "pigman",
     "monkey",
     "grassgekko",
     "mandrake_active",
@@ -1576,6 +1577,10 @@
       "imported": 0
     },
     "lightninggoat": {
+      "source": 0,
+      "imported": 0
+    },
+    "pigman": {
       "source": 0,
       "imported": 0
     },
