@@ -326,7 +326,7 @@ A `prefabs/` file without `#<selector>` prints one TS module for the whole file.
 - A function declared inside another (a factory's `fn`, `master_postinit` or `onburnt`) leaves a note where it was, also inside an `if`. It closes over the enclosing function's locals, such as a factory's `name` or `data`: pass them as parameters, or keep a closure where the Lua relies on one. The same holds inside a loop body, where the function may also close over the loop's variables.
 - Module-level functions written as `function f`, `f = function`, `local f = function` and table members (`fns.M = function`, `function fns:M`, which some prefabs use to stay under Lua's upvalue limit) become module functions too; a table member is named `fns_M`, and `:` adds its `self` parameter. A function guarded as `cond and function ... end or nil` names the guard in its doc comment.
 - Every other top-level statement (requires, `assets` and `prefabs` lists, constants, tables, loops and the final `return Prefab(...)`) is listed at the top as Lua to port by hand.
-- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with the JS drafts and `// Units:` hints. Parameters have placeholder type parameters (`InstTypeUnknown`), and a function that returns a value returns `unknown`.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with the JS drafts and `// Units:` hints. Parameters have placeholder type parameters (`InstTypeUnknown`), and a function returns the [type of its returns](#return-types).
 
 The output type-checks, under `strict`, `noUnusedLocals` and `noUnusedParameters`, for every file under `prefabs/`.
 
@@ -512,6 +512,26 @@ their type in the `Iterable`.
 - `| undefined` is added when the body also tests the name for nil. Uses that disagree leave the type open.
 
 `self`, rest parameters and constructor parameters stay `unknown`.
+
+### Return types
+
+A function returns the type that all of its `return` statements have ([return-types.mjs](return-types.mjs)): an entity,
+a literal, a comparison, arithmetic, a known read, or the call of another function of the file. In `amulet.lua`,
+`commonfn` returns `AmuletPrefabs`, and `red`, whose `inst` comes from `commonfn(...)`, returns `AmuletEntity`. A
+`return` without a value, and a body that ends without one, add `| undefined`.
+
+Any other function that returns a value has a return type of its own name, which its callers use:
+
+```ts
+export type FindTargetTypeUnknown = unknown;
+export type NormalRetargetTypeUnknown = FindTargetTypeUnknown;
+// in a caller of FindTarget
+let target = TODO<FindTargetTypeUnknown>(12);
+```
+
+Replace `unknown` there when porting the function, and the types that depend on it follow. This holds for module
+functions, component methods (called as `self:Method()`), anonymous functions and single-function scaffolds. The
+signatures of a recorded profile keep the types of the profile.
 
 ### Event callback conditions
 

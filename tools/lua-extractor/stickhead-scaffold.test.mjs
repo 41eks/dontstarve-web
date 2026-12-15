@@ -595,7 +595,7 @@ end`;
   assert.deepEqual(ts.transpileModule(output, { reportDiagnostics: true }).diagnostics, []);
   assert.match(
     output,
-    /type LuaSignature = <AttackerTypeUnknown, RepairItemTypeUnknown>\(self: unknown, attacker: AttackerTypeUnknown, repair_item: RepairItemTypeUnknown, \.\.\.\w+: unknown\[\]\) => unknown;/,
+    /type LuaSignature = <AttackerTypeUnknown, RepairItemTypeUnknown>\(self: unknown, attacker: AttackerTypeUnknown, repair_item: RepairItemTypeUnknown, \.\.\.\w+: unknown\[\]\) => boolean;/,
   );
   // A name needs no hole and no draft; two type parameters compare through unknown.
   assert.match(output, /\nattacker === undefined \|\|\n[^\n]*JS draft[^\n]*\nTODO<unknown>\(2\) === attacker\n/);

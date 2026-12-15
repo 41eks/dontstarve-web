@@ -5,9 +5,17 @@ import { parseLua } from './lua-eval.mjs';
 import { luaParameterNames, luaText, returnsValue } from './lua-source.mjs';
 import { draftComponentConstructor } from './scaffold-js-draft.mjs';
 import { constantDeclarations, moduleConstants } from './module-constants.mjs';
+import {
+  calledFunctions,
+  mergeReturns,
+  parameterTypeNames,
+  returnDeclarations,
+  settleReturns,
+  unknownTypeName,
+} from './return-types.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
-import { solveTypes } from './type-solver.mjs';
+import { solveTypes, variableOf } from './type-solver.mjs';
 import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -63,7 +71,8 @@ function memberName(node, owner) {
  * `X.M = function`, and the constructor's own `function self:M` / `self.M = function`) and aliases (`X.A = X.B`) keep
  * their Lua bodies as numbered holes, the file's local and global functions become module functions, and every other
  * top-level statement (requires, constants, tables, loops) is listed as Lua to port by hand. The class `return`ed by the
- * file is exported. Parameters are `unknown`; a method that returns a value returns `unknown`.
+ * file is exported. Parameters are `unknown`; a method returns the type of its returns
+ * (return-types.mjs).
  */
 export function emitComponentScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}) {
   const chunk = parseLua(source, { scope: Boolean(stateDrafts) });
@@ -228,11 +237,31 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   const taken = new Set([...functionNames.map(({ exportName }) => exportName), ...others]);
   const constants = moduleConstants(chunk, new Set([...taken, ...classes.keys(), todo]));
   const componentTypes = new Map();
-  const body = (fn, { moved, prepared, returnType = 'unknown', self = null, scope, methods } = {}) => {
+  const usedTypes = new Set([...parameterTypeNames(chunk), ...classes.keys()]);
+  const returnNames = new Map([
+    ...localFunctions.map((fn, index) => [fn, unknownTypeName(functionNames[index].exportName, usedTypes)]),
+    ...[...classes.values()].flatMap(({ members }) =>
+      members.filter(({ fn }) => fn).map(({ fn, name }) => [fn, unknownTypeName(name, usedTypes)]),
+    ),
+  ]);
+  const called = calledFunctions(chunk);
+  let returnTypes;
+  let found;
+  /** The type after a function's `):`. */
+  const returnsOf = fn => (returnsValue(fn.body) ? returnTypes.get(fn).type : 'void');
+  const body = (fn, { moved, prepared, returnType, self = null, scope, methods, ownFunctions = new Map() } = {}) => {
+    const own = returnTypes.get(fn);
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
       todo,
-      returnType,
+      returnType: returnType ?? own.type,
+      takesReturns: !returnType,
+      returnOf(call, receiver) {
+        const { base } = call;
+        const method = base?.indexer === ':' && base.base.name === 'self' && receiver === 'this';
+        const callee = method ? ownFunctions.get(base.identifier.name) : called.get(variableOf(base));
+        return callee && returnsValue(callee.body) ? returnTypes.get(callee) : undefined;
+      },
       moved,
       prepared,
       jsDraft: true,
@@ -248,126 +277,151 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     if (stateDrafts) {
       result.header.forEach(note => header.add(note));
     }
+    if (own) {
+      found.set(fn, mergeReturns(result.returned, returnNames.get(fn)));
+    }
     hasTodo ||= result.hasTodo;
     return result.statements;
   };
   const unused = names => (names.length ? `void [${names.join(', ')}];\n` : '');
   const lua = node => `/** Lua ${lineLabel(node)}. */`;
 
-  const functions = localFunctions.map((fn, index) => {
-    const { typeParameters, list, names, scope } = signature(fn.parameters, fn.body);
-    const returns = returnsValue(fn.body) ? 'unknown' : 'void';
-    return `${lua(fn)}\nfunction ${functionNames[index].exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn, { self: selfIn(fn.parameters, null), scope })}\n}`;
-  });
-
-  const classTexts = [...classes.values()].map(owner => {
-    const { ctor, base, props, plainClass } = owner;
-    const docs = [`Lua ${lineLabel(owner.statement)}: components/${basename(file)} \`${owner.name}\`.`];
-    if (base) {
-      docs.push(`Inherits \`${base}\` (\`Class(${base}, ...)\`): port the base class's members as well.`);
-    }
-    if (props) {
-      const setters =
-        props.type === 'TableConstructorExpression'
-          ? props.fields
-              .filter(field => field.type === 'TableKeyString')
-              .map(field => `\`${field.key.name}\` → \`${luaText(source, field.value)}\``)
-              .join(', ')
-          : `\`${luaText(source, props)}\``;
-      docs.push(
-        `Property setters (Lua ${lineLabel(props)}): ${setters}. Lua runs the setter after each assignment of the`,
-        "property (`fn(self, value, old)`), including the constructor's first one.",
-      );
-    }
-    for (const note of owner.notes) {
-      docs.push(`Lua ${lineLabel(note)}: \`${luaText(source, note).split('\n')[0].trim()}\` (port by hand).`);
-    }
-    // What `self:Method(...)` calls: the parameters of each public method, but for one with varargs.
-    const ownMethods = new Map(
-      owner.members
-        .filter(({ fn, isStatic, private: hidden }) => fn && !isStatic && !hidden)
-        .map(({ name, fn, explicitSelf }) => [name, fn, fn.parameters.slice(explicitSelf ? 1 : 0)])
-        .filter(([, , parameters]) => parameters.every(({ type }) => type === 'Identifier'))
-        .map(([name, fn, parameters]) => [name, [...signature(parameters, fn.body).scope.values()]]),
-    );
-    const ctorParameters = signature(ctor.parameters.slice(1), ctor.body, { generic: false });
-    const {
-      fields,
-      statements,
-      self: ctorSelf,
-    } = draftComponentConstructor(source, ctor, {
-      plainClass,
-      stateDrafts,
-      memberNames: owner.members.map(member => member.name),
+  const writeFunctions = () =>
+    localFunctions.map((fn, index) => {
+      const { typeParameters, list, names, scope } = signature(fn.parameters, fn.body);
+      const returns = returnsOf(fn);
+      return `${lua(fn)}\nfunction ${functionNames[index].exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn, { self: selfIn(fn.parameters, null), scope })}\n}`;
     });
-    const declarations = [...fields].map(field => `declare ${field}?: unknown;`).join('\n');
-    const ctorText = `constructor(${ctorParameters.list.join(', ')}) {\n${unused(ctorParameters.names)}${body(ctor, {
-      moved: owner.moved,
-      prepared: statements,
-      returnType: 'never',
-      self: selfIn(ctor.parameters.slice(1), ctorSelf),
-      scope: ctorParameters.scope,
-      methods: ownMethods,
-    })}\n}`;
-    const methods = owner.members.map(entry => {
-      if (entry.kind === 'alias' || entry.kind === 'local alias') {
-        return aliasText(entry);
+
+  const writeClasses = () =>
+    [...classes.values()].map(owner => {
+      const { ctor, base, props, plainClass } = owner;
+      const docs = [`Lua ${lineLabel(owner.statement)}: components/${basename(file)} \`${owner.name}\`.`];
+      if (base) {
+        docs.push(`Inherits \`${base}\` (\`Class(${base}, ...)\`): port the base class's members as well.`);
       }
-      const { fn, name, isStatic, closure } = entry;
-      const parameters = isStatic ? fn.parameters : fn.parameters.slice(entry.explicitSelf ? 1 : 0);
-      const { typeParameters, list, names, scope } = signature(parameters, fn.body);
-      const returns = returnsValue(fn.body) ? 'unknown' : 'void';
-      const prefix = entry.private ? 'private ' : isStatic ? 'static ' : '';
-      const note = entry.private ? " A constructor local function: it closes over the constructor's locals." : '';
-      const guard = entry.guard ? ` Defined only when \`${luaText(source, entry.guard)}\`; otherwise nil.` : '';
-      return `/** Lua ${lineLabel(entry.statement)}.${note}${guard} */\n${prefix}${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(
-        fn,
-        {
-          self: selfIn(parameters, isStatic ? null : closure ? ctorSelf : 'this'),
-          scope,
-          methods: ownMethods,
-        },
-      )}\n}`;
-    });
+      if (props) {
+        const setters =
+          props.type === 'TableConstructorExpression'
+            ? props.fields
+                .filter(field => field.type === 'TableKeyString')
+                .map(field => `\`${field.key.name}\` → \`${luaText(source, field.value)}\``)
+                .join(', ')
+            : `\`${luaText(source, props)}\``;
+        docs.push(
+          `Property setters (Lua ${lineLabel(props)}): ${setters}. Lua runs the setter after each assignment of the`,
+          "property (`fn(self, value, old)`), including the constructor's first one.",
+        );
+      }
+      for (const note of owner.notes) {
+        docs.push(`Lua ${lineLabel(note)}: \`${luaText(source, note).split('\n')[0].trim()}\` (port by hand).`);
+      }
+      // What `self:Method(...)` calls: the parameters of each public method, but for one with varargs.
+      const ownMethods = new Map(
+        owner.members
+          .filter(({ fn, isStatic, private: hidden }) => fn && !isStatic && !hidden)
+          .map(({ name, fn, explicitSelf }) => [name, fn, fn.parameters.slice(explicitSelf ? 1 : 0)])
+          .filter(([, , parameters]) => parameters.every(({ type }) => type === 'Identifier'))
+          .map(([name, fn, parameters]) => [name, [...signature(parameters, fn.body).scope.values()]]),
+      );
+      const ownFunctions = new Map(
+        owner.members
+          .filter(({ fn, isStatic, private: hidden }) => fn && !isStatic && !hidden)
+          .map(({ name, fn }) => [name, fn]),
+      );
+      const ctorParameters = signature(ctor.parameters.slice(1), ctor.body, { generic: false });
+      const {
+        fields,
+        statements,
+        self: ctorSelf,
+      } = draftComponentConstructor(source, ctor, {
+        plainClass,
+        stateDrafts,
+        memberNames: owner.members.map(member => member.name),
+      });
+      const declarations = [...fields].map(field => `declare ${field}?: unknown;`).join('\n');
+      const ctorText = `constructor(${ctorParameters.list.join(', ')}) {\n${unused(ctorParameters.names)}${body(ctor, {
+        moved: owner.moved,
+        prepared: statements,
+        returnType: 'never',
+        self: selfIn(ctor.parameters.slice(1), ctorSelf),
+        scope: ctorParameters.scope,
+        methods: ownMethods,
+        ownFunctions,
+      })}\n}`;
+      const methods = owner.members.map(entry => {
+        if (entry.kind === 'alias' || entry.kind === 'local alias') {
+          return aliasText(entry);
+        }
+        const { fn, name, isStatic, closure } = entry;
+        const parameters = isStatic ? fn.parameters : fn.parameters.slice(entry.explicitSelf ? 1 : 0);
+        const { typeParameters, list, names, scope } = signature(parameters, fn.body);
+        const returns = returnsOf(fn);
+        const prefix = entry.private ? 'private ' : isStatic ? 'static ' : '';
+        const note = entry.private ? " A constructor local function: it closes over the constructor's locals." : '';
+        const guard = entry.guard ? ` Defined only when \`${luaText(source, entry.guard)}\`; otherwise nil.` : '';
+        return `/** Lua ${lineLabel(entry.statement)}.${note}${guard} */\n${prefix}${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(
+          fn,
+          {
+            self: selfIn(parameters, isStatic ? null : closure ? ctorSelf : 'this'),
+            scope,
+            methods: ownMethods,
+            ownFunctions,
+          },
+        )}\n}`;
+      });
 
-    function aliasText({ kind, name, statement, target }) {
-      const comment = luaComment(source, statement);
-      if (kind === 'alias') {
-        const aliased = owner.members.find(other => other.name === target && other.fn);
-        if (!aliased) {
+      function aliasText({ kind, name, statement, target }) {
+        const comment = luaComment(source, statement);
+        if (kind === 'alias') {
+          const aliased = owner.members.find(other => other.name === target && other.fn);
+          if (!aliased) {
+            return `${comment}\n${name}(...args: unknown[]): unknown {\nvoid args;\nreturn ${hole(statement)};\n}`;
+          }
+          const parameters = aliased.isStatic
+            ? aliased.fn.parameters
+            : aliased.fn.parameters.slice(aliased.explicitSelf ? 1 : 0);
+          const { typeParameters, list, forward } = signature(parameters, aliased.fn.body);
+          const call = `${aliased.isStatic ? owner.name : 'this'}.${target}(${forward.join(', ')})`;
+          const returns = returnsOf(aliased.fn);
+          return `${comment}\n${aliased.isStatic ? 'static ' : ''}${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;
+        }
+        const local = localFunctions.find(fn => fn.identifier.name === target);
+        if (!local) {
           return `${comment}\n${name}(...args: unknown[]): unknown {\nvoid args;\nreturn ${hole(statement)};\n}`;
         }
-        const parameters = aliased.isStatic
-          ? aliased.fn.parameters
-          : aliased.fn.parameters.slice(aliased.explicitSelf ? 1 : 0);
-        const { typeParameters, list, forward } = signature(parameters, aliased.fn.body);
-        const call = `${aliased.isStatic ? owner.name : 'this'}.${target}(${forward.join(', ')})`;
-        const returns = returnsValue(aliased.fn.body) ? 'unknown' : 'void';
-        return `${comment}\n${aliased.isStatic ? 'static ' : ''}${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;
+        // A local function stored as a method takes the component as its first argument, unless that is a plain value.
+        const first = [...signature(local.parameters, local.body).scope.values()][0];
+        const isStatic = first?.type !== undefined && first.kind !== 'entity';
+        const { typeParameters, list, forward } = signature(local.parameters.slice(isStatic ? 0 : 1), local.body);
+        const returns = returnsOf(local);
+        const call = `${localNames.get(target)}(${(isStatic ? forward : ['this', ...forward]).join(', ')})`;
+        return `${comment}\n${isStatic ? 'static ' : ''}${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;
       }
-      const local = localFunctions.find(fn => fn.identifier.name === target);
-      if (!local) {
-        return `${comment}\n${name}(...args: unknown[]): unknown {\nvoid args;\nreturn ${hole(statement)};\n}`;
-      }
-      // A local function stored as a method takes the component as its first argument, unless that is a plain value.
-      const first = [...signature(local.parameters, local.body).scope.values()][0];
-      const isStatic = first?.type !== undefined && first.kind !== 'entity';
-      const { typeParameters, list, forward } = signature(local.parameters.slice(isStatic ? 0 : 1), local.body);
-      const returns = returnsValue(local.body) ? 'unknown' : 'void';
-      const call = `${localNames.get(target)}(${(isStatic ? forward : ['this', ...forward]).join(', ')})`;
-      return `${comment}\n${isStatic ? 'static ' : ''}${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;
-    }
 
-    const keyword = owner.name === exported ? 'export class' : 'class';
-    const members = declarations ? [declarations, ctorText, ...methods] : [ctorText, ...methods];
-    return `/**\n${docs.map(line => ` * ${line}`).join('\n')}\n */\n${keyword} ${owner.name} {\n${members.join('\n\n')}\n}`;
-  });
+      const keyword = owner.name === exported ? 'export class' : 'class';
+      const members = declarations ? [declarations, ctorText, ...methods] : [ctorText, ...methods];
+      return `/**\n${docs.map(line => ` * ${line}`).join('\n')}\n */\n${keyword} ${owner.name} {\n${members.join('\n\n')}\n}`;
+    });
 
   function hole(statement) {
     hasTodo = true;
     return `${todo}<unknown>(${statement.loc.start.line})`;
   }
 
+  let functions;
+  let classTexts;
+  const settled = settleReturns(returnNames, types => {
+    returnTypes = types;
+    found = new Map();
+    componentTypes.clear();
+    header.clear();
+    hasTodo = false;
+    functions = writeFunctions();
+    classTexts = writeClasses();
+    return found;
+  });
+  const returnText = returnDeclarations(settled, [...functions, ...classTexts]);
   const declared = constantDeclarations(source, constants, [...functions, ...classTexts]);
   const byHand = moduleNotes.filter(statement => !declared.ported.has(statement));
   const notes = byHand.length
@@ -376,7 +430,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   const sections = [
     `// Scaffold from ${file}.`,
     // A component's own class is the one the scaffold declares.
-    typeImports([...functions, ...classTexts].join('\n'), undefined, [
+    typeImports([returnText, ...functions, ...classTexts].join('\n'), undefined, [
       ['PrefabInstance', '../../prefab/src/prefabInstance'],
       ...[...componentTypes].filter(([name]) => ![...classes.values()].some(owner => owner.name === name)),
     ]),
@@ -384,6 +438,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     ...(hasTodo ? [todoHelper(todo, file)] : []),
     notes,
     declared.text,
+    returnText,
     ...functions,
     ...classTexts,
   ];

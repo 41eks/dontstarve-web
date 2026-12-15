@@ -54,7 +54,10 @@ local events = { TimeEvent(0, function(inst) inst:Hide() end), TimeEvent(1, func
     'behaviours/wander.lua',
     'Wander:Visit',
   );
-  assert.match(method, /type LuaSignature = \(self: unknown\) => unknown/);
+  assert.match(
+    method,
+    /type WanderVisitTypeUnknown = unknown;\ntype LuaSignature = \(self: unknown\) => WanderVisitTypeUnknown;/,
+  );
 });
 
 test('scaffolds a component method by name, and only from the Lua source folders it reads', () => {

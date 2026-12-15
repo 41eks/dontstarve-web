@@ -3,8 +3,16 @@ import { prefabCallbacks } from './prefab-callbacks.mjs';
 import { prefabTypes as instanceTypes, nameUnions, typeComponents } from './prefab-types.mjs';
 import { constantDeclarations, moduleConstants } from './module-constants.mjs';
 import { typeImports } from './scaffold-types.mjs';
+import {
+  calledFunctions,
+  mergeReturns,
+  parameterTypeNames,
+  returnDeclarations,
+  settleReturns,
+  unknownTypeName,
+} from './return-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
-import { solveTypes } from './type-solver.mjs';
+import { solveTypes, variableOf } from './type-solver.mjs';
 import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -138,53 +146,78 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     return callback;
   };
   const constants = moduleConstants(chunk, new Set([...names.map(({ exportName }) => exportName), todo]));
-  const texts = functions.map(({ fn, lua, method, nested, guard, statement }, index) => {
-    const { exportName, parameterNames } = names[index];
-    const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
-    const { typeParameters, list, scope } = parameterList(parameters, parameterNames, fn.body, {
-      entityType: ENTITY_TYPE,
-      prefabCallback: callbackOf(fn),
+  const usedTypes = parameterTypeNames(chunk);
+  const returnNames = new Map(
+    functions.map(({ fn }, index) => [fn, unknownTypeName(names[index].exportName, usedTypes)]),
+  );
+  const called = calledFunctions(chunk);
+  let texts;
+  const render = returnTypes => {
+    written.clear();
+    componentTypes.clear();
+    header.clear();
+    hasTodo = false;
+    const found = new Map();
+    const returnOf = call => {
+      const fn = call.type === 'CallExpression' ? called.get(variableOf(call.base)) : undefined;
+      return fn && returnsValue(fn.body) ? returnTypes.get(fn) : undefined;
+    };
+    texts = functions.map(({ fn, lua, method, nested, guard, statement }, index) => {
+      const { exportName, parameterNames } = names[index];
+      const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
+      const { typeParameters, list, scope } = parameterList(parameters, parameterNames, fn.body, {
+        entityType: ENTITY_TYPE,
+        prefabCallback: callbackOf(fn),
+      });
+      const own = returnTypes.get(fn);
+      const returns = returnsValue(fn.body) ? own.type : 'void';
+      const result = scaffoldFunctionBody(source, fn, {
+        stateHints: hints,
+        todo,
+        returnType: own.type,
+        takesReturns: true,
+        returnOf,
+        moved,
+        scope,
+        callbackOf,
+        createsEntities: true,
+        jsDraft: true,
+        entityType: ENTITY_TYPE,
+        luaRoot,
+        file,
+        taken,
+        constants,
+      });
+      result.componentTypes.forEach((module, name) => componentTypes.set(name, module));
+      found.set(fn, mergeReturns(result.returned, returnNames.get(fn)));
+      hasTodo ||= result.hasTodo;
+      result.header.forEach(line => header.add(line));
+      const docs = [`Lua ${lineLabel(statement)}: \`${lua}\`.`];
+      if (nested) {
+        docs.push("Declared inside another function: it closes over that function's locals.");
+      }
+      if (guard) {
+        docs.push(`Defined only when \`${luaText(source, guard)}\`; otherwise nil.`);
+      }
+      const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
+      return `/** ${docs.join(' ')} */\nexport function ${exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused}${result.statements}\n}`;
     });
-    const returns = returnsValue(fn.body) ? 'unknown' : 'void';
-    const result = scaffoldFunctionBody(source, fn, {
-      stateHints: hints,
-      todo,
-      returnType: 'unknown',
-      moved,
-      scope,
-      callbackOf,
-      createsEntities: true,
-      jsDraft: true,
-      entityType: ENTITY_TYPE,
-      luaRoot,
-      file,
-      taken,
-      constants,
-    });
-    result.componentTypes.forEach((module, name) => componentTypes.set(name, module));
-    hasTodo ||= result.hasTodo;
-    result.header.forEach(line => header.add(line));
-    const docs = [`Lua ${lineLabel(statement)}: \`${lua}\`.`];
-    if (nested) {
-      docs.push("Declared inside another function: it closes over that function's locals.");
-    }
-    if (guard) {
-      docs.push(`Defined only when \`${luaText(source, guard)}\`; otherwise nil.`);
-    }
-    const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
-    return `/** ${docs.join(' ')} */\nexport function ${exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused}${result.statements}\n}`;
-  });
+    return found;
+  };
+  const returnTypes = settleReturns(returnNames, render);
+  const returnText = returnDeclarations(returnTypes, texts);
 
   const declared = constantDeclarations(source, constants, texts);
   const notes = chunk.body.filter(statement => !defined.has(statement) && !declared.ported.has(statement));
   const types = instanceTypes(written);
-  const imports = typeImports([types.text, ...texts].join('\n'), '../../componets/src/entityEvents', [
+  const imports = typeImports([types.text, returnText, ...texts].join('\n'), '../../componets/src/entityEvents', [
     ...new Map([...types.imports, ...componentTypes]),
   ]);
   const sections = [
     [`// Scaffold from ${file}.`, ...header].join('\n'),
     imports,
     types.text,
+    returnText,
     ...(hasTodo ? [todoHelper(todo, file)] : []),
     notes.length
       ? `// Module-level Lua to port by hand:\n${notes.map(statement => luaComment(source, statement)).join('\n')}`

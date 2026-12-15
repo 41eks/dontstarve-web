@@ -1,4 +1,5 @@
 import { createdEntity } from './create-entity.mjs';
+import { mergeReturns, returnDeclarations, returnedBinding, returnedValue, unknownTypeName } from './return-types.mjs';
 import { SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
 import {
   localFunctionNodes,
@@ -271,14 +272,7 @@ export function parameterList(parameters, names, body, { generic = true, entityT
     if (kind && (kind !== 'entity' || entityType)) {
       return `${name}: ${known}`;
     }
-    const words = name.split('_').filter(Boolean);
-    const type = uniqueIdentifier(
-      `${words.map(word => word[0].toUpperCase() + word.slice(1)).join('') || 'Unused'}TypeUnknown`.replace(
-        /^(?=\d)/,
-        '_',
-      ),
-      used,
-    );
+    const type = unknownTypeName(name, used);
     binding.typeName = type;
     types.push(known ? `${type} extends ${known}` : type);
     return `${name}: ${type}`;
@@ -300,9 +294,9 @@ function parameterScope(parameters, names, body, options) {
 
 /**
  * The TS signature of an SG, brain, behaviour or component function: its Lua parameters as `unknown` or type parameters
- * (`generic`), with `self` first for a method, returning `unknown` when it returns a value and `void` otherwise.
+ * (`generic`), with `self` first for a method, returning `returns` when it returns a value and `void` otherwise.
  */
-export function sourceFunctionSignature(node, name = 'LuaSignature', { generic = false } = {}) {
+export function sourceFunctionSignature(node, name = 'LuaSignature', { generic = false, returns = 'unknown' } = {}) {
   const hasReceiver = node.identifier?.indexer === ':';
   const parameters = hasReceiver ? [{ type: 'Identifier', name: 'self' }, ...node.parameters] : node.parameters;
   const { loc } = node;
@@ -316,7 +310,7 @@ export function sourceFunctionSignature(node, name = 'LuaSignature', { generic =
     parameters,
     exportName,
     parameterNames,
-    signature: `type LuaSignature = ${typeParameters}(${list.join(', ')}) => ${returnsValue(node.body) ? 'unknown' : 'void'};`,
+    signature: `type LuaSignature = ${typeParameters}(${list.join(', ')}) => ${returnsValue(node.body) ? returns : 'void'};`,
   };
 }
 
@@ -354,8 +348,13 @@ export function emitSourceScaffold(source, file, selector, unexecuted = [], opti
   const [node] = matches;
   const { loc } = node;
   const name = location ? `callback_L${loc.start.line}C${loc.start.column + 1}` : selector.replace(/[^\w]/g, '_');
+  const parameterTypes = new Set(
+    node.parameters.map(parameter => unknownTypeName(parameter.name ?? 'args', new Set())),
+  );
+  const ownReturn = unknownTypeName(name, parameterTypes);
   const { parameters, exportName, parameterNames, signature, scope } = sourceFunctionSignature(node, name, {
     generic: true,
+    returns: ownReturn,
   });
   return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
     unexecuted: unexecuted.filter(region => region.file === file),
@@ -364,6 +363,7 @@ export function emitSourceScaffold(source, file, selector, unexecuted = [], opti
     extension,
     scope,
     luaRoot,
+    ownReturn,
   });
 }
 
@@ -373,8 +373,8 @@ function emitFunctionScaffold(
   node,
   exportName,
   parameterNames,
-  signature,
-  { unexecuted, jsDraft, extension, stateHints, scope, luaRoot },
+  declaredSignature,
+  { unexecuted, jsDraft, extension, stateHints, scope, luaRoot, ownReturn },
 ) {
   const { parameters, loc } = node;
   const occupiedNames = new Set([exportName, ...parameterNames]);
@@ -383,11 +383,12 @@ function emitFunctionScaffold(
     todo = '_' + todo;
   }
   const hooks = extension?.(todo, stateHints);
-  const { header, statements, hasTodo, componentTypes } = scaffoldFunctionBody(source, node, {
+  const { header, statements, hasTodo, componentTypes, returned } = scaffoldFunctionBody(source, node, {
     todo,
     file,
     taken: new Set([exportName]),
     returnType: 'ReturnType<LuaSignature>',
+    takesReturns: ownReturn !== undefined,
     unexecuted,
     jsDraft,
     stateHints,
@@ -395,6 +396,12 @@ function emitFunctionScaffold(
     scope,
     luaRoot,
   });
+  const returns = ownReturn && mergeReturns(returned, ownReturn);
+  const named = returns?.open ? returnDeclarations(new Map([[node, returns]]), [declaredSignature]) : '';
+  const typed = returns
+    ? declaredSignature.replace(`=> ${ownReturn};`, () => `=> ${returns.type};`)
+    : declaredSignature;
+  const signature = named ? `${named}\n${typed}` : typed;
   const helper = hasTodo || hooks?.hasTodo ? todoHelper(todo, file) : '';
   const preamble = hooks?.preamble() ?? '';
   const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
@@ -435,6 +442,8 @@ export function todoHelper(todo, file) {
  * `callbackOf(fn)` gives what a prefab file knows of a callback (prefab-callbacks.mjs). `createsEntities` writes
  * CreateEntity() as code (create-entity.mjs). `enclosing` is set for a function
  * written inside the body of another: the `omitted` locals of that one's drafts.
+ * `returnOf(call, self)` gives the return type of a function of the scaffold that a call calls, and `returned` is what each
+ * return of this one gives (return-types.mjs). `takesReturns` says that `returnType` comes from them, so it accepts each known one.
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(
@@ -459,11 +468,14 @@ export function scaffoldFunctionBody(
     taken: declaredNames = new Set(),
     callbackOf = () => undefined,
     createsEntities = false,
+    returnOf = () => undefined,
+    takesReturns = false,
     enclosing,
   },
 ) {
   const { body, loc, parameters } = node;
   const componentTypes = new Map();
+  const returned = [];
   const drafts = stateHints?.strict
     ? createStateDrafter(stateHints, node, enclosing?.omitted)
     : { renderDraftCondition, draftLoop, renderDraftStatement };
@@ -712,10 +724,10 @@ export function scaffoldFunctionBody(
     if (statement.type === 'ReturnStatement' && statement.arguments.length === 1 && returnType !== 'never') {
       const [value] = statement.arguments;
       const binding = bindingOf(value);
-      if (binding && (binding.kind || binding.typeName || returnType === 'unknown')) {
+      if (binding && (binding.kind || binding.typeName || takesReturns)) {
         return { code: `return ${binding.name};` };
       }
-      const known = returnType === 'unknown' ? knownRead(value) : undefined;
+      const known = takesReturns ? knownRead(value) : undefined;
       if (known) {
         return { code: `return ${known.name};` };
       }
@@ -784,6 +796,11 @@ export function scaffoldFunctionBody(
       if (spawned) {
         return spawned.statement ? { code: spawned.statement } : add({ ...SPAWNED, name }, spawned);
       }
+      const result = returnOf(value, self);
+      if (result && !result.open) {
+        const held = returnedBinding(result, target, callbackOf(target)?.instance);
+        return add({ ...held, name }, { open: true, code: hole(line, held.type) });
+      }
       const known = knownRead(value);
       if (known) {
         return add({ ...known, name }, { code: known.name });
@@ -796,6 +813,9 @@ export function scaffoldFunctionBody(
         return written.hole && value.type !== 'BinaryExpression'
           ? add(binding, { open: true, code: hole(line, binding.type) })
           : add({ ...binding, optional: false }, written);
+      }
+      if (result) {
+        return add({ ...returnedBinding(result, target), name }, { open: true, code: hole(line, result.type) });
       }
       const typed = isArithmetic ? [...names.values()].find(isTypedLike(value)) : undefined;
       return typed
@@ -843,9 +863,15 @@ export function scaffoldFunctionBody(
       entityType,
       prefabCallback: callbackOf(fn),
     });
+    const ownReturn = unknownTypeName(
+      name,
+      new Set(parameterNames.map(parameter => unknownTypeName(parameter, new Set()))),
+    );
     const result = scaffoldFunctionBody(source, fn, {
       todo,
-      returnType: 'unknown',
+      returnType: ownReturn,
+      takesReturns: true,
+      returnOf,
       unexecuted,
       moved,
       jsDraft,
@@ -873,11 +899,15 @@ export function scaffoldFunctionBody(
     result.componentTypes.forEach((module, className) => componentTypes.set(className, module));
     const notes = result.header.filter(note => note.startsWith(UNREACHED));
     const unused = parameterNames.length ? [`void [${parameterNames.join(', ')}];`] : [];
-    const returns = returnsValue(fn.body) ? 'unknown' : 'void';
-    const code = [...notes, ...unused, result.statements].filter(Boolean).join('\n');
+    const returns = mergeReturns(result.returned, ownReturn);
+    const code = [...notes, ...unused, result.statements]
+      .filter(Boolean)
+      .join('\n')
+      .replaceAll(`<${ownReturn}>(`, () => `<${returns.type}>(`);
+    const declaration = returnsValue(fn.body) && returns.open ? `type ${ownReturn} = ${returns.definition};\n` : '';
     return {
       name,
-      code: `const ${name} = ${typeParameters}(${list.join(', ')}): ${returns} => {\n${code}\n};\nvoid [${name}];`,
+      code: `${declaration}const ${name} = ${typeParameters}(${list.join(', ')}): ${returnsValue(fn.body) ? returns.type : 'void'} => {\n${code}\n};\nvoid [${name}];`,
     };
   };
   const renderStatement = (luaStatement, rest) => {
@@ -914,6 +944,21 @@ export function scaffoldFunctionBody(
       return `${branches.join('\n')}\n}`;
     }
     const written = statement.type === 'ReturnStatement' ? renderReturn?.(statement) : undefined;
+    if (statement.type === 'ReturnStatement') {
+      const [value] = statement.arguments;
+      returned.push(
+        !value
+          ? { optional: true }
+          : written !== undefined || statement.arguments.length > 1
+            ? undefined
+            : returnedValue(value, {
+                bindingOf: conditionBinding,
+                isProven: binding => proven.has(binding),
+                isQuery: call => hole.query(call) !== undefined,
+                returnOf: call => returnOf(call, self),
+              }),
+      );
+    }
     if (written !== undefined) {
       return written;
     }
@@ -995,10 +1040,13 @@ export function scaffoldFunctionBody(
   };
 
   const statements = [...parameters.map(componentNote), render(body)].filter(Boolean).join('\n');
-  const fallthrough =
-    returnsValue(body) && !alwaysReturns(body)
-      ? `\n// Lua ${loc.end.line}: fill the fallthrough return.\nreturn ${hole(loc.end.line, returnType)};`
-      : '';
+  const fallsThrough = returnsValue(body) && !alwaysReturns(body);
+  if (fallsThrough) {
+    returned.push({ optional: true });
+  }
+  const fallthrough = fallsThrough
+    ? `\n// Lua ${loc.end.line}: fill the fallthrough return.\nreturn ${hole(loc.end.line, returnType)};`
+    : '';
   if (hasUnits || (stateHints?.strict && statements.includes('dstUnitsToWorld('))) {
     header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
   }
@@ -1008,7 +1056,7 @@ export function scaffoldFunctionBody(
       "// the child's display as packages/prefab/docs/lua-api-map.md says for entity:SetParent.",
     );
   }
-  return { header, statements: statements + fallthrough, hasTodo, componentTypes };
+  return { header, statements: statements + fallthrough, hasTodo, componentTypes, returned };
 }
 
 const UNREACHED = '// No recorded scenario runs this function';
