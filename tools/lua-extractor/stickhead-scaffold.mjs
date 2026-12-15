@@ -477,7 +477,10 @@ export function scaffoldFunctionBody(
   const componentTypes = new Map();
   const returned = [];
   const drafts = stateHints?.strict
-    ? createStateDrafter(stateHints, node, enclosing?.omitted)
+    ? createStateDrafter(stateHints, node, enclosing?.omitted, name => {
+        const known = bindingOf(name);
+        return known?.kind === 'entity' && known.optional === true && !proven.has(known);
+      })
     : { renderDraftCondition, draftLoop, renderDraftStatement };
   // These follow the functions inside `node` too.
   if (jsDraft && !enclosing) {
@@ -721,6 +724,10 @@ export function scaffoldFunctionBody(
       const parented = parentAssignment(statement.expression, { bindingOf: conditionBinding, read, hole });
       if (parented) {
         return parented;
+      }
+      const placed = spawns.place(statement);
+      if (placed) {
+        return placed;
       }
       const call = self === 'this' ? ownCall(statement.expression, methods, bindingOf, read, hole) : undefined;
       return call && { ...call, code: `${call.code};` };
@@ -1036,6 +1043,7 @@ export function scaffoldFunctionBody(
       // The draft also records which locals it could not follow.
       const silent = Object.assign(() => '', hole, { number: () => ({ code: '' }) });
       const draft = drafts.renderDraftStatement(statement, silent, returnType, self) ?? '';
+      drafts.declare?.(statement);
       const notes = known.open ? draft.split('\n').filter(text => text.startsWith('// ')) : [];
       return [comment, ...notes, known.code].join('\n');
     }

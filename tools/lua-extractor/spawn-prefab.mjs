@@ -227,7 +227,48 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
     }
     return {};
   };
+  /** The call that spawns `prefab` at the position `at`, as code: `{ code, open }`. */
+  const spawnCall = (prefab, at, world, line) => {
+    const services = world ? `${read(world)}.worldServices?.` : `${hole(line, 'PrefabWorldContext')}.`;
+    const name = bindingOf(prefab);
+    const id =
+      prefab.type === 'StringLiteral'
+        ? JSON.stringify(stringValue(prefab))
+        : name?.kind === 'string'
+          ? read(name)
+          : undefined;
+    const spawner = isWorldFx(prefab) ? 'fx?.spawn' : 'spawnPrefab?.';
+    return {
+      code: `${services}${spawner}(${id ?? hole(line, 'string')}, ${at ?? hole(line, 'Vector3')})`,
+      open: !world || id === undefined || at === undefined,
+    };
+  };
   return {
+    /**
+     * The call statement `x.Transform:SetPosition(...)` as code, of a known entity to a known position, and that of
+     * `SpawnPrefab(id)` as the spawn at that position. Undefined for any other.
+     */
+    place(statement) {
+      const move = methodCall(statement.expression, 'SetPosition', 'Transform');
+      if (!move) {
+        return undefined;
+      }
+      facts ??= functionFacts(fn);
+      spawnStart = statement.range[0];
+      const prefab = spawnedPrefab(move.entity);
+      if (prefab) {
+        const known = entities().filter(binding => isInstance(binding) && !binding.optional);
+        if (!known.length) {
+          return undefined;
+        }
+        const world = known.find(binding => !binding.unbound);
+        const call = spawnCall(prefab, argumentsPosition(move.args), world, statement.loc.start.line);
+        return { ...call, code: `${call.code};` };
+      }
+      const entity = bindingOf(move.entity);
+      const at = isInstance(entity) ? argumentsPosition(move.args) : undefined;
+      return at && { code: `${read(entity)}.copyPosition(${at});` };
+    },
     /** The SetPosition that a spawn written before it has made. */
     placedBy: statement => placed.get(statement),
     /**
@@ -247,7 +288,6 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
       spawnStart = statement.range[0];
       const line = value.loc.start.line;
       const at = position(statement, target);
-      const services = world ? `${read(world)}.worldServices?.` : `${hole(line, 'PrefabWorldContext')}.`;
       if (isWorldFx(prefab)) {
         let uses = 0;
         walkLua(fn, node => {
@@ -257,20 +297,12 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
           return undefined;
         }
         placed.set(at.statement, line);
-        return { statement: `${services}fx?.spawn(${JSON.stringify(stringValue(prefab))}, ${at.code});` };
+        return { statement: `${spawnCall(prefab, at.code, world, line).code};` };
       }
       if (at.statement) {
         placed.set(at.statement, line);
       }
-      const name = bindingOf(prefab);
-      const id =
-        prefab.type === 'StringLiteral'
-          ? JSON.stringify(stringValue(prefab))
-          : name?.kind === 'string'
-            ? read(name)
-            : undefined;
-      const code = `${services}spawnPrefab?.(${id ?? hole(line, 'string')}, ${at.code ?? hole(line, 'Vector3')})`;
-      return { code, open: !world || id === undefined || at.code === undefined };
+      return spawnCall(prefab, at.code, world, line);
     },
   };
 }

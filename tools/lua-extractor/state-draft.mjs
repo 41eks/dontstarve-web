@@ -43,8 +43,11 @@ function retainedRead(node, base, site, fact) {
 /** The TS types of a task that have Lua's Cancel: the entity's, or what a component keeps of one. */
 const CANCELS = /^EntityTask\b|\bCancel\(\): void/;
 
-/** `omitted` collects the locals whose initializer has no draft; a function inside another shares its set. */
-export function createStateDrafter({ site, fact, binding }, fn, omitted = new Set()) {
+/**
+ * `omitted` collects the locals whose initializer has no draft; a function inside another shares its set. `isOptional(node)`
+ * says whether a name may be undefined here, so that a draft that uses it writes `!`.
+ */
+export function createStateDrafter({ site, fact, binding }, fn, omitted = new Set(), isOptional = () => false) {
   const used = new Set();
   walkLua(fn, node => {
     if (node.type === 'Identifier') {
@@ -112,7 +115,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
       if (node.base.type === 'Identifier' && node.base.name === 'COLLISION' && !node.base.isLocal) {
         return collisionGroup(node.identifier.name) ?? null;
       }
-      const base = drafter.draftReference(node.base, self);
+      const base = referenceBase(node.base, self);
       if (!base) {
         return null;
       }
@@ -173,16 +176,22 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     },
   });
 
+  /** A reference that a field or a method follows. */
+  function referenceBase(node, self) {
+    const base = syntax.draftReference(node, self);
+    return base && node.type === 'Identifier' && isOptional(node) ? base + '!' : base;
+  }
+
   // Presence checks cannot use the lazy physics getter or the always-present minimap.
   function callReceiver(receiver, self) {
     if (receiver.type === 'MemberExpression' && fact(receiver.base)?.receiver === 'EntityScript') {
       const field = receiver.identifier.name;
       if (field === 'Physics' || field === 'MiniMapEntity') {
-        const base = syntax.draftReference(receiver.base, self);
+        const base = referenceBase(receiver.base, self);
         return base && base + (field === 'Physics' ? '.physics' : '.minimap');
       }
     }
-    return syntax.draftReference(receiver, self);
+    return referenceBase(receiver, self);
   }
 
   /**
@@ -372,7 +381,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     if (!field?.write) {
       return undefined;
     }
-    const base = syntax.draftReference(target.base, self);
+    const base = referenceBase(target.base, self);
     if (!base) {
       return undefined;
     }
@@ -432,5 +441,11 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     }
     return `// JS draft: ${draft};\n${hole(node.loc.start.line)};`;
   }
-  return { ...syntax, renderDraftStatement, omitted };
+  /** Makes the names that a statement written as code declares or assigns available to the drafts after it. */
+  function declare(statement) {
+    for (const target of statement.variables ?? []) {
+      omitted.delete(statement.type === 'LocalStatement' ? site(target) : binding(target));
+    }
+  }
+  return { ...syntax, renderDraftStatement, omitted, declare };
 }
