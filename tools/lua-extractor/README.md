@@ -439,6 +439,18 @@ A local that reads something known is code, and its type reaches the conditions 
   hole, and one whose `tsOwner` is `ItemEntity` needs an entity that is an item;
 - the boolean queries, the components and the fields that conditions read as code.
 
+`x = SpawnPrefab(id)`, with a local or an entity field for `x`, is code through the world of an entity in scope
+([spawn-prefab.mjs](spawn-prefab.mjs)): `inst._light = inst.worldServices?.spawnPrefab?.("yellowamuletlight", owner.getPosition());`.
+
+- TS spawns at a position, which Lua sets later. It is read from the first `Transform:SetPosition` or `entity:SetParent`
+  of `x` after the spawn, when that is the position of an entity or a vector known at the spawn. Any other is
+  `TODO<Vector3>(n)`. A `SetPosition` in the same block that only repeats it becomes a comment; `SetParent` keeps its hole.
+- The interface of a prefab without a TS class declares the field, `_light?: PrefabInstance`, when the file only ever
+  assigns it a spawned prefab or nil and the entity classes have no such member.
+- `worldServices.fx.spawn` returns no entity. An effect of `world_fx.ts` is code when the Lua only places it, as
+  `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition());`, and keeps its hole otherwise.
+- A spawn with a skin keeps its hole: `spawnPrefab` takes none.
+
 The interface of a prefab without a TS class extends `ItemEntity`, with the component types that class declares, when its
 construction always adds `inventoryitem` and no `heavyobstaclephysics`; any other extends `PrefabInstance`.
 

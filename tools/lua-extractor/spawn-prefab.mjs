@@ -1,0 +1,298 @@
+/** Lua's `x = SpawnPrefab(id)` as code: the TS spawner takes the position that Lua gives the entity in a later statement. */
+import { WORLD_FX_PREFABS } from './lua-api-types.mjs';
+import { stringValue } from './lua-eval.mjs';
+import { walkLua } from './lua-source.mjs';
+import { isInstance } from './scaffold-types.mjs';
+import { ownerMember } from './ts-components.mjs';
+import { variableOf } from './type-solver.mjs';
+
+/** What `worldServices.spawnPrefab` returns, and so the type of a name or field that holds it. */
+export const SPAWNED = Object.freeze({ kind: 'entity', type: 'PrefabInstance | undefined', optional: true });
+
+/** The prefab of `SpawnPrefab(id)`. A call with a skin is another: the TS spawner takes none. */
+function spawnedPrefab(node) {
+  return node?.type === 'CallExpression' &&
+    node.base.type === 'Identifier' &&
+    node.base.name === 'SpawnPrefab' &&
+    !node.base.isLocal &&
+    node.arguments.length === 1
+    ? node.arguments[0]
+    : undefined;
+}
+
+/** Whether world_fx.ts plays the prefab: its spawner returns no entity, and no other one knows the prefab. */
+const isWorldFx = prefab => prefab.type === 'StringLiteral' && WORLD_FX_PREFABS.has(stringValue(prefab));
+
+/** `x.field:Method(...)` or `x:Method(...)`, without `field`: `{ entity: x, args }`. */
+function methodCall(node, method, field) {
+  if (
+    node?.type !== 'CallExpression' ||
+    node.base.type !== 'MemberExpression' ||
+    node.base.indexer !== ':' ||
+    node.base.identifier.name !== method
+  ) {
+    return undefined;
+  }
+  const receiver = node.base.base;
+  if (!field) {
+    return { entity: receiver, args: node.arguments };
+  }
+  return receiver.type === 'MemberExpression' && receiver.identifier.name === field
+    ? { entity: receiver.base, args: node.arguments }
+    : undefined;
+}
+
+/** Whether two nodes are the same variable, or the same field of one. */
+function isSame(node, other) {
+  if (node.type === 'MemberExpression' && other.type === 'MemberExpression') {
+    return node.indexer === '.' && node.identifier.name === other.identifier.name && isSame(node.base, other.base);
+  }
+  const id = variableOf(node);
+  return id !== undefined && id === variableOf(other);
+}
+
+/** The statements that run after `statement` inside the function `body`, up to the loop it is in: one list per block. */
+function followingBlocks(body, statement) {
+  const index = body.findIndex(({ range }) => range[0] <= statement.range[0] && statement.range[1] <= range[1]);
+  const found = body[index];
+  const rest = body.slice(index + 1);
+  if (!found || found === statement) {
+    return [rest];
+  }
+  if (found.type === 'IfStatement' || found.type === 'DoStatement') {
+    const blocks = found.clauses?.map(clause => clause.body) ?? [found.body];
+    const inner = blocks.find(block =>
+      block.some(({ range }) => range[0] <= statement.range[0] && statement.range[1] <= range[1]),
+    );
+    return inner ? [...followingBlocks(inner, statement), rest] : [];
+  }
+  return found.body ? followingBlocks(found.body, statement) : [];
+}
+
+/** The body of `if x then` or `if x ~= nil then` without another branch. */
+function presentBody(statement, target) {
+  if (statement.type !== 'IfStatement' || statement.clauses.length !== 1) {
+    return undefined;
+  }
+  const { condition, body } = statement.clauses[0];
+  const tested =
+    condition.type === 'BinaryExpression' && condition.operator === '~=' && condition.right.type === 'NilLiteral'
+      ? condition.left
+      : condition;
+  return isSame(tested, target) ? body : undefined;
+}
+
+/**
+ * The first statement in `statements` that places `target`: `{ at }` is the call's arguments for `SetPosition` and
+ * `{ parent }` the entity for `SetParent`. A statement that assigns it or may leave the block ends the search with null.
+ */
+function placement(statements, target) {
+  for (const statement of statements) {
+    const position = methodCall(statement.expression, 'SetPosition', 'Transform');
+    if (position && isSame(position.entity, target)) {
+      return { statement, at: position.args };
+    }
+    const parent = methodCall(statement.expression, 'SetParent', 'entity');
+    if (parent && isSame(parent.entity, target)) {
+      const [entity] = parent.args;
+      return { statement, parent: entity?.type === 'MemberExpression' ? entity.base : undefined };
+    }
+    const present = presentBody(statement, target);
+    if (present) {
+      const inner = placement(present, target);
+      if (inner !== undefined) {
+        return inner;
+      }
+    } else if (
+      !['CallStatement', 'LocalStatement', 'AssignmentStatement'].includes(statement.type) ||
+      statement.variables?.some(variable => isSame(variable, target))
+    ) {
+      return null;
+    }
+  }
+  return undefined;
+}
+
+/** What a function does to its own variables, apart from the functions inside it. */
+function functionFacts(fn) {
+  const positions = new Map();
+  const changed = new Set();
+  const declared = new Map();
+  const inner = [];
+  walkLua(fn, node => {
+    if (node !== fn && node.type === 'FunctionDeclaration') {
+      inner.push(node.range);
+    }
+  });
+  const isInside = ({ range }) => inner.some(([start, end]) => start <= range[0] && range[1] <= end);
+  walkLua(fn, node => {
+    if (node.type === 'AssignmentStatement') {
+      node.variables.forEach(variable => changed.add(variableOf(variable)));
+    }
+    if (node.type === 'LocalStatement') {
+      node.variables.forEach(variable => declared.set(variableOf(variable), node.range[0]));
+    }
+    const moves = methodCall(node, 'SetPosition', 'Transform') ?? methodCall(node, 'Teleport', 'Physics');
+    if (moves) {
+      changed.add(variableOf(moves.entity));
+    }
+    if (node.type === 'LocalStatement' && node.variables.length === 3 && node.init.length === 1 && !isInside(node)) {
+      const source = methodCall(node.init[0], 'GetWorldPosition', 'Transform')?.entity;
+      if (source) {
+        node.variables.forEach((variable, index) => positions.set(variableOf(variable), { source, index, node }));
+      }
+    }
+  });
+  changed.delete(undefined);
+  return { positions, changed, declared };
+}
+
+/**
+ * Writes the statements of the function `fn` that spawn a prefab. `bindingOf(node)` finds what is known of a node,
+ * `read(binding)` writes it, `hole` is the one of scaffoldFunctionBody and `entities()` lists the known names.
+ */
+export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
+  let facts;
+  let spawnStart;
+  const placed = new Map();
+  /** A fact about a variable holds at the spawn only if nothing in the function changes it. */
+  const isFixed = node => node.type === 'Identifier' && !facts.changed.has(variableOf(node));
+  /** Its name means the same variable at the spawn: it is not declared after it. */
+  const isKnown = node => isFixed(node) && !(facts.declared.get(variableOf(node)) > spawnStart);
+  const positionOf = node => {
+    const binding = isKnown(node) ? bindingOf(node) : undefined;
+    return isInstance(binding) && !binding.optional ? `${read(binding)}.getPosition()` : undefined;
+  };
+  const vector = node => {
+    const binding = isKnown(node) ? bindingOf(node) : undefined;
+    return binding?.kind === 'vector' && !binding.optional ? read(binding) : undefined;
+  };
+  const argumentsPosition = args => {
+    if (args.length === 1) {
+      const entity = methodCall(args[0], 'GetWorldPosition', 'Transform')?.entity;
+      if (entity) {
+        return positionOf(entity);
+      }
+      const got = methodCall(args[0], 'Get')?.entity;
+      const source = got && methodCall(got, 'GetPosition')?.entity;
+      return source ? positionOf(source) : got && vector(got);
+    }
+    if (args.length !== 3) {
+      return undefined;
+    }
+    const parts = args.map(arg => (isFixed(arg) ? facts.positions.get(variableOf(arg)) : undefined));
+    if (parts.every((part, index) => part && part.node === parts[0].node && part.index === index)) {
+      return positionOf(parts[0].source);
+    }
+    const isVector = args.every(
+      (arg, index) =>
+        arg.type === 'MemberExpression' && arg.identifier.name === 'xyz'[index] && isSame(arg.base, args[0].base),
+    );
+    return isVector ? vector(args[0].base) : undefined;
+  };
+  /** `{ code, statement }` of the position; `statement` is the SetPosition that only repeats it. */
+  const position = (statement, target) => {
+    const [own, ...outer] = followingBlocks(fn.body, statement);
+    for (const [index, block] of [own ?? [], ...outer].entries()) {
+      const found = placement(block, target);
+      if (found) {
+        const code = found.at ? argumentsPosition(found.at) : found.parent && positionOf(found.parent);
+        return { code, statement: code && found.at && index === 0 ? found.statement : undefined };
+      }
+      if (found === null) {
+        break;
+      }
+    }
+    return {};
+  };
+  return {
+    /** The SetPosition that a spawn written before it has made. */
+    placedBy: statement => placed.get(statement),
+    /**
+     * `target = SpawnPrefab(id)`: `{ code }` of the value, or `{ statement }` for an effect of world_fx.ts that the Lua
+     * only places. Undefined when no entity in scope leads to the world, or for an effect that the Lua goes on to use.
+     */
+    write(statement, target, value) {
+      const prefab = spawnedPrefab(value);
+      const holder = target.type === 'MemberExpression' ? bindingOf(target.base) : undefined;
+      const world = [holder, ...entities()].find(binding => isInstance(binding) && !binding.optional);
+      if (!prefab || !world) {
+        return undefined;
+      }
+      facts ??= functionFacts(fn);
+      spawnStart = statement.range[0];
+      const line = value.loc.start.line;
+      const at = position(statement, target);
+      const services = `${read(world)}.worldServices?.`;
+      if (isWorldFx(prefab)) {
+        let uses = 0;
+        walkLua(fn, node => {
+          uses += node.type === 'Identifier' && isSame(node, target) ? 1 : 0;
+        });
+        if (statement.type !== 'LocalStatement' || !at.statement || uses !== 2) {
+          return undefined;
+        }
+        placed.set(at.statement, line);
+        return { statement: `${services}fx?.spawn(${JSON.stringify(stringValue(prefab))}, ${at.code});` };
+      }
+      if (at.statement) {
+        placed.set(at.statement, line);
+      }
+      const name = bindingOf(prefab);
+      const id =
+        prefab.type === 'StringLiteral'
+          ? JSON.stringify(stringValue(prefab))
+          : name?.kind === 'string'
+            ? read(name)
+            : undefined;
+      const code = `${services}spawnPrefab?.(${id ?? hole(line, 'string')}, ${at.code ?? hole(line, 'Vector3')})`;
+      return { code, open: id === undefined || at.code === undefined };
+    },
+  };
+}
+
+/**
+ * Declares the fields of unported prefabs that only ever hold a spawned prefab or nil: sets `spawned`, their names, on
+ * the members of the callbacks' instances and `fields`, what scaffoldFunctionBody knows of them, on the instances.
+ */
+export function declareSpawnedFields(chunk, callbacks) {
+  const owners = new Map();
+  for (const [fn, { instance }] of callbacks) {
+    if (instance?.members.every(({ from }) => !from)) {
+      owners.set(variableOf(fn.parameters[0]), instance);
+    }
+  }
+  const writes = new Map();
+  walkLua(chunk, node => {
+    if (node.type !== 'AssignmentStatement') {
+      return;
+    }
+    node.variables.forEach((target, index) => {
+      if (target.type === 'MemberExpression') {
+        const { name } = target.identifier;
+        writes.set(name, [...(writes.get(name) ?? []), { target, value: node.init[index] }]);
+      }
+    });
+  });
+  for (const [name, found] of writes) {
+    const isSpawned = ({ value }) => spawnedPrefab(value) && !isWorldFx(spawnedPrefab(value));
+    const taken = ['PrefabInstance', 'ItemEntity'].some(owner => ownerMember(`${owner}.${name}`));
+    if (
+      taken ||
+      !found.some(isSpawned) ||
+      !found.every(({ value }) => value?.type === 'NilLiteral' || spawnedPrefab(value))
+    ) {
+      continue;
+    }
+    for (const { target } of found.filter(isSpawned)) {
+      for (const member of owners.get(variableOf(target.base))?.members ?? []) {
+        (member.spawned ??= new Set()).add(name);
+      }
+    }
+  }
+  for (const instance of owners.values()) {
+    const [first, ...others] = instance.members.map(({ spawned }) => spawned ?? new Set());
+    const shared = [...first].filter(name => others.every(names => names.has(name)));
+    instance.fields = new Map(shared.map(name => [name, SPAWNED]));
+  }
+}

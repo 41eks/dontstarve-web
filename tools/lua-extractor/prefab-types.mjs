@@ -58,7 +58,7 @@ export function prefabTypes(callbacks) {
   return { text: [...interfaces, ...aliases].join('\n\n'), imports: [...imports] };
 }
 
-function prefabInterface({ name, id, components, types, item }, imports) {
+function prefabInterface({ name, id, components, types, item, spawned = [] }, imports) {
   const base = item ? 'ItemEntity' : 'PrefabInstance';
   if (item) {
     imports.set(base, '@dontstarve-web/inventory');
@@ -83,5 +83,5 @@ interface ${name} extends ${base} {
 readonly components: ${base}['components'] & {
 ${lines.join('\n')}
 };
-}`;
+${[...spawned].map(field => `${field}?: PrefabInstance;\n`).join('')}}`;
 }
