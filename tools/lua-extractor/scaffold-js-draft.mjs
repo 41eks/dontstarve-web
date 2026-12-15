@@ -10,7 +10,7 @@ import { unitHints } from './unit-hints.mjs';
 export { markNonEntityLocals, markVectorLocals } from './scaffold-js-api.mjs';
 
 const drafter = createJsDrafter(DST_API);
-export const { draftExpression, renderDraftCondition, draftPairsLoop, renderDraftStatement } = drafter;
+export const { draftExpression, renderDraftCondition, draftLoop, renderDraftStatement } = drafter;
 
 /**
  * Keep constructor assignments in Lua source order. Class declarations only provide their TypeScript types. `self` is

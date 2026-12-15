@@ -1,6 +1,6 @@
 /**
  * Lua syntax as JS: the language-level half of a scaffold's `// JS draft:` notes. Operators, literals, concatenation,
- * `and` / `or`, names and fields, conditions, `pairs` loops and statements translate here by their syntax alone; what a
+ * `and` / `or`, names and fields, conditions, loops and statements translate here by their syntax alone; what a
  * call, a field or an operator on a DST value means in this project comes from the API mapping a drafter is created
  * with (scaffold-js-api.mjs), so that this file knows no Lua library or DST API.
  *
@@ -114,21 +114,51 @@ export function markScopedNames(fn, { seed = () => [], holds, keep = () => true 
   }
 }
 
-function pairsIterator(statement) {
-  if (statement.type !== 'ForGenericStatement' || statement.iterators.length !== 1 || statement.variables.length > 2) {
-    return undefined;
-  }
-  const [iterator] = statement.iterators;
-  if (
+/** The table of a `for ... in pairs(t)` or `ipairs(t)` over the global `name`, or undefined for any other iterator. */
+function iteratedTable({ iterators }, name) {
+  const [iterator] = iterators;
+  return iterators.length === 1 &&
     iterator.type === 'CallExpression' &&
-    iterator.base.type === 'Identifier' &&
-    iterator.base.name === 'pairs' &&
-    !iterator.base.isLocal &&
+    isGlobal(iterator.base, name) &&
     iterator.arguments.length === 1
-  ) {
-    return iterator;
+    ? iterator.arguments[0]
+    : undefined;
+}
+
+/** One node over adjacent expressions of a loop header, for the Lua comment and the hints above the loop. */
+function headerNode(expressions, first = expressions[0]) {
+  const last = expressions.at(-1);
+  return {
+    type: 'LoopHeader',
+    expressions,
+    loc: { start: first.loc.start, end: last.loc.end },
+    range: [first.range[0], last.range[1]],
+  };
+}
+
+/** The names a loop body reads and those it assigns. */
+function bodyNames(statement) {
+  const read = new Set();
+  const assigned = new Set();
+  const visit = node => {
+    if (node.type === 'Identifier') {
+      read.add(node.name);
+    }
+    if (node.type === 'AssignmentStatement') {
+      node.variables.forEach(variable => assigned.add(variable.name));
+    }
+    childNodes(node).forEach(visit);
+  };
+  statement.body.forEach(visit);
+  return { read, assigned };
+}
+
+/** The value of a number literal, also a negative one. */
+function literalNumber(node) {
+  if (node.type === 'UnaryExpression' && node.operator === '-' && node.argument.type === 'NumericLiteral') {
+    return -node.argument.value;
   }
-  return undefined;
+  return node.type === 'NumericLiteral' ? node.value : undefined;
 }
 
 function renderNilComparison(expression, hole) {
@@ -381,16 +411,121 @@ export function createJsDrafter(api) {
     return `${draftNote(condition, self)}${comparison ?? hole(condition.loc.start.line, 'boolean')}`;
   }
 
-  function draftPairsLoop(statement, todo, hole, self) {
-    const iterator = pairsIterator(statement);
-    if (!iterator) {
-      return undefined;
+  /**
+   * A `for ... in`: any iterator becomes a `for … of` whose iterable is the hole. `pairs` and `ipairs` over a table get a
+   * draft; an `ipairs` whose index the body does not use iterates the values alone.
+   */
+  function draftGenericLoop(statement, names, hole, self) {
+    const { variables, iterators } = statement;
+    const line = iterators[0].loc.start.line;
+    const header = iterators.length === 1 ? iterators[0] : headerNode(iterators);
+    const list = iteratedTable(statement, 'ipairs');
+    if (list && variables.length === 2 && !bodyNames(statement).read.has(variables[0].name)) {
+      const note = draftNote(list, self, `for (let ${names[1]} of `, ') {');
+      const opening = `${note}for (let ${names[1]} of ${hole(line, 'Iterable<unknown>')}) {`;
+      return { header, opening, unused: `void [${names[1]}];`, closing: '}' };
     }
+    const bindings = names.join(', ');
+    const table = iteratedTable(statement, 'pairs');
+    const note = table
+      ? draftNote(table, self, `for (let [${bindings}] of Object.entries(`, ')) {')
+      : list
+        ? `// ${names[0]} counts from 1, as in Lua.\n` +
+          draftNote(list, self, `for (let [${bindings}] of Array.from(`, ', (value, index) => [index + 1, value])) {')
+        : '';
+    const types = variables.map((_, index) => (list && index === 0 ? 'number' : 'unknown')).join(', ');
+    const opening = `${note}for (let [${bindings}] of ${hole(line, `Iterable<[${types}]>`)}) {`;
+    return { header, opening, unused: `void [${bindings}];`, closing: '}' };
+  }
+
+  /** `for i = start, end, step do`: Lua evaluates the bounds once, so a computed one is kept beside the counter. */
+  function draftNumericLoop(statement, variable, used, hole, self) {
+    const { start, end, step } = statement;
+    const bounds = [start, end, step].filter(Boolean);
+    const { read, assigned } = bodyNames(statement);
+    const taken = new Set([...used, ...[...read].map(jsName)]);
+    // Assigning the loop variable does not change Lua's iteration: such a body gets a copy of the counter.
+    const copied = assigned.has(statement.variable.name);
+    const name = copied ? uniqueIdentifier('counter', taken) : variable;
+    const init = [];
+    const bound = (node, local) => {
+      const literal = literalNumber(node);
+      const value = literal ?? hole(node.loc.start.line, 'number');
+      if (local === undefined || literal !== undefined) {
+        return String(value);
+      }
+      const kept = uniqueIdentifier(local, taken);
+      init.push(`${kept} = ${value}`);
+      return kept;
+    };
+    init.push(`${name} = ${bound(start)}`);
+    const last = bound(end, 'last');
+    const by = step ? bound(step, 'step') : '1';
+    const direction = step ? literalNumber(step) : 1;
+    const loop = (initializer, limit, increment) => {
+      const test =
+        direction === undefined
+          ? `${increment} > 0 ? ${name} <= ${limit} : ${name} >= ${limit}`
+          : `${name} ${direction < 0 ? '>=' : '<='} ${limit}`;
+      const advance =
+        direction === 1
+          ? `${name}++`
+          : direction === -1
+            ? `${name}--`
+            : direction < 0
+              ? `${name} -= ${-direction}`
+              : `${name} += ${increment}`;
+      return `for (let ${initializer}; ${test}; ${advance}) {`;
+    };
+    const opening = loop(init.join(', '), last, by);
+    // Literal bounds are already the code; a draft shows the computed ones.
+    const drafts = bounds.map(node => draftExpression(node, self));
+    const computed = bounds.some(node => literalNumber(node) === undefined);
+    const note =
+      computed && direction !== undefined && drafts.every(draft => draft !== undefined)
+        ? `// JS draft: ${loop(`${name} = ${drafts[0]}`, drafts[1], drafts[2])}\n`
+        : '';
+    return {
+      header: headerNode(bounds, statement),
+      opening: `${note}${opening}${copied ? `\nlet ${variable} = ${name};` : ''}`,
+      unused: `void [${variable}];`,
+      closing: '}',
+    };
+  }
+
+  /**
+   * A loop or `do` block as JS around its body, which the scaffold renders statement by statement: the Lua `header` to
+   * quote above it, `opening`, the `unused` mark of its variables and `closing`. `condition(node)` writes a `while` /
+   * `until` condition with its Lua comment. Undefined for any other statement.
+   */
+  function draftLoop(statement, todo, hole, self, condition) {
     const used = new Set([todo, 'eval', 'arguments']);
-    const names = statement.variables.map(variable => uniqueIdentifier(variable.name, used)).join(', ');
-    const note = draftNote(iterator.arguments[0], self, `for (let [${names}] of Object.entries(`, ')) {');
-    const entries = hole(iterator.loc.start.line, 'Iterable<[unknown, unknown]>');
-    return { iterator, opening: `${note}for (let [${names}] of ${entries}) {`, unused: `void [${names}];` };
+    switch (statement.type) {
+      case 'ForGenericStatement': {
+        const names = statement.variables.map(variable => uniqueIdentifier(variable.name, used));
+        return draftGenericLoop(statement, names, hole, self);
+      }
+      case 'ForNumericStatement':
+        return draftNumericLoop(statement, uniqueIdentifier(statement.variable.name, used), used, hole, self);
+      case 'WhileStatement':
+        return { opening: `while (\n${condition(statement.condition)}\n) {`, closing: '}' };
+      case 'RepeatStatement': {
+        // Lua's `until` condition sees the body's locals; a JS `while` condition does not.
+        const declared = statement.body
+          .filter(({ type }) => type === 'LocalStatement')
+          .flatMap(({ variables }) => variables.map(({ name }) => name));
+        const { read } = bodyNames({ body: [statement.condition] });
+        const locals = [...new Set(declared)].filter(name => read.has(name)).map(jsName);
+        const note = locals.length
+          ? `// \`until\` reads the body's ${locals.join(', ')}: declare ${locals.length > 1 ? 'them' : 'it'} before the loop.\n`
+          : '';
+        return { opening: `${note}do {`, closing: () => `} while (!(\n${condition(statement.condition)}\n));` };
+      }
+      case 'DoStatement':
+        return { opening: '{', closing: '}' };
+      default:
+        return undefined;
+    }
   }
 
   /** Return the JS draft for a statement, if it has a translation or a syntax note. */
@@ -429,7 +564,7 @@ export function createJsDrafter(api) {
     draftExpression,
     draftReference,
     renderDraftCondition,
-    draftPairsLoop,
+    draftLoop,
     renderDraftStatement,
   };
   return drafter;

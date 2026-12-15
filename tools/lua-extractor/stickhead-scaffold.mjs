@@ -10,7 +10,7 @@ import { prefabFunctionNames } from './stickhead-signatures.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import {
-  draftPairsLoop,
+  draftLoop,
   markNonEntityLocals,
   markVectorLocals,
   renderDraftCondition,
@@ -252,7 +252,7 @@ export function scaffoldFunctionBody(
   const { body, loc } = node;
   const drafts = stateHints?.strict
     ? createStateDrafter(stateHints, node)
-    : { renderDraftCondition, draftPairsLoop, renderDraftStatement };
+    : { renderDraftCondition, draftLoop, renderDraftStatement };
   if (jsDraft) {
     markNonEntityLocals(source, node);
     markVectorLocals(node);
@@ -312,9 +312,28 @@ export function scaffoldFunctionBody(
         if (written !== undefined) {
           return written;
         }
-        const loop = jsDraft ? drafts.draftPairsLoop(statement, todo, hole, self) : undefined;
+        const loop = jsDraft
+          ? drafts.draftLoop(
+              statement,
+              todo,
+              hole,
+              self,
+              condition => `${commented(condition)}\n${drafts.renderDraftCondition(condition, hole, self)}`,
+            )
+          : undefined;
         if (loop) {
-          return `${commented(loop.iterator)}\n${loop.opening}\n${marked(statement, 'loop')}${loop.unused}\n${render(statement.body)}\n}`;
+          const body = render(statement.body);
+          // The drafts follow source order: an `until` is written after the body it ends.
+          const closing = typeof loop.closing === 'function' ? loop.closing() : loop.closing;
+          return [
+            ...(loop.header ? [commented(loop.header)] : []),
+            loop.opening,
+            `${marked(statement, 'loop')}${loop.unused ?? ''}`,
+            body,
+            closing,
+          ]
+            .filter(Boolean)
+            .join('\n');
         }
         const comment = commented(statement);
         const line = statement.loc.start.line;

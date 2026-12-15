@@ -65,8 +65,8 @@ pnpm extract:lua --scaffold prefabs/plantables.lua --state-drafts
 `--state-analysis` accepts a Lua path relative to the scripts directory. The JSON contains `file` and a source-ordered
 `sites` array. Each site has a one-based `line` and `column`, enclosing function (`within`), original `expression`,
 `kind` and `access`. A single line can contain several reads, bindings and writes. Filter by `access == "write"`
-to find mutations. The optional `--state-hints` flag adds comments to scaffold bodies before the JS drafts. A whole
-loop represented by one TODO can have several hints. The default scaffold stays unchanged.
+to find mutations. The optional `--state-hints` flag adds comments to scaffold bodies before the JS drafts. A
+statement represented by one TODO can have several hints. The default scaffold stays unchanged.
 
 | Kind | Meaning |
 | --- | --- |
@@ -312,7 +312,7 @@ pnpm extract:lua --scaffold prefabs/healingsalve.lua
 A `prefabs/` file without `#<selector>` prints one TS module for the whole file. Like the component scaffold it reads only the Lua source, so it works for every prefab, with or without a profile; a prefab with a profile can still use `--prefab <id> --scaffold <name>` for one function typed from its recordings and marked with the branches no scenario ran.
 
 - Every `local function`, at any depth, becomes an exported module function with its Lua name, which is how the prefab rules want callbacks ported. Its names match the profile scaffold's: a nested function that shares a top-level name gets the `_L<line>C<column>` suffix.
-- A function declared inside another (a factory's `fn`, `master_postinit` or `onburnt`) leaves a note where it was, also inside an `if`. It closes over the enclosing function's locals, such as a factory's `name` or `data`: pass them as parameters, or keep a closure where the Lua relies on one. A function inside a loop body stays part of the loop's single hole as well.
+- A function declared inside another (a factory's `fn`, `master_postinit` or `onburnt`) leaves a note where it was, also inside an `if`. It closes over the enclosing function's locals, such as a factory's `name` or `data`: pass them as parameters, or keep a closure where the Lua relies on one. The same holds inside a loop body, where the function may also close over the loop's variables.
 - Module-level functions written as `function f`, `f = function`, `local f = function` and table members (`fns.M = function`, `function fns:M`, which some prefabs use to stay under Lua's upvalue limit) become module functions too; a table member is named `fns_M`, and `:` adds its `self` parameter. A function guarded as `cond and function ... end or nil` names the guard in its doc comment.
 - Every other top-level statement (requires, `assets` and `prefabs` lists, constants, tables, loops and the final `return Prefab(...)`) is listed at the top as Lua to port by hand.
 - Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with the JS drafts and `// Units:` hints. Parameters are `unknown`, and a function that returns a value returns `unknown`.
@@ -371,7 +371,7 @@ names. Use the
 original Lua and the project API to fill each TODO, including the receiver, implicit `self`, and any unit conversions.
 
 The drafts come in two parts. `scaffold-js-syntax.mjs` translates Lua syntax alone: operators, literals,
-concatenation, `and` / `or`, names, fields and indices, conditions, `pairs` loops and statements. `scaffold-js-api.mjs`
+concatenation, `and` / `or`, names, fields and indices, conditions, loops and statements. `scaffold-js-api.mjs`
 maps the APIs: EntityScript and StateGraphInstance methods, `math`, `assert`, Vector3 and `Transform` positions,
 `SpawnPrefab` at an entity, optional component fields, and which names hold entities or vectors. The syntax drafter
 reaches the APIs only through the hooks of the `api` object it is created with (`DST_API`), and `scaffold-js-draft.mjs`
@@ -411,6 +411,19 @@ A loop over the global `pairs(table)` with one or two variables gets a destructu
 its body statement by statement. The iterable TODO is where the port chooses `Object.entries` for a plain object
 with string keys or a map's `entries()` for typed keys. Check how reads and writes during iteration should work
 for the chosen collection. The object form in the draft is a starting point.
+
+Every other loop is scaffolded statement by statement as well, whether or not its table or bounds have a known type:
+
+| Lua | Scaffold |
+| --- | --- |
+| `for i, v in ipairs(t)`, `i` unused in the body | `for (let v of TODO<Iterable<unknown>>(n))` |
+| `for i, v in ipairs(t)`, `i` used | `for (let [i, v] of TODO<Iterable<[number, unknown]>>(n))`; `i` counts from 1, so an index into a TS array needs `i - 1` |
+| any other iterator | `for (let [a, b] of TODO<Iterable<[unknown, unknown]>>(n))` |
+| `for i = 1, 3` / `for i = a, b, -1` | `for (let i = 1; i <= 3; i++)` / `for (let i = TODO, last = TODO; i >= last; i--)`: literal bounds are written out and a computed end is evaluated once, as in Lua |
+| `while c do`, `repeat … until c`, `do … end` | `while (c)`, `do { … } while (!(c))`, `{ … }` |
+
+`ipairs` stops at the first nil, which a TS array with holes does not. A numeric loop whose body assigns its own loop
+variable counts with a separate `counter`, since that assignment does not change Lua's iteration.
 
 ```sh
 pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#idle.onenter'

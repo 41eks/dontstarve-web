@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import ts from 'typescript';
 import { LuaFactory } from 'wasmoon';
 
 import { unexecutedRegions } from './lua-source.mjs';
@@ -375,7 +376,7 @@ test('scaffolds pairs loops with a choice of entry iterator and drafts indexed u
   );
 });
 
-test('leaves custom pairs iterators as one TODO and generates valid loop bindings for Lua names', () => {
+test('leaves the iterable of a custom iterator as the TODO and generates valid loop bindings for Lua names', () => {
   const source = [
     'local function update(inst)',
     '    for class,TODO in pairs(inst.scores) do end',
@@ -386,8 +387,58 @@ test('leaves custom pairs iterators as one TODO and generates valid loop binding
   const output = emitSourceScaffold(source, 'components/example.lua', 'update');
 
   assert.match(output, /for \(let \[_class, _TODO\] of TODO<Iterable<\[unknown, unknown\]>>\(2\)\)/);
-  assert.match(output, /\/\/ Lua 4: for k,v in pairs\(inst.scores\) do inst:Update\(k, v\) end\nTODO<void>\(4\);/);
-  assert.doesNotMatch(output, /JS draft: inst.Update/);
+  assert.match(
+    output,
+    /\/\/ Lua 4: pairs\(inst.scores\)\nfor \(let \[k, v\] of TODO<Iterable<\[unknown, unknown\]>>\(4\)\)/,
+  );
+  assert.match(output, /\/\/ JS draft: inst.Update\(k, v\);\nTODO<void>\(4\);/);
+});
+
+test('scaffolds the body of every loop kind statement by statement', () => {
+  const body = lua => {
+    const source = `local function f(self, item)\n${lua}\nend`;
+    const output = emitSourceScaffold(source, 'components/example.lua', 'f');
+    assert.deepEqual(ts.transpileModule(output, { reportDiagnostics: true }).diagnostics, [], lua);
+    return output;
+  };
+
+  // The index is unused: the values alone. The body keeps its own `if`.
+  const values = body('for i, v in ipairs(self.tags) do\nif item:HasTag(v) then\nreturn true\nend\nend');
+  assert.match(
+    values,
+    /\/\/ JS draft: for \(let v of self.tags\) \{\nfor \(let v of TODO<Iterable<unknown>>\(2\)\) \{/,
+  );
+  assert.match(
+    values,
+    /\/\/ JS draft: item.hasTag\(v\)\nTODO<boolean>\(3\)\n\) \{\n\/\/ Lua 4: return true\nreturn true;/,
+  );
+  // The index is used: it counts from 1.
+  assert.match(
+    body('for i, v in ipairs(self.tags) do self.order[v] = i end'),
+    /i counts from 1, as in Lua\.\n.*\nfor \(let \[i, v\] of TODO<Iterable<\[number, unknown\]>>\(2\)\)/,
+  );
+
+  // Literal bounds are code; a computed bound is evaluated once.
+  assert.match(body('for i = 10, 1, -1 do item:Use(i) end'), /for \(let i = 10; i >= 1; i--\) \{/);
+  assert.match(
+    body('for i = 1, self.count do item:Use(i) end'),
+    /JS draft: for \(let i = 1; i <= self.count; i\+\+\) \{\nfor \(let i = 1, last = TODO<number>\(2\); i <= last; i\+\+\) \{/,
+  );
+  assert.match(body('for i = 1, 9, self.step do item:Use(i) end'), /step > 0 \? i <= 9 : i >= 9; i \+= step\)/);
+  // Lua iterates on regardless of an assignment to its loop variable.
+  assert.match(
+    body('for i = 1, 3 do i = i + 1 end'),
+    /for \(let counter = 1; counter <= 3; counter\+\+\) \{\nlet i = counter;\nvoid \[i\];\n\/\/ Lua 2: i = i \+ 1/,
+  );
+
+  assert.match(
+    body('while self.n > 0 do item:Use() end'),
+    /while \(\n\/\/ Lua 2: self.n > 0\n\/\/ JS draft: \(self.n > 0\)\nTODO<boolean>\(2\)\n\) \{\n\/\/ Lua 2: item:Use\(\)/,
+  );
+  assert.match(
+    body('repeat local done = item:IsValid() until done'),
+    /`until` reads the body's done: declare it before the loop\.\ndo \{\n[^}]*\} while \(!\(\n\/\/ Lua 2: done\n/,
+  );
 });
 
 test('lists the functions, branches and loop bodies a run did not reach, and marks them in the scaffold', async () => {

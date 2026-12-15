@@ -82,7 +82,7 @@ end`,
   assert.equal(sites.at(-1).owner, 'Example.count');
 });
 
-test('annotated holes keep Lua source, JS draft and TODO and cover a whole loop even without a draft', () => {
+test('annotated holes keep Lua source, JS draft and TODO and cover a loop body even without a draft', () => {
   const options = { stateHints: true };
   const plain = emitComponentScaffold(source, file);
   const annotated = emitComponentScaffold(source, file, options);
