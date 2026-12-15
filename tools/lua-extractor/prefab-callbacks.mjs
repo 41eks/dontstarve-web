@@ -202,10 +202,11 @@ function changeComponents(chunk, flow, prefabs) {
 /**
  * What is known of the first parameter of each local or anonymous function: the `instance` type, a union of the types of all prefabs
  * whose entities its callers pass (entity-flow.mjs), and the `slot` that calls it, for an entity field such as OnSave or a listener.
+ * The local of each `local inst = CreateEntity()` is a key too, with the `instance` type of the prefabs it becomes.
  */
 export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
   const functions = new Map();
-  const created = new Set();
+  const created = new Map();
   const registrations = new Map();
   const reassigned = new Set();
   const otherUses = new Set();
@@ -221,7 +222,7 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
       node.variables.forEach((variable, index) => {
         const init = node.init[index];
         if (globalCall(init, 'CreateEntity')) {
-          created.add(variableOf(variable));
+          created.set(variableOf(variable), variable);
         } else if (init?.type === 'FunctionDeclaration') {
           functions.set(variableOf(variable), init);
         }
@@ -268,15 +269,19 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
     }
     return types.get(id);
   };
+  /** The union of the types of all prefabs whose entities the variable may hold, if all are known. */
+  const instanceFor = variable => {
+    const members = new Map((flow.prefabsOf(variable) ?? []).map(typeOf).map(type => [type?.name, type]));
+    const known = members.size > 0 && !members.has(undefined) && members.size <= MAX_MEMBERS;
+    return known ? { type: [...members.keys()].join(' | '), members: [...members.values()] } : undefined;
+  };
   const callbacks = new Map();
   for (const [id, fn] of functions) {
     const [first] = fn.parameters;
     if (reassigned.has(id) || first?.type !== 'Identifier' || reassigned.has(variableOf(first))) {
       continue;
     }
-    const members = new Map((flow.prefabsOf(variableOf(first)) ?? []).map(typeOf).map(type => [type?.name, type]));
-    const known = members.size > 0 && !members.has(undefined) && members.size <= MAX_MEMBERS;
-    const instance = known ? { type: [...members.keys()].join(' | '), members: [...members.values()] } : undefined;
+    const instance = instanceFor(variableOf(first));
     const uses = registrations.get(id);
     const data = fn.parameters[1];
     const saved =
@@ -287,6 +292,12 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
     const slot = saved ? uses[0].slot : listenerSources.has(fn) ? 'ListenForEvent' : undefined;
     if (instance || slot) {
       callbacks.set(fn, { instance, slot });
+    }
+  }
+  for (const [variable, node] of created) {
+    const instance = reassigned.has(variable) ? undefined : instanceFor(variable);
+    if (instance) {
+      callbacks.set(node, { instance });
     }
   }
   declareSpawnedFields(chunk, callbacks);

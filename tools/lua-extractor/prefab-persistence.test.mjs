@@ -65,6 +65,6 @@ test('a callback with other uses or a shadowed registration cannot narrow an unr
       .replace('inst.OnLoad = restore', 'inst.OnLoad = restore restore(other, false)'),
     file,
   );
-  assert.doesNotMatch(text, /MonkeyInstance|EntityPersistData/);
+  assert.doesNotMatch(text, /function (?:save|restore)\b.*(?:MonkeyInstance|EntityPersistData)/);
   assert.match(text, /TODO<void>\(2\)/);
 });

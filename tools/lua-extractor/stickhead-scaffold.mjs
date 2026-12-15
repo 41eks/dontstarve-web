@@ -1,3 +1,4 @@
+import { createdEntity } from './create-entity.mjs';
 import { SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
 import {
   localFunctionNodes,
@@ -431,7 +432,8 @@ export function todoHelper(todo, file) {
  * `file` is the Lua file and `taken` the names its scaffold declares: holes for a component name its class, unless taken,
  * and `componentTypes` maps the classes they name to the modules to import them from. `constants` are the strings the
  * module declares (module-constants.mjs).
- * `callbackOf(fn)` gives what a prefab file knows of a callback (prefab-callbacks.mjs). `enclosing` is set for a function
+ * `callbackOf(fn)` gives what a prefab file knows of a callback (prefab-callbacks.mjs). `createsEntities` writes
+ * CreateEntity() as code (create-entity.mjs). `enclosing` is set for a function
  * written inside the body of another: the `omitted` locals of that one's drafts.
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
@@ -456,6 +458,7 @@ export function scaffoldFunctionBody(
     file,
     taken: declaredNames = new Set(),
     callbackOf = () => undefined,
+    createsEntities = false,
     enclosing,
   },
 ) {
@@ -771,6 +774,12 @@ export function scaffoldFunctionBody(
         names.set(name, known);
         return { ...written, code: `let ${name} = ${written.code};` };
       };
+      const created = createsEntities
+        ? createdEntity(node, target, value, callbackOf(target)?.instance, hole)
+        : undefined;
+      if (created) {
+        return add({ ...created.binding, name }, { code: created.code });
+      }
       const spawned = spawns.write(statement, target, value);
       if (spawned) {
         return spawned.statement ? { code: spawned.statement } : add({ ...SPAWNED, name }, spawned);
@@ -842,7 +851,13 @@ export function scaffoldFunctionBody(
       jsDraft,
       self: shadowSelf(self, new Set(luaParameterNames(fn))),
       stateHints,
-      scope: new Map([...[...names].filter(([, binding]) => !binding.absent), ...inner]),
+      // The function runs after the fn that creates an entity has returned.
+      scope: new Map([
+        ...[...names]
+          .filter(([, binding]) => !binding.absent)
+          .map(([lua, binding]) => [lua, binding.unbound ? { ...binding, unbound: false } : binding]),
+        ...inner,
+      ]),
       methods,
       entityType,
       luaRoot,
@@ -850,6 +865,7 @@ export function scaffoldFunctionBody(
       constants,
       taken: declaredNames,
       callbackOf,
+      createsEntities,
       enclosing: { omitted: drafts.omitted },
     });
     hasTodo ||= result.hasTodo;

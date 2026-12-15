@@ -276,8 +276,9 @@ test('CreateEntity() declares the inst the rest of fn drafts on, and SetPrefabNa
   named:AddTag("fx")
   return inst
 end`;
-  const notes = drafts(emitPrefabScaffold(source, 'prefabs/frog.lua', options));
-  assert.match(notes, /const inst = CreateEntity\(\);/);
+  const output = emitPrefabScaffold(source, 'prefabs/frog.lua', options);
+  const notes = drafts(output);
+  assert.match(output, /\nlet inst = CreateEntity\(\);\n/);
   assert.match(notes, /inst.AnimState.SetBank\("frog"\);/);
   assert.match(notes, /inst.addTag\("animal"\);/);
   assert.match(notes, /inst.SetPrefabName\("frog"\);/);

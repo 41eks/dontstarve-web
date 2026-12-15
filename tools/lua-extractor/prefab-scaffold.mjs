@@ -153,6 +153,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       moved,
       scope,
       callbackOf,
+      createsEntities: true,
       jsDraft: true,
       entityType: ENTITY_TYPE,
       luaRoot,

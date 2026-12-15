@@ -476,6 +476,16 @@ the nodes of a behaviour tree, stays in the Lua of its statement.
   `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition());`, and keeps its hole otherwise.
 - A spawn with a skin keeps its hole: `spawnPrefab` takes none.
 
+`local inst = CreateEntity()` in a whole prefab file is code ([create-entity.mjs](create-entity.mjs)):
+
+- `let inst = CreateEntity() as MoonpigInstance;` with the interface of the prefabs that the function makes, or a plain
+  `CreateEntity()` when they are not known. Conditions, fields, `SetParent` and `return inst` after it are then code.
+- `let inst = TODO<PigmanInstance>(n);` for a prefab with a TS class and for an item, whose constructor the port calls:
+  `CreateEntity()` makes neither. An item of an unknown prefab is a `TODO<ItemEntity>(n)`.
+- The manager gives the entity its world and position after the prefab's fn returns. A spawn inside the fn therefore has
+  `TODO<PrefabWorldContext>(n)` for the world the port passes in, and no position from the new entity. A callback
+  registered inside the fn runs later and reads both from the entity.
+
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child
 does not move with it until the port attaches its display, as a note at the top of the scaffold says.

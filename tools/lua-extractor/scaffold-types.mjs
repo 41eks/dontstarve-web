@@ -143,12 +143,15 @@ export function typeImports(text, eventModule = './entityEvents', instances = []
     ['Vector3', 'three'],
     ['EventData', eventModule],
     ['PrefabInstance', './prefabInstance'],
+    ['CreateEntity', './prefabInstance'],
+    ['PrefabWorldContext', './worldContext'],
+    ['ItemEntity', '@dontstarve-web/inventory'],
     ['EntityPersistData', './saveRecord'],
     ...instances,
   ]);
   return [...modules]
     .filter(([name]) => new RegExp(`\\b${name}\\b`).test(code) && !new RegExp(`import [^;]*\\b${name}\\b`).test(code))
-    .map(([name, module]) => `import type { ${name} } from '${module}';`)
+    .map(([name, module]) => `import ${name === 'CreateEntity' ? '' : 'type '}{ ${name} } from '${module}';`)
     .join('\n');
 }
 

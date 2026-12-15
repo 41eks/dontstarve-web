@@ -183,7 +183,7 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
   const isKnown = node => isFixed(node) && !(facts.declared.get(variableOf(node)) > spawnStart);
   const positionOf = node => {
     const binding = isKnown(node) ? bindingOf(node) : undefined;
-    return isInstance(binding) && !binding.optional ? `${read(binding)}.getPosition()` : undefined;
+    return isInstance(binding) && !binding.optional && !binding.unbound ? `${read(binding)}.getPosition()` : undefined;
   };
   const vector = node => {
     const binding = isKnown(node) ? bindingOf(node) : undefined;
@@ -237,15 +237,17 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
     write(statement, target, value) {
       const prefab = spawnedPrefab(value);
       const holder = target.type === 'MemberExpression' ? bindingOf(target.base) : undefined;
-      const world = [holder, ...entities()].find(binding => isInstance(binding) && !binding.optional);
-      if (!prefab || !world) {
+      const known = [holder, ...entities()].filter(binding => isInstance(binding) && !binding.optional);
+      // A prefab's fn gets its world from the port: its own entity has none yet (create-entity.mjs).
+      const world = known.find(binding => !binding.unbound);
+      if (!prefab || !known.length) {
         return undefined;
       }
       facts ??= functionFacts(fn);
       spawnStart = statement.range[0];
       const line = value.loc.start.line;
       const at = position(statement, target);
-      const services = `${read(world)}.worldServices?.`;
+      const services = world ? `${read(world)}.worldServices?.` : `${hole(line, 'PrefabWorldContext')}.`;
       if (isWorldFx(prefab)) {
         let uses = 0;
         walkLua(fn, node => {
@@ -268,7 +270,7 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
             ? read(name)
             : undefined;
       const code = `${services}spawnPrefab?.(${id ?? hole(line, 'string')}, ${at.code ?? hole(line, 'Vector3')})`;
-      return { code, open: id === undefined || at.code === undefined };
+      return { code, open: !world || id === undefined || at.code === undefined };
     },
   };
 }
@@ -281,7 +283,7 @@ export function declareSpawnedFields(chunk, callbacks) {
   const owners = new Map();
   for (const [fn, { instance }] of callbacks) {
     if (instance?.members.every(({ from }) => !from)) {
-      owners.set(variableOf(fn.parameters[0]), instance);
+      owners.set(variableOf(fn.type === 'Identifier' ? fn : fn.parameters[0]), instance);
     }
   }
   const writes = new Map();
