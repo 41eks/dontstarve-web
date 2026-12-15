@@ -85,6 +85,9 @@ test('scaffolds a component method by name, and only from the Lua source folders
     'components/locomotor.lua',
     'LocoMotor:RunInDirection',
   );
-  assert.match(method, /type LuaSignature = \(self: unknown, direction: unknown, throttle: unknown\) => void/);
+  assert.match(
+    method,
+    /type LuaSignature = <DirectionTypeUnknown, ThrottleTypeUnknown>\(self: unknown, direction: DirectionTypeUnknown, throttle: ThrottleTypeUnknown\) => void/,
+  );
   assert.match(method, /Lua 3: self:WalkInDirection\(direction, true\)/);
 });

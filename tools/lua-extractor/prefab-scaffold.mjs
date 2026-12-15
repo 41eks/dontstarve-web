@@ -1,6 +1,13 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
 import { scaffoldState } from './state-analysis.mjs';
-import { lineLabel, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
+import {
+  lineLabel,
+  luaComment,
+  parameterList,
+  parameterScope,
+  scaffoldFunctionBody,
+  todoHelper,
+} from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
 /** Prefab sources `--scaffold <file>` turns into one module scaffold without a recorded profile. */
@@ -117,15 +124,14 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const texts = functions.map(({ fn, lua, method, nested, guard, statement }, index) => {
     const { exportName, parameterNames } = names[index];
     const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
-    const list = parameterNames.map((name, i) =>
-      parameters[i].type === 'VarargLiteral' ? `...${name}: unknown[]` : `${name}: unknown`,
-    );
+    const { typeParameters, list } = parameterList(parameters, parameterNames);
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
       todo,
       returnType: 'unknown',
       moved,
+      scope: parameterScope(parameters, parameterNames),
       jsDraft: true,
     });
     hasTodo ||= result.hasTodo;
@@ -138,7 +144,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       docs.push(`Defined only when \`${luaText(source, guard)}\`; otherwise nil.`);
     }
     const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
-    return `/** ${docs.join(' ')} */\nexport function ${exportName}(${list.join(', ')}): ${returns} {\n${unused}${result.statements}\n}`;
+    return `/** ${docs.join(' ')} */\nexport function ${exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused}${result.statements}\n}`;
   });
 
   const notes = chunk.body.filter(statement => !defined.has(statement));

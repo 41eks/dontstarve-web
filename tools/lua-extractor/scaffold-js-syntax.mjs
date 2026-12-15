@@ -161,6 +161,8 @@ function literalNumber(node) {
   return node.type === 'NumericLiteral' ? node.value : undefined;
 }
 
+const IDENTIFIER = /^[\w$]+$/;
+
 /** Comparison operators, whose JS form keeps both operands apart. */
 const COMPARISONS = new Map([...EQUALITY_OPERATORS, ...['<', '>', '<=', '>='].map(operator => [operator, operator])]);
 
@@ -383,8 +385,9 @@ export function createJsDrafter(api) {
 
   /**
    * A comparison with its operator as code and each computed operand as its own hole: `TODO<number>(5) <= 0`. The draft
-   * covers the whole comparison, or else the operands that have one. Undefined for any other expression, and for
-   * operands the API maps to another form (vectors compare with `equals`).
+   * covers the whole comparison, or else the operands that have one, and is left out once the code has no hole.
+   * Equality needs no type, so `hole` may answer an operand with the name in scope it is: `attacker === undefined`.
+   * Undefined for any other expression, and for operands the API maps to another form (vectors compare with `equals`).
    */
   function renderComparison(expression, hole, self) {
     const operator = expression.type === 'BinaryExpression' ? COMPARISONS.get(expression.operator) : undefined;
@@ -400,11 +403,16 @@ export function createJsDrafter(api) {
       if (literal !== undefined) {
         return { code: literal, note: '' };
       }
-      const type = ordered ? 'number' : 'unknown';
-      return { code: hole(node.loc.start.line, type), note: whole ? '' : draftNote(node, self) };
+      const line = node.loc.start.line;
+      const code = ordered ? hole(line, 'number') : hole(line, 'unknown', node);
+      const named = IDENTIFIER.test(code);
+      return { code, named, open: !named, note: whole || named ? '' : draftNote(node, self) };
     };
     const [left, right] = [operand(expression.left), operand(expression.right)];
-    return { note: whole || `${left.note}${right.note}`, code: `${left.code} ${operator} ${right.code}` };
+    // Two type parameters have no overlap for TS.
+    const first = left.named && right.named ? `(${left.code} as unknown)` : left.code;
+    const note = left.open || right.open ? whole || `${left.note}${right.note}` : '';
+    return { note, code: `${first} ${operator} ${right.code}` };
   }
 
   /** `self` is how the drafts write the Lua `self`, as for draftReference. */
@@ -513,7 +521,7 @@ export function createJsDrafter(api) {
 
   /**
    * A loop or `do` block as JS around its body, which the scaffold renders statement by statement: the Lua `header` to
-   * quote above it, `opening`, the `unused` mark of its variables and `closing`. `condition(node)` writes a `while` /
+   * quote above it, `opening`, the `unused` mark of its variables and `closing`. `variables` are their TS names. `condition(node)` writes a `while` /
    * `until` condition with its Lua comment. Undefined for any other statement.
    */
   function draftLoop(statement, todo, hole, self, condition) {
@@ -521,10 +529,12 @@ export function createJsDrafter(api) {
     switch (statement.type) {
       case 'ForGenericStatement': {
         const names = statement.variables.map(variable => uniqueIdentifier(variable.name, used));
-        return draftGenericLoop(statement, names, hole, self);
+        return { ...draftGenericLoop(statement, names, hole, self), variables: names };
       }
-      case 'ForNumericStatement':
-        return draftNumericLoop(statement, uniqueIdentifier(statement.variable.name, used), used, hole, self);
+      case 'ForNumericStatement': {
+        const name = uniqueIdentifier(statement.variable.name, used);
+        return { ...draftNumericLoop(statement, name, used, hole, self), variables: [name] };
+      }
       case 'WhileStatement':
         return { opening: `while (\n${condition(statement.condition)}\n) {`, closing: '}' };
       case 'RepeatStatement': {
@@ -558,7 +568,9 @@ export function createJsDrafter(api) {
       }
       const note = draftNote(value, self, 'return ', ';');
       const comparison = renderComparison(value, hole, self);
-      return `${note || (comparison?.note ?? '')}return ${comparison?.code ?? hole(statement.loc.start.line, returnType)};`;
+      return comparison
+        ? `${comparison.note && (note || comparison.note)}return ${comparison.code};`
+        : `${note}return ${hole(statement.loc.start.line, returnType)};`;
     }
     let note = '';
     if (statement.type === 'CallStatement') {

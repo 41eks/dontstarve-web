@@ -295,7 +295,7 @@ A `components/` file without `#<selector>` prints one TS module for the whole co
 - Lua keeps the last definition of a name. An earlier method of the same name, and a constructor local function that shares a method's name, get the `_L<line>C<column>` suffix.
 - The file's local and global functions become module functions. Other top-level statements, such as requires, constants, tables and loops, are listed at the top as Lua to port by hand, and assignments to other class fields are listed in the class doc comment.
 - Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with the JS drafts,
-  branches and loops of the single-function scaffolds (`<file>.lua#<name>`, below). Parameters are `unknown`, and a function that
+  branches and loops of the single-function scaffolds (`<file>.lua#<name>`, below). Parameters have placeholder type parameters, and a function that
   returns a value returns `unknown`. The drafts write the Lua `self` as `this` in the constructor and in instance
   methods, including the constructor's own functions. A function with a parameter named `self`, such as a module
   function `local function onvalue(self, value)`, keeps `self`; a static method has no `self`, so a draft that uses
@@ -319,7 +319,7 @@ A `prefabs/` file without `#<selector>` prints one TS module for the whole file.
 - A function declared inside another (a factory's `fn`, `master_postinit` or `onburnt`) leaves a note where it was, also inside an `if`. It closes over the enclosing function's locals, such as a factory's `name` or `data`: pass them as parameters, or keep a closure where the Lua relies on one. The same holds inside a loop body, where the function may also close over the loop's variables.
 - Module-level functions written as `function f`, `f = function`, `local f = function` and table members (`fns.M = function`, `function fns:M`, which some prefabs use to stay under Lua's upvalue limit) become module functions too; a table member is named `fns_M`, and `:` adds its `self` parameter. A function guarded as `cond and function ... end or nil` names the guard in its doc comment.
 - Every other top-level statement (requires, `assets` and `prefabs` lists, constants, tables, loops and the final `return Prefab(...)`) is listed at the top as Lua to port by hand.
-- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with the JS drafts and `// Units:` hints. Parameters are `unknown`, and a function that returns a value returns `unknown`.
+- Bodies are filled as in the function scaffold: numbered `TODO` holes under their Lua source, with the JS drafts and `// Units:` hints. Parameters have placeholder type parameters (`InstTypeUnknown`), and a function that returns a value returns `unknown`.
 
 The output type-checks, under `strict`, `noUnusedLocals` and `noUnusedParameters`, for every file under `prefabs/`.
 
@@ -410,6 +410,13 @@ Drafts also cover these forms:
 A comparison keeps its operator and literals as code, with a hole for each computed operand: `self.condition <= 0`
 gives `TODO<number>(101) <= 0` and `a == b` gives `TODO<unknown>(n) === TODO<unknown>(n)`. The draft covers the whole
 comparison, or only the operand that has one. Comparisons of vectors stay one hole, since they draft as `a.equals(b)`.
+An operand of `==` or `~=` that is a parameter or loop variable is in scope, so it is code as well:
+`attacker == nil` gives `attacker === undefined`. A Lua `local` hides such a name, since only its hole declares it. An
+ordered comparison keeps its hole, because the type of the name is still unknown.
+
+Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
+constrain it or replace it with the real type when porting. `self`, rest parameters and constructor parameters, which
+cannot have one, stay `unknown`.
 
 The value forms assume the Lua idioms: `(cond ? value : default)` differs when `value` is nil or false (a boolean
 `value` drafts `(cond && value) || default`), and `(value ?? default)` differs when `value` is false. Lua truthiness

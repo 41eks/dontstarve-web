@@ -6,7 +6,7 @@ import {
   parseLuaSource,
   returnsValue,
 } from './lua-source.mjs';
-import { prefabFunctionNames } from './stickhead-signatures.mjs';
+import { prefabFunctionNames, uniqueIdentifier } from './stickhead-signatures.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import {
@@ -118,10 +118,44 @@ export function parseSourceScaffold(value, sources = []) {
 }
 
 /**
- * The TS signature of an SG, brain, behaviour or component function: its Lua parameters as `unknown`, with `self` first
- * for a method, returning `unknown` when it returns a value and `void` otherwise.
+ * The TS parameters of a Lua function. Only their types are unknown, so with `generic` each has a type parameter of its
+ * own (`attacker: AttackerTypeUnknown`) that the port constrains or replaces in one place. A constructor cannot declare
+ * any, and `self` is the component, so those stay `unknown`.
  */
-export function sourceFunctionSignature(node, name = 'LuaSignature') {
+export function parameterList(parameters, names, { generic = true } = {}) {
+  const used = new Set(names);
+  const types = [];
+  const list = names.map((name, i) => {
+    if (parameters[i].type === 'VarargLiteral') {
+      return `...${name}: unknown[]`;
+    }
+    if (!generic || name === 'self') {
+      return `${name}: unknown`;
+    }
+    const words = name.split('_').filter(Boolean);
+    const type = uniqueIdentifier(
+      `${words.map(word => word[0].toUpperCase() + word.slice(1)).join('') || 'Unused'}TypeUnknown`.replace(
+        /^(?=\d)/,
+        '_',
+      ),
+      used,
+    );
+    types.push(type);
+    return `${name}: ${type}`;
+  });
+  return { typeParameters: types.length ? `<${types.join(', ')}>` : '', list };
+}
+
+/** The names a function's body starts with: Lua parameter → TS name. */
+export function parameterScope(parameters, names) {
+  return new Map(names.flatMap((name, i) => (parameters[i].type === 'Identifier' ? [[parameters[i].name, name]] : [])));
+}
+
+/**
+ * The TS signature of an SG, brain, behaviour or component function: its Lua parameters as `unknown` or type parameters
+ * (`generic`), with `self` first for a method, returning `unknown` when it returns a value and `void` otherwise.
+ */
+export function sourceFunctionSignature(node, name = 'LuaSignature', { generic = false } = {}) {
   const hasReceiver = node.identifier?.indexer === ':';
   const parameters = hasReceiver ? [{ type: 'Identifier', name: 'self' }, ...node.parameters] : node.parameters;
   const { loc } = node;
@@ -129,14 +163,12 @@ export function sourceFunctionSignature(node, name = 'LuaSignature') {
     [{ name, parameters: luaParameterNames({ parameters }), startLine: loc.start.line, startColumn: loc.start.column }],
     [['LuaSignature']],
   );
-  const args = parameterNames.map((name, i) =>
-    parameters[i].type === 'VarargLiteral' ? `...${name}: unknown[]` : `${name}: unknown`,
-  );
+  const { typeParameters, list } = parameterList(parameters, parameterNames, { generic });
   return {
     parameters,
     exportName,
     parameterNames,
-    signature: `type LuaSignature = (${args.join(', ')}) => ${returnsValue(node.body) ? 'unknown' : 'void'};`,
+    signature: `type LuaSignature = ${typeParameters}(${list.join(', ')}) => ${returnsValue(node.body) ? 'unknown' : 'void'};`,
   };
 }
 
@@ -173,7 +205,7 @@ export function emitSourceScaffold(source, file, selector, unexecuted = [], opti
   const [node] = matches;
   const { loc } = node;
   const name = location ? `callback_L${loc.start.line}C${loc.start.column + 1}` : selector.replace(/[^\w]/g, '_');
-  const { parameters, exportName, parameterNames, signature } = sourceFunctionSignature(node, name);
+  const { parameters, exportName, parameterNames, signature } = sourceFunctionSignature(node, name, { generic: true });
   return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
     unexecuted: unexecuted.filter(region => region.file === file),
     jsDraft: true,
@@ -205,6 +237,7 @@ function emitFunctionScaffold(
     jsDraft,
     stateHints,
     renderReturn: hooks?.renderReturn,
+    scope: parameterScope(parameters, parameterNames),
   });
   const helper = hasTodo || hooks?.hasTodo ? todoHelper(todo, file) : '';
   const preamble = hooks?.preamble() ?? '';
@@ -232,6 +265,7 @@ export function todoHelper(todo, file) {
  * `header` notes the `unexecuted` regions. `moved` maps statements ported elsewhere to the note that replaces them.
  * `prepared` maps whole-component constructor statements to their translation or draft note. With `jsDraft`, `self`
  * is how the drafts write the Lua `self` (see scaffold-js-syntax.mjs createJsDrafter): 'this' in a class body, null where it has none.
+ * `scope` maps the Lua names the body starts with to TS names, which need no hole (see `hole`).
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(
@@ -247,6 +281,7 @@ export function scaffoldFunctionBody(
     self = 'self',
     renderReturn,
     stateHints,
+    scope = new Map(),
   },
 ) {
   const { body, loc } = node;
@@ -268,7 +303,31 @@ export function scaffoldFunctionBody(
       '\n',
     );
   };
-  const hole = (line, type = 'void') => {
+  // The Lua names the code at this point can use: parameters and loop variables. A Lua `local` is declared by its hole
+  // only, so from there on it hides a name instead of adding one.
+  let names = scope;
+  const inBlock = (bindings, write) => {
+    const outer = names;
+    names = new Map([...outer, ...bindings]);
+    const text = write();
+    names = outer;
+    return text;
+  };
+  const hide = statement => {
+    const declared =
+      statement.type === 'LocalStatement'
+        ? statement.variables
+        : statement.type === 'FunctionDeclaration' && statement.isLocal
+          ? [statement.identifier]
+          : [];
+    declared.forEach(({ name }) => names.delete(name));
+  };
+  /** A numbered hole, or the name in scope when `node` is one. */
+  const hole = (line, type = 'void', node = undefined) => {
+    const known = node?.type === 'Identifier' ? names.get(node.name) : undefined;
+    if (known !== undefined) {
+      return known;
+    }
     hasTodo = true;
     return `${todo}<${type}>(${line})`;
   };
@@ -287,70 +346,80 @@ export function scaffoldFunctionBody(
     const region = inside.find(({ kind, startLine }) => kind === regionKind && startLine === node.loc.start.line);
     return region ? `${regionNote(region)}\n` : '';
   };
-  const render = statements =>
-    statements
-      .map(statement => {
-        if (moved.has(statement)) {
-          return `// Lua ${lineLabel(statement)}: ${moved.get(statement)}`;
+  const render = (statements, bindings = [], after = () => '') =>
+    inBlock(bindings, () => {
+      const lines = statements.map(statement => {
+        const text = renderStatement(statement);
+        hide(statement);
+        return text;
+      });
+      return [...lines, after()].filter(Boolean).join('\n');
+    });
+  const renderStatement = statement => {
+    if (moved.has(statement)) {
+      return `// Lua ${lineLabel(statement)}: ${moved.get(statement)}`;
+    }
+    if (statement.type === 'IfStatement') {
+      const branches = statement.clauses.map((clause, index) => {
+        if (clause.type === 'ElseClause') {
+          return `} else {\n${marked(clause)}${render(clause.body)}`;
         }
-        if (statement.type === 'IfStatement') {
-          const branches = statement.clauses.map((clause, index) => {
-            if (clause.type === 'ElseClause') {
-              return `} else {\n${marked(clause)}${render(clause.body)}`;
-            }
-            const keyword = index === 0 ? 'if' : '} else if';
-            const condition = clause.condition;
-            const comment = commented(condition);
-            const test = jsDraft
-              ? drafts.renderDraftCondition(condition, hole, self)
-              : hole(condition.loc.start.line, 'boolean');
-            return `${keyword} (\n${comment}\n${test}\n) {\n${marked(clause)}${render(clause.body)}`;
-          });
-          return `${branches.join('\n')}\n}`;
-        }
-        const written = statement.type === 'ReturnStatement' ? renderReturn?.(statement) : undefined;
-        if (written !== undefined) {
-          return written;
-        }
-        const loop = jsDraft
-          ? drafts.draftLoop(
-              statement,
-              todo,
-              hole,
-              self,
-              condition => `${commented(condition)}\n${drafts.renderDraftCondition(condition, hole, self)}`,
-            )
-          : undefined;
-        if (loop) {
-          const body = render(statement.body);
-          // The drafts follow source order: an `until` is written after the body it ends.
-          const closing = typeof loop.closing === 'function' ? loop.closing() : loop.closing;
-          return [
-            ...(loop.header ? [commented(loop.header)] : []),
-            loop.opening,
-            `${marked(statement, 'loop')}${loop.unused ?? ''}`,
-            body,
-            closing,
-          ]
-            .filter(Boolean)
-            .join('\n');
-        }
-        const comment = commented(statement);
-        const line = statement.loc.start.line;
-        const initializer = prepared?.get(statement);
-        if (initializer) {
-          return `${comment}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
-        }
-        const draft = jsDraft ? drafts.renderDraftStatement(statement, hole, returnType, self) : undefined;
-        if (draft !== undefined) {
-          return `${comment}\n${draft}`;
-        }
-        if (statement.type === 'ReturnStatement') {
-          return statement.arguments.length ? `${comment}\nreturn ${hole(line, returnType)};` : `${comment}\nreturn;`;
-        }
-        return `${comment}\n${hole(line)};`;
-      })
-      .join('\n');
+        const keyword = index === 0 ? 'if' : '} else if';
+        const condition = clause.condition;
+        const comment = commented(condition);
+        const test = jsDraft
+          ? drafts.renderDraftCondition(condition, hole, self)
+          : hole(condition.loc.start.line, 'boolean');
+        return `${keyword} (\n${comment}\n${test}\n) {\n${marked(clause)}${render(clause.body)}`;
+      });
+      return `${branches.join('\n')}\n}`;
+    }
+    const written = statement.type === 'ReturnStatement' ? renderReturn?.(statement) : undefined;
+    if (written !== undefined) {
+      return written;
+    }
+    const loop = jsDraft
+      ? drafts.draftLoop(
+          statement,
+          todo,
+          hole,
+          self,
+          condition => `${commented(condition)}\n${drafts.renderDraftCondition(condition, hole, self)}`,
+        )
+      : undefined;
+    if (loop) {
+      const luaNames = statement.variables ?? (statement.variable ? [statement.variable] : []);
+      // An `until` is written after the body it ends, whose locals it sees.
+      const body = render(
+        statement.body,
+        luaNames.map(({ name }, index) => [name, loop.variables[index]]),
+        typeof loop.closing === 'function' ? loop.closing : undefined,
+      );
+      return [
+        ...(loop.header ? [commented(loop.header)] : []),
+        loop.opening,
+        `${marked(statement, 'loop')}${loop.unused ?? ''}`,
+        body,
+        typeof loop.closing === 'function' ? '' : loop.closing,
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+    const comment = commented(statement);
+    const line = statement.loc.start.line;
+    const initializer = prepared?.get(statement);
+    if (initializer) {
+      return `${comment}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
+    }
+    const draft = jsDraft ? drafts.renderDraftStatement(statement, hole, returnType, self) : undefined;
+    if (draft !== undefined) {
+      return `${comment}\n${draft}`;
+    }
+    if (statement.type === 'ReturnStatement') {
+      return statement.arguments.length ? `${comment}\nreturn ${hole(line, returnType)};` : `${comment}\nreturn;`;
+    }
+    return `${comment}\n${hole(line)};`;
+  };
 
   const statements = render(body);
   const fallthrough =

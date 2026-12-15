@@ -113,6 +113,7 @@ function graphEntries(source, { todo, regions, stateHints }) {
       unexecuted: regions,
       jsDraft: true,
       self: scope,
+      scope: new Map(rest.slice(0, extra.length).map((luaName, index) => [luaName, names[index + 1]])),
       stateHints,
     });
     hasTodo ||= body.hasTodo;

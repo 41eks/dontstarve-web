@@ -33,7 +33,7 @@ test('scaffolds a component class with its setters, methods, aliases and local f
 
   assert.match(output, /^\/\/ Scaffold from components\/counter\.lua\./);
   assert.match(output, /\/\/ Module-level Lua to port by hand:\n\/\/ Lua 1: local MAX = 3/);
-  assert.match(output, /function onvalue\(self: unknown, value: unknown\): void \{/);
+  assert.match(output, /function onvalue<ValueTypeUnknown>\(self: unknown, value: ValueTypeUnknown\): void \{/);
   assert.match(output, /Property setters \(Lua 11\): `value` → `onvalue`/);
   assert.match(output, /Lua 22: `Counter\.defaults = \{ value = 0 \}` \(port by hand\)/);
   assert.match(
@@ -43,20 +43,23 @@ test('scaffolds a component class with its setters, methods, aliases and local f
   assert.match(output, /\/\/ Lua 10: self\.value = 0\n\/\/ JS draft: this\.value = 0;\nTODO<void>\(10\);/);
   assert.match(
     output,
-    /Add\(n: unknown\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\n\/\/ JS draft: \(n > MAX\)\nTODO<number>\(13\) > TODO<number>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn false;/,
+    /Add<NTypeUnknown>\(n: NTypeUnknown\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\n\/\/ JS draft: \(n > MAX\)\nTODO<number>\(13\) > TODO<number>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn false;/,
   );
   // Method bodies are drafted with `this` for the Lua `self`; a module function keeps its `self` parameter.
   assert.match(output, /\/\/ JS draft: this\.value = \(this\.value \+ n\);\nTODO<void>\(16\);/);
   assert.match(output, /\/\/ JS draft: self\.inst\.addTag\("full"\);\nTODO<void>\(3\);/);
   assert.match(
     output,
-    /static Clamp\(n: unknown\): unknown \{\nvoid \[n\];\n\/\/ Lua 19[^\n]*\n\/\/ JS draft: return Math\.min\(n, MAX\);/,
+    /static Clamp<NTypeUnknown>\(n: NTypeUnknown\): unknown \{\nvoid \[n\];\n\/\/ Lua 19[^\n]*\n\/\/ JS draft: return Math\.min\(n, MAX\);/,
   );
   assert.match(
     output,
-    /\/\/ Lua 20: Counter\.Increment = Counter\.Add\nIncrement\(n: unknown\): unknown \{\nreturn this\.Add\(n\);\n\}/,
+    /\/\/ Lua 20: Counter\.Increment = Counter\.Add\nIncrement<NTypeUnknown>\(n: NTypeUnknown\): unknown \{\nreturn this\.Add\(n\);\n\}/,
   );
-  assert.match(output, /OnRemoveFromEntity\(reason: unknown\): void \{\nCleanup\(this, reason\);\n\}/);
+  assert.match(
+    output,
+    /OnRemoveFromEntity<ReasonTypeUnknown>\(reason: ReasonTypeUnknown\): void \{\nCleanup\(this, reason\);\n\}/,
+  );
   assert.ok(isComponentScaffold('components/counter.lua'));
   assert.ok(!isComponentScaffold('components/counter.lua#Counter:Add'));
 });
@@ -116,13 +119,16 @@ test("moves a manager constructor's own functions into methods and keeps the las
   assert.match(output, /\/\/ Lua 2: local _active = false\n\/\/ JS draft: let _active = false;\nTODO<void>\(2\);/);
   assert.match(output, /\/\/ Lua 3-5: local function Start is scaffolded as the method Start_L3C5 below\./);
   assert.match(output, /\/\/ Lua 6-8: self:Start is scaffolded as the method Start below\./);
-  assert.match(output, /private Start_L3C5\(delay: unknown\): void \{/);
+  assert.match(output, /private Start_L3C5<DelayTypeUnknown>\(delay: DelayTypeUnknown\): void \{/);
   assert.match(output, /\nStart\(\): void \{/);
-  assert.match(output, /\nOnPlayerJoined\(src: unknown, player: unknown\): void \{/);
+  assert.match(
+    output,
+    /\nOnPlayerJoined<SrcTypeUnknown, PlayerTypeUnknown>\(src: SrcTypeUnknown, player: PlayerTypeUnknown\): void \{/,
+  );
   assert.match(output, /\/\/ Lua 12-14: local OnDelta is scaffolded as the method OnDelta below\./);
   assert.match(
     output,
-    /\/\*\* Lua 12-14\. A constructor local function: it closes over the constructor's locals\. Defined only when `_ismastersim`; otherwise nil\. \*\/\nprivate OnDelta\(src: unknown, delta: unknown\): void \{/,
+    /\/\*\* Lua 12-14\. A constructor local function: it closes over the constructor's locals\. Defined only when `_ismastersim`; otherwise nil\. \*\/\nprivate OnDelta<SrcTypeUnknown, DeltaTypeUnknown>\(src: SrcTypeUnknown, delta: DeltaTypeUnknown\): void \{/,
   );
   assert.match(output, /Defined only when `_ismastersim`; otherwise nil\. \*\/\nOnSave\(\): unknown \{/);
   assert.throws(() => emitComponentScaffold('return {}', 'components/util.lua'), /defines no Class/);

@@ -39,16 +39,19 @@ test('scaffolds a whole prefab file: local, nested, table and guarded functions,
   );
   assert.match(
     output,
-    /\/\*\* Lua 3-5: `local function onsave`\. \*\/\nexport function onsave\(inst: unknown, data: unknown\): void \{/,
+    /\/\*\* Lua 3-5: `local function onsave`\. \*\/\nexport function onsave<InstTypeUnknown, DataTypeUnknown>\(inst: InstTypeUnknown, data: DataTypeUnknown\): void \{/,
   );
-  assert.match(output, /\/\*\* Lua 6-8: `fns\.Toggle`\. \*\/\nexport function fns_Toggle\(inst: unknown\): void \{/);
+  assert.match(
+    output,
+    /\/\*\* Lua 6-8: `fns\.Toggle`\. \*\/\nexport function fns_Toggle<InstTypeUnknown>\(inst: InstTypeUnknown\): void \{/,
+  );
   assert.match(
     output,
     /\/\*\* Lua 9: `fns:Describe`\. \*\/\nexport function fns_Describe\(self: unknown\): unknown \{/,
   );
   assert.match(
     output,
-    /`DebugFn`\. Defined only when `BRANCH == "dev"`; otherwise nil\. \*\/\nexport function DebugFn\(inst: unknown\)/,
+    /`DebugFn`\. Defined only when `BRANCH == "dev"`; otherwise nil\. \*\/\nexport function DebugFn<InstTypeUnknown>\(inst: InstTypeUnknown\)/,
   );
   // A nested function moves out with a note in its place, inside an `if` too; a later top-level `fn` keeps its name.
   assert.match(

@@ -583,3 +583,32 @@ test('notes each DST length a hole writes, so the port converts it with dstUnits
     /\/\/ Units: .*(?:SetDist argument 2|GEKKO_HEALTH|GetWorldPosition|attackrange nil|CalcAttackRangeSq|lastrange)/,
   );
 });
+
+test('writes parameters and loop variables into comparisons until a local hides them', () => {
+  const source = `local function f(self, attacker, repair_item, ...)
+  if attacker == nil or self.owner == attacker then return attacker ~= repair_item end
+  for _, v in ipairs(self.list) do
+    if v == "x" then local attacker = v.attacker; if attacker == nil then break end end
+  end
+  repeat local repair_item = self.next until repair_item == nil
+  if attacker == nil then return repair_item == nil end
+  local attacker = self.owner
+  return attacker == nil
+end`;
+  const output = emitSourceScaffold(source, 'components/example.lua', 'f');
+  assert.deepEqual(ts.transpileModule(output, { reportDiagnostics: true }).diagnostics, []);
+  assert.match(
+    output,
+    /type LuaSignature = <AttackerTypeUnknown, RepairItemTypeUnknown>\(self: unknown, attacker: AttackerTypeUnknown, repair_item: RepairItemTypeUnknown, \.\.\.\w+: unknown\[\]\) => unknown;/,
+  );
+  // A name needs no hole and no draft; two type parameters compare through unknown.
+  assert.match(output, /\nattacker === undefined \|\|\n[^\n]*JS draft[^\n]*\nTODO<unknown>\(2\) === attacker\n/);
+  assert.match(output, /return \(attacker as unknown\) !== repair_item;/);
+  assert.match(output, /\nv === "x"\n/);
+  // Locals are declared by their holes only: in the loop body, in `until`, and after the last declaration.
+  assert.match(output, /Lua 4: attacker == nil\n[^\n]*\nTODO<unknown>\(4\) === undefined/);
+  assert.match(output, /Lua 6: repair_item == nil\n[^\n]*\nTODO<unknown>\(6\) === undefined/);
+  assert.match(output, /Lua 7: attacker == nil\nattacker === undefined\n/);
+  assert.match(output, /return repair_item === undefined;/);
+  assert.match(output, /return TODO<unknown>\(9\) === undefined;/);
+});
