@@ -125,10 +125,12 @@ it.each(VARIANTS)(
       if (gem) {
         // OnLoad SetGemmed: the saved gem from the variant's gem build, and loot { thulecite, gem }.
         expect(swap).toMatchObject({ archive: gemArchive, sourceSymbol: gem });
-        expect(lootdropper!.GenerateLoot(() => 1)).toEqual(['thulecite', gem]);
+        expect(lootdropper!.GenerateLoot()).toEqual(['thulecite', gem]);
       } else {
         expect(swap).toBeUndefined();
-        expect(lootdropper!.GenerateLoot(() => 0)).toEqual(['thulecite', 'nightmarefuel', 'thulecite']);
+        const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+        expect(lootdropper!.GenerateLoot()).toEqual(['thulecite', 'nightmarefuel', 'thulecite']);
+        random.mockRestore();
       }
       await prefabDisplay(model)!.artLoaded();
       expect(fetch).toHaveBeenCalledWith(expect.stringContaining(`/dst/data/anim/${archive}`));

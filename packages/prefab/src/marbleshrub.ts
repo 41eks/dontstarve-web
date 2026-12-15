@@ -137,7 +137,6 @@ export class MarbleShrubInstance extends PrefabInstance {
       spawnGroundItem(
         { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 },
         new THREE.Vector3(point.x, point.y, point.z),
-        { fling: true },
       ),
     );
 

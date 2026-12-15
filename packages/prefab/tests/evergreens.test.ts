@@ -432,13 +432,17 @@ it('spawns and reloads the sparse evergreen with its own build and stage loot', 
       expect(grown.sprite.sprite.value.clip).toMatchObject({ name: 'sway1_loop_tall', loop: true });
       grown.components.burnable!.Ignite(true);
       restored.scheduler.advance(TREE_BURN_TIME);
+      // GenerateLoot: a burnt inst adds charcoal when math.random() < .4.
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
       restored.scheduler.advance(11);
+      expect(restored.dropLoot).not.toHaveBeenCalled();
+      random.mockReturnValue(0);
       expect(grown.hasTag('burnt')).toBe(true);
       expect(grown.minimap.icon).toBe('evergreen_burnt.png');
       expect(grown.components.inspectable?.GetStatus()).toBe('BURNT');
       expect(grown.components.timer.TimerExists('decay')).toBe(true);
-      expect(grown.components.lootdropper.GenerateLoot(() => 0)).toEqual(['charcoal']);
-      expect(restored.dropLoot).not.toHaveBeenCalled();
+      expect(grown.components.lootdropper.GenerateLoot()).toEqual(['charcoal']);
+      random.mockRestore();
     } finally {
       reload.dispose();
     }

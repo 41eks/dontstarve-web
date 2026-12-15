@@ -8,18 +8,17 @@ const transform = (x = 0, z = 0) => {
   return result;
 };
 
-it('uses Lua random direction, speed, vertical variance and collision-radius offset', () => {
-  const samples = [0.25, 0.5, 0.75];
+const LAUNCH = { angle: -Math.PI, height: 0, speed: { min: 1, range: 0 }, ySpeed: { min: 8, range: 0 } };
+
+it('flies from the entity transform, which a teleport moves mid-flight', () => {
   const entityTransform = transform(10, 20);
-  const fling = new LootFling(entityTransform, 0.4, () => samples.shift()!, undefined, 3);
-  expect(fling.position.x).toBeCloseTo(10);
-  expect(fling.position.z).toBeCloseTo(20 - (0.4 + 0.5) * 3);
+  const fling = new LootFling(entityTransform, { ...LAUNCH, angle: -Math.PI / 2 }, 3);
   expect(fling.velocity.x).toBeCloseTo(0);
   expect(fling.velocity.z).toBeCloseTo(-3);
-  expect(fling.velocity.y).toBeCloseTo(30); // (8 + 4 * 0.5) * scene scale 3
+  expect(fling.velocity.y).toBeCloseTo(24);
   fling.update(0.1);
   expect(fling.height).toBeGreaterThan(0);
-  expect(fling.position.z).toBeLessThan(17.3);
+  expect(fling.position.z).toBeCloseTo(19.7);
   expect(fling.position.y).toBe(0);
   // A teleport changes the integration origin; no private trajectory position
   // can overwrite the entity on the next step.
@@ -30,8 +29,8 @@ it('uses Lua random direction, speed, vertical variance and collision-radius off
 });
 
 it('returns to the ground, rebounds and settles independently of frame subdivision', () => {
-  const fine = new LootFling(transform(), 0.4, () => 0.5, undefined, 3);
-  const coarse = new LootFling(transform(), 0.4, () => 0.5, undefined, 3);
+  const fine = new LootFling(transform(), LAUNCH, 3);
+  const coarse = new LootFling(transform(), LAUNCH, 3);
   for (let i = 0; i < 300; i++) {
     fine.update(1 / 60);
     expect(fine.height).toBeGreaterThanOrEqual(0);
@@ -48,7 +47,7 @@ it('returns to the ground, rebounds and settles independently of frame subdivisi
   fine.update(100);
   expect(fine.position).toEqual(landing);
 
-  const bouncing = new LootFling(transform(), 0.4, () => 0.5, undefined, 3);
+  const bouncing = new LootFling(transform(), LAUNCH, 3);
   bouncing.update(0.54); // first impact at 2 * 24 / 90 seconds
   expect(bouncing.height).toBeGreaterThan(0);
   expect(bouncing.velocity.y).toBeGreaterThan(0);

@@ -26,7 +26,7 @@ import {
 import { PrefabInstance } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { WORLD_SCALE } from './standardcomponents';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 
 export const NIGHT_LIGHT_ID = CONFIG.prefab;
@@ -156,7 +156,7 @@ function fn(world: PrefabWorldContext, position: ReadonlyVector3): NightLightIns
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_inst, observer) =>
     CalcSanityAura(inst, observer as Parameters<CalcSanityAuraFn>[1]);
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction(CONFIG.workable.action);
   workable.SetWorkLeft(CONFIG.workable.workLeft);

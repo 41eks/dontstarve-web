@@ -17,7 +17,7 @@ import { MakeInventoryFloatable, MakeObstaclePhysics } from './standardcomponent
 import { clearPersistData, type EntityPersistData, structureHealth } from './saveRecord';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldContext } from './worldContext';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { LootDropper } from '../../componets/src/lootdropper';
 
 export const RELIC_NAMES = ['table', 'chair', 'vase', 'chipbowl', 'bowl', 'plate'] as const;
@@ -108,7 +108,7 @@ export function configureRuinsRelicItem(inst: ItemEntity): void {
   // The item's MakeInventoryFloatable comes from the ground item catalog with its world (bindItemWorld).
   addComponent(inst, 'inventoryitemmoisture', InventoryItemMoisture);
   addComponent(inst, 'inspectable', Inspectable).SetNameOverride('relic');
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('HAMMER');
   workable.SetWorkLeft(1);
@@ -138,7 +138,7 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
       this.sprite.setBehindFoot(true);
     }
     addComponent(this, 'inspectable', Inspectable).SetNameOverride('relic');
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
+    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
     const hauntable = addComponent(this, 'hauntable', Hauntable, world.scheduler);
     // standardcomponents.lua MakeHauntableWork's work callback is commented out; it returns false.
     hauntable.SetOnHauntFn(() => false);

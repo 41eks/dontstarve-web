@@ -114,9 +114,9 @@ symbol，炼金打印舱的 `researchlab2_pod_fx` 动画层合并到同一帧几
 （`researchlab3` / `researchlab4`）按同名 Lua 的 `createmachine` 组装，回调都以 `inst` 为参数，
 循环音效走实例的 `SoundEmitter`（`idlesound`）。workable 回调接入 `onhit` 和 `onhammered`：4 次成功锤击后掉落配方材料（50%，逐项向上取整），
 生成原版 `structure_collapse_fx.zip` 的 `collapse_small` 木质坍塌效果并移除实体。
-掉落通过 `WorldContext.dropLoot` 交给应用的地面物品管理器，以 `flingLoot()`
-逐件同步生成：实体与 display 立即存在并写入存档，美术由 display 加载后绘制。`LootFling` 按 `lootdropper.lua:FlingItem()` 的随机方向、水平 `0–2`、
-向上 `8±4` 和物品/建筑碰撞半径初始化，场景长度换算为 `TILE_SIZE / 4`。
+掉落由 `lootdropper` 组件结算：`spawnStructureLoot()` 只用世界服务生成物品并放在掉落点，实体与 display 立即存在并写入存档，美术由 display 加载后绘制；
+组件的 `FlingItem()` 再按 `lootdropper.lua` 的随机方向、水平 `0–2`、向上 `8±4` 和物品/建筑碰撞半径抛出，长度按 DST 单位交给 `inventoryphysics`。
+没有 `spawnItem` 的世界通过 `WorldContext.dropLoot` 交给 `flingLoot()`，抛出计算同样来自 `FlingItem()`。燃烧或烧毁时 `DropLoot()` 把掉落物换成熟食或灰烬。
 简化轨迹负责回落、轻微弹跳和停稳；抛起高度只影响 visual，地面脚点用于排序、
 拾取和存档。飞行中保存只保存当前地面位置，读档不重播散射。短暂坍塌特效由
 世界 fx（`WorldContext.fx.collapse`）更新、排序和释放，不写入存档。皮肤切换保留剩余锤击次数，

@@ -1,7 +1,7 @@
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent, removeComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { SpriteState } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
@@ -155,7 +155,7 @@ export class BirdcageInstance extends PrefabInstance {
     MakeSnowCoveredPristine(this);
 
     addComponent(this, 'inspectable', Inspectable).getstatus = () => GetStatus(this);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
+    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
     AddOccupiable(this);
 
     const workable = addComponent(this, 'workable', Workable<BirdcageInstance>);

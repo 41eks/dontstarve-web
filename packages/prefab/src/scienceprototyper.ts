@@ -1,7 +1,7 @@
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance } from './prefabInstance';
 import definitions from './definitions.json' with { type: 'json' };
@@ -121,7 +121,7 @@ function createmachine(
 
     inst.ListenForEvent('onbuilt', () => onbuilt(inst));
 
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
     const workable = addComponent(inst, 'workable', Workable);
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(4);

@@ -112,7 +112,11 @@ function fn(world: SeastackWorld): SeastackInstance {
 
   const lootdropper = addComponent(inst, 'lootdropper', LootDropper, () => undefined);
   lootdropper.SetChanceLootTable('seastack');
-  lootdropper.y_speed = 14; // the other fling fields have no ported owner
+  lootdropper.max_speed = 2;
+  lootdropper.min_speed = 0.3;
+  lootdropper.y_speed = 14;
+  lootdropper.y_speed_variance = 4;
+  lootdropper.spawn_loot_inside_prefab = true;
 
   const workable = addComponent(inst, 'workable', Workable<SeastackInstance>);
   workable.SetWorkAction('MINE');

@@ -32,7 +32,7 @@ import {
 } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt, WORLD_SCALE } from './standardcomponents';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -260,7 +260,7 @@ function AddChair(world: WoodChairWorld, sprites: SpriteResources): { fn: Fn } {
     inspectable.nameoverride = CONFIG.inspectable.nameoverride;
     inspectable.getstatus = viewed => (viewed instanceof WoodChairInstance ? GetStatus(viewed) : undefined);
 
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
     addComponent(inst, 'sittable', Sittable);
     addComponent(inst, 'savedrotation', SavedRotation).dodelayedpostpassapply =
       CONFIG.savedrotation.dodelayedpostpassapply;

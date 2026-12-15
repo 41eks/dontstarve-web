@@ -14,7 +14,7 @@ import { buildingPlacer, buildingPrefab, MakeBuildingContainer, MakeBuildingPers
 import { addComponent } from './components';
 import definitions from './definitions.json' with { type: 'json' };
 import { PrefabInstance, type EntityTask, type PrefabComponents } from './prefabInstance';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -80,7 +80,7 @@ export class DragonflyFurnaceInstance extends PrefabInstance<SpriteState, Dragon
     incinerator.SetOnIncinerateFn(OnIncinerateItems);
     incinerator.SetShouldIncinerateItemFn(ShouldIncinerateItem);
 
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
+    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
     addComponent(this, 'inspectable', Inspectable).getstatus = getstatus;
     const heater = addComponent(this, 'heater', Heater);
     heater.SetHeat(DRAGONFLY_FURNACE_HEAT);

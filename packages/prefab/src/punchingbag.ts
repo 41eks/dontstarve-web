@@ -40,7 +40,7 @@ import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } fr
 import type { HeldEntityRecord } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, MakeHauntable, MakeSmallObstaclePhysics, WORLD_SCALE } from './standardcomponents';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -343,7 +343,7 @@ function MakePunchingBag(
     // Lua 220
     addComponent(inst, 'inspectable', Inspectable);
     // Lua 223
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
     // Lua 226-227
     addComponent(inst, 'inventory', Inventory, CONFIG.inventory.maxslots, (item, position) => {
       world.dropItem?.(item, position);

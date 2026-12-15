@@ -346,7 +346,7 @@ function startPineconeTask(inst: EvergreenInstance): void {
       .getPosition()
       .clone()
       .add(new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar(WORLD_SCALE));
-    dropGrouped(inst, inst.components.lootdropper.GenerateLoot(inst.random), position);
+    dropGrouped(inst, inst.components.lootdropper.GenerateLoot(), position);
     inst.burntcone = true;
   });
 }

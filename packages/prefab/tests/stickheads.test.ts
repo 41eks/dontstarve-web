@@ -151,7 +151,7 @@ it('flings each piece of hammered loot apart, as FlingItem does, through the sce
     // Each piece leaves the head's point in its own direction and flies until it rests on the ground.
     for (const item of dropped) {
       expect(item.components.inventoryphysics?.flying).toBe(true);
-      expect(item.position.distanceTo(origin)).toBeGreaterThan(0);
+      expect(item.position.distanceTo(origin)).toBe(0); // stickheads.lua has no Physics to start outside of
     }
     for (let frame = 0; frame < 120 && dropped.some(item => item.components.inventoryphysics?.flying); frame++) {
       items.update(1 / 30);

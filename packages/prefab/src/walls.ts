@@ -24,7 +24,7 @@ import { PathfindingWall } from './pathfinder';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeHauntableLaunch, MakeObstaclePhysics } from './standardcomponents';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { snapWallPoint, TILE_SIZE } from './tile';
 import { BurnableBinding } from './treeFire';
 import { wallWorldPrefab, wallWorldSkin } from './wallSkins';
@@ -314,7 +314,7 @@ function MakeWallType(
     inst.onRemove(() => onremove(inst));
 
     addComponent(inst, 'inspectable', Inspectable);
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
     const combat = addComponent(inst, 'combat', Combat);
     combat.SetKeepTargetFunction(keeptargetfn);
     combat.onhitfn = onhit;

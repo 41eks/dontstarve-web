@@ -5,6 +5,7 @@ import { ErodeAway } from '../../componets/src/erodeaway';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
+import { getRecipe } from '../../componets/src/recipes';
 import { DeployHelper } from '../../componets/src/supportPillarSignatures';
 import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
@@ -29,7 +30,6 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
-import { STRUCTURE_LOOT_RECIPES } from './structureLoot';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldFx } from './world_fx';
 
@@ -163,8 +163,14 @@ function play(inst: SupportPillarInstance, clip: ClipName): void {
   });
 }
 
-/** Decrement. The fling's direction and the loot's starting height are not ported. */
-function Decrement(inst: SupportPillarInstance, numworks: number): boolean {
+/** What Decrement reads of the worker. */
+interface PillarWorker {
+  readonly components?: { readonly locomotor?: unknown };
+  getPosition?(): ReadonlyVector3;
+}
+
+/** Decrement. */
+function Decrement(inst: SupportPillarInstance, worker: PillarWorker | undefined, numworks: number): boolean {
   const { constructionsite, lootdropper } = inst.components;
   const crit = numworks >= CRITICAL_WORK;
   if (crit) {
@@ -181,8 +187,16 @@ function Decrement(inst: SupportPillarInstance, numworks: number): boolean {
   UpdateLevel(inst);
   const guaranteed = oldsuffix !== inst.suffix ? 1 : 0;
   const loot = Math.floor((removed - guaranteed) * Math.random() * 0.3) + guaranteed;
+  // worker ~= nil and worker.components.locomotor ~= nil
+  if (worker?.components?.locomotor !== undefined && worker.getPosition) {
+    lootdropper.SetFlingTarget(worker.getPosition(), 45);
+  } else {
+    lootdropper.SetFlingTarget(undefined, undefined);
+  }
   for (let i = 0; i < loot; i++) {
     lootdropper.SpawnLootPrefab(MATERIAL);
+    // Not ported (Lua 362-363): a body in flight cannot be raised.
+    //   loot.Physics:Teleport(x, 2 + math.random(), z)
   }
   return true;
 }
@@ -209,13 +223,13 @@ const OnAnimOver: OnAnimOverFn = inst => {
 };
 
 /** onhit. ToggleOrRestartRegen does nothing for this material. */
-const onhit: OnHit = (inst, _worker, _workleft, numworks) => {
+const onhit: OnHit = (inst, worker, _workleft, numworks) => {
   if (numworks <= 0) {
     return;
   }
   const { constructionsite, workable } = inst.components;
   const oldsuffix = inst.suffix;
-  if (Decrement(inst, numworks)) {
+  if (Decrement(inst, worker as PillarWorker | undefined, numworks)) {
     workable.SetWorkLeft(CONFIG.workable.workLeft);
   }
   const collapsing = inst.sprite.currentAnimation === CLIPS.collapse.name;
@@ -236,7 +250,9 @@ const onhit: OnHit = (inst, _worker, _workleft, numworks) => {
 
 const onhammered: OnHammered = inst => {
   const { constructionsite, lootdropper } = inst.components;
+  lootdropper.spawn_loot_inside_prefab = true;
   lootdropper.y_speed = undefined;
+  lootdropper.SetFlingTarget(undefined, undefined);
   lootdropper.DropLoot(inst.position);
   constructionsite.DropAllMaterials((itemId, count) =>
     inst.world.spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count }, inst.position, { fling: true }),
@@ -247,7 +263,7 @@ const onhammered: OnHammered = inst => {
 
 /** LootSetupFn: the scaffold's ingredients without its boards. */
 const LootSetupFn: LootSetupFnType = lootdropper => {
-  const ingredients = STRUCTURE_LOOT_RECIPES.get(`${SUPPORT_PILLAR_ID}_scaffold`)?.ingredients ?? [];
+  const ingredients = getRecipe(`${SUPPORT_PILLAR_ID}_scaffold`)?.ingredients ?? [];
   lootdropper.SetLoot(
     ingredients
       .filter(({ type }) => type !== 'boards')

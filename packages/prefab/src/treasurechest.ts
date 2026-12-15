@@ -13,7 +13,7 @@ import {
   onloadBurnt,
   onsaveBurnt,
 } from './standardcomponents';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 
 export const TREASURE_CHEST_ID = 'treasurechest' as const;
@@ -117,7 +117,7 @@ export class TreasureChestInstance extends PrefabInstance {
     workable.SetWorkLeft(2);
     workable.SetOnWorkCallback(onworked);
     workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
+    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
     this.ListenForEvent('onbuilt', () => onbuilt(this));
     // Lua 168-169: MakeSmallBurnable(inst, nil, nil, true) and MakeMediumPropagator(inst)
     const burnable = MakeSmallBurnable(this, undefined, undefined, true);

@@ -1,3 +1,4 @@
+import { SAVE_CATALOG } from '../save/catalog';
 import type * as CANNON from 'cannon-es';
 import type * as THREE from 'three';
 import type { InventoryStack, InventoryStore } from '@dontstarve-web/inventory';
@@ -6,7 +7,12 @@ import type { ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
 import type { GroundCreep } from '../../packages/componets/src/groundcreep';
 import { flingLoot, spawnGroundStack } from '@dontstarve-web/prefab/itemPrefabs';
 import { GROUND_ITEM_DISPLAY_SPECS } from '@dontstarve-web/prefab/groundItems';
-import type { GroundItemDefinition, GroundSpawnOptions } from '@dontstarve-web/prefab/groundPrefab';
+import {
+  groundLootSpawner,
+  type GroundItemDefinition,
+  type GroundSpawnOptions,
+} from '@dontstarve-web/prefab/groundPrefab';
+import type { LootSpawn } from '../../packages/componets/src/lootdropper';
 import { turfItemForTile } from '@dontstarve-web/prefab/turfs';
 import type { TurfMap } from '@dontstarve-web/prefab/turfMap';
 import type { WorldContext, WorldEventEmitter } from '@dontstarve-web/prefab/worldContext';
@@ -64,6 +70,14 @@ export function createGroundItems(inventory: InventoryStore) {
     flingLoot: (definitions: Parameters<typeof flingLoot>[1], position: ReadonlyVector3, launch?: () => LootLaunch) =>
       flingLoot(spawner, definitions, position, launch),
   };
+}
+
+/** lootdropper:SpawnLootPrefab's SpawnPrefab of the items in the save catalog; it finds no other prefab. */
+export function catalogLootSpawner(
+  groundItems: Pick<ScenePrefabServices['groundItems'], 'spawnGroundItem'>,
+): LootSpawn {
+  const spawn = groundLootSpawner(groundItems);
+  return (prefab, position, skinId) => (SAVE_CATALOG.items[prefab] ? spawn(prefab, position, skinId) : undefined);
 }
 
 export function bindDugTurf(turfMap: TurfMap, groundItems: ScenePrefabServices['groundItems']): () => void {

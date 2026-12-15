@@ -153,7 +153,9 @@ it('lights an evergreen with a torch, burns it for 45 seconds, then leaves one c
       evergreenTimer: { timers: { decay: { timeleft: 14399.5, initial_time: 14400, paused: false } } },
     });
     // onpineconetask runs once, ten seconds after burning; the 10% pinecone does not drop at random()=.5.
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
     s.scheduler.advance(10);
+    random.mockRestore();
     expect(s.dropLoot).not.toHaveBeenCalled();
     expect(s.records()[0].components.evergreen).toEqual({ burnt: true, burntcone: true });
 

@@ -309,7 +309,7 @@ function startAcornTask(inst: DeciduousInstance): void {
       .clone()
       .addScaledVector(cameraRight(inst), inst.random() < 0.5 ? WORLD_SCALE : -WORLD_SCALE);
     const loot = new Map<string, number>();
-    for (const itemId of inst.components.lootdropper.GenerateLoot(inst.random)) {
+    for (const itemId of inst.components.lootdropper.GenerateLoot()) {
       loot.set(itemId, (loot.get(itemId) ?? 0) + 1);
     }
     if (loot.size) {

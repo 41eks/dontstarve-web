@@ -33,7 +33,7 @@ import {
 import type { EntitySaveRecord } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, WORLD_SCALE } from './standardcomponents';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -280,7 +280,7 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
   grower.cycles_left = grower.max_cycles_left;
   grower.setfertility = setfertilityfn;
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
   const workable = addComponent(inst, 'workable', Workable<FarmPlotInstance>);
   workable.SetWorkAction(CONFIG.workable.action);
   workable.SetWorkLeft(CONFIG.workable.workLeft);

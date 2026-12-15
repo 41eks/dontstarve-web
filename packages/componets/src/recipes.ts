@@ -1,7 +1,8 @@
 import catalog from '../../animation/recipes.json' with { type: 'json' };
 
 export interface DeconstructionRecipe {
-  readonly ingredients: readonly { type: string; amount: number }[];
+  /** `deconstruct` (Ingredient's 5th argument) salvages the ingredient's own recipe instead of the ingredient. */
+  readonly ingredients: readonly { type: string; amount: number; deconstruct?: boolean }[];
   readonly numtogive: number;
   readonly noDeconstruction: boolean;
   readonly ignoresFiniteUses: boolean;
@@ -17,7 +18,7 @@ for (const entry of [...catalog.recipes, ...catalog.deconstructionRecipes]) {
     continue;
   }
   recipes.set(entry.name, {
-    ingredients: rawIngredients as { type: string; amount: number }[],
+    ingredients: rawIngredients as DeconstructionRecipe['ingredients'],
     numtogive: typeof config.numtogive === 'number' ? config.numtogive : 1,
     noDeconstruction: !!config.no_deconstruction,
     ignoresFiniteUses: config.decon_ignores_finiteuses === true,

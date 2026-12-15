@@ -316,7 +316,6 @@ export class GrottoGlassInstance extends PrefabInstance {
       world.spawnGroundItem(
         { ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count: 1 },
         new THREE.Vector3(point.x, point.y, point.z),
-        { fling: true },
       ),
     );
     lootdropper.SetChanceLootTable('moonglass_prop');

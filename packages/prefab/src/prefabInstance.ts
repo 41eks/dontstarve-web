@@ -1190,9 +1190,13 @@ export class PrefabInstance<
   /** EntityScript:GetPhysicsRadius(default), in world units. */
   getPhysicsRadius(): number;
   getPhysicsRadius<T extends number | undefined>(fallback: T): number | T;
-  getPhysicsRadius(fallback: number | undefined = 0): number | undefined {
+  getPhysicsRadius(...args: [fallback?: number]): number | undefined {
     const radius = this.physicsRadiusOverride ?? this.physicsState?.GetRadius();
-    return radius === undefined ? fallback : radius * WORLD_SCALE;
+    if (radius !== undefined) {
+      return radius * WORLD_SCALE;
+    }
+    // An explicit undefined asks whether the inst has a body at all.
+    return args.length === 0 ? 0 : args[0];
   }
 
   /** inst:HasTag: the entity's own tags and those its components derive from their state. */

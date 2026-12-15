@@ -1,21 +1,16 @@
 import * as THREE from 'three';
 import type { ComponentUpdates, UpdatingComponent } from './componentUpdates';
 
-/** lootdropper.lua:FlingItem defaults, in DST world units. */
+/** MakeInventoryPhysics' restitution and friction. */
 export const LOOT_FLING = {
-  minSpeed: 0,
-  maxSpeed: 2,
-  ySpeed: 8,
-  ySpeedVariance: 4,
-  inventoryRadius: 0.5,
   restitution: 0.5,
   friction: 0.1,
 } as const;
 
-/** A directed launch such as pigking.lua launchitem, in DST units: `angle` is radians in the scene x/z plane. */
+/** The velocity an inst's body is given, such as lootdropper FlingItem's SetVel, in DST units: `angle` is radians in the scene x/z plane. */
 export interface LootLaunch {
   angle: number;
-  /** Launched from this height instead of the ground, with no collision-radius offset. */
+  /** Launched from this height above the ground. */
   height: number;
   speed: { min: number; range: number };
   ySpeed: { min: number; range: number };
@@ -43,35 +38,17 @@ export class LootFling {
   private readonly unitScale: number;
 
   /** `unitScale` converts DST units to scene units. */
-  constructor(
-    transform: FlightTransform,
-    dropperRadius = 0.4,
-    random = Math.random,
-    launch?: LootLaunch,
-    unitScale = 1,
-  ) {
+  constructor(transform: FlightTransform, launch: LootLaunch, unitScale = 1) {
     this.transform = transform;
     this.unitScale = unitScale;
     this.gravity = 30 * unitScale;
-    if (launch) {
-      const speed = (launch.speed.min + random() * launch.speed.range) * unitScale;
-      this.height = launch.height * unitScale;
-      this.velocity = new THREE.Vector3(
-        Math.cos(launch.angle) * speed,
-        (launch.ySpeed.min + random() * launch.ySpeed.range) * unitScale,
-        Math.sin(launch.angle) * speed,
-      );
-      return;
-    }
-    const angle = random() * Math.PI * 2;
-    const speed = (LOOT_FLING.minSpeed + random() * (LOOT_FLING.maxSpeed - LOOT_FLING.minSpeed)) * unitScale;
-    const ySpeed = (LOOT_FLING.ySpeed + (random() * 2 - 1) * LOOT_FLING.ySpeedVariance) * unitScale;
-    const dx = Math.cos(angle);
-    const dz = -Math.sin(angle);
-    // FlingItem starts outside the sum of the item/dropper physics radii.
-    const radius = (dropperRadius + LOOT_FLING.inventoryRadius) * unitScale;
-    transform.setPosition(transform.position.x + dx * radius, 0, transform.position.z + dz * radius);
-    this.velocity = new THREE.Vector3(dx * speed, ySpeed, dz * speed);
+    const speed = (launch.speed.min + Math.random() * launch.speed.range) * unitScale;
+    this.height = launch.height * unitScale;
+    this.velocity = new THREE.Vector3(
+      Math.cos(launch.angle) * speed,
+      (launch.ySpeed.min + Math.random() * launch.ySpeed.range) * unitScale,
+      Math.sin(launch.angle) * speed,
+    );
   }
 
   update(dt: number): void {
@@ -135,12 +112,12 @@ export class InventoryPhysics implements UpdatingComponent {
     return this.flight !== undefined;
   }
 
-  /** FlingItem from the inst's position when `launch` is absent, else the launch's exact flight. */
-  Launch(launch?: LootLaunch, dropperRadius?: number, random = Math.random): void {
+  /** Physics:SetVel: the body flies from the inst's position as `launch` gives. */
+  Launch(launch: LootLaunch): void {
     if (this.inst.isRemoved) {
       return;
     }
-    this.flight = new LootFling(this.inst.transform, dropperRadius, random, launch, this.unitScale);
+    this.flight = new LootFling(this.inst.transform, launch, this.unitScale);
     this.inst.sprite.setVisualHeight(this.flight.height);
     this.stopUpdating ??= this.updates.register(this);
   }

@@ -20,7 +20,7 @@ import {
   onsaveBurnt,
   WORLD_SCALE,
 } from './standardcomponents';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -144,7 +144,7 @@ export function magicianChestPrefabs(world: PrefabWorldContext): {
       OnClose(inst);
       NotifyContainerInteraction(inst, false);
     });
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
     const workable = addComponent(inst, 'workable', Workable<MagicianChestInstance>);
     workable.SetWorkAction(CONFIG.workable.action);
     workable.SetWorkLeft(CONFIG.workable.workLeft);

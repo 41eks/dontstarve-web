@@ -80,7 +80,7 @@ class LaunchPhysics {
 const physicsBodies = new WeakMap<LaunchedInst, LaunchPhysics>();
 
 /** inst.Physics: undefined for an inst without an inventory item's body. */
-function Physics(inst: LaunchedInst): LaunchPhysics | undefined {
+export function Physics(inst: LaunchedInst): LaunchPhysics | undefined {
   const body = inst.components.inventoryphysics;
   if (!body) {
     return undefined;

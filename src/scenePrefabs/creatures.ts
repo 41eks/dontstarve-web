@@ -36,6 +36,7 @@ import { SAVE_CATALOG } from '../save/catalog';
 import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
+import { catalogLootSpawner } from './services';
 
 /**
  * Map:IsAboveGroundAtPoint for walking creatures (mole, rabbit, bird, beefalo, lightninggoat): a land tile within
@@ -305,13 +306,7 @@ export function registerLightningGoats(
       position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
       position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
     },
-    spawnLoot(prefab, position) {
-      groundItems.flingLoot(
-        [{ ...SAVE_CATALOG.items[prefab], itemId: prefab, count: 1 }],
-        new THREE.Vector3(position.x, position.y, position.z),
-      );
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   prefabs.register(lightningGoatRegistration.create(goatWorld));
@@ -347,13 +342,7 @@ export function registerStagehand(
     pathfinder,
     getWatchWorldContent: worldState.getWatchWorldContent,
     getLightLevel: position => dstLighting.sampleLightLevel(position),
-    spawnLoot(id, position) {
-      const item = SAVE_CATALOG.items[id];
-      if (item) {
-        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
-      }
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -406,13 +395,7 @@ export function registerPigmen(
     },
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
 
-    spawnLoot(id, position) {
-      const item = SAVE_CATALOG.items[id];
-      if (item) {
-        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
-      }
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -472,13 +455,7 @@ export function registerMonkeys(
     },
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
 
-    spawnLoot(id, position) {
-      const item = SAVE_CATALOG.items[id];
-      if (item) {
-        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
-      }
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -519,13 +496,7 @@ export function registerGrassGekkos(
     getPlayers: () => [playerInstance],
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
-    spawnLoot(id, position) {
-      const item = SAVE_CATALOG.items[id];
-      if (item) {
-        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
-      }
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -583,13 +554,7 @@ export function registerFruitDragons(
     physics: world,
     pathfinder,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
-    spawnLoot(id, position) {
-      const item = SAVE_CATALOG.items[id];
-      if (item) {
-        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
-      }
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -611,13 +576,7 @@ export function registerShadowCreatures(
     pathfinder,
     getPlayers: () => [playerInstance],
     isPassableAtPoint: groundCreatureWalkable(mapHalfSize, turfMap),
-    spawnLoot(id, position) {
-      const item = SAVE_CATALOG.items[id];
-      if (item) {
-        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
-      }
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -645,13 +604,7 @@ export function registerNightmareLights(
     pathfinder,
     getPlayers: () => [playerInstance],
     isPassableAtPoint,
-    spawnLoot(id, position) {
-      const item = SAVE_CATALOG.items[id];
-      if (item) {
-        groundItems.flingLoot([{ ...item, itemId: id, count: 1 }], position);
-      }
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
   });
   registerPrefabFamily(target, nightmareLightRegistration, {
     scheduler: worldState.scheduler,

@@ -27,7 +27,7 @@ import {
 import { PrefabInstance } from './prefabInstance';
 import { PlaySound } from './sound';
 import type { SoundEmitter } from './soundEmitter';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -153,7 +153,7 @@ function fn(
   workable.SetOnFinishCallback(onhammered);
 
   addComponent(inst, 'inspectable', Inspectable).getstatus = getstatus;
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
 
   const cleanup = (stop: () => void) => inst.onRemove(stop);
   inst.moon = world.getWatchWorldContent?.(WorldContentKey.Moon, cleanup);

@@ -39,7 +39,7 @@ import {
 import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt, WORLD_SCALE } from './standardcomponents';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -263,7 +263,7 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
     inst.scrapbook_facing = CONFIG.scrapbookFacing;
 
     addComponent(inst, 'inspectable', Inspectable);
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
     // AddComponent("stageactor"): the stage play's actor is not ported; its tag is the pristine one above.
 
     addComponent(inst, 'inventory', Inventory, CONFIG.inventory.maxslots, (item, position) => {

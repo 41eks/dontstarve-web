@@ -137,9 +137,7 @@ it('loads livingtree records with the Lua appearance and burns a saved burnt stu
     expect(burnt.components.workable?.GetWorkLeft()).toBe(CONFIG.burnt.work);
     burnt.components.workable!.WorkedBy({ hasTag: name => name === 'playerghost' }, 1);
     expect(burnt.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.chop_burnt_tall.name, loop: false });
-    expect(context.spawnGroundItem).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'charcoal' }), POS, {
-      fling: true,
-    });
+    expect(context.spawnGroundItem).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'charcoal' }), POS);
     context.scheduler.advance(CONFIG.clipSeconds.chop_burnt_tall);
     expect(burnt.isRemoved).toBe(true);
   } finally {

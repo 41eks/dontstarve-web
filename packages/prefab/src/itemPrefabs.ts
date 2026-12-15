@@ -11,6 +11,8 @@ import { VEGGIE_ITEM_IDS } from './veggies';
 import type { ItemEntity, InventoryStack } from '@dontstarve-web/inventory';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { LootLaunch } from '../../componets/src/inventoryphysics';
+import { LootDropper } from '../../componets/src/lootdropper';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { foods } from '../../componets/src/preparedfoods';
 import { BERNIE_ITEM_ID, bernieItemPrefabs } from './bernie';
 import { BURNABLE_ITEM_DEFINITIONS, burnableItemPrefabs } from './burnableItems';
@@ -284,6 +286,9 @@ function definitionStack(definition: GroundStack): InventoryStack {
   return stack;
 }
 
+/** The body radius of a dropper that flings ground stacks without its own lootdropper, as a tree's loot. */
+const DROPPER_RADIUS = dstUnitsToWorld(0.4);
+
 /**
  * SpawnPrefab of a stack, set down at `position` as inventoryitem:OnDropped does, then thrown: by lootdropper FlingItem
  * (`fling`) or along the exact flight `launch`; otherwise it lands where it is put. A given `entity` is that inst itself.
@@ -300,8 +305,13 @@ export function spawnGroundStack(
   const inst = definition.entity ?? world.spawnItem(definitionStack(definition));
   inst.setPosition(position.x, 0, position.z);
   inst.components.inventoryitem.OnDropped();
-  if (fling || launch) {
+  if (launch) {
     inst.components.inventoryphysics?.Launch(launch);
+  } else if (fling) {
+    new LootDropper({ getPosition: () => position, getPhysicsRadius: () => DROPPER_RADIUS }, () => undefined).FlingItem(
+      inst,
+      position,
+    );
   }
   return inst;
 }

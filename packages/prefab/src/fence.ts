@@ -11,7 +11,7 @@ import type { BuildingPlacerSpec } from './buildingPlacer';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { PathfindingWall } from './pathfinder';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
@@ -197,7 +197,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): FenceInstance 
   }
   inst.DoTaskInTime(0, InitializePathFinding);
   addComponent(inst, 'inspectable', Inspectable);
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
   lootdropper.SetLoot(FENCE_LOOT);
   lootdropper.droprecipeloot = false;
   const workable = addComponent(inst, 'workable', Workable);

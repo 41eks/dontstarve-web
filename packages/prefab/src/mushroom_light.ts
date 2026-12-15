@@ -5,7 +5,7 @@ import { Workable, type Worker } from '../../componets/src/workable';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingContainer, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 
 /** mushroom_light.lua defines both the white mushroom light and the coloured light. */
@@ -58,7 +58,7 @@ export class MushroomLightInstance extends PrefabInstance {
     workable.SetWorkLeft(3);
     workable.SetOnWorkCallback(onworked);
     workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
+    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
     this.ListenForEvent('onbuilt', () => onbuilt(this));
   }
 }

@@ -161,9 +161,10 @@ const OnDigUp: OnDigUpFn = inst => {
   const harvested = crop.Harvest();
   if (harvested !== undefined) {
     const [, product] = harvested;
-    // inventoryitem:DoDropPhysics(x, y, z, true): Harvest set it down at the plant; it is thrown from there.
+    // Harvest set it down at the plant; it is thrown from there.
     if (product instanceof ItemEntity) {
-      product.components.inventoryphysics?.Launch();
+      const { x, y, z } = inst.getPosition();
+      product.components.inventoryitem.DoDropPhysics(x, y, z, true);
     }
     SpawnDugFX(inst, inst.components.witherable.IsWithered() ? 'small' : 'large');
     return;

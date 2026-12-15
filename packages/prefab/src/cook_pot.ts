@@ -1,7 +1,7 @@
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingContainer, SaveBuilding } from './building';
@@ -225,7 +225,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): PrefabInstance
   stewer.ondonecooking = donecookfn;
   stewer.onharvest = harvestfn;
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('HAMMER');
   workable.SetWorkLeft(4);

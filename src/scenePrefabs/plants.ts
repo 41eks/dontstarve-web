@@ -35,6 +35,7 @@ import { livingTreeRegistration } from '@dontstarve-web/prefab/livingtree';
 import { EvergreenInstance, evergreenRegistration } from '@dontstarve-web/prefab/evergreens';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
+import { catalogLootSpawner } from './services';
 
 export function registerFlowers(
   target: ScenePrefabTarget,
@@ -550,10 +551,7 @@ export function registerOceanTrees(
     scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     growthDuration: seconds => seconds * (worldState.season.value.season === 'spring' ? 0.75 : 1),
-    spawnLoot: (prefab, position) => {
-      groundItems.flingLoot([{ ...SAVE_CATALOG.items[prefab], itemId: prefab, count: 1 }], position);
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 

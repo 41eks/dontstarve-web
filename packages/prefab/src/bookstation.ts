@@ -4,7 +4,7 @@ import { PrefabInstance, prefabInstance, type EntityTask } from './prefabInstanc
 import { Workable } from '../../componets/src/workable';
 import { Prototyper } from '../../componets/src/prototyper';
 import { CreateTechTree } from '../../componets/src/techtree';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createRenderEffect } from '@dontstarve-web/signals';
 import { BOOK_USE_STEP, BOOKSTATION_RESTORE_AMOUNT, isBook } from './books';
@@ -203,7 +203,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): BookstationIns
   container.onopenfn = onopen;
   container.onclosefn = onclose;
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('HAMMER');
   workable.SetWorkLeft(4);

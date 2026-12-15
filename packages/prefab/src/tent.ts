@@ -1,7 +1,7 @@
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import type * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import { prefabInstance, PrefabInstance, type EntityTask } from './prefabInstance';
@@ -78,7 +78,7 @@ export class TentInstance extends PrefabInstance {
     workable.SetWorkLeft(4);
     workable.SetOnWorkCallback(onworked);
     workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
+    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
 
     const uses = addComponent(this, 'finiteuses', FiniteUses);
     uses.SetMaxUses(TENT_USES);

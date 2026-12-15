@@ -124,7 +124,6 @@ export class ArchiveMoonStatueInstance extends PrefabInstance {
       world.spawnGroundItem(
         { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 },
         new THREE.Vector3(position.x, position.y, position.z),
-        { fling: true },
       ),
     );
     lootdropper.SetChanceLootTable('archive_statues');

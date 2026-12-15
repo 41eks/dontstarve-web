@@ -5,7 +5,7 @@ import { Workable } from '../../componets/src/workable';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingContainer, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 
 export const SALT_BOX_ID = 'saltbox' as const;
@@ -62,7 +62,7 @@ export class SaltBoxInstance extends PrefabInstance {
     workable.SetWorkLeft(2);
     workable.SetOnWorkCallback(onworked);
     workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this), STRUCTURE_LOOT_RECIPES);
+    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
     this.ListenForEvent('onbuilt', () => onbuilt(this));
   }
 }

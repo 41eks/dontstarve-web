@@ -64,7 +64,7 @@ export interface InventoryItemInstance {
   /** The other components of the inst this one calls; `inventoryphysics` is inst.Physics in flight. */
   readonly components?: {
     readonly inventoryitem?: unknown;
-    readonly inventoryphysics?: { readonly flying: boolean; Launch(launch?: LootLaunch): void };
+    readonly inventoryphysics?: { readonly flying: boolean; Launch(launch: LootLaunch): void };
     readonly burnable?: { IsSmoldering(): boolean; StopSmoldering(): void };
     readonly propagator?: { Delay(time: number): void };
   };
@@ -864,7 +864,7 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
    * Lua 401-430. `x`, `y`, `z` is the scene position; the throw is in DST units, as InventoryPhysics takes it, which
    * stands in for inst.Physics: its Launch is the Teleport to the raised height and SetVel.
    */
-  private DoDropPhysics(x: number, y: number, z: number, randomdir = false, speedmult = 1): void {
+  DoDropPhysics(x: number, y: number, z: number, randomdir = false, speedmult = 1): void {
     // Lua 402: self:SetLanded(self.nobounce, true)
     this.SetLanded(this.nobounce, true);
     // Lua 421, 428: the inst's ground position; a flight keeps its own height above it.

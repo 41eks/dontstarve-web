@@ -128,7 +128,8 @@ it('digs mature/picked grass through workable, preserves dug-item commands and r
     for (const record of s.ground.exportRecords().slice(1)) {
       const [x, y, z] = record.transform.position;
       expect(y).toBe(0);
-      expect(Math.hypot(x - 3, z - 6)).toBeCloseTo(2.7);
+      // grass.lua has no Physics: FlingItem throws from the plant's own point.
+      expect([x, z]).toEqual([3, 6]);
     }
     let json = '';
     expect(

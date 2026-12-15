@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import * as THREE from 'three';
@@ -65,7 +66,6 @@ export class CaveinBoulderInstance extends PrefabInstance {
       world.spawnGroundItem(
         { ...GROUND_ITEM_DEFINITIONS[loot], itemId: loot, count: 1 },
         new THREE.Vector3(position.x, position.y, position.z),
-        { fling: true },
       ),
     );
     lootdropper.SetChanceLootTable(CAVEIN_BOULDER_ID);
@@ -83,7 +83,7 @@ function OnWorked(inst: CaveinBoulderInstance, worker: Worker): void {
   PlaySound('dontstarve/wilson/rock_break', inst.position);
   const { lootdropper } = inst.components;
   if (inst.raised) {
-    lootdropper.DropLoot(new THREE.Vector3(inst.position.x, 2, inst.position.z));
+    lootdropper.DropLoot(new THREE.Vector3(inst.position.x, dstUnitsToWorld(2), inst.position.z));
   } else if (inst.formed && worker.sg?.hasStateTag('working')) {
     for (const v of lootdropper.GenerateLoot()) {
       const loot = inst.world.spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[v], itemId: v, count: 1 }, inst.position);

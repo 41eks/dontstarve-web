@@ -202,7 +202,6 @@ export class RockInstance extends PrefabInstance {
       world.spawnGroundItem(
         { ...GROUND_ITEM_DEFINITIONS[loot], itemId: loot, count: 1 },
         new THREE.Vector3(position.x, position.y, position.z),
-        { fling: true },
       ),
     );
     const workable = addComponent(this, 'workable', Workable);

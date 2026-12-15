@@ -4,7 +4,7 @@ import type * as THREE from 'three';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld, GroundItemDefinition } from './groundPrefab';
-import { spawnStructureLoot, STRUCTURE_LOOT_RECIPES } from './structureLoot';
+import { spawnStructureLoot } from './structureLoot';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { spawnWorldItem } from './worldContext';
 import { GetTaskRemaining, type EntityTask } from './prefabInstance';
@@ -288,7 +288,7 @@ export function phonographPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
         const controller = inst.components.phonograph!;
         // The item metadata may have made the controller first; the song's DoTaskInTime runs on this world's game time.
         controller.BindScheduler(world.scheduler);
-        addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst), STRUCTURE_LOOT_RECIPES);
+        addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
         const workable = inst.components.workable ?? addComponent(inst, 'workable', Workable);
         workable.SetWorkAction('HAMMER');
         workable.SetWorkLeft(1);

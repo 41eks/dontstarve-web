@@ -28,6 +28,7 @@ import {
 } from '../../componets/src/dragonflySignatures';
 import { DragonflyBrain } from '../../brains/src/dragonflybrain';
 import { DragonflyStateGraph } from '../../stategraphs/src/SGdragonfly';
+import { LaunchAt } from './physics';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { clearPersistData } from './saveRecord';
 import { MakeFlyingGiantCharacterPhysics, WORLD_SCALE } from './standardcomponents';
@@ -209,7 +210,9 @@ export class DragonflyInstance extends PrefabInstance {
 function DoBreakOff(inst: DragonflyInstance): void {
   const spawnGroundItem = inst.world.spawnGroundItem;
   if (spawnGroundItem) {
-    groundLootSpawner({ spawnGroundItem })('dragon_scales', inst.getPosition());
+    const scale = groundLootSpawner({ spawnGroundItem })('dragon_scales', inst.getPosition());
+    // Not ported: inst:GetNearestPlayer(), towards whom it is launched; without a target it flies towards the camera.
+    LaunchAt(scale, inst, undefined, 1, 3, 1.5);
   }
 }
 

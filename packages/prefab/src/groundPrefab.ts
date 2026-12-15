@@ -107,8 +107,7 @@ export interface GroundSpawnOptions {
   launch?: import('../../componets/src/inventoryphysics').LootLaunch;
 }
 
-/** Creates the inst and its display now; returns undefined when the world can no longer spawn. */
-/** lootdropper:SpawnLootPrefab's SpawnPrefab: the loot is flung from the dropper as a ground item. */
+/** lootdropper:SpawnLootPrefab's SpawnPrefab: a ground item at the point, which the lootdropper flings. */
 export function groundLootSpawner(world: {
   readonly spawnGroundItem: SpawnGroundItem;
 }): import('../../componets/src/lootdropper').LootSpawn {
@@ -116,7 +115,6 @@ export function groundLootSpawner(world: {
     world.spawnGroundItem(
       { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1, ...(skinId ? { skinId } : {}) },
       point,
-      { fling: true },
     );
 }
 
@@ -133,6 +131,7 @@ export function instLootSpawner(inst: {
   };
 }
 
+/** Creates the inst and its display now; returns undefined when the world can no longer spawn. */
 export type SpawnGroundItem = (
   definition: GroundItemDefinition,
   position: ReadonlyVector3,

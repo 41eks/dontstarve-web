@@ -34,9 +34,9 @@ import { portalRegistration } from '@dontstarve-web/prefab/portal';
 import { nightmareGrowthRegistration, NightmareGrowthCrackInstance } from '@dontstarve-web/prefab/nightmaregrowth';
 import { nightmareRockRegistration } from '@dontstarve-web/prefab/nightmarerock';
 import { TILE_SIZE } from '../../packages/prefab/src/tile';
-import { SAVE_CATALOG } from '../save/catalog';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
+import { catalogLootSpawner } from './services';
 
 export function registerStalagmites(
   target: ScenePrefabTarget,
@@ -47,9 +47,7 @@ export function registerStalagmites(
     spawnLoot: (id, position) => {
       const definition = GROUND_ART_DEFINITIONS[id];
       return definition
-        ? groundItems.spawnGroundItem({ ...definition, icon: definition.icon ?? '', itemId: id, count: 1 }, position, {
-            fling: true,
-          })
+        ? groundItems.spawnGroundItem({ ...definition, icon: definition.icon ?? '', itemId: id, count: 1 }, position)
         : undefined;
     },
   });
@@ -254,10 +252,7 @@ export function registerOceanTreePillars(
   registerPrefabFamily(target, oceanTreePillarRegistration, {
     scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
-    spawnLoot: (prefab, position) => {
-      groundItems.flingLoot([{ ...SAVE_CATALOG.items[prefab], itemId: prefab, count: 1 }], position);
-      return undefined;
-    },
+    spawnLoot: catalogLootSpawner(groundItems),
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
 }
