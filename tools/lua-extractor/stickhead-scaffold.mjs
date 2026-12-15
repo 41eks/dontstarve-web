@@ -1,3 +1,4 @@
+import { SPAWNED, createSpawnWriter } from './spawn-prefab.mjs';
 import {
   localFunctionNodes,
   luaFunctionName,
@@ -612,6 +613,13 @@ export function scaffoldFunctionBody(
       return write();
     });
 
+  const spawns = createSpawnWriter(node, {
+    bindingOf: conditionBinding,
+    read,
+    hole,
+    entities: () => [...names.values()].filter(binding => !binding.absent),
+  });
+
   const inside = unexecuted.filter(
     region => region.startLine >= loc.start.line && region.endLine <= loc.end.line && region.kind !== 'function',
   );
@@ -715,6 +723,24 @@ export function scaffoldFunctionBody(
     if (saved) {
       return { code: saved };
     }
+    const isSpawned =
+      target.type === 'Identifier'
+        ? (visible(target)?.absent ?? visible(target))?.type === SPAWNED.type
+        : conditionBinding(target)?.type === SPAWNED.type;
+    if (statement.type === 'AssignmentStatement' && isSpawned) {
+      const spawned = value.type === 'NilLiteral' ? { code: 'undefined' } : spawns.write(statement, target, value);
+      if (!spawned?.code) {
+        return undefined;
+      }
+      if (target.type === 'MemberExpression') {
+        return { ...spawned, code: `${conditionBinding(target).name} = ${spawned.code};` };
+      }
+      const local = visible(target);
+      const binding = local.absent ?? local;
+      names.set(target.name, binding);
+      proven.delete(binding);
+      return { ...spawned, code: `${binding.name} = ${spawned.code};` };
+    }
     const opaque = [
       'NilLiteral',
       'StringLiteral',
@@ -736,6 +762,10 @@ export function scaffoldFunctionBody(
         names.set(name, known);
         return { ...written, code: `let ${name} = ${written.code};` };
       };
+      const spawned = spawns.write(statement, target, value);
+      if (spawned) {
+        return spawned.statement ? { code: spawned.statement } : add({ ...SPAWNED, name }, spawned);
+      }
       const known = knownRead(value);
       if (known) {
         return add({ ...known, name }, { code: known.name });
@@ -829,6 +859,9 @@ export function scaffoldFunctionBody(
     let statement = luaStatement;
     if (moved.has(statement)) {
       return `// Lua ${lineLabel(statement)}: ${moved.get(statement)}`;
+    }
+    if (spawns.placedBy(statement) !== undefined) {
+      return `${luaComment(source, statement)}\n// Ported: the position spawnPrefab takes (Lua ${spawns.placedBy(statement)}).`;
     }
     if (statement.type === 'IfStatement') {
       const branch = (clause, index) => {

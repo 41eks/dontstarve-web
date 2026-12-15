@@ -8,6 +8,7 @@ import { stringValue } from './lua-eval.mjs';
 import { entityFlow } from './entity-flow.mjs';
 import { walkLua } from './lua-source.mjs';
 import { queryCall } from './scaffold-types.mjs';
+import { declareSpawnedFields } from './spawn-prefab.mjs';
 import { variableOf } from './type-solver.mjs';
 
 const slots = new Set(persistRegistrations('PrefabInstance').map(rule => rule.name));
@@ -248,6 +249,7 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
       callbacks.set(fn, { instance, slot });
     }
   }
+  declareSpawnedFields(chunk, callbacks);
   return callbacks;
 }
 
@@ -258,6 +260,7 @@ export function bindPrefabCallback(scope, parameters, callback) {
     owner.kind = 'entity';
     owner.type = callback.instance?.type ?? 'PrefabInstance';
     owner.members = callback.instance?.members;
+    owner.fields = callback.instance?.fields;
     owner.optional = false;
   }
   const record = scope.get(data?.name);
