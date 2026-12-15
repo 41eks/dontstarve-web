@@ -9,7 +9,7 @@ import {
 import { prefabFunctionNames, uniqueIdentifier } from './stickhead-signatures.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { inferBinding, ownCall, provenBy, queryCall, typeImports, valueCode, valueKind } from './scaffold-types.mjs';
-import { componentOf, groupOf, kindOf, solveTypes } from './type-solver.mjs';
+import { componentOf, groupOf, kindOf, listenerOf, solveTypes, variableOf } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import { bindPrefabCallback, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
 import { profileCallback } from './event-types.mjs';
@@ -104,8 +104,8 @@ export function emitStickHeadScaffold(
   const scope = parameterScope(nodes[index].parameters, parameterNames);
   const data = nodes[index].parameters[1];
   const { instance, payload } = signatures ? profileCallback(signatures, exportName, nodes[index]) : {};
+  const listeners = solveTypes(chunk, luaRoot);
   if (instance) {
-    const listeners = solveTypes(chunk, luaRoot);
     const callback = prefabCallbacks(chunk, file, listeners).get(nodes[index]);
     if (
       callback &&
@@ -302,6 +302,9 @@ function emitFunctionScaffold(
   const helper = hasTodo || hooks?.hasTodo ? todoHelper(todo, file) : '';
   const preamble = hooks?.preamble() ?? '';
   const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
+  const implementation = listenerOf(node)
+    ? `function (this: typeof ${args[0]}, ${args.join(', ')})`
+    : `(${args.join(', ')}) =>`;
   const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
   const imports = typeImports(
     `${preamble}\n${signature}\n${statements}`,
@@ -312,7 +315,7 @@ ${imports ? `${imports}\n` : ''}${preamble}
 ${signature}
 
 ${helper}
-export const ${exportName}: LuaSignature = (${args.join(', ')}) => {
+export const ${exportName}: LuaSignature = ${implementation} {
 ${unused}${statements}
 };
 `;
@@ -391,7 +394,19 @@ export function scaffoldFunctionBody(
     ({ names, proven, taken } = outer);
     return text;
   };
-  const visible = node => (node.type === 'Identifier' ? names.get(node.name) : undefined);
+  // A nested Lua listener may close over the registering entity. Its module-level
+  // scaffold can still refer to that exact entity through the callback parameter.
+  const sourceId = listenerOf(node)?.source;
+  const first = parameters[0];
+  const sender = scope.get(first?.name);
+  const captured = reference =>
+    sourceId !== undefined && variableOf(reference) === sourceId && names.get(first.name) === sender
+      ? sender
+      : undefined;
+  if (sourceId !== undefined && sender) {
+    self = { self, identifier: reference => captured(reference)?.name };
+  }
+  const visible = node => (node.type === 'Identifier' ? (captured(node) ?? names.get(node.name)) : undefined);
   const bindingOf = node => {
     const binding = visible(node);
     return binding?.absent ? undefined : binding;

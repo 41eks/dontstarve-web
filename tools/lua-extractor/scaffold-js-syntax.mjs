@@ -172,7 +172,8 @@ const COMPARISONS = new Map([...EQUALITY_OPERATORS, ...['<', '>', '<=', '>='].ma
  * `self` is how a draft writes the Lua `self`: `'this'` in a class body, `'self'` where the scaffold keeps it a
  * parameter, and null or undefined where it has no JS form, which leaves any draft that uses it out. A state scaffold
  * passes a scope instead, `{ self, names, members }`: `names` maps a Lua name to its JS form (the callback's `inst` to
- * `sg.context`) and `members` a `name.field` (`inst.sg` to `sg`).
+ * `sg.context`) and `members` a `name.field` (`inst.sg` to `sg`). A listener can supply `identifier(node)`
+ * for references to a specific lexical binding.
  */
 export function createJsDrafter(api) {
   /**
@@ -252,7 +253,11 @@ export function createJsDrafter(api) {
     }
     const scope = self !== null && typeof self === 'object' ? self : undefined;
     if (node.type === 'Identifier') {
-      if (scope?.names.has(node.name)) {
+      const identifier = scope?.identifier?.(node);
+      if (identifier !== undefined) {
+        return identifier;
+      }
+      if (scope?.names?.has(node.name)) {
         return scope.names.get(node.name);
       }
       const ownSelf = scope ? scope.self : self;
@@ -260,7 +265,7 @@ export function createJsDrafter(api) {
     }
     const member =
       node.type === 'MemberExpression' && node.base.type === 'Identifier'
-        ? scope?.members.get(`${node.base.name}.${node.identifier.name}`)
+        ? scope?.members?.get(`${node.base.name}.${node.identifier.name}`)
         : undefined;
     if (member !== undefined) {
       return member;

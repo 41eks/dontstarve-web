@@ -444,11 +444,16 @@ pnpm extract:lua --prefab monkey --scaffold OnTimerDone --state-drafts
 
 The source-only solver follows the local callback in `inst:ListenForEvent("timerdone", OnTimerDone)` by lexical
 binding. The first argument passed to the callback is the event source. With two arguments to
-`ListenForEvent`, that source is the receiver (`this` in the method signature). The callback receives it
-as a regular parameter. For example, `inst:ListenForEvent("attacked", OnAttacked)` in the monkey factory
-gives `OnAttacked(inst: MonkeyInstance, data: EventData<'attacked'>)`. An explicit third argument supplies
-the source instead. [Prefab callbacks](prefab-callbacks.mjs) follows sources through save/load callbacks
-and nested listeners. All registrations must resolve to the same concrete instance type to narrow it.
+`ListenForEvent`, that source is the receiver. An explicit third argument supplies the source instead.
+`PushEvent` invokes `fn.call(source, source, data)`. Use a regular function to receive the dynamic `this`.
+Arrow functions keep their enclosing `this`. For example, `inst:ListenForEvent("attacked", OnAttacked)`
+in the monkey factory gives `OnAttacked(this: typeof inst, inst: MonkeyInstance, data: EventData<'attacked'>)`.
+TypeScript erases the `this` parameter, leaving `inst` first at runtime.
+
+[Prefab callbacks](prefab-callbacks.mjs) follows sources through save/load callbacks and nested listeners.
+All registrations must resolve to the same concrete instance type to narrow it. A nested listener lifted to
+module scope can use its first parameter for a captured reference to the source. This requires a single
+unchanged lexical binding. A shadowed name or two instances of the same class do not prove identity.
 
 The solver gives the second parameter the same `EventData<'timerdone'>` type used by the recorder. The profile
 form checks its generated signature, including overrides such as `EntityEventData['attacked']`.

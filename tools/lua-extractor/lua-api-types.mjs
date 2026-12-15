@@ -308,12 +308,18 @@ export function apiHints(node) {
           ? `// API map: WatchWorldState("${event}", fn) calls ${calledAs}; port it as ${state.port}.`
           : `// API map: WatchWorldState("${event}") is not in tools/lua-extractor/lua-api-types.mjs; add it there and to lua-api-map.md with the world signal that publishes it.`,
       );
-    } else if (name === 'ListenForEvent') {
-      notes.add(
-        call.arguments.length > 2
-          ? `// API map: ListenForEvent("${event}", fn, source) calls fn(source, data: EventData<${literal(event)}>) when source pushes it; a TheWorld source uses the injected worldEvents.on.`
-          : `// API map: inst.ListenForEvent(${literal(event)}, fn) calls fn(inst, data: EventData<${literal(event)}>); the pusher registers the data shape in EntityEventData.`,
-      );
+    } else if (name === 'ListenForEvent' && call.base.indexer === ':') {
+      const [, listener, source] = call.arguments;
+      const external = source && source.type !== 'NilLiteral';
+      const receiver = call.base.base.name ?? 'inst';
+      const sender = external ? (source.name ?? 'source') : receiver;
+      const callback = listener?.name ?? 'fn';
+      const registration = `${receiver}.ListenForEvent(${literal(event)}, ${callback}${external ? ', ' + sender : ''})`;
+      const dispatch = `${callback}.call(${sender}, ${sender}, data)`;
+      const note = external
+        ? ' A TheWorld source uses the injected worldEvents.on.'
+        : ' The pusher registers the data shape in EntityEventData.';
+      notes.add(`// API map: ${registration} dispatches ${dispatch} with data: ${eventDataType(event)}.${note}`);
     }
   }
   return [...notes];

@@ -129,6 +129,9 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       entityType: ENTITY_TYPE,
       prefabCallback: callbacks.get(fn),
     });
+    if (callbacks.get(fn)?.slot === 'ListenForEvent') {
+      list.unshift(`this: typeof ${parameterNames[0]}`);
+    }
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,

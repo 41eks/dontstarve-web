@@ -150,10 +150,12 @@ function hasTransform(target: object): target is PositionedEntity {
 /** An entity whose events others listen for. */
 type EventEntity = PrefabInstance<ArchiveSpriteCommands, object>;
 /**
- * EntityScript:ListenForEvent's fn(inst, data): `inst` is the entity that pushed the event. Method-typed, as Lua does not
+ * EntityScript:ListenForEvent passes the event source as both `this` and `inst`. Method-typed, as Lua does not
  * check it, so a listener written for a narrower inst can be registered.
  */
-export type EntityEventListener<Inst = EventEntity, Data = unknown> = { call(inst: Inst, data: Data): void }['call'];
+export type EntityEventListener<Inst = EventEntity, Data = unknown> = {
+  call(this: Inst, inst: Inst, data: Data): void;
+}['call'];
 type StoredListener = EntityEventListener;
 /** event_listeners / event_listening: per event, per entity on the other side, its fns in registration order. */
 type ListenerTable = Map<string, Map<EventEntity, StoredListener[]>>;
@@ -926,7 +928,8 @@ export class PrefabInstance<
     const listeners = this.event_listeners?.get(event);
     if (listeners) {
       for (const fn of [...listeners.values()].flat()) {
-        fn(this, data);
+        // Lua 1299: fn(self, data)
+        fn.call(this, this, data);
       }
     }
     if (this.sg?.isListeningForEvent(event)) {

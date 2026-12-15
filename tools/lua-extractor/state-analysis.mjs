@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
+import { listenerOf, solveTypes } from './type-solver.mjs';
 import { setterKind } from './lua-setters.mjs';
 import { luaSignatures } from './lua-signatures.mjs';
 import { componentClass, componentMethod, ownerMember } from './ts-components.mjs';
@@ -179,7 +180,14 @@ const entityNames = new Set([
 ]);
 
 /** Static use sites, in source order. Keep the node index separate from the serializable report. */
-export function analyzeState(source, file, chunk = parseLua(source), luaRoot = undefined, readOthers = true) {
+export function analyzeState(source, file, chunk = undefined, luaRoot = undefined, readOthers = true) {
+  // Scaffolds pass their solved AST. A standalone state report starts from the source.
+  if (!chunk) {
+    chunk = parseLua(source);
+    if (source.includes('ListenForEvent')) {
+      solveTypes(chunk, luaRoot);
+    }
+  }
   const lua = luaSignatures(luaRoot);
   const names = luaFunctionNames(source, chunk);
   let className = file.startsWith('components/')
@@ -285,8 +293,12 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
     }
     // The ported method's parameter types describe this function's own parameters.
     const method = id?.indexer === ':' && owner ? componentMethod(owner, id.identifier.name) : undefined;
-    for (const { name } of fn.parameters) {
-      if (name === 'self' && owner) {
+    const sender = listenerOf(fn) && fn.parameters[0];
+    for (const parameter of fn.parameters) {
+      const { name } = parameter;
+      if (parameter === sender) {
+        bind(scope, name, entity);
+      } else if (name === 'self' && owner) {
         bind(scope, name, component(owner));
       } else if (name) {
         const declared = method?.types[fn.parameters.filter(p => p.name !== 'self').findIndex(p => p.name === name)];

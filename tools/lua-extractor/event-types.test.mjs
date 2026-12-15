@@ -19,13 +19,14 @@ test('the registered callback gets the event type and both guard conditions as c
   const file = 'prefabs/example.lua';
   const whole = emitPrefabScaffold(source, file, { stateDrafts: true });
   assert.match(whole, /import type \{ EventData \} from '..\/..\/componets\/src\/entityEvents';/);
-  assert.match(whole, /function finished\(inst: PrefabInstance, payload: EventData<'timerdone'>\)/);
+  assert.match(whole, /function finished\(this: typeof inst, inst: PrefabInstance, payload: EventData<'timerdone'>\)/);
   const one = emitSourceScaffold(source, 'components/example.lua', 'finished');
   assert.match(one, /import type \{ EventData \} from '.\/entityEvents';/);
   const profile = emitStickHeadScaffold(source, file, 'finished', {
     stateDrafts: true,
     signatures: "export type finished = (inst: Example, payload: EntityEventData['timerdone']) => void;",
   });
+  assert.match(profile, /LuaSignature = function \(this: typeof inst, inst, payload\)/);
   for (const output of [whole, one, profile]) {
     assert.match(output, /!\(\s*payload\s*\)/);
     assert.match(output, /payload.name === "forcenightmare"/);
@@ -107,7 +108,7 @@ test('listener parameters follow the event source independently of the payload',
   const output = emitPrefabScaffold(
     `local function after(host, payload) end
     local function hurt(actor, data) actor:ListenForEvent("timerdone", after) end
-    local function awake(who) end
+    local function awake(who) who:Remove() end
     local function other(sender, data) end
     local function shared(sender) end
     local function fromMonkey(sender) end
@@ -126,12 +127,17 @@ test('listener parameters follow the event source independently of the payload',
     'prefabs/monkey.lua',
     { stateDrafts: true },
   );
-  assert.ok(output.includes("function hurt(actor: MonkeyInstance, data: EventData<'attacked'>)"));
-  assert.ok(output.includes("function after(host: MonkeyInstance, payload: EventData<'timerdone'>)"));
-  assert.ok(output.includes('function awake(who: MonkeyInstance)'));
-  assert.ok(output.includes("function other(sender: PrefabInstance, data: EventData<'attacked'>)"));
-  assert.ok(output.includes('function shared(sender: PrefabInstance)'));
-  assert.ok(output.includes('function fromMonkey(sender: MonkeyInstance)'));
+  assert.ok(output.includes("function hurt(this: typeof actor, actor: MonkeyInstance, data: EventData<'attacked'>)"));
+  assert.ok(
+    output.includes("function after(this: typeof host, host: MonkeyInstance, payload: EventData<'timerdone'>)"),
+  );
+  assert.ok(output.includes('function awake(this: typeof who, who: MonkeyInstance)'));
+  assert.match(output, /JS draft: who\.remove\(\);/);
+  assert.ok(
+    output.includes("function other(this: typeof sender, sender: PrefabInstance, data: EventData<'attacked'>)"),
+  );
+  assert.ok(output.includes('function shared(this: typeof sender, sender: PrefabInstance)'));
+  assert.ok(output.includes('function fromMonkey(this: typeof sender, sender: MonkeyInstance)'));
   assert.match(output, /EntityEventListener<this, EventData<E>>/);
   assert.match(output, /EntityEventListener<Source, EventData<E>>/);
   assert.doesNotMatch(output, /EntityEventListener<never>/);
@@ -154,4 +160,33 @@ test('a profile uses a confirmed first parameter even if there is no event paylo
     });
   assert.match(emit('MonkeyInstance'), /actor\.hasTag\("nightmare"\)/);
   assert.match(emit('unknown'), /TODO<boolean>\(2\)/);
+});
+
+test('a lifted listener reads the captured source through its first parameter within the same scope', () => {
+  const source = `local function fn()
+    local inst = CreateEntity()
+    local function hurt(actor, data)
+      if inst:HasTag("nightmare") then inst:Remove() end
+      if actor:IsValid() then
+        local inst = CreateEntity()
+        inst:AddTag("child")
+      end
+    end
+    inst:ListenForEvent("attacked", hurt)
+    return inst
+  end
+  return Prefab("monkey", fn)`;
+  const emit = source => emitPrefabScaffold(source, 'prefabs/monkey.lua', { stateDrafts: true });
+  const output = emit(source);
+  assert.match(output, /hurt\.call\(inst, inst, data\) with data: EventData<'attacked'>/);
+  assert.match(output, /\nactor\.hasTag\("nightmare"\)\n/);
+  assert.match(output, /JS draft: actor\.remove\(\);/);
+  assert.match(output, /JS draft: inst\.addTag\("child"\);/);
+  for (const change of [
+    'inst = CreateEntity()',
+    'local child = CreateEntity() child:ListenForEvent("attacked", hurt)',
+  ]) {
+    const other = emit(source.replace('return inst', change + ' return inst'));
+    assert.doesNotMatch(other, /actor\.hasTag|actor\.remove/);
+  }
 });
