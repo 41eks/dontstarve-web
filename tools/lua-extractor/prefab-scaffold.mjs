@@ -128,13 +128,22 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       ]),
   );
 
+  // Only the callbacks written as code need their types.
+  const written = new Map();
+  const callbackOf = fn => {
+    const callback = callbacks.get(fn);
+    if (callback) {
+      written.set(fn, callback);
+    }
+    return callback;
+  };
   const constants = moduleConstants(chunk, new Set([...names.map(({ exportName }) => exportName), todo]));
   const texts = functions.map(({ fn, lua, method, nested, guard, statement }, index) => {
     const { exportName, parameterNames } = names[index];
     const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
     const { typeParameters, list, scope } = parameterList(parameters, parameterNames, fn.body, {
       entityType: ENTITY_TYPE,
-      prefabCallback: callbacks.get(fn),
+      prefabCallback: callbackOf(fn),
     });
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     const result = scaffoldFunctionBody(source, fn, {
@@ -143,6 +152,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       returnType: 'unknown',
       moved,
       scope,
+      callbackOf,
       jsDraft: true,
       entityType: ENTITY_TYPE,
       luaRoot,
@@ -166,7 +176,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
 
   const declared = constantDeclarations(source, constants, texts);
   const notes = chunk.body.filter(statement => !defined.has(statement) && !declared.ported.has(statement));
-  const types = instanceTypes(callbacks);
+  const types = instanceTypes(written);
   const imports = typeImports([types.text, ...texts].join('\n'), '../../componets/src/entityEvents', [
     ...new Map([...types.imports, ...componentTypes]),
   ]);

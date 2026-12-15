@@ -439,6 +439,24 @@ A local that reads something known is code, and its type reaches the conditions 
   hole, and one whose `tsOwner` is `ItemEntity` needs an entity that is an item;
 - the boolean queries, the components and the fields that conditions read as code.
 
+An anonymous function that a statement assigns, returns or passes to the call it makes is scaffolded in place as an
+arrow constant, with a hole or draft for each of its statements. `...` stands for its statements in the outer Lua comment:
+
+```ts
+// Lua 157-163: inst.onitembuild = function(owner, data)
+//   ...
+//   end
+const onitembuild = <OwnerTypeUnknown, DataTypeUnknown>(owner: OwnerTypeUnknown, data: DataTypeUnknown): void => {
+  // holes and drafts of Lua 160-162
+};
+void [onitembuild];
+TODO<void>(157);
+```
+
+The constant has the name of the field or local, or `callback_L<line>C<column>` for an argument. It closes over the names
+around it, and the remaining hole is the assignment or registration. A function inside a table or a nested call, such as
+the nodes of a behaviour tree, stays in the Lua of its statement.
+
 `x = SpawnPrefab(id)`, with a local or an entity field for `x`, is code through the world of an entity in scope
 ([spawn-prefab.mjs](spawn-prefab.mjs)): `inst._light = inst.worldServices?.spawnPrefab?.("yellowamuletlight", owner.getPosition());`.
 

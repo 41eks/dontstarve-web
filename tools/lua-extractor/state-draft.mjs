@@ -40,9 +40,9 @@ function retainedRead(node, base, site, fact) {
   return `${base}${member}${field}${declared?.signal ? '.value' : ''}`;
 }
 
-export function createStateDrafter({ site, fact, binding }, fn) {
+/** `omitted` collects the locals whose initializer has no draft; a function inside another shares its set. */
+export function createStateDrafter({ site, fact, binding }, fn, omitted = new Set()) {
   const used = new Set();
-  const omitted = new Set();
   walkLua(fn, node => {
     if (node.type === 'Identifier') {
       used.add(jsName(node.name));
@@ -201,7 +201,7 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     const args = node.arguments.map((arg, index) => {
       const value = syntax.draftExpression(arg, self);
       const { unit, arity, valueType } = fact(arg) ?? {};
-      if (value === undefined || arity || valueType === 'function') {
+      if (value === undefined || arity || valueType === 'function' || arg.inlined) {
         return undefined;
       }
       if (!lengths.includes(index)) {
@@ -423,5 +423,5 @@ export function createStateDrafter({ site, fact, binding }, fn) {
     }
     return `// JS draft: ${draft};\n${hole(node.loc.start.line)};`;
   }
-  return { ...syntax, renderDraftStatement };
+  return { ...syntax, renderDraftStatement, omitted };
 }
