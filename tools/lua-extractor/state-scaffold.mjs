@@ -264,7 +264,13 @@ type StateName = ${union};
  * `CommonHandlers.OnNoSleepAnimOver` returns `EventHandler(...)` or `TimeEvent(...)`: that return is written as the TS
  * call with its callback over `sg` scaffolded in place, instead of one hole.
  */
-export function emitGraphFunctionScaffold(source, file, selector, unexecuted = [], { stateHints, stateDrafts } = {}) {
+export function emitGraphFunctionScaffold(
+  source,
+  file,
+  selector,
+  unexecuted = [],
+  { stateHints, stateDrafts, luaRoot } = {},
+) {
   let entries;
   const output = emitSourceScaffold(source, file, selector, unexecuted, {
     stateHints,
@@ -306,7 +312,7 @@ export function emitGraphFunctionScaffold(source, file, selector, unexecuted = [
 }
 
 /** The scaffold of one State table; `unexecuted` as for emitSourceScaffold. */
-export function emitStateScaffold(source, file, selector, unexecuted = [], { stateHints, stateDrafts } = {}) {
+export function emitStateScaffold(source, file, selector, unexecuted = [], { stateHints, stateDrafts, luaRoot } = {}) {
   const [, line, stateName] = STATE_SELECTOR.exec(selector) ?? [];
   const chunk = parseLua(source);
   const tables = stateTables(chunk);
@@ -327,7 +333,7 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
   const todo = 'TODO';
   const entries = graphEntries(source, {
     todo,
-    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts }),
+    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
     regions: unexecuted.filter(region => region.file === file),
   });
   const { used, hole, head, callback, referenced, timelineEntry, eventEntry } = entries;

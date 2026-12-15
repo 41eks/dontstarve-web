@@ -73,10 +73,10 @@ function topLevelFunctions(chunk) {
  * parameters are `unknown`, and every other top-level statement (assets, `prefabs` lists, requires, constants and the
  * final `return Prefab(...)`) is listed as Lua to port by hand.
  */
-export function emitPrefabScaffold(source, file, { stateHints, stateDrafts } = {}) {
+export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}) {
   const nodes = parseLuaSource(source);
   const chunk = nodes.find(node => node.type === 'Chunk');
-  const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts });
+  const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
     todo = '_' + todo;

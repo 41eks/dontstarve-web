@@ -61,7 +61,7 @@ export function emitStickHeadScaffold(
   source,
   file,
   selector,
-  { schema = 'stickheads', typeImports, unexecuted = [], stateHints, stateDrafts } = {},
+  { schema = 'stickheads', typeImports, unexecuted = [], stateHints, stateDrafts, luaRoot } = {},
 ) {
   const parsed = parseLuaSource(source);
   const nodes = localFunctionNodes(parsed);
@@ -89,7 +89,7 @@ export function emitStickHeadScaffold(
   return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, {
     unexecuted,
     jsDraft: stateDrafts,
-    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts }),
+    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
   });
 }
 
@@ -148,7 +148,8 @@ export function sourceFunctionSignature(node, name = 'LuaSignature') {
  * `preamble()` the imports and types they need.
  */
 export function emitSourceScaffold(source, file, selector, unexecuted = [], options = {}) {
-  const { extension, stateHints, stateDrafts } = typeof options === 'function' ? { extension: options } : options;
+  const { extension, stateHints, stateDrafts, luaRoot } =
+    typeof options === 'function' ? { extension: options } : options;
   const parsed = parseLuaSource(source);
   const nodes = parsed.filter(node => node.type === 'FunctionDeclaration');
   const chunk = parsed.find(node => node.type === 'Chunk');
@@ -176,7 +177,7 @@ export function emitSourceScaffold(source, file, selector, unexecuted = [], opti
   return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
     unexecuted: unexecuted.filter(region => region.file === file),
     jsDraft: true,
-    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts }),
+    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
     extension,
   });
 }

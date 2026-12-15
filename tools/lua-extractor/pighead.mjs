@@ -232,11 +232,15 @@ async function main() {
       throw new Error('Expected --state-analysis <relative file>.lua');
     }
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
-    const { sites } = analyzeState(source, file);
+    const { sites } = analyzeState(source, file, undefined, values['source-root']);
     process.stdout.write(JSON.stringify({ file, sites }, null, 2) + '\n');
     return;
   }
-  const stateOptions = { stateHints: values['state-hints'], stateDrafts: values['state-drafts'] };
+  const stateOptions = {
+    stateHints: values['state-hints'],
+    stateDrafts: values['state-drafts'],
+    luaRoot: values['source-root'],
+  };
   if (values.prefab !== undefined && values.prefab !== 'pighead' && !Object.hasOwn(PROFILES, values.prefab)) {
     throw new Error(`Unsupported prefab: ${values.prefab}`);
   }
@@ -326,6 +330,7 @@ async function extract(prefab, scaffold) {
     const output = emitStickHeadScaffold(source, file, values.scaffold, {
       stateHints: values['state-hints'],
       stateDrafts: values['state-drafts'],
+      luaRoot: values['source-root'],
       ...(generated ? { schema: prefab, typeImports: profile.typeImports } : {}),
       unexecuted,
     });

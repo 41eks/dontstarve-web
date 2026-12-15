@@ -1,5 +1,7 @@
 import { basename } from 'node:path';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
+import { luaSignatures } from './lua-signatures.mjs';
+import { componentClass, componentMethod, ownerMember } from './ts-components.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
 import {
   componentName,
@@ -66,6 +68,52 @@ function operatorType(op, left, right) {
   }
   return numeric;
 }
+/** What a parameter must be used for to be an entity: EntityScript members no other receiver in the scripts has. */
+const ENTITY_MEMBERS = new Set(['components', 'sg', 'AnimState', 'SoundEmitter', 'Transform', 'Physics']);
+const ENTITY_CALLS = new Set([
+  'HasTag',
+  'AddTag',
+  'RemoveTag',
+  'PushEvent',
+  'ListenForEvent',
+  'DoTaskInTime',
+  'DoPeriodicTask',
+  'GetPosition',
+]);
+function usedAsEntity(fn, name) {
+  let found = false;
+  let rebound = false;
+  for (const statement of fn.body) {
+    walkLua(statement, node => {
+      if (node.type === 'MemberExpression' && node.base.type === 'Identifier' && node.base.name === name) {
+        found ||= (node.indexer === ':' ? ENTITY_CALLS : ENTITY_MEMBERS).has(node.identifier.name);
+      } else if (['LocalStatement', 'AssignmentStatement'].includes(node.type)) {
+        rebound ||= node.variables.some(variable => variable.name === name);
+      } else if (node.type === 'FunctionDeclaration') {
+        rebound ||= node.parameters.some(parameter => parameter.name === name);
+      }
+    });
+  }
+  return found && !rebound;
+}
+
+/** constants.lua's numbers that the scripts calculate with. */
+const NUMBER_CONSTANTS = new Set(['FRAMES', 'PI', 'PI2', 'TWOPI', 'DEGREES', 'RADIANS']);
+
+/** Functions of Lua itself and the class constructor, whose calls need no signature. */
+const STANDARD = new Set(
+  'Class assert error getmetatable ipairs next pairs pcall print rawget rawset require select setmetatable tonumber tostring type unpack xpcall'.split(
+    ' ',
+  ),
+);
+const STANDARD_TABLES = new Set(['math', 'string', 'table', 'os', 'io', 'debug', 'coroutine']);
+
+/** `a | b`, each once; a side that is itself unknown leaves the whole value unknown. */
+function union(types) {
+  const all = [...new Set(types.flatMap(type => type.split(' | ')))];
+  return all.includes('unknown') ? 'unknown' : all.join(' | ');
+}
+
 const entityNames = new Set([
   'inst',
   'deployer',
@@ -80,7 +128,8 @@ const entityNames = new Set([
 ]);
 
 /** Static use sites, in source order. Keep the node index separate from the serializable report. */
-export function analyzeState(source, file, chunk = parseLua(source)) {
+export function analyzeState(source, file, chunk = parseLua(source), luaRoot = undefined) {
+  const lua = luaSignatures(luaRoot);
   const names = luaFunctionNames(source, chunk);
   let className = file.startsWith('components/')
     ? basename(file, '.lua').replace(/(^|_)(\w)/g, (_, prefix, letter) => letter.toUpperCase())
@@ -142,6 +191,9 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
       }
       return binding.value;
     }
+    if (NUMBER_CONSTANTS.has(node.name)) {
+      return { ...unknown, luaType: 'number' };
+    }
     if (node.name === 'TheWorld') {
       return entity;
     }
@@ -158,11 +210,15 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     if (id?.indexer === ':') {
       bind(scope, 'self', owner === 'EntityScript' ? entity : component(owner ?? 'self'));
     }
+    // The ported method's parameter types describe this function's own parameters.
+    const method = id?.indexer === ':' && owner ? componentMethod(owner, id.identifier.name) : undefined;
     for (const { name } of fn.parameters) {
       if (name === 'self' && owner) {
         bind(scope, name, component(owner));
       } else if (name) {
-        bind(scope, name, entityNames.has(name) ? entity : unknown);
+        const declared = method?.types[fn.parameters.filter(p => p.name !== 'self').findIndex(p => p.name === name)];
+        const value = entityNames.has(name) || usedAsEntity(fn, name) ? entity : unknown;
+        bind(scope, name, declared ? { ...value, tsType: declared } : value);
       }
     }
     block(fn.body, scope);
@@ -196,6 +252,10 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
         return { receiver: 'components' };
       }
     }
+    if (node.base.type === 'Identifier' && node.base.name === 'TUNING' && !scope.bindings.has('TUNING')) {
+      const type = lua?.tuningType(name);
+      return type ? { ...unknown, luaType: type } : unknown;
+    }
     if (base.receiver !== 'component' && base.receiver !== 'EntityScript') {
       return unknown;
     }
@@ -218,7 +278,137 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
     ) {
       return { receiver };
     }
-    return { ...snapshot(owner), ...typeOf(mapping) };
+    const tsType =
+      base.receiver === 'component'
+        ? componentClass(base.owner)?.properties.get(name)
+        : ownerMember('PrefabInstance.' + name)?.type;
+    return { ...snapshot(owner), ...typeOf(mapping), ...(tsType ? { tsType } : {}) };
+  }
+
+  function functionValue(node) {
+    return { ...luaFunction, params: node.parameters.map(({ name }) => name ?? '...') };
+  }
+
+  /** The type of a value as a hint prints it: what Lua's text gives first, then the ported declaration it comes from. */
+  function typeName(node, value = unknown) {
+    switch (node?.type) {
+      case 'NilLiteral':
+        return 'nil';
+      case 'StringLiteral':
+        return JSON.stringify(stringValue(node));
+      case 'VarargLiteral':
+        return '...';
+      case 'TableConstructorExpression':
+        return tableType(node);
+      case 'LogicalExpression':
+        if (node.operator === 'or') {
+          // `a or b` is never a's nil, and never its false unless b is boolean too.
+          const left = typeName(node.left, facts.get(node.left))
+            .split(' | ')
+            .filter(type => type !== 'undefined' && type !== 'nil');
+          return union([...left, typeName(node.right, facts.get(node.right))]);
+        }
+        // A false or nil guard is the result of `a and b`.
+        return union([typeName(node.right, facts.get(node.right)), 'nil']);
+      case 'CallExpression':
+        if (node.base.type === 'Identifier' && ['Vector3', 'Point'].includes(node.base.name) && !node.base.isLocal) {
+          return 'Vector3';
+        }
+        if (node.base.base?.name === 'math' && !node.base.base.isLocal) {
+          return 'number';
+        }
+        break;
+      case 'BinaryExpression':
+        // Vectors overload arithmetic, so both operands have to be numbers.
+        if (
+          value.valueType === undefined &&
+          [node.left, node.right].every(side => typeName(side, facts.get(side)).startsWith('number'))
+        ) {
+          return 'number';
+        }
+        break;
+      default:
+    }
+    if (value.valueType === 'function') {
+      return `function(${(value.params ?? []).join(', ')})`;
+    }
+    const named = value.valueType ?? value.tsType ?? value.luaType;
+    if (named) {
+      return value.unit && value.unit !== 'ratio' ? `${named} (${value.unit})` : named;
+    }
+    if (value.receiver === 'component') {
+      return value.owner;
+    }
+    return value.receiver ?? 'unknown';
+  }
+  function tableType(node) {
+    const fields = node.fields.map(field => {
+      const type = typeName(field.value, facts.get(field.value));
+      return field.type === 'TableKeyString'
+        ? `${field.key.name}: ${type}`
+        : field.type === 'TableKey'
+          ? `[${typeName(field.key, facts.get(field.key))}]: ${type}`
+          : type;
+    });
+    // A list of one type prints it once with its length.
+    const list = fields.length > 1 && node.fields.every(field => field.type === 'TableValue');
+    if (list && new Set(fields).size === 1) {
+      return `{ ${fields[0]} × ${fields.length} }`;
+    }
+    return fields.length ? `{ ${fields.join(', ')} }` : '{}';
+  }
+  /** The argument types in order. A final call or `...` expands: a known multi-value read takes its places. */
+  function argumentsOf(args, values) {
+    const types = args.filter(Boolean).flatMap((arg, i) => {
+      const value = values[i] ?? unknown;
+      if (i === args.length - 1 && value.arity) {
+        return Array.from({ length: value.arity }, () =>
+          typeName(undefined, { valueType: 'number', unit: value.unit }),
+        );
+      }
+      const type = typeName(arg, value);
+      // An unknown final call, such as `pos:Get()`, can return several values.
+      return [i === args.length - 1 && type === 'unknown' && /Call/.test(arg.type) ? '...unknown' : type];
+    });
+    return { args: types };
+  }
+  /** The callee's declaration: the ported TS signature, or the Lua parameter names when there is none. */
+  function calleeOf(base, method, tsOwner) {
+    const ts = base.receiver === 'component' ? componentMethod(base.owner, method) : ownerMember(tsOwner);
+    if (ts?.signature) {
+      // A differently named project method takes its own arguments, so only a namesake's count is comparable.
+      const namesake = base.receiver === 'component' || tsOwner.toLowerCase().endsWith('.' + method.toLowerCase());
+      return {
+        signature: ts.signature,
+        ...(namesake ? { accepts: [ts.required, Number.isFinite(ts.accepted) ? ts.accepted : null] } : {}),
+      };
+    }
+    const params =
+      base.receiver === 'component'
+        ? lua?.componentMethod(base.owner, method)
+        : base.receiver === 'EntityScript'
+          ? lua?.entityMethod(method)
+          : undefined;
+    return params ? { luaParams: params } : {};
+  }
+  /** `fn(...)`, `self.onfn(...)`: a call of a function value, which has no receiver to look up. */
+  function recordFunctionCall(node, scope, base, args, values) {
+    const callee = node.base;
+    const root = callee.type === 'Identifier' ? callee.name : callee.base?.name;
+    const standard = callee.type === 'Identifier' ? STANDARD : STANDARD_TABLES;
+    if (standard.has(root) && !scope.bindings.has(root)) {
+      return;
+    }
+    const global = callee.type === 'Identifier' && !scope.bindings.has(callee.name);
+    const luaParams = base.params ?? (global ? lua?.globalFunction(callee.name) : undefined);
+    record(node, scope, {
+      kind: 'function',
+      access: 'call',
+      owner: base.owner ?? luaText(source, callee),
+      ...argumentsOf(args, values),
+      ...(base.tsType ? { signature: ': ' + base.tsType } : luaParams ? { luaParams } : {}),
+      ...inputs(values),
+    });
   }
 
   function call(node, scope) {
@@ -234,6 +424,8 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
           access: 'call',
           api: module + '.' + name,
           tsOwner: fn.tsName + ' (' + fn.path + ')',
+          method: name,
+          ...argumentsOf(args, values),
           ...inputs(values),
         });
         return {
@@ -277,6 +469,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
           return { receiver: 'iterator' };
         }
       }
+      recordFunctionCall(node, scope, base, args, values);
       return unknown;
     }
     if (base.receiver === 'TheSim' && method === 'FindEntities') {
@@ -293,6 +486,9 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
       tsOwner,
       ...(note ? { note } : {}),
       ...typeOf(result),
+      method,
+      ...argumentsOf(args, values),
+      ...calleeOf(base, method, tsOwner),
       access: access ?? 'call',
       api,
       ...inputs(values),
@@ -388,7 +584,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
         return call(node, scope);
       case 'FunctionDeclaration':
         visitFunction(node, scope);
-        return luaFunction;
+        return functionValue(node);
       case 'TableKeyString':
         return expression(node.value, scope);
       default:
@@ -451,7 +647,7 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
           break;
         case 'FunctionDeclaration':
           if (node.isLocal) {
-            bind(scope, node.identifier.name, luaFunction);
+            bind(scope, node.identifier.name, functionValue(node));
           }
           visitFunction(node, scope);
           break;
@@ -505,12 +701,35 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
       }
       const { kind, access, owner, api, tsOwner } = site;
       const local = access === 'bind' || access === 'assign';
-      const name = local ? site.expression : (owner ?? api);
+      const called = site.args ? '(' + site.args.join(', ') + ')' : '';
+      const target = local ? site.expression : (owner ?? api);
+      // A state owner such as Entity.tags does not name the method that reads or writes it.
+      const direct = !site.method || /[.:]([^.:]+)$/.exec(target)?.[1] === site.method;
+      const name = target + (direct ? called : ' via ' + site.method + called);
       const details = local && owner ? ' ← ' + owner : site.inputs ? ' ← ' + site.inputs.join(', ') : '';
-      const ts = tsOwner ? ' → ' + tsOwner : '';
+      const [tsName, ...tsPath] = (tsOwner ?? '').split(' (');
+      const ts = tsOwner
+        ? ' → ' + tsName + (site.signature ?? '') + (tsPath.length ? ' (' + tsPath.join(' (') : '')
+        : site.signature
+          ? ' → ' + target + site.signature
+          : '';
+      const luaCallee = site.luaParams ? ' [Lua (' + site.luaParams.join(', ') + ')]' : '';
+      const [required, accepted] = site.accepts ?? [];
+      const count = site.args?.length;
+      const mismatch =
+        site.accepts &&
+        !site.args.some(type => type.startsWith('...')) &&
+        (count < required || (accepted !== null && count > accepted))
+          ? ` (passes ${count}, TS takes ${required === accepted ? required : `${required}-${accepted ?? 'any'}`})`
+          : '';
       const note = site.note ? ' (' + site.note + ')' : '';
       const capture = site.captured ? ' (captured)' : '';
-      lines.add(`// State: ${kind} ${access} ${name}${details}${ts}${capture}${note}`.replace(/\s+/g, ' '));
+      lines.add(
+        `// State: ${kind} ${access} ${name}${details}${ts}${luaCallee}${mismatch}${capture}${note}`.replace(
+          /\s+/g,
+          ' ',
+        ),
+      );
     });
     return [...lines];
   }
@@ -525,9 +744,9 @@ export function analyzeState(source, file, chunk = parseLua(source)) {
 }
 
 /** The same AST nodes must be used for the scan and the per-hole lookups. */
-export function scaffoldState(source, file, chunk, { stateHints, stateDrafts }) {
+export function scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }) {
   if (!stateHints && !stateDrafts) {
     return undefined;
   }
-  return { ...analyzeState(source, file, chunk), strict: stateDrafts };
+  return { ...analyzeState(source, file, chunk, luaRoot), strict: stateDrafts };
 }

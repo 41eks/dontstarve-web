@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { analyzeState } from './state-analysis.mjs';
 import { stateAPI, stateAPIs } from './state-api.mjs';
@@ -110,4 +113,77 @@ test('break terminators preserve exact locations and unrelated syntax errors sti
   const tag = sites.find(site => site.owner === 'Entity.tags');
   assert.deepEqual([tag.line, tag.column, tag.expression], [2, 25, 'inst:AddTag("break;")']);
   assert.throws(() => analyzeState('while true do break; x = 1 end', file), SyntaxError);
+});
+
+test('a call lists its argument types and the callee declaration: the ported TS signature, else the Lua parameters', t => {
+  const luaRoot = mkdtempSync(join(tmpdir(), 'lua-signatures-'));
+  t.after(() => rmSync(luaRoot, { recursive: true }));
+  mkdirSync(join(luaRoot, 'components'));
+  writeFileSync(join(luaRoot, 'components/notported.lua'), 'function NotPorted:SetPower(amount, source)\nend\n');
+  writeFileSync(join(luaRoot, 'stats.lua'), 'function ProfileStatsAdd(item, value)\nend\n');
+  writeFileSync(join(luaRoot, 'tuning.lua'), 'TUNING = {\n        SMOTHER_DAMAGE = 3,\n        NAMES = { "a" },\n}\n');
+  const { sites } = analyzeState(
+    `local function helper(a, b) end
+local function fn(inst, guy, flag)
+  guy.components.health:DoFireDamage(TUNING.SMOTHER_DAMAGE, nil, true)
+  guy:PushEvent("burnt", { owner = guy, 2 * FRAMES })
+  inst.components.notported:SetPower(flag or 1, TUNING.NAMES)
+  ProfileStatsAdd("x" .. inst.prefab)
+  helper(inst.Transform:GetWorldPosition())
+  inst.components.health:DoFireDamage()
+  inst.components.health:DoFireDamage(flag:Get())
+  math.max(1, 2)
+end`,
+    file,
+    undefined,
+    luaRoot,
+  );
+  const call = line => sites.find(site => site.line === line && site.args && site.owner !== 'Transform.position');
+  // `guy` is an entity by its `components`; the count and order of the arguments are Lua's.
+  assert.deepEqual(call(3).args, ['number', 'nil', 'boolean']);
+  assert.match(call(3).signature, /^\(amount: number, doer\?: \w+, instant\?: boolean\): void$/);
+  assert.deepEqual(call(3).accepts, [1, 3]);
+  assert.deepEqual([call(4).kind, ...call(4).args], ['event', '"burnt"', '{ owner: EntityScript, number }']);
+  assert.deepEqual(
+    [call(5).args, call(5).luaParams],
+    [
+      ['unknown', 'table'],
+      ['amount', 'source'],
+    ],
+  );
+  assert.deepEqual([call(6).args, call(6).luaParams], [['string'], ['item', 'value']]);
+  assert.deepEqual([call(7).args, call(7).luaParams], [Array(3).fill('number (world)'), ['a', 'b']]);
+  assert.equal(call(10), undefined);
+
+  const scaffold = emitSourceScaffold(
+    `function Example:Test(guy)
+  guy.components.health:DoFireDamage()
+  guy.components.health:DoFireDamage(guy:Get())
+  guy:AddTag("hot")
+  self.onhit(guy, 1)
+end`,
+    file,
+    'Example:Test',
+    [],
+    { stateHints: true, luaRoot },
+  );
+  assert.match(scaffold, /component call Health.DoFireDamage\(\) → .* \(passes 0, TS takes 1-3\)/);
+  // pos:Get() can return several values, so its count is open.
+  assert.match(scaffold, /Health.DoFireDamage\(\.\.\.unknown\) → (?!.*passes)/);
+  assert.match(scaffold, /Entity.tags via AddTag\("hot"\) → PrefabInstance.addTag\(tag: string\): void/);
+  assert.match(scaffold, /function call Example.onhit\(EntityScript, number\)/);
+});
+
+test('a call of a callback field shows the ported field type, and the parameters of a ported method are typed', () => {
+  const { sites } = analyzeState(
+    `local InventoryItem = Class(function(self, inst) self.inst = inst end)
+function InventoryItem:OnPickup(pickupguy, src_pos)
+  return self.onpickupfn and self.onpickupfn(self.inst, pickupguy, src_pos)
+end`,
+    'components/inventoryitem.lua',
+  );
+  const call = sites.find(site => site.kind === 'function');
+  assert.deepEqual([call.owner, call.args[0], call.args.length], ['InventoryItem.onpickupfn', 'EntityScript', 3]);
+  assert.match(call.args[2], /\| nil$/);
+  assert.match(call.signature, /^: InventoryItemOnPickupFn/);
 });

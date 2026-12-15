@@ -82,6 +82,7 @@ loop represented by one TODO can have several hints. The default scaffold stays 
 | `query` | Entity queries such as sleep, proximity, squared distance, radius and platform. |
 | `component` | A component method call that the ported TS component class has under the Lua name; `tsOwner` names the class method and file. |
 | `module` | A call to a registered function of a `require`d Lua module, such as `cooking.GetRecipe`; `tsOwner` names its TS export and file. |
+| `function` | A call of a function value: a local or global function, or a callback field such as `self.onpickupfn(...)`. Lua's own library is left out. |
 | `unknown` | An unresolved method call or local value. Review these against the Lua source. |
 
 For example, `local x, y, z = self.inst.Transform:GetWorldPosition()` has one engine read and three snapshots of
@@ -89,6 +90,31 @@ For example, `local x, y, z = self.inst.Transform:GetWorldPosition()` has one en
 by receiver and name. `owner` identifies the logical state or operation. `tsOwner`, when present, points to the
 project API to consult for the port. Its arguments may require conversion. Optional `note` text also appears in
 `// State:` comments. Count sites with an `api` to include methods classified as reads and writes.
+
+A call site also describes its arguments and its callee. `args` holds one type per Lua argument, in order, and a
+`// State:` line prints them after the method:
+
+```ts
+// Lua 446: pickupguy.components.health:DoFireDamage(TUNING.SMOTHER_DAMAGE, nil, true)
+// State: component call Health.DoFireDamage(number, nil, boolean) → Health.DoFireDamage(amount: number, doer?: FireDamageDoer, instant?: boolean): void (packages/componets/src/health.ts)
+// Lua 439: ProfileStatsAdd("collect_"..self.inst.prefab)
+// State: function call ProfileStatsAdd(string) ← EntityScript.prefab [Lua (item, value)]
+```
+
+- An argument's type comes from its Lua expression, then from the ported TS declaration of the field or of the enclosing
+  method's parameter, then from the constant in `tuning.lua`. String literals print as themselves, a table as its
+  fields, and a known multi-value read takes one place per value. `...unknown` is a final call that may return several
+  values. `unknown` means nothing in the file settles it.
+- `signature` is the ported method's TS parameters and return type, or the TS type of a called field. Without a port,
+  `luaParams` lists the Lua function's own parameter names, printed as `[Lua (…)]`. Lua declares no types for them.
+- `accepts` is the least and most arguments the TS method takes. `(passes 1, TS takes 2)` marks a Lua call the port does
+  not accept as written, so the port dropped, split or reordered a parameter.
+- When the method does not match the state owner's name, it follows `via`: `Entity.tags via HasTag("player")`.
+
+A parameter that is used as an entity (`guy.components`, `guy:PushEvent(...)`) counts as one, whatever its name, so
+its calls also get hints and drafts.
+[lua-signatures.mjs](lua-signatures.mjs) reads the Lua declarations and [ts-components.mjs](ts-components.mjs) the TS ones.
+The types only describe the call; the JS drafts do not rely on the TS and tuning types.
 
 In single-player, skip replication setup such as `SetPristine` and `AddNetwork`. A zero-argument
 `TheNet:IsDedicated()` becomes `false`. Keep `SetCanSleep` as a lifecycle decision because it affects tile activity.

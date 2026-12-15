@@ -12,6 +12,54 @@ export const COMPONENT_DIRECTORIES = ['packages/componets/src', 'packages/prefab
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
+/** A declared type on one line, without `import('…').` qualifiers; a signal is the value it holds. */
+function typeText(type) {
+  const text = type
+    .getText()
+    .replace(/import\([^)]*\)\./g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/([<[(]) | ([>\])])/g, '$1$2');
+  return /^(?:Readonly)?Signal<(.*)>$/.exec(text)?.[1] ?? text;
+}
+/** A function type the same file names, such as `LuaFn<[inst: Inst], void>` behind `OnPickupFn`, spelled out. */
+function namedType(type) {
+  const name = ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName) ? type.typeName.text : undefined;
+  const alias = name && type.getSourceFile().statements.find(s => ts.isTypeAliasDeclaration(s) && s.name.text === name);
+  return alias && alias.type.getText().length <= 160 ? `${typeText(type)} = ${typeText(alias.type)}` : typeText(type);
+}
+function parameterText(p) {
+  const optional = p.questionToken || p.initializer ? '?' : '';
+  const type = p.type ? typeText(p.type) : p.initializer ? initializerType(p.initializer) : 'unknown';
+  return `${p.dotDotDotToken ? '...' : ''}${p.name.getText().replace(/\s+/g, ' ')}${optional}: ${type}`;
+}
+function initializerType(node) {
+  return ts.isNumericLiteral(node)
+    ? 'number'
+    : ts.isStringLiteral(node)
+      ? 'string'
+      : [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(node.kind)
+        ? 'boolean'
+        : 'unknown';
+}
+/** The fields a class declares, its getters and its constructor's parameter properties: name → type text. */
+function classProperties(node) {
+  const properties = new Map();
+  const add = (name, type, initializer) => {
+    const text = type ? namedType(type) : initializer ? initializerType(initializer) : 'unknown';
+    if (ts.isIdentifier(name) && text !== 'unknown') {
+      properties.set(name.text, text);
+    }
+  };
+  for (const member of node.members) {
+    if (ts.isPropertyDeclaration(member) || ts.isGetAccessorDeclaration(member)) {
+      add(member.name, member.type, member.initializer);
+    } else if (ts.isConstructorDeclaration(member)) {
+      member.parameters.filter(p => p.modifiers?.length).forEach(p => add(p.name, p.type, p.initializer));
+    }
+  }
+  return properties;
+}
+
 /** Each public, non-static method: the arguments it requires and accepts (Infinity after a rest parameter). */
 function classMethods(node) {
   const methods = new Map();
@@ -33,6 +81,8 @@ function classMethods(node) {
       accepted: Math.max(accepted, previous?.accepted ?? 0),
       private: (modifiers & ts.ModifierFlags.Private) !== 0,
       returnType: member.type?.getText(),
+      types: params.map(p => p.type && typeText(p.type) + (p.questionToken ? ' | nil' : '')),
+      signature: `(${params.map(parameterText).join(', ')})${member.type ? ': ' + typeText(member.type) : ''}`,
     });
   }
   return methods;
@@ -59,7 +109,12 @@ function componentIndex() {
           statement.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)
         ) {
           const key = statement.name.text.toLowerCase();
-          const entry = { className: statement.name.text, path, methods: classMethods(statement) };
+          const entry = {
+            className: statement.name.text,
+            path,
+            methods: classMethods(statement),
+            properties: classProperties(statement),
+          };
           index.set(key, [...(index.get(key) ?? []), entry]);
         }
       }
@@ -73,6 +128,9 @@ function componentIndex() {
  * spelling) matched without case. With several such classes, the one in `<id>.ts` wins; otherwise there is none.
  */
 export function componentClass(owner) {
+  if (owner === undefined) {
+    return undefined;
+  }
   const key = owner.toLowerCase();
   const classes = componentIndex().get(key) ?? [];
   const chosen = classes.length === 1 ? classes : classes.filter(entry => basename(entry.path, '.ts') === key);
@@ -84,4 +142,51 @@ export function componentMethod(owner, method) {
   const entry = componentClass(owner);
   const found = entry?.methods.get(method);
   return found && { className: entry.className, path: entry.path, ...found };
+}
+
+/** The project classes state-api.mjs names as a `tsOwner` besides the components, and the bases they inherit from. */
+const OWNER_FILES = {
+  PrefabInstance: 'packages/prefab/src/prefabInstance.ts',
+  ItemEntity: 'packages/inventory/src/entity.ts',
+  InstanceAnimState: 'packages/prefab/src/instanceAnimState.ts',
+  AnimState: 'packages/componets/src/animstate.ts',
+  SpriteState: 'packages/display/src/spriteState.ts',
+  SoundEmitter: 'packages/prefab/src/soundEmitter.ts',
+  MiniMapState: 'packages/map/src/minimapState.ts',
+  PhysicsState: 'packages/componets/src/physicsState.ts',
+  StateGraphInstance: 'packages/stategraphs/src/stategraph.ts',
+};
+const owners = new Map();
+function ownerClass(name) {
+  if (!Object.hasOwn(OWNER_FILES, name)) {
+    return undefined;
+  }
+  if (!owners.has(name)) {
+    const path = OWNER_FILES[name];
+    const source = ts.createSourceFile(path, readFileSync(join(root, path), 'utf8'), ts.ScriptTarget.Latest, true);
+    const node = source.statements.find(s => ts.isClassDeclaration(s) && s.name?.text === name);
+    if (!node) {
+      throw new Error(`${path} declares no class ${name}`);
+    }
+    const base = node.heritageClauses?.find(clause => clause.token === ts.SyntaxKind.ExtendsKeyword)?.types[0];
+    owners.set(name, {
+      methods: classMethods(node),
+      properties: classProperties(node),
+      base: base?.expression.getText(),
+    });
+  }
+  return owners.get(name);
+}
+
+/** The member a `tsOwner` such as `PrefabInstance.addTag` names: a method's signature and arity, or a field's `type`. */
+export function ownerMember(tsOwner) {
+  const [, className, name] = /^(\w+)\.(\w+)$/.exec(tsOwner) ?? [];
+  for (let entry = className && ownerClass(className); entry; entry = entry.base && ownerClass(entry.base)) {
+    const type = entry.properties.get(name);
+    const member = entry.methods.get(name) ?? (type && { type });
+    if (member) {
+      return member;
+    }
+  }
+  return undefined;
 }

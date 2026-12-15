@@ -62,9 +62,9 @@ function memberName(node, owner) {
  * top-level statement (requires, constants, tables, loops) is listed as Lua to port by hand. The class `return`ed by the
  * file is exported. Parameters are `unknown`; a method that returns a value returns `unknown`.
  */
-export function emitComponentScaffold(source, file, { stateHints, stateDrafts } = {}) {
+export function emitComponentScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}) {
   const chunk = parseLua(source, { scope: Boolean(stateDrafts) });
-  const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts });
+  const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
     todo = '_' + todo;
