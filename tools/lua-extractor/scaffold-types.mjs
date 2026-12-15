@@ -5,6 +5,7 @@
 import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { isVector, mathFunction } from './scaffold-js-api.mjs';
+import { stateAPI } from './state-api.mjs';
 import { componentMethod, entityComponents, ownerMember } from './ts-components.mjs';
 import { groupOf, kindOf, payloadOf } from './type-solver.mjs';
 
@@ -221,8 +222,8 @@ export function declaresComponent(binding, component) {
   const [className] = /^\w+/.exec(binding.type);
   // A prefab without a class gets an interface that extends PrefabInstance.
   return binding.members
-    ? binding.members.every(({ from, base, components, types }) => {
-        const inherited = from ? base : 'PrefabInstance';
+    ? binding.members.every(({ from, base, item, components, types }) => {
+        const inherited = from ? base : item ? 'ItemEntity' : 'PrefabInstance';
         return (
           types?.has(component) ||
           (from && components.has(component)) ||
@@ -230,6 +231,45 @@ export function declaresComponent(binding, component) {
         );
       })
     : entityComponents(className).has(component);
+}
+
+const isItem = ({ members, type }) =>
+  members ? members.every(({ item }) => item) : /^ItemEntity(?: \| undefined)?$/.test(type);
+
+/**
+ * A read of an entity that state-api.mjs maps to a TS getter or method without arguments, as a binding whose name is its
+ * code: `inst:GetSkinBuild()` is `{ name: 'inst.GetSkinBuild?.()', kind: 'string', optional: true }`. Undefined for a
+ * read with a unit, which the port checks, and for a member of ItemEntity when the entity may be another one.
+ */
+export function entityRead(node, bindingOf, read) {
+  if (
+    node.type !== 'CallExpression' ||
+    node.base.type !== 'MemberExpression' ||
+    node.base.indexer !== ':' ||
+    node.arguments.length
+  ) {
+    return undefined;
+  }
+  const entity = bindingOf(node.base.base);
+  const api = isInstance(entity) ? stateAPI('EntityScript', node.base.identifier.name) : undefined;
+  const { template, arity } = api?.draft ?? {};
+  if (
+    api?.access !== 'read' ||
+    !template ||
+    arity !== 0 ||
+    !api.result?.valueType ||
+    api.result.unit ||
+    !(api.tsOwner.startsWith('PrefabInstance.') || (api.tsOwner.startsWith('ItemEntity.') && isItem(entity)))
+  ) {
+    return undefined;
+  }
+  const [type, nil] = api.result.valueType.split(' | ');
+  return {
+    name: `${read(entity)}.${template}`,
+    ...(['string', 'boolean'].includes(type) ? { kind: type } : {}),
+    type: api.result.valueType,
+    optional: nil === 'undefined',
+  };
 }
 
 /** What PrefabInstance's `sg` offers of SG_METHODS that return a boolean. */
