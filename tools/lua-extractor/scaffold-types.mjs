@@ -5,7 +5,7 @@
 import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { isVector, mathFunction } from './scaffold-js-api.mjs';
-import { componentMethod, ownerMember } from './ts-components.mjs';
+import { componentMethod, entityComponents, ownerMember } from './ts-components.mjs';
 import { groupOf, kindOf, payloadOf } from './type-solver.mjs';
 
 /** A signature a scaffold can repeat without an import: primitives and tag lists only. */
@@ -199,6 +199,37 @@ export function queryCall(node, bindingOf, read) {
 /** Whether a binding has all of PrefabInstance's members, not only those that a constraint lists. */
 export const isInstance = binding =>
   binding?.kind === 'entity' && (!!binding.members || /^(?:PrefabInstance|ItemEntity)\b/.test(binding.type));
+
+/** The Lua entity and component of `inst.components.sanity`: `{ holder, component }`, or undefined for another node. */
+export function componentAccess(node) {
+  const { base } = node;
+  return node.type === 'MemberExpression' &&
+    node.indexer === '.' &&
+    base.type === 'MemberExpression' &&
+    base.indexer === '.' &&
+    base.identifier.name === 'components'
+    ? { holder: base.base, component: node.identifier.name }
+    : undefined;
+}
+
+/** Whether `components` of every type an entity binding may have declares the component. */
+export function declaresComponent(binding, component) {
+  if (!isInstance(binding)) {
+    return false;
+  }
+  const [className] = /^\w+/.exec(binding.type);
+  // A prefab without a class gets an interface that extends PrefabInstance.
+  return binding.members
+    ? binding.members.every(({ from, base, components, types }) => {
+        const inherited = from ? base : 'PrefabInstance';
+        return (
+          types?.has(component) ||
+          (from && components.has(component)) ||
+          (!!inherited && entityComponents(inherited).has(component))
+        );
+      })
+    : entityComponents(className).has(component);
+}
 
 /** What PrefabInstance's `sg` offers of SG_METHODS that return a boolean. */
 const GRAPH_QUERIES = new Set(['HasStateTag', 'IsListeningForEvent']);

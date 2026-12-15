@@ -413,6 +413,17 @@ comparison, or only the operand that has one. Comparisons of vectors stay one ho
 An operand of `==` or `~=` that is a parameter or loop variable is in scope, so it is code as well:
 `attacker == nil` gives `attacker === undefined`. A Lua `local` hides such a name when only its hole declares it.
 
+A component tested for nil, `owner.components.sanity ~= nil` or just `owner.components.sanity`, is written by what is
+known of it:
+
+- `owner.components.sanity !== undefined`, without a hole, when the type of `owner` declares the component:
+  `PrefabComponents` (with the `ActionComponents` it extends) for a `PrefabInstance`, `ItemComponents` for an
+  `ItemEntity`, and the components of the class or interface for a prefab callback's `inst`.
+- `TODO<Projectile | undefined>(n) !== undefined`, with the import of the class, when that type does not declare the
+  component or the entity has no known type, as `self.inst` in a component. The port then declares the component in the
+  entity's type.
+- `TODO<unknown>(n) !== undefined` when no TS class has the component's name.
+
 Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
 constrain it or replace it with the real type when porting. [type-solver.mjs](type-solver.mjs) narrows it by every use
 in the file. Values that must be of the same kind, such as the two sides and the result of `a - b` or a `self` field and

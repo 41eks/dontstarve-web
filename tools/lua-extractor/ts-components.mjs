@@ -226,6 +226,45 @@ export function componentType(component) {
   return undefined;
 }
 
+/** The module `path` (`packages/componets/src/sanity.ts`) as the port of the Lua `file` imports it. */
+export function componentModule(path, file) {
+  const folder = /^\w+\//.exec(file)?.[0];
+  const own = { 'components/': 'packages/componets/src/', 'prefabs/': 'packages/prefab/src/' }[folder];
+  const module = path.replace(/\.ts$/, '');
+  return own && module.startsWith(own) ? `./${module.slice(own.length)}` : module.replace(/^packages\//, '../../');
+}
+
+/** The interfaces that declare `inst.components` of the entity classes every other one extends. */
+const ENTITY_COMPONENTS = {
+  PrefabInstance: ['packages/prefab/src/prefabInstance.ts', 'PrefabComponents'],
+  ItemEntity: ['packages/inventory/src/entity.ts', 'ItemComponents'],
+};
+/** PrefabComponents extends ActionComponents, which is `ComponentActionEntity['components']`. */
+const ACTION_COMPONENTS = ['packages/stategraphs/src/componentactions.ts', 'ComponentActionEntity'];
+const declared = new Map();
+
+function interfaceMembers([path, name]) {
+  const source = ts.createSourceFile(path, readFileSync(join(root, path), 'utf8'), ts.ScriptTarget.Latest, true);
+  const node = source.statements.find(s => ts.isInterfaceDeclaration(s) && s.name.text === name);
+  if (!node) {
+    throw new Error(`${path} declares no interface ${name}`);
+  }
+  return node.members;
+}
+
+/** The component names `inst.components` of a PrefabInstance or ItemEntity declares. */
+export function entityComponents(className) {
+  if (!declared.has(className)) {
+    const members = [...interfaceMembers(ENTITY_COMPONENTS[className])];
+    if (className === 'PrefabInstance') {
+      const actions = interfaceMembers(ACTION_COMPONENTS).find(member => member.name?.getText() === 'components');
+      members.push(...actions.type.members);
+    }
+    declared.set(className, new Set(members.map(member => member.name.getText())));
+  }
+  return declared.get(className);
+}
+
 /** The TS method a Lua component method call maps to: `{ className, path, required, accepted, private }`. */
 export function componentMethod(owner, method) {
   const entry = componentClass(owner);

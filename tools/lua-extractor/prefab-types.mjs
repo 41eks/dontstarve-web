@@ -1,5 +1,5 @@
 /** The types a prefab scaffold declares for the entities its functions take: an interface per unported prefab. */
-import { componentType } from './ts-components.mjs';
+import { componentModule, componentType } from './ts-components.mjs';
 
 /** A union of more prefabs gets a name of its own. */
 const MAX_INLINE = 3;
@@ -63,8 +63,7 @@ function prefabInterface({ name, id, components, types }, imports) {
       return `// ${component}: ${found ? `${found.className} in ${found.path}` : 'no TS class of that name'}.`;
     }
     const { className, path, typeArguments, optional } = known;
-    const module = path.replace(/\.ts$/, '').replace(/^packages\/prefab\/src\//, './');
-    imports.set(className, module.replace(/^packages\//, '../../'));
+    imports.set(className, componentModule(path, 'prefabs/'));
     const args = typeArguments.length ? `<${typeArguments.join(', ')}>` : '';
     return `${component}${optional ? '?' : ''}: ${className}${args};`;
   });

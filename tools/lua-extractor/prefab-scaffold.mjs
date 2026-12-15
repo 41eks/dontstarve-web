@@ -113,7 +113,9 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     })),
     [[todo]],
   );
-  typeComponents(callbacks.values(), new Set(names.map(({ exportName }) => exportName)));
+  const taken = new Set(names.map(({ exportName }) => exportName));
+  typeComponents(callbacks.values(), taken);
+  const componentTypes = new Map();
   const defined = new Set(functions.map(({ statement }) => statement));
   const moved = new Map(
     functions
@@ -142,7 +144,10 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       jsDraft: true,
       entityType: ENTITY_TYPE,
       luaRoot,
+      file,
+      taken,
     });
+    result.componentTypes.forEach((module, name) => componentTypes.set(name, module));
     hasTodo ||= result.hasTodo;
     result.header.forEach(line => header.add(line));
     const docs = [`Lua ${lineLabel(statement)}: \`${lua}\`.`];
@@ -158,7 +163,9 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
 
   const notes = chunk.body.filter(statement => !defined.has(statement));
   const types = instanceTypes(callbacks);
-  const imports = typeImports([types.text, ...texts].join('\n'), '../../componets/src/entityEvents', types.imports);
+  const imports = typeImports([types.text, ...texts].join('\n'), '../../componets/src/entityEvents', [
+    ...new Map([...types.imports, ...componentTypes]),
+  ]);
   const sections = [
     [`// Scaffold from ${file}.`, ...header].join('\n'),
     imports,

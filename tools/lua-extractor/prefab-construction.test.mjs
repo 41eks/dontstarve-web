@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { emitComponentScaffold } from './component-scaffold.mjs';
 import { emitPrefabScaffold } from './prefab-scaffold.mjs';
 
 /** pigman.lua in small: one ported prefab and two without a TS class, built by the same `common(moonbeast)`. */
@@ -141,4 +142,41 @@ test('queries on the components, sg and sleep of a typed entity are code', () =>
   ]) {
     assert.equal(written(condition), 'TODO<boolean>(2)', condition);
   }
+});
+
+test('a component tested for nil is code where the entity type declares it, and else a hole of its class', () => {
+  const source = condition => `local function fn(inst, owner)
+    owner:AddTag("x")
+    if ${condition} then return end
+  end`;
+  const prefab = condition => emitPrefabScaffold(source(condition), 'prefabs/example.lua');
+  const code = output => output.replace(/^\s*\/\/.*$/gm, '');
+  // PrefabComponents declares sanity, and health through ActionComponents.
+  assert.match(code(prefab('owner.components.sanity ~= nil')), /\n\s*owner\.components\.sanity !== undefined\n/);
+  assert.match(code(prefab('owner.components.health')), /\n\s*owner\.components\.health !== undefined\n/);
+  // It does not declare projectile, whose class is ported; notported has no class.
+  const typed = prefab('owner.components.projectile ~= nil');
+  assert.match(
+    typed,
+    /JS draft: \(owner\.components\.projectile !== undefined\)\n\s*TODO<Projectile \| undefined>\(3\) !== undefined/,
+  );
+  assert.match(typed, /import type \{ Projectile \} from '\.\.\/\.\.\/componets\/src\/projectile';/);
+  assert.match(prefab('owner.components.projectile'), /TODO<Projectile \| undefined>\(3\) !== undefined/);
+  assert.match(prefab('owner.components.notported == nil'), /TODO<unknown>\(3\) === undefined/);
+  // Two values that may have no type in common stay unknown.
+  assert.match(prefab('owner.components.projectile == owner.foo'), /TODO<unknown>\(3\) === TODO<unknown>\(3\)/);
+
+  const component = emitComponentScaffold(
+    `local Combat = Class(function(self, inst) self.inst = inst end)
+function Combat:Test(target)
+  if self.inst.components.health ~= nil and target.components.combat ~= nil then return true end
+end
+return Combat`,
+    'components/combat.lua',
+  );
+  assert.match(component, /TODO<Health \| undefined>\(3\) !== undefined/);
+  assert.match(component, /import type \{ Health \} from '\.\/health';/);
+  // The scaffold declares this class itself.
+  assert.match(component, /TODO<Combat \| undefined>\(3\) !== undefined/);
+  assert.doesNotMatch(component, /import type \{ Combat \}/);
 });

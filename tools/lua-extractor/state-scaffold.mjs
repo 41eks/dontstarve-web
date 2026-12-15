@@ -84,8 +84,9 @@ function isReference(node) {
  * with each callback over `sg` and its body scaffolded in place. `used` collects the stategraph.ts names the output
  * imports; holes are typed over the scaffold's `Context` and `StateName`.
  */
-function graphEntries(source, { todo, regions, stateHints }) {
+function graphEntries(source, { file, todo, regions, stateHints }) {
   const used = new Set();
+  const componentTypes = new Map();
   const header = new Set();
   let hasTodo = false;
   const hole = (line, type) => {
@@ -115,7 +116,9 @@ function graphEntries(source, { todo, regions, stateHints }) {
       self: scope,
       scope: new Map(rest.slice(0, extra.length).map((luaName, index) => [luaName, { name: names[index + 1] }])),
       stateHints,
+      file,
     });
+    body.componentTypes.forEach((module, name) => componentTypes.set(name, module));
     hasTodo ||= body.hasTodo;
     const notes = body.header.filter(note => {
       if (note.includes(UNIT_IMPORT)) {
@@ -232,6 +235,7 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${hole(fn.loc.start.line, 
     const typed = typeImports.length > 0 || used.has('State');
     return `${[...header].join('\n')}
 import { ${imports} } from './stategraph';
+${[...componentTypes].map(([name, module]) => `import type { ${name} } from '${module}';`).join('\n')}
 ${
   typed
     ? `
@@ -278,6 +282,7 @@ export function emitGraphFunctionScaffold(
     stateDrafts,
     extension: (todo, hints) => {
       entries = graphEntries(source, {
+        file,
         todo,
         stateHints: hints,
         regions: unexecuted.filter(region => region.file === file),
@@ -333,6 +338,7 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
   const [{ call, table, name }] = matches;
   const todo = 'TODO';
   const entries = graphEntries(source, {
+    file,
     todo,
     stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
     regions: unexecuted.filter(region => region.file === file),

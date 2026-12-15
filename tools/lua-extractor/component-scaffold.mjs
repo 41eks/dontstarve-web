@@ -221,6 +221,8 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   const selfIn = (parameters, outer) =>
     parameters.some(parameter => parameter.type === 'Identifier' && parameter.name === 'self') ? 'self' : outer;
   const header = new Set();
+  const taken = new Set(functionNames.map(({ exportName }) => exportName));
+  const componentTypes = new Map();
   const body = (fn, { moved, prepared, returnType = 'unknown', self = null, scope, methods } = {}) => {
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
@@ -233,7 +235,10 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       scope,
       methods,
       luaRoot,
+      file,
+      taken,
     });
+    result.componentTypes.forEach((module, name) => componentTypes.set(name, module));
     if (stateDrafts) {
       result.header.forEach(note => header.add(note));
     }
@@ -362,7 +367,12 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     : '';
   const sections = [
     `// Scaffold from ${file}.`,
-    typeImports([...functions, ...classTexts].join('\n')),
+    // A component's own class is the one the scaffold declares.
+    typeImports(
+      [...functions, ...classTexts].join('\n'),
+      undefined,
+      [...componentTypes].filter(([name]) => ![...classes.values()].some(owner => owner.name === name)),
+    ),
     ...header,
     ...(hasTodo ? [todoHelper(todo, file)] : []),
     notes,

@@ -46,8 +46,23 @@ function declaredComponents(node) {
   return found;
 }
 
+/**
+ * The entity class whose `components` a prefab class keeps: the one it extends, unless type arguments or a declaration
+ * of its own without the inherited ones replace them.
+ */
+function inheritedComponents(node) {
+  const base = node.heritageClauses?.find(clause => clause.token === ts.SyntaxKind.ExtendsKeyword)?.types[0];
+  const name = base?.expression.text;
+  const own = node.members.find(member => ts.isPropertyDeclaration(member) && member.name.text === 'components')?.type;
+  const parts = own && (ts.isIntersectionTypeNode(own) ? own.types : [own]);
+  const inherits = part =>
+    (ts.isIndexedAccessTypeNode(part) && part.objectType.typeName?.text === name) ||
+    (name === 'PrefabInstance' && part.typeName?.text === 'PrefabComponents');
+  return (base?.typeArguments?.length ?? 0) < 2 && (!parts || parts.some(inherits)) ? name : undefined;
+}
+
 let classes;
-/** Every class of the prefab modules by its name without case: `{ name, module, entity, components }`. */
+/** Every class of the prefab modules by its name without case: `{ name, module, entity, components, base }`. */
 function prefabClasses() {
   if (classes) {
     return classes;
@@ -71,7 +86,13 @@ function prefabClasses() {
             ['PrefabInstance', 'ItemEntity'].includes(clause.types[0].expression.text),
         );
       const key = classKey(node.name.text);
-      const found = { name: node.name.text, module: file.slice(0, -3), entity, components: declaredComponents(node) };
+      const found = {
+        name: node.name.text,
+        module: file.slice(0, -3),
+        entity,
+        components: declaredComponents(node),
+        base: inheritedComponents(node),
+      };
       classes.set(key, [...(classes.get(key) ?? []), found]);
     }
   }
@@ -96,7 +117,7 @@ function instanceOf(file, id) {
   const own = named.filter(entry => entry.module === module);
   const [match, ...others] = own.length ? own : named;
   return match.entity && !others.length
-    ? { name: match.name, from: './' + match.module, components: match.components }
+    ? { name: match.name, from: './' + match.module, components: match.components, base: match.base }
     : undefined;
 }
 

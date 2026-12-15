@@ -14,6 +14,8 @@ import {
   ownCall,
   provenBy,
   queryCall,
+  componentAccess,
+  declaresComponent,
   typeImports,
   valueCode,
   valueKind,
@@ -23,6 +25,7 @@ import { apiHints } from './lua-api-types.mjs';
 import { bindPrefabCallback, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
 import { profileCallback } from './event-types.mjs';
 import { typeComponents } from './prefab-types.mjs';
+import { componentModule, componentType } from './ts-components.mjs';
 import {
   draftLoop,
   markNonEntityLocals,
@@ -306,8 +309,10 @@ function emitFunctionScaffold(
     todo = '_' + todo;
   }
   const hooks = extension?.(todo, stateHints);
-  const { header, statements, hasTodo } = scaffoldFunctionBody(source, node, {
+  const { header, statements, hasTodo, componentTypes } = scaffoldFunctionBody(source, node, {
     todo,
+    file,
+    taken: new Set([exportName]),
     returnType: 'ReturnType<LuaSignature>',
     unexecuted,
     jsDraft,
@@ -323,6 +328,7 @@ function emitFunctionScaffold(
   const imports = typeImports(
     `${preamble}\n${signature}\n${statements}`,
     file.startsWith('components/') ? './entityEvents' : '../../componets/src/entityEvents',
+    [...componentTypes],
   );
   return `// Scaffold from ${file}:${loc.start.line}.${header.length ? '\n' + header.join('\n') : ''}
 ${imports ? `${imports}\n` : ''}${preamble}
@@ -349,6 +355,8 @@ export function todoHelper(todo, file) {
  * `scope` maps the Lua names the body starts with to their bindings (`{ name }` and what scaffold-types.mjs infers),
  * which need no hole (see `hole`). `methods` maps the methods of the class the body is in to their parameters' bindings.
  * `entityType` is that of parameterList; `luaRoot` is the Lua scripts folder, which names the class of a component.
+ * `file` is the Lua file and `taken` the names its scaffold declares: holes for a component name its class, unless taken,
+ * and `componentTypes` maps the classes they name to the modules to import them from.
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(
@@ -368,9 +376,12 @@ export function scaffoldFunctionBody(
     methods = new Map(),
     entityType,
     luaRoot,
+    file,
+    taken: declaredNames = new Set(),
   },
 ) {
   const { body, loc, parameters } = node;
+  const componentTypes = new Map();
   const drafts = stateHints?.strict
     ? createStateDrafter(stateHints, node)
     : { renderDraftCondition, draftLoop, renderDraftStatement };
@@ -452,6 +463,11 @@ export function scaffoldFunctionBody(
     if (node.type !== 'MemberExpression' || node.indexer !== '.') {
       return bindingOf(node);
     }
+    const access = componentAccess(node);
+    const entity = access && conditionBinding(access.holder);
+    if (entity && declaresComponent(entity, access.component)) {
+      return { name: `${read(entity)}.components.${access.component}`, component: access.component };
+    }
     const base = conditionBinding(node.base);
     if (node.identifier.name === 'prefab' && isInstance(base)) {
       return { name: `${read(base)}.prefab`, kind: 'string' };
@@ -481,13 +497,24 @@ export function scaffoldFunctionBody(
       : valueCode(node, bindingOf, read, hole);
   };
   hole.kind = node => conditionBinding(node)?.kind;
+  /** The type of the hole for `x.components.sanity`, when no known type of `x` declares it: `Sanity | undefined`. */
+  hole.component = node => {
+    const access = componentAccess(node);
+    const found = access && !conditionBinding(node) && componentType(access.component);
+    if (!found || declaredNames.has(found.className)) {
+      return undefined;
+    }
+    componentTypes.set(found.className, componentModule(found.path, file));
+    const args = found.typeArguments.length ? `<${found.typeArguments.join(', ')}>` : '';
+    return `${found.className}${args} | undefined`;
+  };
   hole.query = node => queryCall(node, conditionBinding, read);
   hole.test = node => {
     const binding = conditionBinding(node);
     // Lua's "" and 0 are true, so a string or number is tested for nil.
     return ['entity', 'event', 'persist', 'boolean'].includes(binding?.kind)
       ? binding.name
-      : binding?.kind
+      : binding?.kind || binding?.component
         ? `${binding.name} !== undefined`
         : hole.query(node);
   };
@@ -746,7 +773,7 @@ export function scaffoldFunctionBody(
   if (hasUnits || (stateHints?.strict && statements.includes('dstUnitsToWorld('))) {
     header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
   }
-  return { header, statements: statements + fallthrough, hasTodo };
+  return { header, statements: statements + fallthrough, hasTodo, componentTypes };
 }
 
 /** `12` or `12-15`: the Lua lines a node spans. */

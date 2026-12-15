@@ -161,7 +161,7 @@ function literalNumber(node) {
   return node.type === 'NumericLiteral' ? node.value : undefined;
 }
 
-const REFERENCE = /^[\w$]+(?:\.[\w$]+)?$/;
+const REFERENCE = /^[\w$]+!?(?:\.[\w$]+)*$/;
 
 /** Comparison operators, whose JS form keeps both operands apart. */
 const COMPARISONS = new Map([...EQUALITY_OPERATORS, ...['<', '>', '<=', '>='].map(operator => [operator, operator])]);
@@ -391,7 +391,8 @@ export function createJsDrafter(api) {
   /**
    * A comparison with its operator as code and each computed operand as its own hole: `TODO<number>(5) <= 0`. The draft
    * covers the whole comparison, or else the operands that have one, and is left out once the code has no hole.
-   * Equality needs no type, so `hole` may answer an operand with the name in scope it is: `attacker === undefined`.
+   * Equality needs no type, so `hole` may answer an operand with the name in scope it is: `attacker === undefined`. A
+   * component compared with nil has the type `hole.component(node)` gives: `TODO<Sanity | undefined>(5) !== undefined`.
    * Undefined for any other expression, and for operands the API maps to another form (vectors compare with `equals`).
    */
   function renderComparison(expression, hole, self) {
@@ -401,7 +402,7 @@ export function createJsDrafter(api) {
     }
     const ordered = !EQUALITY_OPERATORS.has(expression.operator);
     const whole = draftNote(expression, self);
-    const operand = node => {
+    const operand = (node, other) => {
       const literal = ['NilLiteral', 'BooleanLiteral', 'NumericLiteral', 'StringLiteral'].includes(node.type)
         ? draftExpression(node, self)
         : undefined;
@@ -415,11 +416,11 @@ export function createJsDrafter(api) {
         const operand = code.includes(' ?? ') ? `(${code})` : code;
         return { code: operand, open, note: whole || !open ? '' : draftNote(node, self) };
       }
-      const code = hole(line, 'unknown', node);
+      const code = hole(line, (other.type === 'NilLiteral' && hole.component(node)) || 'unknown', node);
       const named = REFERENCE.test(code);
       return { code, named, open: !named, note: whole || named ? '' : draftNote(node, self) };
     };
-    const [left, right] = [operand(expression.left), operand(expression.right)];
+    const [left, right] = [operand(expression.left, expression.right), operand(expression.right, expression.left)];
     // TS finds no overlap between two type parameters, or between a constrained name and a literal of another type.
     const literalKinds = { StringLiteral: 'string', NumericLiteral: 'number', BooleanLiteral: 'boolean' };
     const apart = (node, other) => other.type !== 'NilLiteral' && hole.kind(node) !== literalKinds[other.type];
@@ -460,6 +461,10 @@ export function createJsDrafter(api) {
     const known = hole.test(condition);
     if (known !== undefined) {
       return known;
+    }
+    const component = hole.component(condition);
+    if (component !== undefined) {
+      return `${draftNote(condition, self)}${hole(condition.loc.start.line, component)} !== undefined`;
     }
     const comparison = renderComparison(condition, hole, self);
     return comparison
