@@ -1,5 +1,7 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
+import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
+import { solveTypes } from './type-solver.mjs';
 import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -9,6 +11,9 @@ const PREFAB_FILE = /^prefabs\/(?:[\w-]+\/)*[\w-]+\.lua$/;
 export function isPrefabScaffold(value) {
   return PREFAB_FILE.test(value);
 }
+
+/** The type of an entity in a port of a prefab file. */
+const ENTITY_TYPE = 'PrefabInstance';
 
 /** `function(...)`, `cond and function(...) end` or `cond and function(...) end or nil`, with the guard. */
 function guardedFunction(node) {
@@ -76,6 +81,7 @@ function topLevelFunctions(chunk) {
 export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}) {
   const nodes = parseLuaSource(source);
   const chunk = nodes.find(node => node.type === 'Chunk');
+  solveTypes(chunk, luaRoot);
   const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
@@ -117,7 +123,9 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const texts = functions.map(({ fn, lua, method, nested, guard, statement }, index) => {
     const { exportName, parameterNames } = names[index];
     const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
-    const { typeParameters, list, scope } = parameterList(parameters, parameterNames, fn.body);
+    const { typeParameters, list, scope } = parameterList(parameters, parameterNames, fn.body, {
+      entityType: ENTITY_TYPE,
+    });
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
@@ -126,6 +134,8 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       moved,
       scope,
       jsDraft: true,
+      entityType: ENTITY_TYPE,
+      luaRoot,
     });
     hasTodo ||= result.hasTodo;
     result.header.forEach(line => header.add(line));
@@ -141,8 +151,10 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   });
 
   const notes = chunk.body.filter(statement => !defined.has(statement));
+  const imports = typeImports(texts.join('\n'));
   const sections = [
     [`// Scaffold from ${file}.`, ...header].join('\n'),
+    imports,
     ...(hasTodo ? [todoHelper(todo, file)] : []),
     notes.length
       ? `// Module-level Lua to port by hand:\n${notes.map(statement => luaComment(source, statement)).join('\n')}`

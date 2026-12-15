@@ -84,7 +84,16 @@ function variableName(node) {
 }
 
 /** Calls returning a squared distance. */
-const SQUARED_DISTANCE = new Set(['GetDistanceSqToInst', 'GetDistanceSqToPoint', 'distsq', 'DistSq', 'VecUtil_DistSq']);
+const SQUARED_DISTANCE = new Set([
+  'GetDistanceSqToInst',
+  'GetDistanceSqToPoint',
+  'distsq',
+  'DistSq',
+  'LengthSq',
+  'VecUtil_DistSq',
+]);
+/** Vector3 methods that return a length. */
+const DISTANCE = new Set(['Dist', 'Length']);
 
 const COMPARISONS = new Set(['<', '<=', '>', '>=']);
 
@@ -192,6 +201,12 @@ export function unitHints(source, node) {
         }
       });
     } else if (child.type === 'BinaryExpression' && COMPARISONS.has(child.operator)) {
+      const measured = side => side.type === 'CallExpression' && DISTANCE.has(calleeName(side.base));
+      const limit = measured(child.left) ? child.right : measured(child.right) ? child.left : undefined;
+      if (limit && !isUnitless(limit)) {
+        const value = text(source, limit);
+        note(value, `${value} is compared with a distance in DST units; write dstUnitsToWorld(${value}).`);
+      }
       const squared = side => side.type === 'CallExpression' && SQUARED_DISTANCE.has(calleeName(side.base));
       // A variable named as a squared length only marks a number it is compared with.
       const squaredName = side => SQUARED_LENGTH_NAME.test(variableName(side) ?? '');

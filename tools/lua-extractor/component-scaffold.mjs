@@ -4,7 +4,9 @@ import { parseLua } from './lua-eval.mjs';
 
 import { luaParameterNames, luaText, returnsValue } from './lua-source.mjs';
 import { draftComponentConstructor } from './scaffold-js-draft.mjs';
+import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
+import { solveTypes } from './type-solver.mjs';
 import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -64,6 +66,7 @@ function memberName(node, owner) {
  */
 export function emitComponentScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}) {
   const chunk = parseLua(source, { scope: Boolean(stateDrafts) });
+  solveTypes(chunk, luaRoot);
   const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
@@ -229,6 +232,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       self,
       scope,
       methods,
+      luaRoot,
     });
     if (stateDrafts) {
       result.header.forEach(note => header.add(note));
@@ -336,7 +340,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       }
       // A local function stored as a method takes the component as its first argument, unless that is a plain value.
       const first = [...signature(local.parameters, local.body).scope.values()][0];
-      const isStatic = first?.kind === 'number' || first?.kind === 'string';
+      const isStatic = first?.type !== undefined && first.kind !== 'entity';
       const { typeParameters, list, forward } = signature(local.parameters.slice(isStatic ? 0 : 1), local.body);
       const returns = returnsValue(local.body) ? 'unknown' : 'void';
       const call = `${localNames.get(target)}(${(isStatic ? forward : ['this', ...forward]).join(', ')})`;
@@ -358,6 +362,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     : '';
   const sections = [
     `// Scaffold from ${file}.`,
+    typeImports([...functions, ...classTexts].join('\n')),
     ...header,
     ...(hasTodo ? [todoHelper(todo, file)] : []),
     notes,

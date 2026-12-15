@@ -1,0 +1,415 @@
+/**
+ * What kind of value each name, `self` field and expression of a Lua file holds, narrowed by every use of it. A kind is
+ * a set of bits that starts full and only loses bits: `a:HasTag(x)` leaves `a` an entity, `a - b` leaves both a number or
+ * a vector, and leaves them the same one. Values that must be of the same kind share one set (a union-find), so a use of
+ * one narrows all of them, in either direction: `(self.pos - pos):LengthSq()` makes `pos` and `self.pos` vectors. An
+ * empty set means that the uses disagree, as when Lua gives a variable values of several kinds, and settles nothing.
+ * `nil` is not a kind: whether a name may be nil is up to the code that tests it (scaffold-types.mjs `optional`).
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { ENTITY_METHODS } from './lua-api-types.mjs';
+import { childNodes } from './lua-eval.mjs';
+import { isVector, mathFunction } from './scaffold-js-api.mjs';
+
+const NUMBER = 1;
+const VECTOR = 2;
+const STRING = 4;
+const ENTITY = 8;
+/** Booleans, functions, plain tables, and instances of any other class. */
+const OTHER = 16;
+const ANY = 31;
+const KINDS = new Map([
+  [NUMBER, 'number'],
+  [VECTOR, 'vector'],
+  [STRING, 'string'],
+  [ENTITY, 'entity'],
+  [NUMBER | VECTOR, 'arithmetic'],
+]);
+
+/** vector3.lua's methods; the values are the kind of their result. */
+const VECTOR_METHODS = new Map([
+  ['Dot', NUMBER],
+  ['DistSq', NUMBER],
+  ['Dist', NUMBER],
+  ['LengthSq', NUMBER],
+  ['Length', NUMBER],
+  ['Cross', VECTOR],
+  ['Normalize', VECTOR],
+  ['GetNormalized', VECTOR],
+  ['GetNormalizedAndLength', ANY],
+  ['Get', ANY],
+  ['IsVector3', ANY],
+]);
+/** Methods of vector3.lua that no other class or engine object has. */
+const ONLY_VECTOR = new Set(['LengthSq', 'GetNormalized', 'GetNormalizedAndLength', 'IsVector3']);
+const STRING_METHODS = new Set([
+  'byte',
+  'find',
+  'format',
+  'gmatch',
+  'gsub',
+  'len',
+  'lower',
+  'match',
+  'rep',
+  'reverse',
+  'sub',
+  'upper',
+]);
+/** EntityScript methods another class has too: BufferedAction:IsValid, Brain:PushEvent, SourceModifierList:Remove. */
+const SHARED_METHODS = new Set(['IsValid', 'PushEvent', 'Remove']);
+/** Fields only an entity has. */
+const ENTITY_FIELDS = new Set(['components', 'replica', 'AnimState', 'SoundEmitter', 'Transform']);
+
+/** Owners of a method name that are not a class of a Lua file. */
+const ENGINE = 'engine';
+const FIELD = 'field';
+
+const owners = new Map();
+
+/**
+ * Which classes of the Lua scripts define each method: name → Set of `file Class`, with ENGINE for a method called on
+ * an engine object (`inst.Transform:SetPosition`), which no Lua file defines, and FIELD for a field of that name. Undefined without the scripts.
+ */
+export function methodOwners(root) {
+  if (root === undefined) {
+    return undefined;
+  }
+  if (!owners.has(root)) {
+    const found = new Map();
+    const add = (method, owner) => {
+      found.set(method, (found.get(method) ?? new Set()).add(owner));
+    };
+    const files = readdirSync(root, { recursive: true }).filter(file => file.endsWith('.lua'));
+    for (const file of files) {
+      const source = readFileSync(join(root, file), 'utf8');
+      // `function X:M`, `X.M = function`, and any other `X.M = value`, which may put a function there too.
+      for (const [, a, b, owner = a, method = b, init] of source.matchAll(
+        /\bfunction\s+(\w+)[:.](\w+)\s*\(|\b(\w+)\.(\w+)\s*=(?!=)\s*(function\b)?/g,
+      )) {
+        add(method, a || init ? `${file} ${owner}` : FIELD);
+      }
+      for (const [, method] of source.matchAll(/\.(?:entity|[A-Z]\w*):(\w+)/g)) {
+        add(method, ENGINE);
+      }
+    }
+    owners.set(root, found);
+  }
+  return owners.get(root);
+}
+
+/** The one class that defines a method, as `{ file, name }`. */
+function onlyOwner(method, root) {
+  const found = methodOwners(root)?.get(method);
+  if (found?.size !== 1 || found.has(ENGINE) || found.has(FIELD)) {
+    return undefined;
+  }
+  const [file, name] = [...found][0].split(' ');
+  return { file, name };
+}
+
+/** Lua node → the solution it belongs to and its variable there. */
+const solved = new WeakMap();
+
+/** Narrows every value of a parsed Lua file. `root` is the Lua scripts folder, which tells the owners of more methods. */
+export function solveTypes(chunk, root) {
+  const parent = [];
+  const masks = [];
+  /** Methods called on each variable. */
+  const called = [];
+  const create = (mask = ANY) => {
+    parent.push(parent.length);
+    masks.push(mask);
+    called.push([]);
+    return parent.length - 1;
+  };
+  const find = variable => {
+    while (parent[variable] !== variable) {
+      parent[variable] = parent[parent[variable]];
+      variable = parent[variable];
+    }
+    return variable;
+  };
+  const narrow = (variable, mask) => {
+    masks[find(variable)] &= mask;
+  };
+  const same = (left, right) => {
+    const [a, b] = [find(left), find(right)];
+    if (a !== b) {
+      parent[b] = a;
+      masks[a] &= masks[b];
+      called[a].push(...called[b]);
+    }
+    return left;
+  };
+  const solution = { mask: variable => masks[find(variable)], group: find, called: variable => called[find(variable)] };
+
+  const fields = new Map();
+  const declare = (node, scope, mask) => {
+    const variable = create(mask);
+    scope.set(node.name, variable);
+    solved.set(node, { solution, variable });
+    return variable;
+  };
+  const value = (node, scope) => {
+    const variable = evaluate(node, scope);
+    solved.set(node, { solution, variable });
+    return variable;
+  };
+
+  function evaluate(node, scope) {
+    switch (node.type) {
+      case 'Identifier':
+        return scope.get(node.name) ?? create();
+      case 'NumericLiteral':
+        return create(NUMBER);
+      case 'StringLiteral':
+        return create(STRING);
+      case 'BooleanLiteral':
+        return create(OTHER);
+      case 'TableConstructorExpression':
+        node.fields.forEach(field => childNodes(field).forEach(child => value(child, scope)));
+        return create(OTHER);
+      case 'FunctionDeclaration':
+        functionBody(node, scope);
+        return create(OTHER);
+      case 'UnaryExpression': {
+        const argument = value(node.argument, scope);
+        if (node.operator === '-') {
+          narrow(argument, NUMBER | VECTOR);
+          return argument;
+        }
+        return create(node.operator === '#' ? NUMBER : OTHER);
+      }
+      case 'LogicalExpression': {
+        const left = value(node.left, scope);
+        const right = value(node.right, scope);
+        // `x or 0` is of the kind of its default; `target or pos` may be of either, and `x or nil` says nothing.
+        const isDefault =
+          node.operator === 'or' &&
+          node.left.type !== 'LogicalExpression' &&
+          ['NumericLiteral', 'StringLiteral', 'BinaryExpression', 'TableConstructorExpression'].includes(
+            node.right.type,
+          );
+        return isDefault ? same(left, right) : create();
+      }
+      case 'BinaryExpression':
+        return binary(node.operator, value(node.left, scope), value(node.right, scope));
+      case 'CallExpression':
+        return call(node, scope);
+      case 'StringCallExpression':
+      case 'TableCallExpression':
+        childNodes(node).forEach(child => value(child, scope));
+        return create();
+      case 'MemberExpression': {
+        const base = value(node.base, scope);
+        narrow(base, ENTITY_FIELDS.has(node.identifier.name) ? ENTITY : VECTOR | ENTITY | OTHER);
+        if (node.base.type === 'Identifier' && node.base.name === 'self') {
+          const { name } = node.identifier;
+          if (!fields.has(name)) {
+            fields.set(name, create());
+          }
+          return fields.get(name);
+        }
+        return create(node.identifier.name === 'entity' ? OTHER : ANY);
+      }
+      case 'IndexExpression':
+        narrow(value(node.base, scope), VECTOR | ENTITY | OTHER);
+        value(node.index, scope);
+        return create();
+      default:
+        childNodes(node).forEach(child => value(child, scope));
+        return create();
+    }
+  }
+
+  /** Lua's operators, with vector3.lua's metamethods: `v * n` and `v / n` take the vector first, or index a number. */
+  function binary(operator, left, right) {
+    switch (operator) {
+      case '+':
+      case '-':
+        narrow(same(left, right), NUMBER | VECTOR);
+        return left;
+      case '*':
+      case '/':
+        narrow(left, NUMBER | VECTOR);
+        narrow(right, NUMBER);
+        return left;
+      case '%':
+      case '^':
+        narrow(left, NUMBER);
+        narrow(right, NUMBER);
+        return left;
+      case '<':
+      case '>':
+      case '<=':
+      case '>=':
+        narrow(same(left, right), NUMBER | STRING);
+        return create(OTHER);
+      case '..':
+        narrow(left, NUMBER | STRING);
+        narrow(right, NUMBER | STRING);
+        return create(STRING);
+      default:
+        return create(OTHER);
+    }
+  }
+
+  function call(node, scope) {
+    const args = node.arguments.map(argument => value(argument, scope));
+    if (mathFunction(node)) {
+      args.forEach(argument => narrow(argument, NUMBER));
+      return create(NUMBER);
+    }
+    if (node.base.type !== 'MemberExpression' || node.base.indexer !== ':') {
+      value(node.base, scope);
+      return create(isVector(node) ? VECTOR : ANY);
+    }
+    const receiver = value(node.base.base, scope);
+    const method = node.base.identifier.name;
+    called[find(receiver)].push(method);
+    const entity = ENTITY_METHODS.get(method);
+    const owner = onlyOwner(method, root);
+    if ((entity && !SHARED_METHODS.has(method)) || owner?.file === 'entityscript.lua') {
+      narrow(receiver, ENTITY);
+    } else if (ONLY_VECTOR.has(method)) {
+      narrow(receiver, VECTOR);
+    } else {
+      narrow(
+        receiver,
+        ENTITY | OTHER | (VECTOR_METHODS.has(method) ? VECTOR : 0) | (STRING_METHODS.has(method) ? STRING : 0),
+      );
+    }
+    if (entity && /Tags?$/.test(method)) {
+      // A lone argument of a tag list method may be the list itself; AddOrRemoveTag's second is its condition.
+      const tags = entity.tags ? (args.length > 1 ? args : []) : args.slice(0, 1);
+      tags.forEach(tag => narrow(tag, STRING));
+    }
+    return create(
+      isVector(node) ? VECTOR : solution.mask(receiver) === VECTOR ? (VECTOR_METHODS.get(method) ?? ANY) : ANY,
+    );
+  }
+
+  function assign(variables, init) {
+    variables.forEach((variable, index) => {
+      const given = init[index];
+      // The last call or `...` may give several values, whose kinds are not known.
+      if (given && given.node.type !== 'NilLiteral') {
+        same(variable, given.variable);
+      }
+    });
+  }
+
+  function functionBody(node, outer) {
+    const scope = new Map(outer);
+    if (node.identifier?.type === 'MemberExpression' && node.identifier.indexer === ':') {
+      scope.set('self', create(ENTITY | OTHER));
+    }
+    node.parameters.forEach(parameter => parameter.type === 'Identifier' && declare(parameter, scope));
+    block(node.body, scope);
+  }
+
+  function block(statements, outer) {
+    const scope = new Map(outer);
+    statements.forEach(statement => visit(statement, scope));
+    return scope;
+  }
+
+  function visit(statement, scope) {
+    switch (statement.type) {
+      case 'LocalStatement': {
+        const init = statement.init.map(node => ({ node, variable: value(node, scope) }));
+        assign(
+          statement.variables.map(variable => declare(variable, scope)),
+          init,
+        );
+        break;
+      }
+      case 'AssignmentStatement': {
+        const init = statement.init.map(node => ({ node, variable: value(node, scope) }));
+        assign(
+          statement.variables.map(variable => value(variable, scope)),
+          init,
+        );
+        break;
+      }
+      case 'FunctionDeclaration':
+        if (statement.isLocal) {
+          declare(statement.identifier, scope, OTHER);
+        }
+        functionBody(statement, scope);
+        break;
+      case 'IfStatement':
+        for (const { condition, body } of statement.clauses) {
+          if (condition) {
+            value(condition, scope);
+          }
+          block(body, scope);
+        }
+        break;
+      case 'WhileStatement':
+        value(statement.condition, scope);
+        block(statement.body, scope);
+        break;
+      case 'RepeatStatement':
+        value(statement.condition, block(statement.body, scope));
+        break;
+      case 'DoStatement':
+        block(statement.body, scope);
+        break;
+      case 'ForNumericStatement': {
+        for (const bound of [statement.start, statement.end, statement.step].filter(Boolean)) {
+          narrow(value(bound, scope), NUMBER);
+        }
+        const inner = new Map(scope);
+        declare(statement.variable, inner, NUMBER);
+        block(statement.body, inner);
+        break;
+      }
+      case 'ForGenericStatement': {
+        statement.iterators.forEach(iterator => value(iterator, scope));
+        const inner = new Map(scope);
+        statement.variables.forEach(variable => declare(variable, inner));
+        block(statement.body, inner);
+        break;
+      }
+      default:
+        childNodes(statement).forEach(node => value(node, scope));
+    }
+  }
+
+  block(chunk.body, new Map());
+}
+
+/**
+ * The kind a node of a solved file is narrowed to: `number`, `vector`, `string`, `entity`, or `arithmetic` for a number
+ * or a vector. Undefined when its uses leave more, or disagree.
+ */
+export function kindOf(node) {
+  const found = solved.get(node);
+  return found && KINDS.get(found.solution.mask(found.variable));
+}
+
+/** An identity shared by the nodes of a file that hold the same kind of value. */
+export function groupOf(node) {
+  const found = solved.get(node);
+  return found && found.solution.group(found.variable);
+}
+
+/** The component class a name is an instance of, when only one class of the Lua scripts has a method called on it. */
+export function componentOf(node, root) {
+  const found = solved.get(node);
+  if (!found || !(found.solution.mask(found.variable) & OTHER)) {
+    return undefined;
+  }
+  const classes = new Map();
+  for (const method of found.solution.called(found.variable)) {
+    const owner = onlyOwner(method, root);
+    if (owner?.file.startsWith('components/')) {
+      classes.set(`${owner.file} ${owner.name}`, { ...owner, method });
+    }
+  }
+  return classes.size === 1 ? [...classes.values()][0] : undefined;
+}

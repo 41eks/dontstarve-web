@@ -414,16 +414,22 @@ An operand of `==` or `~=` that is a parameter or loop variable is in scope, so 
 `attacker == nil` gives `attacker === undefined`. A Lua `local` hides such a name when only its hole declares it.
 
 Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
-constrain it or replace it with the real type when porting. [scaffold-types.mjs](scaffold-types.mjs) types it already
-when its uses settle a type; loop variables get the same type in their `Iterable`:
+constrain it or replace it with the real type when porting. [type-solver.mjs](type-solver.mjs) narrows it by every use
+in the file. Values that must be of the same kind, such as the two sides and the result of `a - b` or a `self` field and
+what is assigned to it, are narrowed together: `(self.pos - pos):LengthSq()` makes `pos` a `Vector3`. Loop variables get
+their type in the `Iterable`.
 
-- A name that EntityScript methods with a simple TS signature are called on is constrained to them:
-  `AttackerTypeUnknown extends { hasTag(tag: string): boolean }`.
-- A name passed as a tag is a `string`.
-- A name that is compared with `<`, passed to `math` or calculated with is a `number`. Vector3 has `+ - * /` too, so
-  `self.pos - pos` proves nothing, and neither does a name whose fields or methods are used. A name that is only scaled
-  (`x * n`) is taken for a number: check it.
-- `| undefined` is added when the body also tests the name for nil.
+- A name that is compared with `<`, passed to `math`, added to a number or multiplied with is a `number`.
+- A name that Vector3's own methods are called on, or that is added to a vector, is a `Vector3`.
+- A name passed as a tag or used with `..` and a string default is a `string`.
+- A name that a method only EntityScript has is called on, such as `HasTag`, or whose `components` are read, is an
+  entity: `PrefabInstance` in a prefab file, and elsewhere a constraint to the methods called,
+  `AttackerTypeUnknown extends { hasTag(tag: string): boolean }`. `IsValid`, `PushEvent` and `Remove` are methods of
+  other classes too and prove nothing.
+- A name that may be a number or a vector is `PosTypeUnknown extends number | Vector3`, and `self.pos - pos` is
+  `TODO<PosTypeUnknown>(n)`.
+- A name that only one component's methods are called on gets a comment that names the component's Lua file.
+- `| undefined` is added when the body also tests the name for nil. Uses that disagree leave the type open.
 
 `self`, rest parameters and constructor parameters stay `unknown`.
 
@@ -432,8 +438,9 @@ With those types, a hole covers only what is unknown:
 - The boolean queries (`HasTag`, `HasTags`, `HasOneOfTags`, `IsValid`) are code when their arguments are literals or typed
   names: `attacker.hasTag(v)`, with `attacker!` where no earlier test proves it non-nil. Calls that change the entity,
   such as `AddTag`, keep their TODO, since the port decides who owns that state.
-- Arithmetic on a number is code: `damage = damage * TODO<number>(157);`. This covers comparisons, loop bounds,
-  assignments to a known number, `return`, and a `local` whose value is a number, which becomes a `let` that later
+- Arithmetic on a number or vector is code: `damage = damage * TODO<number>(157);` and
+  `TODO<Vector3>(312).clone().sub(pos)`, on a copy since Lua returns a new vector. This covers comparisons, loop bounds,
+  assignments to a name of known kind, `return`, and a `local` of known kind, which becomes a `let` that later
   statements can use. `%` and `^` stay holes.
 - In a component class, `self:Method(...)` calls the scaffolded method: `this.SetCondition(TODO<number>(159) - damage);`.
   A call with more or fewer arguments than the method has parameters stays a hole.

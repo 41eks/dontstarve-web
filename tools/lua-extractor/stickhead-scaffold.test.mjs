@@ -203,7 +203,8 @@ test('drafts Vector3 locals as three.js vectors, math functions as Math and Tran
     'inst:DoTaskInTime(0, PlayThunderSound)',
   ].join('\n');
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'PlayThunderSound');
-  const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
+  // A draft, or code once none of it is unknown.
+  const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`) || output.includes(`\n${text}\n`), text);
 
   assert.match(output, /!\(\nlighting\.isValid\(\)\n\)/);
   draft('let pos = lighting.getPosition();');
@@ -211,7 +212,7 @@ test('drafts Vector3 locals as three.js vectors, math functions as Math and Tran
   draft('let diff = pos.clone().sub(pos0);');
   draft('let distsq = diff.lengthSq();');
   // normpos is a vector in both of its assignments.
-  draft('let normdiff = diff.clone().multiplyScalar((10 / Math.sqrt(distsq)));');
+  draft('let normdiff = diff.clone().multiplyScalar(10 / Math.sqrt(distsq));');
   draft('normpos = pos0.clone().add(normdiff);');
   draft('let flipped = normpos.clone().negate();');
   draft('let unit = flipped.clone().normalize();');
@@ -283,7 +284,8 @@ test('drafts or between boolean methods as ||, Lua indices with a note, and name
     'end',
   ].join('\n');
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'update');
-  const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
+  // A draft, or code once none of it is unknown.
+  const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`) || output.includes(`\n${text}\n`), text);
 
   // `false ?? true` is false: between booleans `or` is `||`.
   draft('let either = (inst.hasTag("a") || inst.hasTag("b"));');
@@ -337,14 +339,14 @@ test('drafts concatenation, assert, locals and the and/or value idioms', () => {
   assert.match(output, /\/\/ JS draft: self\.inst\.addTag\(`edible_\$\{_new\}_\\`\\\$\{x\}\\``\);/);
   assert.match(
     output,
-    /\/\/ JS draft: let value = \(\(self\.getfn !== undefined\) \? self\.getfn\(self\.inst\) : self\.value\);\nTODO<void>\(4\);/,
+    /\/\/ JS draft: let value = \(\(self\.getfn !== undefined\) \? self\.getfn\(self\.inst\) : self\.value\);\nlet value = TODO<number>\(4\);/,
   );
   assert.match(
     output,
     /\/\/ JS draft: let ignore = \(\(!self\.degrades \|\| \(value < 0\)\) \|\| \(\(eater !== undefined\) && eater\.ignores\)\);/,
   );
   assert.match(output, /\/\/ JS draft: let name = \(self\.name \?\? "food"\);/);
-  assert.match(output, /\/\/ JS draft: return -value;/);
+  assert.match(output, /\nreturn -value;/);
 });
 
 test('scaffolds pairs loops with a choice of entry iterator and drafts indexed updates', () => {
