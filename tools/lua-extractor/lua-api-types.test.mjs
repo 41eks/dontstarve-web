@@ -76,11 +76,11 @@ test('notes the API map form under a scaffold hole that registers a shared callb
   assert.match(output, /\/\/ API map: WatchWorldState\("stopday", fn\) calls fn\(inst\) as isday turns false;/);
   assert.match(
     output,
-    /\/\/ API map: inst\.ListenForEvent\('onbuilt', OnBuilt\) dispatches OnBuilt\.call\(inst, inst, data\) with data: EventData<'onbuilt'>/,
+    /\/\/ API map: inst\.ListenForEvent\('onbuilt', OnBuilt\) dispatches OnBuilt\(inst, data\) with data: EventData<'onbuilt'>/,
   );
   assert.match(
     output,
-    /\/\/ API map: inst\.ListenForEvent\('startquake', OnQuake, source\) dispatches OnQuake\.call\(source, source, data\) with data: EventData<'startquake'>/,
+    /\/\/ API map: inst\.ListenForEvent\('startquake', OnQuake, source\) dispatches OnQuake\(source, data\) with data: EventData<'startquake'>/,
   );
   assert.match(
     output,

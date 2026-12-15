@@ -315,7 +315,7 @@ export function apiHints(node) {
       const sender = external ? (source.name ?? 'source') : receiver;
       const callback = listener?.name ?? 'fn';
       const registration = `${receiver}.ListenForEvent(${literal(event)}, ${callback}${external ? ', ' + sender : ''})`;
-      const dispatch = `${callback}.call(${sender}, ${sender}, data)`;
+      const dispatch = `${callback}(${sender}, data)`;
       const note = external
         ? ' A TheWorld source uses the injected worldEvents.on.'
         : ' The pusher registers the data shape in EntityEventData.';

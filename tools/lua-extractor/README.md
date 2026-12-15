@@ -443,17 +443,26 @@ pnpm extract:lua --prefab monkey --scaffold OnTimerDone --state-drafts
 ```
 
 The source-only solver follows the local callback in `inst:ListenForEvent("timerdone", OnTimerDone)` by lexical
-binding. The first argument passed to the callback is the event source. With two arguments to
-`ListenForEvent`, that source is the receiver. An explicit third argument supplies the source instead.
-`PushEvent` invokes `fn.call(source, source, data)`. Use a regular function to receive the dynamic `this`.
-Arrow functions keep their enclosing `this`. For example, `inst:ListenForEvent("attacked", OnAttacked)`
-in the monkey factory gives `OnAttacked(this: typeof inst, inst: MonkeyInstance, data: EventData<'attacked'>)`.
-TypeScript erases the `this` parameter, leaving `inst` first at runtime.
+binding. The callback receives the event source first, as a regular parameter: the receiver, or the explicit third
+argument of `ListenForEvent`. For example, `inst:ListenForEvent("attacked", OnAttacked)` in the monkey factory gives
+`OnAttacked(inst: MonkeyInstance, data: EventData<'attacked'>)`.
 
-[Prefab callbacks](prefab-callbacks.mjs) follows sources through save/load callbacks and nested listeners.
-All registrations must resolve to the same concrete instance type to narrow it. A nested listener lifted to
-module scope can use its first parameter for a captured reference to the source. This requires a single
-unchanged lexical binding. A shadowed name or two instances of the same class do not prove identity.
+[Entity flow](entity-flow.mjs) finds the class of `inst` by following entities from `Prefab("pigman", normal)` through
+the file. `SuggestTreeTarget` in `pigman.lua` is registered inside `SetNormalPig(inst)`, whose own callers all pass the
+`inst` of `normal`, so it gets `inst: PigmanInstance`. It follows:
+
+- direct calls `SetNormalPig(inst)`, and `local inst = common(false)` back into the entity `common` creates
+- `ListenForEvent`, `DoTaskInTime`, `DoPeriodicTask`, their static forms and `WatchWorldState`
+- `inst.OnSave = fn` and `inst.OnLoad = fn`
+- `inst.components.werebeast:SetOnNormalFn(fn)` and `inst.components.inspectable.descriptionfn = fn`, when the
+  component's Lua only ever calls the stored function with `self.inst` first
+  ([component callbacks](component-callbacks.mjs), which needs the Lua root)
+
+Every caller has to be understood and lead to prefabs of one TS class. A function that several prefabs share, such as
+`OnAttacked` registered in `common`, keeps `PrefabInstance`, and so does one passed to any other function.
+
+A nested listener lifted to module scope can use its first parameter for a captured reference to the source. This
+requires a single unchanged lexical binding. A shadowed name or two instances of the same class do not prove identity.
 
 The solver gives the second parameter the same `EventData<'timerdone'>` type used by the recorder. The profile
 form checks its generated signature, including overrides such as `EntityEventData['attacked']`.

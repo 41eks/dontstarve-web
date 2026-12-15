@@ -427,7 +427,6 @@ export function solveTypes(chunk, root) {
     if (inst && !reassigned.has(inst.variable) && solution.mask(inst.variable) & ENTITY) {
       narrow(inst.variable, ENTITY);
       listenerSources.set(fn, sources);
-      // PushEvent calls every listener with the source as both this and the first argument.
       // Only a single stable lexical binding can also stand for a captured outer variable.
       const [source] = sources;
       inst.listener = { source: sources.size === 1 && !reassigned.has(source) ? source : undefined };
@@ -448,7 +447,7 @@ export function kindOf(node) {
   return found && KINDS.get(found.solution.mask(found.variable));
 }
 
-/** A listener always receives this as its first argument, even across distinct registrations. */
+/** Set on a function only ever registered as a listener: its first argument is the entity that pushed the event. */
 export function listenerOf(fn) {
   return solved.get(fn.parameters?.[0])?.listener;
 }

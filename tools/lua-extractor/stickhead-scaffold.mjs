@@ -106,7 +106,7 @@ export function emitStickHeadScaffold(
   const { instance, payload } = signatures ? profileCallback(signatures, exportName, nodes[index]) : {};
   const listeners = solveTypes(chunk, luaRoot);
   if (instance) {
-    const callback = prefabCallbacks(chunk, file, listeners).get(nodes[index]);
+    const callback = prefabCallbacks(chunk, file, listeners, luaRoot).get(nodes[index]);
     if (
       callback &&
       (callback.slot === 'ListenForEvent' || payload?.kind === 'persist') &&
@@ -302,9 +302,6 @@ function emitFunctionScaffold(
   const helper = hasTodo || hooks?.hasTodo ? todoHelper(todo, file) : '';
   const preamble = hooks?.preamble() ?? '';
   const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
-  const implementation = listenerOf(node)
-    ? `function (this: typeof ${args[0]}, ${args.join(', ')})`
-    : `(${args.join(', ')}) =>`;
   const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
   const imports = typeImports(
     `${preamble}\n${signature}\n${statements}`,
@@ -315,7 +312,7 @@ ${imports ? `${imports}\n` : ''}${preamble}
 ${signature}
 
 ${helper}
-export const ${exportName}: LuaSignature = ${implementation} {
+export const ${exportName}: LuaSignature = (${args.join(', ')}) => {
 ${unused}${statements}
 };
 `;

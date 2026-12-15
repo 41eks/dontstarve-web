@@ -74,26 +74,6 @@ it('spawns a CreateEntity() fn under its prefab ID, as SetPrefabName names it, a
 });
 
 describe('EntityScript events and Remove on PrefabInstance', () => {
-  it('uses the same event source for this and inst and keeps the listener removable by reference', () => {
-    const inst = entity('monkey');
-    const seen = vi.fn();
-    inst.ListenForEvent('timerdone', function (sender, data) {
-      expect(this).toBe(inst);
-      expect(sender).toBe(this);
-      seen(data.name);
-      this.RemoveEventCallback('timerdone', onTimer);
-    });
-    function onTimer(this: typeof inst, sender: typeof inst) {
-      expect(this).toBe(sender);
-      seen('second');
-    }
-    inst.ListenForEvent('timerdone', onTimer);
-    inst.PushEvent('timerdone', { name: 'first' });
-    inst.PushEvent('timerdone', { name: 'next' });
-    expect(seen.mock.calls).toEqual([['first'], ['second'], ['next']]);
-    inst.remove();
-  });
-
   it('calls fn(source, data) and drops a cross-entity listener when either side is removed', () => {
     const listener = entity('spider'),
       source = entity('spiderden'),
@@ -103,7 +83,6 @@ describe('EntityScript events and Remove on PrefabInstance', () => {
     listener.ListenForEvent('attacked', fn, source);
     source.PushEvent('attacked', hit);
     expect(fn).toHaveBeenCalledExactlyOnceWith(source, hit);
-    expect(fn.mock.contexts[0]).toBe(source);
 
     // The listener retires: its registration on the source goes with it.
     listener.remove();

@@ -3,7 +3,7 @@ import ts from 'typescript';
 
 import { persistRegistrations } from './config-helpers.mjs';
 import { scalarFields } from './event-types.mjs';
-import { stringValue } from './lua-eval.mjs';
+import { entityFlow } from './entity-flow.mjs';
 import { walkLua } from './lua-source.mjs';
 import { queryCall } from './scaffold-types.mjs';
 import { variableOf } from './type-solver.mjs';
@@ -60,11 +60,13 @@ function globalCall(node, name) {
   );
 }
 
-/** Resolve the callback by lexical binding. Only the entity the factory returns has its specific prefab type. */
-export function prefabCallbacks(chunk, file, listenerSources) {
+/**
+ * What is known of the first parameter of each local function: the class of the entity, when every caller passes one of
+ * the same class (entity-flow.mjs), and the `slot` that calls it, for an entity field such as OnSave or a listener.
+ */
+export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
   const functions = new Map();
   const created = new Set();
-  const factories = new Map();
   const registrations = new Map();
   const reassigned = new Set();
   const otherUses = new Set();
@@ -93,78 +95,44 @@ export function prefabCallbacks(chunk, file, listenerSources) {
     if (id === undefined || !functions.has(id)) {
       return;
     }
-    if (globalCall(parent, 'Prefab') && parent.arguments[1] === node) {
-      const ids = factories.get(id) ?? new Set();
-      factories.set(id, ids.add(stringValue(parent.arguments[0])));
-    } else if (parent.type === 'AssignmentStatement' && parent.init.includes(node)) {
-      const target = parent.variables[parent.init.indexOf(node)];
-      if (target?.type === 'MemberExpression' && slots.has(target.identifier.name)) {
-        const uses = registrations.get(id) ?? [];
-        uses.push({ receiver: variableOf(target.base), slot: target.identifier.name });
-        registrations.set(id, uses);
-      } else {
-        otherUses.add(id);
-      }
+    const target = parent.type === 'AssignmentStatement' ? parent.variables[parent.init.indexOf(node)] : undefined;
+    if (target?.type === 'MemberExpression' && slots.has(target.identifier.name)) {
+      const uses = registrations.get(id) ?? [];
+      uses.push({ receiver: variableOf(target.base), slot: target.identifier.name });
+      registrations.set(id, uses);
     } else if (parent.identifier !== node && !parent.variables?.includes(node)) {
       otherUses.add(id);
     }
   });
 
-  const instances = new Map();
-  for (const [id, ids] of factories) {
-    const end = functions.get(id)?.body.at(-1);
-    if (end?.type !== 'ReturnStatement' || reassigned.has(id) || otherUses.has(id)) {
-      continue;
+  const flow = entityFlow(chunk, { slots, luaRoot });
+  const classes = new Map();
+  const classOf = id => {
+    if (!classes.has(id)) {
+      classes.set(id, instanceOf(file, id));
     }
-    const receiver = variableOf(end.arguments[0]);
-    if (created.has(receiver) && !reassigned.has(receiver)) {
-      instances.set(receiver, instances.has(receiver) || ids.size !== 1 ? undefined : instanceOf(file, [...ids][0]));
-    }
-  }
+    return classes.get(id);
+  };
   const callbacks = new Map();
-  for (const [id, uses] of registrations) {
-    const fn = functions.get(id);
-    const [{ receiver, slot }] = uses;
-    if (
-      factories.has(id) ||
-      otherUses.has(id) ||
-      reassigned.has(id) ||
-      !fn.parameters.length ||
-      uses.some(
-        use =>
-          use.receiver === undefined || !created.has(use.receiver) || reassigned.has(use.receiver) || use.slot !== slot,
-      ) ||
-      fn.parameters.slice(0, 2).some(param => param.type !== 'Identifier' || reassigned.has(variableOf(param)))
-    ) {
+  for (const [id, fn] of functions) {
+    const [first] = fn.parameters;
+    if (reassigned.has(id) || first?.type !== 'Identifier' || reassigned.has(variableOf(first))) {
       continue;
     }
-    const instance = uses.every(use => use.receiver === receiver) ? instances.get(receiver) : undefined;
-    callbacks.set(fn, { instance, slot });
-    instances.set(variableOf(fn.parameters[0]), instance);
-  }
-
-  // OnLoad or a listener may itself register a listener. Propagate concrete owners only
-  // after every registration resolves to the same class. Cycles keep the base type.
-  for (const fn of listenerSources.keys()) {
-    callbacks.set(fn, { slot: 'ListenForEvent' });
-  }
-  let changed;
-  do {
-    changed = false;
-    for (const [fn, sources] of listenerSources) {
-      const callback = callbacks.get(fn);
-      if (callback.instance) {
-        continue;
-      }
-      const owners = [...sources].map(id => (!reassigned.has(id) ? instances.get(id) : undefined));
-      const [owner] = owners;
-      if (owner && owners.every(other => other === owner)) {
-        callback.instance = owner;
-        instances.set(variableOf(fn.parameters[0]), owner);
-        changed = true;
-      }
+    const [owner, ...others] = (flow.prefabsOf(variableOf(first)) ?? []).map(classOf);
+    const instance = owner && others.every(other => other?.name === owner.name) ? owner : undefined;
+    const uses = registrations.get(id);
+    const data = fn.parameters[1];
+    const saved =
+      uses &&
+      !otherUses.has(id) &&
+      uses.every(({ receiver, slot }) => created.has(receiver) && !reassigned.has(receiver) && slot === uses[0].slot) &&
+      (!data || (data.type === 'Identifier' && !reassigned.has(variableOf(data))));
+    const slot = saved ? uses[0].slot : listenerSources.has(fn) ? 'ListenForEvent' : undefined;
+    if (instance || slot) {
+      callbacks.set(fn, { instance, slot });
     }
-  } while (changed);
+  }
   return callbacks;
 }
 

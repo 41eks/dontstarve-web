@@ -83,7 +83,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const nodes = parseLuaSource(source);
   const chunk = nodes.find(node => node.type === 'Chunk');
   const listeners = solveTypes(chunk, luaRoot);
-  const callbacks = prefabCallbacks(chunk, file, listeners);
+  const callbacks = prefabCallbacks(chunk, file, listeners, luaRoot);
   const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
@@ -129,9 +129,6 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       entityType: ENTITY_TYPE,
       prefabCallback: callbacks.get(fn),
     });
-    if (callbacks.get(fn)?.slot === 'ListenForEvent') {
-      list.unshift(`this: typeof ${parameterNames[0]}`);
-    }
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,

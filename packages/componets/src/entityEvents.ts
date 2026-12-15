@@ -118,7 +118,7 @@ export type EventData<E extends string> = E extends keyof EntityEventData ? Enti
 export type EventDataArgs<E extends string> =
   undefined extends EventData<E> ? [data?: EventData<E>] : [data: EventData<E>];
 
-/** inst:ListenForEvent as a component's inst declares it: this and inst are the receiver, data follows the event name. */
+/** inst:ListenForEvent as a component's inst declares it: the listener's data follows the event's name. */
 export interface EventListening {
-  ListenForEvent<E extends string>(event: E, fn: (this: this, inst: this, data: EventData<E>) => void): () => void;
+  ListenForEvent<E extends string>(event: E, fn: (inst: unknown, data: EventData<E>) => void): () => void;
 }
