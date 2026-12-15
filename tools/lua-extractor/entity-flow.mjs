@@ -26,8 +26,11 @@ const UNREGISTERS = new Set(['RemoveEventCallback', 'StopWatchingWorldState']);
 const isGlobalCall = (node, name) =>
   node?.type === 'CallExpression' && node.base.type === 'Identifier' && !node.base.isLocal && node.base.name === name;
 
-/** `slots` are the entity fields, such as OnSave, whose functions the entity is passed to. */
-export function entityFlow(chunk, { slots, luaRoot }) {
+/**
+ * `slots` are the entity fields, such as OnSave, whose functions the entity is passed to. `prefabs` are the results of
+ * constructPrefabs: a prefab does not flow through a statement that its construction never reaches.
+ */
+export function entityFlow(chunk, { slots, luaRoot, prefabs = new Map() }) {
   /** variable → the local function it names */
   const functions = new Map();
   const reassigned = new Set();
@@ -61,12 +64,19 @@ export function entityFlow(chunk, { slots, luaRoot }) {
     const known = ids.get(to) ?? new Set();
     if (!known.has(id)) {
       ids.set(to, known.add(id));
-      targets.get(to)?.forEach(next => add(next, id));
+      targets.get(to)?.forEach(edge => follow(edge, id));
     }
   };
-  const flow = (from, to) => {
-    targets.set(from, (targets.get(from) ?? new Set()).add(to));
-    ids.get(from)?.forEach(id => add(to, id));
+  const follow = ({ to, at }, id) => {
+    if (!at || !prefabs.get(id)?.skips(at)) {
+      add(to, id);
+    }
+  };
+  /** `at` is the node that passes the value on. */
+  const flow = (from, to, at) => {
+    const edge = { to, at };
+    targets.set(from, [...(targets.get(from) ?? []), edge]);
+    [...(ids.get(from) ?? [])].forEach(id => follow(edge, id));
   };
 
   const returned = fn => {
@@ -96,7 +106,7 @@ export function entityFlow(chunk, { slots, luaRoot }) {
     }
     const from = variableOf(node);
     if (from !== undefined && (followed.has(from) || isResult(from))) {
-      flow(from, to);
+      flow(from, to, node);
     } else {
       add(to, UNKNOWN);
     }

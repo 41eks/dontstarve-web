@@ -1,8 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 
 import { persistRegistrations } from './config-helpers.mjs';
 import { scalarFields } from './event-types.mjs';
+import { constructPrefabs } from './prefab-construction.mjs';
+import { stringValue } from './lua-eval.mjs';
 import { entityFlow } from './entity-flow.mjs';
 import { walkLua } from './lua-source.mjs';
 import { queryCall } from './scaffold-types.mjs';
@@ -26,32 +28,57 @@ function persistFields() {
   return fields;
 }
 
-// A file may export several entities. Match the literal Prefab id, preserving the actual TS capitalization.
+const classKey = name => name.replaceAll('_', '').toLowerCase();
+
+let classes;
+/** Every exported class of the prefab modules by its name without case: `{ name, module, entity }`. */
+function prefabClasses() {
+  if (classes) {
+    return classes;
+  }
+  classes = new Map();
+  for (const file of readdirSync(moduleRoot)) {
+    if (!file.endsWith('.ts')) {
+      continue;
+    }
+    for (const node of parseModule(new URL(file, moduleRoot)).statements) {
+      if (!ts.isClassDeclaration(node) || !node.name) {
+        continue;
+      }
+      const entity =
+        !node.typeParameters &&
+        node.modifiers?.some(token => token.kind === ts.SyntaxKind.ExportKeyword) &&
+        !node.modifiers.some(token => token.kind === ts.SyntaxKind.DefaultKeyword) &&
+        node.heritageClauses?.some(
+          clause =>
+            clause.token === ts.SyntaxKind.ExtendsKeyword &&
+            ['PrefabInstance', 'ItemEntity'].includes(clause.types[0].expression.text),
+        );
+      const key = classKey(node.name.text);
+      classes.set(key, [...(classes.get(key) ?? []), { name: node.name.text, module: file.slice(0, -3), entity }]);
+    }
+  }
+  return classes;
+}
+
+/**
+ * The TS type of a prefab: `{ name, from }` of its class, or `{ name, id }` for an interface the scaffold declares when
+ * no class has the prefab's name. Undefined when a class of that name is not a plain entity class.
+ */
 function instanceOf(file, id) {
   const module = /^prefabs\/([\w-]+)\.lua$/.exec(file)?.[1];
   if (!module || !id) {
     return undefined;
   }
-  const path = new URL(module + '.ts', moduleRoot);
-  if (!existsSync(path)) {
-    return undefined;
+  const named = [id, id + 'Instance', id + 'Entity'].flatMap(name => prefabClasses().get(classKey(name)) ?? []);
+  if (!named.length) {
+    const words = id.split(/[^A-Za-z0-9]+/).map(word => word.slice(0, 1).toUpperCase() + word.slice(1));
+    return /^[A-Za-z]/.test(id) ? { name: words.join('') + 'Instance', id } : undefined;
   }
-  const key = name => name.replaceAll('_', '').toLowerCase();
-  const matches = parseModule(path).statements.filter(
-    node =>
-      ts.isClassDeclaration(node) &&
-      node.name &&
-      !node.typeParameters &&
-      node.modifiers?.some(token => token.kind === ts.SyntaxKind.ExportKeyword) &&
-      !node.modifiers.some(token => token.kind === ts.SyntaxKind.DefaultKeyword) &&
-      node.heritageClauses?.some(
-        clause =>
-          clause.token === ts.SyntaxKind.ExtendsKeyword &&
-          ['PrefabInstance', 'ItemEntity'].includes(clause.types[0].expression.text),
-      ) &&
-      [id, id + 'Instance', id + 'Entity'].some(candidate => key(node.name.text) === key(candidate)),
-  );
-  return matches.length === 1 ? { name: matches[0].name.text, from: './' + module } : undefined;
+  // The module of the same name wins; preserve the actual TS capitalization.
+  const own = named.filter(entry => entry.module === module);
+  const [match, ...others] = own.length ? own : named;
+  return match.entity && !others.length ? { name: match.name, from: './' + match.module } : undefined;
 }
 
 function globalCall(node, name) {
@@ -60,9 +87,29 @@ function globalCall(node, name) {
   );
 }
 
+/** A function that more prefabs share takes any PrefabInstance. */
+const MAX_MEMBERS = 10;
+
+/** A callback may add a component later, or remove one: it is optional then. */
+function changeComponents(chunk, flow, prefabs) {
+  walkLua(chunk, (node, within) => {
+    const method = node.type === 'CallExpression' && node.base.indexer === ':' ? node.base.identifier.name : undefined;
+    const name = stringValue(node.arguments?.[0]);
+    if (!['AddComponent', 'RemoveComponent'].includes(method) || !name) {
+      return;
+    }
+    for (const id of flow.prefabsOf(variableOf(node.base.base)) ?? []) {
+      const { components, walked } = prefabs.get(id) ?? {};
+      if (components && !walked.has(within) && (method === 'AddComponent') !== components.has(name)) {
+        components.set(name, 'maybe');
+      }
+    }
+  });
+}
+
 /**
- * What is known of the first parameter of each local function: the class of the entity, when every caller passes one of
- * the same class (entity-flow.mjs), and the `slot` that calls it, for an entity field such as OnSave or a listener.
+ * What is known of the first parameter of each local function: the `instance` type, a union of the types of all prefabs
+ * whose entities its callers pass (entity-flow.mjs), and the `slot` that calls it, for an entity field such as OnSave or a listener.
  */
 export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
   const functions = new Map();
@@ -105,13 +152,18 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
     }
   });
 
-  const flow = entityFlow(chunk, { slots, luaRoot });
-  const classes = new Map();
-  const classOf = id => {
-    if (!classes.has(id)) {
-      classes.set(id, instanceOf(file, id));
+  const prefabs = constructPrefabs(chunk, luaRoot);
+  const flow = entityFlow(chunk, { slots, luaRoot, prefabs });
+  changeComponents(chunk, flow, prefabs);
+  const types = new Map();
+  const typeOf = id => {
+    if (!types.has(id)) {
+      const type = instanceOf(file, id);
+      const components = prefabs.get(id)?.components;
+      // Without components an interface is PrefabInstance by another name.
+      types.set(id, type?.from ? type : components?.size ? type && { ...type, components } : undefined);
     }
-    return classes.get(id);
+    return types.get(id);
   };
   const callbacks = new Map();
   for (const [id, fn] of functions) {
@@ -119,8 +171,9 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
     if (reassigned.has(id) || first?.type !== 'Identifier' || reassigned.has(variableOf(first))) {
       continue;
     }
-    const [owner, ...others] = (flow.prefabsOf(variableOf(first)) ?? []).map(classOf);
-    const instance = owner && others.every(other => other?.name === owner.name) ? owner : undefined;
+    const members = new Map((flow.prefabsOf(variableOf(first)) ?? []).map(typeOf).map(type => [type?.name, type]));
+    const known = members.size > 0 && !members.has(undefined) && members.size <= MAX_MEMBERS;
+    const instance = known ? { type: [...members.keys()].join(' | '), members: [...members.values()] } : undefined;
     const uses = registrations.get(id);
     const data = fn.parameters[1];
     const saved =
@@ -141,7 +194,7 @@ export function bindPrefabCallback(scope, parameters, callback) {
   const owner = scope.get(inst?.name);
   if (owner) {
     owner.kind = 'entity';
-    owner.type = callback.instance?.name ?? 'PrefabInstance';
+    owner.type = callback.instance?.type ?? 'PrefabInstance';
     owner.optional = false;
   }
   const record = scope.get(data?.name);

@@ -458,8 +458,29 @@ the file. `SuggestTreeTarget` in `pigman.lua` is registered inside `SetNormalPig
   component's Lua only ever calls the stored function with `self.inst` first
   ([component callbacks](component-callbacks.mjs), which needs the Lua root)
 
-Every caller has to be understood and lead to prefabs of one TS class. A function that several prefabs share, such as
-`OnAttacked` registered in `common`, keeps `PrefabInstance`, and so does one passed to any other function.
+Every caller has to be understood; otherwise the parameter keeps `PrefabInstance`. A function that several prefabs share
+takes the union of their types: `OnItemGet(inst: PigmanInstance | PigguardInstance)`. A union of more than three gets a
+name, such as `SpiderPrefabs`, and one of more than ten stays `PrefabInstance`.
+
+A prefab without a TS class gets an interface at the top of the scaffold, only when a function takes it:
+
+```ts
+interface MoonpigInstance extends PrefabInstance {
+  readonly components: PrefabInstance['components'] & {
+    // bloomer: no TS class of that name.
+    health: Health;
+  };
+}
+```
+
+[Prefab construction](prefab-construction.mjs) finds the components by running the factory abstractly, as the server
+does in survival, with the constant arguments of its calls. `common(true)` does not enter `if not moonbeast`, so a
+moonpig has no `trader`, and `OnItemGet`, registered there, does not take one. A component is optional when only some
+paths add it, or when a callback in the file adds or removes it. Global helpers such as `MakeHauntablePanic` are
+followed with the Lua root; components that other files add to the entity are not listed.
+
+Replace the interface with the class when porting the prefab. It is not exported, so leaving it next to an exported
+class of the same name is a type error.
 
 A nested listener lifted to module scope can use its first parameter for a captured reference to the source. This
 requires a single unchanged lexical binding. A shadowed name or two instances of the same class do not prove identity.

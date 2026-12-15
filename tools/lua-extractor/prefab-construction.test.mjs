@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { emitPrefabScaffold } from './prefab-scaffold.mjs';
+
+/** pigman.lua in small: one ported prefab and two without a TS class, built by the same `common(moonbeast)`. */
+const PIGMAN = `local function OnItemGet(inst) end
+local function OnAttacked(inst) end
+local function OnMoonPetrify(inst) end
+local function OnIgnite(inst) inst:AddComponent("burnable") inst:RemoveComponent("sleeper") end
+local function common(moonbeast)
+  local inst = CreateEntity()
+  if not TheWorld.ismastersim then return inst end
+  if not moonbeast then
+    inst:AddComponent("trader")
+    inst:ListenForEvent("itemget", OnItemGet)
+  end
+  inst:AddComponent("health")
+  inst:AddComponent("sleeper")
+  inst:AddComponent("notported")
+  if math.random() < 0.5 then inst:AddComponent("named") else inst:AddComponent("combat") return inst end
+  inst:ListenForEvent("attacked", OnAttacked)
+  inst:ListenForEvent("onignite", OnIgnite)
+  return inst
+end
+local function normal() local inst = common(false) return inst end
+local function guard() local inst = common(false) return inst end
+local function moon()
+  local inst = common(true)
+  inst:ListenForEvent("moonpetrify", OnMoonPetrify)
+  return inst
+end
+return Prefab("pigman", normal), Prefab("pigguard", guard), Prefab("moonpig", moon)`;
+
+const emit = source => emitPrefabScaffold(source, 'prefabs/pigman.lua');
+const typeOf = (name, output) => new RegExp(`function ${name}\\(inst: ([^)]+)\\)`).exec(output)?.[1];
+const interfaceOf = (name, output) => new RegExp(`interface ${name} [\\s\\S]*?\\n};\\n}`).exec(output)?.[0];
+
+test('a callback of several prefabs takes the union of those whose construction registers it', () => {
+  const output = emit(PIGMAN);
+  // moonpig passes moonbeast = true, so it never gets to the registration.
+  assert.equal(typeOf('OnItemGet', output), 'PigmanInstance | PigguardInstance');
+  assert.equal(typeOf('OnAttacked', output), 'PigmanInstance | PigguardInstance | MoonpigInstance');
+  assert.equal(typeOf('OnMoonPetrify', output), 'MoonpigInstance');
+  assert.match(output, /import type \{ PigmanInstance \} from '\.\/pigman';/);
+});
+
+test('a prefab without a TS class gets an interface of the components its construction adds', () => {
+  const output = emit(PIGMAN);
+  assert.equal(interfaceOf('PigmanInstance', output), undefined);
+  assert.match(interfaceOf('PigguardInstance', output), /\n\s*trader: Trader;/);
+  const moonpig = interfaceOf('MoonpigInstance', output);
+  assert.doesNotMatch(moonpig, /trader/);
+  assert.match(moonpig, /\n\s*health: Health;/);
+  // Added on one path, added or removed by a callback, and not ported.
+  assert.match(moonpig, /\n\s*named\?: Named;/);
+  assert.match(moonpig, /\n\s*combat\?: Combat;/);
+  assert.match(moonpig, /\n\s*burnable\?: Burnable;/);
+  assert.match(moonpig, /\n\s*sleeper\?: Sleeper;/);
+  assert.match(moonpig, /\/\/ notported: no TS class of that name\./);
+  assert.match(output, /import type \{ Health \} from '\.\.\/\.\.\/componets\/src\/health';/);
+  // Not exported: an exported class of the same name is then an error, not a silent merge.
+  assert.doesNotMatch(output, /export interface/);
+});
+
+test('a helper that also runs outside construction keeps every branch', () => {
+  const source = PIGMAN.replace(
+    'local function normal()',
+    'OnLater = function() common(false) end\nlocal function normal()',
+  );
+  assert.equal(typeOf('OnItemGet', emit(source)), 'PrefabInstance');
+  const setup = `local function Cb(inst) end
+  local function Setup(inst, moon) if not moon then inst:ListenForEvent("a", Cb) end end
+  --define
+  local function fn()
+    local inst = CreateEntity()
+    inst:AddComponent("health")
+    Setup(inst, true)
+    --later
+    return inst
+  end
+  return Prefab("moonpig", fn)`;
+  assert.equal(typeOf('Cb', emit(setup)), 'PrefabInstance');
+  const later = setup
+    .replace('--define', 'local function Later(inst) Setup(inst, false) end')
+    .replace('--later', 'inst:DoTaskInTime(1, Later)');
+  assert.equal(typeOf('Cb', emit(later)), 'MoonpigInstance');
+});
+
+test('a long union gets a name, and an entity without components stays a PrefabInstance', () => {
+  const prefabs = ids => ids.map(id => `Prefab("${id}", fn)`).join(', ');
+  const source = `local function Cb(inst) end
+  local function fn()
+    local inst = CreateEntity()
+    inst:AddComponent("health")
+    inst:ListenForEvent("attacked", Cb)
+    return inst
+  end
+  return `;
+  const output = emit(source + prefabs(['zz_a', 'zz_b', 'zz_c', 'zz_d']));
+  assert.equal(typeOf('Cb', output), 'PigmanPrefabs');
+  assert.match(output, /type PigmanPrefabs = ZzAInstance \| ZzBInstance \| ZzCInstance \| ZzDInstance;/);
+  assert.equal(
+    typeOf('Cb', emit(source.replace('inst:AddComponent("health")', '') + prefabs(['zz_a']))),
+    'PrefabInstance',
+  );
+});

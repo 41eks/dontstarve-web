@@ -1,5 +1,6 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
 import { prefabCallbacks } from './prefab-callbacks.mjs';
+import { prefabTypes as instanceTypes, nameUnions } from './prefab-types.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { solveTypes } from './type-solver.mjs';
@@ -84,6 +85,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const chunk = nodes.find(node => node.type === 'Chunk');
   const listeners = solveTypes(chunk, luaRoot);
   const callbacks = prefabCallbacks(chunk, file, listeners, luaRoot);
+  nameUnions(file, callbacks);
   const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
@@ -154,16 +156,12 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   });
 
   const notes = chunk.body.filter(statement => !defined.has(statement));
-  const instances = new Map();
-  for (const { instance } of callbacks.values()) {
-    if (instance) {
-      instances.set(instance.name, instance.from);
-    }
-  }
-  const imports = typeImports(texts.join('\n'), '../../componets/src/entityEvents', instances);
+  const types = instanceTypes(file, callbacks, new Set(names.map(({ exportName }) => exportName)));
+  const imports = typeImports([types.text, ...texts].join('\n'), '../../componets/src/entityEvents', types.imports);
   const sections = [
     [`// Scaffold from ${file}.`, ...header].join('\n'),
     imports,
+    types.text,
     ...(hasTodo ? [todoHelper(todo, file)] : []),
     notes.length
       ? `// Module-level Lua to port by hand:\n${notes.map(statement => luaComment(source, statement)).join('\n')}`

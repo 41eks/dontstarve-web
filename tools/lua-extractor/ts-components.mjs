@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -140,6 +140,16 @@ function classMethods(node, overloads) {
   return methods;
 }
 
+/**
+ * The arguments a scaffold has to write for the type parameters without a default: the entity type, or `any` when one
+ * of them is constrained to something else, which only the port can name.
+ */
+function typeArguments(node) {
+  const required = (node.typeParameters ?? []).filter(parameter => !parameter.default);
+  const open = required.every(({ constraint }) => !constraint || constraint.getText() === 'PrefabInstance');
+  return required.map(() => (open ? 'PrefabInstance' : 'any'));
+}
+
 let index;
 /** Lower-case class name → the classes so named, each with its file and methods. */
 function componentIndex() {
@@ -164,6 +174,7 @@ function componentIndex() {
           const entry = {
             className: statement.name.text,
             path,
+            typeArguments: typeArguments(statement),
             methods: classMethods(statement),
             properties: classProperties(statement),
             fields: classFields(statement),
@@ -190,6 +201,29 @@ export function componentClass(owner) {
   const classes = componentIndex().get(key) ?? [];
   const chosen = classes.length === 1 ? classes : classes.filter(entry => basename(entry.path, '.ts') === key);
   return chosen.length === 1 ? chosen[0] : undefined;
+}
+
+/**
+ * The type of a Lua component in `inst.components`: `{ className, path, typeArguments }` of its class, or of the one its
+ * file exports under the component's name, as inventory.ts does with `export { CreatureInventory as Inventory }`.
+ */
+export function componentType(component) {
+  const found = componentClass(component);
+  if (found) {
+    return found;
+  }
+  for (const directory of COMPONENT_DIRECTORIES) {
+    const path = `${directory}/${component}.ts`;
+    if (existsSync(join(root, path))) {
+      const exported = readFileSync(join(root, path), 'utf8').matchAll(/\bexport \{([^}]*)\} from/g);
+      const names = [...exported].flatMap(([, list]) => list.split(',').map(name => name.trim().split(' as ').at(-1)));
+      const className = names.find(name => name.toLowerCase() === component.toLowerCase());
+      if (className) {
+        return { className, path, typeArguments: [] };
+      }
+    }
+  }
+  return undefined;
 }
 
 /** The TS method a Lua component method call maps to: `{ className, path, required, accepted, private }`. */

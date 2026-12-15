@@ -110,9 +110,9 @@ export function emitStickHeadScaffold(
     if (
       callback &&
       (callback.slot === 'ListenForEvent' || payload?.kind === 'persist') &&
-      (instance === 'PrefabInstance' || instance === callback.instance?.name)
+      (instance === 'PrefabInstance' || instance === callback.instance?.type)
     ) {
-      bindPrefabCallback(scope, nodes[index].parameters, callback);
+      bindPrefabCallback(scope, nodes[index].parameters, { ...callback, instance: { type: instance } });
     }
   }
   if (payload?.kind === 'event' && scope.has(data.name)) {
