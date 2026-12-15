@@ -9,12 +9,13 @@ import { entityFlow } from './entity-flow.mjs';
 import { walkLua } from './lua-source.mjs';
 import { queryCall } from './scaffold-types.mjs';
 import { declareSpawnedFields } from './spawn-prefab.mjs';
+import { declaredFields, entityField } from './ts-components.mjs';
 import { variableOf } from './type-solver.mjs';
 
 const slots = new Set(persistRegistrations('PrefabInstance').map(rule => rule.name));
 const moduleRoot = new URL('../../packages/prefab/src/', import.meta.url);
 function parseModule(path) {
-  return ts.createSourceFile(path.href, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
+  return ts.createSourceFile(path.href, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
 }
 
 let fields;
@@ -63,7 +64,7 @@ function inheritedComponents(node) {
 }
 
 let classes;
-/** Every class of the prefab modules by its name without case: `{ name, module, entity, components, base }`. */
+/** Every class of the prefab modules by its name without case: `{ name, module, entity, components, fields, base, item }`. */
 function prefabClasses() {
   if (classes) {
     return classes;
@@ -92,6 +93,7 @@ function prefabClasses() {
         module: file.slice(0, -3),
         entity,
         components: declaredComponents(node),
+        fields: declaredFields(node),
         base: inheritedComponents(node),
         item: node.heritageClauses?.some(clause => clause.types[0].expression.text === 'ItemEntity') ?? false,
       };
@@ -99,6 +101,46 @@ function prefabClasses() {
     }
   }
   return classes;
+}
+
+const asMember = ({ name, module, components, fields, base, item }) => ({
+  name,
+  from: './' + module,
+  components,
+  fields,
+  base,
+  item,
+});
+
+/** The members of a type that names one exported entity class, such as a profile's `MonkeyInstance`. */
+export function instanceMembers(type) {
+  const found = prefabClasses()
+    .get(classKey(type))
+    ?.filter(({ name, entity }) => entity && name === type);
+  return found?.length === 1 ? found.map(asMember) : undefined;
+}
+
+/** The one declaration that all of `fields` agree on. */
+function sameField(fields) {
+  const [first] = fields;
+  const isSame = field =>
+    field && ['type', 'signal', 'private', 'optional'].every(property => field[property] === first[property]);
+  return first && fields.every(isSame) ? first : undefined;
+}
+
+/** How the TS classes of an entity declare a field; undefined when one has no class or the classes differ. */
+export function instanceField(members, name) {
+  return sameField(
+    members.map(({ from, fields, item }) =>
+      from ? (fields.get(name) ?? entityField(name, item ? 'ItemEntity' : 'PrefabInstance')) : undefined,
+    ),
+  );
+}
+
+/** How the entity classes that have a field declare it, when they agree: for an entity of an unknown prefab. */
+export function commonField(name) {
+  const classes = [...prefabClasses().values()].flat().filter(({ entity }) => entity);
+  return sameField(classes.map(({ fields }) => fields.get(name)).filter(Boolean));
 }
 
 /**
@@ -118,9 +160,7 @@ function instanceOf(file, id) {
   // The module of the same name wins; preserve the actual TS capitalization.
   const own = named.filter(entry => entry.module === module);
   const [match, ...others] = own.length ? own : named;
-  return match.entity && !others.length
-    ? { name: match.name, from: './' + match.module, components: match.components, base: match.base, item: match.item }
-    : undefined;
+  return match.entity && !others.length ? asMember(match) : undefined;
 }
 
 function globalCall(node, name) {

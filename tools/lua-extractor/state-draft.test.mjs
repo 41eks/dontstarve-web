@@ -530,3 +530,66 @@ return Armor`;
   assert.match(text, /TODO<unknown>\(5\) === 1/);
   assert.doesNotMatch(drafts(text), /unportedfield|condition = /);
 });
+
+test('a task field drafts Cancel through the class of the prefab, not through a list of field names', () => {
+  const cancel = field => `if inst.${field} ~= nil then inst.${field}:Cancel() end`;
+  const monkey = emitPrefabScaffold(
+    `local function Forget(inst) end
+    local function OnAttacked(inst, data)
+      ${cancel('task')}
+      inst.task = inst:DoTaskInTime(60, Forget)
+      ${cancel('_harassovertask')}
+      ${cancel('HasAmmo')}
+      local pending = inst.task
+      pending:Cancel()
+      if inst.curious then Use() end
+    end
+    local function fn()
+      local inst = CreateEntity()
+      inst:AddComponent("health")
+      inst:ListenForEvent("attacked", OnAttacked)
+      return inst
+    end
+    return Prefab("monkey", fn)`,
+    'prefabs/monkey.lua',
+    options,
+  );
+  assert.match(monkey, /OnAttacked\(inst: MonkeyInstance/);
+  assert.match(monkey, /State: task call Task\.Cancel\(\) → EntityTask\.Cancel\(\): void/);
+  assert.match(drafts(monkey), /\(inst\.task !== undefined\)/);
+  assert.match(drafts(monkey), /inst\.task!\.Cancel\(\);/);
+  // MonkeyInstance alone says that this one is a task: the Lua here never assigns it.
+  assert.match(drafts(monkey), /inst\._harassovertask!\.Cancel\(\);/);
+  assert.match(drafts(monkey), /pending!\.Cancel\(\);/);
+  assert.doesNotMatch(drafts(monkey), /HasAmmo.*Cancel/);
+  // Its other fields read by name too.
+  assert.match(drafts(monkey), /inst\.curious/);
+});
+
+test('a task field of an unknown prefab goes by the entity classes, and other TS types keep the hole', () => {
+  const emitFn = (body, name) => emitSourceScaffold(`local function fn(inst) ${body} end`, name, 'fn', [], options);
+  const restart = field => `inst.${field}:Cancel() inst.${field} = inst:DoTaskInTime(1, print)`;
+  assert.match(drafts(emitFn(restart('_curioustask'), 'brains/example.lua')), /inst\._curioustask!\.Cancel\(\);/);
+  // No class declares it, or the classes disagree: some keep `task` private.
+  for (const field of ['_notafieldtask', 'task']) {
+    const text = emitFn(restart(field), 'brains/example.lua');
+    assert.match(text, /State: task call Task\.Cancel/);
+    assert.doesNotMatch(drafts(text), /Cancel/);
+  }
+  // A component's port may keep the task as a type with the same Cancel, or as another one that keeps the hole.
+  const stop = (name, file, field) =>
+    emitSourceScaffold(
+      `function ${name}:Stop()
+        self.${field}:Cancel()
+        self.${field} = self.inst:DoTaskInTime(1, print)
+      end`,
+      file,
+      `${name}:Stop`,
+      [],
+      options,
+    );
+  assert.match(drafts(stop('Combat', 'components/combat.lua', 'retargettask')), /self\.retargettask!\.Cancel\(\);/);
+  const timer = stop('Stewer', 'components/stewer.lua', 'task');
+  assert.match(timer, /State: task call Task\.Cancel/);
+  assert.doesNotMatch(drafts(timer), /Cancel/);
+});

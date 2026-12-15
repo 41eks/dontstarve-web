@@ -13,17 +13,17 @@ import { componentClass, entityField } from './ts-components.mjs';
  * How a retained field with no registered mapping is read. Lua's read runs no code: class.lua's `__index` only looks the
  * value up, and property setters run from `__newindex`. (`inst.replica` loads components, and is no retained field.) The
  * ported class says whether the value is behind a signal. A field of `self` that no port declares yet keeps its Lua name;
- * one of another component or of the entity needs a public TS declaration.
+ * one of another component or of the entity needs a public TS declaration, for the entity in the class of its prefab.
  */
 function retainedRead(node, base, site, fact) {
   const field = node.identifier.name;
   const { receiver, owner } = fact(node.base) ?? {};
   const read = site(node);
-  if (read?.kind !== 'lua-retained' || ![undefined, 'EntityScript'].includes(fact(node)?.receiver)) {
+  if (read?.kind !== 'lua-retained' || ![undefined, 'EntityScript', 'Task'].includes(fact(node)?.receiver)) {
     return undefined;
   }
   if (receiver === 'EntityScript') {
-    const declared = entityField(field);
+    const declared = entityField(field) ?? fact(node)?.declared;
     return declared && !declared.private ? `${base}.${field}${declared.signal ? '.value' : ''}` : undefined;
   }
   if (receiver !== 'component') {
@@ -39,6 +39,9 @@ function retainedRead(node, base, site, fact) {
   const member = node.base.type === 'MemberExpression' ? '!.' : '.';
   return `${base}${member}${field}${declared?.signal ? '.value' : ''}`;
 }
+
+/** The TS types of a task that have Lua's Cancel: the entity's, or what a component keeps of one. */
+const CANCELS = /^EntityTask\b|\bCancel\(\): void/;
 
 /** `omitted` collects the locals whose initializer has no draft; a function inside another shares its set. */
 export function createStateDrafter({ site, fact, binding }, fn, omitted = new Set()) {
@@ -246,6 +249,10 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     if (api.draft.private && base !== 'this') {
       return undefined;
     }
+    const isTask = value.receiver === 'Task';
+    if (isTask && value.tsType && !CANCELS.test(value.tsType)) {
+      return undefined;
+    }
     const finish = call => (api.draft.after ? call + '; ' + base + '.' + api.draft.after : call);
     if (args.length && fact(args.at(-1))?.arity) {
       if (args.length === 1 && fact(args[0]).arity === 3 && fact(args[0]).unit === 'world') {
@@ -301,10 +308,12 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
       return undefined;
     }
     // inst.components.<id> is optional on the entity, as are its sound emitter and stategraph.
+    // A task field is too, unless TS declares it otherwise.
     const suffix =
-      receiver.type === 'MemberExpression' &&
-      ((['SoundEmitter', 'sg'].includes(receiver.identifier.name) && base !== 'sg') ||
-        fact(receiver)?.receiver === 'component')
+      (isTask && value.field && (!value.tsType || value.tsType.endsWith('undefined'))) ||
+      (receiver.type === 'MemberExpression' &&
+        ((['SoundEmitter', 'sg'].includes(receiver.identifier.name) && base !== 'sg') ||
+          fact(receiver)?.receiver === 'component'))
         ? '!.'
         : '.';
     const call = base + suffix + template.replace('$args', () => parts.join(', '));

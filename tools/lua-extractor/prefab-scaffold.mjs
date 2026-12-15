@@ -87,7 +87,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const listeners = solveTypes(chunk, luaRoot);
   const callbacks = prefabCallbacks(chunk, file, listeners, luaRoot);
   nameUnions(file, callbacks);
-  const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot });
+  const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot, callbacks });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
     todo = '_' + todo;

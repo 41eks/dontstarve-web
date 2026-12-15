@@ -2,6 +2,7 @@ import { basename } from 'node:path';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { listenerOf, solveTypes } from './type-solver.mjs';
 import { setterKind } from './lua-setters.mjs';
+import { commonField, instanceField } from './prefab-callbacks.mjs';
 import { luaSignatures } from './lua-signatures.mjs';
 import { componentClass, componentMethod, ownerMember } from './ts-components.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
@@ -179,8 +180,21 @@ const entityNames = new Set([
   'fx',
 ]);
 
-/** Static use sites, in source order. Keep the node index separate from the serializable report. */
-export function analyzeState(source, file, chunk = undefined, luaRoot = undefined, readOthers = true) {
+/** The TS type of a field that holds what DoTaskInTime or DoPeriodicTask returns. */
+const TASK_TYPE = /^EntityTask(?: \| undefined)?$/;
+
+/**
+ * Static use sites, in source order. Keep the node index separate from the serializable report. `callbacks` is what a
+ * prefab file knows of the entities its functions take (prefab-callbacks.mjs).
+ */
+export function analyzeState(
+  source,
+  file,
+  chunk = undefined,
+  luaRoot = undefined,
+  readOthers = true,
+  callbacks = new Map(),
+) {
   // Scaffolds pass their solved AST. A standalone state report starts from the source.
   if (!chunk) {
     chunk = parseLua(source);
@@ -294,9 +308,12 @@ export function analyzeState(source, file, chunk = undefined, luaRoot = undefine
     // The ported method's parameter types describe this function's own parameters.
     const method = id?.indexer === ':' && owner ? componentMethod(owner, id.identifier.name) : undefined;
     const sender = listenerOf(fn) && fn.parameters[0];
+    const members = callbacks.get(fn)?.instance?.members;
     for (const parameter of fn.parameters) {
       const { name } = parameter;
-      if (parameter === sender) {
+      if (members && parameter === fn.parameters[0]) {
+        bind(scope, name, { ...entity, members });
+      } else if (parameter === sender) {
         bind(scope, name, entity);
       } else if (name === 'self' && owner) {
         bind(scope, name, component(owner));
@@ -335,6 +352,25 @@ export function analyzeState(source, file, chunk = undefined, luaRoot = undefine
       });
     }
     return { ...unknown, luaType: found.type };
+  }
+
+  /**
+   * How TS declares a field of an entity beyond PrefabInstance: by the classes of its prefabs. A task field, which the
+   * Lua shows by itself, keeps its name on an entity whose prefab is not ported, and goes by the entity classes that
+   * have such a field when the prefab is unknown.
+   */
+  function declaredField({ members }, name, isTask) {
+    const found = members && instanceField(members, name);
+    if (found || !isTask) {
+      return found;
+    }
+    if (!members) {
+      return commonField(name);
+    }
+    const ported = members.filter(({ from }) => from);
+    return ported.length === 0 || instanceField(ported, name)
+      ? { type: 'EntityTask', signal: false, private: false, optional: true }
+      : undefined;
   }
 
   function field(node, scope, access, value, valueNode) {
@@ -377,14 +413,17 @@ export function analyzeState(source, file, chunk = undefined, luaRoot = undefine
     }
     const owner = (base.owner ?? 'EntityScript') + '.' + name;
     const mapping = stateField(owner);
-    const ts = (
-      base.receiver === 'component'
-        ? componentClass(base.owner)?.properties.get(name)
-        : ownerMember('PrefabInstance.' + name)?.type
-    )
-      // An alias is spelled out only where the field is called.
-      ?.split(' = ')[0];
-    const optional = base.receiver === 'component' && componentClass(base.owner)?.optional.has(name);
+    const inherited = base.receiver === 'component' ? undefined : ownerMember('PrefabInstance.' + name)?.type;
+    const declared =
+      base.receiver === 'component' || inherited
+        ? undefined
+        : declaredField(base, name, !collecting && handles.get(owner)?.receiver === 'Task');
+    const fullType =
+      base.receiver === 'component' ? componentClass(base.owner)?.properties.get(name) : (inherited ?? declared?.type);
+    // An alias is spelled out only where the field is called.
+    const ts = fullType?.split(' = ')[0];
+    const optional =
+      base.receiver === 'component' ? componentClass(base.owner)?.optional.has(name) : declared?.optional;
     const own = base.receiver !== 'component' || !className || base.owner.toLowerCase() === className.toLowerCase();
     const foreign = !own && readOthers && lua && !collecting ? foreignFields(lua, base.owner)(name) : undefined;
     const isInst = name === 'inst' && base.receiver === 'component';
@@ -419,6 +458,11 @@ export function analyzeState(source, file, chunk = undefined, luaRoot = undefine
       handles.set(owner, agrees ? next : undefined);
     }
     const handle = handles.get(owner);
+    const nilable = ts && ts + (optional && !ts.endsWith('undefined') ? ' | undefined' : '');
+    // TS may hold the task as something else, such as a cancel function: the type says so to the drafter.
+    if (TASK_TYPE.test(ts) || (!collecting && handle?.receiver === 'Task')) {
+      return { receiver: 'Task', field: true, ...(ts ? { tsType: nilable } : {}), ...(declared ? { declared } : {}) };
+    }
     // Restrict shared EntityScript field inference to confirmed network constructors.
     if (
       !collecting &&
@@ -427,12 +471,10 @@ export function analyzeState(source, file, chunk = undefined, luaRoot = undefine
     ) {
       return handle;
     }
-    const tsType =
-      base.receiver === 'component'
-        ? componentClass(base.owner)?.properties.get(name)
-        : ownerMember('PrefabInstance.' + name)?.type;
+    const tsType = fullType;
     return {
       ...snapshot(owner),
+      ...(declared ? { declared } : {}),
       ...typeOf(mapping),
       ...(tsType ? { tsType } : {}),
       ...(luaType && luaType !== 'unknown' ? { luaType } : {}),
@@ -935,9 +977,9 @@ export function analyzeState(source, file, chunk = undefined, luaRoot = undefine
 }
 
 /** The same AST nodes must be used for the scan and the per-hole lookups. */
-export function scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }) {
+export function scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot, callbacks }) {
   if (!stateHints && !stateDrafts) {
     return undefined;
   }
-  return { ...analyzeState(source, file, chunk, luaRoot), strict: stateDrafts };
+  return { ...analyzeState(source, file, chunk, luaRoot, true, callbacks), strict: stateDrafts };
 }

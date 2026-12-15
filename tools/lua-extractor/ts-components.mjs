@@ -88,6 +88,18 @@ function classFields(node) {
   return fields;
 }
 
+/** The fields classFields finds, each with its declared `type` (a signal's is that of its value) and `optional`. */
+export function declaredFields(node) {
+  const types = classProperties(node);
+  const optional = optionalProperties(node);
+  return new Map(
+    [...classFields(node)].map(([name, field]) => [
+      name,
+      { ...field, type: types.get(name)?.split(' = ')[0], optional: optional.has(name) },
+    ]),
+  );
+}
+
 /** The declared fields classFields leaves out. */
 function unreadableFields(node) {
   const fields = classFields(node);
@@ -279,6 +291,7 @@ export function componentMethod(owner, method) {
 /** The project classes state-api.mjs names as a `tsOwner` besides the components, and the bases they inherit from. */
 const OWNER_FILES = {
   PrefabInstance: 'packages/prefab/src/prefabInstance.ts',
+  EntityTask: 'packages/prefab/src/prefabInstance.ts',
   ItemEntity: 'packages/inventory/src/entity.ts',
   InstanceAnimState: 'packages/prefab/src/instanceAnimState.ts',
   AnimState: 'packages/animation/src/animState.ts',
@@ -306,16 +319,22 @@ function ownerClass(name) {
       methods: classMethods(node, overloads),
       overloads,
       properties: classProperties(node),
-      fields: classFields(node),
+      fields: declaredFields(node),
       base: base?.expression.getText(),
     });
   }
   return owners.get(name);
 }
 
-/** How PrefabInstance declares a field (see classFields), or undefined when it declares none of that name. */
-export function entityField(name) {
-  return ownerClass('PrefabInstance').fields.get(name);
+/** How PrefabInstance or ItemEntity declares or inherits a field (see declaredFields), or undefined. */
+export function entityField(name, className = 'PrefabInstance') {
+  for (let entry = ownerClass(className); entry; entry = entry.base && ownerClass(entry.base)) {
+    const field = entry.fields.get(name);
+    if (field) {
+      return field;
+    }
+  }
+  return undefined;
 }
 
 /** The member a `tsOwner` such as `PrefabInstance.addTag` names: a method's signature and arity, or a field's `type`. */

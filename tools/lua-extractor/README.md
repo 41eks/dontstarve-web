@@ -179,7 +179,14 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    authorize a draft. A read of any other `lua-retained` field drafts by its name, since a Lua field read runs no code
    (`class.lua` calls property setters from `__newindex` only): `self.condition` is `this.condition.value` when the
    ported class declares a signal, `this.condition` otherwise, and a field no port declares yet keeps its Lua name.
-   Fields of another component or of the entity need a public TS declaration. Writes still need a mapping. `luaModuleFunction(module, name)` maps a function of a module bound by
+   Fields of another component or of the entity need a public TS declaration. In a prefab file the entity's is that of
+   the class of its prefab (`inst.task` of a `MonkeyInstance`), as entity flow finds it. A field that holds a task, by its
+   TS type `EntityTask` or by the `DoTaskInTime` / `DoPeriodicTask` the file assigns to it, keeps that through the read:
+   `inst.task:Cancel()` drafts as `inst.task!.Cancel();`. Without a known prefab, as in a brain, such a field goes by the
+   entity classes that have one of that name, when all declare it alike and public; on an unported prefab it keeps its
+   Lua name. A component's port that holds the task as a type without
+   `Cancel(): void`, such as `ComponentTimer`, keeps the TODO.
+   Writes still need a mapping. `luaModuleFunction(module, name)` maps a function of a module bound by
    `local name = require("name")` to its TS export, and `recordField(record, field)` gives the TS type of each
    listed field of the table it returns. `cooking.GetRecipe` drafts as `GetRecipe(...)`; the port adds the import.
    Lua's `recipe and recipe.stacksize or 1` drafts as `(recipe?.stacksize ?? 1)` when the field is listed and not

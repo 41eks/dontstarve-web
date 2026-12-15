@@ -24,7 +24,7 @@ import {
 } from './scaffold-types.mjs';
 import { componentOf, groupOf, kindOf, listenerOf, solveTypes, variableOf } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
-import { bindPrefabCallback, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
+import { bindPrefabCallback, instanceMembers, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
 import { profileCallback } from './event-types.mjs';
 import { typeComponents } from './prefab-types.mjs';
 import { componentModule, componentType } from './ts-components.mjs';
@@ -186,8 +186,9 @@ export function emitStickHeadScaffold(
   const data = nodes[index].parameters[1];
   const { instance, payload } = signatures ? profileCallback(signatures, exportName, nodes[index]) : {};
   const listeners = solveTypes(chunk, luaRoot);
+  const callbacks = instance ? prefabCallbacks(chunk, file, listeners, luaRoot) : new Map();
   if (instance) {
-    const callback = prefabCallbacks(chunk, file, listeners, luaRoot).get(nodes[index]);
+    const callback = callbacks.get(nodes[index]);
     if (
       callback &&
       (callback.slot === 'ListenForEvent' || payload?.kind === 'persist') &&
@@ -206,11 +207,15 @@ export function emitStickHeadScaffold(
   if (payload?.kind === 'event' && scope.has(data.name)) {
     scope.set(data.name, { name: parameterNames[1], ...payload });
   }
+  // The profile's signature is the type of this function's own entity.
+  const { instance: inferred } = callbacks.get(nodes[index]) ?? {};
+  const members = inferred?.type === instance ? inferred?.members : instance && instanceMembers(instance);
+  callbacks.set(nodes[index], { instance: members && { type: instance, members } });
   const signature = `import type { ${exportName} as LuaSignature } from './${schema}.schema';`;
   return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, {
     unexecuted,
     jsDraft: stateDrafts,
-    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
+    stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot, callbacks }),
     scope,
   });
 }
