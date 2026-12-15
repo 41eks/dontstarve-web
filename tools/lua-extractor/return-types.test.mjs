@@ -27,7 +27,7 @@ test('a prefab fn returns the type of its own prefab through the common fn it ca
   );
   assert.match(
     output,
-    /function red\(\): NewredInstance \{\nlet inst = TODO<NewredInstance>\(7\);[^]*?\nreturn inst;\n\}/,
+    /function red\(\): NewredInstance \{\nlet inst = commonfn\("a"\) as NewredInstance;[^]*?\nreturn inst;\n\}/,
   );
   assert.match(output, /function blue\(\): NewredInstance \| NewblueInstance \{/);
   assert.doesNotMatch(output, /: unknown \{/);

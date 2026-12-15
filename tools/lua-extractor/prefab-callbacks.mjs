@@ -202,12 +202,12 @@ function changeComponents(chunk, flow, prefabs) {
 /**
  * What is known of the first parameter of each local or anonymous function: the `instance` type, a union of the types of all prefabs
  * whose entities its callers pass (entity-flow.mjs), and the `slot` that calls it, for an entity field such as OnSave or a listener.
- * The local of each `local inst = CreateEntity()`, or of a call of a local function, is a key too, with the `instance` type of the prefabs it becomes.
+ * The local of each `local inst = CreateEntity()` or `local inst = common()` is a key too, with the `instance` type of the prefabs it becomes.
  */
 export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
   const functions = new Map();
   const created = new Map();
-  const built = new Map();
+  const shared = new Map();
   const registrations = new Map();
   const reassigned = new Set();
   const otherUses = new Set();
@@ -225,7 +225,7 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
         if (globalCall(init, 'CreateEntity')) {
           created.set(variableOf(variable), variable);
         } else if (init?.type === 'CallExpression' && functions.has(variableOf(init.base))) {
-          built.set(variableOf(variable), variable);
+          shared.set(variableOf(variable), variable);
         } else if (init?.type === 'FunctionDeclaration') {
           functions.set(variableOf(variable), init);
         }
@@ -297,7 +297,7 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
       callbacks.set(fn, { instance, slot });
     }
   }
-  for (const [variable, node] of [...created, ...built]) {
+  for (const [variable, node] of [...created, ...shared]) {
     const instance = reassigned.has(variable) ? undefined : instanceFor(variable);
     if (instance) {
       callbacks.set(node, { instance });

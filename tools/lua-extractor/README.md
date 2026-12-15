@@ -482,6 +482,9 @@ the nodes of a behaviour tree, stays in the Lua of its statement.
   `CreateEntity()` when they are not known. Conditions, fields, `SetParent` and `return inst` after it are then code.
 - `let inst = TODO<PigmanInstance>(n);` for a prefab with a TS class and for an item, whose constructor the port calls:
   `CreateEntity()` makes neither. An item of an unknown prefab is a `TODO<ItemEntity>(n)`.
+- `let inst = common(false) as MoonpigInstance;` for a local function that makes the entity itself, or calls one that does,
+  and `return common(false);` likewise. Literals, known names and functions of the file are written as arguments, the ones
+  Lua omits are `undefined`, and any other is a hole. An item of an unknown prefab is `as ItemEntity`.
 - The manager gives the entity its world and position after the prefab's fn returns. A spawn inside the fn therefore has
   `TODO<PrefabWorldContext>(n)` for the world the port passes in, and no position from the new entity. A callback
   registered inside the fn runs later and reads both from the entity.
