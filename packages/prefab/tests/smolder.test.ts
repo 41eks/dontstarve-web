@@ -1,11 +1,13 @@
 import { expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { Burnable } from '../../componets/src/burnable';
+import { Health } from '../../componets/src/health';
+import { InventoryItem } from '../../componets/src/inventoryitem';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Propagator } from '../../componets/src/propagator';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { addComponent } from '../src/components';
-import { prefabInstance, type PrefabInstance } from '../src/prefabInstance';
+import { createEmptyEntity, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { PlaySound } from '../src/sound';
 import { FireFxHost } from '../src/treeFire';
 
@@ -65,6 +67,42 @@ it('starts below zero heat after being smothered, then can smolder again', () =>
   const detach = vi.spyOn(inst.sprite, 'detachFx');
   inst.remove();
   expect(detach).toHaveBeenCalledOnce();
+  fire.dispose();
+  scheduler.dispose();
+});
+
+it('burns whoever picks up a smoldering item, and holds off heat for 5 s once it is dropped', () => {
+  const { scheduler, fire, inst, burnable, propagator, heat } = setup();
+  const item = new InventoryItem(inst);
+  const player = createEmptyEntity('wilson').instance;
+  player.BindScheduler(scheduler);
+  const health = addComponent(player, 'health', Health, 100);
+  const burnt = vi.fn();
+  player.ListenForEvent('burnt', burnt);
+  heat();
+  expect(item.OnPickup(player)).toBe(false);
+  expect(burnable.IsSmoldering()).toBe(false);
+  expect(health.currenthealth).toBe(97);
+  expect(burnt).toHaveBeenCalledOnce();
+  // Nothing smolders any more, so the next pickup is harmless.
+  item.OnPickup(player);
+  expect(health.currenthealth).toBe(97);
+
+  player.setPosition(7, 0, 9);
+  item.OnPutInInventory(player);
+  expect(inst.parent).toBe(player);
+  expect(inst.inlimbo).toBe(true);
+  // Dropped straight from its holder, it lies where the holder stands.
+  item.OnDropped();
+  expect(inst.parent).toBeUndefined();
+  expect(inst.inlimbo).toBe(false);
+  expect(inst.getPosition()).toMatchObject({ x: 7, y: 0, z: 9 });
+  expect(propagator.delay.value.status).toBe('scheduled');
+  scheduler.advance(5);
+  expect(propagator.delay.value.status).not.toBe('scheduled');
+  item.dispose();
+  inst.remove();
+  player.remove();
   fire.dispose();
   scheduler.dispose();
 });

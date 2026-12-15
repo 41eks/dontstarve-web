@@ -363,7 +363,8 @@ describe('torch prefab burning lifecycle', () => {
       // inventoryitem:OnPutInInventory(owner): the owner's SoundEmitter is at the player.
       const doer = testPlayer({ model: player, inventory });
       const saved = () => {
-        const { components } = items.exportRecords().find(record => record.id === 'torch-lit')!;
+        // Pocketed, it is saved by its holder and no longer among the world's records.
+        const components = entity.GetPersistData();
         // fueled.lua OnSave omits a full torch.
         return { remainingFuel: components.fueled?.fuel ?? TORCH_FUEL, torchLit: components.torch?.lit ?? false };
       };

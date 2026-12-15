@@ -248,7 +248,7 @@ describe('caged birds', () => {
     expect(caged.components.perishable.GetPercent()).toBeCloseTo(1 - (600 * PERISH_CAGE_MULT) / BIRD_PERISH_TIME, 5);
 
     const carried = createCaughtBird();
-    carried.components.inventoryitem.SetOwner(createEmptyEntity('wilson').instance);
+    carried.components.inventoryitem.BindHolder(createEmptyEntity('wilson').instance);
     settle(carried, 600);
     expect(carried.components.perishable.GetPercent()).toBeCloseTo(1 - 600 / BIRD_PERISH_TIME, 5);
   });
@@ -305,7 +305,7 @@ describe('caged birds', () => {
     // Carried by the player: its owner is the player and its slot the player's.
     const holder = createEmptyEntity('wilson').instance;
     holder.ListenForEvent('murdered', (_inst, data) => murdered(data));
-    bird.components.inventoryitem.SetOwner(holder, {
+    bird.components.inventoryitem.BindHolder(holder, {
       address: { containerId: 'player:inventory', slotKey: '0' },
       changed() {},
       remove,

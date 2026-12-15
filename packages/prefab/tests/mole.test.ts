@@ -225,7 +225,7 @@ it('revalidates stolen bait at frame 12 and cancels a stolen target that moved i
   expect(mole.components.inventory!.IsFull()).toBe(false);
   expect(mole.components.inventory!.GetItems()).toHaveLength(0);
   // A player picked it up: its owner is the player.
-  bait.components.inventoryitem.SetOwner(createEmptyEntity('wilson').instance);
+  bait.components.inventoryitem.BindHolder(createEmptyEntity('wilson').instance);
   f.scheduler.advance(1 / 30);
   await settle();
   expect(mole.components.inventory!.GetItems()).toHaveLength(0);
@@ -257,7 +257,7 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   expect(mole.components.inventoryitem.canbepickedup).toBe(true);
   expect(f.drops[0].entity).toBe(bait);
   expect(f.drops[0].entity!.snapshot().count).toBe(3);
-  mole.components.inventoryitem.SetOwner(createEmptyEntity('wilson').instance);
+  mole.components.inventoryitem.BindHolder(createEmptyEntity('wilson').instance);
   mole.PushEvent('onputininventory', mole.components.inventoryitem.owner);
   expect(hill.components.spawner.child).toBeUndefined();
   expect(mole.home).toBeUndefined();
@@ -420,7 +420,7 @@ it('day sleep clears sniff at frame 1, plays only the sleep event and keeps capt
   f.scheduler.advance(28 / 30);
   expect(played.mock.calls.map(call => call[0])).toEqual(['dontstarve_DLC001/creatures/mole/sleep']);
   const owner = createEmptyEntity('wilson').instance;
-  mole.components.inventoryitem.SetOwner(owner);
+  mole.components.inventoryitem.BindHolder(owner);
   mole.PushEvent('onputininventory', owner);
   played.mockClear();
   f.scheduler.advance(10);

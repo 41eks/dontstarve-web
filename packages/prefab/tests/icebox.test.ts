@@ -78,7 +78,7 @@ it('stops frozen perishables in a fridge and below zero, with nocool/lowcool usi
   // Held in an icebox: the item's owner is the icebox itself.
   const fridge = createEmptyEntity('icebox').instance;
   fridge.addTag('fridge');
-  item.components.inventoryitem.SetOwner(fridge);
+  item.components.inventoryitem.BindHolder(fridge);
   const perish = item.components.perishable;
   perish.SetPerishTime(100);
   perish.StartPerishing();
@@ -188,7 +188,7 @@ it('honours lowcool, nocool, heater falloff and ignored stones, and cleans up wo
   const fridge = createEmptyEntity('icebox').instance;
   fridge.addTag('fridge');
   fridge.addTag('lowcool');
-  item.components.inventoryitem.SetOwner(fridge);
+  item.components.inventoryitem.BindHolder(fridge);
   const heater = new Heater({ addTag() {}, removeTag() {} });
   heater.SetHeat(60);
   const source = {

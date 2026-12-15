@@ -1763,7 +1763,7 @@ export class InventoryStore {
       if (!entity) {
         continue;
       }
-      entity.components.inventoryitem.SetOwner(this.holderOf(address.containerId), {
+      entity.components.inventoryitem.BindHolder(this.holderOf(address.containerId), {
         address: cloneAddress(address),
         DropItem: (item, position) => this.DropItem(item, position),
         changed: () => {

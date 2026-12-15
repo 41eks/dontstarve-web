@@ -147,7 +147,7 @@ export class CreatureInventory {
   /** The creature holds the equipped inst; inst:Remove() of it frees the slot. */
   private PutInEquipSlot(eslot: EquipmentKind, item: ItemEntity): void {
     this.equipslots.set(eslot, item);
-    item.components.inventoryitem.SetOwner(this.inst, {
+    item.components.inventoryitem.BindHolder(this.inst, {
       address: { containerId: `creature:${this.inst.id}:equip`, slotKey: eslot },
       changed: () => undefined,
       remove: () => {
@@ -311,7 +311,7 @@ export class CreatureInventory {
   private PutInSlot(index: number, item: ItemEntity): void {
     const slot = this.slots[index];
     // The creature itself is the item's owner; the slot is its inventory's.
-    item.components.inventoryitem.SetOwner(this.inst, {
+    item.components.inventoryitem.BindHolder(this.inst, {
       address: { containerId: `creature:${this.inst.id}`, slotKey: String(index) },
       changed: () => undefined,
       remove: () => {

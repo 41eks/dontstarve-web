@@ -609,7 +609,7 @@ describe('SoundEmitter', () => {
     item.transform.setPosition(far, 0, 0);
     UpdateSoundListener(new THREE.Vector3());
     // owner:AddChild: the held inst sounds where its holder stands, not where it was picked up.
-    item.components.inventoryitem.SetOwner({
+    item.components.inventoryitem.BindHolder({
       hasTag: () => false,
       getPosition: () => holder,
       PushEvent() {},

@@ -113,7 +113,7 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     });
     configureFishingRodEntity(entity);
     // Held in the player's hand: the player owns it.
-    entity.components.inventoryitem.SetOwner(animation, {
+    entity.components.inventoryitem.BindHolder(animation, {
       address: equipmentSlotAddress('hand'),
       remove: () => {
         entity.destroy();
