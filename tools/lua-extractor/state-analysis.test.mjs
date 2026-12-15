@@ -3,6 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { parseLua } from './lua-eval.mjs';
+import { setterKind } from './lua-setters.mjs';
 import { loadLuaConstants } from './lua-signatures.mjs';
 import { analyzeState } from './state-analysis.mjs';
 import { stateAPI, stateAPIs } from './state-api.mjs';
@@ -245,7 +247,7 @@ test('field reads and writes show the type, the assigned value and the property 
   mkdirSync(join(luaRoot, 'components'));
   writeFileSync(
     join(luaRoot, 'components/otherpart.lua'),
-    `local function onlevel(self, level) end
+    `local function onlevel(self, level) self.inst:AddOrRemoveTag("leveled", level > 0) end
 local OtherPart = Class(function(self, inst)
   self.inst = inst
   self.level = 0
@@ -280,12 +282,45 @@ end`;
   assert.equal(written(5).type, 'number');
   assert.equal(written(6).type, '"idle" | "held"');
   assert.equal(written(7).type, 'function | nil');
-  assert.deepEqual(written(14).setter, { name: 'onholder', line: 1 });
+  assert.deepEqual(written(14).setter, { name: 'onholder', line: 1, does: 'effects' });
 
   const scaffold = emitComponentScaffold(source, 'components/fielddemo.lua', { stateHints: true, luaRoot });
-  assert.match(scaffold, /write FieldDemo\.holder: EntityScript \| nil = nil \(runs setter onholder, Lua 1\)\n/);
-  assert.match(scaffold, /write FieldDemo\.count: number \(runs setter, Lua 11\)/);
+  assert.match(
+    scaffold,
+    /write FieldDemo\.holder: EntityScript \| nil = nil \(runs setter onholder, Lua 1: side effects\)\n/,
+  );
+  assert.match(scaffold, /write FieldDemo\.count: number \(runs setter, Lua 11: side effects\)/);
   // Another component's field, also through a field that holds that component, comes from its own file.
-  const level = /write otherpart\.level: number(?: = unknown)? \(runs setter onlevel, components\/otherpart\.lua:1\)/g;
+  const level =
+    /write otherpart\.level: number(?: = unknown)? \(runs setter onlevel, components\/otherpart\.lua:1: tags only\)/g;
   assert.equal(scaffold.match(level)?.length, 2);
+});
+
+test('a property setter is classified by everything it does, through its helpers and locals', () => {
+  const kind = text => {
+    const chunk = parseLua(text);
+    return setterKind(text, chunk, chunk.body.at(-1).identifier);
+  };
+  const helpers = `local function light(self) self.inst:AddOrRemoveTag("canlight", not self:IsBurning()) end
+local function sync(self, replica, value) replica:SetCurrent(value) end
+`;
+  assert.equal(kind(`${helpers}local function on(self, value) light(self) end`), 'tags');
+  assert.equal(
+    kind(`${helpers}local function on(self, value) sync(self, self.inst.replica.sanity, value) end`),
+    'replica',
+  );
+  assert.equal(
+    kind(`local function on(self, value)
+  local classified = self.inst.player_classified
+  if classified ~= nil then classified.speed:set(math.ceil(value)) end
+end`),
+    'replica',
+  );
+  // Replication beside tags needs no port; any other work makes the whole setter a side effect.
+  assert.equal(
+    kind('local function on(self, v) self.inst.replica.x:Set(v) self.inst:AddOrRemoveTag("x", v) end'),
+    'tags',
+  );
+  assert.equal(kind('local function on(self, v) self.inst:AddTag("x") self.step = v end'), 'effects');
+  assert.equal(kind('local function on(self, v) v:AddTag("held") end'), 'effects');
 });

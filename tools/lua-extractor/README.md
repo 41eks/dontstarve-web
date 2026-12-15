@@ -117,14 +117,16 @@ it differs, and `setter` is the function the component's `Class(ctor, nil, { own
 
 ```ts
 // Lua 61: self.owner = nil
-// State: lua-retained write InventoryItem.owner: Owner | null = nil (runs setter onowner, Lua 9)
+// State: lua-retained write InventoryItem.owner: Owner | null = nil (runs setter onowner, Lua 9: replica only)
 ```
 
 - The type is the one the ported TS class declares. Without it, the type joins every value that the Lua file owning the
   field assigns to it, and `nil` means it is also cleared. `EntityScript` or `function` can come from how the field is
   used. `unknown`, alone or in a union, marks a value that could not be typed.
-- Lua runs the setter on every assignment of the property, also the constructor's first one and one from another file. A
-  setter that only updates `replica` needs no port in single-player. Setters that a component adds or removes at run time
+- Lua runs the setter on every assignment of the property, also the constructor's first one and one from another file. The
+  hint ends in what the setter does, followed through its helper functions (`setter.does` in the JSON): `tags only` adds
+  and removes tags of its own inst, `replica only` updates the client's copy, and `side effects` is anything else.
+  [Property setters](../../packages/componets/AGENTS.md#property-setters) says how to port each. Setters that a component adds or removes at run time
   (`addsetter`, `removesetter`, `makereadonly`) are not followed.
 - Fields of an entity's own table (`EntityScript.foo`) are joined over the current file only. `inst.sg.statemem` has no
   hints.

@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
+import { setterKind } from './lua-setters.mjs';
 import { luaSignatures } from './lua-signatures.mjs';
 import { componentClass, componentMethod, ownerMember } from './ts-components.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
@@ -96,6 +97,9 @@ function usedAsEntity(fn, name) {
   }
   return found && !rebound;
 }
+
+/** How a hint names what a property setter does; packages/componets/AGENTS.md says how to port each. */
+const SETTER_LABELS = { tags: 'tags only', replica: 'replica only', effects: 'side effects' };
 
 /** Units of time and angle: their type counts, but a hint for each use would only repeat a familiar number. */
 const UNIT_CONSTANTS = new Set(['FRAMES', 'PI', 'PI2', 'TWOPI', 'DEGREES', 'RADIANS']);
@@ -204,6 +208,7 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
             setters.set(`${declared ?? className}.${key.name}`, {
               ...(value.type === 'Identifier' ? { name: value.name } : {}),
               line: (fn ?? value).loc.start.line,
+              does: setterKind(source, chunk, value),
             });
           }
         }
@@ -864,7 +869,7 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
       const written = site.assigned && site.assigned !== site.type ? ' = ' + site.assigned : '';
       const { setter } = site;
       const setterText = setter
-        ? ` (runs setter${setter.name ? ' ' + setter.name : ''}, ${setter.file ?? 'Lua'}${setter.file ? ':' : ' '}${setter.line})`
+        ? ` (runs setter${setter.name ? ' ' + setter.name : ''}, ${setter.file ?? 'Lua'}${setter.file ? ':' : ' '}${setter.line}: ${SETTER_LABELS[setter.does]})`
         : '';
       const local = access === 'bind' || access === 'assign';
       const called = site.args ? '(' + site.args.join(', ') + ')' : '';
