@@ -608,7 +608,7 @@ function teleport_func(
 
 /** staff.lua onfinished: the gem shatters as the staff is removed. */
 function onfinished(inst: ItemEntity): boolean {
-  PlaySound('dontstarve/common/gem_shatter', inst.components.inventoryitem.GetHeldPosition() ?? inst.position);
+  PlaySound('dontstarve/common/gem_shatter', inst.position);
   return inst.remove();
 }
 

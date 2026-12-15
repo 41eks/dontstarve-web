@@ -10,7 +10,7 @@ export interface TemperatureOwner {
 export interface TemperatureInst {
   readonly isRemoved: boolean;
   readonly components: {
-    inventoryitem: { readonly owner: TemperatureOwner | null; GetHeldPosition(): Vector3 | undefined };
+    inventoryitem: { readonly owner: TemperatureOwner | null };
   };
   getPosition(): Vector3;
   GetIsWet(): boolean;
@@ -91,11 +91,7 @@ export class Temperature {
     const owner = this.inst.components.inventoryitem.owner;
     return owner?.hasTag('pocketdimension_container')
       ? (this.ambient?.value ?? 35)
-      : (this.world?.getLocalTemperature?.(this.getPosition()) ?? this.ambient?.value ?? 35);
-  }
-  private getPosition(): Vector3 {
-    // A held inst is its holder's child, at the holder's position.
-    return this.inst.components.inventoryitem.GetHeldPosition() ?? this.inst.getPosition();
+      : (this.world?.getLocalTemperature?.(this.inst.getPosition()) ?? this.ambient?.value ?? 35);
   }
   IgnoreTags(...tags: string[]): void {
     this.ignoreheatertags = ['INLIMBO', ...tags];
@@ -156,7 +152,7 @@ export class Temperature {
     } else {
       let delta = ambient - current;
       if (!owner?.hasTag('pocketdimension_container')) {
-        const position = this.getPosition(),
+        const position = this.inst.getPosition(),
           scale = this.world?.unitScale ?? 1,
           radius = 10 * scale;
         const self: object = this.inst; // a heater found here may be this inst itself; only identity is compared

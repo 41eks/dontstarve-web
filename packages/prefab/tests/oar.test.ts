@@ -271,6 +271,8 @@ it('round-trips c_spawn and c_give oars through c_save across ground and equipme
       hasTag: () => false,
       getPosition: () => position,
       PushEvent: events,
+      AddChild() {},
+      RemoveChild() {},
       OpenEquipmentView: () => ({
         AnimState: anim,
         PushEvent: events,

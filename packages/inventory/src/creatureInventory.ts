@@ -29,6 +29,9 @@ export interface CreatureInventoryInst {
   hasTag(tag: string): boolean;
   getPosition(): Vector3;
   PushEvent(name: string, data?: unknown): void;
+  /** EntityScript:AddChild / RemoveChild: its items are its children. */
+  AddChild(child: object): void;
+  RemoveChild(child: object): void;
   /** SpawnSaveRecord of an item, in the creature's world, for OnLoad. */
   readonly worldServices?: { readonly restoreItem?: (record: HeldEntityRecord) => ItemEntity };
   /** The creature as an equipped inst's callbacks see it: a slot of its AnimState for the item's art. */
@@ -135,8 +138,8 @@ export class CreatureInventory {
       }
     }
     item.flush();
-    item.components.inventoryitem.OnPutInInventory(this.inst);
     this.PutInEquipSlot(eslot, item);
+    item.components.inventoryitem.OnPutInInventory(this.inst);
     equippable.Equip(this.inst);
     this.inst.PushEvent('equip', { item, eslot });
     return true;
@@ -164,7 +167,7 @@ export class CreatureInventory {
     if (item) {
       item.components.equippable?.Unequip(this.inst);
       this.equipslots.delete(eslot);
-      item.components.inventoryitem.owner = null;
+      item.components.inventoryitem.OnRemoved();
     }
     this.inst.PushEvent('unequip', { item, eslot });
     return item;
@@ -316,7 +319,7 @@ export class CreatureInventory {
           return false;
         }
         slot.setEntity(null);
-        item.components.inventoryitem.owner = null;
+        item.components.inventoryitem.OnRemoved();
         item.destroy();
         return true;
       },
@@ -343,7 +346,7 @@ export class CreatureInventory {
     }
     slot.setEntity(null);
     this.inst.PushEvent('itemlose', { prev_item: item, slot: this.slots.indexOf(slot) + 1 });
-    item.components.inventoryitem.owner = null;
+    item.components.inventoryitem.OnRemoved();
   }
   /** inventory.lua DropItem; an item already removed from its slot, as a failed shelf take leaves it, still drops. */
   DropItem(item: ItemEntity, _ondeath?: boolean, _keepequip?: boolean): void {
@@ -458,7 +461,7 @@ export class CreatureInventory {
       const item = slot.getEntity();
       slot.setEntity(null);
       if (item) {
-        item.components.inventoryitem.owner = null;
+        item.components.inventoryitem.OnRemoved();
         item.destroy();
       }
     }

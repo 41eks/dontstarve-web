@@ -143,21 +143,27 @@ function heldTree(entities: readonly ItemEntity[]): Set<ItemEntity> {
   return tree;
 }
 
+/** inventory.inst: the actor whose inventory it is, and the parent of what it holds. */
+export type InventoryHolder = import('../../componets/src/inventoryitem').InventoryActor & ItemOwner;
+
 export class InventoryStore {
   /** inventory.lua opencontainers: the inst of each container this inventory's owner has open. */
   readonly opencontainers = new Set<ContainerInst>();
   private activeItemPrevSlot?: SlotAddress;
-  private actor: import('../../componets/src/inventoryitem').InventoryActor = {
+  /** Until bindActor the store has no inst, and what it holds has no parent. */
+  private actor: InventoryHolder = {
     hasTag: tag => tag === 'player',
     getPosition: () => new Vector3(),
     PushEvent() {},
+    AddChild() {},
+    RemoveChild() {},
   };
   private readonly receipts = new Set<
     (received: readonly InventorySlotDelta[], source?: import('../../componets/src/inventoryitem').ItemPosition) => void
   >();
 
   /** The inventory's inst (inventory.inst): the owner of the items in its own slots, including those it already holds. */
-  bindActor(actor: import('../../componets/src/inventoryitem').InventoryActor): void {
+  bindActor(actor: InventoryHolder): void {
     this.actor = actor;
     this.bindOwners();
   }
@@ -1825,8 +1831,11 @@ export class InventoryStore {
       const registrations = restore ? this.playerRegistrations() : this.registrations;
       const old = new Set(registrations.flatMap(({ slot }) => (slot.getEntity() ? [slot.getEntity()!] : [])));
       if (restore) {
+        // Every inst leaves its holder first, so that removing a holder does not take its contents with it.
         for (const entity of old) {
-          entity.components.inventoryitem.owner = null;
+          entity.components.inventoryitem.OnRemoved();
+        }
+        for (const entity of old) {
           this.entities.destroy(entity);
         }
       }
@@ -1847,7 +1856,9 @@ export class InventoryStore {
         return { slot, entity };
       });
       for (const entity of old) {
-        entity.components.inventoryitem.owner = null;
+        if (!retained.has(entity)) {
+          entity.components.inventoryitem.OnRemoved();
+        }
       }
       for (const { slot, entity } of prepared) {
         slot.setEntity(entity);

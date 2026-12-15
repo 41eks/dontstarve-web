@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, assert, expect, it, vi } from 'vitest';
 import { CHESTER_EYEBONE_ID, ChesterEyeboneInstance } from '../src/chester_eyebone';
+import { createEmptyEntity } from '../src/prefabInstance';
 import { WORLD_SCALE } from '../src/tile';
+import { Follow } from '../../behaviours/src/follow';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
@@ -152,5 +154,54 @@ it('c_spawns, c_gives, saves and reloads the eyebone state', async () => {
     ground.prefabs.dispose();
     second.ground.displays.dispose();
     second.ground.prefabs.dispose();
+  }
+});
+
+it('held, the bone is where the player is: Chester follows it there and is summoned around it', () => {
+  const { ground, inventory, spawn } = setup();
+  const player = createEmptyEntity('wilson').instance;
+  player.setPosition(400, 0, -300);
+  inventory.bindActor(player);
+  const summoned: THREE.Vector3[] = [];
+  ground.world.spawnPrefab = (_prefab, position) => {
+    summoned.push(new THREE.Vector3(position!.x, position!.y, position!.z));
+    return undefined;
+  };
+  try {
+    const inst = spawn();
+    // On the ground without a Chester, FixChester only closes the eye.
+    inst.components.inventoryitem.onputininventoryfn?.(inst, player);
+    ground.scheduler.advance(2);
+    expect(summoned).toEqual([]);
+
+    expect(inventory.GiveItem(inst)).toBe(true);
+    expect(inst.parent).toBe(player);
+    expect(inst.transform.position).toMatchObject({ x: 0, y: 0, z: 0 });
+    expect(inst.getPosition()).toEqual(player.getPosition());
+    ground.scheduler.advance(2);
+    expect(summoned).toHaveLength(1);
+    expect(summoned[0].distanceTo(player.getPosition())).toBeCloseTo(30 * WORLD_SCALE);
+
+    // Chester's leader is the bone, and the bone moves with the player.
+    player.setPosition(500, 0, -200);
+    const chester = createEmptyEntity('chester').instance;
+    chester.setPosition(400, 0, -300);
+    const GoToPoint = vi.fn();
+    const locomotor = { GoToPoint, Stop: vi.fn(), RunInDirection: vi.fn(), WalkInDirection: vi.fn() };
+    Object.assign(chester.components, { locomotor });
+    const follow = new Follow(chester as never, () => inst as never, 1, 2, 3);
+    follow.attach({ getTime: () => 0, random: () => 0 } as never);
+    follow.Visit();
+    expect(GoToPoint.mock.calls[0][0]).toEqual(player.getPosition());
+
+    // Dropped, it is an entity of its own again, where it was put down.
+    inventory.DropItem(inst);
+    expect(inst.parent).toBeUndefined();
+    expect(inst.inlimbo).toBe(false);
+    player.setPosition(0, 0, 0);
+    expect(inst.getPosition()).toMatchObject({ x: 500, z: -200 });
+  } finally {
+    ground.displays.dispose();
+    ground.prefabs.dispose();
   }
 });

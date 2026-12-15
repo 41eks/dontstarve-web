@@ -41,9 +41,11 @@ function lanternOwner() {
   const player = createEmptyEntity('wilson').instance;
   const events = new EventEmitter<Record<string, unknown>>();
   const pushed = vi.fn();
-  const owner: import('../../signals/src').EquipmentOwner & { hasTag(): boolean; getPosition(): THREE.Vector3 } = {
+  const owner: import('../../signals/src').EquipmentOwner & import('../../inventory/src').ItemOwner = {
     hasTag: () => true,
     getPosition: () => player.getPosition(),
+    AddChild() {},
+    RemoveChild() {},
     PushEvent: (name: string, data?: unknown) => {
       pushed(name, data);
       events.emit(name, data);

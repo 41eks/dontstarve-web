@@ -225,7 +225,7 @@ it('revalidates stolen bait at frame 12 and cancels a stolen target that moved i
   expect(mole.components.inventory!.IsFull()).toBe(false);
   expect(mole.components.inventory!.GetItems()).toHaveLength(0);
   // A player picked it up: its owner is the player.
-  bait.components.inventoryitem.owner = createEmptyEntity('wilson').instance;
+  bait.components.inventoryitem.SetOwner(createEmptyEntity('wilson').instance);
   f.scheduler.advance(1 / 30);
   await settle();
   expect(mole.components.inventory!.GetItems()).toHaveLength(0);
@@ -257,7 +257,7 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   expect(mole.components.inventoryitem.canbepickedup).toBe(true);
   expect(f.drops[0].entity).toBe(bait);
   expect(f.drops[0].entity!.snapshot().count).toBe(3);
-  mole.components.inventoryitem.owner = createEmptyEntity('wilson').instance;
+  mole.components.inventoryitem.SetOwner(createEmptyEntity('wilson').instance);
   mole.PushEvent('onputininventory', mole.components.inventoryitem.owner);
   expect(hill.components.spawner.child).toBeUndefined();
   expect(mole.home).toBeUndefined();
@@ -271,7 +271,7 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   // Held, the mole is in limbo: _DisableBrain_Internal dropped its brain.
   expect(mole.inlimbo).toBe(true);
   expect(mole.brain).toBeUndefined();
-  mole.components.inventoryitem.owner = null;
+  mole.components.inventoryitem.OnRemoved();
   mole.PushEvent('ondropped', undefined);
   expect(mole.stategraph.stateName).toBe('stunned');
   await f.advance(10);
@@ -420,13 +420,13 @@ it('day sleep clears sniff at frame 1, plays only the sleep event and keeps capt
   f.scheduler.advance(28 / 30);
   expect(played.mock.calls.map(call => call[0])).toEqual(['dontstarve_DLC001/creatures/mole/sleep']);
   const owner = createEmptyEntity('wilson').instance;
-  mole.components.inventoryitem.owner = owner;
+  mole.components.inventoryitem.SetOwner(owner);
   mole.PushEvent('onputininventory', owner);
   played.mockClear();
   f.scheduler.advance(10);
   expect(played).not.toHaveBeenCalled();
   expect(mole.stategraph.sg.timelineSnapshot!.value.status).toBe('paused');
-  mole.components.inventoryitem.owner = null;
+  mole.components.inventoryitem.OnRemoved();
   mole.PushEvent('ondropped', undefined);
   expect(mole.stategraph.stateName).toBe('stunned');
   f.dispose();

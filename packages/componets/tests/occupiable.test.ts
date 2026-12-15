@@ -174,7 +174,14 @@ describe('caged birds', () => {
 
   it('leaves a perished item in a creature inventory that was given no spawner', () => {
     const inventory = new Inventory(
-      { id: 'mole', hasTag: () => false, getPosition: () => new THREE.Vector3(), PushEvent: vi.fn() },
+      {
+        id: 'mole',
+        hasTag: () => false,
+        getPosition: () => new THREE.Vector3(),
+        PushEvent: vi.fn(),
+        AddChild() {},
+        RemoveChild() {},
+      },
       1,
       vi.fn(),
     );
@@ -241,7 +248,7 @@ describe('caged birds', () => {
     expect(caged.components.perishable.GetPercent()).toBeCloseTo(1 - (600 * PERISH_CAGE_MULT) / BIRD_PERISH_TIME, 5);
 
     const carried = createCaughtBird();
-    carried.components.inventoryitem.owner = createEmptyEntity('wilson').instance;
+    carried.components.inventoryitem.SetOwner(createEmptyEntity('wilson').instance);
     settle(carried, 600);
     expect(carried.components.perishable.GetPercent()).toBeCloseTo(1 - 600 / BIRD_PERISH_TIME, 5);
   });

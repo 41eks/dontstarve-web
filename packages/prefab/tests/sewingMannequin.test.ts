@@ -61,6 +61,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     hasTag: () => false,
     getPosition: () => playerPosition.clone(),
     PushEvent: () => undefined,
+    AddChild() {},
+    RemoveChild() {},
   };
   inventory.bindActor(player);
   const world = {

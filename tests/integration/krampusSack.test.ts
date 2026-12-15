@@ -40,7 +40,14 @@ it('spawns and gives the sack, preserving equipment, skin and the last slot thro
   const spawnPosition = new THREE.Vector3(3, 0, -6);
   const body = equipmentSlotAddress('body');
   const anim = new AnimState();
-  const actor = { AnimState: anim, hasTag: () => true, getPosition: () => player.position, PushEvent: vi.fn() };
+  const actor = {
+    AnimState: anim,
+    hasTag: () => true,
+    getPosition: () => player.position,
+    PushEvent: vi.fn(),
+    AddChild() {},
+    RemoveChild() {},
+  };
   inventory.bindActor(actor);
   registry.register(
     PREFAB_DEFINITIONS.groundItems,

@@ -21,8 +21,8 @@ export interface UnwrappableInst {
   addTag(tag: string): void;
   removeTag(tag: string): void;
   PushEvent(name: string, data?: unknown): void;
-  /** Transform:GetWorldPosition: a held bundle is at its holder. */
-  GetWorldPosition(): UnwrapPoint;
+  /** EntityScript:GetPosition: a held bundle is at its holder. */
+  getPosition(): UnwrapPoint;
   readonly components: {
     readonly inventoryitem?: { GetGrandOwner(): unknown };
   };
@@ -176,7 +176,7 @@ export class Unwrappable<
   Unwrap(doer?: Doer, _nodelay?: boolean): void {
     // Not ported (Lua 81): local delay = not nodelay and self.unwrapdelayfn and self.unwrapdelayfn(self.inst, doer) or nil
     // Lua 82-83: local pos = self.inst:GetPosition(); pos.y = 0. A held bundle's Transform is its holder's.
-    const at = this.inst.GetWorldPosition();
+    const at = this.inst.getPosition();
     const pos = new Vector3(at.x, 0, at.z);
     if (this.itemdata !== undefined) {
       if (doer !== undefined && this.inst.components.inventoryitem !== undefined) {

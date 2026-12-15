@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { customArriveCheck, extraArriveDist, type PlayerAction } from '@dontstarve-web/stategraphs/actionfns';
 import { getActionDef } from '@dontstarve-web/stategraphs/actions';
 import type { WilsonAction } from '@dontstarve-web/stategraphs/SGwilson';
-import { ItemEntity } from '../../inventory/src/entity';
 import { LocoMotorPath, type LocoMotorPathfinder, type PathCaps } from '../../componets/src/locomotor';
 import type { GroundCreep, GroundCreepEntityInst } from '../../componets/src/groundcreep';
 import type { Embarker } from '../../componets/src/embarker';
@@ -227,11 +226,7 @@ export class Locomotor {
     const { target, pos, doer } = action;
     const { distance: defaultDistance, mindistance, instant, arrive_anywhere } = getActionDef(action.action) ?? {};
     const point = pos && new THREE.Vector3(pos.x, pos.y, pos.z);
-    const getPosition = target
-      ? () =>
-          (target instanceof ItemEntity ? target.components.inventoryitem.GetHeldPosition() : undefined) ??
-          target.getPosition()
-      : () => point!;
+    const getPosition = target ? () => target.getPosition() : () => point!;
 
     if (action.action === 'WALKTO') {
       return target || point ? this.goToPoint(getPosition()) : false;

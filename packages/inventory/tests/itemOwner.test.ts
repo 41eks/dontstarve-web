@@ -37,19 +37,21 @@ it("makes each held item's owner its holder entity: the player, a worn backpack 
     expect(store.transfer(inventorySlotAddress(0), backpackSlotAddress(backpack.id, 0), 2)).toBe(true);
     expect(store.getEntity(backpackSlotAddress(backpack.id, 0))).toBe(twigs);
     expect(item.owner).toBe(backpack);
+    expect(twigs.parent).toBe(backpack);
     expect(item.GetGrandOwner()).toBe(player);
-    expect(item.GetHeldPosition()).toEqual(player.getPosition());
+    expect(twigs.getPosition()).toEqual(player.getPosition());
 
     // container:GiveItem: in the chest the chest is the owner.
     expect(store.transfer(backpackSlotAddress(backpack.id, 0), chestSlot, 2)).toBe(true);
     expect(item.owner).toBe(chest);
     expect(item.slot?.address).toEqual(chestSlot);
-    expect(item.GetHeldPosition()).toEqual(chest.getPosition());
+    expect(twigs.getPosition()).toEqual(chest.getPosition());
 
     // Dropped, it has neither owner nor slot.
     store.DropItem(twigs);
     expect(item.owner).toBeNull();
     expect(item.slot).toBeNull();
+    expect(twigs.parent).toBeUndefined();
   } finally {
     store.dispose();
     player.remove();

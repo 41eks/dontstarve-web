@@ -609,14 +609,20 @@ describe('SoundEmitter', () => {
     item.transform.setPosition(far, 0, 0);
     UpdateSoundListener(new THREE.Vector3());
     // owner:AddChild: the held inst sounds where its holder stands, not where it was picked up.
-    item.components.inventoryitem.owner = { hasTag: () => false, getPosition: () => holder, PushEvent() {} };
+    item.components.inventoryitem.SetOwner({
+      hasTag: () => false,
+      getPosition: () => holder,
+      PushEvent() {},
+      AddChild() {},
+      RemoveChild() {},
+    });
     emitter.PlaySound(LOOP, 'held');
     const held = s.gains.at(-1)!;
     expect(held.gain.value).toBeGreaterThan(0);
     holder.set(far, 0, 0);
     UpdateSoundListener(new THREE.Vector3());
     expect(held.gain.value).toBe(0);
-    item.components.inventoryitem.owner = null;
+    item.components.inventoryitem.OnRemoved();
     item.transform.setPosition(far, 0, 0);
     emitter.PlaySound(LOOP, 'dropped');
     expect(s.gains.at(-1)!.gain.value).toBe(0);

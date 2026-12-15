@@ -783,9 +783,12 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
   InheritMoisture(moisture: number, iswet: boolean): void {
     this.setWet((iswet && moisture > MOISTURE_DRY_THRESHOLD) || moisture >= MOISTURE_WET_THRESHOLD);
   }
-  /** inventoryitem:OnPutInInventory's owner:AddChild: a held inst is at its holder. */
-  override GetWorldPosition(): import('../../animation/src/transformRoot').ReadonlyVector3 {
-    return this.components.inventoryitem.GetHeldPosition() ?? this.position;
+  /**
+   * Transform:GetWorldPosition of a held inst: a child at its holder's origin (inventoryitem.lua 348-350), so it is where
+   * the holder is, and through a held holder (a worn backpack) where that one's holder is.
+   */
+  override getPosition(): import('three').Vector3 {
+    return this.components.inventoryitem?.owner?.getPosition() ?? super.getPosition();
   }
   setWet(wet: boolean): boolean {
     if (this.isRemoved || typeof wet !== 'boolean' || (wet && !this.components.inventoryitem.IsMoistureEnabled())) {
@@ -849,7 +852,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     }
     // EntityScript:Remove pushes onremove first.
     super.remove();
-    this.components.inventoryitem.owner = null;
+    this.components.inventoryitem.OnRemoved();
     this.miniMapEntity?.dispose();
     for (const component of this.runtime.values()) {
       component.dispose();
@@ -1092,7 +1095,7 @@ export class ItemEntityRegistry {
   dispose(): void {
     for (const entity of this.entities.values()) {
       entity.flush();
-      entity.components.inventoryitem.owner = null;
+      entity.components.inventoryitem.OnRemoved();
       entity.destroy();
     }
     this.entities.clear();

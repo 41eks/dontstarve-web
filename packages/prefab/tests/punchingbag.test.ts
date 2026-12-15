@@ -44,6 +44,8 @@ function setup() {
     hasTag: () => false,
     getPosition: () => playerPosition.clone(),
     PushEvent: () => undefined,
+    AddChild() {},
+    RemoveChild() {},
   };
   inventory.bindActor(player);
   const world = {

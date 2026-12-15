@@ -549,7 +549,7 @@ export class PrefabInstance<
     if (this.SoundEmitter) {
       return this.SoundEmitter;
     }
-    const emitter = (this.SoundEmitter = new SoundEmitter(atListener ? undefined : () => this.GetWorldPosition()));
+    const emitter = (this.SoundEmitter = new SoundEmitter(atListener ? undefined : () => this.getPosition()));
     this.onRemove(() => emitter.OnRemoveEntity());
     return emitter;
   }
@@ -817,8 +817,9 @@ export class PrefabInstance<
     this.transform = transform;
   }
 
+  /** The world position, as `getPosition()`, to read. `transform.position` is the local one Transform:SetPosition wrote. */
   get position(): ReadonlyVector3 {
-    return this.transform.position;
+    return this.getPosition();
   }
   get scale(): ReadonlyVector3 {
     return this.transform.scale;
@@ -857,12 +858,9 @@ export class PrefabInstance<
   get isRemoved(): boolean {
     return this.lifecycle.value === 'removed';
   }
+  /** EntityScript:GetPosition, which is Transform:GetWorldPosition; a held item overrides it with its holder's. */
   getPosition(): Vector3 {
     return this.transform.model.position;
-  }
-  /** Transform:GetWorldPosition, as the SoundEmitter places a sound; a held item overrides it with its holder's. */
-  GetWorldPosition(): ReadonlyVector3 {
-    return this.position;
   }
 
   /** EntityScript:GetDistanceSqToInst: both entities must be valid, as the source asserts. */

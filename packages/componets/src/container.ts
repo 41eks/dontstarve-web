@@ -32,6 +32,9 @@ export interface ContainerInst extends Partial<EventListening> {
   hasTag(tag: string): boolean;
   getPosition(): Vector3;
   PushEvent(name: string, data?: unknown): void;
+  /** EntityScript:AddChild / RemoveChild: the items it holds are its children. */
+  AddChild(child: object): void;
+  RemoveChild(child: object): void;
 }
 
 /** inventory.lua's opencontainers on the doer: the inst of each container it has open. */

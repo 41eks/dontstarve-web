@@ -33,6 +33,9 @@ export interface ItemHolder {
   hasTag(tag: string): boolean;
   getPosition(): import('three').Vector3;
   PushEvent(name: string, data?: unknown): void;
+  /** EntityScript:AddChild / RemoveChild: what the holder holds is its child. */
+  AddChild(child: object): void;
+  RemoveChild(child: object): void;
   /** The holder's own components; a holder that is itself an item (a backpack) has an inventoryitem. */
   readonly components?: object;
 }
@@ -170,10 +173,45 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
   get slot(): Slot | null {
     return this.slotValue;
   }
-  /** inventoryitem:OnPutInInventory's SetOwner, with the slot its holder put it in. */
-  SetOwner(owner: Owner, slot: Slot): void {
-    this.owner = owner;
+  /**
+   * Lua 344-350, OnPutInInventory up to its callbacks: the inst becomes its holder's child, in limbo, at the holder's
+   * origin. `slot` is the holder's slot of it. Its holder rebinds it here when only the slot changed.
+   */
+  SetOwner(owner: Owner, slot: Slot | null = null): void {
     this.slotValue = slot;
+    if (this.ownerValue === owner) {
+      return;
+    }
+    // Lua 347: self:SetOwner(owner)
+    this.ownerValue = owner;
+    if (this.inst.isRemoved) {
+      return;
+    }
+    // Lua 348: owner:AddChild(self.inst)
+    owner.AddChild(this.inst);
+    // Lua 349: self.inst:RemoveFromScene()
+    this.inst.MiniMapEntity?.SetEnabled(false);
+    this.inst.RemoveFromScene?.();
+    // Lua 350: self.inst.Transform:SetPosition(0,0,0)
+    this.inst.transform.setPosition(0, 0, 0);
+  }
+  /** Lua 365-372. */
+  OnRemoved(): void {
+    // Lua 366: self.owner
+    if (this.ownerValue) {
+      // Lua 367: self.owner:RemoveChild(self.inst)
+      this.ownerValue.RemoveChild(this.inst);
+    }
+    // Lua 369: self:ClearOwner()
+    this.ownerValue = null;
+    this.slotValue = null;
+    if (this.inst.isRemoved) {
+      return;
+    }
+    // Lua 370: self.inst:ReturnToScene()
+    this.inst.MiniMapEntity?.SetEnabled(true);
+    this.inst.ReturnToScene?.();
+    // Not ported (Lua 371): ReturnToScene already restarts the brain. self:WakeLivingItem()
   }
   /** inventoryitem:GetGrandOwner(): through a held holder (a worn backpack) to the one that holds it. */
   GetGrandOwner(): ItemHolder | null {
@@ -183,34 +221,6 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
     }
     const held = heldHolder(owner);
     return held ? held.GetGrandOwner() : owner;
-  }
-  /**
-   * Transform:GetWorldPosition of a held inst: owner:AddChild puts it at its holder, and a held holder at its own
-   * holder. Undefined while the inst is not held.
-   */
-  GetHeldPosition(): import('three').Vector3 | undefined {
-    const owner = this.ownerValue;
-    if (!owner) {
-      return undefined;
-    }
-    return heldHolder(owner)?.GetHeldPosition() ?? owner.getPosition();
-  }
-  set owner(owner: Owner | null) {
-    const previous = this.ownerValue;
-    this.ownerValue = owner;
-    if (owner === null) {
-      this.slotValue = null;
-    }
-    // OnPutInInventory's RemoveFromScene and OnRemoved's ReturnToScene: a held inst is in limbo, as is its minimap icon.
-    this.inst.MiniMapEntity?.SetEnabled(owner === null && !this.inst.isRemoved);
-    if (this.inst.isRemoved || (previous === null) === (owner === null)) {
-      return;
-    }
-    if (owner === null) {
-      this.inst.ReturnToScene?.();
-    } else {
-      this.inst.RemoveFromScene?.();
-    }
   }
   trappable = true; // Lua 74.
   canbepickedup = true;
@@ -398,9 +408,13 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
       this.slotValue = null;
       return;
     }
-    this.owner = null;
-    // OnRemoved's ReturnToScene, also for an inst a holder took out of the scene without a store owner.
-    this.inst.ReturnToScene?.();
+    // Lua 380: where its holder is, for an inst that is still held; its holder put any other down already.
+    const at = this.ownerValue?.getPosition();
+    // Lua 382: self:OnRemoved()
+    this.OnRemoved();
+    if (at) {
+      this.inst.transform.setPosition(at.x, at.y, at.z);
+    }
     // DoDropPhysics: nobounce items are on the ground at once.
     this.SetLanded(this.nobounce, true);
     if (launch) {
@@ -413,9 +427,18 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
     this.ondropfn?.(this.inst);
     this.inst.PushEvent('ondropped', undefined);
   }
-  OnPutInInventory(doer: ItemHolder): void {
-    this.inst.transform.setPosition(0, 0, 0);
-    this.onputininventoryfn?.(this.inst, doer);
-    this.inst.PushEvent('onputininventory', doer);
+  /** Lua 352-362: the holder has bound the inst with `SetOwner`, which is Lua 347-350. */
+  OnPutInInventory(owner: ItemHolder): void {
+    // Not ported (Lua 352): RemoveFromScene already stops the brain; held insts' sounds are not killed here.
+    // self:HibernateLivingItem()
+    // Lua 353: self.onputininventoryfn
+    if (this.onputininventoryfn) {
+      // Lua 354: self.onputininventoryfn(self.inst, owner)
+      this.onputininventoryfn(this.inst, owner);
+    }
+    // Lua 356: self.inst:PushEvent("onputininventory", owner)
+    this.inst.PushEvent('onputininventory', owner);
+    // Not ported (Lua 358-362): nothing listens for it yet.
+    // for _, item in pairs(self.inst.components.container.slots) do item:PushEvent("onownerputininventory", owner) end
   }
 }

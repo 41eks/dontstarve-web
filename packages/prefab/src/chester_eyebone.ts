@@ -244,7 +244,7 @@ function FixChester(inst: ChesterEyeboneInstance): void {
   inst.fixtask = undefined;
   if (!RebindChester(inst)) {
     CloseEye(inst);
-    if (inst.components.inventoryitem.owner !== undefined) {
+    if (inst.components.inventoryitem.owner !== null) {
       const remaining = inst.respawntime === undefined ? 0 : Math.max(0, inst.respawntime - inst.GetTime());
       StartRespawn(inst, remaining);
     }
