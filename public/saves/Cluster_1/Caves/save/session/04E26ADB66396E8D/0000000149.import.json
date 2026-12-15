@@ -574,6 +574,7 @@
     "fireflies",
     "flower",
     "butterfly",
+    "carrat",
     "rabbit",
     "canary",
     "pighead",
@@ -1148,6 +1149,10 @@
     "butterfly": {
       "source": 0,
       "imported": 0
+    },
+    "carrat": {
+      "source": 1,
+      "imported": 1
     },
     "rabbit": {
       "source": 12,
@@ -16442,6 +16447,18 @@
         597.33
       ],
       "sourceNode": "CaveExitTask7:BG_71:BGSinkhole"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_carrat_id_114752",
+      "prefab": "carrat",
+      "sourceIndex": 1,
+      "sourceId": 114752,
+      "sourcePosition": [
+        -554.979,
+        0,
+        -91.403
+      ],
+      "sourceNode": "MoonCaveForest:0:MoonMushForest_entrance"
     },
     {
       "id": "dst_04E26ADB66396E8D_rabbit_id_109125",

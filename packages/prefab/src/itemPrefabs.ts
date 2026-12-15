@@ -57,6 +57,7 @@ import { TILLWEEDSALVE_ID, tillweedsalvePrefab } from './tillweedsalve';
 import { OAR_ID, oarPrefab } from './oar';
 import { WATERINGCAN_ID, wateringcanPrefab } from './wateringcan';
 import { molePrefabs } from './mole';
+import { carratPrefabs } from './carrat';
 import { rabbitPrefabs } from './rabbit';
 import { declareNightmareTimepieceSprite, NIGHTMARE_TIMEPIECE_ID } from './nightmare_timepiece';
 import { phonographPrefabs } from './phonograph';
@@ -135,6 +136,7 @@ export function itemPrefabs(
     butterflyPrefabs(world),
     molePrefabs(world),
     lightflierPrefabs(world),
+    carratPrefabs(world),
     rabbitPrefabs(world),
     birdPrefabs(world),
     lightbulbPrefabs(world),
@@ -234,6 +236,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'pinecone',
       'acorn',
       'mole',
+      'carrat',
       'rabbit',
       'butterfly',
       'butterflywings',

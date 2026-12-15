@@ -483,7 +483,7 @@ export function bindBurnableFire(inst: PrefabInstance, burnable: Burnable, fire:
  * inst:AddComponent("burnable") on `scheduler`, spawning its fire with the world's fire art. Without a scheduler the
  * burnable keeps its own clock, as a burnable item outside a world does.
  */
-function addBurnable(inst: PrefabInstance, scheduler: GameTimeScheduler | undefined): Burnable {
+export function addBurnable(inst: PrefabInstance, scheduler: GameTimeScheduler | undefined): Burnable {
   const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
   const fire = inst.worldServices?.fire;
   if (fire) {
@@ -493,7 +493,7 @@ function addBurnable(inst: PrefabInstance, scheduler: GameTimeScheduler | undefi
 }
 
 /** standardcomponents.lua DefaultBurntFn as the Make*Burnable callbacks run it, in the inst's world. */
-function DefaultBurntFnInWorld(inst: PrefabInstance): void {
+export function DefaultBurntFnInWorld(inst: PrefabInstance): void {
   const world = inst.worldServices;
   if (!world?.spawnGroundItem) {
     throw new Error(`${inst.prefab} needs a world to spawn ash`);

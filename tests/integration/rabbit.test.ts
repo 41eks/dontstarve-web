@@ -1,3 +1,9 @@
+import { CarratInstance } from '../../packages/prefab/src/carrat';
+import { CARRAT_CONFIG } from '../../packages/prefab/src/generated/carrat.schema';
+import { traceLuaCalls, type LuaCall } from '../../packages/componets/src/luaTrace';
+import { BufferedAction } from '../../packages/stategraphs/src/bufferedaction';
+
+import { smallHash } from '../../packages/animation/src/animationAssets';
 import { readFile } from 'node:fs/promises';
 import * as CANNON from 'cannon-es';
 import { GROUND_COLLISION_GROUP } from '../../packages/componets/src/physicsBinding';
@@ -505,3 +511,402 @@ it('cooks, murders and incinerates as a beardling for an insane doer at or below
     context.dispose();
   }
 });
+
+const carrat = CARRAT_CONFIG;
+function getCarrat(context: Awaited<ReturnType<typeof setup>>, id?: string) {
+  const inst = id ? context.world.prefabs.get(id) : context.world.prefabs.instances(carrat.prefab).next().value;
+  if (!(inst instanceof CarratInstance)) {
+    throw Error('Expected a carrat');
+  }
+  return inst;
+}
+it('restores a burrowed carrat, its colour and the same live entity across tile sleep and picking', async () => {
+  const context = await setup();
+  const archives = vi.spyOn(SpriteResources.prototype, 'archive');
+  try {
+    await context.registry.restoreAll({
+      carrat: [
+        {
+          id: 'saved:carrat',
+          transform,
+          components: {
+            is_burrowed: true,
+            color: 'blue',
+            health: { health: 18, maxhealth: 25 },
+            perishable: { time: 1900, paused: true },
+          },
+        },
+      ],
+    });
+    const inst = getCarrat(context, 'saved:carrat');
+    const check = () => {
+      expect(inst.sg.stateName).toBe('submerged');
+      expect(inst.brain).toBeUndefined();
+      expect(inst._color).toBe('blue');
+      expect(inst.listTags()).toEqual(
+        expect.arrayContaining(['lunar_aligned', 'stunnedbybomb', 'strongstomach', 'DIG_workable']),
+      );
+      for (const tag of carrat.submergedRemove) {
+        expect(inst.hasTag(tag)).toBe(false);
+      }
+      expect(inst.sprite.sprite.value.clip).toMatchObject({ name: carrat.clips.planted.name, loop: false });
+      expect(inst.AnimState.json.value.overrides.get(smallHash('carrat_tail'))?.sources[0].symbol).toBe(
+        smallHash('blue_carrat_tail'),
+      );
+      expect(inst.components.health.currenthealth).toBe(18);
+    };
+    check();
+    await vi.waitFor(() => expect(inst.sprite.loaded).toBe(true));
+    expect(archives.mock.calls.map(([a]) => a)).toContainEqual(
+      expect.objectContaining({
+        bank: carrat.bank,
+        animationArchive: carrat.animations[0],
+        buildArchives: expect.arrayContaining([carrat.build, carrat.swap]),
+      }),
+    );
+    for (const file of [carrat.animations[0], carrat.build, carrat.swap]) {
+      expect(context.fetch.mock.calls.flat()).toContain('/dst/data/anim/' + file);
+    }
+    await context.area.visit(new Vector3(250, 0, 250));
+    await vi.waitFor(() => expect(inst.status.value).toBe('asleep'));
+    await context.area.visit(position);
+    await vi.waitFor(() => expect(inst.sprite.loaded).toBe(true));
+    check();
+    expect(inst.components.pickable?.Pick()).toBe(true);
+    expect(inst.sg.stateName).toBe('emerge_fast');
+    expect(inst.brain).toBeDefined();
+    expect(inst._planted_ruffle_task).toBeUndefined();
+    expect(inst.components.perishable.GetPercent()).toBe(1);
+    expect(inst.listTags()).toEqual(expect.arrayContaining([...carrat.emergedAdd]));
+  } finally {
+    context.dispose();
+  }
+});
+it('round-trips a spawned carrat and a held one through c_save, perishing only while held', async () => {
+  const context = await setup();
+  const restored = await setup();
+  try {
+    expect((await context.command('c_spawn("carrat"); c_give("carrat")')).ok).toBe(true);
+
+    const carrat = getCarrat(context);
+    expect(carrat.position.toArray()).toEqual(position.toArray());
+    expect(carrat.sg.stateName).toBe('emerge_fast');
+    carrat.components.health.DoDelta(-5);
+    carrat.components.eater.OnLoad({ time_since_eat: 3.5 });
+    const held = context.inventory.getEntity(inventorySlotAddress(0));
+    expect(held).toBeInstanceOf(CarratInstance);
+    if (!(held instanceof CarratInstance)) {
+      throw new Error('Expected a held carrat from c_give');
+    }
+    // MakeSmallPerishableCreature: the ground carrat is paused, the held one starves.
+    expect(carrat.components.perishable.timer.value.status).toBe('paused');
+    expect(held.components.perishable.timer.value.status).toBe('perishing');
+    held.components.perishable.SetPercent(0.75);
+    held._setcolorfn(held, 'purple');
+    carrat._setcolorfn(carrat, 'green');
+
+    let json = '';
+    expect(
+      (
+        await context.command('c_save()', () => {
+          json = serializeSave(
+            deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+            {
+              entities: context.registry.exportRecords(),
+              inventory: context.inventory.exportSaved(),
+              elapsedSeconds: 0,
+              playerTransform: transform,
+            },
+            SAVE_CATALOG,
+          );
+        })
+      ).ok,
+    ).toBe(true);
+    const save = deserializeSave(json, SAVE_CATALOG);
+    await restored.registry.restoreAll(save.world.entities);
+    loadSavedInventory(restored.inventory, save, SAVE_CATALOG.recipes);
+    const restoredCarrat = getCarrat(restored, carrat.entityId);
+    expect(restoredCarrat.position.toArray()).toEqual(position.toArray());
+    expect(restoredCarrat.components.health.currenthealth).toBe(25 - 5);
+    expect(restoredCarrat.sg.stateName).toBe('emerge_fast');
+    expect(restoredCarrat.sprite.sprite.value.clip.name).toBe(CARRAT_CONFIG.clips.emerge_fast.name);
+    const restoredHeld = restored.inventory.getEntity(inventorySlotAddress(0));
+    expect(restoredHeld).toBeInstanceOf(CarratInstance);
+    expect(restoredCarrat.components.eater.TimeSinceLastEating()).toBeCloseTo(3.5);
+    expect(restoredCarrat._color).toBe('green');
+    expect(restoredHeld).toMatchObject({ _color: 'purple' });
+    expect(restoredHeld?.id).toBe(held.id);
+    expect(restoredHeld?.components.perishable.GetPercent()).toBeCloseTo(0.75, 2);
+    expect(restoredHeld?.components.perishable.timer.value.status).toBe('perishing');
+    expect(restoredCarrat.components.perishable.timer.value.status).toBe('paused');
+  } finally {
+    restored.dispose();
+    context.dispose();
+  }
+});
+
+interface CarratRecording {
+  scenario: {
+    name: string;
+    replay?: {
+      startTick: number;
+      stategraphOnly: boolean;
+      random: number;
+      entities: { id: string; position: [number, number, number]; tags: string[]; food?: boolean }[];
+      steps: {
+        advance?: number;
+        event?: string;
+        data?: unknown;
+        random?: number;
+        animationDone?: string;
+        goToState?: 'fall' | 'dug_up' | 'race_start_stunned' | 'endofrace_firstplace';
+        locomotor?: [string, number];
+        removeTarget?: string;
+      }[];
+    };
+  };
+  replay?: {
+    secondsPerTick: number;
+    operations: {
+      kind: string;
+      name: string;
+      tick: number;
+      args: unknown[];
+      function?: { name?: string };
+      returns: unknown[];
+    }[];
+  };
+}
+const carratLua: { recordings: CarratRecording[] } = JSON.parse(
+  await readFile(new URL('../../tools/lua-extractor/snapshots/carrat.json', import.meta.url), 'utf8'),
+);
+it.each(carratLua.recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const))(
+  'replays carrat %s',
+  async (name, r) => {
+    const context = await setup();
+    const input = r.scenario.replay!;
+    const { operations, secondsPerTick: dt } = r.replay!;
+    const targets = new Map<string, PrefabInstance>();
+    const calls: LuaCall[] = [];
+    const order: string[] = [];
+    const stop = traceLuaCalls(call => {
+      calls.push(call);
+      order.push(call.name);
+    });
+    try {
+      const scheduler = context.world.scheduler;
+      scheduler.advance(input.startTick * dt);
+      for (const e of input.entities) {
+        const point = new Vector3(...e.position).multiplyScalar(WORLD_SCALE).add(position);
+        const entity = e.food
+          ? context.world.prefabs.spawn('carrot', point)
+          : new PrefabInstance(e.id, new SpriteState({ name: '', none: true }));
+        if (!e.food) {
+          entity.copyPosition(point);
+          context.world.prefabs.track(entity);
+        }
+        for (const tag of e.tags) {
+          entity.addTag(tag);
+        }
+        targets.set(e.id, entity);
+      }
+      expect((await context.command('c_spawn("carrat")')).ok).toBe(true);
+      const inst = getCarrat(context);
+      if (input.stategraphOnly) {
+        inst.SetBrain(undefined);
+      }
+      const random = vi.spyOn(inst, 'random').mockReturnValue(input.random);
+      const states = [inst.sg.stateName];
+      const transition = inst.sg.goToState.bind(inst.sg);
+      vi.spyOn(inst.sg, 'goToState').mockImplementation((state, data) => {
+        order.push('state/' + state);
+        transition(state, data);
+      });
+      // ActionHandler enters its destination directly, bypassing goToState.
+      const start = inst.sg.startAction.bind(inst.sg);
+      vi.spyOn(inst.sg, 'startAction').mockImplementation(action => {
+        const index = order.length;
+        const entered = start(action);
+        if (entered) {
+          order.splice(index, 0, 'state/' + inst.sg.stateName);
+        }
+        return entered;
+      });
+      const visits: string[] = [];
+      const flee = inst.brain?.bt?.root.children?.find(node => node.name === 'RunAway');
+      if (name === 'flee' && flee) {
+        const visit = flee.Visit.bind(flee);
+        vi.spyOn(flee, 'Visit').mockImplementation(() => {
+          visit();
+          visits.push(flee.status + '/' + flee.DBString().endsWith('from: hunter'));
+        });
+      }
+      let submergedAt = 0;
+      inst.sg.onNewState(({ name }) => {
+        states.push(name);
+        if (name === 'submerge') {
+          submergedAt = scheduler.now - input.startTick * dt;
+        }
+      });
+      const animations: unknown[][] = [['PlayAnimation', inst.sprite.sprite.value.clip.name, false]];
+      // The Lua engine delivers completion explicitly. Pause only the clip clock, leaving all SG timers on the scheduler.
+      let done = false,
+        tick = 0;
+      inst.animstate.pause();
+      vi.spyOn(inst.animstate, 'AnimDone').mockImplementation(() => done);
+      const play = inst.animstate.PlayAnimation.bind(inst.animstate);
+      vi.spyOn(inst.animstate, 'PlayAnimation').mockImplementation((clip, loop = false) => {
+        done = false;
+        animations.push(['PlayAnimation', clip, loop]);
+        order.push(clip);
+        play(clip, loop);
+        inst.animstate.pause();
+      });
+      const push = inst.animstate.PushAnimation.bind(inst.animstate);
+      vi.spyOn(inst.animstate, 'PushAnimation').mockImplementation((clip, loop = false) => {
+        animations.push(['PushAnimation', clip, loop]);
+        order.push(clip);
+        push(clip, loop);
+      });
+      const sound = vi.spyOn(inst.SoundEmitter, 'PlaySound').mockImplementation(() => undefined);
+      const intent = vi.spyOn(inst.components.locomotor, 'PushAction');
+      const perform = inst.PerformBufferedAction.bind(inst),
+        commitTicks: number[] = [];
+      const commit = vi.spyOn(inst, 'PerformBufferedAction').mockImplementation(() => {
+        commitTicks.push(tick);
+        return perform();
+      });
+      if (name === 'freeze') {
+        vi.spyOn(inst.components.freezable, 'IsFrozen').mockReturnValue(true);
+      }
+      for (const step of input.steps) {
+        if (step.advance) {
+          for (let i = 0; i < step.advance; i++) {
+            tick++;
+            scheduler.advanceTo((input.startTick + tick) * dt);
+            context.world.update(dt);
+          }
+        } else if (step.event) {
+          inst.PushEvent(step.event, step.data);
+        } else if (step.animationDone) {
+          done = true;
+          inst.PushEvent(step.animationDone);
+        } else if (step.goToState) {
+          inst.sg.goToState(step.goToState);
+        } else if (step.random !== undefined) {
+          random.mockReturnValue(step.random);
+        } else if (step.removeTarget) {
+          targets.get(step.removeTarget)?.remove();
+        } else if (step.locomotor) {
+          if (step.locomotor[0] === 'WalkInDirection') {
+            inst.components.locomotor.WalkInDirection(step.locomotor[1]);
+          } else {
+            inst.components.locomotor.Stop();
+          }
+        }
+      }
+      const transitions = operations.filter(o => o.kind === 'transition');
+      const expectedStates = transitions.map(o => o.name);
+      if (name === 'burrow-timeout') {
+        // SGManager polls after a 45-frame timeout on tick 46. The TS timer fires exactly at 45.
+        // Both test the strict emerged-time limit only when idle expires.
+        expect(states).toEqual(['emerge_fast', ...Array(80).fill('idle'), 'submerge', 'submerged']);
+        expect(expectedStates).toEqual(['emerge_fast', ...Array(79).fill('idle'), 'submerge', 'submerged']);
+        for (const seconds of [submergedAt, transitions.at(-2)!.tick * dt]) {
+          expect(seconds).toBeGreaterThan(carrat.tuning.EMERGED_TIME_LIMIT);
+          expect(seconds).toBeLessThan(carrat.tuning.EMERGED_TIME_LIMIT + 2);
+        }
+      } else {
+        expect(states).toEqual(expectedStates);
+      }
+      expect(animations).toEqual(
+        operations
+          .filter(o => ['PlayAnimation', 'PushAnimation'].includes(o.name))
+          .map(o => [o.name, o.args[0], o.args[1] === true]),
+      );
+      expect(sound.mock.calls.map(([path]) => path)).toEqual(
+        operations.filter(o => o.name === 'PlaySound').map(o => o.args[0]),
+      );
+      expect(intent.mock.calls.map(([act]) => [act?.action, act?.target === targets.get('bait')])).toEqual(
+        operations
+          .filter(o => o.kind === 'actionIntent')
+          .map(o => [o.name.slice(8), (o.args[0] as { target: string }).target === 'bait']),
+      );
+      expect(commit.mock.results.map(o => o.value === true)).toEqual(
+        operations.filter(o => o.kind === 'actionResult').map(o => o.args[0]),
+      );
+      for (const [i, op] of operations.filter(o => o.kind === 'actionCommit').entries()) {
+        expect(Math.abs(commitTicks[i] - op.tick)).toBeLessThanOrEqual(1);
+      }
+      if (name === 'flee') {
+        const results = operations
+          .filter(o => o.kind === 'visit' && o.name === 'RunAway')
+          .map(o => {
+            const { after, target } = o.args[0] as { after: string; target?: string };
+            return after + '/' + (target === 'hunter');
+          });
+        // The two brain clocks poll at different rates. Compare changes in result and target.
+        const changes = (list: string[]) => list.filter((v, i) => v !== list[i - 1]);
+        expect(changes(visits)).toEqual(changes(results));
+      }
+      const names = ['beefalotest', 'go_to_submerged', 'edible', 'get_loco_anim'];
+      if (name !== 'burrow-timeout') {
+        names.push('GoToPostRaceState');
+      }
+      const sequence = operations.flatMap(o => {
+        if (o.kind === 'transition') {
+          return ['state/' + o.name];
+        }
+        if (['PlayAnimation', 'PushAnimation'].includes(o.name)) {
+          return [String(o.args[0])];
+        }
+        if (o.kind === 'functionCall' && names.includes(o.function?.name ?? '')) {
+          return [o.function!.name!];
+        }
+        return [];
+      });
+      const selected = (v: string) => sequence.includes(v) && (name !== 'burrow-timeout' || v !== 'state/idle');
+      // Spawn has already entered emerge_fast and played its initial clip before the spies attach.
+      expect(order.filter(selected)).toEqual(sequence.slice(2).filter(selected));
+      const expected = operations.filter(o => o.kind === 'functionCall' && names.includes(o.function?.name ?? ''));
+      const encode = (x: unknown) =>
+        x === inst
+          ? { entity: 1, kind: 'reference', target: 'inst' }
+          : x === undefined
+            ? { kind: 'nil' }
+            : x === targets.get('bait')
+              ? { id: 'bait', kind: 'entity' }
+              : x instanceof BufferedAction
+                ? { class: 'BufferedAction', kind: 'object' }
+                : x;
+      expect(calls.filter(c => names.includes(c.name)).map(c => [c.name, c.args.map(encode), c.returns])).toEqual(
+        expected.map(o => [o.function?.name, o.args, o.returns[0]]),
+      );
+      // A priority poll can repeat while a child runs. Compare the first decision at each gate.
+      for (const fn of ['ShouldAvoidElectricFence', 'is_racecompetitor', 'returntobeefalo', 'eat_food_action']) {
+        const expectedCall = operations.find(o => o.kind === 'functionCall' && o.function?.name === fn);
+        if (expectedCall) {
+          const actual = calls.find(c => c.name === fn);
+          expect(actual?.args.map(encode), fn).toEqual(expectedCall.args);
+          expect(
+            actual?.returns === undefined && !expectedCall.returns.length ? [] : [encode(actual?.returns)],
+            fn,
+          ).toEqual(expectedCall.returns);
+        }
+      }
+      if (intent.mock.calls.length) {
+        const first = calls.find(c => c.name === 'eat_food_action')!;
+        expect(first.args).toEqual([inst]);
+        expect(encode(first.returns)).toEqual(operations.find(o => o.function?.name === 'eat_food_action')?.returns[0]);
+        expect(order.indexOf('eat_food_action')).toBeLessThan(order.indexOf('edible'));
+        expect(order.indexOf('edible')).toBeLessThan(order.indexOf(carrat.clips.eat_pre.name));
+      }
+    } finally {
+      stop();
+      for (const entity of targets.values()) {
+        entity.remove();
+      }
+      context.dispose();
+    }
+  },
+);

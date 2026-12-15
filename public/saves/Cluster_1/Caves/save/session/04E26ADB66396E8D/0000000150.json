@@ -267425,6 +267425,29 @@
           "components": {}
         }
       ],
+      "carrat": [
+        {
+          "id": "dst_04E26ADB66396E8D_carrat_id_114752",
+          "transform": {
+            "position": [
+              -1616.937,
+              0.0,
+              214.209
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "perishable": {
+              "time": 2400,
+              "paused": true
+            },
+            "health": {
+              "health": 25,
+              "maxhealth": 25
+            }
+          }
+        }
+      ],
       "rabbit": [
         {
           "id": "dst_04E26ADB66396E8D_rabbit_id_109125",

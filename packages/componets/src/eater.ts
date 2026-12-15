@@ -71,6 +71,21 @@ export class Eater {
       this.lasteattime = this.clock() - data.time_since_eat;
     }
   }
+  private strongstomach = false;
+  // Lua 129-137
+  SetStrongStomach(is_strong: boolean): void {
+    if (is_strong) {
+      this.inst.addTag('strongstomach');
+      this.strongstomach = true;
+    } else if (this.strongstomach) {
+      this.inst.removeTag('strongstomach');
+      this.strongstomach = false;
+    }
+  }
+  // Lua 202-206. Raw meat and food affinity use separate abilities.
+  DoFoodEffects(food: EaterFood): boolean {
+    return !(this.strongstomach && food.hasTag('monstermeat'));
+  }
   SetDiet(types: readonly string[]): void {
     for (const type of this.diet) {
       this.inst.removeTag(`${type}_eater`);
@@ -99,13 +114,13 @@ export class Eater {
     const health = edible.GetHealth(),
       hunger = edible.GetHunger(),
       sanity = edible.GetSanity();
-    if (health !== 0) {
+    if (health !== 0 && (health >= 0 || this.DoFoodEffects(food))) {
       this.inst.components.health?.DoDelta(health, false, food.prefab);
     }
     if (hunger !== 0) {
       this.inst.components.hunger?.DoDelta(hunger);
     }
-    if (sanity !== 0) {
+    if (sanity !== 0 && (sanity >= 0 || this.DoFoodEffects(food))) {
       this.inst.components.sanity?.DoDelta(sanity);
     }
     this.inst.PushEvent('oneat', { food, feeder });
@@ -116,6 +131,7 @@ export class Eater {
     return true;
   }
   dispose(): void {
+    this.SetStrongStomach(false);
     this.SetDiet([]);
     this.oneat = undefined;
   }

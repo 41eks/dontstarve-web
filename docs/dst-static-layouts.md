@@ -238,3 +238,7 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 ### pigman
 
 地表猪人保留 build、named.name、_pigtokeninitialized、_frankeninitialized、franken、health、knownlocations、eater、inventory 和可选的 werebeast.time。普通外观仅接受 pig_build 和 pigspotted_build。旧档未给 maxhealth，导入时普通记录取 250，带变身时间或生命超过 250 的取 525，franken 记录取 600。旧档较高的生命值本身不会触发变身。金腰带作为 inventory.items 中的 pig_token 导入。空物品栏再次导出时按 CreatureInventory 的规则省略。
+
+### carrat
+
+`prefabs/carrat.lua:113–146` 的活体以物品 ID `carrat` 存取。导入器接受 `health`（上限 25）、`perishable`（最长 2400 秒）、`inventoryitemmoisture`、`eater.time_since_eat`、`color`（blue、brown、green、pink、purple、white、yellow）、布尔值 `is_burrowed`、`has_trained` 和只在为真时写出的 `beefalo_carrat`。未知字段报错。颜色缺省时不替换符号。普通世界按 Lua 仅在鼠年活动开启时才恢复训练与牛伴生标记。`is_burrowed=true` 令同一实体进入 `submerged`，世界生成专用的 `carrat_planted` 未加入白名单。Cluster_1 最新 Master 源与导入均为 0，Caves 均为 1。

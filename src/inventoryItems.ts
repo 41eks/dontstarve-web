@@ -1,3 +1,4 @@
+import { CARRAT_CONFIG } from '../packages/prefab/src/generated/carrat.schema';
 import { PIGMAN_CONFIG } from '../packages/prefab/src/generated/pigman.schema';
 import { TRAP_CONFIG, TRAP_ID } from '../packages/prefab/src/trap';
 import { ONEMANBAND_ID, ONEMANBAND_FUEL, configureOneManBandEntity } from '../packages/prefab/src/onemanband';
@@ -253,6 +254,9 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
               }
             : {}),
           ...(itemId === 'butterfly' ? { creatureState: 'butterfly' as const } : {}),
+          ...(itemId === CARRAT_CONFIG.prefab
+            ? { perishTime: CARRAT_CONFIG.tuning.PERISH_TIME, creatureState: 'carrat' as const }
+            : {}),
           ...(itemId === RABBIT_ID ? { perishTime: RABBIT_PERISH_TIME, creatureState: 'rabbit' as const } : {}),
           ...(itemId === CANARY_ID ? { creatureState: 'canary' as const } : {}),
           ...(itemId === 'farm_plow_item' ? { maxUses: 4 } : {}),

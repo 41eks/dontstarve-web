@@ -1,3 +1,4 @@
+import { CARRAT_CONFIG } from '../../packages/prefab/src/generated/carrat.schema';
 import { FOSSIL_PIECE_CONFIG } from '@dontstarve-web/prefab/fossil_piece';
 import type { InventoryItemSpec, InventoryRecipeDefinition, InventorySkinSpec } from '@dontstarve-web/inventory';
 import type { SaveDocument } from './types';
@@ -438,7 +439,13 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     if (!spec) {
       fail(path, `unknown item ${prefab}`);
     }
-    const o = object(value, path, [...ITEM_RECORDS, ...extra, ...(spec.savesSubmersible ? ['submersible'] : [])]);
+    const carrat = spec.creatureState === CARRAT_CONFIG.prefab;
+    const o = object(value, path, [
+      ...ITEM_RECORDS,
+      ...(carrat ? ['color', 'is_burrowed', 'beefalo_carrat', 'has_trained', 'eater'] : []),
+      ...extra,
+      ...(spec.savesSubmersible ? ['submersible'] : []),
+    ]);
     const has = (key: string, available: unknown): boolean => {
       if (o[key] === undefined) {
         return false;
@@ -565,6 +572,32 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
             1,
           )
         : slotItems(o.inventory, `${path}.inventory`, 3);
+    }
+    if (carrat) {
+      if (o.eater !== undefined) {
+        const eater = object(o.eater, path + '.eater', ['time_since_eat']);
+        data.eater = {
+          time_since_eat: number(eater.time_since_eat, path + '.eater.time_since_eat', 0, Number.MAX_VALUE),
+        };
+      }
+      if (o.color !== undefined) {
+        data.color = choice(o.color, `${path}.color`, CARRAT_CONFIG.colours);
+      }
+      for (const key of ['is_burrowed', 'has_trained'] as const) {
+        const value = o[key];
+        if (value !== undefined) {
+          if (typeof value !== 'boolean') {
+            fail(`${path}.${key}`, 'expected boolean');
+          }
+          data[key] = value;
+        }
+      }
+      if (o.beefalo_carrat !== undefined) {
+        if (o.beefalo_carrat !== true) {
+          fail(`${path}.beefalo_carrat`, 'expected true');
+        }
+        data.beefalo_carrat = true;
+      }
     }
     if (has('health', spec.creatureState)) {
       const saved = object(o.health, `${path}.health`, ['health', 'maxhealth', 'penalty']);

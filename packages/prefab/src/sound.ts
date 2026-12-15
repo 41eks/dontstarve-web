@@ -591,6 +591,71 @@ const sounds = {
       { bank: 'sfx', streams: [445, 446, 447, 448, 449, 450, 451, 452], playMode: 'randomNoRepeat' },
     ],
   },
+  // carrat.lua carratsounds, turnoftides.fev
+  'turnoftides/creatures/together/carrat/idle': {
+    bank: 'turnoftides',
+    streams: [459, 462, 460, 461],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.25852349400520325,
+  },
+  'turnoftides/creatures/together/carrat/hit': {
+    bank: 'turnoftides',
+    streams: [455, 458, 456, 457],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.25852349400520325,
+  },
+  'turnoftides/creatures/together/carrat/sleep': {
+    bank: 'turnoftides',
+    streams: [463, 469, 464, 465, 466, 467, 468],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.17080476880073547,
+  },
+  'turnoftides/creatures/together/carrat/death': {
+    pitchOctaves: 0.2083333284,
+    bank: 'turnoftides',
+    streams: [443],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4027170240879059,
+  },
+  'turnoftides/creatures/together/carrat/emerge': {
+    bank: 'turnoftides',
+    streams: [453, 454],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4027170240879059,
+  },
+  'turnoftides/creatures/together/carrat/submerge': {
+    bank: 'turnoftides',
+    streams: [474],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4027170240879059,
+  },
+  'turnoftides/creatures/together/carrat/eat': {
+    bank: 'turnoftides',
+    streams: [444, 452, 445, 446, 447, 448, 449, 450, 451],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4027170240879059,
+  },
+  'turnoftides/creatures/together/carrat/stunned': {
+    bank: 'turnoftides',
+    streams: [470, 471, 472, 473],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4027170240879059,
+  },
+  'turnoftides/creatures/together/carrat/reaction': {
+    bank: 'turnoftides',
+    streams: [475, 492, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4027170240879059,
+  },
   // fruitdragon.lua fruit_dragon_sounds and combat:SetHurtSound → turnoftides.fev, imported by
   // scripts/import-fruitdragon-sounds.py.
   'turnoftides/creatures/together/fruit_dragon/attack': {

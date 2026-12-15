@@ -975,6 +975,12 @@ ENTITIES = {
                          'inventoryitemmoisture': inventory_item_moisture('clamped'), 'perishable': perishable(1440),
                          'health': fixed({'health': 1}), 'knownlocations': known_locations(names=(), keep=False)},
                         height='raised'),
+    # carrat.lua common_onsave and MakeFeedableSmallLivestock.
+    'carrat': entity({'perishable': perishable(2400), 'health': health(25, shape='max'),
+                      'color': choice(('blue', 'brown', 'green', 'pink', 'purple', 'white', 'yellow'), 'color'),
+                      'is_burrowed': boolean('is_burrowed'), 'beefalo_carrat': flag('beefalo_carrat'),
+                      'has_trained': boolean('has_trained'), 'eater': creature_eater,
+                      'inventoryitemmoisture': inventory_item_moisture('clamped')}),
     # rabbit.lua: an inventoryitem prefab saved under its own ID. MakeFeedableSmallLivestock's perishable is paused on
     # the ground (RABBIT_PERISH_TIME 2400); health is RABBIT_HEALTH 25; knownlocations holds the wander home. The
     # beardling's forcenightmare timer is not ported, so a saved timer is rejected.

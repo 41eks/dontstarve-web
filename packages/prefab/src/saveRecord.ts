@@ -51,6 +51,11 @@ export interface PlayerInventorySave extends SlotItemsSave {
 
 /** GetPersistData's record: each component's and the prefab OnSave's data, under the name it saves as. */
 export interface EntityPersistData {
+  /** carrat.lua common_onsave (includes Year of the Carrat fields). */
+  color?: string;
+  is_burrowed?: boolean;
+  beefalo_carrat?: true;
+  has_trained?: boolean;
   trap?: import('./components/trap').TrapSave;
   /** healingsalve.lua buff_OnSave: seconds left on a salve buff's expiry task. */
   remaining?: number;

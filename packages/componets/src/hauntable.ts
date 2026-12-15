@@ -74,7 +74,7 @@ export class Hauntable {
   SetOnHauntFn(fn: HauntableOnHauntFn | undefined): void {
     this.onhauntfn = fn;
   }
-  SetCooldown(seconds: number): void {
+  SetCooldown(seconds: number | undefined): void {
     this.cooldownSeconds = seconds;
   }
   SetHauntValue(value: number | undefined): void {

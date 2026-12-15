@@ -192,6 +192,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `moon_tree_blossom` | 可生成 | 可入栏 | `prefabs/moontree_blossom.lua` 的 `inventoryitem` 分支 |
 | `moonbutterflywings` | 可生成 | 可入栏 | `prefabs/moonbutterflywings.lua` 的 `inventoryitem` 分支 |
 | `mole` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/mole.lua` 的 `inventoryitem`、`MakeFeedableSmallLivestock`；地下不可拾取，锤击击晕后可拾取 |
+| `carrat` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/carrat.lua:663–817,940`。用 `c_spawn("carrat")`、`c_give("carrat", 2)`、`c_save()` 验证世界与物品栏恢复，颜色按存档恢复 |
 | `rabbit` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/rabbit.lua` 的 `inventoryitem`、`MakeFeedableSmallLivestock`；地面不可直接拾取，被丢下进入 `stunned` 后可拾取；冬季换 `rabbit_winter_build` |
 | `molehill` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/molehill.lua`：单子代 `spawner`、50 槽 inventory、1 次 DIG |
 | `lightflier` | 可生成 | 可入栏，地面需虫网捕获 | `prefabs/lightflier.lua`：`inventoryitem`、`workable NET`、`MakeFeedableSmallLivestock`；堆叠 40，饥饿产生荧光果 |

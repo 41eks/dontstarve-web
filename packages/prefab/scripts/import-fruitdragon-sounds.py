@@ -38,9 +38,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=SOURCE)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--carrat', action='store_true', help='Import the carrat stategraph events')
     parser.add_argument('--pigman', action='store_true', help='Import the pig and werepig stategraph events')
     parser.add_argument('--monkey', action='store_true', help="Import only SGmonkey's normal and nightmare events")
     args = parser.parse_args()
+    if args.carrat:
+        EVENTS['turnoftides'] = tuple(f'creatures/together/carrat/{name}' for name in (
+            'idle', 'hit', 'sleep', 'death', 'emerge', 'submerge', 'eat', 'stunned', 'reaction'))
     if args.pigman:
         EVENTS.clear()
         EVENTS['dontstarve'] = ('pig/attack', 'pig/eat', 'pig/grunt', 'pig/oink', 'pig/sleep', 'beefalo/chew',

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-GROUND_ART_WITH_ENTITY_RULES = {'mole', 'rabbit', 'butterfly', 'moonbutterfly', 'fireflies', 'lightflier',
+GROUND_ART_WITH_ENTITY_RULES = {'mole', 'rabbit', 'carrat', 'butterfly', 'moonbutterfly', 'fireflies', 'lightflier',
                      'bernie_inactive', 'crow', 'robin', 'robin_winter', 'canary', 'glasscutter', 'multitool_axe_pickaxe',
                      'pickaxe_lunarplant', 'wateringcan', 'oar', 'bedroll_straw', 'bundle', 'bundlewrap', 'trap'}
 
