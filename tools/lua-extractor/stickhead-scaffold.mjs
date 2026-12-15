@@ -72,6 +72,72 @@ export function luaComment(source, { loc, range }) {
     .join('\n');
 }
 
+/** luaComment with `...` for the statements of `functions`, which the scaffold writes as code. */
+function outerComment(source, { loc, range }, functions) {
+  let text = '';
+  let at = range[0];
+  for (const { body } of functions.filter(fn => fn.body.length)) {
+    text += `${source.slice(at, body[0].range[0])}...`;
+    at = body.at(-1).range[1];
+  }
+  text += source.slice(at, range[1]);
+  return luaComment(text, { loc, range: [0, text.length] });
+}
+
+/**
+ * The anonymous functions a statement assigns, returns or passes to the call it makes, with the field or local that
+ * names them, if any. A function inside a table or an inner call stays in the Lua of the statement's hole.
+ */
+function inlineFunctions(statement) {
+  const values =
+    statement.type === 'CallStatement'
+      ? [statement.expression]
+      : statement.type === 'ReturnStatement'
+        ? statement.arguments
+        : (statement.init ?? []);
+  return values.flatMap((value, index) => {
+    if (value.type === 'FunctionDeclaration') {
+      const target = statement.variables?.[index];
+      return [{ fn: value, name: target?.identifier?.name ?? target?.name }];
+    }
+    return value.type === 'CallExpression'
+      ? value.arguments.filter(argument => argument.type === 'FunctionDeclaration').map(fn => ({ fn }))
+      : [];
+  });
+}
+
+/** The statement with each inline function replaced by the name of its TS constant. */
+function nameFunctions(statement, names) {
+  const named = node =>
+    names.has(node)
+      ? { type: 'Identifier', name: names.get(node), isLocal: true, inlined: true, loc: node.loc, range: node.range }
+      : node;
+  const value = node =>
+    node.type === 'CallExpression' ? { ...node, arguments: node.arguments.map(named) } : named(node);
+  switch (statement.type) {
+    case 'CallStatement':
+      return { ...statement, expression: value(statement.expression) };
+    case 'ReturnStatement':
+      return { ...statement, arguments: statement.arguments.map(value) };
+    default:
+      return { ...statement, init: statement.init.map(value) };
+  }
+}
+
+/** How drafts write the Lua `self` (and a state scaffold's names) inside a function that has these parameters. */
+function shadowSelf(self, parameters) {
+  if (self === null || typeof self !== 'object') {
+    return parameters.has('self') ? 'self' : self;
+  }
+  const keep = (map, nameOf) => map && new Map([...map].filter(([key]) => !parameters.has(nameOf(key))));
+  return {
+    ...self,
+    self: shadowSelf(self.self ?? null, parameters),
+    names: keep(self.names, key => key),
+    members: keep(self.members, key => key.split('.')[0]),
+  };
+}
+
 function regionLabel({ kind, clause, name, startLine, endLine }) {
   const lines = startLine === endLine ? `${startLine}` : `${startLine}-${endLine}`;
   return `Lua ${lines} (${kind === 'branch' ? clause : kind === 'function' ? `function ${name}` : 'loop body'})`;
@@ -358,6 +424,8 @@ export function todoHelper(todo, file) {
  * `entityType` is that of parameterList; `luaRoot` is the Lua scripts folder, which names the class of a component.
  * `file` is the Lua file and `taken` the names its scaffold declares: holes for a component name its class, unless taken,
  * and `componentTypes` maps the classes they name to the modules to import them from.
+ * `callbackOf(fn)` gives what a prefab file knows of a callback (prefab-callbacks.mjs). `enclosing` is set for a function
+ * written inside the body of another: the `omitted` locals of that one's drafts.
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(
@@ -379,14 +447,17 @@ export function scaffoldFunctionBody(
     luaRoot,
     file,
     taken: declaredNames = new Set(),
+    callbackOf = () => undefined,
+    enclosing,
   },
 ) {
   const { body, loc, parameters } = node;
   const componentTypes = new Map();
   const drafts = stateHints?.strict
-    ? createStateDrafter(stateHints, node)
+    ? createStateDrafter(stateHints, node, enclosing?.omitted)
     : { renderDraftCondition, draftLoop, renderDraftStatement };
-  if (jsDraft) {
+  // These follow the functions inside `node` too.
+  if (jsDraft && !enclosing) {
     markNonEntityLocals(source, node);
     markVectorLocals(node);
   }
@@ -394,17 +465,20 @@ export function scaffoldFunctionBody(
   let hasUnits = false;
   // The Lua source of a hole, followed by the DST lengths it writes (see unit-hints.mjs) and the lua-api-map form of
   // the shared registrations it makes (see lua-api-types.mjs).
-  const commented = luaNode => {
+  const commented = (luaNode, functions = []) => {
     const hints = unitHints(source, luaNode);
     hasUnits ||= hints.length > 0;
-    return [luaComment(source, luaNode), ...hints, ...apiHints(luaNode), ...(stateHints?.hints(luaNode) ?? [])].join(
-      '\n',
-    );
+    return [
+      outerComment(source, luaNode, functions),
+      ...hints,
+      ...apiHints(luaNode),
+      ...(stateHints?.hints(luaNode, functions) ?? []),
+    ].join('\n');
   };
   // The Lua names the code at this point can use: parameters, loop variables and the locals written as code. Any other
   // Lua `local` is declared by its hole only, so from there on it hides a name instead of adding one.
   let names = scope;
-  // The Lua `local` statements written as a `let`, with its name.
+  // The names declared by Lua `local` statements written as a `let`, with the TS name.
   const lets = new Map();
   // Every TS name declared so far in this block and around it: a `let` of the same name would hide it from the start of
   // the block, or declare it twice.
@@ -422,7 +496,7 @@ export function scaffoldFunctionBody(
   };
   // A nested Lua listener may close over the registering entity. Its module-level
   // scaffold can still refer to that exact entity through the callback parameter.
-  const sourceId = listenerOf(node)?.source;
+  const sourceId = enclosing ? undefined : listenerOf(node)?.source;
   const first = parameters[0];
   const sender = scope.get(first?.name);
   const captured = reference =>
@@ -455,7 +529,7 @@ export function scaffoldFunctionBody(
         : statement.type === 'FunctionDeclaration' && statement.isLocal
           ? [statement.identifier]
           : [];
-    if (!lets.has(statement)) {
+    if (!lets.has(statement.variables?.[0])) {
       declared.forEach(({ name }) => names.delete(name));
     }
   };
@@ -533,9 +607,7 @@ export function scaffoldFunctionBody(
   );
   const unreached = unexecuted.find(region => region.kind === 'function' && region.startLine === loc.start.line);
   const header = [
-    ...(unreached
-      ? [`// No recorded scenario runs this function: every line below comes from the Lua source alone.`]
-      : []),
+    ...(unreached ? [`${UNREACHED}: every line below comes from the Lua source alone.`] : []),
     ...inside.map(regionNote),
   ];
   const marked = (node, regionKind = 'branch') => {
@@ -555,7 +627,7 @@ export function scaffoldFunctionBody(
       });
       // TS reports a `let` that only the holes after it read.
       for (const [index, statement] of statements.entries()) {
-        const name = lets.get(statement);
+        const name = lets.get(statement.variables?.[0]);
         if (name === undefined) {
           continue;
         }
@@ -650,7 +722,7 @@ export function scaffoldFunctionBody(
       }
       const add = (known, written) => {
         taken.add(name);
-        lets.set(statement, name);
+        lets.set(target, name);
         names.set(name, known);
         return { ...written, code: `let ${name} = ${written.code};` };
       };
@@ -694,7 +766,56 @@ export function scaffoldFunctionBody(
       ? `// ${variable.name}: the component in ${found.file}, the only class with ${found.method}.`
       : '';
   };
-  const renderStatement = (statement, rest) => {
+  /**
+   * A Lua function inside this body as an arrow constant with its own statements. It closes over the names known here,
+   * but runs later: what the code before it proved non-nil is tested again.
+   */
+  const renderFunction = (fn, luaName) => {
+    const { start } = fn.loc;
+    const used = new Set([...taken, ...[...names.values()].map(binding => (binding.absent ?? binding).name)]);
+    const name = uniqueIdentifier(luaName ?? `callback_L${start.line}C${start.column + 1}`, used);
+    taken.add(name);
+    const own = new Set([todo]);
+    const parameterNames = luaParameterNames(fn).map(lua => uniqueIdentifier(lua === '...' ? 'args' : lua, own));
+    const {
+      typeParameters,
+      list,
+      scope: inner,
+    } = parameterList(fn.parameters, parameterNames, fn.body, {
+      entityType,
+      prefabCallback: callbackOf(fn),
+    });
+    const result = scaffoldFunctionBody(source, fn, {
+      todo,
+      returnType: 'unknown',
+      unexecuted,
+      moved,
+      jsDraft,
+      self: shadowSelf(self, new Set(luaParameterNames(fn))),
+      stateHints,
+      scope: new Map([...[...names].filter(([, binding]) => !binding.absent), ...inner]),
+      methods,
+      entityType,
+      luaRoot,
+      file,
+      taken: declaredNames,
+      callbackOf,
+      enclosing: { omitted: drafts.omitted },
+    });
+    hasTodo ||= result.hasTodo;
+    hasUnits ||= result.header.some(note => note.includes(UNIT_IMPORT));
+    result.componentTypes.forEach((module, className) => componentTypes.set(className, module));
+    const notes = result.header.filter(note => note.startsWith(UNREACHED));
+    const unused = parameterNames.length ? [`void [${parameterNames.join(', ')}];`] : [];
+    const returns = returnsValue(fn.body) ? 'unknown' : 'void';
+    const code = [...notes, ...unused, result.statements].filter(Boolean).join('\n');
+    return {
+      name,
+      code: `const ${name} = ${typeParameters}(${list.join(', ')}): ${returns} => {\n${code}\n};\nvoid [${name}];`,
+    };
+  };
+  const renderStatement = (luaStatement, rest) => {
+    let statement = luaStatement;
     if (moved.has(statement)) {
       return `// Lua ${lineLabel(statement)}: ${moved.get(statement)}`;
     }
@@ -765,11 +886,26 @@ export function scaffoldFunctionBody(
         .filter(Boolean)
         .join('\n');
     }
-    const comment = commented(statement);
     const line = statement.loc.start.line;
     const initializer = prepared?.get(statement);
     if (initializer) {
-      return `${comment}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
+      return `${commented(statement)}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
+    }
+    if (jsDraft && statement.type === 'FunctionDeclaration' && statement.isLocal) {
+      return `${commented(statement, [statement])}\n${renderFunction(statement, statement.identifier.name).code}`;
+    }
+    const inline = jsDraft ? inlineFunctions(statement) : [];
+    let comment = commented(
+      statement,
+      inline.map(({ fn }) => fn),
+    );
+    if (inline.length) {
+      const constants = new Map(inline.map(({ fn, name }) => [fn, renderFunction(fn, name)]));
+      comment += `\n${[...constants.values()].map(({ code }) => code).join('\n')}`;
+      if (statement.type === 'LocalStatement' && statement.init.every(value => constants.has(value))) {
+        return comment;
+      }
+      statement = nameFunctions(statement, new Map([...constants].map(([fn, { name }]) => [fn, name])));
     }
     const known = jsDraft ? knownStatement(statement, rest) : undefined;
     if (known) {
@@ -799,6 +935,8 @@ export function scaffoldFunctionBody(
   }
   return { header, statements: statements + fallthrough, hasTodo, componentTypes };
 }
+
+const UNREACHED = '// No recorded scenario runs this function';
 
 /** `12` or `12-15`: the Lua lines a node spans. */
 export function lineLabel({ loc: { start, end } }) {

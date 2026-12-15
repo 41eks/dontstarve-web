@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { emitComponentScaffold } from './component-scaffold.mjs';
 import { emitPrefabScaffold } from './prefab-scaffold.mjs';
+import { emitStateScaffold } from './state-scaffold.mjs';
 
 /** pigman.lua in small: one ported prefab and two without a TS class, built by the same `common(moonbeast)`. */
 const PIGMAN = `local function OnItemGet(inst) end
@@ -217,4 +218,64 @@ test('a local or returned read the API map knows is code, and its type reaches t
   assert.match(code('return inst:GetSkinName()', ['fueled']), /return inst\.skinId;/);
   // A read with a unit stays a hole for the port to check.
   assert.match(code('local d = inst:GetDistanceSqToInst(inst)', ['fueled']), /TODO<\w+>\(2\)/);
+});
+
+test('an anonymous function in a body is a constant with its own statements, beside the hole of its statement', () => {
+  const body = `inst.onitembuild = function(owner, data)
+        --- keeps the comment
+        if not (data ~= nil and data.discounted == false) then
+          inst:AddTag("used")
+        end
+      end
+      inst:ListenForEvent("itemget", function(inst) inst:AddTag("got") end)
+      inst.task = inst:DoTaskInTime(1, function(i) return inst:IsAsleep() end)
+      local check = function(asleep) return asleep end`;
+  for (const options of [{}, { stateDrafts: true }]) {
+    const output = emitPrefabScaffold(
+      `local function Cb(inst)
+      ${body}
+    end
+    local function fn()
+      local inst = CreateEntity()
+      inst:AddComponent("fueled")
+      inst:ListenForEvent("itemget", Cb)
+      return inst
+    end
+    return Prefab("newthing", fn)`,
+      'prefabs/pigman.lua',
+      options,
+    );
+    // The outer Lua keeps its comments and leaves the statements to the constant.
+    assert.match(
+      output,
+      /Lua 2-7: inst\.onitembuild = function\(owner, data\)\n.*keeps the comment\n\s*\/\/ +\.\.\.\n/,
+    );
+    const start = output.indexOf('const onitembuild = ');
+    const closure = output.slice(start, output.indexOf('void [onitembuild];'));
+    assert.match(closure, /\): void => \{\n\s*void \[owner, data\];/);
+    assert.match(closure, /!\(\s*data !== undefined &&\s*(?:\/\/ JS draft: .*\n\s*)?TODO<unknown>\(4\) === false\s*\)/);
+    assert.match(
+      closure,
+      /\/\/ Lua 5: inst:AddTag\("used"\)[^]*JS draft: inst\.addTag\("used"\);\n\s*TODO<void>\(5\);/,
+    );
+    assert.match(output, /void \[onitembuild\];\n(?:\s*\/\/ JS draft: .*\n)?\s*TODO<void>\(2\);/);
+    // A listener and a task are typed by the entity that registers them, and their call is drafted with the constant.
+    assert.match(output, /const (callback_L8C\d+) = \(inst: NewthingInstance\): void => \{/);
+    assert.match(output, /JS draft: inst\.ListenForEvent\("itemget", callback_L8C\d+\);\n\s*TODO<void>\(8\);/);
+    assert.match(output, /const callback_L9C\d+ = \(i: NewthingInstance\): unknown => \{/);
+    // It closes over the names around it.
+    assert.match(output, /return inst\.IsAsleep\(\);/);
+    // A local function needs no hole.
+    assert.match(output, /const check = [^]*return asleep;\n\s*\};\n\s*void \[check\];\n\}/);
+  }
+});
+
+test('a parameter of an inner function hides the state graph names around it', () => {
+  const source = `local idle = State{name="idle", onenter=function(inst)
+    inst:DoTaskInTime(1, function(inst) inst:AddTag("inner") end)
+    inst:AddTag("outer")
+  end}`;
+  const text = emitStateScaffold(source, 'stategraphs/SGexample.lua', 'State:idle', [], {});
+  assert.match(text, /JS draft: inst\.addTag\("inner"\);/);
+  assert.match(text, /JS draft: sg\.context\.addTag\("outer"\);/);
 });

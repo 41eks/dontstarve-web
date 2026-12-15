@@ -159,7 +159,7 @@ function changeComponents(chunk, flow, prefabs) {
 }
 
 /**
- * What is known of the first parameter of each local function: the `instance` type, a union of the types of all prefabs
+ * What is known of the first parameter of each local or anonymous function: the `instance` type, a union of the types of all prefabs
  * whose entities its callers pass (entity-flow.mjs), and the `slot` that calls it, for an entity field such as OnSave or a listener.
  */
 export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
@@ -189,7 +189,11 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
     if (node.type === 'AssignmentStatement') {
       node.variables.forEach(target => reassigned.add(variableOf(target)));
     }
-    const id = variableOf(node);
+    const anonymous = node.type === 'FunctionDeclaration' && !node.identifier && parent?.type !== 'LocalStatement';
+    if (anonymous) {
+      functions.set(node, node);
+    }
+    const id = anonymous ? node : variableOf(node);
     if (id === undefined || !functions.has(id)) {
       return;
     }

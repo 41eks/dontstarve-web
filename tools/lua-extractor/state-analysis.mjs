@@ -863,11 +863,15 @@ export function analyzeState(source, file, chunk = undefined, luaRoot = undefine
   collecting = false;
   scan();
   sites.sort((a, b) => a.line - b.line || a.column - b.column);
-  function hints(node) {
+  /** The hints of a node, without those inside the functions of `apart`, whose statements have their own. */
+  function hints(node, apart = []) {
     const lines = new Set();
     const constants = new Set();
     walkLua(node, child => {
       const site = index.get(child);
+      if (apart.some(fn => child !== fn && child.range[0] >= fn.range[0] && child.range[1] <= fn.range[1])) {
+        return;
+      }
       if (!site || (site.kind === 'temporary' && !site.inputs && !site.captured)) {
         return;
       }
