@@ -2,7 +2,6 @@ import {
   cursorSlotAddress,
   equipmentSlotAddress,
   inventorySlotAddress,
-  randomDropLaunch,
   type InventoryStore,
 } from '@dontstarve-web/inventory';
 import { playDrop, type PlayerInstance } from '@dontstarve-web/prefab/player_common';
@@ -109,7 +108,7 @@ export function bindInventoryContextMenu(
       // ACTIONS.UNEQUIP.fn: an item that cannot go in a container (a carried heavy item) is dropped, whole and in a
       // random direction, instead of put away.
       if (equipped && entity && !entity.components.inventoryitem.cangoincontainer) {
-        inventory.DropItem(entity, undefined, randomDropLaunch(entity.hasTag('heavy')));
+        inventory.DropItem(entity, undefined, true);
         return;
       }
       if (target) {

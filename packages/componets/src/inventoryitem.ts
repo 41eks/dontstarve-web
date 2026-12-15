@@ -829,8 +829,8 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
     // Not ported (Lua 371): see WakeLivingItem. self:WakeLivingItem()
   }
 
-  /** Lua 374-399. `launch` is DoDropPhysics' randomdir and speedmult, which the dropper has drawn (randomDropLaunch). */
-  OnDropped(launch?: LootLaunch): void {
+  /** Lua 374-399. `randomdir` throws the inst in a random direction, `speedmult` times as fast. */
+  OnDropped(randomdir?: boolean, speedmult?: number): void {
     // Lua 375: not self.inst:IsValid()
     if (this.inst.isRemoved) {
       // Lua 376: self.owner = nil
@@ -842,7 +842,7 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
     // Lua 382: self:OnRemoved()
     this.OnRemoved();
     // Lua 383: self:DoDropPhysics(x, y, z, randomdir, speedmult)
-    this.DoDropPhysics(x, y, z, launch);
+    this.DoDropPhysics(x, y, z, randomdir, speedmult);
     // Lua 385: self.ondropfn ~= nil
     if (this.ondropfn !== undefined) {
       // Lua 386: self.ondropfn(self.inst)
@@ -860,20 +860,43 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
     this.inst.components?.propagator?.Delay(5);
   }
 
-  /** Lua 401-430. */
-  private DoDropPhysics(x: number, y: number, z: number, launch?: LootLaunch): void {
+  /**
+   * Lua 401-430. `x`, `y`, `z` is the scene position; the throw is in DST units, as InventoryPhysics takes it, which
+   * stands in for inst.Physics: its Launch is the Teleport to the raised height and SetVel.
+   */
+  private DoDropPhysics(x: number, y: number, z: number, randomdir = false, speedmult = 1): void {
     // Lua 402: self:SetLanded(self.nobounce, true)
     this.SetLanded(this.nobounce, true);
-    // Lua 421, 428: the inst lies where it was put down; y is not raised, as the flight keeps its own height.
+    // Lua 421, 428: the inst's ground position; a flight keeps its own height above it.
     this.inst.transform.setPosition(x, y, z);
-    // Lua 411-419, 426: a random direction throws the body.
-    if (launch) {
-      this.inst.components?.inventoryphysics?.Launch(launch);
+    // Lua 404: self.inst.Physics ~= nil
+    const physics = this.inst.components?.inventoryphysics;
+    if (physics) {
+      // Lua 405: local heavy = self.inst:HasTag("heavy")
+      const heavy = this.inst.hasTag('heavy');
+      // Lua 406-407: if not self.nobounce then y = y + (heavy and .5 or 1) end
+      const height = this.nobounce ? 0 : heavy ? 0.5 : 1;
+      // Lua 411: randomdir
+      if (randomdir) {
+        // Lua 412: local speed = ((heavy and 1 or 2) + math.random()) * (speedmult or 1)
+        const speed = ((heavy ? 1 : 2) + Math.random()) * speedmult;
+        // Lua 413: local angle = math.random() * TWOPI
+        const angle = Math.random() * Math.PI * 2;
+        // Not ported (Lua 416): the .01 offset that keeps the engine's bodies apart.
+        //   self.inst.Physics:Teleport(x + .01 * cos_angle, y, z - .01 * sin_angle)
+        // Lua 417-419, 426: SetVel(speed * cos_angle, self.nobounce and 0 or speed * 3, -speed * sin_angle)
+        physics.Launch({
+          angle: -angle,
+          height,
+          speed: { min: speed, range: 0 },
+          ySpeed: { min: this.nobounce ? 0 : speed * 3, range: 0 },
+        });
+      }
+      // Not ported (Lua 422-424): the upward hop of an inst dropped in place.
+      //   x = 0
+      //   y = (self.nobounce and 0) or (heavy and 2.5) or 5
+      //   z = 0
     }
-    // Not ported (Lua 422-424): the upward hop of an inst dropped in place.
-    //   x = 0
-    //   y = (self.nobounce and 0) or (heavy and 2.5) or 5
-    //   z = 0
   }
 
   /** The pickup actions' test of `canbepickedup`, `grabbableoverridetag` and spiders (componentactions.lua). */

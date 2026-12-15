@@ -123,7 +123,7 @@ function createItemWorld(
       inventory.entities.adopt(entity);
       inventory.configureItem(entity);
     },
-    dropItem: (entity, position, launch) => inventory.DropItem(entity, position, launch),
+    dropItem: (entity, position, randomdir, speedmult) => inventory.DropItem(entity, position, randomdir, speedmult),
     sprites: itemSprites,
     animationBaseUrl: prefabBaseUrl,
     scheduler: worldState.scheduler,

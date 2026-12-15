@@ -1,6 +1,5 @@
 import {
   ItemEntity,
-  randomDropLaunch,
   registerItemEntityClass,
   StorageSlot,
   type InventoryItemSpec,
@@ -188,8 +187,7 @@ function unwrapWorld(world: ItemPrefabWorld): UnwrappableWorld<ItemEntity> {
   return {
     restoreItem: record => world.restoreItem(record),
     // Physics:Teleport(pos), then inventoryitem:OnDropped(true, .5): thrown in a random direction at half speed.
-    dropAt: (item, position) =>
-      world.dropItem?.(item, position, randomDropLaunch(item.hasTag('heavy'), Math.random, 0.5)),
+    dropAt: (item, position) => world.dropItem?.(item, position, true, 0.5),
     findWalkableOffset: (position, angle, radius, attempts) => {
       const map = world.actionMap;
       // IsAboveGroundAtPoint without allow_water; NoHoles' IsPointNearHole is not modelled.

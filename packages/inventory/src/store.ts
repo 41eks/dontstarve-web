@@ -95,29 +95,6 @@ function stacksEqual(left: InventoryStack | null, right: InventoryStack | null):
         left.count === right.count;
 }
 
-/** A thrown drop in DST units; structurally the prefab package's LootLaunch. `angle` is radians in the scene x/z plane. */
-export interface DropLaunch {
-  angle: number;
-  height: number;
-  speed: { min: number; range: number };
-  ySpeed: { min: number; range: number };
-}
-
-/**
- * inventoryitem.lua DoDropPhysics(randomdir, speedmult): speed (2 + random) × speedmult, 1 for heavy items, vertical
- * speed = 3 × speed, from y = 1 (.5 heavy).
- */
-export function randomDropLaunch(heavy: boolean, random = Math.random, speedmult = 1): DropLaunch {
-  const speed = ((heavy ? 1 : 2) + random()) * speedmult;
-  const angle = random() * Math.PI * 2;
-  return {
-    angle: -angle,
-    height: heavy ? 0.5 : 1,
-    speed: { min: speed, range: 0 },
-    ySpeed: { min: speed * 3, range: 0 },
-  };
-}
-
 /** inventory.lua's EQUIPSLOTS names, which the player's save keys its equip records by. */
 const LUA_EQUIP_SLOTS: Readonly<Record<EquipmentKind, string>> = { hand: 'hands', body: 'body', head: 'head' };
 
@@ -369,7 +346,7 @@ export class InventoryStore {
     if (kind === 'hand') {
       const heavyitem = this.GetEquippedItem('body');
       if (heavyitem?.hasTag('heavy')) {
-        this.DropItem(heavyitem, undefined, randomDropLaunch(true));
+        this.DropItem(heavyitem, undefined, true);
       }
     } else if (kind === 'body' && entity.hasTag('heavy')) {
       const handitem = this.GetEquippedItem('hand');
@@ -380,7 +357,7 @@ export class InventoryStore {
             this.GiveItem(unequipped);
           }
         } else {
-          this.DropItem(handitem, undefined, randomDropLaunch(handitem.hasTag('heavy')));
+          this.DropItem(handitem, undefined, true);
         }
       }
     }
@@ -408,10 +385,12 @@ export class InventoryStore {
     }
     return true;
   }
+  /** inventory.lua DropItem of the whole stack: where the actor stands, or at `dropPosition`. */
   DropItem(
     entity: ItemEntity,
     dropPosition?: import('../../componets/src/inventoryitem').ItemPosition,
-    launch?: DropLaunch,
+    randomdir?: boolean,
+    speedmult?: number,
   ): void {
     const held = entity.components.inventoryitem.slot;
     if (held && this.extract(held.address, entity.components.stackable.count, entity) !== entity) {
@@ -420,7 +399,7 @@ export class InventoryStore {
     const position = dropPosition ?? this.actor.getPosition();
     entity.transform.setPosition(position.x, 0, position.z);
     entity.MiniMapEntity?.tileTracker.sync();
-    entity.components.inventoryitem.OnDropped(launch);
+    entity.components.inventoryitem.OnDropped(randomdir, speedmult);
   }
   /**
    * inventory.lua DropEverything(ondeath): the cursor item, every item slot, then every equipped item,
@@ -438,7 +417,7 @@ export class InventoryStore {
     ];
     for (const entity of items) {
       if (entity && !entity.isRemoved) {
-        this.DropItem(entity, undefined, randomDropLaunch(entity.hasTag('heavy')));
+        this.DropItem(entity, undefined, true);
       }
     }
   }

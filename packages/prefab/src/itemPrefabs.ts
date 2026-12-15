@@ -285,8 +285,8 @@ function definitionStack(definition: GroundStack): InventoryStack {
 }
 
 /**
- * SpawnPrefab of a stack, set down at `position` as inventoryitem:OnDropped does: lootdropper FlingItem throws it
- * (`fling`), `launch` gives its exact flight, otherwise it lands where it is put. A given `entity` is that inst itself.
+ * SpawnPrefab of a stack, set down at `position` as inventoryitem:OnDropped does, then thrown: by lootdropper FlingItem
+ * (`fling`) or along the exact flight `launch`; otherwise it lands where it is put. A given `entity` is that inst itself.
  */
 export function spawnGroundStack(
   world: Pick<ItemPrefabWorld, 'spawnItem'>,
@@ -299,9 +299,9 @@ export function spawnGroundStack(
   }
   const inst = definition.entity ?? world.spawnItem(definitionStack(definition));
   inst.setPosition(position.x, 0, position.z);
-  inst.components.inventoryitem.OnDropped(launch);
-  if (fling && !launch) {
-    inst.components.inventoryphysics?.Launch();
+  inst.components.inventoryitem.OnDropped();
+  if (fling || launch) {
+    inst.components.inventoryphysics?.Launch(launch);
   }
   return inst;
 }

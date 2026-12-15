@@ -15,7 +15,7 @@ import { wortoxStates } from './SGwortox.ts';
 import type { Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
-import { randomDropLaunch, type InventoryStore, type ItemEntity } from '../../inventory/src';
+import type { InventoryStore, ItemEntity } from '../../inventory/src';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { snapToTileCenter, WORLD_SCALE } from '../../prefab/src/tile';
@@ -704,7 +704,7 @@ function ForceStopHeavyLifting(entity: WilsonStateInst): void {
     const item = inventory.GetEquippedItem('body');
     if (item) {
       // DropItem(Unequip(EQUIPSLOTS.BODY), true, true)
-      inventory.DropItem(item, undefined, randomDropLaunch(item.hasTag('heavy')));
+      inventory.DropItem(item, undefined, true);
     }
   }
 }
