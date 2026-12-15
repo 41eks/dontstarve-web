@@ -1,10 +1,11 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
+import { createEntityFunctions } from './create-entity.mjs';
 import { prefabCallbacks } from './prefab-callbacks.mjs';
 import { prefabTypes as instanceTypes, nameUnions, typeComponents } from './prefab-types.mjs';
 import { constantDeclarations, moduleConstants } from './module-constants.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
-import { solveTypes } from './type-solver.mjs';
+import { solveTypes, variableOf } from './type-solver.mjs';
 import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -138,13 +139,31 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     return callback;
   };
   const constants = moduleConstants(chunk, new Set([...names.map(({ exportName }) => exportName), todo]));
-  const texts = functions.map(({ fn, lua, method, nested, guard, statement }, index) => {
-    const { exportName, parameterNames } = names[index];
+  const signatures = functions.map(({ fn, method }, index) => {
     const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
-    const { typeParameters, list, scope } = parameterList(parameters, parameterNames, fn.body, {
+    return parameterList(parameters, names[index].parameterNames, fn.body, {
       entityType: ENTITY_TYPE,
       prefabCallback: callbackOf(fn),
     });
+  });
+  const entityFunctions = createEntityFunctions(
+    chunk,
+    functions.map(({ fn, guard, statement }, index) => ({
+      variable: guard
+        ? undefined
+        : variableOf(
+            statement === fn ? fn.isLocal && fn.identifier : statement.isLocal !== false && statement.variables[0],
+          ),
+      fn,
+      exportName: names[index].exportName,
+      parameters: fn.parameters.flatMap(parameter =>
+        parameter.type === 'Identifier' ? signatures[index].scope.get(parameter.name)?.type : [],
+      ),
+    })),
+  );
+  const texts = functions.map(({ fn, lua, nested, guard, statement }, index) => {
+    const { exportName, parameterNames } = names[index];
+    const { typeParameters, list, scope } = signatures[index];
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
@@ -153,7 +172,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       moved,
       scope,
       callbackOf,
-      createsEntities: true,
+      entityFunctions,
       jsDraft: true,
       entityType: ENTITY_TYPE,
       luaRoot,

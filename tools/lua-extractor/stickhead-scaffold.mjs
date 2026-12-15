@@ -432,8 +432,8 @@ export function todoHelper(todo, file) {
  * `file` is the Lua file and `taken` the names its scaffold declares: holes for a component name its class, unless taken,
  * and `componentTypes` maps the classes they name to the modules to import them from. `constants` are the strings the
  * module declares (module-constants.mjs).
- * `callbackOf(fn)` gives what a prefab file knows of a callback (prefab-callbacks.mjs). `createsEntities` writes
- * CreateEntity() as code (create-entity.mjs). `enclosing` is set for a function
+ * `callbackOf(fn)` gives what a prefab file knows of a callback (prefab-callbacks.mjs). `entityFunctions`, the
+ * functions of a prefab file that make an entity, writes CreateEntity() and their calls as code (create-entity.mjs). `enclosing` is set for a function
  * written inside the body of another: the `omitted` locals of that one's drafts.
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
@@ -458,7 +458,7 @@ export function scaffoldFunctionBody(
     file,
     taken: declaredNames = new Set(),
     callbackOf = () => undefined,
-    createsEntities = false,
+    entityFunctions,
     enclosing,
   },
 ) {
@@ -621,6 +621,8 @@ export function scaffoldFunctionBody(
       return write();
     });
 
+  const entityContext = { bindingOf: conditionBinding, hole };
+  const tsNames = () => new Set([...taken, ...[...names.values()].map(binding => (binding.absent ?? binding).name)]);
   const spawns = createSpawnWriter(node, {
     bindingOf: conditionBinding,
     read,
@@ -663,7 +665,9 @@ export function scaffoldFunctionBody(
           .replace(/^\s*\/\/.*$/gm, '');
         const escaped = name.replaceAll('$', '\\$');
         const read = code.replace(new RegExp(`^\\s*(?:(?:let )?${escaped} = |void \\[${escaped}\\];)`, 'gm'), '');
-        if (!read.split(/[^\w$]+/).includes(name)) {
+        // A function inside this one may have a parameter of the same name, which then hides this one.
+        const isHidden = new RegExp(`[(,]\\s*${escaped}: `).test(read);
+        if (isHidden || !read.split(/[^\w$]+/).includes(name)) {
           lines[index] += `\nvoid [${name}];`;
         }
         // A JS `while` condition after the block does not see them.
@@ -711,6 +715,10 @@ export function scaffoldFunctionBody(
     }
     if (statement.type === 'ReturnStatement' && statement.arguments.length === 1 && returnType !== 'never') {
       const [value] = statement.arguments;
+      const made = returnType === 'unknown' ? entityFunctions?.call(value, tsNames(), entityContext) : undefined;
+      if (made) {
+        return { code: `return ${made.code};` };
+      }
       const binding = bindingOf(value);
       if (binding && (binding.kind || binding.typeName || returnType === 'unknown')) {
         return { code: `return ${binding.name};` };
@@ -774,9 +782,11 @@ export function scaffoldFunctionBody(
         names.set(name, known);
         return { ...written, code: `let ${name} = ${written.code};` };
       };
-      const created = createsEntities
-        ? createdEntity(node, target, value, callbackOf(target)?.instance, hole)
-        : undefined;
+      const instanceOf = variable => callbackOf(variable)?.instance;
+      const created =
+        entityFunctions &&
+        (createdEntity(node, target, value, instanceOf, hole) ??
+          entityFunctions.local(target, value, instanceOf, tsNames(), entityContext));
       if (created) {
         return add({ ...created.binding, name }, { code: created.code });
       }
@@ -865,7 +875,7 @@ export function scaffoldFunctionBody(
       constants,
       taken: declaredNames,
       callbackOf,
-      createsEntities,
+      entityFunctions,
       enclosing: { omitted: drafts.omitted },
     });
     hasTodo ||= result.hasTodo;
