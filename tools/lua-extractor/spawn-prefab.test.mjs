@@ -34,8 +34,22 @@ test('a spawned prefab in a field is code at the position the Lua gives it later
     /\ninst\._light = inst\.worldServices\?\.spawnPrefab\?\.\("newlight", inst\.getPosition\(\)\);\n/,
   );
   assert.match(output, /\ninst\._light = undefined;\n/);
-  // Parenting is another step, which the port still writes.
-  assert.match(output, /TODO<void>\(5\);/);
+  assert.match(output, /\ninst\._light!\.entityParent = inst;\n/);
+});
+
+test('entity:SetParent of a known entity assigns entityParent, with a hole for an unknown parent', () => {
+  const output = scaffold(`inst.entity:SetParent(nil)
+    inst.entity:SetParent(data.item.entity)
+    inst.entity:SetParent((data.other or inst).entity)
+    data.other.entity:SetParent(inst.entity)`);
+  assert.match(output, /\ninst\.entityParent = undefined;\n/);
+  assert.match(output, /\ninst\.entityParent = data\.item!?;\n/);
+  assert.match(output, /\ninst\.entityParent = TODO<PrefabInstance>\(4\);\n/);
+  // An unknown child keeps the hole of the whole statement.
+  assert.match(output, /\nTODO<void>\(5\);\n/);
+  // The child does not follow its parent by this alone, which the file says once.
+  assert.equal(output.split('It does not move the child with it').length, 2);
+  assert.doesNotMatch(scaffold('inst:Remove()'), /entityParent/);
 });
 
 test('a field that holds anything else, or that the entity classes have, is not declared', () => {

@@ -444,12 +444,16 @@ A local that reads something known is code, and its type reaches the conditions 
 
 - TS spawns at a position, which Lua sets later. It is read from the first `Transform:SetPosition` or `entity:SetParent`
   of `x` after the spawn, when that is the position of an entity or a vector known at the spawn. Any other is
-  `TODO<Vector3>(n)`. A `SetPosition` in the same block that only repeats it becomes a comment; `SetParent` keeps its hole.
+  `TODO<Vector3>(n)`. A `SetPosition` in the same block that only repeats it becomes a comment.
 - The interface of a prefab without a TS class declares the field, `_light?: PrefabInstance`, when the file only ever
   assigns it a spawned prefab or nil and the entity classes have no such member.
 - `worldServices.fx.spawn` returns no entity. An effect of `world_fx.ts` is code when the Lua only places it, as
   `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition());`, and keeps its hole otherwise.
 - A spawn with a skin keeps its hole: `spawnPrefab` takes none.
+
+`child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
+for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child
+does not move with it until the port attaches its display, as a note at the top of the scaffold says.
 
 The interface of a prefab without a TS class extends `ItemEntity`, with the component types that class declares, when its
 construction always adds `inventoryitem` and no `heavyobstaclephysics`; any other extends `PrefabInstance`.
