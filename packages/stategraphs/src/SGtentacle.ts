@@ -1,4 +1,3 @@
-import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Combat } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
 import type { Freezable } from '../../componets/src/freezable';
@@ -37,7 +36,6 @@ export interface TentacleStateInst {
   readonly components: { health: Health; combat: Combat; freezable: Freezable };
   readonly SoundEmitter: SoundEmitter;
   readonly AnimState: InstanceAnimState;
-  readonly animstate: AnimPlayback;
   readonly physics: PhysicsState;
   /** inst:IsAsleep(). */
   IsAsleep(): boolean;
@@ -49,13 +47,11 @@ export interface TentacleStateInst {
 
 function play(inst: TentacleStateInst, clip: TentacleClip, loop = false): void {
   const { name } = CONFIG.clips[clip];
-  inst.animstate.PlayAnimation(name, loop);
   inst.AnimState.PlayAnimation(name, loop);
 }
 
 function push(inst: TentacleStateInst, clip: TentacleClip, loop: boolean): void {
   const { name } = CONFIG.clips[clip];
-  inst.animstate.PushAnimation(name, loop);
   inst.AnimState.PushAnimation(name, loop);
 }
 

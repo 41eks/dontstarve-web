@@ -1,4 +1,3 @@
-import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import type { Freezable } from '../../componets/src/freezable';
@@ -61,7 +60,6 @@ export interface RabbitStateInst {
   readonly sounds: typeof CONFIG.sounds | typeof CONFIG.winterSounds;
   readonly SoundEmitter: SoundEmitter;
   readonly physics: PhysicsState;
-  readonly animstate: AnimPlayback;
   readonly AnimState: InstanceAnimState;
   /** Transform:GetWorldPosition / SetPosition in world units. */
   getPosition(): { readonly x: number; readonly y: number; readonly z: number };
@@ -74,13 +72,11 @@ export interface RabbitStateInst {
 
 function play(inst: RabbitStateInst, clip: RabbitClip, loop = false): void {
   const { name } = CONFIG.clips[clip];
-  inst.animstate.PlayAnimation(name, loop);
   inst.AnimState.PlayAnimation(name, loop);
 }
 
 function push(inst: RabbitStateInst, clip: RabbitClip, loop: boolean): void {
   const { name } = CONFIG.clips[clip];
-  inst.animstate.PushAnimation(name, loop);
   inst.AnimState.PushAnimation(name, loop);
 }
 
@@ -108,12 +104,12 @@ const withVariance = (inst: RabbitStateInst, base: number, variance: number) =>
 
 /** commonstates.lua idleonanimover / sleeponanimover. */
 const idleOnAnimOver = Event('animover', sg => {
-  if (sg.context.animstate.AnimDone()) {
+  if (sg.context.AnimState.AnimDone()) {
     sg.goToState('idle');
   }
 });
 const sleepOnAnimOver = Event('animover', sg => {
-  if (sg.context.animstate.AnimDone()) {
+  if (sg.context.AnimState.AnimDone()) {
     sg.goToState('sleeping');
   }
 });
@@ -168,7 +164,7 @@ const states: State[] = [
       if (playanim) {
         play(inst, playanim);
         push(inst, 'idle', true);
-      } else if (!inst.animstate.IsCurrentAnimation(CONFIG.clips.idle.name)) {
+      } else if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.idle.name)) {
         play(inst, 'idle', true);
       }
       sg.setTimeout(1 + inst.random() * 1);
@@ -233,7 +229,7 @@ const states: State[] = [
     },
     events: [
       Event('animover', sg => {
-        if (sg.context.animstate.AnimDone()) {
+        if (sg.context.AnimState.AnimDone()) {
           sg.goToState('run_loop');
         }
       }),
@@ -244,11 +240,11 @@ const states: State[] = [
     tags: ['moving', 'running', 'canrotate'],
     onenter: sg => {
       const inst = sg.context;
-      if (!inst.animstate.IsCurrentAnimation(CONFIG.clips.run.name)) {
+      if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.run.name)) {
         play(inst, 'run', true);
       }
       inst.components.locomotor.RunForward();
-      sg.setTimeout(inst.animstate.length);
+      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
     },
     ontimeout: sg => sg.goToState('run_loop'),
   },

@@ -55,7 +55,7 @@ export class TentacleInstance extends PrefabInstance {
   declare readonly SoundEmitter: SoundEmitter;
   /** inst.sg: the SGtentacle the prefab sets. */
   declare sg?: ReturnType<typeof TentacleStateGraph>;
-  /** inst.animstate: SGtentacle's logical playback, whose events go to the stategraph. */
+  /** inst.AnimState's playback: a clip ends after its source length in game time, whether or not its art is drawn. */
   declare animstate: AnimPlayback;
   /** inst.scrapbook_anim: the clip the scrapbook shows. */
   scrapbook_anim?: string;
@@ -159,7 +159,8 @@ function fn(world: TentacleWorld): TentacleInstance {
   }
 
   inst.animstate = new AnimPlayback(world.scheduler, TENTACLE_ANIMATION_LENGTHS, event => inst.PushEvent(event));
-  inst.animstate.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name);
+  inst.AnimState.BindPlayback(inst.animstate);
+  inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name);
   inst._last_attacker = undefined;
   inst._last_attacked_time = undefined;
 

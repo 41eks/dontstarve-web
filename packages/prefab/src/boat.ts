@@ -20,12 +20,8 @@ import { Repairable } from '../../componets/src/repairable';
 import { SavedRotation } from '../../componets/src/savedrotation';
 import { WalkablePlatform, WalkablePlatformManager } from '../../componets/src/walkableplatform';
 import { WaterPhysics } from '../../componets/src/waterphysics';
-import { BoatStateGraph, type BoatClip, type BoatStateInst } from '../../stategraphs/src/SGboat';
-import {
-  WalkingPlankStateGraph,
-  type WalkingPlankClip,
-  type WalkingPlankStateInst,
-} from '../../stategraphs/src/SGwalkingplank';
+import { BoatStateGraph, type BoatStateInst } from '../../stategraphs/src/SGboat';
+import { WalkingPlankStateGraph, type WalkingPlankStateInst } from '../../stategraphs/src/SGwalkingplank';
 import { bindBurnableItem } from './burnableItems';
 import { addComponent } from './components';
 import {
@@ -83,12 +79,6 @@ export class WalkingPlankInstance extends PrefabInstance implements WalkingPlank
   declare sg: ReturnType<typeof WalkingPlankStateGraph>;
   /** The engine's AnimState as it plays on the game clock. */
   declare animstate: AnimPlayback;
-
-  // conventions-allow instance-method: the AnimState call SGwalkingplank makes.
-  playAnimation(clip: WalkingPlankClip, loop = false): void {
-    this.animstate.PlayAnimation(CONFIG.plank.clips[clip].name, loop);
-    this.AnimState.PlayAnimation(CONFIG.plank.clips[clip].name, loop);
-  }
 }
 
 /** boat.lua wood_fn's inst, driven by SGboat. */
@@ -121,12 +111,6 @@ export class BoatInstance extends PrefabInstance implements BoatStateInst {
   sounds = CONFIG.sounds;
   scrapbook_anim?: string;
   postsinkfn?: () => void;
-
-  // conventions-allow instance-method: the AnimState call SGboat makes.
-  playAnimation(clip: BoatClip, loop = false): void {
-    this.animstate.PlayAnimation(CONFIG.clips[clip].name, loop);
-    this.AnimState.PlayAnimation(CONFIG.clips[clip].name, loop);
-  }
 
   // conventions-allow instance-method: SGboat's SpawnPrefab(inst.boat_crackle).
   SpawnCrackle(): void {
@@ -218,6 +202,7 @@ function walkingplank(owner: BoatInstance, world: BoatWorld, sprites: SpriteReso
     inst.BindScheduler(world.scheduler);
     inst.AddSoundEmitter();
     inst.animstate = new AnimPlayback(world.scheduler, PLANK_LENGTHS, event => inst.PushEvent(event));
+    inst.AnimState.BindPlayback(inst.animstate);
     inst.onRemove(() => inst.animstate.dispose());
     for (const tag of plank.tags) {
       inst.addTag(tag);
@@ -270,6 +255,7 @@ function wood_fn(world: BoatWorld, sprites: SpriteResources, platforms: Walkable
   // create_common_pre: SetBank / SetBuild are the definition's assets, MiniMapEntity:SetIcon its minimapIcon.
   inst.AddSoundEmitter();
   inst.animstate = new AnimPlayback(world.scheduler, BOAT_LENGTHS, event => inst.PushEvent(event));
+  inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);

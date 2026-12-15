@@ -1,5 +1,4 @@
 import type { WorldPhase } from '@dontstarve-web/signals';
-import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { LocoMotor } from '../../componets/src/locomotor';
@@ -7,7 +6,7 @@ import type { LootDropper } from '../../componets/src/lootdropper';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import type { Workable } from '../../componets/src/workable';
 import { STAGEHAND_CONFIG as CONFIG } from '../../prefab/src/generated/stagehand.schema';
-import type { ArchiveSpriteCommands } from '../../display/src/spriteState';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { ReadonlyVector3 } from '../../prefab/src/transform';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph';
@@ -28,9 +27,8 @@ type Name =
 
 export interface StagehandStateInst {
   readonly position: ReadonlyVector3;
-  readonly sprite: ArchiveSpriteCommands;
+  readonly AnimState: InstanceAnimState;
   readonly physics: PhysicsState;
-  readonly animstate: AnimPlayback;
   readonly SoundEmitter: SoundEmitter;
   readonly sounds: typeof CONFIG.sounds;
   readonly phase: WorldPhase;
@@ -52,12 +50,7 @@ type Sound = keyof typeof CONFIG.sounds;
 
 function play(inst: StagehandStateInst, clip: keyof typeof clips, loop = false): void {
   const { name } = clips[clip];
-  inst.animstate.PlayAnimation(name, loop);
-  if (loop) {
-    inst.sprite.start(name);
-  } else {
-    inst.sprite.playOnce(name);
-  }
+  inst.AnimState.PlayAnimation(name, loop);
 }
 
 function sound(sg: Graph, event: Sound): void {
@@ -70,7 +63,7 @@ function sounds(event: Sound, ...frames: number[]) {
 
 function onAnimationDone(event: 'animover' | 'animqueueover', fn: (sg: Graph) => void) {
   return EventHandler<StagehandStateInst, Name>(event, sg => {
-    if (sg.context.animstate.AnimDone()) {
+    if (sg.context.AnimState.AnimDone()) {
       fn(sg);
     }
   });
@@ -236,8 +229,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
         } else {
           OnHide();
           play(inst, clips.sleep.name);
-          inst.animstate.PushAnimation(clips.extinguish.name, false);
-          inst.sprite.pushAnimation(clips.extinguish.name, false);
+          inst.AnimState.PushAnimation(clips.extinguish.name, false);
           sg.statemem.hide_delay = true;
         }
       },
@@ -273,7 +265,7 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
       onenter: sg => {
         inst.components.locomotor.WalkForward();
         play(inst, clips.walk_loop.name, true);
-        sg.setTimeout(inst.animstate.length);
+        sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
       },
       timeline: sounds('footstep', 0, 6, 12, 17),
       ontimeout: sg => sg.goToState('walk'),

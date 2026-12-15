@@ -356,10 +356,11 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   locomotor.walkspeed *= WORLD_SCALE;
   inst.animstate = new AnimPlayback(scheduler, RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.AnimState.BindPlayback(inst.animstate);
   if (!inst.worldServices?.scheduler) {
     inst.BindWorld(itemWorldServices(world));
   }
-  inst.animstate.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
+  inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
   inst.DropDeathLoot = DropDeathLoot;
   inst.SetStateGraph(entity => RabbitStateGraph(entity, scheduler));
   inst.SetBrain(rabbit => new RabbitBrain(rabbit, WORLD_SCALE));
@@ -497,7 +498,6 @@ export function rabbitPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
         inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
         inst.AnimState.SetBank(CONFIG.bank);
         inst.AnimState.SetBuild(CONFIG.build);
-        inst.AnimState.PlayAnimation(clip, CONFIG.initialLoop);
         bindItemWorld(inst, world);
         MakeRabbit(inst, world);
         return inst;

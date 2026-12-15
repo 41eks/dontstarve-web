@@ -176,8 +176,8 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
     inst.bindPhysics(world.physics);
   }
   inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
-  inst.animstate.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, false);
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, false);
 
   for (const tag of CONFIG.tags) {

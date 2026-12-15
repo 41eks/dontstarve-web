@@ -1,4 +1,3 @@
-import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { EventData } from '../../componets/src/entityEvents';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { LocoMotor } from '../../componets/src/locomotor';
@@ -23,7 +22,6 @@ type SporeClip = keyof typeof CONFIG.clips;
 export interface SporeStateInst {
   readonly components: { locomotor: LocoMotor };
   readonly AnimState: InstanceAnimState;
-  readonly animstate: AnimPlayback;
   readonly physics: PhysicsState;
   readonly light: { set(light: import('../../prefab/src/localLight').PrefabLocalLight | null): void };
   readonly SoundEmitter: SoundEmitter;
@@ -33,13 +31,11 @@ export interface SporeStateInst {
 
 function play(inst: SporeStateInst, clip: SporeClip, loop = false): void {
   const { name } = CONFIG.clips[clip];
-  inst.animstate.PlayAnimation(name, loop);
   inst.AnimState.PlayAnimation(name, loop);
 }
 
 function push(inst: SporeStateInst, clip: SporeClip, loop: boolean): void {
   const { name } = CONFIG.clips[clip];
-  inst.animstate.PushAnimation(name, loop);
   inst.AnimState.PushAnimation(name, loop);
 }
 
@@ -76,10 +72,10 @@ const states: State[] = [
     onenter: sg => {
       const inst = sg.context;
       inst.physics.Stop();
-      if (!inst.animstate.IsCurrentAnimation(CONFIG.clips.idle_flight_loop.name)) {
+      if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.idle_flight_loop.name)) {
         play(inst, 'idle_flight_loop', true);
       }
-      sg.setTimeout(inst.animstate.length);
+      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
     },
     ontimeout: sg => (sg.statemem.wantstomove ? sg.goToState('moving') : sg.goToState('idle')),
   },

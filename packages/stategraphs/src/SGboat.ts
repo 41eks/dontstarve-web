@@ -3,11 +3,11 @@ import type { StateDefinition } from './stategraph.ts';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
-import type { BOAT_CONFIG } from '../../prefab/src/generated/boat.schema';
+import { BOAT_CONFIG } from '../../prefab/src/generated/boat.schema';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type BoatStateName = 'place' | 'idle' | 'ready_to_snap' | 'snapping' | 'popping';
-/** The clips SGboat plays, keys of the boat's clip table. */
-export type BoatClip = keyof typeof BOAT_CONFIG.clips;
+const { clips } = BOAT_CONFIG;
 
 interface PlatformEntity {
   PushEvent(event: 'abandon_ship' | 'onpresink'): void;
@@ -15,8 +15,7 @@ interface PlatformEntity {
 
 /** What SGboat.lua reads from and writes to its inst. */
 export interface BoatStateInst {
-  /** AnimState:PlayAnimation; a non-looping clip pushes `animover` to the stategraph when it ends. */
-  playAnimation(clip: BoatClip, loop?: boolean): void;
+  readonly AnimState: InstanceAnimState;
   readonly components: {
     readonly health: { IsDead(): boolean };
     readonly walkableplatform: {
@@ -58,7 +57,7 @@ const states: Definition[] = [
     onenter: sg => {
       sg.context.SoundEmitter.PlaySound(sg.context.sounds.place);
       sg.context.SoundEmitter.PlaySound('turnoftides/common/together/water/splash/large', null, 0.3);
-      sg.context.playAnimation('place');
+      sg.context.AnimState.PlayAnimation(clips.place.name);
     },
     events: [
       EventHandler('animover', sg => {
@@ -74,7 +73,7 @@ const states: Definition[] = [
   }),
   State<BoatStateInst, BoatStateName>({
     name: 'idle',
-    onenter: sg => sg.context.playAnimation('idle_full', true),
+    onenter: sg => sg.context.AnimState.PlayAnimation(clips.idle_full.name, true),
     events: [EventHandler('death', sg => sg.goToState('ready_to_snap'))],
   }),
   State<BoatStateInst, BoatStateName>({
@@ -92,7 +91,7 @@ const states: Definition[] = [
     name: 'snapping',
     onenter: sg => {
       sg.context.SpawnCrackle();
-      sg.context.playAnimation('crack');
+      sg.context.AnimState.PlayAnimation(clips.crack.name);
       sg.setTimeout(1);
       // Keep this in sync with InstantlyBreakBoat.
       for (const player of sg.context.components.walkableplatform.GetPlayersOnPlatform()) {

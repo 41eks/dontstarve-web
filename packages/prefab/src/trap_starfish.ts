@@ -41,7 +41,6 @@ export const DUG_TRAP_STARFISH_ID = CONFIG.item;
 export const TRAP_STARFISH_ARCHIVES = [CONFIG.archive] as const;
 /** The longest reset task GetRandomWithVariance draws: what on_save can write. */
 export const TRAP_STARFISH_RESET_MAX = CONFIG.reset.base + CONFIG.reset.variance;
-type Clip = keyof typeof CONFIG.clips;
 const CLIPS = CONFIG.clips;
 /** Each clip's length in seconds: the logical AnimState sends animover after it, as the engine does on the game clock. */
 const FRAME_RATE = 30;
@@ -83,22 +82,9 @@ export class TrapStarfishInstance extends PrefabInstance {
   }
 }
 
-/** AnimState:PlayAnimation on the logical AnimState and on the sprite. */
-function PlayAnimation(inst: TrapStarfishInstance, clip: Clip, loop = false): void {
-  inst.animstate.PlayAnimation(CLIPS[clip].name, loop);
-  inst.AnimState.PlayAnimation(CLIPS[clip].name, loop);
-}
-
-/** AnimState:PushAnimation on both; the source's omitted loop is passed by the caller (see the port notes). */
-function PushAnimation(inst: TrapStarfishInstance, clip: Clip, loop: boolean): void {
-  inst.animstate.PushAnimation(CLIPS[clip].name, loop);
-  inst.AnimState.PushAnimation(CLIPS[clip].name, loop);
-}
-
 /** AnimState:SetFrame(math.random(AnimState:GetCurrentAnimationNumFrames()) - 1): a random frame of the clip playing. */
 function SetRandomFrame(inst: TrapStarfishInstance): void {
-  const playing = inst.animstate.animation.value.name;
-  const clip = Object.values(CLIPS).find(({ name }) => name === playing)!;
+  const clip = Object.values(CLIPS).find(({ name }) => inst.AnimState.IsCurrentAnimation(name))!;
   const frame = Math.floor(Math.random() * clip.frames);
   inst.animstate.SetTime(frame / FRAME_RATE);
   inst.sprite.setFrameAt(frame / clip.frames);
@@ -110,11 +96,11 @@ const on_anim_over: OnAnimOver = inst => {
   }
   const random_value = Math.random();
   if (random_value < CONFIG.idleChances.idle_2) {
-    PushAnimation(inst, 'idle_2', false);
-    PushAnimation(inst, 'idle', true);
+    inst.AnimState.PushAnimation(CLIPS.idle_2.name, false);
+    inst.AnimState.PushAnimation(CLIPS.idle.name, true);
   } else if (random_value < CONFIG.idleChances.idle_3) {
-    PushAnimation(inst, 'idle_3', false);
-    PushAnimation(inst, 'idle', true);
+    inst.AnimState.PushAnimation(CLIPS.idle_3.name, false);
+    inst.AnimState.PushAnimation(CLIPS.idle.name, true);
   }
 };
 
@@ -157,8 +143,8 @@ const start_reset_task: StartResetTask = inst => {
 };
 
 const on_explode: OnExplode = (inst, target) => {
-  PlayAnimation(inst, 'trap');
-  PushAnimation(inst, 'trap_idle', true);
+  inst.AnimState.PlayAnimation(CLIPS.trap.name);
+  inst.AnimState.PushAnimation(CLIPS.trap_idle.name, true);
   inst.RemoveEventCallback('animover', on_anim_over);
   if (target !== undefined && inst._snap_task === undefined) {
     inst._snap_task = inst.DoTaskInTime(CONFIG.snapDelay, do_snap);
@@ -168,15 +154,15 @@ const on_explode: OnExplode = (inst, target) => {
 
 const on_reset: OnReset = inst => {
   inst.ListenForEvent('animover', on_anim_over);
-  if (inst.animstate.animation.value.name === CLIPS.trap_idle.name) {
-    PlayAnimation(inst, 'reset');
+  if (inst.AnimState.IsCurrentAnimation(CLIPS.trap_idle.name)) {
+    inst.AnimState.PlayAnimation(CLIPS.reset.name);
     inst.SoundEmitter.PlaySound(CONFIG.sounds.reset);
-    PushAnimation(inst, 'idle', true);
+    inst.AnimState.PushAnimation(CLIPS.idle.name, true);
   }
 };
 
 const on_sprung: OnSprung = inst => {
-  PlayAnimation(inst, 'trap_idle', true);
+  inst.AnimState.PlayAnimation(CLIPS.trap_idle.name, true);
   SetRandomFrame(inst);
   inst.RemoveEventCallback('animover', on_anim_over);
   start_reset_task(inst);
@@ -250,9 +236,10 @@ function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> 
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
   inst.animstate = new AnimPlayback(world.scheduler, LENGTHS, event => inst.PushEvent(event));
+  inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   followSleep(inst);
-  PlayAnimation(inst, CONFIG.initialClip, true);
+  inst.AnimState.PlayAnimation(CLIPS[CONFIG.initialClip].name, true);
   inst.scrapbook_damage = CONFIG.scrapbookDamage;
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
@@ -310,7 +297,7 @@ const on_deploy = (
     return false;
   }
   // Dropped and deployed starfish traps shouldn't spawn in a reset state (or they'll bite the deployer).
-  PlayAnimation(new_trap_starfish, 'trap_idle');
+  new_trap_starfish.AnimState.PlayAnimation(CLIPS.trap_idle.name);
   new_trap_starfish.components.mine.Spring();
   new_trap_starfish.SoundEmitter.PlaySound(CONFIG.sounds.plant);
   inst.remove();

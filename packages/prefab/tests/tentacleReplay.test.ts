@@ -116,11 +116,16 @@ function compare(recording: Recording) {
   const plays: [number, string, string, boolean][] = [];
   const attacks: number[] = [];
   inst.sg!.onNewState(({ name }) => transitions.push([tick, name]));
+  // Recorded, then played: the clip's end on the game clock is the stategraph's animover.
+  const play = inst.AnimState.PlayAnimation.bind(inst.AnimState),
+    push = inst.AnimState.PushAnimation.bind(inst.AnimState);
   vi.spyOn(inst.AnimState, 'PlayAnimation').mockImplementation((name: string, loop?: boolean) => {
     plays.push([tick, 'play', name, loop === true]);
+    play(name, loop);
   });
   vi.spyOn(inst.AnimState, 'PushAnimation').mockImplementation((name: string, loop?: boolean) => {
     plays.push([tick, 'push', name, loop === true]);
+    push(name, loop);
   });
   // The Lua fixture answers these component queries with the scenario's fixed values (the frozen replay's freezable).
   for (const [component, answers] of Object.entries(recording.scenario.queries ?? {})) {

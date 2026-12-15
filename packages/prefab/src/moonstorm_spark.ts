@@ -151,7 +151,8 @@ function fn(world: MoonstormSparkWorld): MoonstormSparkInstance {
   inst.animstate = new AnimPlayback(world.scheduler, new Map(Object.entries(CONFIG.clipSeconds)), event =>
     inst.PushEvent(event),
   );
-  inst.animstate.PlayAnimation(clips[CONFIG.initialClip].name, CONFIG.initialLoop);
+  inst.AnimState.BindPlayback(inst.animstate);
+  inst.AnimState.PlayAnimation(clips[CONFIG.initialClip].name, CONFIG.initialLoop);
   inst.AddSoundEmitter();
   inst.light.set(MOONSTORM_SPARK_LIGHT);
   for (const tag of CONFIG.tags) {

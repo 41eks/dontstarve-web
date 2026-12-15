@@ -283,10 +283,11 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   locomotor.walkspeed *= WORLD_SCALE;
   locomotor.runspeed *= WORLD_SCALE;
   inst.animstate = new AnimPlayback(scheduler, BIRD_ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.AnimState.BindPlayback(inst.animstate);
   if (!inst.worldServices?.scheduler) {
     inst.BindWorld(itemWorldServices(world));
   }
-  inst.animstate.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
+  inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
   inst.DropDeathLoot = DropDeathLoot;
   inst.TryDropLeavings = TryDropLeavings;
   inst.SetStateGraph(entity => BirdStateGraph(entity, scheduler));
@@ -390,7 +391,6 @@ export function birdPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDe
         inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
         inst.AnimState.SetBank(CONFIG.bank);
         inst.AnimState.SetBuild(CONFIG.build);
-        inst.AnimState.PlayAnimation(clip, CONFIG.initialLoop);
         // fn's tags and MakeFeedableSmallLivestockPristine's, before the master components.
         for (const tag of CONFIG.tags) {
           inst.addTag(tag);

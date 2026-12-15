@@ -1,6 +1,6 @@
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import { PushAwayItemsOnBoatPlace, type BoatPlaceInst } from './componentutil';
-import type { BOAT_CONFIG } from '../../prefab/src/generated/boat.schema';
+import { BOAT_CONFIG } from '../../prefab/src/generated/boat.schema';
 
 /** What hull.lua reads from the boat and from the entities it attaches. */
 export interface HullInst extends BoatPlaceInst {
@@ -35,8 +35,7 @@ export interface HullPlank extends HullAttachment {
   Hide(): void;
   Show(): void;
   DoTaskInTime(time: number, fn: () => void): unknown;
-  /** AnimState:PlayAnimation, on the plank's AnimState and the clock its stategraph reads. */
-  playAnimation(clip: keyof typeof BOAT_CONFIG.plank.clips): void;
+  readonly AnimState: { PlayAnimation(name: string, loop?: boolean): void };
 }
 
 /** hull.lua OnSave: the plank's skin, when it has one. Its plank_skin_name (the skin_id) is not kept. */
@@ -117,7 +116,7 @@ export class Hull {
       // do_plank_deploy.
       plank.DoTaskInTime(1.25, () => {
         plank.Show();
-        plank.playAnimation('plank_place');
+        plank.AnimState.PlayAnimation(BOAT_CONFIG.plank.clips.plank_place.name);
       });
     }
   }

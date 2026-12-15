@@ -1,4 +1,3 @@
-import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import type { Freezable } from '../../componets/src/freezable';
@@ -57,7 +56,6 @@ export interface BirdStateInst {
   readonly sounds: typeof CONFIG.sounds;
   readonly SoundEmitter: SoundEmitter;
   readonly physics: PhysicsState;
-  readonly animstate: AnimPlayback;
   readonly AnimState: InstanceAnimState;
   readonly rotation: number;
   /** Transform:GetWorldPosition()'s y in source units. */
@@ -83,13 +81,11 @@ export interface BirdStateInst {
 
 function play(inst: BirdStateInst, clip: BirdClip, loop = false): void {
   const { name } = CONFIG.clips[clip];
-  inst.animstate.PlayAnimation(name, loop);
   inst.AnimState.PlayAnimation(name, loop);
 }
 
 function push(inst: BirdStateInst, clip: BirdClip, loop: boolean): void {
   const { name } = CONFIG.clips[clip];
-  inst.animstate.PushAnimation(name, loop);
   inst.AnimState.PushAnimation(name, loop);
 }
 
@@ -120,12 +116,12 @@ const height = (inst: BirdStateInst) => inst.GetHeight();
 
 /** commonstates.lua idleonanimover / sleeponanimover. */
 const idleOnAnimOver = Event('animover', sg => {
-  if (sg.context.animstate.AnimDone()) {
+  if (sg.context.AnimState.AnimDone()) {
     sg.goToState('idle');
   }
 });
 const sleepOnAnimOver = Event('animover', sg => {
-  if (sg.context.animstate.AnimDone()) {
+  if (sg.context.AnimState.AnimDone()) {
     sg.goToState('sleeping');
   }
 });
@@ -156,7 +152,7 @@ const states: State[] = [
           play(inst, pushanim);
         }
         push(inst, 'idle', true);
-      } else if (!inst.animstate.IsCurrentAnimation(CONFIG.clips.idle.name)) {
+      } else if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.idle.name)) {
         play(inst, 'idle', true);
       }
       sg.setTimeout(1 + inst.random());
@@ -191,10 +187,10 @@ const states: State[] = [
     tags: ['idle'],
     onenter: sg => {
       const inst = sg.context;
-      if (!inst.animstate.IsCurrentAnimation(CONFIG.clips.caw.name)) {
+      if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.caw.name)) {
         play(inst, 'caw', true);
       }
-      sg.setTimeout(inst.animstate.length);
+      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
       inst.SoundEmitter.PlaySound(inst.sounds.chirp);
     },
     ontimeout: sg => sg.goToState(sg.context.random() < 0.5 ? 'caw' : 'idle'),
@@ -237,10 +233,10 @@ const states: State[] = [
       const inst = sg.context;
       inst.addTag('NOCLICK');
       inst.addTag('NOBLOCK');
-      if (!inst.animstate.IsCurrentAnimation(CONFIG.clips.glide.name)) {
+      if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.glide.name)) {
         play(inst, 'glide', true);
       }
-      sg.setTimeout(inst.animstate.length);
+      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
       inst.setMotorVel(0, inst.random() * 10 - 20, 0);
     },
     onupdate: sg => {
@@ -277,10 +273,10 @@ const states: State[] = [
     onenter: sg => {
       const inst = sg.context;
       inst.stopMotor();
-      if (!inst.animstate.IsCurrentAnimation(CONFIG.clips.peck.name)) {
+      if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.peck.name)) {
         play(inst, 'peck', true);
       }
-      sg.setTimeout(inst.animstate.length);
+      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
     },
     // The FrameEvent(4) / FrameEvent(9) shard fx are the bird_mutant_rift's.
     ontimeout: sg => {
