@@ -312,10 +312,7 @@ test('an anonymous function in a body is a constant with its own statements, bes
     const closure = output.slice(start, output.indexOf('void [onitembuild];'));
     assert.match(closure, /\): void => \{\n\s*void \[owner, data\];/);
     assert.match(closure, /!\(\s*data !== undefined &&\s*(?:\/\/ JS draft: .*\n\s*)?TODO<unknown>\(4\) === false\s*\)/);
-    assert.match(
-      closure,
-      /\/\/ Lua 5: inst:AddTag\("used"\)[^]*JS draft: inst\.addTag\("used"\);\n\s*TODO<void>\(5\);/,
-    );
+    assert.match(closure, /\/\/ Lua 5: inst:AddTag\("used"\)[^]*?\n\s*inst\.addTag\("used"\);/);
     assert.match(output, /void \[onitembuild\];\n(?:\s*\/\/ JS draft: .*\n)?\s*TODO<void>\(2\);/);
     // A listener and a task are typed by the entity that registers them, and their call is drafted with the constant.
     assert.match(output, /const (callback_L8C\d+) = \(inst: NewthingInstance\): void => \{/);

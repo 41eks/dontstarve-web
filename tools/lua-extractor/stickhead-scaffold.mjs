@@ -1,4 +1,5 @@
 import { createdEntity } from './create-entity.mjs';
+import { entityCall } from './entity-calls.mjs';
 import { mergeReturns, returnDeclarations, returnedBinding, returnedValue, unknownTypeName } from './return-types.mjs';
 import { SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
 import {
@@ -475,6 +476,12 @@ export function scaffoldFunctionBody(
 ) {
   const { body, loc, parameters } = node;
   const componentTypes = new Map();
+  for (const { name } of parameters.slice(1)) {
+    const binding = scope.get(name);
+    if (binding) {
+      binding.guest = true;
+    }
+  }
   const returned = [];
   const drafts = stateHints?.strict
     ? createStateDrafter(stateHints, node, enclosing?.omitted, name => {
@@ -636,7 +643,7 @@ export function scaffoldFunctionBody(
       return write();
     });
 
-  const entityContext = { bindingOf: conditionBinding, hole };
+  const entityContext = { bindingOf: conditionBinding, read, hole };
   const tsNames = () => new Set([...taken, ...[...names.values()].map(binding => (binding.absent ?? binding).name)]);
   const spawns = createSpawnWriter(node, {
     bindingOf: conditionBinding,
@@ -680,8 +687,10 @@ export function scaffoldFunctionBody(
           .replace(/^\s*\/\/.*$/gm, '');
         const escaped = name.replaceAll('$', '\\$');
         const read = code.replace(new RegExp(`^\\s*(?:(?:let )?${escaped} = |void \\[${escaped}\\];)`, 'gm'), '');
-        // A function inside this one may have a parameter of the same name, which then hides this one.
-        const isHidden = new RegExp(`[(,]\\s*${escaped}: `).test(read);
+        // A function or a loop inside this one may have a variable of the same name, which then hides this one.
+        const isHidden = new RegExp(
+          `[(,]\\s*${escaped}: |for \\(let [^=;]*(?<![\\w$])${escaped}(?![\\w$])[^=;]* of `,
+        ).test(read);
         if (isHidden || !read.split(/[^\w$]+/).includes(name)) {
           lines[index] += `\nvoid [${name}];`;
         }
@@ -721,9 +730,10 @@ export function scaffoldFunctionBody(
       return undefined;
     }
     if (statement.type === 'CallStatement') {
-      const parented = parentAssignment(statement.expression, { bindingOf: conditionBinding, read, hole });
-      if (parented) {
-        return parented;
+      const entityCode =
+        parentAssignment(statement.expression, entityContext) ?? entityCall(statement.expression, entityContext);
+      if (entityCode) {
+        return entityCode;
       }
       const placed = spawns.place(statement);
       if (placed) {

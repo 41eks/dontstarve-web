@@ -130,7 +130,7 @@ test('listener parameters follow the event source independently of the payload',
   assert.ok(output.includes("function hurt(actor: MonkeyInstance, data: EventData<'attacked'>)"));
   assert.ok(output.includes("function after(host: MonkeyInstance, payload: EventData<'timerdone'>)"));
   assert.ok(output.includes('function awake(who: MonkeyInstance)'));
-  assert.match(output, /JS draft: who\.remove\(\);/);
+  assert.match(output, /\nwho\.remove\(\);/);
   assert.ok(output.includes("function other(sender: PrefabInstance, data: EventData<'attacked'>)"));
   assert.ok(output.includes('function shared(sender: PrefabInstance)'));
   assert.ok(output.includes('function fromMonkey(sender: MonkeyInstance)'));
@@ -176,8 +176,8 @@ test('a lifted listener reads the captured source through its first parameter wi
   const output = emit(source);
   assert.match(output, /hurt\(inst, data\) with data: EventData<'attacked'>/);
   assert.match(output, /\nactor\.hasTag\("nightmare"\)\n/);
-  assert.match(output, /JS draft: actor\.remove\(\);/);
-  assert.match(output, /JS draft: inst\.addTag\("child"\);/);
+  assert.match(output, /\nactor\.remove\(\);/);
+  assert.match(output, /\ninst\.addTag\("child"\);/);
   for (const change of [
     'inst = CreateEntity()',
     'local child = CreateEntity() child:ListenForEvent("attacked", hurt)',

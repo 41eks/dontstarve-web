@@ -109,4 +109,6 @@ test('an argument that is not known is a hole, and so is a call that makes no en
 test('an entity that a callback of the same parameter name hides is still marked as used', () => {
   const output = shared('local tail = common("tail") inst:DoTaskInTime(0, function(tail) tail:Remove() end)');
   assert.match(output, /let tail = common\("tail".*\) as \w+;\nvoid \[tail\];/);
+  const loop = shared('local tail = common("tail") for tail in pairs(Others()) do tail:Remove() end');
+  assert.match(loop, /let tail = common\("tail".*\) as \w+;\nvoid \[tail\];/);
 });
